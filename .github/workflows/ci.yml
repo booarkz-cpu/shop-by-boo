@@ -1045,8 +1045,16 @@ jobs:
 
   ios:
     name: iOS • ${{ matrix.app }} PKCE build
-    runs-on: macos-latest
+    # macos-latest (arm64) was cancelled before a runner was assigned, with no steps:
+    # run 46516269049 job 142192596956 (ios-user, 21:23–21:39Z) and
+    # run 46521164934 job 142210007596 (ios-admin, 21:51–22:06Z).
+    # XCUITest and the extension build already use Intel for the same capacity failure.
+    # This job only compiles the simulator target. It does not replace those checks
+    # and it is not an arm64 device or App Store build.
+    runs-on: macos-26-intel
+    timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix:
         include:
           - app: ios-user
