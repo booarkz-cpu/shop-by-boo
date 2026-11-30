@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-11-30T03:27:01.664Z",
+  "updatedAt": "2026-11-30T03:27:41.765Z",
   "active": null,
   "deferred": [
     {
@@ -11,6 +11,45 @@
       "ecosystem": "docker_compose",
       "security": false,
       "createdAt": "2026-11-30T03:26:49Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 513,
+      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-94f3525a4b",
+      "sha": "b5afeb61aceea8690157b79e96e00c6cee0ec350",
+      "title": "build(deps-dev): bump the admin-minor group in /apps/lucy-admin/web with 2 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-11-30T03:27:23Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 514,
+      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-f7e75c87a2",
+      "sha": "f915ca631cd53dec5c492ffebf5cd7e7564082c9",
+      "title": "build(deps-dev): bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-11-30T03:27:26Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 515,
+      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-546a37b3a6",
+      "sha": "3bff8681045a118ce48cdbb24559013256a0dfb4",
+      "title": "build(deps): bump com.android.application from 9.5.2 to 9.5.3 in /apps/vpn-shop/android in the android-user-minor group",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-11-30T03:27:32Z",
       "status": "waiting",
       "attempts": 0,
       "conflicts": 0,
@@ -160,6 +199,24 @@
       "at": "2026-11-30T03:27:01.664Z",
       "action": "defer",
       "number": 512,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-11-30T03:27:41.765Z",
+      "action": "defer",
+      "number": 513,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-11-30T03:27:41.765Z",
+      "action": "defer",
+      "number": 514,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-11-30T03:27:41.765Z",
+      "action": "defer",
+      "number": 515,
       "reason": "another pull request is open"
     }
   ]
