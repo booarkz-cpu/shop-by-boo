@@ -2,6 +2,10 @@
 
 Записи идут от новых к старым. Каждая содержит что сделано, чем проверено и что осталось.
 
+## 2026-12-01 — маркер обновления после перезагрузки снова требует root
+
+- Post-merge CI gate на `679d4bb2` success: [прогон 46530350706](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46530350706). Публикация мобильных обновлений дважды остановилась на эмуляторе: [46534473251](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46534473251) и [46534507811](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46534507811). Три APK обновились с сохранением UID. После перезагрузки `adb` потерял root, и запись `/data/user/0/shop.corgi.client/.corgi-upgrade-ci` для `client-v1.10.1` получила Permission denied. Публичный выпуск из-за этого не создан. PASS не менялся.
+
 ## 2026-12-01 — сборка PKCE уходит с очереди macos-latest
 
 - На `35574684` CI gate [46521164934](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46521164934) красный только из-за `ios: abandoned`. Job `142210007596` (`iOS • ios-admin PKCE build`) отменён в 01:06 Europe/Moscow без раннера и без шагов. На предыдущей голове так же отменён job `142192596956` (`ios-user`). Остальные задания gate, включая `macos-26-intel`, были success.
