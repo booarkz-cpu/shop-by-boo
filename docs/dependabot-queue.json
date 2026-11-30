@@ -1,19 +1,7 @@
 {
   "schema": 2,
   "updatedAt": "2026-11-30T23:51:51.389Z",
-  "active": {
-    "number": 514,
-    "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-f7e75c87a2",
-    "sha": "f915ca631cd53dec5c492ffebf5cd7e7564082c9",
-    "title": "build(deps-dev): bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
-    "ecosystem": "npm_and_yarn",
-    "security": false,
-    "createdAt": "2026-11-30T03:27:26Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "active": null,
   "deferred": [
     {
       "number": 512,
@@ -94,6 +82,20 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 514,
+      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-f7e75c87a2",
+      "sha": "f915ca631cd53dec5c492ffebf5cd7e7564082c9",
+      "title": "build(deps-dev): bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-11-30T03:27:26Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422)",
+      "reopenAfter": "2026-12-01T23:51:51.389Z"
     }
   ],
   "history": [
@@ -318,6 +320,12 @@
       "action": "reopen-requested",
       "number": 514,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-11-30T23:51:51.389Z",
+      "action": "reopen-refused",
+      "number": 514,
+      "reopenAfter": "2026-12-01T23:51:51.389Z"
     }
   ]
 }
