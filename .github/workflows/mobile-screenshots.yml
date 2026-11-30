@@ -222,6 +222,7 @@ jobs:
       - name: Install and build
         run: |
           python -m pip install -r services/backend/requirements.txt -r services/backend/requirements-test.txt
+          sudo bash scripts/ci/drop-microsoft-apt-feed.sh
           cd apps/lucy-admin/web
           npm ci
           npm ci --prefix ../../user-cabinet
