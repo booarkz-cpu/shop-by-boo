@@ -101,11 +101,13 @@ print(env.get("POSTGRES_PASSWORD",""))' "$service")"
     -e POSTGRES_USER="$user" -e POSTGRES_PASSWORD="$password" -e POSTGRES_DB="$db" \
     -v "${project}_${new_volume}":/var/lib/postgresql "$PG18_IMAGE" >/dev/null
   local _
+  # The image's temporary initialization server only accepts Unix sockets.
+  # Wait for the final TCP server before running SQL across its restart.
   for _ in $(seq 1 60); do
-    docker exec "$dest" pg_isready -U "$user" -d "$db" >/dev/null 2>&1 && break
+    docker exec "$dest" pg_isready -h 127.0.0.1 -U "$user" -d "$db" >/dev/null 2>&1 && break
     sleep 2
   done
-  docker exec "$dest" pg_isready -U "$user" -d "$db" >/dev/null || { docker logs --tail=50 "$dest" >&2; echo "$service: PostgreSQL 18 did not start" >&2; exit 1; }
+  docker exec "$dest" pg_isready -h 127.0.0.1 -U "$user" -d "$db" >/dev/null || { docker logs --tail=50 "$dest" >&2; echo "$service: PostgreSQL 18 did not start" >&2; exit 1; }
   # Anything in the new cluster before the marker comes from a service that started
   # before the move (for example migrations on an empty database). Real data there is
   # not discarded silently.
@@ -121,10 +123,10 @@ print(env.get("POSTGRES_PASSWORD",""))' "$service")"
   temp="pg16-upgrade-${service}-$$"
   docker run -d --name "$temp" --network none -e POSTGRES_PASSWORD=upgrade-only -v "$old":/var/lib/postgresql/data "$OLD_IMAGE" >/dev/null
   for _ in $(seq 1 60); do
-    docker exec "$temp" pg_isready -U "$user" -d "$db" >/dev/null 2>&1 && break
+    docker exec "$temp" pg_isready -h 127.0.0.1 -U "$user" -d "$db" >/dev/null 2>&1 && break
     sleep 2
   done
-  docker exec "$temp" pg_isready -U "$user" -d "$db" >/dev/null || { docker logs --tail=50 "$temp" >&2; echo "$service: PostgreSQL 16 did not start" >&2; exit 1; }
+  docker exec "$temp" pg_isready -h 127.0.0.1 -U "$user" -d "$db" >/dev/null || { docker logs --tail=50 "$temp" >&2; echo "$service: PostgreSQL 16 did not start" >&2; exit 1; }
   docker exec "$temp" pg_dump -U "$user" -d "$db" -Fc > "$work/$service.dump"
   docker exec -i "$temp" psql -U "$user" -d "$db" -At -v ON_ERROR_STOP=1 <<<"$COUNT_SQL" > "$work/$service.before"
   docker rm -f "$temp" >/dev/null; temp=""

@@ -66,8 +66,10 @@ version_of(){
 
 ready(){
   local name="$1" user="$2" db="$3" _
+  # The image restarts its socket-only initializer before the final TCP server.
+  # A successful Unix socket probe would let SQL race that shutdown.
   for _ in $(seq 1 60); do
-    docker exec "$name" pg_isready -U "$user" -d "$db" >/dev/null 2>&1 && return 0
+    docker exec "$name" pg_isready -h 127.0.0.1 -U "$user" -d "$db" >/dev/null 2>&1 && return 0
     sleep 2
   done
   docker logs --tail=50 "$name" >&2

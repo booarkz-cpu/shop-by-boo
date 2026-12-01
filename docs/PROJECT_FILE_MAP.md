@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2788**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2789**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2641,6 +2641,7 @@
 | [tests/test_postgres18.py](../tests/test_postgres18.py) | Проверки |
 | [tests/test_postgres19_migration.py](../tests/test_postgres19_migration.py) | Проверки |
 | [tests/test_postgres19_preflight.py](../tests/test_postgres19_preflight.py) | Проверки |
+| [tests/test_postgres_readiness.py](../tests/test_postgres_readiness.py) | Проверки |
 | [tests/test_product_ids.py](../tests/test_product_ids.py) | Проверки |
 | [tests/test_production_installer_v2016.py](../tests/test_production_installer_v2016.py) | Проверки |
 | [tests/test_promo_generator_and_tg_backup.py](../tests/test_promo_generator_and_tg_backup.py) | Проверки |
