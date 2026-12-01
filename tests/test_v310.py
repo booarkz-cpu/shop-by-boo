@@ -29,11 +29,12 @@ def test_install_guide_and_package_checksum():
     from app.mobile_catalog import safe_sha256
     digest = "ab" * 32
     assert safe_sha256(digest.upper()) == digest and safe_sha256("../etc") == "" and safe_sha256("a" * 63) == ""
-    # v28.77.0: the catalog links to the permanent names of the latest signed release instead of the 2.x builds.
+    # The catalog links to the current mobile release, the same tag the Android sources declare.
     from app.mobile_catalog import OFFICIAL_APPS
     urls = {app["id"]: app["url"] for app in OFFICIAL_APPS}
-    assert urls["android-user"].endswith("/releases/latest/download/corgi-lusi-android.apk")
-    assert urls["android-admin"].endswith("/releases/latest/download/corgi-lusi-android-admin.apk")
+    tag = "mobile-v3.9.2-3920-client-v1.10.3-1103"
+    assert urls["android-user"].endswith(f"/releases/download/{tag}/corgi-lusi-android.apk")
+    assert urls["android-admin"].endswith(f"/releases/download/{tag}/corgi-lusi-android-admin.apk")
     cabinet = __import__("frontend_sources").cabinet_sources()
     admin = (ROOT / "apps/lucy-admin/web/src/main.tsx").read_text()
     assert "Скачать подписку" in cabinet and "/api/me/subscription-file" in cabinet

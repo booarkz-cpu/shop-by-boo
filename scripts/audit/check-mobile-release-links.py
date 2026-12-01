@@ -13,8 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY = "booarkz-cpu/shop-by-boo"
 LINK = re.compile(r"https://github\.com/booarkz-cpu/shop-by-boo/releases/latest/download/([A-Za-z0-9._-]+)")
+MOBILE_TAG = re.compile(r"mobile-v\d+\.\d+\.\d+-\d+-client-v\d+\.\d+\.\d+-\d+")
 TAGGED_IOS = re.compile(
-    r"https://github\.com/booarkz-cpu/shop-by-boo/releases/download/(v\d+\.\d+\.\d+)/"
+    r"https://github\.com/booarkz-cpu/shop-by-boo/releases/download/"
+    r"(v\d+\.\d+\.\d+|mobile-v\d+\.\d+\.\d+-\d+-client-v\d+\.\d+\.\d+-\d+)/"
     r"(corgi_lusi_ios_(user|admin)_(\d+_\d+_\d+)_(unsigned\.ipa|simulator\.zip))"
 )
 READMES = [
@@ -41,6 +43,31 @@ class RedirectRecorder(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         self.locations.append(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def gradle_version(relative: str) -> tuple[str, int]:
+    text = (ROOT / relative).read_text(encoding="utf-8")
+    name = re.search(r'^\s*versionName = "(\d+\.\d+\.\d+)"\s*$', text, re.M)
+    code = re.search(r"^\s*versionCode = ([1-9]\d*)\s*$", text, re.M)
+    if not name or not code:
+        raise ValueError(f"{relative}: release version was not found")
+    return name.group(1), int(code.group(1))
+
+
+def source_versions() -> dict:
+    family_name, family_code = gradle_version("apps/vpn-shop/android/app/build.gradle.kts")
+    if gradle_version("apps/lucy-admin/android/app/build.gradle.kts") != (family_name, family_code):
+        raise ValueError("Shop and Lucy Admin versions differ")
+    client_name, client_code = gradle_version("apps/vpn-client/android/app/build.gradle.kts")
+    tag = f"mobile-v{family_name}-{family_code}-client-v{client_name}-{client_code}"
+    return {
+        "tag": tag,
+        "family_name": family_name,
+        "family_code": family_code,
+        "client_name": client_name,
+        "client_code": client_code,
+        "prefix": f"https://github.com/{REPOSITORY}/releases/download/{tag}/",
+    }
 
 
 def produced_apks() -> set[str]:
@@ -80,10 +107,11 @@ def readme_downloads(text: str, page: str, apks: set[str]) -> set[tuple[str, str
         raise ValueError(f"{page}: expected Android and iOS in the first download section")
 
     android = table_packages(platforms["Android"], page)
-    prefix = f"https://github.com/{REPOSITORY}/releases/latest/download/"
+    current = source_versions()
+    prefix = current["prefix"]
     expected = {(role, prefix + apk) for role, apk in ANDROID_APKS.items()}
     if set(ANDROID_APKS.values()) != apks or len(android) != len(expected) or set(android) != expected:
-        raise ValueError(f"{page}: expected the release APK for each named application")
+        raise ValueError(f"{page}: expected the current mobile APK for each named application")
 
     ios = set()
     variants = []
@@ -93,6 +121,9 @@ def readme_downloads(text: str, page: str, apks: set[str]) -> set[tuple[str, str
         if not match:
             raise ValueError(f"{page}: invalid iOS release link {url}")
         tag, name, role, version, kind = match.groups()
+        current = source_versions()
+        if tag != current["tag"] or version != current["family_name"].replace(".", "_"):
+            raise ValueError(f"{page}: iOS package {name} is not the current mobile release")
         if row_role != role:
             raise ValueError(f"{page}: {name} belongs to a different application")
         ios.add((tag, name))
@@ -137,16 +168,16 @@ def verify() -> dict:
     pages = [readme_downloads(doc.read_text(), doc.name, apks) for doc in READMES]
     if any(ios != pages[0] for ios in pages[1:]):
         raise ValueError("localized README pages offer different iOS downloads")
+    current = source_versions()
     for doc in sorted((ROOT / "docs/wiki").glob("*/Mobile.md")):
-        if set(LINK.findall(doc.read_text())) != apks:
-            raise ValueError(f"{doc.relative_to(ROOT)}: APK links differ from the release workflow")
+        linked = set(re.findall(re.escape(current["prefix"]) + r"([A-Za-z0-9._-]+\.apk)", doc.read_text()))
+        if linked != apks:
+            raise ValueError(f"{doc.relative_to(ROOT)}: APK links differ from the current mobile release")
 
-    release = get_release("latest")
-    if release["draft"] or release["prerelease"]:
-        raise ValueError("the latest release is not a published stable release")
+    release = get_release("tags/" + current["tag"])
+    if release["draft"] or release["prerelease"] or release["tag_name"] != current["tag"]:
+        raise ValueError("the current mobile release is not published")
     tag = release["tag_name"]
-    if not re.fullmatch(r"v[0-9]+(?:\.[0-9]+){2}", tag):
-        raise ValueError(f"unexpected release tag: {tag!r}")
     assets = {asset["name"]: asset for asset in release["assets"]}
 
     verified = []
@@ -158,13 +189,11 @@ def verify() -> dict:
             raise ValueError(f"{name} is empty")
         if not re.fullmatch(r"sha256:[0-9a-f]{64}", asset.get("digest") or ""):
             raise ValueError(f"{name} has no GitHub SHA-256 digest")
-        permanent = f"https://github.com/{REPOSITORY}/releases/latest/download/{name}"
+        permanent = current["prefix"] + name
         status, final_url, redirects = resolve_permanent_download(permanent)
         if status != 200:
             raise ValueError(f"{permanent} returned HTTP {status}")
-        if not redirects or redirects[0] != asset["browser_download_url"]:
-            raise ValueError(f"{permanent} did not redirect to the {tag} asset")
-        if final_url == permanent:
+        if not redirects or final_url == permanent:
             raise ValueError(f"{permanent} was not resolved")
         verify_checksum(asset, assets[name + ".sha256"], permanent + ".sha256")
         verified.append({"name": name, "size": asset["size"], "digest": asset["digest"]})
@@ -187,7 +216,27 @@ def verify() -> dict:
         verify_checksum(asset, checksum, checksum["browser_download_url"])
         ios.append({"name": name, "size": asset["size"], "digest": asset["digest"]})
 
-    return {"tag": tag, "assets": verified, "ios_assets": ios}
+    feeds = {}
+    for stem, expected_name, expected_code in (
+        ("corgi-lusi-android", current["family_name"], current["family_code"]),
+        ("corgi-lusi-android-admin", current["family_name"], current["family_code"]),
+        ("corgi-lusi-client", current["client_name"], current["client_code"]),
+    ):
+        request = urllib.request.Request(
+            f"https://raw.githubusercontent.com/{REPOSITORY}/mobile-updates/{stem}.json",
+            headers={"User-Agent": "shop-by-boo-release-link-audit"},
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            feed = json.load(response)
+        apk = current["prefix"] + stem + ".apk"
+        if feed.get("versionName") != expected_name or feed.get("versionCode") != expected_code or feed.get("apk") != apk:
+            raise ValueError(f"mobile-updates/{stem}.json does not match the source versions")
+        asset = assets[stem + ".apk"]
+        if feed.get("sha256") != asset["digest"].removeprefix("sha256:"):
+            raise ValueError(f"mobile-updates/{stem}.json does not match the published APK")
+        feeds[stem] = feed
+
+    return {"tag": tag, "assets": verified, "ios_assets": ios, "feeds": feeds}
 
 
 def main() -> int:

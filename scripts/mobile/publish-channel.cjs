@@ -361,4 +361,96 @@ async function publishChannel({github, context, core, sha, runId, directory = 'd
   return tag;
 }
 
-module.exports = {getBaselineTag, planChannel, publishChannel, verifyPublicChannel};
+async function assetBytes(github, repo, asset) {
+  if (!asset || asset.size < 1) throw Error('Missing published package');
+  const result = await github.rest.repos.getReleaseAsset({...repo, asset_id: asset.id, headers: {accept: 'application/octet-stream'},
+    request: {parseSuccessResponseBody: false}});
+  const data = Buffer.from(await new Response(result.data).arrayBuffer());
+  if (data.length !== asset.size || 'sha256:' + digest(data) !== asset.digest) throw Error(`Invalid published package: ${asset.name}`);
+  return data;
+}
+
+// Installed shop 3.9.0, admin 3.9.0 and client 1.10.1 read only /releases/latest/download/*.json.
+// That release stays the distribution (make_latest stays false for mobile tags) and its APK bytes stay put.
+// The three JSON files are the update pointer: once a newer mobile release is public, they name its versionCode and APK.
+async function advanceInstalledFeed({github, context, core, root = process.cwd()}) {
+  const repo = context.repo;
+  const point = await pointer(github, repo);
+  if (!point) {
+    core.info('No mobile update channel is published');
+    return;
+  }
+  const mobile = await optional(github.rest.repos.getReleaseByTag({...repo, tag: point.catalog.tag}));
+  if (!mobile || mobile.draft || mobile.prerelease) throw Error('Mobile channel release is not published');
+  const packed = await published(github, repo, mobile);
+  const latest = await distribution(github, repo);
+  const assets = await assetsFor(github, repo, latest);
+  for (const [name, body] of Object.entries(packed.manifests)) {
+    const next = JSON.parse(body);
+    const apkName = name.replace(/\.json$/, '.apk');
+    const prefix = `https://github.com/${repo.owner}/${repo.repo}/releases/`;
+    if (!next.apk.startsWith(prefix) || !next.apk.endsWith('/' + apkName) || next.versionCode !== (apkName.endsWith('client.apk') ? point.catalog.client.versionCode : point.catalog.family.versionCode)) {
+      throw Error('Installed feed URL is not acceptable: ' + name);
+    }
+    const asset = assets.get(name);
+    if (!asset) throw Error('Distribution release is missing ' + name);
+    const current = await remoteJson(github, repo, asset);
+    if (current.versionCode === next.versionCode && current.versionName === next.versionName && current.sha256 === next.sha256 && current.apk === next.apk) {
+      core.info(`${latest.tag_name} already offers ${name} ${next.versionName}`);
+      continue;
+    }
+    if (current.versionCode > next.versionCode) throw Error(`Refusing to move ${name} backwards`);
+    await github.rest.repos.deleteReleaseAsset({...repo, asset_id: asset.id});
+    const data = Buffer.from(body);
+    const uploaded = (await github.rest.repos.uploadReleaseAsset({...repo, release_id: latest.id, name, data,
+      headers: {'content-type': 'application/json', 'content-length': data.length}})).data;
+    if (uploaded.size !== data.length || uploaded.digest !== 'sha256:' + digest(data)) throw Error('Feed upload mismatch: ' + name);
+    core.info(`${latest.tag_name}: ${name} now offers ${next.versionName} (${next.versionCode})`);
+  }
+  await ensureClientRelease({github, repo, core, root, catalog: point.catalog, assets: packed.assets});
+}
+
+async function ensureClientRelease({github, repo, core, root, catalog, assets}) {
+  const version = catalog.client;
+  const clientTag = `client-v${version.versionName}`;
+  const apkName = 'corgi-lusi-client.apk';
+  const apkAsset = assets.get(apkName);
+  if (!apkAsset) throw Error('Mobile release is missing the client APK');
+  const existing = await optional(github.rest.repos.getReleaseByTag({...repo, tag: clientTag}));
+  if (existing) {
+    if (existing.draft || existing.prerelease) throw Error(`${clientTag} is not a published release`);
+    const present = await assetsFor(github, repo, existing);
+    const apk = present.get(apkName);
+    const manifestAsset = present.get(apkName.replace(/\.apk$/, '.json'));
+    if (!apk || apk.digest !== apkAsset.digest || apk.size !== apkAsset.size || !manifestAsset) {
+      throw Error(`${clientTag} does not match the published mobile client`);
+    }
+    const manifest = await remoteJson(github, repo, manifestAsset);
+    if (manifest.versionCode !== version.versionCode || manifest.sha256 !== apkAsset.digest.slice(7)) {
+      throw Error(`${clientTag} manifest does not match the published client`);
+    }
+    core.info(`${clientTag} already matches the mobile client`);
+    return;
+  }
+  execFileSync('python3', ['scripts/audit/check_release_changelog.py', '--client-version', version.versionName], {cwd: root});
+  const notes = fs.readFileSync(path.join(root, 'docs/releases', clientTag + '.md'), 'utf8');
+  const sha = apkAsset.digest.slice(7);
+  const body = notes.trimEnd() + `\n\n«Корги Люси: клиент» ${version.versionName} (versionCode ${version.versionCode}).\n\n` +
+    `APK: \`${apkName}\` (SHA-256 \`${sha}\`). Obtainium: этот репозиторий, фильтр выпусков \`^client-v\`, фильтр APK \`^corgi-lusi-client\\.apk$\`.\n`;
+  const release = (await github.rest.repos.createRelease({...repo, tag_name: clientTag, target_commitish: catalog.source,
+    name: `Корги Люси: клиент ${version.versionName}`, body, draft: true, prerelease: false, make_latest: 'false'})).data;
+  const apk = await assetBytes(github, repo, apkAsset);
+  const sidecar = checksum(sha, apkName);
+  const tagged = manifest(repo, {tag: clientTag, client: version, family: catalog.family}, 'corgi-lusi-client', sha);
+  const files = new Map([[apkName, apk], [apkName + '.sha256', sidecar], [apkName.replace(/\.apk$/, '.json'), tagged]]);
+  for (const [name, data] of files) {
+    const uploaded = (await github.rest.repos.uploadReleaseAsset({...repo, release_id: release.id, name, data,
+      headers: {'content-type': 'application/octet-stream', 'content-length': data.length}})).data;
+    if (uploaded.size !== data.length || uploaded.digest !== 'sha256:' + digest(data)) throw Error('Client release upload mismatch: ' + name);
+  }
+  const publishedRelease = (await github.rest.repos.updateRelease({...repo, release_id: release.id, draft: false, make_latest: 'false'})).data;
+  if (publishedRelease.draft || publishedRelease.prerelease || publishedRelease.tag_name !== clientTag) throw Error('Client release was not published');
+  core.info(`Published ${clientTag} from ${catalog.source}`);
+}
+
+module.exports = {advanceInstalledFeed, getBaselineTag, planChannel, publishChannel, verifyPublicChannel};

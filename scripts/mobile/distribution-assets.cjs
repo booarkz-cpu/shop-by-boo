@@ -151,7 +151,17 @@ async function attachGroups({github, repo, release, groups, core}) {
         }
       }
       if (g.alias && existing.get(g.alias).digest !== existing.get(g.apk).digest) throw Error('Published aliases differ: ' + g.apk);
-      if (g.update) checkUpdate(await jsonAsset(github, repo, existing.get(g.manifest)), g.update, existing.get(g.apk), repo, release.tag_name, allowLatest);
+      if (g.update) {
+        const publishedUpdate = await jsonAsset(github, repo, existing.get(g.manifest));
+        // The installed-app feed may already name a newer mobile release. Leave that pointer in place:
+        // replacing it with this distribution's older manifest would hide the update from installed apps.
+        if (publishedUpdate.versionCode > g.update.versionCode) {
+          core.notice(release.tag_name + ': update feed already offers ' + publishedUpdate.versionName +
+            ' (' + publishedUpdate.versionCode + '); leaving it');
+        } else {
+          checkUpdate(publishedUpdate, g.update, existing.get(g.apk), repo, release.tag_name, allowLatest);
+        }
+      }
       core.notice(release.tag_name + ': already published ' + g.packages.join(', '));
       continue;
     }
