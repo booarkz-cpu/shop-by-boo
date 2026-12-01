@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-01T00:30:26.329Z",
-  "active": null,
+  "updatedAt": "2026-12-01T00:57:26.311Z",
+  "active": {
+    "number": 515,
+    "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-546a37b3a6",
+    "sha": "3bff8681045a118ce48cdbb24559013256a0dfb4",
+    "title": "build(deps): bump com.android.application from 9.5.2 to 9.5.3 in /apps/vpn-shop/android in the android-user-minor group",
+    "ecosystem": "gradle",
+    "security": false,
+    "createdAt": "2026-11-30T03:27:32Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 512,
@@ -44,19 +56,6 @@
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422)",
       "reopenAfter": "2026-12-01T23:51:51.389Z"
-    },
-    {
-      "number": 515,
-      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-546a37b3a6",
-      "sha": "3bff8681045a118ce48cdbb24559013256a0dfb4",
-      "title": "build(deps): bump com.android.application from 9.5.2 to 9.5.3 in /apps/vpn-shop/android in the android-user-minor group",
-      "ecosystem": "gradle",
-      "security": false,
-      "createdAt": "2026-11-30T03:27:32Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 516,
@@ -326,6 +325,12 @@
       "action": "reopen-refused",
       "number": 514,
       "reopenAfter": "2026-12-01T23:51:51.389Z"
+    },
+    {
+      "at": "2026-12-01T00:57:26.311Z",
+      "action": "reopen-requested",
+      "number": 515,
+      "reason": "promoted"
     }
   ]
 }
