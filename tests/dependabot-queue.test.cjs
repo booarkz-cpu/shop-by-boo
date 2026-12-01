@@ -589,3 +589,26 @@ test('a merged candidate is retired and an unreadable outcome keeps the saved in
   assert.deepEqual(unreadable.mock.comments, []);
   assert.equal(unreadable.state().deferred[0].number, 2);
 });
+
+test('the committed queue snapshot matches the closed Dependabot pulls after #515', () => {
+  const state = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/dependabot-queue.json'), 'utf8'));
+  assert.equal(state.schema, 2);
+  assert.equal(state.active, null);
+  assert.deepEqual(state.deferred.map((item) => [item.number, item.sha, item.status]), [
+    [512, '254f134511dfd47cff12d62d4f4e45b32479f8ab', 'waiting'],
+    [513, 'b5afeb61aceea8690157b79e96e00c6cee0ec350', 'waiting'],
+    [514, 'f915ca631cd53dec5c492ffebf5cd7e7564082c9', 'waiting'],
+    [516, '37a30402fddea31b8c6106cfbd13c2e7a701f296', 'waiting'],
+    [518, '3633c1aa53f827f6a3985c54edc980b7cc2ff869', 'waiting'],
+    [517, 'a3ae192c303193b44542458ad1253b31da9d36d8', 'waiting'],
+  ]);
+  assert.equal(state.deferred.some((item) => item.number === 515), false);
+  const merged = state.history.filter((item) => item.number === 515 && item.action === 'merge');
+  assert.equal(merged.length, 1);
+  assert.match(merged[0].reason, /675775edb86ee36436462fbe7f007b9e0d12d6ce/);
+  assert.match(merged[0].reason, /64407c0e8c896e2ed206d0d42e4d3eb37166ce01/);
+  assert.equal(state.deferred.find((item) => item.number === 518).reopenAfter, undefined);
+  for (const number of [512, 513, 514, 516, 517]) {
+    assert.equal(typeof state.deferred.find((item) => item.number === number).reopenAfter, 'string');
+  }
+});

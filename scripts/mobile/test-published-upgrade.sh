@@ -17,11 +17,15 @@ upgraded_packages=()
 
 # Limit privileged operations to an emulator. The signed apps are non-debuggable, so
 # only a rootable image can place and read a marker in the real private data directory.
+# adbd drops root on reboot. The standalone client check runs after that reboot.
+ensure_emulator_root() {
+  adb root
+  timeout 60 adb wait-for-device
+  [[ $(adb shell id -u | tr -d '\r') == 0 ]] || fail "Use an AOSP or Google APIs emulator that supports adb root"
+}
 [[ $(adb shell getprop ro.kernel.qemu | tr -d '\r') == 1 ||
    $(adb shell getprop ro.boot.qemu | tr -d '\r') == 1 ]] || fail "Expected a disposable Android emulator"
-adb root
-timeout 60 adb wait-for-device
-[[ $(adb shell id -u | tr -d '\r') == 0 ]] || fail "Use an AOSP or Google APIs emulator that supports adb root"
+ensure_emulator_root
 
 verify_pair() {
   local dir=$1 name=$2 package=$3 cert hash identity actual_id code version
@@ -74,6 +78,7 @@ check_upgrade() {
   if grep -Fxq "package:$package" <<< "$installed"; then fail "$package: use a clean emulator"; fi
   adb install "$previous/$name.apk"
   before=$(installed_identity "$package" "$old_code")
+  ensure_emulator_root
   marker="/data/user/0/$package/.corgi-upgrade-ci"
   token="$package-$old_code-$new_code-$RANDOM"
   adb shell "printf '%s' '$token' > '$marker'"

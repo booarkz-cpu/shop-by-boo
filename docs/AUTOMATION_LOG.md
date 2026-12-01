@@ -2,6 +2,19 @@
 
 Записи идут от новых к старым. Каждая содержит что сделано, чем проверено и что осталось.
 
+## 2026-12-01 — снимок очереди Dependabot после слияния #515
+
+- Post-merge CI gate на `64407c0e` success: [прогон 46560925544](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46560925544), job `142359017796`. Squash #515: голова `675775ed`, родитель `3d9a8c2c`.
+- Оперативное состояние ветки `automation/dependabot-queue` на `a684da47` (02:26Z): активный PR пуст. В очереди закрытые и не влитые #512, #513, #514, #516, #518, #517. Их SHA сверены с GitHub. Повторное открытие #512, #513, #514, #516 и #517 GitHub отклонил (HTTP 422); ближайшее окно — не раньше `reopenAfter`. #518 ждёт без этого окна. Открытых PR нет. PASS не менялся.
+
+## 2026-12-01 — ночная проверка ссылок не считает 503 и CDN релиза поломкой
+
+- Прогоны Documentation links с 24 по 30 ноября на `56b7ea88` падали в «External links over the network». Последний: [46456709050](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46456709050), 226 ссылок, 66 broken. Большая часть — HTTP 503 `github.com`. Загрузки `v28.161.0` перенаправлялись на `release-assets.githubusercontent.com`. 404 по-прежнему ошибка. Повторный 503 остаётся непроверенным, а не доказательством удалённой страницы. PASS не менялся.
+
+## 2026-12-01 — маркер обновления после перезагрузки снова требует root
+
+- Post-merge CI gate на `679d4bb2` success: [прогон 46530350706](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46530350706). Публикация мобильных обновлений дважды остановилась на эмуляторе: [46534473251](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46534473251) и [46534507811](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46534507811). Три APK обновились с сохранением UID. После перезагрузки `adb` потерял root, и запись `/data/user/0/shop.corgi.client/.corgi-upgrade-ci` для `client-v1.10.1` получила Permission denied. Публичный выпуск из-за этого не создан. PASS не менялся.
+
 ## 2026-12-01 — сборка PKCE уходит с очереди macos-latest
 
 - На `35574684` CI gate [46521164934](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46521164934) красный только из-за `ios: abandoned`. Job `142210007596` (`iOS • ios-admin PKCE build`) отменён в 01:06 Europe/Moscow без раннера и без шагов. На предыдущей голове так же отменён job `142192596956` (`ios-user`). Остальные задания gate, включая `macos-26-intel`, были success.

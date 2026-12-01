@@ -1,8 +1,92 @@
 {
-  "schema": 1,
-  "updatedAt": "2026-11-24T08:13:00Z",
+  "schema": 2,
+  "updatedAt": "2026-12-01T02:55:17Z",
   "active": null,
-  "deferred": [],
+  "deferred": [
+    {
+      "number": 512,
+      "ref": "dependabot/docker_compose/compose-images-b4f87b648f",
+      "sha": "254f134511dfd47cff12d62d4f4e45b32479f8ab",
+      "title": "build(deps): bump the compose-images group across 2 directories with 1 update",
+      "ecosystem": "docker_compose",
+      "security": false,
+      "createdAt": "2026-11-30T03:26:49Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422)",
+      "reopenAfter": "2026-12-01T22:46:27.861Z"
+    },
+    {
+      "number": 513,
+      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-94f3525a4b",
+      "sha": "b5afeb61aceea8690157b79e96e00c6cee0ec350",
+      "title": "build(deps-dev): bump the admin-minor group in /apps/lucy-admin/web with 2 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-11-30T03:27:23Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422)",
+      "reopenAfter": "2026-12-01T23:50:46.090Z"
+    },
+    {
+      "number": 514,
+      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-f7e75c87a2",
+      "sha": "f915ca631cd53dec5c492ffebf5cd7e7564082c9",
+      "title": "build(deps-dev): bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-11-30T03:27:26Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422)",
+      "reopenAfter": "2026-12-01T23:51:51.389Z"
+    },
+    {
+      "number": 516,
+      "ref": "dependabot/pip/services/support-pro/support-minor-e43ca0334f",
+      "sha": "37a30402fddea31b8c6106cfbd13c2e7a701f296",
+      "title": "build(deps): bump the support-minor group in /services/support-pro with 3 updates",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-11-30T03:27:58Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422)",
+      "reopenAfter": "2026-12-02T02:25:27.774Z"
+    },
+    {
+      "number": 518,
+      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-fa7f8e0ccb",
+      "sha": "3633c1aa53f827f6a3985c54edc980b7cc2ff869",
+      "title": "build(deps): bump the admin-minor group across 1 directory with 4 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-11-30T22:48:24Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 517,
+      "ref": "dependabot/pip/services/backend/backend-minor-433c3e6f0f",
+      "sha": "a3ae192c303193b44542458ad1253b31da9d36d8",
+      "title": "build(deps): bump the backend-minor group in /services/backend with 4 updates",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-11-30T03:28:01Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422)",
+      "reopenAfter": "2026-12-02T02:25:58.629Z"
+    }
+  ],
   "history": [
     {
       "at": "2026-11-23T20:07:00Z",
@@ -17,16 +101,256 @@
       "reason": "owner closed unmerged; one active pull request"
     },
     {
-      "at": "2026-11-23T21:09:54Z",
-      "action": "merge",
+      "at": "2026-11-23T20:35:42.940Z",
+      "action": "reopen",
       "number": 444,
-      "reason": "confirmed merged in GitHub"
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-23T20:36:16.134Z",
+      "action": "retry",
+      "number": 444,
+      "reason": "attempt 1"
+    },
+    {
+      "at": "2026-11-23T21:14:06.374Z",
+      "action": "reopen",
+      "number": 445,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-23T21:20:00Z",
+      "action": "defer",
+      "number": 445,
+      "reason": "reopen failed: branch had been deleted; branch restored, still waiting"
+    },
+    {
+      "at": "2026-11-24T00:34:46.725Z",
+      "action": "reopen",
+      "number": 445,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-24T00:37:42.448Z",
+      "action": "retry",
+      "number": 445,
+      "reason": "attempt 1"
     },
     {
       "at": "2026-11-24T01:38:38Z",
-      "action": "merge",
+      "action": "merged",
       "number": 445,
-      "reason": "confirmed merged in GitHub"
+      "reason": "squash-merged by Dependabot patch auto-merge; head 3398ad97, main ca20575b; not deferred"
+    },
+    {
+      "at": "2026-11-26T08:40:27.073Z",
+      "action": "defer",
+      "number": 481,
+      "reason": "one active pull request"
+    },
+    {
+      "at": "2026-11-26T08:40:27.073Z",
+      "action": "defer",
+      "number": 482,
+      "reason": "one active pull request"
+    },
+    {
+      "at": "2026-11-26T08:40:27.073Z",
+      "action": "defer",
+      "number": 483,
+      "reason": "one active pull request"
+    },
+    {
+      "at": "2026-11-26T08:45:34.380Z",
+      "action": "defer",
+      "number": 484,
+      "reason": "one active pull request"
+    },
+    {
+      "at": "2026-11-26T10:05:46.320Z",
+      "action": "reopen-requested",
+      "number": 481,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-26T10:05:46.320Z",
+      "action": "reopen-refused",
+      "number": 481,
+      "reopenAfter": "2026-11-27T10:05:46.320Z"
+    },
+    {
+      "at": "2026-11-26T10:07:06.039Z",
+      "action": "reopen-requested",
+      "number": 482,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-26T10:07:06.039Z",
+      "action": "reopen-refused",
+      "number": 482,
+      "reopenAfter": "2026-11-27T10:07:06.039Z"
+    },
+    {
+      "at": "2026-11-26T11:30:47.086Z",
+      "action": "reopen-requested",
+      "number": 483,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-26T11:30:47.086Z",
+      "action": "reopen-refused",
+      "number": 483,
+      "reopenAfter": "2026-11-27T11:30:47.086Z"
+    },
+    {
+      "at": "2026-11-26T11:31:15.909Z",
+      "action": "reopen-requested",
+      "number": 484,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-27T02:00:03Z",
+      "action": "superseded",
+      "number": 481,
+      "reason": "equivalent latest backend updates accepted via #497; main 46b20621533e0b505d655d48cdcf3c4fc328173e"
+    },
+    {
+      "at": "2026-11-27T02:00:03Z",
+      "action": "superseded",
+      "number": 482,
+      "reason": "lucide-react 1.81.0 for Lucy Admin accepted via #498; main 247a535b126995f5589e4298f6b296af08d5b484"
+    },
+    {
+      "at": "2026-11-27T02:00:03Z",
+      "action": "superseded",
+      "number": 483,
+      "reason": "lucide-react 1.81.0 for Cabinet/Mini App accepted via #499; main 534b716a05acef47737bccfb7785c057e60c5d5c"
+    },
+    {
+      "at": "2026-11-30T03:27:01.664Z",
+      "action": "defer",
+      "number": 512,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-11-30T03:27:41.765Z",
+      "action": "defer",
+      "number": 513,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-11-30T03:27:41.765Z",
+      "action": "defer",
+      "number": 514,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-11-30T03:27:41.765Z",
+      "action": "defer",
+      "number": 515,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-11-30T03:28:20.127Z",
+      "action": "defer",
+      "number": 516,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-11-30T03:28:20.127Z",
+      "action": "defer",
+      "number": 517,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-11-30T22:46:27.861Z",
+      "action": "reopen-requested",
+      "number": 512,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-30T22:46:27.861Z",
+      "action": "reopen-refused",
+      "number": 512,
+      "reopenAfter": "2026-12-01T22:46:27.861Z"
+    },
+    {
+      "at": "2026-11-30T22:47:02.054Z",
+      "action": "reopen-requested",
+      "number": 513,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-30T22:51:48.492Z",
+      "action": "keep",
+      "number": 513,
+      "reason": "recorded candidate was not open"
+    },
+    {
+      "at": "2026-11-30T23:23:51.218Z",
+      "action": "defer",
+      "number": 518,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-11-30T23:50:46.090Z",
+      "action": "reopen-requested",
+      "number": 513,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-30T23:50:46.090Z",
+      "action": "reopen-refused",
+      "number": 513,
+      "reopenAfter": "2026-12-01T23:50:46.090Z"
+    },
+    {
+      "at": "2026-11-30T23:51:51.389Z",
+      "action": "reopen-requested",
+      "number": 514,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-11-30T23:51:51.389Z",
+      "action": "reopen-refused",
+      "number": 514,
+      "reopenAfter": "2026-12-01T23:51:51.389Z"
+    },
+    {
+      "at": "2026-12-01T00:57:26.311Z",
+      "action": "reopen-requested",
+      "number": 515,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-12-01T02:25:12Z",
+      "action": "merge",
+      "number": 515,
+      "reason": "confirmed squash-merged; head 675775edb86ee36436462fbe7f007b9e0d12d6ce, main 64407c0e8c896e2ed206d0d42e4d3eb37166ce01; not deferred"
+    },
+    {
+      "at": "2026-12-01T02:25:27.774Z",
+      "action": "reopen-requested",
+      "number": 516,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-12-01T02:25:27.774Z",
+      "action": "reopen-refused",
+      "number": 516,
+      "reopenAfter": "2026-12-02T02:25:27.774Z"
+    },
+    {
+      "at": "2026-12-01T02:25:58.629Z",
+      "action": "reopen-requested",
+      "number": 517,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-12-01T02:25:58.629Z",
+      "action": "reopen-refused",
+      "number": 517,
+      "reopenAfter": "2026-12-02T02:25:58.629Z"
     }
   ]
 }
