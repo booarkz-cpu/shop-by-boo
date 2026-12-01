@@ -182,6 +182,20 @@ def test_external_links_in_acceptance_evidence_are_checked_separately_from_sourc
     assert links["https://shared.invalid/ref"] == [str((docs / "operator.md").relative_to(tmp_path))]
 
 
+def test_release_cdn_redirect_is_allowed_and_a_repeated_503_is_not_a_missing_page():
+    import runpy
+
+    checker = runpy.run_path(str(ROOT / "scripts/check-external-links.py"))
+    asset = "https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/file.ipa"
+    status, detail = checker["verdict"](asset, 302, "https://release-assets.githubusercontent.com/file")
+    assert status == "ok" and "release-assets.githubusercontent.com" in detail
+    assert checker["verdict"]("https://github.com/booarkz-cpu/shop-by-boo/blob/main/README.md", 404)[0] == "fail"
+    assert checker["verdict"]("https://example-moved.test/page", 301, "https://elsewhere.test/page")[0] == "fail"
+    assert checker["verdict"](asset, 503) is None
+    assert checker["exhausted"]("HTTP 503") == ("unverified", "HTTP 503")
+    assert checker["exhausted"]("HTTP 418")[0] == "fail"
+
+
 def test_mobile_guide_uses_platform_specific_happ_sources():
     text = (ROOT / "docs/ru/MOBILE_GUIDE.md").read_text(encoding="utf-8")
     assert "[Happ для Android](https://github.com/Happ-proxy/happ-android)" in text

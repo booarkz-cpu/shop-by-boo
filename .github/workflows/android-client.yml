@@ -60,8 +60,12 @@ jobs:
       - name: Unit tests, debug and release builds
         run: |
           set -euo pipefail
+          df -h
+          # --stacktrace: packageRelease has failed here with an empty
+          # IncrementalSplitterRunnable message. The trace names the cause
+          # (disk, heap, signing) instead of hiding it.
           bash scripts/ci/gradle-warm.sh --exec apps/vpn-client/android -- \
-            :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest --no-daemon
+            :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest --no-daemon --stacktrace
           bash scripts/mobile/build-xray-aar.sh --verify-apk \
             apps/vpn-client/android/app/build/outputs/apk/debug/app-debug.apk \
             apps/vpn-client/android/app/build/outputs/apk/release/*.apk
@@ -70,6 +74,13 @@ jobs:
         with:
           name: android-client-unit-tests
           path: apps/vpn-client/android/app/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: android-client-problems
+          path: apps/vpn-client/android/build/reports/problems/
           if-no-files-found: ignore
           retention-days: 7
       - name: Xray server for the runner (latest release, SHA-256 from its .dgst)
