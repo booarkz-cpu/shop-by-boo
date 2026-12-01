@@ -1,19 +1,7 @@
 {
   "schema": 2,
   "updatedAt": "2026-12-01T02:25:58.629Z",
-  "active": {
-    "number": 517,
-    "ref": "dependabot/pip/services/backend/backend-minor-433c3e6f0f",
-    "sha": "a3ae192c303193b44542458ad1253b31da9d36d8",
-    "title": "build(deps): bump the backend-minor group in /services/backend with 4 updates",
-    "ecosystem": "pip",
-    "security": false,
-    "createdAt": "2026-11-30T03:28:01Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "active": null,
   "deferred": [
     {
       "number": 512,
@@ -83,6 +71,20 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 517,
+      "ref": "dependabot/pip/services/backend/backend-minor-433c3e6f0f",
+      "sha": "a3ae192c303193b44542458ad1253b31da9d36d8",
+      "title": "build(deps): bump the backend-minor group in /services/backend with 4 updates",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-11-30T03:28:01Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422)",
+      "reopenAfter": "2026-12-02T02:25:58.629Z"
     }
   ],
   "history": [
@@ -337,6 +339,12 @@
       "action": "reopen-requested",
       "number": 517,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-01T02:25:58.629Z",
+      "action": "reopen-refused",
+      "number": 517,
+      "reopenAfter": "2026-12-02T02:25:58.629Z"
     }
   ]
 }
