@@ -1,18 +1,18 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-01T01:56:22.006Z",
+  "updatedAt": "2026-12-01T02:25:27.774Z",
   "active": {
-    "number": 515,
-    "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-546a37b3a6",
-    "sha": "675775edb86ee36436462fbe7f007b9e0d12d6ce",
-    "title": "build(deps): bump com.android.application from 9.5.2 to 9.5.3 in /apps/vpn-shop/android in the android-user-minor group",
-    "ecosystem": "gradle",
+    "number": 516,
+    "ref": "dependabot/pip/services/support-pro/support-minor-e43ca0334f",
+    "sha": "37a30402fddea31b8c6106cfbd13c2e7a701f296",
+    "title": "build(deps): bump the support-minor group in /services/support-pro with 3 updates",
+    "ecosystem": "pip",
     "security": false,
-    "createdAt": "2026-11-30T03:27:32Z",
+    "createdAt": "2026-11-30T03:27:58Z",
     "status": "active",
     "attempts": 0,
     "conflicts": 0,
-    "note": ""
+    "note": "deferred while another pull request is open"
   },
   "deferred": [
     {
@@ -56,19 +56,6 @@
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422)",
       "reopenAfter": "2026-12-01T23:51:51.389Z"
-    },
-    {
-      "number": 516,
-      "ref": "dependabot/pip/services/support-pro/support-minor-e43ca0334f",
-      "sha": "37a30402fddea31b8c6106cfbd13c2e7a701f296",
-      "title": "build(deps): bump the support-minor group in /services/support-pro with 3 updates",
-      "ecosystem": "pip",
-      "security": false,
-      "createdAt": "2026-11-30T03:27:58Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 517,
@@ -330,6 +317,12 @@
       "at": "2026-12-01T00:57:26.311Z",
       "action": "reopen-requested",
       "number": 515,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-12-01T02:25:27.774Z",
+      "action": "reopen-requested",
+      "number": 516,
       "reason": "promoted"
     }
   ]
