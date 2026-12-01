@@ -1,19 +1,7 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-01T03:52:37.757Z",
-  "active": {
-    "number": 518,
-    "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-fa7f8e0ccb",
-    "sha": "fa36320e397dfd4c094a9586d2299351df72a46e",
-    "title": "build(deps): bump the admin-minor group across 1 directory with 4 updates",
-    "ecosystem": "npm_and_yarn",
-    "security": false,
-    "createdAt": "2026-11-30T22:48:24Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": ""
-  },
+  "updatedAt": "2026-12-01T04:20:24.255Z",
+  "active": null,
   "deferred": [
     {
       "number": 512,
