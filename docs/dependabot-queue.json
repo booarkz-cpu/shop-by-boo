@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-01T03:22:50.661Z",
+  "updatedAt": "2026-12-01T03:23:21.457Z",
   "active": {
     "number": 518,
     "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-fa7f8e0ccb",
