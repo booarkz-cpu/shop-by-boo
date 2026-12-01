@@ -4,6 +4,16 @@
 отменённое владельцем получает статус `RETIRED_BY_OWNER` с причиной и ссылкой на решение. Проверка в CI
 (`scripts/audit/requirements_register.py --check`) не пропускает исчезнувшее или изменённое требование.
 
+## 2026-12-01 · журнал уже принятых требований
+
+Счётчик PASS не менялся: 225 из 657. Ниже записи, которых не было в этом журнале на момент приёмки. Статусы не пересматривались.
+
+- REQ-QA-0007 уже PASS с [PR №500](https://github.com/booarkz-cpu/shop-by-boo/pull/500) (`626cc979672b4c387ea48a711c4e2fa4016e0066`). Карта Docker-аудита в `docs/DOCKER_ACCEPTANCE.md` связывает Dockerfile и multi-arch сборки, профили Compose, тома и восстановление, сети и порты, healthcheck, restart/read-only/non-root, секреты, чистые PostgreSQL 19/Alembic и маскирование логов с исполняемыми проверками.
+- REQ-QA-0031 уже PASS с [PR №501](https://github.com/booarkz-cpu/shop-by-boo/pull/501) (`dfb1ca00082c7aba54c6ec32376ca1049506ebdd`). Постоянные ссылки `releases/latest/download` в трёх README и трёх Wiki-страницах Mobile указывают на три APK, которые публикует `mobile-release.yml`. Живая проверка сверяет имена, ненулевой размер и sha256. На приёмке v28.161.0 подтверждены corgi-lusi-android.apk (160292276 B, 84ffb596…), corgi-lusi-android-admin.apk (9760473 B, 8bdec403…) и corgi-lusi-client.apk (159049531 B, c812d056…).
+- REQ-QA-0034 уже PASS с [PR №503](https://github.com/booarkz-cpu/shop-by-boo/pull/503) (`26da8dd6fe7fa4d4d7d5ee5c3ba7da1aeac48df7`). Экспорт Wiki сохраняет 36 языковых страниц, Home и боковое меню. Регрессия проверяет переходы внутри языка, смену языка и отказ при битой ссылке. Публикация на github.com учитывается отдельно.
+- REQ-QA-0035 уже PASS с [PR №504](https://github.com/booarkz-cpu/shop-by-boo/pull/504) (`0bc4385ffbc1073f00cf47612b3b8ca96651b845`). В трёх README есть установка из тега выпуска, обновление, восстановление `.vpb` и загрузки приложений. Регламент проверяет контрольную сумму до расшифровки. Реальная установка на VPS и подпись iOS учитываются отдельно.
+- REQ-DOC-0001 и REQ-DOC-0008 уже PASS с [PR №510](https://github.com/booarkz-cpu/shop-by-boo/pull/510) (`56b7ea88c7d62e1bc67fc6527bc0c6edd9668788`). Полный README на трёх языках включает назначение, установку, обновление, Docker/VPS/Termux и семь мобильных загрузок с SHA-256. На голове PR `a53a45f001c84b70390da26c9e71a90a9e6196fc` CI [45976511356](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45976511356) — 28/28. На main `34a436d9aa0f25d68d93ccdacd19b339fe7623d2` CI [45980692980](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45980692980) — 28/28.
+
 ## 2026-11-26 · ночные задания GitHub Actions
 
 - REQ-DOC-0011 переведено в PASS по журналам двух состоявшихся запусков на GitHub-hosted Ubuntu 24.04. Для аудита проверены SHA коммита, содержимое ZIP и результаты семи команд. Для проверки обновлений Android сопоставлены тег, закреплённая ревизия и результат шага. [Аудит](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45807443215/job/139866286052) · [Проверка обновлений](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45819915923/job/139909208792)
