@@ -114,7 +114,9 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     for requirement in accepted:
         assert requirement in journal
         assert status[requirement]['status'] == 'PASS'
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 225
+    assert status['REQ-GOV-0007']['status'] == 'PASS'
+    assert 'docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md' in status['REQ-GOV-0007']['evidence']
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 226
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

@@ -11,20 +11,20 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **225** — 34.2%.
+- Подтверждено (`PASS`): **226** — 34.4%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 225 | Проверено, доказательство указано |
+| `PASS` | 226 | Проверено, доказательство указано |
 | `PARTIAL` | 252 | Сделано частично, остаток описан |
-| `NOT_IMPLEMENTED` | 25 | Функции нет |
+| `NOT_IMPLEMENTED` | 24 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
 | `NOT_TESTED` | 153 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Правила работы и приёмка | 125 | 13 | 7 | 0 | 102 |
+| Правила работы и приёмка | 125 | 14 | 7 | 0 | 102 |
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 12 | 19 | 0 | 0 |
@@ -90,12 +90,13 @@
 
 > docs/PROJECT_BALANCED_DEVELOPMENT.md; docs/PROJECT_WORKLOAD_MATRIX.md; docs/PROJECT_COMPLETION_MATRIX.md.
 
-### REQ-GOV-0007 — `NOT_IMPLEMENTED`
+### REQ-GOV-0007 — `PASS`
 
 - Источник: Часть I → Acceptance Checklist → File (строка 862). Продукт: Все три.
 - Платформы: all products.
 - Названные файлы: `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` — есть (`docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`).
-- Примечание: docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md ещё нет.
+- Доказательство: `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`; `scripts/audit/run_full_audit.py`; `tests/test_full_audit.py`.
+- Примечание: 01.12.2026. Файл docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md уже есть: 657 строк с колонками ID, исходная формулировка, раздел, критерии, зависимости, статус, ссылка на код, тест, доказательство, дата и версия. Статусы копируются из status.json. Дата и версия остаются «—», если строка не перепринималась отдельно: выдуманная дата приёмки не подставляется. validate_acceptance_inventory отклоняет пропуск, дубль и расхождение формулировки. Прежняя пометка «файла ещё нет» была устаревшей.
 
 > docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md
 

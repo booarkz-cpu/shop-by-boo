@@ -3541,10 +3541,14 @@
     "note": "docs/PROJECT_BALANCED_DEVELOPMENT.md, PROJECT_WORKLOAD_MATRIX.md, PROJECT_COMPLETION_MATRIX.md ещё нет."
   },
   "REQ-GOV-0007": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
+    "status": "PASS",
+    "evidence": [
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_full_audit.py"
+    ],
     "platforms": "all products",
-    "note": "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md ещё нет."
+    "note": "01.12.2026. Файл docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md уже есть: 657 строк с колонками ID, исходная формулировка, раздел, критерии, зависимости, статус, ссылка на код, тест, доказательство, дата и версия. Статусы копируются из status.json. Дата и версия остаются «—», если строка не перепринималась отдельно: выдуманная дата приёмки не подставляется. validate_acceptance_inventory отклоняет пропуск, дубль и расхождение формулировки. Прежняя пометка «файла ещё нет» была устаревшей."
   },
   "REQ-GOV-0015": {
     "status": "NOT_IMPLEMENTED",

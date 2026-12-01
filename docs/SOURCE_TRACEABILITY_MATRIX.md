@@ -200,7 +200,7 @@
 | `REQ-QA-0022` | Часть I → Screenshot Coverage → Metadata; L844; `3247d471c9bb` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
 | `REQ-GOV-0005` | Часть I → Balanced Development → Rule; L851; `2874de9abda0` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
 | `REQ-GOV-0006` | Часть I → Balanced Development → Documents; L855; `c6d1b86c66c9` | `NOT_IMPLEMENTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
-| `REQ-GOV-0007` | Часть I → Acceptance Checklist → File; L862; `13178aecad9c` | `NOT_IMPLEMENTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
+| `REQ-GOV-0007` | Часть I → Acceptance Checklist → File; L862; `13178aecad9c` | `PASS` | Не сопоставлено | `scripts/audit/run_full_audit.py`; `tests/test_full_audit.py` | `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` | Не сопоставлен |
 | `REQ-GOV-0008` | Часть I → Acceptance Checklist → Fields; L866; `0176902138c6` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
 | `REQ-GOV-0009` | Часть I → Acceptance Checklist → Statuses; L870; `5ce1f8e8e6fd` | `PASS` | Не сопоставлено | `scripts/audit/requirements_register.py` | Не сопоставлено | Не сопоставлен |
 | `REQ-GOV-0010` | Часть I → Acceptance Checklist → Rules; L874; `7abb52b89462` | `PASS` | Не сопоставлено | `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py` | Не сопоставлено | Не сопоставлен |
