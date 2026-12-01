@@ -115,8 +115,14 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
         assert requirement in journal
         assert status[requirement]['status'] == 'PASS'
     assert status['REQ-GOV-0007']['status'] == 'PASS'
+    assert status['REQ-GOV-0008']['status'] == 'PASS'
     assert 'docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md' in status['REQ-GOV-0007']['evidence']
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 226
+    header = next(line for line in (ROOT / 'docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md').read_text().splitlines()
+                  if line.startswith('| ID |'))
+    for label in ('ID', 'Original wording', 'Description / section', 'Criteria', 'Dependencies',
+                  'Status', 'Code / evidence references', 'Test', 'Evidence note', 'Date', 'Version'):
+        assert label in header
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 227
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():
