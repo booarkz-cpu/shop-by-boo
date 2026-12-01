@@ -8,32 +8,32 @@
 
 ## Завантажити мобільні застосунки
 
-**[Завантажити свіжі версії застосунків](https://github.com/booarkz-cpu/shop-by-boo/releases?q=mobile-v)**. Мобільний випуск містить APK, пакети iOS та SHA-256 для кожного файла. Нижче наведено завантаження з дистрибутива магазину.
+**[Завантажити свіжі версії застосунків](https://github.com/booarkz-cpu/shop-by-boo/releases?q=mobile-v)**. Мобільний випуск містить APK, пакети iOS та SHA-256 для кожного файла. Нижче наведено файли цього випуску: магазин і Lucy Admin 3.9.2 (3920), клієнт 1.10.3 (1103).
 
 ### Android
 
 | Що ви хочете зробити | Завантаження |
 | --- | --- |
-| **Магазин** · придбати чи продовжити підписку та під’єднатися | [Завантажити APK](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-android.apk) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-android.apk.sha256) |
-| **Коргі Люсі: клієнт** · під’єднатися за наявним посиланням на підписку | [Завантажити APK](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.apk) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.apk.sha256) |
-| **Lucy Admin** · керувати власним магазином | [Завантажити APK](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-android-admin.apk) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-android-admin.apk.sha256) |
+| **Магазин** · придбати чи продовжити підписку та під’єднатися | [Завантажити APK](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-android.apk) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-android.apk.sha256) |
+| **Коргі Люсі: клієнт** · під’єднатися за наявним посиланням на підписку | [Завантажити APK](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-client.apk) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-client.apk.sha256) |
+| **Lucy Admin** · керувати власним магазином | [Завантажити APK](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-android-admin.apk) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-android-admin.apk.sha256) |
 
-Підписані APK для Android 8.0 і новіших версій. Посилання ведуть на останній стабільний випуск.
+Підписані APK для Android 8.0 і новіших версій. Посилання ведуть на поточний мобільний випуск `mobile-v3.9.2-3920-client-v1.10.3-1103`.
 
 Відкрийте завантажений APK на телефоні й підтвердьте встановлення. Для перевірки в Linux збережіть обидва файли в одному каталозі й виконайте, наприклад, `sha256sum -c corgi-lusi-client.apk.sha256`.
 
-Якщо у вас магазин або Lucy Admin версії 3.9.1 чи старішої або клієнт версії 1.10.2 чи старішої, установіть підписаний APK з мобільного випуску поверх попереднього застосунку. Видаляти застосунок не потрібно. Нова версія перевірятиме оновлення на GitHub у фоні. Android може попросити підтвердити встановлення.
+Уже встановлені магазин, Lucy Admin і клієнт порівнюють свій versionCode з маніфестом на GitHub і встановлюють цю збірку самі. Видаляти застосунок не потрібно. Android може попросити підтвердити встановлення.
 
 ### iOS
 
-У [випуску v28.161.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v28.161.0) є дві збірки кожного застосунку. Файли IPA для iPhone та iPad опубліковано **без підпису**. Для встановлення потрібні iOS або iPadOS версії 16.0 чи новішої, підпис Apple і відповідний профіль підготовки. ZIP містить застосунок для симулятора Xcode на Mac.
+У [мобільному випуску 3.9.2](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.2-3920-client-v1.10.3-1103) є дві збірки кожного застосунку. Файли IPA для iPhone та iPad опубліковано **без підпису**. Для встановлення потрібні iOS або iPadOS версії 16.0 чи новішої, підпис Apple і відповідний профіль підготовки. ZIP містить застосунок для симулятора Xcode на Mac.
 
 | Застосунок | Файли |
 | --- | --- |
-| **Магазин** | [IPA для пристрою](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/corgi_lusi_ios_user_3_9_0_unsigned.ipa) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/corgi_lusi_ios_user_3_9_0_unsigned.ipa.sha256)<br>[ZIP симулятора](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/corgi_lusi_ios_user_3_9_0_simulator.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/corgi_lusi_ios_user_3_9_0_simulator.zip.sha256) |
-| **Lucy Admin** | [IPA для пристрою](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/corgi_lusi_ios_admin_3_9_0_unsigned.ipa) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/corgi_lusi_ios_admin_3_9_0_unsigned.ipa.sha256)<br>[ZIP симулятора](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/corgi_lusi_ios_admin_3_9_0_simulator.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/corgi_lusi_ios_admin_3_9_0_simulator.zip.sha256) |
+| **Магазин** | [IPA для пристрою](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi_lusi_ios_user_3_9_2_unsigned.ipa) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi_lusi_ios_user_3_9_2_unsigned.ipa.sha256)<br>[ZIP симулятора](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi_lusi_ios_user_3_9_2_simulator.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi_lusi_ios_user_3_9_2_simulator.zip.sha256) |
+| **Lucy Admin** | [IPA для пристрою](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi_lusi_ios_admin_3_9_2_unsigned.ipa) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi_lusi_ios_admin_3_9_2_unsigned.ipa.sha256)<br>[ZIP симулятора](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi_lusi_ios_admin_3_9_2_simulator.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi_lusi_ios_admin_3_9_2_simulator.zip.sha256) |
 
-На iPhone можна також відкрити в Safari особистий кабінет свого магазину. [Мобільні застосунки](docs/wiki/uk/Mobile.md) · [Відомості про підпис випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/mobile-production-status.json).
+На iPhone можна також відкрити в Safari особистий кабінет свого магазину. [Мобільні застосунки](docs/wiki/uk/Mobile.md) · [Відомості про підпис випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/mobile-channel.json).
 
 ## Встановити магазин
 
@@ -105,14 +105,14 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v28.161.0 bash scripts/update-from-gith
 
 ## Версії та документація
 
-| Продукт | Випуск v28.161.0 | main |
+| Продукт | Архів v28.161.0 | Збірка для завантаження |
 | --- | --- | --- |
 | Магазин і Lucy Admin · Android та iOS | 3.9.0 | 3.9.2 |
 | VPN-клієнт · Android | 1.10.1 | 1.10.3 |
 | Backend · Python / PostgreSQL | 3.14 / 18.6 | 3.15 / 19.0 |
 | Support Pro · Alembic | `0008` | `0009` |
 
-Версія runtime/API — `21.5.1`. Ревізія бази магазину у випуску й основній гілці — `0094_store_subscriptions`. Дистрибутив і застосунки мають окремі версії. [Маніфест випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/remnawave_vpn_shop_v28_161_0_full_release_manifest.json) · [Історія змін](CHANGELOG.md) · [Попередня редакція README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.uk.md).
+Версія runtime/API — `21.5.1`. Ревізія бази магазину у випуску й основній гілці — `0094_store_subscriptions`. Завантажувані застосунки й маніфест автооновлення збігаються з вихідними текстами: магазин і Lucy Admin 3.9.2 (3920), клієнт 1.10.3 (1103), тег `mobile-v3.9.2-3920-client-v1.10.3-1103`. [Маніфест випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/remnawave_vpn_shop_v28_161_0_full_release_manifest.json) · [Історія змін](CHANGELOG.md) · [Попередня редакція README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.uk.md).
 
 | Завдання | Матеріали |
 | --- | --- |

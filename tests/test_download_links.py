@@ -37,11 +37,17 @@ def test_release_workflow_publishes_the_permanent_names():
 
 
 def test_every_download_link_points_to_a_produced_file():
-    docs = [ROOT / "README.md", ROOT / "README.en.md", ROOT / "README.uk.md", *sorted((ROOT / "docs/wiki").glob("*/Mobile.md"))]
+    check = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))
+    current = check["source_versions"]()
     produced = _produced()
-    for doc in docs:
-        expected = produced if doc.parent != ROOT else produced | {name + ".sha256" for name in produced}
-        assert set(LINK.findall(doc.read_text())) == expected, doc.relative_to(ROOT)
+    tagged = re.compile(re.escape(current["prefix"]) + r"([A-Za-z0-9._-]+)")
+    readmes = [ROOT / "README.md", ROOT / "README.en.md", ROOT / "README.uk.md"]
+    android = produced | {name + ".sha256" for name in produced}
+    for doc in readmes:
+        assert android <= set(tagged.findall(doc.read_text())), doc.name
+        assert not LINK.findall(doc.read_text())
+    for doc in sorted((ROOT / "docs/wiki").glob("*/Mobile.md")):
+        assert set(tagged.findall(doc.read_text())) == produced, doc.relative_to(ROOT)
 
 
 def test_readmes_offer_matching_device_simulator_and_checksum_links_in_the_first_section():
@@ -156,7 +162,8 @@ def test_mobile_packages_are_built_for_every_head_of_main():
 @pytest.mark.skipif(os.environ.get("RUN_LIVE_RELEASE_LINK_CHECK") != "1", reason="explicit live GitHub check")
 def test_live_readme_mobile_links_match_latest_published_release():
     """REQ-QA-0031: execute the standalone live audit used by Autonomous audit."""
-    result = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))["verify"]()
-    assert result["tag"].startswith("v")
+    checker = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))
+    result = checker["verify"]()
+    assert result["tag"] == checker["source_versions"]()["tag"]
     assert {asset["name"] for asset in result["assets"]} == _produced()
     assert len(result["ios_assets"]) == 4

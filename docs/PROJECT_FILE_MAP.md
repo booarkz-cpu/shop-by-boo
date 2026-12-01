@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2786**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2788**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2463,6 +2463,7 @@
 | [tests/load/shop.js](../tests/load/shop.js) | Проверки |
 | [tests/main_source.py](../tests/main_source.py) | Проверки |
 | [tests/mobile-client-release.test.cjs](../tests/mobile-client-release.test.cjs) | Проверки |
+| [tests/mobile-installed-feed.test.cjs](../tests/mobile-installed-feed.test.cjs) | Проверки |
 | [tests/mobile-publish-channel.test.cjs](../tests/mobile-publish-channel.test.cjs) | Проверки |
 | [tests/passkey_browser_server.py](../tests/passkey_browser_server.py) | Проверки |
 | [tests/release-publisher.test.cjs](../tests/release-publisher.test.cjs) | Проверки |
@@ -2489,6 +2490,7 @@
 | [tests/test_app_config.py](../tests/test_app_config.py) | Проверки |
 | [tests/test_app_growth.py](../tests/test_app_growth.py) | Проверки |
 | [tests/test_app_login.py](../tests/test_app_login.py) | Проверки |
+| [tests/test_app_versions.py](../tests/test_app_versions.py) | Проверки |
 | [tests/test_architecture_docs.py](../tests/test_architecture_docs.py) | Проверки |
 | [tests/test_audit_changes.py](../tests/test_audit_changes.py) | Проверки |
 | [tests/test_audit_seal.py](../tests/test_audit_seal.py) | Проверки |
