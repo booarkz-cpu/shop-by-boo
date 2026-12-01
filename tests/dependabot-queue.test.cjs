@@ -595,7 +595,6 @@ test('the committed queue snapshot matches the closed Dependabot pulls after #51
   assert.equal(state.schema, 2);
   assert.equal(state.active, null);
   assert.deepEqual(state.deferred.map((item) => [item.number, item.sha, item.status]), [
-    [512, '254f134511dfd47cff12d62d4f4e45b32479f8ab', 'waiting'],
     [513, 'b5afeb61aceea8690157b79e96e00c6cee0ec350', 'waiting'],
     [514, 'f915ca631cd53dec5c492ffebf5cd7e7564082c9', 'waiting'],
     [516, '37a30402fddea31b8c6106cfbd13c2e7a701f296', 'waiting'],
@@ -603,12 +602,14 @@ test('the committed queue snapshot matches the closed Dependabot pulls after #51
     [517, 'a3ae192c303193b44542458ad1253b31da9d36d8', 'waiting'],
   ]);
   assert.equal(state.deferred.some((item) => item.number === 515), false);
+  assert.equal(state.deferred.some((item) => item.number === 512), false);
+  assert.equal(state.history.some((item) => item.number === 512 && item.action === 'superseded'), true);
   const merged = state.history.filter((item) => item.number === 515 && item.action === 'merge');
   assert.equal(merged.length, 1);
   assert.match(merged[0].reason, /675775edb86ee36436462fbe7f007b9e0d12d6ce/);
   assert.match(merged[0].reason, /64407c0e8c896e2ed206d0d42e4d3eb37166ce01/);
   assert.equal(state.deferred.find((item) => item.number === 518).reopenAfter, undefined);
-  for (const number of [512, 513, 514, 516, 517]) {
+  for (const number of [513, 514, 516, 517]) {
     assert.equal(typeof state.deferred.find((item) => item.number === number).reopenAfter, 'string');
   }
 });

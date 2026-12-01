@@ -64,7 +64,7 @@
 | Перенос и откат обеих баз | PostgreSQL 18.7 | `ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff` | [PostgreSQL License](https://github.com/postgres/postgres/blob/REL_18_7/COPYRIGHT) |
 | Чтение старых томов при переносе | PostgreSQL 16.15 | `721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea` | [PostgreSQL License](https://github.com/postgres/postgres/blob/REL_16_15/COPYRIGHT) |
 | Отдельная база плана Remnawave | PostgreSQL 18.4 | `a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636` | [PostgreSQL License](https://github.com/postgres/postgres/blob/REL_18_4/COPYRIGHT) |
-| Магазин и Support Pro | Redis Open Source 8.10.3 | `71885d8cc6e42f2bc0aa2eb853bfc4be200b5108a46ac50e117ae1df0531fb80` | [RSALv2, SSPLv1 или GNU AGPLv3 по выбору](https://github.com/redis/redis/blob/8.10.3/LICENSE.txt) |
+| Магазин и Support Pro | Redis Open Source 8.12.0 | `5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483` | [RSALv2, SSPLv1 или GNU AGPLv3 по выбору](https://github.com/redis/redis/blob/8.12.0/LICENSE.txt) |
 | Сборка трёх веб-приложений | Node.js 26.13.1 | `6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5` | [MIT для Node.js](https://github.com/nodejs/node/blob/v26.13.1/LICENSE) |
 | Обслуживание трёх веб-приложений | nginx 1.30.7 | `3bc3836dc0be3b811f238210360bf8e7ca8a2d0effdae46160bf1f3578710051` | [BSD-2-Clause](https://github.com/nginx/nginx/blob/release-1.30.7/LICENSE) |
 | Автономный Support Pro, снимок до #470 | nginx 1.30.5 | `985220252f3863977e468f611ef118ebd01421289dd86ee1ae99cb068c3bce2b` | [BSD-2-Clause](https://github.com/nginx/nginx/blob/release-1.30.5/LICENSE) |
