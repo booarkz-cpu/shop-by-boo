@@ -12,8 +12,10 @@ What counts as a problem:
 * a redirect to a different host that is not in ``ALLOWED_REDIRECTS`` (a moved resource);
 * an unexpected HTTP status that persists after ``--retries``.
 
-Individual transport failures are reported as unverified. An unusable client or a run in which no
-server returned an HTTP response exits with status 2.
+HTTP 500/502/503/504 after the retries is unverified, the same as a transport failure: the host
+did not show that the page is gone. GitHub release files may redirect to
+``release-assets.githubusercontent.com``. Individual transport failures are reported as unverified.
+An unusable client or a run in which no server returned an HTTP response exits with status 2.
 
 Badge images (``img.shields.io``) and ``example.com``/``*.example.*``/``*.ДОМЕН`` placeholders are
 skipped: they are documentation fixtures, not links to check.
@@ -38,8 +40,14 @@ SKIP_DIRS = {"node_modules", ".git", "dist", ".next", "archive"}
 VERBATIM = ("docs/prompts/", "docs/REQUIREMENTS_MASTER_REGISTER.md")
 HOSTS_SKIPPED = {"img.shields.io", "badgen.net", "shields.io", "localhost", "127.0.0.1"}
 # Hosts a link may legitimately be redirected to when the site moved to a canonical address.
+GITHUB_RELEASE_HOSTS = {
+    "release-assets.githubusercontent.com",
+    "objects.githubusercontent.com",
+    "github-releases.githubusercontent.com",
+}
+UNAVAILABLE = {500, 502, 503, 504}
 ALLOWED_REDIRECTS = {
-    "github.com": {"docs.github.com", "github.blog"},
+    "github.com": {"docs.github.com", "github.blog", *GITHUB_RELEASE_HOSTS},
     # The console is behind Google sign-in: an anonymous GET is redirected to the login page on purpose.
     "console.firebase.google.com": {"accounts.google.com"},
     "console.cloud.google.com": {"accounts.google.com"},
@@ -100,6 +108,34 @@ def collect(only: str) -> dict[str, list[str]]:
     return found
 
 
+def verdict(url: str, code: int, location: str = "") -> tuple[str, str] | None:
+    """Classify one HTTP response. None means the same URL should be requested again."""
+    if code in (404, 410):
+        return "fail", f"HTTP {code}"
+    if code in (301, 302, 303, 307, 308):
+        source_host = (urlsplit(url).hostname or "").lower()
+        target_host = (urlsplit(location).hostname or source_host).lower()
+        allowed = {host.lower() for host in ALLOWED_REDIRECTS.get(source_host, set())}
+        if target_host != source_host and target_host not in allowed:
+            return "fail", f"redirects to {target_host}"
+        return "ok", f"HTTP {code} → {location[:80]}"
+    if 200 <= code < 400:
+        return "ok", f"HTTP {code}"
+    if code in (400, 401, 403, 429, 405):
+        return "skip", f"HTTP {code} (host answers, request needs a parameter or access)"
+    if code in UNAVAILABLE:
+        return None
+    return "fail", f"HTTP {code}"
+
+
+def exhausted(last: str) -> tuple[str, str]:
+    """A repeated 5xx is an outage, not proof that the page was removed."""
+    number = last.removeprefix("HTTP ")
+    if number.isdigit() and int(number) in UNAVAILABLE:
+        return "unverified", last
+    return "fail", last or "unreachable"
+
+
 def probe(url: str, timeout: float, retries: int) -> tuple[str, str]:
     """Check one URL, keeping cookies and retries isolated from other URLs."""
     headers = {"User-Agent": "corgi-doc-link-check/1.0 (+https://github.com/booarkz-cpu/shop-by-boo)"}
@@ -119,22 +155,12 @@ def probe(url: str, timeout: float, retries: int) -> tuple[str, str]:
                     return "unverified", f"unverified: {type(exc).__name__}"
                 continue
             code = response.status_code
-            if code in (404, 410):
-                return "fail", f"HTTP {code}"
-            if code in (301, 302, 303, 307, 308):
-                location = response.headers.get("location", "")
-                source_host = urlsplit(url).hostname or ""
-                target_host = urlsplit(location).hostname or source_host
-                allowed = ALLOWED_REDIRECTS.get(source_host, set())
-                if target_host != source_host and target_host not in allowed:
-                    return "fail", f"redirects to {target_host}"
-                return "ok", f"HTTP {code} → {location[:80]}"
-            if 200 <= code < 400:
-                return "ok", f"HTTP {code}"
-            if code in (400, 401, 403, 429, 405):
-                return "skip", f"HTTP {code} (host answers, request needs a parameter or access)"
-            last = f"HTTP {code}"
-    return "fail", last or "unreachable"
+            decision = verdict(url, code, response.headers.get("location", ""))
+            if decision is None:
+                last = f"HTTP {code}"
+                continue
+            return decision
+    return exhausted(last)
 
 
 def main() -> None:
