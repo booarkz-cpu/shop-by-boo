@@ -103,6 +103,20 @@ def test_tabular_changelog_requirement_preserves_all_prior_654_requirements():
     assert 'грамматических' in text and 'орфографических' in text
     assert hashlib.sha256(text.encode()).hexdigest()[:12] == entry['sha']
 
+def test_already_accepted_requirements_are_journaled_without_raising_pass():
+    journal = (ROOT / 'docs/REQUIREMENTS_CHANGELOG.md').read_text()
+    status = json.loads((ROOT / 'docs/requirements/status.json').read_text())
+    accepted = (
+        'REQ-QA-0007', 'REQ-QA-0031', 'REQ-QA-0034', 'REQ-QA-0035',
+        'REQ-DOC-0001', 'REQ-DOC-0008',
+    )
+    assert 'Счётчик PASS не менялся: 225 из 657' in journal
+    for requirement in accepted:
+        assert requirement in journal
+        assert status[requirement]['status'] == 'PASS'
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 225
+
+
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():
     import hashlib
 
