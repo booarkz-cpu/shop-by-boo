@@ -407,7 +407,13 @@ async function advanceInstalledFeed({github, context, core, root = process.cwd()
     if (uploaded.size !== data.length || uploaded.digest !== 'sha256:' + digest(data)) throw Error('Feed upload mismatch: ' + name);
     core.info(`${latest.tag_name}: ${name} now offers ${next.versionName} (${next.versionCode})`);
   }
-  await ensureClientRelease({github, repo, core, root, catalog: point.catalog, assets: packed.assets});
+  const client = await ensureClientRelease({github, repo, core, root, catalog: point.catalog, assets: packed.assets});
+  if (client === 'BLOCKED_OWNER') {
+    const tag = `client-v${point.catalog.client.versionName}`;
+    const message = `BLOCKED_OWNER: выпуск Obtainium ${tag} не создан, GitHub вернул 403. JSON обновления уже записан. Это не PASS.`;
+    core.warning(message);
+    await core.summary.addHeading('Obtainium').addRaw(message + '\n').write();
+  }
 }
 
 async function ensureClientRelease({github, repo, core, root, catalog, assets}) {
@@ -430,15 +436,21 @@ async function ensureClientRelease({github, repo, core, root, catalog, assets}) 
       throw Error(`${clientTag} manifest does not match the published client`);
     }
     core.info(`${clientTag} already matches the mobile client`);
-    return;
+    return 'present';
   }
   execFileSync('python3', ['scripts/audit/check_release_changelog.py', '--client-version', version.versionName], {cwd: root});
   const notes = fs.readFileSync(path.join(root, 'docs/releases', clientTag + '.md'), 'utf8');
   const sha = apkAsset.digest.slice(7);
   const body = notes.trimEnd() + `\n\n«Корги Люси: клиент» ${version.versionName} (versionCode ${version.versionCode}).\n\n` +
     `APK: \`${apkName}\` (SHA-256 \`${sha}\`). Obtainium: этот репозиторий, фильтр выпусков \`^client-v\`, фильтр APK \`^corgi-lusi-client\\.apk$\`.\n`;
-  const release = (await github.rest.repos.createRelease({...repo, tag_name: clientTag, target_commitish: catalog.source,
-    name: `Корги Люси: клиент ${version.versionName}`, body, draft: true, prerelease: false, make_latest: 'false'})).data;
+  let release;
+  try {
+    release = (await github.rest.repos.createRelease({...repo, tag_name: clientTag, target_commitish: catalog.source,
+      name: `Корги Люси: клиент ${version.versionName}`, body, draft: true, prerelease: false, make_latest: 'false'})).data;
+  } catch (error) {
+    if (error?.status !== 403 && error?.response?.status !== 403) throw error;
+    return 'BLOCKED_OWNER';
+  }
   const apk = await assetBytes(github, repo, apkAsset);
   const sidecar = checksum(sha, apkName);
   const tagged = manifest(repo, {tag: clientTag, client: version, family: catalog.family}, 'corgi-lusi-client', sha);
@@ -451,6 +463,7 @@ async function ensureClientRelease({github, repo, core, root, catalog, assets}) 
   const publishedRelease = (await github.rest.repos.updateRelease({...repo, release_id: release.id, draft: false, make_latest: 'false'})).data;
   if (publishedRelease.draft || publishedRelease.prerelease || publishedRelease.tag_name !== clientTag) throw Error('Client release was not published');
   core.info(`Published ${clientTag} from ${catalog.source}`);
+  return 'published';
 }
 
 module.exports = {advanceInstalledFeed, getBaselineTag, planChannel, publishChannel, verifyPublicChannel};

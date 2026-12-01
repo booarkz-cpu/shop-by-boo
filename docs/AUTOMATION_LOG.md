@@ -2,6 +2,11 @@
 
 Записи идут от новых к старым. Каждая содержит что сделано, чем проверено и что осталось.
 
+## 2026-12-01 — выпуск Obtainium client-v1.10.3 заблокирован владельцем
+
+- Три JSON на `releases/latest/download` уже отдают магазин и Lucy Admin 3.9.2 (3920) и клиент 1.10.3 (1103). Тег `client-v1.10.3` не создан: `POST /repos/booarkz-cpu/shop-by-boo/releases` вернул 403 `Resource not accessible by integration` (прогоны [46625062684](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46625062684) и [46636001870](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46636001870)).
+- Статус: **BLOCKED_OWNER**. Это не PASS. Отдельного ID в реестре требований нет, `status.json` не менялся, счётчик PASS не увеличен. Job `installed-feed` при таком 403 пишет предупреждение и сводку и не красится; любая другая ошибка шага по-прежнему останавливает job.
+
 ## 2026-12-01 — идентификаторы магазина и панели
 
 - REQ-SHOP-0001 и REQ-ADMIN-0001 были NOT_IMPLEMENTED: идентификаторы из промпта не были записаны как контракт. Теперь `vpn-shop` и `lucy-admin` указаны в `docs/architecture/SYSTEM_OVERVIEW.md` и проверены как каталоги `apps/`. Статус PASS. Счётчик PASS: 229 из 657. Полнота функций магазина и панели не менялась.
