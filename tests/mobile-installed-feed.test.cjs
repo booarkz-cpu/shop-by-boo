@@ -27,7 +27,7 @@ function asset(release, name, content) {
 asset.seq = 0;
 asset.blobs = {};
 
-test('the installed update feed adopts the mobile release without replacing its packages', async () => {
+function scenario(createRelease) {
   const mobile = {id: 7, tag_name: tag, draft: false, prerelease: false, assets: [], target_commitish: source};
   const names = ['corgi-lusi-android.apk', 'corgi-lusi-android-admin.apk', 'corgi-lusi-client.apk'];
   const ios = ['user', 'admin'].flatMap(role => [`corgi_lusi_ios_${role}_3_9_2_unsigned.ipa`, `corgi_lusi_ios_${role}_3_9_2_simulator.zip`]);
@@ -73,17 +73,22 @@ test('the installed update feed adopts the mobile release without replacing its 
         const item = asset(release, name, data);
         return Promise.resolve({data: item});
       },
-      createRelease: args => {
+      createRelease: createRelease || (args => {
         const created = {...args, id: 9, assets: [], draft: true, prerelease: false};
         releases.push(created);
         return Promise.resolve({data: created});
-      },
+      }),
       updateRelease: ({release_id}) => {
         const release = releases.find(item => item.id === release_id);
         release.draft = false;
         return Promise.resolve({data: release});
       },
     }}};
+  return {github, latest, names, deleted, releases, kept};
+}
+
+test('the installed update feed adopts the mobile release without replacing its packages', async () => {
+  const {github, latest, names, deleted, releases, kept} = scenario();
   const notes = [];
   await advanceInstalledFeed({github, context: {repo}, core: {info: message => notes.push(message)}});
   for (const name of names) {
@@ -102,4 +107,40 @@ test('the installed update feed adopts the mobile release without replacing its 
   assert.ok(client.assets.some(item => item.name === 'corgi-lusi-client.apk'));
   await advanceInstalledFeed({github, context: {repo}, core: {info() {}}});
   assert.equal(deleted.length, 3);
+});
+
+test('an existing Obtainium tag is left in place', async () => {
+  const {github, releases} = scenario();
+  let created = 0;
+  const original = github.rest.repos.createRelease;
+  github.rest.repos.createRelease = (...args) => { created += 1; return original(...args); };
+  const core = {info() {}};
+  await advanceInstalledFeed({github, context: {repo}, core});
+  await advanceInstalledFeed({github, context: {repo}, core});
+  assert.equal(created, 1);
+  assert.equal(releases.filter(item => item.tag_name === 'client-v1.10.3').length, 1);
+});
+
+test('GitHub 403 while creating the Obtainium release is BLOCKED_OWNER and keeps the update JSON', async () => {
+  const {github, latest, names} = scenario(() => Promise.reject(Object.assign(Error('Resource not accessible by integration'), {status: 403})));
+  const warnings = [];
+  const summary = [];
+  const core = {
+    info() {},
+    warning: message => warnings.push(message),
+    summary: {addHeading() { return this; }, addRaw(text) { summary.push(text); return this; }, write: async () => {}},
+  };
+  await advanceInstalledFeed({github, context: {repo}, core});
+  assert.match(warnings.join('\n'), /BLOCKED_OWNER/);
+  assert.match(summary.join('\n'), /BLOCKED_OWNER/);
+  for (const name of names) {
+    const feed = JSON.parse(asset.blobs[latest.assets.find(item => item.name === name.replace(/\.apk$/, '.json')).id]);
+    const version = name.endsWith('client.apk') ? catalog.client : catalog.family;
+    assert.equal(feed.versionCode, version.versionCode);
+  }
+});
+
+test('any other Obtainium error still fails the job after the update JSON is written', async () => {
+  const {github} = scenario(() => Promise.reject(Object.assign(Error('unavailable'), {status: 500})));
+  await assert.rejects(advanceInstalledFeed({github, context: {repo}, core: {info() {}, warning() {}, summary: {addHeading() { return this; }, addRaw() { return this; }, write: async () => {}}}}), /unavailable/);
 });
