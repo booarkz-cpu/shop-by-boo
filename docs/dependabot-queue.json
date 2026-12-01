@@ -1,10 +1,10 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-01T01:28:55.218Z",
+  "updatedAt": "2026-12-01T01:56:22.006Z",
   "active": {
     "number": 515,
     "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-546a37b3a6",
-    "sha": "3bff8681045a118ce48cdbb24559013256a0dfb4",
+    "sha": "675775edb86ee36436462fbe7f007b9e0d12d6ce",
     "title": "build(deps): bump com.android.application from 9.5.2 to 9.5.3 in /apps/vpn-shop/android in the android-user-minor group",
     "ecosystem": "gradle",
     "security": false,
@@ -12,7 +12,7 @@
     "status": "active",
     "attempts": 0,
     "conflicts": 0,
-    "note": "deferred while another pull request is open"
+    "note": ""
   },
   "deferred": [
     {
