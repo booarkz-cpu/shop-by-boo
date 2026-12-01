@@ -122,7 +122,7 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     for label in ('ID', 'Original wording', 'Description / section', 'Criteria', 'Dependencies',
                   'Status', 'Code / evidence references', 'Test', 'Evidence note', 'Date', 'Version'):
         assert label in header
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 227
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 229
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():
