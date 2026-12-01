@@ -23,7 +23,7 @@ def run(tmp_path, **env):
 
 
 def test_release_defaults_are_redis_8_and_caddy_2_11():
-    assert default("REDIS_IMAGE").startswith("redis:8.10-alpine@sha256:")
+    assert default("REDIS_IMAGE").startswith("redis:8.12-alpine@sha256:")
     assert default("CADDY_IMAGE").startswith("caddy:2.11-alpine@sha256:")
 
 
@@ -36,7 +36,7 @@ def test_old_pins_follow_the_release(tmp_path):
     assert f"REDIS_IMAGE={default('REDIS_IMAGE')}" in env and f"CADDY_IMAGE={default('CADDY_IMAGE')}" in env
     assert "POSTGRES_IMAGE=keep" in env and "DB_PASSWORD=x" in env
     assert f"REDIS_IMAGE={default('REDIS_IMAGE')}" in (tmp_path / ".env.images").read_text()
-    assert ".env: REDIS_IMAGE redis:7.4-alpine -> redis:8.10-alpine" in out.stdout
+    assert ".env: REDIS_IMAGE redis:7.4-alpine -> redis:8.12-alpine" in out.stdout
 
 
 def test_current_pins_bare_digests_and_owner_choice_are_kept(tmp_path):
