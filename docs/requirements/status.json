@@ -1548,9 +1548,13 @@
     "note": "После операции проверяются состояние в панели и открытый порт; Xray Checker проверяет подключение по расписанию. Проверки настоящим клиентом сразу после операции нет."
   },
   "REQ-ADMIN-0001": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
-    "note": "Идентификатор продукта `lucy-admin` из мастер-промпта в коде и документации не используется: панель называется «панель администратора»."
+    "status": "PASS",
+    "evidence": [
+      "docs/architecture/SYSTEM_OVERVIEW.md",
+      "apps/lucy-admin",
+      "tests/test_product_ids.py"
+    ],
+    "note": "01.12.2026. Идентификатор lucy-admin записан в docs/architecture/SYSTEM_OVERVIEW.md и совпадает с каталогом apps/lucy-admin. Это только идентификатор продукта, не полнота модулей панели."
   },
   "REQ-ADMIN-0002": {
     "status": "PARTIAL",
@@ -2045,9 +2049,13 @@
     "note": "Правило честности записано, тексты обещают только условия тарифов. Автоматической проверки всех текстов интерфейсов на лишние обещания нет."
   },
   "REQ-SHOP-0001": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
-    "note": "Идентификатор продукта `vpn-shop` из мастер-промпта в коде и документации не используется."
+    "status": "PASS",
+    "evidence": [
+      "docs/architecture/SYSTEM_OVERVIEW.md",
+      "apps/vpn-shop",
+      "tests/test_product_ids.py"
+    ],
+    "note": "01.12.2026. Идентификатор vpn-shop записан в docs/architecture/SYSTEM_OVERVIEW.md и совпадает с каталогом apps/vpn-shop. Это только идентификатор продукта, не объём магазина из REQ-SHOP-0002."
   },
   "REQ-SHOP-0002": {
     "status": "PARTIAL",
