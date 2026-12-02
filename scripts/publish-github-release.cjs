@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const {findReleaseIncludingDraft} = require('./github-release-lookup.cjs');
 const digest = data => 'sha256:' + crypto.createHash('sha256').update(data).digest('hex');
 const missing = error => error && error.status === 404;
 
@@ -40,9 +41,13 @@ async function publish({github, context, core, root = process.cwd()}) {
   if (!notesPath.startsWith(path.resolve(root) + path.sep)) throw new Error('Release notes path escapes checkout');
   const body = fs.readFileSync(notesPath, 'utf8');
   const tagRef = async () => (await github.rest.git.getRef({...repo, ref: `tags/${tag}`})).data.object;
+  let release = await findReleaseIncludingDraft(github, repo, tag);
+  if (release?.draft && release.target_commitish !== sha) throw new Error('Existing draft belongs to another commit');
+  if (release?.prerelease) throw new Error('A prerelease already uses this distribution tag');
   let ref;
   try { ref = await tagRef(); } catch (error) {
     if (!missing(error)) throw error;
+    if (release && !release.draft) throw new Error('Published release is missing its tag; refusing to recreate it');
     await github.rest.git.createRef({...repo, ref: `refs/tags/${tag}`, sha});
     // A tag just created is not always visible to the next read (v28.84.0 failed with 404 here): ask again a few times.
     for (let attempt = 1; ; attempt++) {
@@ -52,9 +57,6 @@ async function publish({github, context, core, root = process.cwd()}) {
       }
     }
   }
-  let release;
-  try { release = (await github.rest.repos.getReleaseByTag({...repo, tag})).data; }
-  catch (error) { if (!missing(error)) throw error; }
   if (ref.type !== 'commit') throw new Error('Existing tag does not point directly to a commit');
   if (ref.sha !== sha) {
     if (release && !release.draft) {

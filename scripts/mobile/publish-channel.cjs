@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const {findReleaseIncludingDraft} = require('../github-release-lookup.cjs');
 
 const branch = 'mobile-updates';
 const inventory = 'mobile-channel.json';
@@ -271,18 +272,6 @@ async function planChannel({github, context, directory = 'dist/mobile'}) {
   return {tag, baselineTag, needsUpgrade, needsPublish};
 }
 
-// Drafts may be absent from the tag lookup. A separate draft name per source lets the next
-// verified commit build the same version if main advances during a previous upload.
-async function findDraft(github, repo, tag) {
-  const found = await optional(github.rest.repos.getReleaseByTag({...repo, tag}));
-  if (found) return found;
-  for (let page = 1; ; page++) {
-    const list = (await github.rest.repos.listReleases({...repo, page, per_page: 100})).data;
-    const item = list.find(r => r.tag_name === tag);
-    if (item || list.length < 100) return item;
-  }
-}
-
 async function publishChannel({github, context, core, sha, runId, directory = 'dist/mobile', root = process.cwd()}) {
   const repo = context.repo, git = github.rest.git, releases = github.rest.repos;
   const current = async () => {
@@ -305,7 +294,7 @@ async function publishChannel({github, context, core, sha, runId, directory = 'd
     const notes = fs.readFileSync(path.join(root, 'docs/releases', tag + '.md'), 'utf8');
     const body = notes.trimEnd() + '\n\n' + downloadIndex(repo, local);
     const draftTag = 'mobile-draft-' + sha;
-    release = release || await findDraft(github, repo, draftTag);
+    release = release || await findReleaseIncludingDraft(github, repo, draftTag);
     const ref = await tagRef();
     if ((ref && (ref.object.type !== 'commit' || ref.object.sha !== sha)) ||
         (release && (!release.draft || release.target_commitish !== sha))) {
