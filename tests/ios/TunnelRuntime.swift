@@ -8,6 +8,14 @@ private struct Failure: Error, CustomStringConvertible {
     init(_ message: String) { description = message }
 }
 
+private func stage(_ name: String) {
+    // Direct stderr writes remain visible even if startup or native code stalls.
+    let message = Array("corgi-tunnel-runtime stage=\(name) pid=\(getpid())\n".utf8)
+    message.withUnsafeBytes { bytes in
+        _ = Darwin.write(STDERR_FILENO, bytes.baseAddress, bytes.count)
+    }
+}
+
 private func loopback(_ type: Int32, _ port: UInt16) throws -> Int32 {
     let fd = socket(AF_INET, type, 0)
     guard fd >= 0 else { throw Failure("socket: \(errno)") }
@@ -40,17 +48,22 @@ private func expect(_ fd: Int32, _ command: UInt8) throws {
 @main
 private enum TunnelRuntime {
     static func main() throws {
+        stage("entered-main")
         let ports = CommandLine.arguments.dropFirst().compactMap(UInt16.init)
         guard ports.count == 3 else { throw Failure("expected control, tunnel and endpoint ports") }
+        stage("connecting-control")
         let control = try loopback(SOCK_STREAM, ports[0])
+        stage("control-connected")
         defer { close(control) }
         let fd = try loopback(SOCK_DGRAM, ports[1])
+        stage("tunnel-fd-connected")
         defer { close(fd) }
         let endpoint = CorgiServer(name: "test", outbound: [
             "tag": "proxy-0", "protocol": "freedom", "settings": ["redirect": "127.0.0.1:\(ports[2])"],
         ])
         let config = CorgiXray.config([endpoint], selected: endpoint.name, bypassRussian: false)
         let yaml = CorgiXray.tunnelConfig()
+        stage("creating-engine")
         let engine = CorgiPacketEngine()
 
         let cancelled = engine.begin()
@@ -59,12 +72,15 @@ private enum TunnelRuntime {
             throw Failure("a cancelled subscription callback started the engine")
         }
         for cycle in 1...2 {
+            stage("starting-engine-\(cycle)")
             if let error = engine.start(engine.begin(), config: config, yaml: yaml, fd: fd) {
                 throw Failure("native start \(cycle): \(error)")
             }
+            stage("engine-started-\(cycle)")
             try sendMarker(fd, "ready-\(cycle)")
             try expect(control, 83) // S: traffic assertions completed
             if let error = engine.stop() { throw Failure("native stop \(cycle): \(error)") }
+            stage("engine-stopped-\(cycle)")
             guard fcntl(fd, F_GETFD) >= 0 else { throw Failure("hev closed its caller's fd") }
             try sendMarker(fd, "stopped-\(cycle)")
             try expect(control, 78) // N: the host observed shutdown

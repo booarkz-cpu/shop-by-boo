@@ -1,13 +1,17 @@
 """Exercise the simulator's real Swift/native engine using only loopback endpoints."""
 
+import argparse
 import contextlib
 import http.server
 import json
 import os
 import platform
+import re
+import signal
 import socket
 import struct
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -19,6 +23,10 @@ CLIENT = socket.inet_aton("198.18.0.2")
 SERVER = socket.inet_aton("192.0.2.53")
 FAMILY = struct.pack("!I", socket.AF_INET)
 QUESTION = b"\x05corgi\x04test\0\0\x01\0\x01"
+PREPARATION_TIMEOUT = 300
+STARTUP_TIMEOUT = 90
+DIAGNOSTIC_TIMEOUT = 30
+CLEANUP_TIMEOUT = 5
 
 
 class Endpoint(http.server.BaseHTTPRequestHandler):
@@ -31,52 +39,72 @@ class Endpoint(http.server.BaseHTTPRequestHandler):
         self.wfile.write(b"corgi tunnel")
 
 
-def simctl(*args):
-    return subprocess.check_output(["xcrun", "simctl", *args], text=True)
+def event(directory, stage, state, **details):
+    record = {"stage": stage, "state": state, **details}
+    line = json.dumps(record, sort_keys=True)
+    print(line, file=sys.stderr, flush=True)
+    with (directory / "stages.jsonl").open("a", encoding="utf-8") as stream:
+        stream.write(line + "\n")
 
 
-def simulator():
-    devices = json.loads(simctl("list", "devices", "available", "-j"))["devices"]
+def run_stage(directory, deadline, stage, args, *, check=True):
+    """Keep preparation/diagnostic commands within their shared wall-clock budget."""
+    started = time.monotonic()
+    remaining = deadline - started
+    if remaining <= 0:
+        event(directory, stage, "budget-exhausted")
+        raise TimeoutError(f"No time remains for {stage}")
+    event(directory, stage, "started", timeout_seconds=round(remaining, 3))
+    output = directory / f"{stage}.log"
+    errors = directory / f"{stage}.stderr.log"
+    result = None
+    try:
+        with output.open("w", encoding="utf-8") as stream, errors.open("w", encoding="utf-8") as stderr:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(f"No time remains for {stage}")
+            result = subprocess.run(args, stdout=stream, stderr=stderr,
+                                    timeout=remaining, check=check)
+        if time.monotonic() >= deadline:
+            raise TimeoutError(f"{stage} completed after its shared deadline")
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as exc:
+        event(directory, stage, "failed", elapsed_seconds=round(time.monotonic() - started, 3),
+              error=type(exc).__name__,
+              returncode=getattr(exc, "returncode", result.returncode if result is not None else None))
+        for path in (output, errors):
+            if path.exists():
+                print(path.read_text(encoding="utf-8", errors="replace")[-16000:], file=sys.stderr, flush=True)
+        raise
+    event(directory, stage, "completed", elapsed_seconds=round(time.monotonic() - started, 3),
+          returncode=result.returncode)
+    return output.read_text(encoding="utf-8", errors="replace")
+
+
+def simulator(directory, deadline):
+    devices = json.loads(run_stage(directory, deadline, "simulator-inventory",
+                                  ["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
     return next(d["udid"] for runtime, group in devices.items() if ".iOS-" in runtime
                 for d in group if d["name"].startswith("iPhone"))
 
 
-def simulator_ready(device, timeout):
-    """Wait only for the capability needed by this test: spawning a process."""
-    deadline = time.monotonic() + timeout
-    while True:
-        try:
-            subprocess.run(
-                ["xcrun", "simctl", "spawn", device, "/usr/bin/true"],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=15,
-            )
-            return True
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-            if time.monotonic() >= deadline:
-                return False
-            time.sleep(5)
+def boot_simulator(device, directory, deadline):
+    # A successful /usr/bin/true spawn does not prove that the simulator's runtime
+    # caches and full boot are ready for a Swift executable and its native imports.
+    # Apple documents this preparation in Xcode 26.4 release notes (170836966).
+    run_stage(directory, deadline, "runtime-cache",
+              ["xcrun", "simctl", "runtime", "dyld_shared_cache", "update", "--all"])
+    # An already booted device rejects `boot`; bootstatus is the authoritative gate.
+    run_stage(directory, deadline, "simulator-boot", ["xcrun", "simctl", "boot", device], check=False)
+    run_stage(directory, deadline, "simulator-bootstatus", ["xcrun", "simctl", "bootstatus", device, "-b"])
 
 
-def boot_simulator(device):
-    """Boot the runner device and rebuild it once only if process spawning fails."""
-    subprocess.run(["xcrun", "simctl", "boot", device], check=False)
-    if simulator_ready(device, 120):
-        return
-    subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)
-    subprocess.run(["xcrun", "simctl", "erase", device], check=True)
-    subprocess.run(["xcrun", "simctl", "boot", device], check=True)
-    if not simulator_ready(device, 180):
-        raise RuntimeError("iOS simulator cannot spawn a process after a clean boot")
-
-def compile_probe(exe):
+def compile_probe(exe, directory, deadline):
     frameworks = IOS / "Frameworks"
     xray = next((frameworks / "LibXray.xcframework").glob("ios-*-simulator/LibXray.framework"))
     hev = next((frameworks / "HevSocks5Tunnel.xcframework").glob("ios-*-simulator/libhev-socks5-tunnel.a"))
-    sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], text=True).strip()
-    subprocess.run([
+    sdk = run_stage(directory, deadline, "simulator-sdk",
+                    ["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"]).strip()
+    run_stage(directory, deadline, "compile-probe", [
         "xcrun", "swiftc", "-swift-version", "6", "-sdk", sdk,
         "-target", f"{platform.machine()}-apple-ios16.0-simulator",
         "-F", xray.parent, "-framework", "LibXray", "-framework", "NetworkExtension",
@@ -84,8 +112,97 @@ def compile_probe(exe):
         "-I", hev.parent / "Headers/HevSocks5Tunnel", hev, "-lresolv",
         IOS / "Shared/CorgiXray.swift", IOS / "CorgiTunnel/PacketTunnelProvider.swift",
         Path(__file__).with_name("TunnelRuntime.swift"), "-o", exe,
-    ], check=True)
-    subprocess.run(["codesign", "--force", "--sign", "-", exe], check=True)
+    ])
+    run_stage(directory, deadline, "sign-probe", ["codesign", "--force", "--sign", "-", exe])
+
+
+def wait_for_control(listener, probe, timeout=STARTUP_TIMEOUT):
+    """Report an early launcher exit without spending the whole startup allowance."""
+    deadline = time.monotonic() + timeout
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            code = probe.poll()
+            raise TimeoutError(f"simulator probe did not connect to host control port within {timeout}s "
+                               f"(simctl launcher exit status: {code if code is not None else 'still running'})")
+        listener.settimeout(min(0.2, remaining))
+        try:
+            control = listener.accept()[0]
+        except socket.timeout:
+            code = probe.poll()
+            if code is not None:
+                raise RuntimeError(f"simctl launcher exited with status {code} before the probe control connection")
+        else:
+            if time.monotonic() < deadline:
+                return control
+            control.close()
+
+
+def probe_pid(process_state, exe, *, exact_path=False):
+    """A basename is useful for sampling; only a unique full path permits killing."""
+    names = (str(exe),) if exact_path else (str(exe), exe.name)
+    candidates = []
+    for row in process_state.splitlines():
+        fields = row.split(maxsplit=4)
+        if len(fields) == 5 and fields[0].isdigit() and fields[4] in names:
+            candidates.append(int(fields[0]))
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def diagnose(directory, exe, device, probe):
+    """Collect only test/runner state; never print environment or process arguments."""
+    deadline = time.monotonic() + DIAGNOSTIC_TIMEOUT
+    process_state = run_stage(directory, deadline, "process-state",
+                              ["ps", "-ax", "-o", "pid=,ppid=,state=,etime=,comm="], check=False)
+    child_pid = probe_pid(process_state, exe)
+    markers = (directory / "probe.log").read_text(encoding="utf-8", errors="replace")
+    match = re.search(r"^corgi-tunnel-runtime stage=entered-main pid=(\d+)$", markers, re.MULTILINE)
+    # A unique executable in ps identifies a pre-main child too. Without one,
+    # sample only our launcher; an absent Swift marker is not a child exit status.
+    pid = child_pid if child_pid is not None else probe.pid
+    event(directory, "diagnostics", "started", device=device, launcher_pid=probe.pid,
+          probe_pid=child_pid, entered_main_pid=int(match[1]) if match else None,
+          sample_target="probe" if child_pid is not None else "launcher")
+    commands = [
+        ("startup-stack", ["sample", str(pid), "1", "-file", directory / "startup-stack.txt"]),
+        ("simulator-state", ["xcrun", "simctl", "list", "devices", "booted", "-j"]),
+        ("probe-load-commands", ["xcrun", "otool", "-l", exe]),
+        ("probe-dependencies", ["xcrun", "otool", "-L", exe]),
+    ]
+    for stage, args in commands:
+        try:
+            run_stage(directory, deadline, stage, args, check=False)
+        except (OSError, subprocess.SubprocessError):
+            # A failed diagnostic must preserve the original test exception.
+            pass
+        if time.monotonic() >= deadline:
+            break
+
+
+def cleanup_probe(directory, exe, probe):
+    """Bound cleanup without hiding the original failure or killing another probe."""
+    deadline = time.monotonic() + CLEANUP_TIMEOUT
+    try:
+        state = run_stage(directory, deadline, "cleanup-process-state",
+                          ["ps", "-ax", "-o", "pid=,ppid=,state=,etime=,comm="], check=False)
+        child_pid = probe_pid(state, exe, exact_path=True)
+        if child_pid is None:
+            event(directory, "probe-cleanup", "unconfirmed", reason="no unique full executable path")
+        else:
+            try:
+                os.kill(child_pid, signal.SIGKILL)
+                event(directory, "probe-cleanup", "kill-sent", probe_pid=child_pid)
+            except ProcessLookupError:
+                event(directory, "probe-cleanup", "already-exited", probe_pid=child_pid)
+    except Exception as exc:
+        print(f"iOS child cleanup incomplete: {type(exc).__name__}", file=sys.stderr, flush=True)
+    try:
+        if probe.poll() is None:
+            probe.kill()
+            probe.wait(timeout=max(0, deadline - time.monotonic()))
+        event(directory, "launcher-cleanup", "exited", returncode=probe.returncode)
+    except Exception as exc:
+        print(f"iOS launcher cleanup incomplete: {type(exc).__name__}", file=sys.stderr, flush=True)
 
 
 def datagram(query):
@@ -115,7 +232,7 @@ def check_dns(link, peer, dns, cycle):
     assert ip[offset + 8:offset + length] == answer, "DNS answer did not reach the external fd"
 
 
-def traffic(exe, device):
+def traffic(exe, device, directory):
     with contextlib.ExitStack() as stack:
         web = stack.enter_context(http.server.ThreadingHTTPServer(("127.0.0.1", 0), Endpoint))
         threading.Thread(target=web.serve_forever, daemon=True).start()
@@ -128,23 +245,21 @@ def traffic(exe, device):
         listener = stack.enter_context(socket.socket())
         listener.bind(("127.0.0.1", 0))
         listener.listen()
-        # Simulator process launch may be slow on shared macOS runners.
-        # Keep a bounded deadline and report an early process exit distinctly.
-        listener.settimeout(90)
         dns.settimeout(15)
         link.settimeout(15)
+        output = stack.enter_context((directory / "probe.log").open("w", encoding="utf-8"))
+        launched = time.monotonic()
         probe = subprocess.Popen(["xcrun", "simctl", "spawn", device, exe,
-                                  str(listener.getsockname()[1]), str(link.getsockname()[1]), str(endpoint)])
+                                  str(listener.getsockname()[1]), str(link.getsockname()[1]), str(endpoint)],
+                                 stdout=output, stderr=subprocess.STDOUT)
+        event(directory, "probe-startup", "started", launcher_pid=probe.pid, device=device,
+              timeout_seconds=STARTUP_TIMEOUT)
+        passed = False
         try:
-            try:
-                control, _ = listener.accept()
-            except socket.timeout as exc:
-                code = probe.poll()
-                raise RuntimeError(
-                    f"simulator probe did not connect to host control port within 90s "
-                    f"(probe exit status: {code if code is not None else 'still running'})"
-                ) from exc
+            control = wait_for_control(listener, probe)
+            event(directory, "probe-startup", "connected", elapsed_seconds=round(time.monotonic() - launched, 3))
             with control:
+                control.settimeout(15)
                 for cycle in (1, 2):
                     marker, peer = link.recvfrom(64)
                     assert marker == f"ready-{cycle}".encode(), marker
@@ -163,16 +278,45 @@ def traffic(exe, device):
                     control.sendall(b"N")
             if probe.wait(timeout=15):
                 raise RuntimeError("simulator probe failed")
+            event(directory, "probe-traffic", "passed", cycles=2)
+            passed = True
+        except Exception as exc:
+            event(directory, "probe-traffic", "failed", error=type(exc).__name__,
+                  elapsed_seconds=round(time.monotonic() - launched, 3), launcher_returncode=probe.poll())
+            try:
+                diagnose(directory, exe, device, probe)
+            except Exception as diagnostic_error:
+                print(f"iOS diagnostics incomplete: {type(diagnostic_error).__name__}", file=sys.stderr, flush=True)
+            raise
         finally:
-            if probe.poll() is None:
-                probe.kill()
-                probe.wait()
+            if not passed:
+                try:
+                    cleanup_probe(directory, exe, probe)
+                except Exception as cleanup_error:
+                    print(f"iOS cleanup incomplete: {type(cleanup_error).__name__}", file=sys.stderr, flush=True)
+            try:
+                print((directory / "probe.log").read_text(encoding="utf-8", errors="replace")[-16000:],
+                      file=sys.stderr, flush=True)
+            except OSError as exc:
+                print(f"iOS probe log unavailable: {type(exc).__name__}", file=sys.stderr, flush=True)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--diagnostics-dir", type=Path,
+                        default=Path(os.environ.get("RUNNER_TEMP", tempfile.gettempdir())) / "ios-tunnel-runtime")
+    directory = parser.parse_args(argv).diagnostics_dir
+    directory.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + PREPARATION_TIMEOUT
+    event(directory, "preparation", "started", timeout_seconds=PREPARATION_TIMEOUT,
+          host_architecture=platform.machine())
+    with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as work:
+        exe = Path(work) / "corgi-tunnel-runtime"
+        compile_probe(exe, directory, deadline)
+        device = simulator(directory, deadline)
+        boot_simulator(device, directory, deadline)
+        traffic(exe, device, directory)
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as work:
-        exe = Path(work) / "corgi-tunnel-runtime"
-        compile_probe(exe)
-        device = simulator()
-        boot_simulator(device)
-        traffic(exe, device)
+    main()
