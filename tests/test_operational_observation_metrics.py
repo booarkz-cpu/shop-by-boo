@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app import node_health, observability, observation_state, ops_alerts
@@ -76,6 +76,39 @@ async def test_webhook_timing_excludes_old_completions_and_reports_corrupt_times
     output = await observability.operational_metrics(database, now)
     assert value(output, "vpnshop_webhook_pending_oldest_age_seconds") == 3*86400
     assert "private" not in output
+
+
+@pytest.mark.asyncio
+async def test_webhook_scrape_is_consistent_while_a_worker_finishes(database, monkeypatch):
+    now = datetime(2026, 12, 2, 12)
+    received = now - timedelta(seconds=30)
+    event = PaymentProviderEvent(provider="test", event_id="finishing", status="processing", received_at=received)
+    database.add(event)
+    await database.commit()
+    execute = database.execute
+    worker_finished = False
+
+    async def finish_after_first_read(*args, **kwargs):
+        nonlocal worker_finished
+        result = await execute(*args, **kwargs)
+        if not worker_finished:
+            async with async_sessionmaker(database.bind).begin() as worker:
+                await worker.execute(update(PaymentProviderEvent).where(PaymentProviderEvent.id == event.id).values(
+                    status="processed", processed_at=now,
+                ))
+            worker_finished = True
+        return result
+
+    monkeypatch.setattr(database, "execute", finish_after_first_read)
+    first = await observability.webhook_metrics(database, now)
+    assert worker_finished
+    assert value(first, "vpnshop_webhook_events", '{status="processing"}') == 1
+    assert value(first, "vpnshop_webhook_processing_samples") == 0
+    assert value(first, "vpnshop_webhook_pending_oldest_age_seconds") == 30
+    second = await observability.webhook_metrics(database, now)
+    assert value(second, "vpnshop_webhook_events", '{status="processed"}') == 1
+    assert value(second, "vpnshop_webhook_processing_samples") == 1
+    assert value(second, "vpnshop_webhook_pending_oldest_age_seconds") == 0
 
 
 @pytest.mark.asyncio

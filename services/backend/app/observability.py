@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta
 import math
 
-from sqlalchemy import and_, case, func, or_, select
+from sqlalchemy import and_, func, or_, select
 from .models import Job, Payment, PaymentProviderEvent, RefundRequest, Subscription, SupportTicket, WorkerState
 from . import observation_state
 
@@ -24,37 +24,48 @@ async def webhook_metrics(db, now):
     event = PaymentProviderEvent
     pending_statuses = ("verified", "processing", "retry", "failed")
     statuses = (*pending_statuses, "processed")
-    category = case((event.status.in_(statuses), event.status), else_="other")
-    counts = dict((await db.execute(select(category, func.count()).group_by(category))).all())
+    pending = event.status.in_(pending_statuses)
+    completed = event.status == "processed"
     receipt_valid = and_(event.received_at.is_not(None), event.received_at >= datetime(1970, 1, 1), event.received_at <= now)
-    processed_valid = and_(receipt_valid, event.processed_at.is_not(None), event.processed_at >= event.received_at, event.processed_at <= now)
+    completion_valid = and_(event.processed_at.is_not(None), event.processed_at >= event.received_at, event.processed_at <= now)
     if db.get_bind().dialect.name == "sqlite":
         receipt_valid = and_(receipt_valid, func.julianday(event.received_at).is_not(None))
-        processed_valid = and_(processed_valid, receipt_valid, func.julianday(event.processed_at).is_not(None))
+        completion_valid = and_(completion_valid, func.julianday(event.processed_at).is_not(None))
         duration = (func.julianday(event.processed_at) - func.julianday(event.received_at)) * 86400
     else:
         duration = func.extract("epoch", event.processed_at - event.received_at)
     pending_valid = and_(receipt_valid, event.processed_at.is_(None))
-    oldest, bad_pending = (await db.execute(select(
-        func.min(case((pending_valid, event.received_at))),
-        func.coalesce(func.sum(case((~pending_valid, 1), else_=0)), 0),
-    ).where(event.status.in_(pending_statuses)))).one()
-    samples, mean, maximum = (await db.execute(select(func.count(), func.avg(duration), func.max(duration)).where(
-        event.status == "processed", processed_valid, event.processed_at >= now - timedelta(days=1),
-    ))).one()
-    bad_processed = await db.scalar(select(func.count()).select_from(event).where(event.status == "processed", ~processed_valid))
-    age = math.nan if bad_pending or counts.get("other", 0) else (now - oldest).total_seconds() if oldest else 0
+    processed_valid = and_(receipt_valid, completion_valid)
+    recent = and_(completed, processed_valid, event.processed_at >= now - timedelta(days=1))
+    # One statement keeps counts and durations on the same database snapshot while workers finish events.
+    statistics = (await db.execute(select(
+        *(func.count().filter(event.status == status).label(status) for status in statuses),
+        func.count().label("total"),
+        func.min(event.received_at).filter(pending, pending_valid).label("oldest"),
+        func.count().filter(pending, ~pending_valid).label("bad_pending"),
+        func.count().filter(completed, ~processed_valid).label("bad_processed"),
+        func.count().filter(recent).label("samples"),
+        func.avg(duration).filter(recent).label("mean"),
+        func.max(duration).filter(recent).label("maximum"),
+    ))).mappings().one()
+    counts = {status: statistics[status] for status in statuses}
+    counts["other"] = statistics["total"] - sum(counts.values())
+    oldest = statistics["oldest"]
+    age = (now - oldest).total_seconds() if oldest else 0
+    if statistics["bad_pending"] or counts["other"]:
+        age = math.nan
+    samples = statistics["samples"]
     return ''.join([
         gauge("vpnshop_webhook_events", "Payment webhook records by bounded status; no event or provider labels",
-              [(f'{{status="{status}"}}', int(counts.get(status, 0))) for status in (*statuses, "other")]),
+              [(f'{{status="{status}"}}', count) for status, count in counts.items()]),
         gauge("vpnshop_webhook_pending_oldest_age_seconds", "Age since latest stored local receipt or claim of oldest outstanding webhook; NaN for invalid timing or unknown status",
               [("", round(age, 3))]),
         gauge("vpnshop_webhook_invalid_timestamps", "Webhook records with missing, future or inconsistent local timestamps",
-              [('{phase="pending"}', int(bad_pending)), ('{phase="processed"}', int(bad_processed or 0))]),
-        gauge("vpnshop_webhook_processing_samples", "Valid webhook completions in the last 24 hours used for local processing delay", [("", int(samples))]),
+              [('{phase="pending"}', statistics["bad_pending"]), ('{phase="processed"}', statistics["bad_processed"])]),
+        gauge("vpnshop_webhook_processing_samples", "Valid webhook completions in the last 24 hours used for local processing delay", [("", samples)]),
         gauge("vpnshop_webhook_processing_seconds", "Latest local receipt or claim to completion in the last 24 hours; NaN without valid samples",
-              [('{statistic="mean"}', round(float(mean), 3) if samples else math.nan),
-               ('{statistic="max"}', round(float(maximum), 3) if samples else math.nan)]),
+              [('{statistic="mean"}', round(float(statistics["mean"]), 3) if samples else math.nan),
+               ('{statistic="max"}', round(float(statistics["maximum"]), 3) if samples else math.nan)]),
     ])
 
 
