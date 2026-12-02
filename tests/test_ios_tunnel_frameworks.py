@@ -79,6 +79,8 @@ class RuntimeHarnessTests(unittest.TestCase):
         self.addCleanup(work.cleanup)
         self.root = Path(work.name)
         self.exe = self.root / "corgi-tunnel-runtime"
+        self.udid = "A6574FEC-AE06-46C2-92CC-F2BBAB2A5601"
+        self.runtime = "com.apple.CoreSimulator.SimRuntime.iOS-26-4"
 
     def spawn(self, code):
         process = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -101,14 +103,26 @@ class RuntimeHarnessTests(unittest.TestCase):
     def stages(self):
         return [json.loads(line) for line in (self.root / "stages.jsonl").read_text().splitlines()]
 
-    def fake_xcrun(self, behavior):
+    def inventory(self, state="Booted"):
+        return {"devices": {self.runtime: [{"udid": self.udid, "name": "iPhone 17 Pro",
+                                           "isAvailable": True, "state": state}]}}
+
+    def save_record(self):
+        (self.root / "simulator.json").write_text(json.dumps({"schema": 1, "runtime": self.runtime, "udid": self.udid}))
+
+    def fake_xcrun(self, behavior, inventory=None):
         # A real subprocess fixture exercises timeouts/failure propagation on Linux;
         # it is not evidence that an Apple simulator has passed native validation.
         script = self.root / "xcrun"
+        inventory_file = self.root / "inventory.json"
+        inventory_file.write_text(json.dumps(inventory if inventory is not None else self.inventory("Shutdown")))
         script.write_text(
             f"#!{sys.executable}\nimport json, sys, time\n"
             f"with open({str(self.root / 'commands.jsonl')!r}, 'a') as log:\n"
             "    log.write(json.dumps(sys.argv[1:]) + '\\n')\n"
+            "if sys.argv[1:] == ['simctl', 'list', 'devices', 'available', '-j']:\n"
+            f"    with open({str(inventory_file)!r}) as state: print(state.read())\n"
+            "    sys.exit(0)\n"
             + behavior
         )
         script.chmod(0o755)
@@ -155,24 +169,32 @@ class RuntimeHarnessTests(unittest.TestCase):
     def test_cache_failure_stops_preparation_before_boot(self):
         self.fake_xcrun("print('cache failed', file=sys.stderr)\nsys.exit(7)\n")
         with self.assertRaises(subprocess.CalledProcessError) as caught:
-            tunnel_runtime.boot_simulator("device-id", self.root, time.monotonic() + 5)
+            tunnel_runtime.prewarm_simulator(self.root)
         self.assertEqual(caught.exception.returncode, 7)
-        self.assertEqual(self.commands(), [["simctl", "runtime", "dyld_shared_cache", "update", "--all"]])
-        self.assertIn("cache failed", (self.root / "runtime-cache.stderr.log").read_text())
+        self.assertEqual(self.commands(), [
+            ["simctl", "list", "devices", "available", "-j"],
+            ["simctl", "runtime", "dyld_shared_cache", "update", "--all"],
+        ])
+        self.assertIn("cache failed", (self.root / "prewarm/runtime-cache.stderr.log").read_text())
+        self.assertFalse((self.root / "simulator.json").exists())
 
     def test_already_booted_device_still_requires_full_boot_success(self):
-        self.fake_xcrun("sys.exit(149 if sys.argv[2] == 'boot' else 0)\n")
-        tunnel_runtime.boot_simulator("device-id", self.root, time.monotonic() + 5)
+        self.fake_xcrun("sys.exit(149 if sys.argv[2] == 'boot' else 0)\n", self.inventory())
+        tunnel_runtime.prewarm_simulator(self.root)
+        device = tunnel_runtime.prepared_simulator(self.root, time.monotonic() + 5)
+        self.assertEqual(device, self.udid)
+        tunnel_runtime.wait_for_simulator(device, self.root, time.monotonic() + 5)
         self.assertEqual(self.commands(), [
+            ["simctl", "list", "devices", "available", "-j"],
             ["simctl", "runtime", "dyld_shared_cache", "update", "--all"],
-            ["simctl", "boot", "device-id"],
-            ["simctl", "bootstatus", "device-id", "-b"],
+            ["simctl", "list", "devices", "available", "-j"],
+            ["simctl", "bootstatus", self.udid],
         ])
 
     def test_full_boot_failure_is_not_accepted(self):
         self.fake_xcrun("sys.exit(4 if sys.argv[2] == 'bootstatus' else 0)\n")
         with self.assertRaises(subprocess.CalledProcessError) as caught:
-            tunnel_runtime.boot_simulator("device-id", self.root, time.monotonic() + 5)
+            tunnel_runtime.wait_for_simulator(self.udid, self.root, time.monotonic() + 5)
         self.assertEqual(caught.exception.returncode, 4)
         self.assertEqual(self.stages()[-1]["stage"], "simulator-bootstatus")
         self.assertEqual(self.stages()[-1]["state"], "failed")
@@ -181,10 +203,99 @@ class RuntimeHarnessTests(unittest.TestCase):
         self.fake_xcrun("if sys.argv[2] == 'bootstatus': time.sleep(30)\n")
         started = time.monotonic()
         with self.assertRaises(subprocess.TimeoutExpired):
-            tunnel_runtime.boot_simulator("device-id", self.root, started + 1)
+            tunnel_runtime.wait_for_simulator(self.udid, self.root, started + 1)
         self.assertLess(time.monotonic() - started, 5)
-        self.assertEqual(len(self.commands()), 3)
-        self.assertEqual(self.commands()[-1], ["simctl", "bootstatus", "device-id", "-b"])
+        self.assertEqual(self.commands(), [["simctl", "bootstatus", self.udid]])
+
+    def test_prewarm_saves_identity_and_later_logs_do_not_overwrite_early_logs(self):
+        self.fake_xcrun("")
+        tunnel_runtime.prewarm_simulator(self.root)
+        record = json.loads((self.root / "simulator.json").read_text())
+        self.assertEqual(record, {"schema": 1, "runtime": self.runtime, "udid": self.udid})
+        self.assertEqual(self.commands()[-1], ["simctl", "boot", self.udid])
+        self.assertFalse(any("bootstatus" in command for command in self.commands()))
+        early = {path.name: path.read_bytes() for path in (self.root / "prewarm").iterdir()}
+        (self.root / "inventory.json").write_text(json.dumps(self.inventory()))
+        device = tunnel_runtime.prepared_simulator(self.root, time.monotonic() + 5)
+        tunnel_runtime.wait_for_simulator(device, self.root, time.monotonic() + 5)
+        self.assertEqual(early, {path.name: path.read_bytes() for path in (self.root / "prewarm").iterdir()})
+        self.assertNotEqual((self.root / "simulator-inventory.log").read_bytes(), early["simulator-inventory.log"])
+
+    def test_failed_early_boot_does_not_leave_a_previous_device_record(self):
+        self.fake_xcrun("sys.exit(8 if sys.argv[2] == 'boot' else 0)\n")
+        self.save_record()
+        with self.assertRaises(subprocess.CalledProcessError):
+            tunnel_runtime.prewarm_simulator(self.root)
+        self.assertFalse((self.root / "simulator.json").exists())
+
+    def test_prewarm_timeout_does_not_publish_a_prepared_identity(self):
+        self.fake_xcrun("if sys.argv[2] == 'boot': time.sleep(30)\n")
+        with (
+            mock.patch.object(tunnel_runtime, "PREWARM_TIMEOUT", 0.2),
+            self.assertRaises((subprocess.TimeoutExpired, TimeoutError)),
+        ):
+            tunnel_runtime.prewarm_simulator(self.root)
+        self.assertFalse((self.root / "simulator.json").exists())
+
+    def test_main_does_not_launch_probe_when_full_readiness_fails(self):
+        self.save_record()
+        self.fake_xcrun("sys.exit(4 if sys.argv[2] == 'bootstatus' else 0)\n", self.inventory())
+        with (
+            mock.patch.object(tunnel_runtime, "compile_probe"),
+            mock.patch.object(tunnel_runtime, "traffic") as traffic,
+            self.assertRaises(subprocess.CalledProcessError),
+        ):
+            tunnel_runtime.main(["--diagnostics-dir", str(self.root)])
+        traffic.assert_not_called()
+
+    def test_missing_or_corrupt_record_fails_without_selecting_another_device(self):
+        self.fake_xcrun("")
+        valid = {"schema": 1, "runtime": self.runtime, "udid": self.udid}
+        contents = [None, "{", "[]", json.dumps({**valid, "schema": True}),
+                    json.dumps({**valid, "udid": "device-id"}), json.dumps({**valid, "runtime": "other"})]
+        for content in contents:
+            with self.subTest(content=content):
+                path = self.root / "simulator.json"
+                if content is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    path.write_text(content)
+                with self.assertRaises((OSError, ValueError)):
+                    tunnel_runtime.prepared_simulator(self.root, time.monotonic() + 5)
+        self.assertFalse((self.root / "commands.jsonl").exists())
+
+    def test_changed_inventory_order_does_not_change_prepared_identity(self):
+        self.save_record()
+        other = self.inventory()
+        other["devices"][self.runtime][0]["udid"] = "07AB3AAD-1CD3-49D8-8BE8-6A00DAE0F963"
+        inventory = {"devices": {"com.apple.CoreSimulator.SimRuntime.iOS-26-5": other["devices"][self.runtime],
+                                  **self.inventory()["devices"]}}
+        self.fake_xcrun("", inventory)
+        self.assertEqual(tunnel_runtime.prepared_simulator(self.root, time.monotonic() + 5), self.udid)
+        self.assertEqual(self.commands(), [["simctl", "list", "devices", "available", "-j"]])
+
+    def test_missing_ambiguous_unavailable_or_shutdown_device_is_not_rebooted(self):
+        self.save_record()
+        self.fake_xcrun("")
+        states = ["missing-runtime", "missing-uuid", "duplicate", "unavailable", "shutdown"]
+        for state in states:
+            with self.subTest(state=state):
+                inventory = self.inventory()
+                devices = inventory["devices"][self.runtime]
+                if state == "missing-runtime":
+                    inventory["devices"] = {}
+                elif state == "missing-uuid":
+                    devices[0]["udid"] = "07AB3AAD-1CD3-49D8-8BE8-6A00DAE0F963"
+                elif state == "duplicate":
+                    devices.append(dict(devices[0]))
+                elif state == "unavailable":
+                    devices[0]["isAvailable"] = False
+                else:
+                    devices[0]["state"] = "Shutdown"
+                (self.root / "inventory.json").write_text(json.dumps(inventory))
+                with self.assertRaisesRegex(ValueError, "missing, ambiguous or no longer booted"):
+                    tunnel_runtime.prepared_simulator(self.root, time.monotonic() + 5)
+        self.assertEqual(self.commands(), [["simctl", "list", "devices", "available", "-j"]] * len(states))
 
     def test_early_launcher_exit_is_distinguished_from_timeout(self):
         launcher = self.spawn("raise SystemExit(7)")

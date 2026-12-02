@@ -23,6 +23,7 @@ CLIENT = socket.inet_aton("198.18.0.2")
 SERVER = socket.inet_aton("192.0.2.53")
 FAMILY = struct.pack("!I", socket.AF_INET)
 QUESTION = b"\x05corgi\x04test\0\0\x01\0\x01"
+PREWARM_TIMEOUT = 60
 PREPARATION_TIMEOUT = 300
 STARTUP_TIMEOUT = 90
 DIAGNOSTIC_TIMEOUT = 30
@@ -48,7 +49,11 @@ def event(directory, stage, state, **details):
 
 
 def run_stage(directory, deadline, stage, args, *, check=True):
-    """Keep preparation/diagnostic commands within their shared wall-clock budget."""
+    """Reject commands exceeding a shared budget, including late successful returns.
+
+    OS process creation/termination can delay reporting a subprocess timeout;
+    the workflow step supplies the separate outer execution limit.
+    """
     started = time.monotonic()
     remaining = deadline - started
     if remaining <= 0:
@@ -80,22 +85,63 @@ def run_stage(directory, deadline, stage, args, *, check=True):
     return output.read_text(encoding="utf-8", errors="replace")
 
 
-def simulator(directory, deadline):
-    devices = json.loads(run_stage(directory, deadline, "simulator-inventory",
-                                  ["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
-    return next(d["udid"] for runtime, group in devices.items() if ".iOS-" in runtime
-                for d in group if d["name"].startswith("iPhone"))
+def simulator_inventory(directory, deadline):
+    return json.loads(run_stage(directory, deadline, "simulator-inventory",
+                                ["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
 
 
-def boot_simulator(device, directory, deadline):
-    # A successful /usr/bin/true spawn does not prove that the simulator's runtime
-    # caches and full boot are ready for a Swift executable and its native imports.
+def prewarm_simulator(directory):
+    """Start cold-boot migrations while the existing app/extension build runs."""
+    state_path = directory / "simulator.json"
+    state_path.unlink(missing_ok=True)
+    early = directory / "prewarm"
+    early.mkdir(exist_ok=True)
+    deadline = time.monotonic() + PREWARM_TIMEOUT
+    event(early, "prewarm", "started", timeout_seconds=PREWARM_TIMEOUT)
+    devices = simulator_inventory(early, deadline)
+    runtime, device = next((runtime, device) for runtime, group in devices.items() if ".iOS-" in runtime
+                           for device in group if device["name"].startswith("iPhone") and device["isAvailable"])
     # Apple documents this preparation in Xcode 26.4 release notes (170836966).
-    run_stage(directory, deadline, "runtime-cache",
+    run_stage(early, deadline, "runtime-cache",
               ["xcrun", "simctl", "runtime", "dyld_shared_cache", "update", "--all"])
-    # An already booted device rejects `boot`; bootstatus is the authoritative gate.
-    run_stage(directory, deadline, "simulator-boot", ["xcrun", "simctl", "boot", device], check=False)
-    run_stage(directory, deadline, "simulator-bootstatus", ["xcrun", "simctl", "bootstatus", device, "-b"])
+    if device["state"] == "Booted":
+        event(early, "simulator-boot", "already-booted", device=device["udid"])
+    else:
+        run_stage(early, deadline, "simulator-boot", ["xcrun", "simctl", "boot", device["udid"]])
+    record = {"schema": 1, "runtime": runtime, "udid": device["udid"]}
+    state_path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+    event(early, "prewarm", "boot-requested", device=device["udid"], runtime=runtime)
+
+
+def prepared_simulator(directory, deadline):
+    """Validate the saved identity without selecting or booting another device."""
+    try:
+        record = json.loads((directory / "simulator.json").read_text(encoding="utf-8"))
+        if (not isinstance(record, dict) or set(record) != {"schema", "runtime", "udid"}
+                or type(record["schema"]) is not int or record["schema"] != 1
+                or not isinstance(record["udid"], str)
+                or not re.fullmatch(r"[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}", record["udid"])
+                or not isinstance(record["runtime"], str)
+                or not re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-\d+(?:-\d+)*", record["runtime"])):
+            raise ValueError("Invalid prepared simulator record; run --prewarm first")
+        devices = simulator_inventory(directory, deadline)
+        matching = [device for device in devices.get(record["runtime"], [])
+                    if device.get("udid") == record["udid"] and device.get("isAvailable") is True
+                    and device.get("name", "").startswith("iPhone")]
+        if len(matching) != 1 or matching[0].get("state") != "Booted":
+            raise ValueError("Prepared simulator is missing, ambiguous or no longer booted")
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        event(directory, "prepared-device", "failed", error=type(exc).__name__)
+        raise
+    event(directory, "prepared-device", "validated", device=record["udid"], runtime=record["runtime"])
+    return record["udid"]
+
+
+def wait_for_simulator(device, directory, deadline):
+    # A requested boot is not readiness: migration/system-app startup must finish
+    # before the one and only Swift probe launch, even after the intervening build.
+    # Omit -b so this readiness check cannot initiate a second boot.
+    run_stage(directory, deadline, "simulator-bootstatus", ["xcrun", "simctl", "bootstatus", device])
 
 
 def compile_probe(exe, directory, deadline):
@@ -303,18 +349,23 @@ def traffic(exe, device, directory):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prewarm", action="store_true", help="request simulator boot before the app build")
     parser.add_argument("--diagnostics-dir", type=Path,
                         default=Path(os.environ.get("RUNNER_TEMP", tempfile.gettempdir())) / "ios-tunnel-runtime")
-    directory = parser.parse_args(argv).diagnostics_dir
+    args = parser.parse_args(argv)
+    directory = args.diagnostics_dir
     directory.mkdir(parents=True, exist_ok=True)
+    if args.prewarm:
+        prewarm_simulator(directory)
+        return
     deadline = time.monotonic() + PREPARATION_TIMEOUT
     event(directory, "preparation", "started", timeout_seconds=PREPARATION_TIMEOUT,
           host_architecture=platform.machine())
     with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as work:
         exe = Path(work) / "corgi-tunnel-runtime"
         compile_probe(exe, directory, deadline)
-        device = simulator(directory, deadline)
-        boot_simulator(device, directory, deadline)
+        device = prepared_simulator(directory, deadline)
+        wait_for_simulator(device, directory, deadline)
         traffic(exe, device, directory)
 
 
