@@ -24,7 +24,12 @@ TLS_PORT = 18443
 
 
 def docker(*args, check=True):
-    return subprocess.run(["docker", *args], check=check, capture_output=True, text=True, timeout=30)
+    try:
+        return subprocess.run(["docker", *args], check=check, capture_output=True, text=True, timeout=30)
+    except subprocess.CalledProcessError as exc:
+        if exc.stderr:
+            exc.add_note(f"Docker stderr: {exc.stderr.strip()}")
+        raise
 
 
 @contextmanager
@@ -160,8 +165,9 @@ def test_portal_domain_gets_a_certificate_on_demand(tmp_path):
                 assert status["NoNewPrivs"].strip() == "1"
                 result["privileges"] = {key: status[key].strip() for key in ("Uid", "CapEff", "NoNewPrivs")}
                 root_ca = tmp_path / "root.crt"
-                # Copy only the public CA certificate; private keys remain in the disposable tmpfs.
-                docker("cp", f"{name}:/data/caddy/pki/authorities/local/root.crt", str(root_ca))
+                # docker cp cannot read tmpfs mounts. Read only the public CA as the
+                # configured container user; private keys remain in the disposable tmpfs.
+                root_ca.write_text(docker("exec", name, "cat", "/data/caddy/pki/authorities/local/root.crt").stdout)
                 trusted = ssl.create_default_context(cafile=str(root_ca))
                 assert trusted.verify_mode == ssl.CERT_REQUIRED and trusted.check_hostname
                 cert, code, body = https_get("sub.ci.test", "/probe", trusted)
