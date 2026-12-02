@@ -1,8 +1,10 @@
 """Bounded, non-personal operational gauges shared by all API replicas."""
 from datetime import datetime, timedelta
+import math
 
-from sqlalchemy import func, or_, select
-from .models import Job, Payment, RefundRequest, Subscription, SupportTicket, WorkerState
+from sqlalchemy import and_, case, func, or_, select
+from .models import Job, Payment, PaymentProviderEvent, RefundRequest, Subscription, SupportTicket, WorkerState
+from . import observation_state
 
 STATUS_METRICS = (
     ('vpnshop_jobs', Job, ('queued', 'processing', 'completed', 'failed')),
@@ -14,11 +16,69 @@ STATUS_METRICS = (
 
 def gauge(name, description, values):
     return f'# HELP {name} {description}\n# TYPE {name} gauge\n' + ''.join(
-        f'{name}{labels} {value}\n' for labels, value in values)
+        f'{name}{labels} {"NaN" if isinstance(value, float) and not math.isfinite(value) else value}\n' for labels, value in values)
 
 
-async def operational_metrics(db):
-    now = datetime.utcnow()
+async def webhook_metrics(db, now):
+    """SQL aggregates only: local receipt-to-processing delay, never provider delivery latency."""
+    event = PaymentProviderEvent
+    pending_statuses = ("verified", "processing", "retry", "failed")
+    statuses = (*pending_statuses, "processed")
+    category = case((event.status.in_(statuses), event.status), else_="other")
+    counts = dict((await db.execute(select(category, func.count()).group_by(category))).all())
+    receipt_valid = and_(event.received_at.is_not(None), event.received_at >= datetime(1970, 1, 1), event.received_at <= now)
+    processed_valid = and_(receipt_valid, event.processed_at.is_not(None), event.processed_at >= event.received_at, event.processed_at <= now)
+    if db.get_bind().dialect.name == "sqlite":
+        receipt_valid = and_(receipt_valid, func.julianday(event.received_at).is_not(None))
+        processed_valid = and_(processed_valid, receipt_valid, func.julianday(event.processed_at).is_not(None))
+        duration = (func.julianday(event.processed_at) - func.julianday(event.received_at)) * 86400
+    else:
+        duration = func.extract("epoch", event.processed_at - event.received_at)
+    pending_valid = and_(receipt_valid, event.processed_at.is_(None))
+    oldest, bad_pending = (await db.execute(select(
+        func.min(case((pending_valid, event.received_at))),
+        func.coalesce(func.sum(case((~pending_valid, 1), else_=0)), 0),
+    ).where(event.status.in_(pending_statuses)))).one()
+    samples, mean, maximum = (await db.execute(select(func.count(), func.avg(duration), func.max(duration)).where(
+        event.status == "processed", processed_valid, event.processed_at >= now - timedelta(days=1),
+    ))).one()
+    bad_processed = await db.scalar(select(func.count()).select_from(event).where(event.status == "processed", ~processed_valid))
+    age = math.nan if bad_pending or counts.get("other", 0) else (now - oldest).total_seconds() if oldest else 0
+    return ''.join([
+        gauge("vpnshop_webhook_events", "Payment webhook records by bounded status; no event or provider labels",
+              [(f'{{status="{status}"}}', int(counts.get(status, 0))) for status in (*statuses, "other")]),
+        gauge("vpnshop_webhook_pending_oldest_age_seconds", "Age since latest stored local receipt or claim of oldest outstanding webhook; NaN for invalid timing or unknown status",
+              [("", round(age, 3))]),
+        gauge("vpnshop_webhook_invalid_timestamps", "Webhook records with missing, future or inconsistent local timestamps",
+              [('{phase="pending"}', int(bad_pending)), ('{phase="processed"}', int(bad_processed or 0))]),
+        gauge("vpnshop_webhook_processing_samples", "Valid webhook completions in the last 24 hours used for local processing delay", [("", int(samples))]),
+        gauge("vpnshop_webhook_processing_seconds", "Latest local receipt or claim to completion in the last 24 hours; NaN without valid samples",
+              [('{statistic="mean"}', round(float(mean), 3) if samples else math.nan),
+               ('{statistic="max"}', round(float(maximum), 3) if samples else math.nan)]),
+    ])
+
+
+async def observation_metrics(db, now):
+    lines = []
+    states, ages = [], []
+    for monitor in observation_state.KEYS:
+        sample = await observation_state.read(db, monitor, now)
+        states.extend((f'{{monitor="{monitor}",state="{state}"}}', int(sample.state == state)) for state in observation_state.STATES)
+        ages.append((f'{{monitor="{monitor}"}}', round(sample.age, 3)))
+        name = "vpnshop_nodes_observed" if monitor == "nodes" else "vpnshop_certificates_observed"
+        lines.append(gauge(name, "Counts from a fresh bounded observation; NaN when no usable observation exists",
+                           [(f'{{status="{status}"}}', sample.counts.get(status, math.nan)) for status in observation_state.COUNT_STATES[monitor]]))
+        if monitor == "certificates":
+            minimum = sample.minimum_days if sample.state == "ok" and sample.minimum_days is not None else math.nan
+            lines.append(gauge("vpnshop_certificate_minimum_days_remaining", "Minimum whole days remaining at the collector check; NaN if incomplete or stale",
+                               [("", minimum)]))
+    lines.append(gauge("vpnshop_observation_state", "State of a persisted collector observation; exactly one state per monitor", states))
+    lines.append(gauge("vpnshop_observation_age_seconds", "Age of the collector timestamp; NaN for missing, invalid or future timestamps", ages))
+    return ''.join(lines)
+
+
+async def operational_metrics(db, now=None):
+    now = observation_state.utc(now or datetime.utcnow())
     lines=[]
     for name, model, statuses in STATUS_METRICS:
         rows=(await db.execute(select(model.status, func.count()).group_by(model.status))).all()
@@ -43,15 +103,16 @@ async def operational_metrics(db):
     from .host_metrics import lines as host_lines
     from .config import settings
     lines.append(host_lines(getattr(settings, 'media_dir', None)))
+    lines.append(await webhook_metrics(db, now))
+    lines.append(await observation_metrics(db, now))
     return ''.join(lines)
 
 
-async def security_metrics(db):
+async def security_metrics(db, now=None):
     """v28.75.0 (stage 16): security, backups and Remnawave — counts only, nothing personal."""
     from .models import AuditLog, BackupJob, RemnawaveInstallation, RemnawaveServer
-    from .node_health import STATE_KEY, _load
     from .rw_ssh import KEY_MAX_AGE_DAYS
-    now = datetime.utcnow()
+    now = observation_state.utc(now or datetime.utcnow())
 
     async def audits(action, since):
         return int(await db.scalar(select(func.count()).select_from(AuditLog).where(
@@ -61,8 +122,8 @@ async def security_metrics(db):
     due = sum(1 for marker, at in servers if not marker or (at and (now - at).days >= KEY_MAX_AGE_DAYS))
     failed = int(await db.scalar(select(func.count()).select_from(RemnawaveInstallation).where(
         RemnawaveInstallation.status == 'failed', RemnawaveInstallation.finished_at >= now - timedelta(days=1))) or 0)
-    state = await _load(db, STATE_KEY, {"nodes": {}})
-    down = sum(1 for item in (state.get("nodes") or {}).values() if isinstance(item, dict) and item.get("down_since"))
+    nodes = await observation_state.read(db, "nodes", now)
+    down = nodes.counts.get("offline", math.nan) if nodes.state == "ok" else math.nan
     return ''.join([
         gauge('vpnshop_admin_login_failures_15m', 'Failed sign-ins to the admin panel in the last 15 minutes',
               [('', await audits('admin.login.failed', now - timedelta(minutes=15)))]),
@@ -73,5 +134,5 @@ async def security_metrics(db):
         gauge('vpnshop_rw_ssh_key_rotation_due', 'Wizard servers with an owner key or a shop key older than the limit',
               [('', due)]),
         gauge('vpnshop_rw_installations_failed_24h', 'Remnawave wizard runs that failed in the last day', [('', failed)]),
-        gauge('vpnshop_nodes_down', 'Remnawave nodes the health monitor sees down', [('', down)]),
+        gauge('vpnshop_nodes_down', 'Offline nodes in a complete fresh monitor sample; NaN when incomplete, unknown or stale', [('', down)]),
     ])

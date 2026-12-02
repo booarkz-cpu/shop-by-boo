@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2800**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2802**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2236,6 +2236,7 @@
 | [services/backend/app/node_terminal.py](../services/backend/app/node_terminal.py) | API, бот, worker и Support Pro |
 | [services/backend/app/notifications_status_api.py](../services/backend/app/notifications_status_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/observability.py](../services/backend/app/observability.py) | API, бот, worker и Support Pro |
+| [services/backend/app/observation_state.py](../services/backend/app/observation_state.py) | API, бот, worker и Support Pro |
 | [services/backend/app/operations_api.py](../services/backend/app/operations_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/ops_alerts.py](../services/backend/app/ops_alerts.py) | API, бот, worker и Support Pro |
 | [services/backend/app/pagination.py](../services/backend/app/pagination.py) | API, бот, worker и Support Pro |
@@ -2631,6 +2632,7 @@
 | [tests/test_node_monitor.py](../tests/test_node_monitor.py) | Проверки |
 | [tests/test_node_terminal.py](../tests/test_node_terminal.py) | Проверки |
 | [tests/test_observability.py](../tests/test_observability.py) | Проверки |
+| [tests/test_operational_observation_metrics.py](../tests/test_operational_observation_metrics.py) | Проверки |
 | [tests/test_ops_alerts.py](../tests/test_ops_alerts.py) | Проверки |
 | [tests/test_ops_weekly.py](../tests/test_ops_weekly.py) | Проверки |
 | [tests/test_pagination.py](../tests/test_pagination.py) | Проверки |
