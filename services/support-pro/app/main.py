@@ -29,6 +29,7 @@ from sqlalchemy.exc import IntegrityError
 from starlette.middleware.sessions import SessionMiddleware
 
 from .db import Session, ph, engine
+from .csv_export import spreadsheet_cell
 from .models import Operator, Category, Macro, Client, Ticket, Message, Attachment, TicketRead, Notification, AuditLog, Settings, now
 from .realtime import r, publish
 from .security import csrf, valid_csrf, new_totp, session_secret
@@ -794,14 +795,11 @@ async def reports(request: Request, op=Depends(admin)):
                     Message.delivery_state == 'sent', Message.sent_at >= start, Message.sent_at < end).group_by(Message.operator_id))).all())
         backlog = await s.scalar(select(func.count()).select_from(Ticket).where(Ticket.status != 'closed'))
     if request.query_params.get('format') == 'csv':
-        def safe(value):
-            value = str(value if value is not None else '')
-            return "'" + value if value.lstrip().startswith(('=', '+', '-', '@')) else value
         out = io.StringIO()
-        writer = csv.writer(out)
+        writer = csv.writer(out, quoting=csv.QUOTE_ALL)
         writer.writerow(['ID', 'Клиент', 'Тема', 'Статус', 'Оператор', 'Создано', 'Первый ответ', 'Закрыто', 'Оценка'])
         for t in tickets:
-            writer.writerow([safe(v) for v in [t.id, t.full_name, t.subject, STATUSES[t.status], ops.get(t.assigned_to, ''), t.created_at, t.first_response_at, t.closed_at, t.rating]])
+            writer.writerow([spreadsheet_cell(v) for v in [t.id, t.full_name, t.subject, STATUSES[t.status], ops.get(t.assigned_to, ''), t.created_at, t.first_response_at, t.closed_at, t.rating]])
         return StreamingResponse(iter([('\ufeff' + out.getvalue()).encode('utf-8')]), media_type='text/csv; charset=utf-8',
                                  headers={'Content-Disposition': 'attachment; filename=report.csv'})
     response_times = [(utc(t.first_response_at) - utc(t.created_at)).total_seconds() / 60 for t in tickets if t.first_response_at]

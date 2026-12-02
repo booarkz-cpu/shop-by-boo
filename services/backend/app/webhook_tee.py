@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .csv_export import spreadsheet_cell
 from .db import get_db
 from .security import decrypt_secret, encrypt_secret, require_permission
 
@@ -211,7 +212,7 @@ async def changes_csv(anonymize: bool = False, days: int = 30, db: AsyncSession 
         return labels.setdefault(text, f"id{len(labels) + 1}")
 
     out = io.StringIO()
-    w = csv.writer(out)
+    w = csv.writer(out, quoting=csv.QUOTE_ALL)
     w.writerow(["time", "user", "event", "source", "field", "before", "after"])
     for r in rows:
         for field, (before, after) in (r.changed or {}).items() or [("", ("", ""))]:
@@ -220,7 +221,9 @@ async def changes_csv(anonymize: bool = False, days: int = 30, db: AsyncSession 
             if anonymize and field in {"activeInternalSquads", "externalSquadUuid"}:
                 before = [label(x) for x in before] if isinstance(before, list) else label(before)
                 after = [label(x) for x in after] if isinstance(after, list) else label(after)
-            w.writerow([r.created_at.isoformat(timespec="seconds"), label(r.panel_user), r.event, r.source, field, before, after])
+            w.writerow([spreadsheet_cell(value) for value in (
+                r.created_at.isoformat(timespec="seconds"), label(r.panel_user), r.event, r.source, field, before, after
+            )])
     return Response(out.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": "attachment; filename=panel-changes.csv"})
 

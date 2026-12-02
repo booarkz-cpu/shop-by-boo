@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {serverDate} from "../../../user-cabinet/src/dates";
+import {serializeSpreadsheetCsv} from "./csvExport";
 
 type Request = (path: string, options?: RequestInit) => Promise<any>;
 
@@ -47,7 +48,7 @@ export function PromoGenerator({request, toast, reload}: {request: Request; toas
     } catch (e: any) { setError(e.message); }
   }
   function download() {
-    const blob = new Blob(["code\n" + codes.join("\n")], {type: "text/csv"});
+    const blob = new Blob([serializeSpreadsheetCsv([["code"], ...codes.map(code => [code])])], {type: "text/csv"});
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `promo-${form.prefix || "codes"}.csv`;

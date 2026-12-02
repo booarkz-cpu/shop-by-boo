@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2793**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2799**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -178,6 +178,7 @@
 | [apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts](../apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/content-publishing.spec.ts](../apps/lucy-admin/web/e2e/content-publishing.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/control-center.spec.ts](../apps/lucy-admin/web/e2e/control-center.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/csv-export.spec.ts](../apps/lucy-admin/web/e2e/csv-export.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/customer-operations.spec.ts](../apps/lucy-admin/web/e2e/customer-operations.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/documents-banner.spec.ts](../apps/lucy-admin/web/e2e/documents-banner.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/domains-portal.spec.ts](../apps/lucy-admin/web/e2e/domains-portal.spec.ts) | Приложения |
@@ -249,6 +250,7 @@
 | [apps/lucy-admin/web/src/content-publishing.tsx](../apps/lucy-admin/web/src/content-publishing.tsx) | Приложения |
 | [apps/lucy-admin/web/src/control-center.tsx](../apps/lucy-admin/web/src/control-center.tsx) | Приложения |
 | [apps/lucy-admin/web/src/corporate.tsx](../apps/lucy-admin/web/src/corporate.tsx) | Приложения |
+| [apps/lucy-admin/web/src/csvExport.ts](../apps/lucy-admin/web/src/csvExport.ts) | Приложения |
 | [apps/lucy-admin/web/src/customer-desk.tsx](../apps/lucy-admin/web/src/customer-desk.tsx) | Приложения |
 | [apps/lucy-admin/web/src/customer-operations.tsx](../apps/lucy-admin/web/src/customer-operations.tsx) | Приложения |
 | [apps/lucy-admin/web/src/dashboard.tsx](../apps/lucy-admin/web/src/dashboard.tsx) | Приложения |
@@ -2152,6 +2154,7 @@
 | [services/backend/app/content_branding_api.py](../services/backend/app/content_branding_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/content_publishing.py](../services/backend/app/content_publishing.py) | API, бот, worker и Support Pro |
 | [services/backend/app/corporate.py](../services/backend/app/corporate.py) | API, бот, worker и Support Pro |
+| [services/backend/app/csv_export.py](../services/backend/app/csv_export.py) | API, бот, worker и Support Pro |
 | [services/backend/app/customer_api.py](../services/backend/app/customer_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/customer_insights.py](../services/backend/app/customer_insights.py) | API, бот, worker и Support Pro |
 | [services/backend/app/customer_ops_api.py](../services/backend/app/customer_ops_api.py) | API, бот, worker и Support Pro |
@@ -2373,6 +2376,7 @@
 | [services/support-pro/app/bot.py](../services/support-pro/app/bot.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/cli.py](../services/support-pro/app/cli.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/client_ip.py](../services/support-pro/app/client_ip.py) | API, бот, worker и Support Pro |
+| [services/support-pro/app/csv_export.py](../services/support-pro/app/csv_export.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/db.py](../services/support-pro/app/db.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/email_admin.py](../services/support-pro/app/email_admin.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/email_channel.py](../services/support-pro/app/email_channel.py) | API, бот, worker и Support Pro |
@@ -2442,6 +2446,7 @@
 | [services/support-pro/tests/test_migrations.py](../services/support-pro/tests/test_migrations.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_operations.py](../services/support-pro/tests/test_operations.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_remote_history.py](../services/support-pro/tests/test_remote_history.py) | API, бот, worker и Support Pro |
+| [services/support-pro/tests/test_report_csv.py](../services/support-pro/tests/test_report_csv.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_security_audit.py](../services/support-pro/tests/test_security_audit.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_shop_bridge.py](../services/support-pro/tests/test_shop_bridge.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_totp_store.py](../services/support-pro/tests/test_totp_store.py) | API, бот, worker и Support Pro |
@@ -2548,6 +2553,7 @@
 | [tests/test_critical_audit_v2006.py](../tests/test_critical_audit_v2006.py) | Проверки |
 | [tests/test_critical_startup_and_i18n.py](../tests/test_critical_startup_and_i18n.py) | Проверки |
 | [tests/test_cryptobot.py](../tests/test_cryptobot.py) | Проверки |
+| [tests/test_csv_exports.py](../tests/test_csv_exports.py) | Проверки |
 | [tests/test_current_documentation.py](../tests/test_current_documentation.py) | Проверки |
 | [tests/test_customer_passkeys.py](../tests/test_customer_passkeys.py) | Проверки |
 | [tests/test_customer_profile.py](../tests/test_customer_profile.py) | Проверки |
