@@ -153,10 +153,10 @@ def test_security_scanners_block_the_merge():
     assert "--format cyclonedx" in security and "android-sbom.py" in sbom
     assert "pip-audit" in security and "bandit" in security and "npm audit" in security
     assert "image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /.trivyignore --exit-code 1" in containers
-    # Every exception has an expiry date: it cannot stay forever unnoticed.
+    # An empty exception list is valid; each remaining entry still needs an expiry.
     ignored = [line for line in (pathlib.Path(__file__).resolve().parents[1] / ".trivyignore").read_text().splitlines()
                if line.strip() and not line.startswith("#")]
-    assert ignored and all(" exp:20" in line for line in ignored) and len(ignored) <= 3
+    assert all(" exp:20" in line for line in ignored) and len(ignored) <= 3
     # The scanner itself is pinned: a moved tag must not change what is run.
     assert ci.count("aquasec/trivy@sha256:") == 3 and "aquasec/trivy:" not in ci
     load_workflow = next(path for path in WORKFLOWS if path.name == "load-security.yml")
