@@ -15,10 +15,11 @@ from fastapi import FastAPI
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-from app import promo_generator, webhook_tee
+from app import gift_batches, promo_generator, webhook_tee
+from app.config import settings
 from app.csv_export import spreadsheet_cell
 from app.db import get_db
-from app.models import AdminSession, AdminUser, Base, PanelUserChange, PromoCode
+from app.models import AdminSession, AdminUser, Base, GiftCode, PanelUserChange, PromoCode
 from app.security import issue_token
 
 ADMIN = SimpleNamespace(email="csv-review@example.test")
@@ -42,7 +43,7 @@ async def csv_database(request):
     try:
         async with engine.begin() as conn:
             await conn.run_sync(lambda sync: Base.metadata.create_all(sync, tables=[
-                PromoCode.__table__, PanelUserChange.__table__, AdminUser.__table__, AdminSession.__table__,
+                PromoCode.__table__, GiftCode.__table__, PanelUserChange.__table__, AdminUser.__table__, AdminSession.__table__,
             ]))
         async with AsyncSession(engine, expire_on_commit=False) as session:
             yield session
@@ -130,7 +131,33 @@ async def test_panel_export_neutralizes_text_and_preserves_anonymization(csv_dat
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("path", ["/api/admin/promo-codes/export.csv", "/api/admin/panel-changes.csv"])
+async def test_gift_batch_export_neutralizes_configured_links_and_preserves_records(csv_database, monkeypatch):
+    db = csv_database
+    gift = GiftCode(code="GIFT_TEST_SAFE2345", plan_id=1, duration_days=30, used_count=0,
+                    expires_at=datetime(2030, 1, 2, 3, 4, 5), enabled=True)
+    db.add(gift)
+    await db.commit()
+    monkeypatch.setattr(settings, "cabinet_url", "=1+1")
+    monkeypatch.setattr(settings, "bot_username", "")
+
+    response = await gift_batches.export_batch("TEST", db, ADMIN)
+
+    assert rows(response) == [["code", "days", "used", "expires_at", "bot_link", "cabinet_link"], [
+        "GIFT_TEST_SAFE2345", "30", "0", "2030-01-02T03:04:05", "", "\t=1+1/?gift=GIFT_TEST_SAFE2345",
+    ]]
+    assert response.body.startswith(b'"code","days","used"')
+    assert b'"\t=1+1/?gift=GIFT_TEST_SAFE2345"' in response.body
+    assert response.headers["content-disposition"] == 'attachment; filename="gifts-TEST.csv"'
+    assert response.headers["cache-control"] == "private, no-store"
+    assert (await db.get(GiftCode, gift.id)).code == "GIFT_TEST_SAFE2345"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("path", [
+    "/api/admin/promo-codes/export.csv",
+    "/api/admin/panel-changes.csv",
+    "/api/admin/gift-batches/TEST.csv",
+])
 async def test_csv_http_downloads_require_registered_permitted_admin(csv_database, path):
     db = csv_database
     now = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -143,12 +170,14 @@ async def test_csv_http_downloads_require_registered_permitted_admin(csv_databas
         db.add(AdminSession(admin_id=admin.id, jti_hash=hashlib.sha256(jti.encode()).hexdigest(),
                             expires_at=now + timedelta(minutes=10)))
         tokens[role] = issue_token(admin, mfa_verified=False, jti=jti)
+    db.add(GiftCode(code="GIFT_TEST_SAFE2345", plan_id=1, duration_days=30, used_count=0, enabled=True))
     await db.commit()
 
     async def session():
         yield db
 
     app = FastAPI()
+    app.include_router(gift_batches.router)
     app.include_router(promo_generator.router)
     app.include_router(webhook_tee.router)
     # Only the database is isolated; token, session, MFA and permission checks are real.
@@ -161,4 +190,4 @@ async def test_csv_http_downloads_require_registered_permitted_admin(csv_databas
         assert response.status_code == 200
         assert response.headers["content-type"] == "text/csv; charset=utf-8"
         assert response.headers["content-disposition"].startswith("attachment;")
-        assert len(list(csv.reader(io.StringIO(response.text)))) == 1
+        assert len(list(csv.reader(io.StringIO(response.text)))) == (2 if "gift-batches" in path else 1)
