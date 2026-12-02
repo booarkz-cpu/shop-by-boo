@@ -185,10 +185,11 @@ async def monitor_pass(db: AsyncSession, now: datetime | None = None, *, panel=N
         from .ops_alerts import send as sender
     panel = panel or RemnawaveClient()
     snap = await node_snapshot(force=True, fetch=lambda: fetch_nodes(panel))
-    if snap.get("error"):
+    node_ids = {node["uuid"].strip() for node in snap["nodes"]}
+    if snap.get("error") or "" in node_ids or len(node_ids) != len(snap["nodes"]):
         await observation_state.record(db, "nodes", now, "failed")
         await db.commit()
-        done["error"] = snap["error"]
+        done["error"] = snap.get("error") or "Список нод Remnawave содержит пустой или повторяющийся идентификатор"
         return done
     counts = dict.fromkeys(observation_state.COUNT_STATES["nodes"], 0)
     for node in snap["nodes"]:

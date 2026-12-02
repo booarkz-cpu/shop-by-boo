@@ -221,6 +221,33 @@ async def test_outage_survives_absence_from_a_full_page(database, monkeypatch):
     assert (await check(14))["recovered"] == []
 
 
+@pytest.mark.parametrize("bad_nodes", [
+    [{"name": "anonymous", "isConnected": True}],
+    [{"uuid": "known-node", "isConnected": True}, {"uuid": "known-node", "isConnected": False}],
+])
+@pytest.mark.asyncio
+async def test_ambiguous_node_identity_cannot_clear_an_incident(database, monkeypatch, bad_nodes):
+    monkeypatch.setattr(node_health, "_redis", lambda: None)
+    await node_health._save(database, node_health.CONFIG_KEY, {"auto_restart": False})
+    await database.commit()
+    panel = Panel()
+    now = datetime(2026, 12, 2, 12, tzinfo=timezone.utc)
+
+    async def check(minutes):
+        return await node_health.monitor_pass(database, now + timedelta(minutes=minutes), panel=panel, sender=no_alert)
+
+    panel.nodes = [{"uuid": "known-node", "isConnected": False}]
+    await check(0)
+    assert (await check(11))["alerts"] == ["known-node"]
+    panel.nodes = bad_nodes
+    invalid = await check(12)
+    assert invalid.get("error") and invalid["recovered"] == [] and invalid["restarted"] == []
+    assert (await observation_state.read(database, "nodes", now + timedelta(minutes=12))).state == "failed"
+    panel.nodes = [{"uuid": "known-node", "isConnected": True}]
+    assert (await check(13))["recovered"] == ["known-node"]
+    assert (await check(14))["recovered"] == []
+
+
 @pytest.mark.asyncio
 async def test_invalid_node_inventory_cannot_be_a_healthy_empty_result(database, monkeypatch):
     monkeypatch.setattr(node_health, "_redis", lambda: None)
