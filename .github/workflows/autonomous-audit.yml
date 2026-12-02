@@ -2,6 +2,7 @@ name: Autonomous audit
 
 on:
   pull_request:
+    types: [opened, reopened, synchronize, closed]
   push:
     branches: [main]
   schedule:
@@ -17,6 +18,8 @@ concurrency:
 
 jobs:
   audit:
+    # A closed PR wakes the dependency queue without checking out or auditing its code.
+    if: github.event_name != 'pull_request' || github.event.action != 'closed'
     name: Autonomous audit • complete inventory and consistency
     runs-on: ubuntu-24.04
     timeout-minutes: 20
