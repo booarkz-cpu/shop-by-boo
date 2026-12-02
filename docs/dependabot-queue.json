@@ -1,78 +1,8 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-01T02:55:17Z",
+  "updatedAt": "2026-12-02T07:09:57Z",
   "active": null,
-  "deferred": [
-    {
-      "number": 513,
-      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-94f3525a4b",
-      "sha": "b5afeb61aceea8690157b79e96e00c6cee0ec350",
-      "title": "build(deps-dev): bump the admin-minor group in /apps/lucy-admin/web with 2 updates",
-      "ecosystem": "npm_and_yarn",
-      "security": false,
-      "createdAt": "2026-11-30T03:27:23Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422)",
-      "reopenAfter": "2026-12-01T23:50:46.090Z"
-    },
-    {
-      "number": 514,
-      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-f7e75c87a2",
-      "sha": "f915ca631cd53dec5c492ffebf5cd7e7564082c9",
-      "title": "build(deps-dev): bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
-      "ecosystem": "npm_and_yarn",
-      "security": false,
-      "createdAt": "2026-11-30T03:27:26Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422)",
-      "reopenAfter": "2026-12-01T23:51:51.389Z"
-    },
-    {
-      "number": 516,
-      "ref": "dependabot/pip/services/support-pro/support-minor-e43ca0334f",
-      "sha": "37a30402fddea31b8c6106cfbd13c2e7a701f296",
-      "title": "build(deps): bump the support-minor group in /services/support-pro with 3 updates",
-      "ecosystem": "pip",
-      "security": false,
-      "createdAt": "2026-11-30T03:27:58Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422)",
-      "reopenAfter": "2026-12-02T02:25:27.774Z"
-    },
-    {
-      "number": 518,
-      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-fa7f8e0ccb",
-      "sha": "3633c1aa53f827f6a3985c54edc980b7cc2ff869",
-      "title": "build(deps): bump the admin-minor group across 1 directory with 4 updates",
-      "ecosystem": "npm_and_yarn",
-      "security": false,
-      "createdAt": "2026-11-30T22:48:24Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
-    },
-    {
-      "number": 517,
-      "ref": "dependabot/pip/services/backend/backend-minor-433c3e6f0f",
-      "sha": "a3ae192c303193b44542458ad1253b31da9d36d8",
-      "title": "build(deps): bump the backend-minor group in /services/backend with 4 updates",
-      "ecosystem": "pip",
-      "security": false,
-      "createdAt": "2026-11-30T03:28:01Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422)",
-      "reopenAfter": "2026-12-02T02:25:58.629Z"
-    }
-  ],
+  "deferred": [],
   "history": [
     {
       "at": "2026-11-23T20:07:00Z",
@@ -343,6 +273,84 @@
       "action": "superseded",
       "number": 512,
       "reason": "Redis 8.12-alpine digest 5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483 accepted instead of closed PR 512"
+    },
+    {
+      "at": "2026-12-02T06:20:27Z",
+      "action": "superseded",
+      "number": 512,
+      "sha": "254f134511dfd47cff12d62d4f4e45b32479f8ab",
+      "replacement": {
+        "number": 527,
+        "headSha": "de26a2f3554d9578f2e5694ab8f2bd18df4899de",
+        "base": "main",
+        "mergeCommitSha": "f8da067b4d7c8093ff787b928abf146dcac0bc98"
+      },
+      "reason": "Unique updates accepted through merged PR #527; source and replacement identities reviewed"
+    },
+    {
+      "at": "2026-12-02T06:20:27Z",
+      "action": "superseded",
+      "number": 513,
+      "sha": "b5afeb61aceea8690157b79e96e00c6cee0ec350",
+      "replacement": {
+        "number": 518,
+        "headSha": "fa36320e397dfd4c094a9586d2299351df72a46e",
+        "base": "main",
+        "mergeCommitSha": "e4726273f9fb0169cbe0d20a48871a334dc9acfb"
+      },
+      "reason": "Unique updates accepted through merged PR #518; source and replacement identities reviewed"
+    },
+    {
+      "at": "2026-12-02T06:20:27Z",
+      "action": "superseded",
+      "number": 514,
+      "sha": "f915ca631cd53dec5c492ffebf5cd7e7564082c9",
+      "replacement": {
+        "number": 530,
+        "headSha": "b3d9aa23907f4578f829e01a9c5683655ef7a3f3",
+        "base": "main",
+        "mergeCommitSha": "11dfe0c66e2c45b91f2da8b5762878b94b789200"
+      },
+      "reason": "Unique updates accepted through merged PR #530; source and replacement identities reviewed"
+    },
+    {
+      "at": "2026-12-02T06:20:27Z",
+      "action": "superseded",
+      "number": 516,
+      "sha": "37a30402fddea31b8c6106cfbd13c2e7a701f296",
+      "replacement": {
+        "number": 531,
+        "headSha": "46c708bd35283a33d054cd5a7ef7b27b788c6d91",
+        "base": "main",
+        "mergeCommitSha": "87ec576fb69223d41c2a896a19cb866516a1efd4"
+      },
+      "reason": "Unique updates accepted through merged PR #531; source and replacement identities reviewed"
+    },
+    {
+      "at": "2026-12-02T06:20:27Z",
+      "action": "merge",
+      "number": 518,
+      "sha": "3633c1aa53f827f6a3985c54edc980b7cc2ff869",
+      "replacement": {
+        "number": 518,
+        "headSha": "fa36320e397dfd4c094a9586d2299351df72a46e",
+        "base": "main",
+        "mergeCommitSha": "e4726273f9fb0169cbe0d20a48871a334dc9acfb"
+      },
+      "reason": "Unique updates accepted through merged PR #518; source and replacement identities reviewed"
+    },
+    {
+      "at": "2026-12-02T07:09:57Z",
+      "action": "superseded",
+      "number": 517,
+      "sha": "a3ae192c303193b44542458ad1253b31da9d36d8",
+      "replacement": {
+        "number": 532,
+        "headSha": "04933809db4a820e1d0a811f15ae4873226761f6",
+        "base": "main",
+        "mergeCommitSha": "55a49021aaba29fa704b7b4da609ccf4eaf8b4b9"
+      },
+      "reason": "Unique updates accepted through merged PR #532; source and replacement identities reviewed"
     }
   ]
 }

@@ -8,7 +8,6 @@
 
 const MAX_ATTEMPTS = 2;
 const RETRY_RECHECK_MS = 10 * 60 * 1000;
-const REOPEN_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const ECOSYSTEMS = new Set([
   'pip', 'npm', 'gradle', 'docker', 'docker-compose', 'docker_compose',
   'github-actions', 'github_actions', 'gomod', 'cargo', 'maven', 'nuget',
@@ -155,6 +154,11 @@ async function reopenQueuedPull(github, repo, item) {
   const {data: open} = await github.rest.pulls.list({...repo, state: 'open', per_page: 1});
   if (open.length) return 'busy';
   const target = {...repo, pull_number: item.number};
+  const {data: before} = await github.rest.pulls.get(target);
+  assertQueuedPull(before, item);
+  if (before.state === 'open') return 'open';
+  if (before.state === 'closed' && before.merged === true) return 'merged';
+  if (before.state !== 'closed' || before.merged !== false) throw new Error(`Unconfirmed reopen for #${item.number}`);
   let pull, patchError;
   try {
     ({data: pull} = await github.rest.pulls.update({...target, state: 'open'}));
@@ -162,9 +166,7 @@ async function reopenQueuedPull(github, repo, item) {
     patchError = error;
     ({data: pull} = await github.rest.pulls.get(target));
   }
-  if (pull.number !== item.number || !isDependabot(pull) || pull.head.ref !== item.ref) {
-    throw new Error(`Unexpected pull request identity while reopening #${item.number}`);
-  }
+  assertQueuedPull(pull, item);
   if (pull.state === 'open') return 'open';
   if (pull.state === 'closed' && pull.merged === true) return 'merged';
   if (pull.state === 'closed' && pull.merged === false && patchError?.status === 422) return 'refused';
@@ -184,6 +186,95 @@ function loadState(state, now) {
     current.schema = 2;
   }
   if (current.schema !== 2) throw new Error(`Unknown queue schema: ${current.schema}`);
+  return current;
+}
+
+function assertQueuedPull(pull, item, sha = item.sha) {
+  if (pull.number !== item.number || !isDependabot(pull) || pull.head.ref !== item.ref || pull.head.sha !== sha) {
+    throw new Error(`Unexpected queue source identity for #${item.number}`);
+  }
+}
+
+// A merged flag alone does not establish that the reviewed replacement is in
+// this main snapshot (for example after a force-push or a merge to another base).
+async function verifyMergedIntoMain(github, repo, pull, replacement, mainSha) {
+  const sha = value => /^[a-f0-9]{40}$/.test(value || '');
+  if (!Number.isSafeInteger(replacement.number) || replacement.number <= 0 || replacement.base !== 'main' ||
+      !sha(replacement.headSha) || !sha(replacement.mergeCommitSha) || !sha(mainSha) ||
+      pull.number !== replacement.number || pull.state !== 'closed' || pull.merged !== true ||
+      pull.base?.ref !== 'main' || pull.base?.repo?.full_name !== `${repo.owner}/${repo.repo}` ||
+      pull.head?.sha !== replacement.headSha || pull.merge_commit_sha !== replacement.mergeCommitSha) {
+    throw new Error(`Unverified queue resolution through #${replacement.number}`);
+  }
+  const {data} = await github.rest.repos.compareCommitsWithBasehead({
+    ...repo, basehead: `${replacement.mergeCommitSha}...${mainSha}`,
+  });
+  if (!['ahead', 'identical'].includes(data.status) || data.merge_base_commit?.sha !== replacement.mergeCommitSha) {
+    throw new Error(`Unverified main ancestry for queue resolution #${replacement.number}`);
+  }
+}
+
+function holdForManualTransfer(state, item) {
+  const held = {...item, status: 'manual-transfer', note: 'GitHub refused to reopen (HTTP 422); manual transfer required'};
+  delete held.reopenAfter;
+  if (state.active?.number === item.number && state.active.sha === item.sha) state.active = null;
+  state.deferred = state.deferred.filter(row => row.number !== item.number || row.sha !== item.sha);
+  state.deferred.push(held);
+}
+
+// Main contributes reviewed terminal evidence and manual-transfer decisions;
+// it never replaces runtime membership, retry counters, or history. Legacy
+// prose is retained but cannot retire an update. A changed SHA stays recorded.
+async function reconcileTrustedState(github, repo, state, trusted, mainSha, now) {
+  const current = loadState(state, now);
+  const main = loadState(trusted, now);
+  const rows = () => [current.active, ...current.deferred].filter(Boolean);
+  const pulls = new Map();
+  async function readPull(number) {
+    if (!pulls.has(number)) pulls.set(number, (await github.rest.pulls.get({...repo, pull_number: number})).data);
+    return pulls.get(number);
+  }
+  for (const proof of main.history) {
+    if (!['superseded', 'merge', 'merged'].includes(proof.action) || !proof.replacement) continue;
+    if (!Number.isSafeInteger(proof.number) || proof.number <= 0 || !/^[a-f0-9]{40}$/.test(proof.sha || '') ||
+        !Number.isSafeInteger(proof.replacement.number) || proof.replacement.number <= 0 || proof.replacement.base !== 'main' ||
+        !/^[a-f0-9]{40}$/.test(proof.replacement.headSha || '') || !/^[a-f0-9]{40}$/.test(proof.replacement.mergeCommitSha || '') ||
+        (proof.action === 'superseded') === (proof.number === proof.replacement.number)) {
+      throw new Error(`Invalid trusted queue resolution for #${proof.number}`);
+    }
+    const item = rows().find(row => row.number === proof.number && row.sha === proof.sha);
+    if (!item) continue;
+    const direct = proof.number === proof.replacement.number;
+    const source = await readPull(item.number);
+    // A direct merge may explicitly map a recorded pre-rebase SHA to the final
+    // reviewed head of that same PR. Superseded sources must match the live head.
+    assertQueuedPull(source, item, direct ? proof.replacement.headSha : proof.sha);
+    if (source.state !== 'closed' || (!direct && source.merged !== false)) {
+      throw new Error(`Unverified queue resolution for source #${item.number}`);
+    }
+    const replacement = direct ? source : await readPull(proof.replacement.number);
+    await verifyMergedIntoMain(github, repo, replacement, proof.replacement, mainSha);
+    if (current.active?.number === item.number && current.active.sha === item.sha) current.active = null;
+    current.deferred = current.deferred.filter(row => row.number !== item.number || row.sha !== item.sha);
+  }
+  for (const item of rows()) {
+    if (item.status === 'manual-transfer') continue;
+    const reviewed = [main.active, ...main.deferred].filter(Boolean).some(row =>
+      row.number === item.number && row.sha === item.sha && row.ref === item.ref && row.status === 'manual-transfer');
+    const legacy = item.note === 'GitHub refused to reopen (HTTP 422)' && current.history.some(event =>
+      event.action === 'reopen-refused' && event.number === item.number &&
+      (event.sha === item.sha || (!event.sha && item.reopenAfter && event.reopenAfter === item.reopenAfter)));
+    if (!reviewed && !legacy) continue;
+    const source = await readPull(item.number);
+    assertQueuedPull(source, item);
+    if (source.state !== 'closed' || source.merged !== false) continue;
+    holdForManualTransfer(current, item);
+    current.history.push({at: now, action: 'manual-transfer', number: item.number, sha: item.sha,
+      reason: reviewed ? 'confirmed refusal recorded on trusted main' : 'retained confirmed legacy HTTP 422 refusal'});
+  }
+  for (const event of main.history) {
+    if (!current.history.some(saved => JSON.stringify(saved) === JSON.stringify(event))) current.history.push(event);
+  }
   return current;
 }
 
@@ -232,7 +323,7 @@ function plan({openPulls, state, checksByNumber, ciRuns = [], now, mergedNumbers
       }
     }
     if (previousActive && !merged.has(previousActive.number) && !deferred.some((row) => row.number === previousActive.number)) {
-      deferred.push({...previousActive, status: 'waiting'});
+      deferred.push({...previousActive, status: previousActive.status === 'manual-transfer' ? 'manual-transfer' : 'waiting'});
       note({action: 'keep', number: previousActive.number, reason: 'recorded candidate retained while another pull request is open'});
     }
     current.deferred = deferred.filter((item) => !merged.has(item.number)).sort(byPriority);
@@ -292,7 +383,8 @@ function plan({openPulls, state, checksByNumber, ciRuns = [], now, mergedNumbers
     if (!waiting.some((row) => row.number === item.number) && item.number !== keep) waiting.push(item);
   }
   if (previousActive && !merged.has(previousActive.number) && previousActive.number !== keep && !waiting.some((row) => row.number === previousActive.number)) {
-    waiting.push({...previousActive, status: 'waiting', note: previousActive.note || 'kept because the recorded candidate is not open'});
+    waiting.push({...previousActive, status: previousActive.status === 'manual-transfer' ? 'manual-transfer' : 'waiting',
+      note: previousActive.note || 'kept because the recorded candidate is not open'});
     note({action: 'keep', number: previousActive.number, reason: 'recorded candidate was not open'});
   }
   current.deferred = waiting.filter((item) => !merged.has(item.number)).sort(byPriority);
@@ -312,5 +404,6 @@ function plan({openPulls, state, checksByNumber, ciRuns = [], now, mergedNumbers
 
 module.exports = {
   ECOSYSTEMS, MAX_ATTEMPTS, emptyState, ecosystemOf, isDependabot, isSecurity,
-  plan, checksFailed, inspectOpenPulls, inspectCiRuns, dispatchRetry, reopenQueuedPull, REOPEN_COOLDOWN_MS,
+  plan, checksFailed, inspectOpenPulls, inspectCiRuns, dispatchRetry, reopenQueuedPull,
+  assertQueuedPull, verifyMergedIntoMain, reconcileTrustedState, holdForManualTransfer,
 };
