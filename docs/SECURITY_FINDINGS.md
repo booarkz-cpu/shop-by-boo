@@ -16,7 +16,7 @@
 | F-002 | Устаревшие пакеты Alpine в образах `admin`, `cabinet`, `miniapp` (brotli — критическая; curl, expat, libxslt — высокие) | Критическая | Библиотеки разбора данных в образе nginx; магазин их на пользовательских данных не вызывает | Зависит от пакета | До v28.122.0 включительно | `apk upgrade` при сборке образа | Trivy: 0 находок в трёх образах |
 | F-003 | Инструменты упаковки Python (pip, setuptools) с вложенными уязвимыми библиотеками в рабочих образах | Высокая | Только если в контейнере запускается установка пакетов; магазин этого не делает | Выполнение кода при установке вредного пакета | До v28.122.0 включительно | pip, setuptools и wheel удаляются из готового образа | Trivy: 0 находок |
 | F-004 | Caddy 2.11 со старыми библиотеками Go (go-jose, x/net, stdlib) | Высокая | Сетевые библиотеки на границе с интернетом | Отказ в обслуживании и подобное, по описаниям CVE | До v28.122.0 включительно | Образ обновлён до Caddy 2.11.9 | Trivy: осталась одна находка, F-005 |
-| F-005 | `golang.org/x/net` в Caddy 2.11.9, CVE-2026-78661 | Высокая | Как F-004 | Как F-004 | v28.123.0 | **Не исправлено:** выпуска Caddy с исправленной библиотекой ещё нет. Исключение в `.trivyignore` до 2027-01-15 | После выхода нового Caddy обновить `CADDY_IMAGE` и убрать исключение |
+| F-005 | `golang.org/x/net` в Caddy 2.11.9, CVE-2026-78661 | Высокая | Как F-004 | Как F-004 | v28.123.0 | Устранено в проверенном кандидате собственной сборки Caddy 2.11.9 с x/net v0.62.0; временное исключение удалено | [Production Compose](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46868439580/job/143415922694) и [production Dockerfile](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46868439558/job/143415920802): scan без исключений и настоящий OCI TLS test. Данные от 02.12.2026 — ниже |
 
 При первом сканировании v28.123.0 Trivy не нашёл секретов в репозитории и уязвимостей высокой и критической серьёзности в файлах зависимостей. Это исторический результат, а не подтверждение состояния текущих зависимостей.
 
@@ -36,3 +36,64 @@
 Кандидат переносит тесты кабинета на встроенный модуль `node:test`. Для проверки DOM используется прежняя версия jsdom, для утверждений — Chai, для подмен — самостоятельный пакет `@vitest/spy`. TypeScript компилирует исходные тесты во временный каталог. Node запускает каждый файл тестов в отдельном процессе. Сохранены 22 файла и 74 именованных сценария. В новом lockfile отсутствуют отдельные пакеты picomatch, Vitest, Vite, tinyglobby и fdir. Аудит зависимостей выполняется с прежними настройками.
 
 На коммите [51a9fb02](https://github.com/booarkz-cpu/shop-by-boo/commit/51a9fb028207f09fc190c2d11be5dd40cdad4f78) [аудит зависимостей](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/44283674966/job/134730658156) прошёл. Для всех трёх npm-проектов получен результат «0 известных уязвимостей». В [задании кабинета](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/44283674966/job/134730657923) прошли npm ci, проверка типов, 74 теста из 22 файлов и сборка. Причина F-006 в проверенном графе зависимостей устранена. Готовность всего проекта к выпуску и проверки последующих коммитов учитываются отдельно.
+
+## 2026-12-02: F-005, проверка собственного конечного Caddy-образа
+
+Проверен [исходный коммит 3e4b3662](https://github.com/booarkz-cpu/shop-by-boo/commit/3e4b36629e726312deebe3d5d2079e3144e77745)
+в PR [№535](https://github.com/booarkz-cpu/shop-by-boo/pull/535). Оба задания исполняли
+merge revision `835df97890b7579cd9c92347d70ee267d4eadee7`, tree
+`cd9e1375947c636238507389d6384cdf47e0cc5c`; это подтверждено журналами checkout.
+Caddy остаётся версии **2.11.9**. Магазин собирает бинарник по закреплённым
+[go.mod](../infrastructure/reverse-proxy/caddy/go.mod) и
+[go.sum](../infrastructure/reverse-proxy/caddy/go.sum): Go 1.27.4, x/net v0.62.0,
+go-jose/v4 v4.1.9, smallstep/certificates v0.30.3-0.20261105213751-6d5a251fbe01
+и go.step.sm/crypto v0.92.0. В build inventory нет go-jose/v3 и module replacements.
+
+| Проверка | Источник | Image ID | Артефакт |
+| --- | --- | --- | --- |
+| Production Compose Caddy | [job 143415922694](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46868439580/job/143415922694) | `sha256:738c0c006135090255e467974de2bf75b5781daa73662b7712757531e6ac2183` | `caddy-final-image-containers`, ID 15598101722 |
+| Production Dockerfile Caddy | [job 143415920802](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46868439558/job/143415920802) | `sha256:3a8a19aa4ea6920953353c240e71cd2803da1b04d058932248c500aa44b1e083` | `caddy-final-image-remnawave`, ID 15597800857 |
+
+SHA-256 скачанных ZIP сверены с GitHub:
+
+- Compose: `83c76ab6a90f681a623df1b6b98a1987dd15a0abd91a42934bd817a851b2acb8`.
+- Remnawave: `d0270cc7f8dffbb75e4185cfc5a4d3949377717fac9a7b33c641c0e79d18bbf6`.
+
+В каждом наборе image ID совпадает между build/inspect, inventory, Trivy
+`ArtifactName`/`Metadata.ImageID` и runtime result. Проверены и Alpine 3.24.4,
+и Go binary `usr/bin/caddy` (161 пакет в результате Trivy). Scanner — Trivy
+**0.76.2**, закреплённый на
+`aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb`.
+Использованы `--image-src docker`, `--ignorefile ''`, `--ignore-unfixed=false`,
+`--severity HIGH,CRITICAL`, `--exit-code 1`. В обоих результатах **HIGH/CRITICAL — 0**,
+CVE-2026-78661 не обнаружена. Результат ограничен этими образами, указанной базой
+и фильтром серьёзности; отсутствие находок других уровней не утверждается.
+
+База Trivy версии 2 обновлена **2 декабря 2026 года в 10:01:58 МСК**
+(`07:01:58Z` в metadata). Сканирование Remnawave — **14:13:36 МСК**,
+Compose — **14:15:21 МСК** того же дня. JSON, metadata базы, build-info,
+inspect, журналы и runtime-result сохранены в перечисленных артефактах;
+их retention в workflow — три дня.
+
+В каждом OCI-прогоне исполнен один live-тест без skip, `runtime-result.status=passed`
+и `exit-code=0`. Настоящий Domain Manager с SQLite разрешил известный включённый
+домен (200), отклонил неизвестный и отключённый (404 и отказ TLS). Проверены
+hostname и цепочка локального CA, reverse proxy, отказ недоверенного CA и
+недоступность публичного `/caddy/ask`. Контейнер работал с UID 10001 во всех
+четырёх UID-полях, CapEff=0 и NoNewPrivs=1. Общий Containers job также прошёл
+сканирование остальных образов, mail/standby profiles и restore drill.
+
+Первый OCI-прогон выявил ошибку теста при чтении публичного сертификата из tmpfs
+через `docker cp`. Исправление читает только публичный PEM через `docker exec cat`
+от настроенного пользователя; все проверки TLS и привилегий сохранены.
+[Docker документирует ограничение cp для tmpfs](https://docs.docker.com/reference/cli/docker/container/cp/#corner-cases).
+
+Исключение CVE-2026-78661 удалено из [.trivyignore](../.trivyignore); файл сохранён
+с комментариями политики и без активных записей. Каждая будущая запись по-прежнему
+требует срока и укладывается в прежний лимит. Окончательная голова PR и main после
+слияния проходят все применимые CI отдельно от этих доказательств образа.
+
+Это исправление проверенного source candidate. Опубликованный v28.161.0 и его
+assets не пересоздавались; нельзя приписывать им новый бинарник. Внешний ACME,
+DNS-01, production VPS, обновление уже установленного сервера и готовность всего
+проекта этим тестом не подтверждаются. Версии продуктов и счётчик PASS не менялись.
