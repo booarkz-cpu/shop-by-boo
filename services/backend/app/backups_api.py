@@ -119,7 +119,7 @@ async def create_project_backup(db, actor="system"):
                 try:
                     import boto3
                     s3=boto3.client("s3",endpoint_url=shop.settings.s3_endpoint_url,region_name=shop.settings.s3_region or None,aws_access_key_id=shop.settings.s3_access_key,aws_secret_access_key=shop.settings.s3_secret_key)
-                    bucket=await shop.setting_value(db,"backup_s3_bucket",shop.settings.s3_bucket); prefix=await shop.setting_value(db,"backup_s3_prefix",shop.settings.backup_s3_prefix).strip("/")
+                    bucket=await shop.setting_value(db,"backup_s3_bucket",shop.settings.s3_bucket); prefix=(await shop.setting_value(db,"backup_s3_prefix",shop.settings.backup_s3_prefix)).strip("/")
                     key=f"{prefix}/{final.name}"
                     await shop.asyncio.to_thread(s3.upload_file,str(final),bucket,key)
                     remote=await shop.asyncio.to_thread(s3.head_object,Bucket=bucket,Key=key)
