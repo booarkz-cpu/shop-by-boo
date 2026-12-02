@@ -100,8 +100,8 @@ class RuntimeHarnessTests(unittest.TestCase):
         listener.listen()
         return listener
 
-    def stages(self):
-        return [json.loads(line) for line in (self.root / "stages.jsonl").read_text().splitlines()]
+    def stages(self, directory=None):
+        return [json.loads(line) for line in ((directory or self.root) / "stages.jsonl").read_text().splitlines()]
 
     def inventory(self, state="Booted"):
         return {"devices": {self.runtime: [{"udid": self.udid, "name": "iPhone 17 Pro",
@@ -110,7 +110,7 @@ class RuntimeHarnessTests(unittest.TestCase):
     def save_record(self):
         (self.root / "simulator.json").write_text(json.dumps({"schema": 1, "runtime": self.runtime, "udid": self.udid}))
 
-    def fake_xcrun(self, behavior, inventory=None):
+    def fake_xcrun(self, behavior, inventory=None, *, inventory_delay=0):
         # A real subprocess fixture exercises timeouts/failure propagation on Linux;
         # it is not evidence that an Apple simulator has passed native validation.
         script = self.root / "xcrun"
@@ -121,6 +121,7 @@ class RuntimeHarnessTests(unittest.TestCase):
             f"with open({str(self.root / 'commands.jsonl')!r}, 'a') as log:\n"
             "    log.write(json.dumps(sys.argv[1:]) + '\\n')\n"
             "if sys.argv[1:] == ['simctl', 'list', 'devices', 'available', '-j']:\n"
+            f"    time.sleep({inventory_delay!r})\n"
             f"    with open({str(inventory_file)!r}) as state: print(state.read())\n"
             "    sys.exit(0)\n"
             + behavior
@@ -236,6 +237,67 @@ class RuntimeHarnessTests(unittest.TestCase):
         ):
             tunnel_runtime.prewarm_simulator(self.root)
         self.assertFalse((self.root / "simulator.json").exists())
+
+    def test_slow_inventory_does_not_consume_cache_and_boot_budget(self):
+        self.fake_xcrun("time.sleep(0.2 if sys.argv[2] == 'runtime' else 1.0)\n", inventory_delay=1.5)
+        # create=True also lets this reproduce the old single-budget starvation.
+        with mock.patch.multiple(tunnel_runtime, PREWARM_INVENTORY_TIMEOUT=3.0, PREWARM_TIMEOUT=2.0, create=True):
+            tunnel_runtime.prewarm_simulator(self.root)
+        record = json.loads((self.root / "simulator.json").read_text())
+        self.assertEqual(record, {"schema": 1, "runtime": self.runtime, "udid": self.udid})
+        stages = self.stages(self.root / "prewarm")
+        starts = {entry["stage"]: entry["timeout_seconds"] for entry in stages
+                  if entry["state"] == "started" and entry["stage"] in {"simulator-inventory", "runtime-cache", "simulator-boot"}}
+        for stage, budget in (("simulator-inventory", 3.0), ("runtime-cache", 2.0)):
+            self.assertGreater(starts[stage], 0)
+            self.assertLessEqual(starts[stage], budget)
+        inventory_elapsed = next(entry["elapsed_seconds"] for entry in stages
+                                 if entry["stage"] == "simulator-inventory" and entry["state"] == "completed")
+        # A shared 2s budget cannot retain this much time after discovery.
+        # The margin tolerates trace rounding without imposing a short scheduler gap.
+        self.assertGreater(inventory_elapsed + starts["runtime-cache"], 2.25)
+        self.assertLess(starts["simulator-boot"], starts["runtime-cache"] - 0.15)
+        self.assertEqual(self.commands(), [
+            ["simctl", "list", "devices", "available", "-j"],
+            ["simctl", "runtime", "dyld_shared_cache", "update", "--all"],
+            ["simctl", "boot", self.udid],
+        ])
+
+    def test_default_inventory_budget_covers_the_observed_cold_runner_timeout(self):
+        self.assertEqual(tunnel_runtime.PREWARM_INVENTORY_TIMEOUT, 120)
+        self.assertEqual(tunnel_runtime.PREWARM_TIMEOUT, 60)
+
+    def test_inventory_timeout_stops_before_cache_or_boot_and_clears_identity(self):
+        self.fake_xcrun("", inventory_delay=30)
+        self.save_record()
+        with (
+            mock.patch.multiple(tunnel_runtime, PREWARM_INVENTORY_TIMEOUT=1.0, PREWARM_TIMEOUT=3.0, create=True),
+            self.assertRaises(subprocess.TimeoutExpired) as caught,
+        ):
+            tunnel_runtime.prewarm_simulator(self.root)
+        self.assertGreater(caught.exception.timeout, 0)
+        self.assertLessEqual(caught.exception.timeout, 1.0)
+        self.assertEqual(self.commands(), [["simctl", "list", "devices", "available", "-j"]])
+        self.assertFalse((self.root / "simulator.json").exists())
+        failed = self.stages(self.root / "prewarm")[-1]
+        self.assertEqual((failed["stage"], failed["state"], failed["error"]), ("simulator-inventory", "failed", "TimeoutExpired"))
+
+    def test_cache_and_boot_still_share_one_bounded_request_budget(self):
+        self.fake_xcrun("time.sleep(0.7)\n", inventory_delay=0.1)
+        with (
+            mock.patch.multiple(tunnel_runtime, PREWARM_INVENTORY_TIMEOUT=2.0, PREWARM_TIMEOUT=1.2, create=True),
+            self.assertRaises(subprocess.TimeoutExpired) as caught,
+        ):
+            tunnel_runtime.prewarm_simulator(self.root)
+        self.assertLess(caught.exception.timeout, 0.6)
+        self.assertEqual(self.commands(), [
+            ["simctl", "list", "devices", "available", "-j"],
+            ["simctl", "runtime", "dyld_shared_cache", "update", "--all"],
+            ["simctl", "boot", self.udid],
+        ])
+        self.assertFalse((self.root / "simulator.json").exists())
+        failed = self.stages(self.root / "prewarm")[-1]
+        self.assertEqual((failed["stage"], failed["state"], failed["error"]), ("simulator-boot", "failed", "TimeoutExpired"))
 
     def test_main_does_not_launch_probe_when_full_readiness_fails(self):
         self.save_record()
