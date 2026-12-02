@@ -37,19 +37,29 @@ def node_row(node: dict) -> dict:
     }
 
 
-async def fetch_nodes(client=None) -> list[dict]:
+async def _fetch_node_page(client=None) -> tuple[list[dict], bool]:
     from .remnawave import RemnawaveClient
 
-    raw = await (client or RemnawaveClient()).list_nodes(start=0, size=NODE_PAGE_SIZE)
-    nodes = raw
-    if isinstance(nodes, dict):
-        nodes = next((nodes[key] for key in ("response", "nodes", "data") if key in nodes), None)
-        if isinstance(nodes, dict):
-            nodes = next((nodes[key] for key in ("nodes", "items") if key in nodes), None)
+    nodes = await (client or RemnawaveClient()).list_nodes(start=0, size=NODE_PAGE_SIZE)
+    totals = []
+    for keys in (("response", "nodes", "data", "items"), ("nodes", "items")):
+        if not isinstance(nodes, dict):
+            break
+        if "total" in nodes:
+            totals.append(nodes["total"])
+        nodes = next((nodes[key] for key in keys if key in nodes), None)
     # An unexpected envelope or silently discarded entry is not an empty inventory.
     if not isinstance(nodes, list) or any(not isinstance(node, dict) for node in nodes):
         raise ValueError("Invalid Remnawave node inventory")
-    return [node_row(node) for node in nodes]
+    if any(type(total) is not int or total < len(nodes) or total != totals[0] for total in totals):
+        raise ValueError("Invalid Remnawave node inventory total")
+    complete = len(nodes) == totals[0] if totals else len(nodes) < NODE_PAGE_SIZE
+    return [node_row(node) for node in nodes], complete
+
+
+async def fetch_nodes(client=None) -> list[dict]:
+    nodes, _ = await _fetch_node_page(client)
+    return nodes
 
 
 def _redis():
@@ -60,8 +70,8 @@ def _redis():
         return None
 
 
-async def node_snapshot(*, force: bool = False, redis=None, fetch=None) -> dict:
-    """``{"nodes": [...], "fetched_at": iso, "cached": bool, "error": str|None}``."""
+async def node_snapshot(*, force: bool = False, redis=None, fetch=None, client=None) -> dict:
+    """Fetch or reuse the first page, keeping its completeness alongside the observed nodes."""
     redis = redis if redis is not None else _redis()
     if redis is not None and not force:
         try:
@@ -71,8 +81,12 @@ async def node_snapshot(*, force: bool = False, redis=None, fetch=None) -> dict:
         except Exception as exc:  # noqa: BLE001 — a cache error falls back to Remnawave
             logger.warning("Node cache read failed: %s", exc)
     try:
-        nodes = await (fetch or fetch_nodes)()
-        snap = {"nodes": nodes, "fetched_at": _now().isoformat(), "error": None}
+        if fetch is None:
+            nodes, complete = await _fetch_node_page(client)
+        else:
+            nodes = await fetch()
+            complete = len(nodes) < NODE_PAGE_SIZE
+        snap = {"nodes": nodes, "inventory_complete": complete, "fetched_at": _now().isoformat(), "error": None}
     except Exception as exc:  # noqa: BLE001
         return {"nodes": [], "fetched_at": _now().isoformat(), "error": f"Remnawave недоступен: {str(exc)[:200]}", "cached": False}
     if redis is not None:
@@ -184,7 +198,7 @@ async def monitor_pass(db: AsyncSession, now: datetime | None = None, *, panel=N
     if sender is None:
         from .ops_alerts import send as sender
     panel = panel or RemnawaveClient()
-    snap = await node_snapshot(force=True, fetch=lambda: fetch_nodes(panel))
+    snap = await node_snapshot(force=True, client=panel)
     node_ids = {node["uuid"].strip() for node in snap["nodes"]}
     if snap.get("error") or "" in node_ids or len(node_ids) != len(snap["nodes"]):
         await observation_state.record(db, "nodes", now, "failed")
@@ -195,7 +209,7 @@ async def monitor_pass(db: AsyncSession, now: datetime | None = None, *, panel=N
     for node in snap["nodes"]:
         status = node.get("status")
         counts[status if status in counts else "unknown"] += 1
-    complete_inventory = len(snap["nodes"]) < NODE_PAGE_SIZE
+    complete_inventory = snap["inventory_complete"]
     partial = counts["unknown"] or not complete_inventory
     accepted = await observation_state.record(db, "nodes", now, "partial" if partial else "ok", counts=counts)
     if not accepted:

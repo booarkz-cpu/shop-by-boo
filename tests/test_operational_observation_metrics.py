@@ -234,6 +234,43 @@ async def test_full_node_page_is_not_mistaken_for_complete_inventory(database, m
 
 
 @pytest.mark.asyncio
+async def test_declared_node_total_preserves_incident_across_a_short_page(database, monkeypatch):
+    monkeypatch.setattr(node_health, "_redis", lambda: None)
+    await node_health._save(database, node_health.CONFIG_KEY, {"auto_restart": False})
+    await database.commit()
+    now = datetime(2026, 12, 2, 12, tzinfo=timezone.utc)
+    outage = {"uuid": "known-node", "isConnected": False}
+
+    async def check(minute, response):
+        async def list_nodes(**kwargs):
+            return response
+        return await node_health.monitor_pass(database, now + timedelta(minutes=minute),
+                                              panel=SimpleNamespace(list_nodes=list_nodes), sender=no_alert)
+
+    await check(0, [outage])
+    assert (await check(11, [outage]))["alerts"] == ["known-node"]
+    await check(12, {"response": {"nodes": [], "total": 2}})
+    moment = now + timedelta(minutes=12)
+    assert (await observation_state.read(database, "nodes", moment)).state == "partial"
+    assert math.isnan(value(await observability.security_metrics(database, moment), "vpnshop_nodes_down"))
+    assert (await check(13, [{**outage, "isConnected": True}]))["recovered"] == ["known-node"]
+
+
+@pytest.mark.asyncio
+async def test_full_node_page_with_matching_total_is_complete(database, monkeypatch):
+    monkeypatch.setattr(node_health, "_redis", lambda: None)
+    rows = [{"uuid": f"node-{i}", "isConnected": True} for i in range(500)]
+
+    async def list_nodes(**kwargs):
+        return {"response": rows, "total": len(rows)}
+
+    now = datetime(2026, 12, 2, 12, tzinfo=timezone.utc)
+    await node_health.monitor_pass(database, now, panel=SimpleNamespace(list_nodes=list_nodes), sender=no_alert)
+    sample = await observation_state.read(database, "nodes", now)
+    assert sample.state == "ok" and sample.counts["online"] == len(rows)
+
+
+@pytest.mark.asyncio
 async def test_outage_survives_absence_from_a_full_page(database, monkeypatch):
     monkeypatch.setattr(node_health, "_redis", lambda: None)
     await node_health._save(database, node_health.CONFIG_KEY, {"auto_restart": False})
@@ -289,6 +326,9 @@ async def test_invalid_node_inventory_cannot_be_a_healthy_empty_result(database,
         ({"unexpected": "shape"}, "failed"),
         ({"response": {"nodes": None}}, "failed"),
         ({"response": [{"uuid": "valid", "isConnected": True}, None]}, "failed"),
+        ({"nodes": [{"uuid": "valid"}], "total": 0}, "failed"),
+        ({"response": {"nodes": [], "total": 0}, "total": 2}, "failed"),
+        ({"data": {"items": [], "total": False}}, "failed"),
         ([], "ok"),
         ({"response": []}, "ok"),
         ({"response": {"nodes": []}}, "ok"),
@@ -536,7 +576,7 @@ async def test_http_metrics_reads_only_shared_samples_and_authenticates(database
         raise AssertionError("a metrics scrape must not contact a node or certificate host")
 
     monkeypatch.setattr(ops_alerts, "cert_days_left", forbidden)
-    monkeypatch.setattr(node_health, "fetch_nodes", forbidden)
+    monkeypatch.setattr(node_health, "_fetch_node_page", forbidden)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=shop.app), base_url="http://localhost") as client:
         assert (await client.get("/metrics")).status_code == 401
         response = await client.get("/metrics", headers={"X-Metrics-Token": "metrics-test-token"})
