@@ -15,7 +15,7 @@ CACHE_TTL = 30
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc).replace(microsecond=0)
+    return datetime.now(timezone.utc)
 
 
 def node_row(node: dict) -> dict:
@@ -38,10 +38,17 @@ def node_row(node: dict) -> dict:
 
 async def fetch_nodes(client=None) -> list[dict]:
     from .remnawave import RemnawaveClient
-    from .tariff_api import _iter_nodes
 
     raw = await (client or RemnawaveClient()).list_nodes(start=0, size=500)
-    return [node_row(n) for n in _iter_nodes(raw)]
+    nodes = raw
+    if isinstance(nodes, dict):
+        nodes = next((nodes[key] for key in ("response", "nodes", "data") if key in nodes), None)
+        if isinstance(nodes, dict):
+            nodes = next((nodes[key] for key in ("nodes", "items") if key in nodes), None)
+    # An unexpected envelope or silently discarded entry is not an empty inventory.
+    if not isinstance(nodes, list) or any(not isinstance(node, dict) for node in nodes):
+        raise ValueError("Invalid Remnawave node inventory")
+    return [node_row(node) for node in nodes]
 
 
 def _redis():
@@ -158,18 +165,41 @@ async def monitor_pass(db: AsyncSession, now: datetime | None = None, *, panel=N
     """One check of every node. Returns what was done (for the panel and the tests)."""
     from .models import AgentAction, NodeAgent
     from .remnawave import RemnawaveClient
+    from . import observation_state
     now = now or _now()
     config = await _load(db, CONFIG_KEY, DEFAULT_CONFIG)
     state = await _load(db, STATE_KEY, {"nodes": {}, "agents": {}})
     done = {"restarted": [], "alerts": [], "recovered": [], "scheduled_restart": False, "update_queued": 0}
     if not config["enabled"]:
+        await observation_state.record(db, "nodes", now, "disabled")
+        await db.commit()
+        return done
+    from .config import settings
+    if panel is None and not (settings.remnawave_url and settings.remnawave_token):
+        await observation_state.record(db, "nodes", now, "unconfigured")
+        await db.commit()
+        done["error"] = "Remnawave не настроен"
         return done
     if sender is None:
         from .ops_alerts import send as sender
     panel = panel or RemnawaveClient()
     snap = await node_snapshot(force=True, fetch=lambda: fetch_nodes(panel))
     if snap.get("error"):
+        await observation_state.record(db, "nodes", now, "failed")
+        await db.commit()
         done["error"] = snap["error"]
+        return done
+    counts = dict.fromkeys(observation_state.COUNT_STATES["nodes"], 0)
+    for node in snap["nodes"]:
+        status = node.get("status")
+        counts[status if status in counts else "unknown"] += 1
+    # fetch_nodes has a 500-node bound. A full page must not assert complete inventory.
+    partial = counts["unknown"] or len(snap["nodes"]) >= 500
+    accepted = await observation_state.record(db, "nodes", now, "partial" if partial else "ok", counts=counts)
+    if not accepted:
+        # A newer check or an explicit configuration change superseded this pass
+        # while it was waiting on Remnawave. Do not restart nodes or overwrite state.
+        await db.commit()
         return done
     nodes_state = state.setdefault("nodes", {})
     seen = set()
@@ -297,7 +327,9 @@ async def nodes_health(db: AsyncSession = Depends(get_db), admin=Depends(require
 async def nodes_health_config(payload: MonitorConfigIn, db: AsyncSession = Depends(get_db),
                               admin=Depends(require_permission("settings.runtime.write"))):
     from .main import audit
+    from . import observation_state
     await _save(db, CONFIG_KEY, payload.model_dump())
+    await observation_state.record(db, "nodes", _now(), "pending" if payload.enabled else "disabled", replace_equal=True)
     await audit(db, "nodes.monitor.config", admin.email, None, payload.model_dump())
     await db.commit()
     return payload.model_dump()

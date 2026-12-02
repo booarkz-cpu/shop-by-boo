@@ -80,8 +80,9 @@ async def test_silent_node_agents_are_reported_once(database, world):
 
 
 @pytest.mark.asyncio
-async def test_planned_restart_and_node_update_run_once_a_moscow_day(database, world):
+async def test_planned_restart_and_node_update_run_once_a_moscow_day(database, world, monkeypatch):
     panel, sent, sender = world
+    monkeypatch.setattr(node_health, "_now", lambda: T0)
     database.add(NodeAgent(name="de-1", token_hash="g" * 64, last_seen_at=T0.replace(tzinfo=None)))
     await database.commit()
     await node_health.nodes_health_config(node_health.MonitorConfigIn(scheduled_restart=True, restart_time="04:30", auto_update=True,
