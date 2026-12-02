@@ -124,7 +124,12 @@ function fixture(t) {
     repos: {
       getBranch: async () => ({data: {commit: {sha: state.main}}}),
       getReleaseByTag: async () => {if (!state.release) throw notFound(); return {data: state.release};},
+      getRelease: async ({release_id}) => {assert.equal(release_id, state.release.id); return {data: state.release};},
       listReleases: async () => ({data: state.release ? [state.release] : []}),
+      listReleaseAssets: async ({release_id, per_page, page}) => {
+        assert.equal(release_id, state.release.id);
+        return {data: state.release.assets.slice((page - 1) * per_page, page * per_page)};
+      },
       createRelease: async args => {
         assert.equal(args.draft, true);
         state.creations++;
@@ -136,13 +141,12 @@ function fixture(t) {
         state.uploads++;
         assert.equal(state.release.draft, true);
         if (name === SBOM) assert.equal(headers['content-type'], 'application/vnd.cyclonedx+json');
-        const asset = {id: state.uploads, name, size: data.length, digest: state.badUpload ? 'sha256:bad' : digest(data)};
+        const asset = {id: state.uploads, name, state: 'uploaded', size: data.length, digest: state.badUpload ? 'sha256:bad' : digest(data)};
         state.release.assets.push(asset);
         if (state.moveOnUpload) state.main = 'b'.repeat(40);
         return {data: asset};
       },
       updateRelease: async args => {
-        assert.equal(state.release.assets.length, 5);
         assert.equal(args.draft, false);
         state.publications++; state.release.draft = false;
         return {data: state.release};
@@ -260,6 +264,53 @@ test('published assets are never deleted or replaced on mismatch', async t => {
 test('main moving during upload keeps the fully uploaded release draft', async t => {
   const {state,args} = fixture(t);state.moveOnUpload=true;
   await assert.rejects(publish(args),/moved during publication/);assert.equal(state.uploads,5);assert.equal(state.release.draft,true);assert.equal(state.publications,0);
+});
+
+for (const [scenario, change] of [
+  ['archive digest changed', draft => {draft.assets[0].digest = 'sha256:changed';}],
+  ['upload no longer complete', draft => {draft.assets[0].state = 'starter';}],
+  ['manifest removed', draft => {draft.assets = draft.assets.filter(asset => asset.name !== MANIFEST);}],
+  ['tag renamed', draft => {draft.tag_name = 'v0.0.1';}],
+  ['source changed', draft => {draft.target_commitish = 'c'.repeat(40);}],
+  ['marked as prerelease', draft => {draft.prerelease = true;}],
+]) {
+  test(`publication rechecks staged distribution after the last upload: ${scenario}`, async t => {
+    const {state, args} = fixture(t);
+    const repos = args.github.rest.repos;
+    const upload = repos.uploadReleaseAsset;
+    repos.uploadReleaseAsset = async options => {
+      const result = await upload(options);
+      if (options.name === SBOM + '.sha256') change(state.release);
+      return result;
+    };
+    await assert.rejects(publish(args), /draft changed|staged asset/i);
+    assert.equal(state.publications, 0);
+    assert.equal(state.dispatches, 0);
+  });
+}
+
+test('retry finds required assets beyond the embedded list and retains unrelated release files', async t => {
+  const {state, args} = fixture(t);
+  await publish(args);
+  const required = [...state.release.assets];
+  const additional = Array.from({length: 100}, (_, i) => ({id: 1000 + i, name: `additional-${i}`, state: 'uploaded'}));
+  state.release.assets = [...additional, ...required];
+  state.release.draft = true;
+  const repos = args.github.rest.repos;
+  const summary = {...state.release, assets: additional};
+  repos.getReleaseByTag = async () => ({data: summary});
+  repos.listReleases = async () => ({data: [summary]});
+  await publish(args);
+  assert.equal(state.uploads, 5);
+  assert.deepEqual(state.release.assets, [...additional, ...required]);
+  assert.equal(state.publications, 2);
+});
+
+test('a failed promotion response cannot dispatch tagged images', async t => {
+  const {state, args} = fixture(t);
+  args.github.rest.repos.updateRelease = async () => ({data: state.release});
+  await assert.rejects(publish(args), /was not published/);
+  assert.equal(state.dispatches, 0);
 });
 
 test('SBOM drift, even at the same size, stops publication before tag creation', async t => {
