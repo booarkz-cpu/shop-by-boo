@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-02T04:50:49.886Z",
+  "updatedAt": "2026-12-02T05:27:33.370Z",
   "active": null,
   "deferred": [
     {
@@ -16,6 +16,20 @@
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422)",
       "reopenAfter": "2026-12-03T04:50:21.593Z"
+    },
+    {
+      "number": 513,
+      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-94f3525a4b",
+      "sha": "b5afeb61aceea8690157b79e96e00c6cee0ec350",
+      "title": "build(deps-dev): bump the admin-minor group in /apps/lucy-admin/web with 2 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-11-30T03:27:23Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422)",
+      "reopenAfter": "2026-12-03T04:50:49.886Z"
     },
     {
       "number": 514,
@@ -58,20 +72,6 @@
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422)",
       "reopenAfter": "2026-12-02T02:25:58.629Z"
-    },
-    {
-      "number": 513,
-      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-94f3525a4b",
-      "sha": "b5afeb61aceea8690157b79e96e00c6cee0ec350",
-      "title": "build(deps-dev): bump the admin-minor group in /apps/lucy-admin/web with 2 updates",
-      "ecosystem": "npm_and_yarn",
-      "security": false,
-      "createdAt": "2026-11-30T03:27:23Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422)",
-      "reopenAfter": "2026-12-03T04:50:49.886Z"
     }
   ],
   "history": [
