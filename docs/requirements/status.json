@@ -4798,5 +4798,30 @@
       "post-merge Mobile packages 45980692916"
     ],
     "platforms": "GitHub README, Web, Android, iOS"
+  },
+  "REQ-DOC-0003": {
+    "status": "PASS",
+    "platforms": "Документация монорепозитория и исходники Wiki (RU/EN/UK)",
+    "acceptance_criteria": "В указателе есть доступное тематическое руководство для каждого из 13 пунктов строки 778 мастер-промпта.",
+    "evidence": [
+      "docs/INDEX.md",
+      "docs/architecture/SYSTEM_OVERVIEW.md",
+      "docs/INSTALLATION.md",
+      "docs/ru/new/ADMIN_PANEL_GUIDE.md",
+      "docs/ru/new/USER_CABINET_GUIDE.md",
+      "CONTRIBUTING.md",
+      "docs/wiki/ru/Payments.md",
+      "docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md",
+      "docs/ru/new/NODE_PLUGINS.md",
+      "docs/MASQUE_PANEL.md",
+      "docs/ru/MOBILE_GUIDE.md",
+      "docs/ru/BACKUP_CURRENT.md",
+      "docs/wiki/ru/Updates.md",
+      "docs/wiki/ru/Security.md",
+      "tests/test_current_documentation.py::test_guides_index_reaches_each_topic_from_the_source_requirement",
+      "tests/test_wiki_export.py",
+      "scripts/check-doc-links.py"
+    ],
+    "note": "На коммите 773b94940ed84e51f5cc16576f89d4524b517cae сверены 13 тем исходного требования, содержание целевых руководств, относительные ссылки, входы из исходников Wiki на трёх языках и их экспорт. Для инструкций установки и обновления дополнительно проверены имена параметров установщика и томов Compose. Опубликованная Wiki, реальные устройства, платежи и восстановление на VPS имеют отдельные критерии приёмки."
   }
 }

@@ -1,0 +1,139 @@
+"""The release counter uses transitions of unique IDs, even when the net total differs."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts/audit/release_cadence.py"
+
+
+def git(repo, *args):
+    return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
+
+
+def snapshot(repo, passed):
+    requirements = repo / "docs/requirements"
+    requirements.mkdir(parents=True, exist_ok=True)
+    identities = [f"REQ-QA-{number:04}" for number in range(1, 9)]
+    (requirements / "register.json").write_text(json.dumps([{"id": key} for key in identities]))
+    (requirements / "status.json").write_text(json.dumps({
+        identities[number - 1]: {"status": "PASS", "evidence": ["docs/requirements/register.json"]}
+        for number in passed
+    }))
+    git(repo, "add", "docs")
+    git(repo, "commit", "-qm", "Snapshot")
+    return git(repo, "rev-parse", "HEAD")
+
+
+@pytest.fixture
+def history(tmp_path):
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "config", "user.name", "Cadence Test")
+    git(tmp_path, "config", "user.email", "release@example.test")
+    baseline = snapshot(tmp_path, [1, 2])
+    git(tmp_path, "tag", "-a", "v1.0.0", "-m", "Published")
+    return tmp_path, baseline
+
+
+def audit(repo, *args):
+    return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=repo, capture_output=True, text=True)
+
+
+def test_counts_gains_and_losses_separately_and_resets_after_the_next_tag(history):
+    repo, baseline = history
+    head = snapshot(repo, [2, 3, 4, 5, 6, 7])
+    result = audit(repo, "--published-tag", "v1.0.0", "--require-five")
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {
+        "published_tag": "v1.0.0", "published_commit": baseline, "candidate_commit": head,
+        "baseline_pass": 2, "candidate_pass": 6, "added": [f"REQ-QA-{i:04}" for i in range(3, 8)],
+        "lost": ["REQ-QA-0001"], "threshold": 5, "threshold_reached": True,
+    }
+    git(repo, "tag", "v1.1.0")
+    snapshot(repo, [2, 3, 4, 5, 6, 7, 8])
+    next_cycle = audit(repo, "--published-tag", "v1.1.0", "--require-five")
+    assert next_cycle.returncode == 1
+    assert json.loads(next_cycle.stdout)["added"] == ["REQ-QA-0008"]
+
+
+def test_four_distinct_gains_reported_below_threshold(history):
+    repo, _ = history
+    head = snapshot(repo, [1, 2, 3, 4, 5, 6])
+    result = audit(repo, "--published-tag", "v1.0.0", "--candidate", head)
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["threshold_reached"] is False
+    assert audit(repo, "--published-tag", "v1.0.0", "--require-five").returncode == 1
+
+
+@pytest.mark.parametrize("tag", ["mobile-v3.9.2", "client-v1.10.3", "v1.0.0-rc.1", "v9.9.9"])
+def test_requires_a_real_distribution_tag(history, tag):
+    repo, _ = history
+    assert audit(repo, "--published-tag", tag).returncode == 1
+
+
+def test_refuses_unrelated_history_and_pass_without_evidence(history):
+    repo, baseline = history
+    snapshot(repo, [1, 2, 3])
+    git(repo, "tag", "v1.1.0")
+    assert audit(repo, "--published-tag", "v1.1.0", "--candidate", baseline).returncode == 1
+    path = repo / "docs/requirements/status.json"
+    states = json.loads(path.read_text())
+    states["REQ-QA-0003"]["evidence"] = []
+    path.write_text(json.dumps(states))
+    git(repo, "add", str(path))
+    git(repo, "commit", "-qm", "Missing proof")
+    bad = audit(repo, "--published-tag", "v1.0.0")
+    assert bad.returncode == 1 and "without evidence" in bad.stderr
+
+
+def test_publisher_checks_cadence_before_packaging_and_keeps_full_readiness():
+    workflow = (ROOT / ".github/workflows/publish-release.yml").read_text()
+    cadence = workflow.index("scripts/audit/release_cadence.py")
+    readiness = workflow.index("check_release_readiness.py --new-release-only")
+    assert cadence < readiness < workflow.index("scripts/package-distribution.py")
+    assert workflow.index("releases/latest") < cadence
+    assert '--published-tag "$published" --candidate HEAD --require-five' in workflow
+
+
+@pytest.mark.parametrize(("published", "target", "gains", "expected", "shallow"), [
+    ("v1.0.0", "v1.1.0", 4, 1, "false"),
+    ("v1.0.0", "v1.1.0", 5, 0, "false"),
+    ("v1.0.0", "v1.0.0", 0, 0, "true"),
+    ("client-v1.10.3", "v1.1.0", 5, 1, "true"),
+])
+def test_publication_step_in_a_shallow_checkout(history, published, target, gains, expected, shallow):
+    repo, _ = history
+    git(repo, "branch", "-M", "main")
+    if gains:
+        snapshot(repo, range(1, 3 + gains))
+    scripts = repo / "scripts/audit"
+    scripts.mkdir(parents=True)
+    for path in (SCRIPT, SCRIPT.with_name("requirements_register.py")):
+        shutil.copyfile(path, scripts / path.name)
+    (repo / "release-manifest.template.json").write_text(json.dumps({"distribution_tag": target}))
+    git(repo, "add", "scripts", "release-manifest.template.json")
+    git(repo, "commit", "-qm", "Candidate")
+    checkout = repo / "shallow"
+    git(repo, "clone", "-q", "--depth=1", "--no-tags", "--branch", "main", repo.as_uri(), str(checkout))
+    assert git(checkout, "rev-parse", "--is-shallow-repository") == "true"
+    fake_tools = repo / "test-bin"
+    fake_tools.mkdir()
+    gh = fake_tools / "gh"
+    gh.write_text("#!/bin/sh\nprintf '%s\\n' \"$TEST_PUBLISHED_TAG\"\n")
+    gh.chmod(0o755)
+    workflow = yaml.safe_load((ROOT / ".github/workflows/publish-release.yml").read_text())
+    step = next(item for item in workflow["jobs"]["release"]["steps"]
+                if item["name"] == "Count new PASS requirements since the published distribution")
+    result = subprocess.run(["bash", "-c", step["run"]], cwd=checkout, capture_output=True, text=True,
+                            env={**os.environ, "PATH": str(fake_tools) + os.pathsep + os.environ["PATH"],
+                                 "GITHUB_REPOSITORY": "example/project", "TEST_PUBLISHED_TAG": published})
+    assert result.returncode == expected, result.stderr
+    assert git(checkout, "rev-parse", "--is-shallow-repository") == shallow
+    if shallow == "false":
+        assert len(json.loads(result.stdout)["added"]) == gains
