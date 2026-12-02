@@ -6,6 +6,14 @@ A VPN subscription shop for your Remnawave panel. Customers buy access in Telegr
 
 **[Apps](#download-the-mobile-apps)** · [Installation](#install-the-shop) · [Recovery](#updates-and-recovery) · [Screenshots](#screenshots)
 
+| Task | Release |
+| --- | --- |
+| Install the shop on a server | [Shop distribution v28.161.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v28.161.0) |
+| Buy a subscription in VPN Shop or manage a shop with Lucy Admin | [Mobile apps 3.9.2](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.2-3920-client-v1.10.3-1103) |
+| Connect on Android using an existing subscription link | [Corgi Lucy Client 1.10.3](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/client-v1.10.3) |
+
+Changes on `main` reach the distribution after acceptance and publication of a new tag. [Release criteria](docs/RELEASE_READINESS.md)
+
 ## Download the mobile apps
 
 **[Download the latest mobile apps](https://github.com/booarkz-cpu/shop-by-boo/releases?q=mobile-v)**. Each mobile release includes the APKs, iOS packages and their SHA-256 checksums. The tables below are that release: Shop and Lucy Admin 3.9.2 (3920), Client 1.10.3 (1103).

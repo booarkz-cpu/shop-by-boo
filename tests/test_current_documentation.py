@@ -8,6 +8,19 @@ ROOT = Path(__file__).resolve().parents[1]
 GUIDES = json.loads((ROOT/'docs/current-guides.json').read_text())['guides']
 
 
+@pytest.mark.parametrize(('service', 'data_label'), [('db', 'Клиенты, подписки'), ('support_db', 'Обращения и переписка')])
+def test_recovery_guide_identifies_each_active_database_volume(service, data_label):
+    import yaml
+
+    compose = yaml.safe_load((ROOT / 'docker-compose.yml').read_text())
+    volume, = [mount.split(':')[0] for mount in compose['services'][service]['volumes']
+               if mount.split(':')[1] == '/var/lib/postgresql']
+    guide = (ROOT / 'docs/ru/DISASTER_RECOVERY.md').read_text()
+    location, = [row.split('|')[3] for row in guide.splitlines()
+                 if row.startswith('|') and data_label in row.split('|')[2]]
+    assert f'`{volume}`' in location
+
+
 @pytest.mark.parametrize(("page", "locale"), [("README.md", "ru"), ("README.en.md", "en"), ("README.uk.md", "uk")])
 def test_readme_has_operator_guides_for_its_language(page, locale):
     links = set(re.findall(r"\]\(([^)\s]+)\)", (ROOT / page).read_text()))
