@@ -23,7 +23,7 @@ CLIENT = socket.inet_aton("198.18.0.2")
 SERVER = socket.inet_aton("192.0.2.53")
 FAMILY = struct.pack("!I", socket.AF_INET)
 QUESTION = b"\x05corgi\x04test\0\0\x01\0\x01"
-PREWARM_INVENTORY_TIMEOUT = 120
+PREWARM_INVENTORY_TIMEOUT = 300
 PREWARM_TIMEOUT = 60  # shared runtime-cache and single boot-request budget
 PREPARATION_TIMEOUT = 300
 STARTUP_TIMEOUT = 90
@@ -98,7 +98,8 @@ def prewarm_simulator(directory):
     early = directory / "prewarm"
     early.mkdir(exist_ok=True)
     event(early, "prewarm", "started", inventory_timeout_seconds=PREWARM_INVENTORY_TIMEOUT,
-          cache_boot_timeout_seconds=PREWARM_TIMEOUT)
+          cache_boot_timeout_seconds=PREWARM_TIMEOUT, runner_image=os.environ.get("ImageVersion"),
+          macos_version=platform.mac_ver()[0], architecture=platform.machine())
     devices = simulator_inventory(early, time.monotonic() + PREWARM_INVENTORY_TIMEOUT)
     runtime, device = next((runtime, device) for runtime, group in devices.items() if ".iOS-" in runtime
                            for device in group if device["name"].startswith("iPhone") and device["isAvailable"])
