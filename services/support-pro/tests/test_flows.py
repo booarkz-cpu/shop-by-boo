@@ -270,7 +270,7 @@ async def test_catalog_settings_reports_and_pagination(env):
         response = await env['client'].get(path)
         assert response.status_code == 200, (path, response.text)
     report = await env['client'].get('/reports?format=csv')
-    assert report.status_code == 200 and "'=FORMULA" in report.text
+    assert report.status_code == 200 and '"\t=FORMULA"' in report.text
     values = {'timezone':'Europe/Moscow', 'workdays':['0','1','2','3','4'], 'start_hour':'10', 'end_hour':'19', 'warning_minutes':'15', 'auto_assign':'on'}
     for p in ('low','normal','high','urgent'):
         values['response_'+p] = '60'
