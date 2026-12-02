@@ -6,6 +6,18 @@ A VPN subscription shop for your Remnawave panel. Customers buy access in Telegr
 
 **[Apps](#download-the-mobile-apps)** · [Installation](#install-the-shop) · [Recovery](#updates-and-recovery) · [Screenshots](#screenshots)
 
+## Choose a download
+
+| What you need | Download |
+| --- | --- |
+| Run your own shop | [Shop distribution · v28.161.0](https://github.com/booarkz-cpu/shop-by-boo/releases/latest) |
+| Buy or renew a subscription | [Shop and Lucy Admin 3.9.2](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.2-3920-client-v1.10.3-1103) |
+| Connect with an existing subscription link | [Standalone Android client 1.10.3](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/client-v1.10.3) |
+
+Unsigned IPA files are not directly installable. Use the separate simulator archives for Xcode.
+
+**Release status:** Changes on the main branch are not in the published distribution until a new tag is released. [Release requirements](docs/RELEASE_READINESS.md)
+
 ## Download the mobile apps
 
 **[Download the latest mobile apps](https://github.com/booarkz-cpu/shop-by-boo/releases?q=mobile-v)**. Each mobile release includes the APKs, iOS packages and their SHA-256 checksums. The tables below are that release: Shop and Lucy Admin 3.9.2 (3920), Client 1.10.3 (1103).
