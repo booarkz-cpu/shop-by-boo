@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2789**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2793**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1574,6 +1574,8 @@
 | [infrastructure/reverse-proxy/Caddyfile](../infrastructure/reverse-proxy/Caddyfile) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/Caddyfile.example](../infrastructure/reverse-proxy/Caddyfile.example) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/caddy/Dockerfile](../infrastructure/reverse-proxy/caddy/Dockerfile) | Установка, прокси, мониторинг |
+| [infrastructure/reverse-proxy/caddy/go.mod](../infrastructure/reverse-proxy/caddy/go.mod) | Установка, прокси, мониторинг |
+| [infrastructure/reverse-proxy/caddy/go.sum](../infrastructure/reverse-proxy/caddy/go.sum) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/nginx/default.conf](../infrastructure/reverse-proxy/nginx/default.conf) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/nginx/nginx.conf](../infrastructure/reverse-proxy/nginx/nginx.conf) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/nginx/test-proxy.conf](../infrastructure/reverse-proxy/nginx/test-proxy.conf) | Установка, прокси, мониторинг |
@@ -1849,6 +1851,7 @@
 | [scripts/ci/android-sbom.gradle](../scripts/ci/android-sbom.gradle) | Эксплуатация и релиз |
 | [scripts/ci/android-sbom.py](../scripts/ci/android-sbom.py) | Эксплуатация и релиз |
 | [scripts/ci/caddy-on-demand-live.sh](../scripts/ci/caddy-on-demand-live.sh) | Эксплуатация и релиз |
+| [scripts/ci/check-caddy-image.py](../scripts/ci/check-caddy-image.py) | Эксплуатация и релиз |
 | [scripts/ci/check-compose-profiles.py](../scripts/ci/check-compose-profiles.py) | Эксплуатация и релиз |
 | [scripts/ci/check-licenses.py](../scripts/ci/check-licenses.py) | Эксплуатация и релиз |
 | [scripts/ci/check-sbom.py](../scripts/ci/check-sbom.py) | Эксплуатация и релиз |
@@ -2527,6 +2530,7 @@
 | [tests/test_cabinet_apps_block.py](../tests/test_cabinet_apps_block.py) | Проверки |
 | [tests/test_cabinet_stage8.py](../tests/test_cabinet_stage8.py) | Проверки |
 | [tests/test_cabinet_texts.py](../tests/test_cabinet_texts.py) | Проверки |
+| [tests/test_caddy_image_verification.py](../tests/test_caddy_image_verification.py) | Проверки |
 | [tests/test_ci_shards.py](../tests/test_ci_shards.py) | Проверки |
 | [tests/test_client_api_contract.py](../tests/test_client_api_contract.py) | Проверки |
 | [tests/test_client_banners.py](../tests/test_client_banners.py) | Проверки |

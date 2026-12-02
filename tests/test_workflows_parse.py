@@ -34,6 +34,30 @@ def test_caddy_go_builder_is_pinned_by_digest():
                      dockerfile.read_text(encoding="utf-8"), re.MULTILINE)
 
 
+def test_final_caddy_image_verification_is_required_and_retains_failure_evidence():
+    workflows = {path.name: yaml.safe_load(path.read_text(encoding="utf-8")) for path in WORKFLOWS}
+    assert "containers" in workflows["ci.yml"]["jobs"]["gate"]["needs"]
+    for filename, job_name in (("ci.yml", "containers"), ("remnawave-live.yml", "caddy")):
+        job = workflows[filename]["jobs"][job_name]
+        steps = job["steps"]
+        call = next(step for step in steps if step.get("run") == "bash scripts/ci/caddy-on-demand-live.sh")
+        assert not call.get("if") and not call.get("continue-on-error")
+        earlier = "\n".join(step.get("run", "") for step in steps[:steps.index(call)])
+        assert 'echo "CADDY_CANDIDATE_IMAGE=$caddy_image" >> "$GITHUB_ENV"' in earlier
+        assert '^sha256:[0-9a-f]{64}$' in earlier
+        if job_name == "containers":
+            assert "up --no-start --no-deps --no-build --pull never caddy" in earlier
+            assert 'docker compose ps -a -q caddy' in earlier
+            assert '[[ "$caddy_container" =~ ^[0-9a-f]{64}$ ]]' in earlier
+        else:
+            assert "docker build --iidfile" in earlier
+        upload = next(step for step in steps if step.get("name") == "Retain final Caddy image evidence")
+        assert upload["if"] == "always()"
+        paths = {path.rstrip("/") for path in upload["with"]["path"].splitlines()}
+        assert call["env"]["CADDY_EVIDENCE_DIR"] in paths
+        assert not upload.get("continue-on-error")
+
+
 def test_workflow_service_images_are_pinned():
     for path in WORKFLOWS:
         jobs = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"]
