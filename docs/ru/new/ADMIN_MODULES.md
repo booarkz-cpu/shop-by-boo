@@ -1,4 +1,6 @@
-# Модули админ-панели — v28.161.0
+# Модули админ-панели — рабочая ветка
+
+Документ описывает текущие исходники. Опубликованный дистрибутив: `v28.161.0`; наличие маршрута в этой матрице не означает его наличие в опубликованном выпуске.
 
 Сгенерировано командой `python scripts/generate-admin-matrix.py`: модули и их API — из `services/backend/app/admin_center.py` и маршрутов приложения, разделы и их описания — из `apps/lucy-admin/web/src/sections.ts`. Сводная таблица операций — [ADMIN_CONTROL_MATRIX](ADMIN_CONTROL_MATRIX.md), права ролей — [RBAC](RBAC.md), работа с панелью — [ADMIN_PANEL_GUIDE](ADMIN_PANEL_GUIDE.md).
 
@@ -213,7 +215,7 @@ API: `/api/admin/rw/extensions`, `/api/admin/rw/autoselect`, `/api/admin/rw/prot
 
 ## 20. Monitoring
 
-Статус: `IMPLEMENTED`. Маршрутов API: 17. Операции: просмотр, создание, изменение, удаление, проверка, запись в журнал действий.
+Статус: `IMPLEMENTED`. Маршрутов API: 28. Операции: просмотр, создание, изменение, удаление, проверка, запись в журнал действий.
 
 | Раздел панели | Что в нём |
 | --- | --- |
@@ -223,7 +225,7 @@ API: `/api/admin/rw/extensions`, `/api/admin/rw/autoselect`, `/api/admin/rw/prot
 | Инциденты | Сбои и проблемы: открыть инцидент, отметить решение, посмотреть историю. |
 | Доступность и качество | Проверки доступности из разных сетей и провайдеров, измерения RIPE Atlas, качество подключений и скорость у клиентов. |
 
-API: `/api/admin/monitoring`, `/api/admin/ops`, `/api/admin/block-monitor`, `/api/admin/health`, `/api/admin/integrity`, `/api/admin/status`. Права: `ops.diagnostics`, `read`, `referrals.withdrawals.approve`, `referrals.withdrawals.pay`, `settings.runtime.write`.
+API: `/api/admin/monitoring`, `/api/admin/ops`, `/api/admin/block-monitor`, `/api/admin/health`, `/api/admin/integrity`, `/api/admin/status`, `/api/admin/v41/incidents`. Права: `ops.diagnostics`, `ops.incidents`, `read`, `referrals.withdrawals.approve`, `referrals.withdrawals.pay`, `settings.runtime.write`.
 
 ## 21. Backups
 

@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 import secrets
-from sqlalchemy import String, Integer, BigInteger, DateTime, Boolean, Numeric, Text, UniqueConstraint, JSON, ForeignKey, Index, text, LargeBinary
+from sqlalchemy import String, Integer, BigInteger, DateTime, Boolean, Numeric, Text, UniqueConstraint, JSON, ForeignKey, Index, text, LargeBinary, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column, synonym
 from .db import Base
 
@@ -870,6 +870,11 @@ class PaymentProviderHealth(Base):
 
 class SecurityIncidentEvent(Base):
     __tablename__ = "security_incident_events"
+    __table_args__ = (
+        CheckConstraint("phase IS NULL OR phase IN ('detected','acknowledged','investigating','mitigated','resolved','postmortem')", name="ck_incident_phase"),
+        CheckConstraint("version >= 1", name="ck_incident_version"),
+        Index("ix_incident_public_status", "category", "status", "created_at"),
+    )
     id: Mapped[int] = mapped_column(primary_key=True)
     severity: Mapped[str] = mapped_column(String(16), default="medium", nullable=False)
     category: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -878,6 +883,69 @@ class SecurityIncidentEvent(Base):
     status: Mapped[str] = mapped_column(String(32), default="open", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     resolved_at: Mapped[datetime|None] = mapped_column(DateTime)
+    # Nullable phase permits inserts/updates from the previous application during rollout.
+    # The legacy status is authoritative; app.incidents.effective_phase is the shared projection.
+    phase: Mapped[str|None] = mapped_column(String(24))
+    owner_admin_id: Mapped[int|None] = mapped_column(ForeignKey("admin_users.id", ondelete="SET NULL", name="fk_incident_owner_admin"))
+    impact: Mapped[str|None] = mapped_column(Text)
+    postmortem: Mapped[str|None] = mapped_column(Text)
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default="1", nullable=False)
+    updated_at: Mapped[datetime|None] = mapped_column(DateTime)
+    origin: Mapped[str] = mapped_column(String(24), default="legacy", server_default="legacy", nullable=False)
+    source_key: Mapped[str|None] = mapped_column(String(128))
+
+
+class IncidentTimelineEntry(Base):
+    __tablename__ = "incident_timeline"
+    __table_args__ = (Index("ix_incident_timeline_page", "incident_id", "id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    incident_id: Mapped[int] = mapped_column(ForeignKey("security_incident_events.id", ondelete="CASCADE"), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    actor_kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    actor_id: Mapped[int|None] = mapped_column(ForeignKey("admin_users.id", ondelete="SET NULL"))
+    actor_label: Mapped[str] = mapped_column(String(320), nullable=False)
+    data: Mapped[dict] = mapped_column(JSON, nullable=False)
+
+
+class IncidentLink(Base):
+    __tablename__ = "incident_links"
+    __table_args__ = (
+        Index("uq_incident_active_link", "incident_id", "kind", "source_ref", unique=True,
+              postgresql_where=text("removed_at IS NULL"), sqlite_where=text("removed_at IS NULL")),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    incident_id: Mapped[int] = mapped_column(ForeignKey("security_incident_events.id", ondelete="CASCADE"), nullable=False)
+    kind: Mapped[str] = mapped_column(String(24), nullable=False)
+    source_ref: Mapped[str] = mapped_column(String(255), nullable=False)
+    label: Mapped[str] = mapped_column(String(255), nullable=False)
+    snapshot: Mapped[dict] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    removed_at: Mapped[datetime|None] = mapped_column(DateTime)
+
+
+class IncidentOperation(Base):
+    __tablename__ = "incident_operations"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    incident_id: Mapped[int] = mapped_column(ForeignKey("security_incident_events.id", ondelete="CASCADE"), nullable=False)
+    result: Mapped[dict] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+class IncidentNotificationIntent(Base):
+    __tablename__ = "incident_notification_intents"
+    __table_args__ = (UniqueConstraint("incident_id", "edge", name="uq_incident_notification_edge"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    incident_id: Mapped[int] = mapped_column(ForeignKey("security_incident_events.id", ondelete="CASCADE"), nullable=False)
+    edge: Mapped[str] = mapped_column(String(8), nullable=False)
+    public_title: Mapped[str] = mapped_column(String(255), nullable=False)
+    public_details: Mapped[str|None] = mapped_column(Text)
+    accepted_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    state: Mapped[str] = mapped_column(String(16), default="pending", nullable=False)
+    attempted_at: Mapped[datetime|None] = mapped_column(DateTime)
+    recipient_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
 class BackupVerification(Base):
     __tablename__ = "backup_verifications"

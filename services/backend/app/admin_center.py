@@ -44,7 +44,7 @@ MODULES: tuple[tuple[int, str, tuple[str, ...], tuple[str, ...], str], ...] = (
     (17, "Reverse Proxy", ("domains",), ("rw/proxy-routes",), ""),
     (18, "Subscription Portal", ("subscriptionPortal",), ("sub-proxy",), ""),
     (19, "Node Extensions", ("rwExtensions", "autoselect", "protocolSwitch"), ("rw/extensions", "rw/autoselect", "rw/protocol-switch", "rw/drift", "masque"), ""),
-    (20, "Monitoring", ("monitoring", "health", "opsReadiness", "incidents", "availability"), ("monitoring", "ops", "block-monitor", "health", "integrity", "status"), ""),
+    (20, "Monitoring", ("monitoring", "health", "opsReadiness", "incidents", "availability"), ("monitoring", "ops", "block-monitor", "health", "integrity", "status", "v41/incidents"), ""),
     (21, "Backups", ("backups", "recovery"), ("backups", "recovery"), ""),
     (22, "Updates", ("releases", "deployments"), ("releases", "auto-update", "remnawave/auto-update", "deployments"), ""),
     (23, "Automation", ("automationCenter", "automation", "jobs", "workers"), ("automation-center", "automation", "jobs", "workers"), ""),
@@ -80,6 +80,8 @@ def _permissions(dependant):
 
 
 def _writes_audit(endpoint) -> bool:
+    if getattr(endpoint, "writes_audit", False):
+        return True
     try:
         return "audit(" in inspect.getsource(endpoint)
     except (OSError, TypeError):

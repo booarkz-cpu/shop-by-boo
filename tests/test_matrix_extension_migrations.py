@@ -75,6 +75,8 @@ async def test_postgres_new_migrations_roundtrip_and_history_guards(database):
                 # 0089 (v28.58.0) changes only indexes and a NOT NULL: undone first, so the older downgrades
                 # find the indexes they created, and redone last.
                 # 0090 (v28.66.0, the installer's registry and tasks) goes first and comes back last.
+                # The pristine incident expansion must also survive the complete current tail roundtrip.
+                migration('0095_incident_lifecycle').downgrade()
                 migration('0094_store_subscriptions').downgrade()
                 migration('0093_ssh_key_rotation').downgrade()
                 migration('0092_telegram_bot').downgrade()
@@ -91,6 +93,7 @@ async def test_postgres_new_migrations_roundtrip_and_history_guards(database):
                 migration('0092_telegram_bot').upgrade()
                 migration('0093_ssh_key_rotation').upgrade()
                 migration('0094_store_subscriptions').upgrade()
+                migration('0095_incident_lifecycle').upgrade()
         await conn.run_sync(cycle)
     partner=Reseller(name='Test',slug='test',api_key_hash='hash',owner_user_id=1)
     database.add(partner);await database.flush()

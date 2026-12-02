@@ -16,8 +16,8 @@
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
 | `PASS` | 229 | Проверено, доказательство указано |
-| `PARTIAL` | 252 | Сделано частично, остаток описан |
-| `NOT_IMPLEMENTED` | 22 | Функции нет |
+| `PARTIAL` | 254 | Сделано частично, остаток описан |
+| `NOT_IMPLEMENTED` | 20 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
 | `NOT_TESTED` | 152 | Ещё не сверено с кодом |
@@ -29,7 +29,7 @@
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 13 | 19 | 0 | 0 |
 | Бренд и тексты | 20 | 7 | 13 | 0 | 0 |
-| Lucy Admin | 19 | 4 | 11 | 0 | 0 |
+| Lucy Admin | 19 | 4 | 13 | 0 | 0 |
 | Платежи | 44 | 8 | 19 | 1 | 9 |
 | Remnawave | 16 | 1 | 13 | 0 | 0 |
 | MASQUE | 12 | 5 | 7 | 0 | 0 |
@@ -1957,17 +1957,19 @@
 
 > - Объединить статус сервисов, нод, интеграций, платежей, бота, Mini App, кабинета, мобильных сборок, backup jobs и CI/CD.
 
-### REQ-ADMIN-0016 — `NOT_IMPLEMENTED`
+### REQ-ADMIN-0016 — `PARTIAL`
 
 - Источник: Часть IV → 27. Lucy Admin — расширение требований → 27.4. Операционный центр (строка 2247). Продукт: Админка.
-- Примечание: Жизненного цикла инцидента (обнаружен, принят, расследуется, смягчён, решён, разбор) в панели нет. Есть режим обслуживания и документ docs/ru/new/INCIDENT_RESPONSE.md.
+- Доказательство: `services/backend/app/incidents.py`; `services/backend/app/incident_api.py`; `services/backend/alembic/versions/0095_incident_lifecycle.py`; `apps/lucy-admin/web/src/incidents.tsx`; `tests/test_incident_lifecycle.py`; `tests/test_incident_lifecycle_migrations.py`; `apps/lucy-admin/web/e2e/incidents.spec.ts`; `docs/ru/INCIDENT_LIFECYCLE_CURRENT.md`.
+- Примечание: Реализованы шесть стадий и серверные переходы, совместимость open/resolved, токен состояния старых writers, атомарные история/audit/результат операции/notification intent и повтор с тем же ключом. Настоящие SQLite/HTTP/migration/concurrency регрессии выполнены локально. Приёмка PostgreSQL и Chromium с этим изменением учитывается отдельно; исходный код и test discovery сами по себе не дают PASS. Production, Apple signing и физические устройства этим изменением не подтверждены.
 
 > - Ввести incident lifecycle: detected, acknowledged, investigating, mitigated, resolved, postmortem.
 
-### REQ-ADMIN-0017 — `NOT_IMPLEMENTED`
+### REQ-ADMIN-0017 — `PARTIAL`
 
 - Источник: Часть IV → 27. Lucy Admin — расширение требований → 27.4. Операционный центр (строка 2248). Продукт: Админка.
-- Примечание: Карточки инцидента с владельцем, серьёзностью, влиянием, хронологией и разбором нет.
+- Доказательство: `apps/lucy-admin/web/src/incidents.tsx`; `services/backend/app/incidents.py`; `services/backend/app/mobile_panels.py`; `tests/test_incident_lifecycle.py`; `tests/test_incident_mobile_capabilities.py`; `apps/lucy-admin/web/e2e/incidents.spec.ts`; `docs/ru/INCIDENT_LIFECYCLE_CURRENT.md`.
+- Примечание: Добавлена карточка с владельцем, severity, внутренним impact, постраничной timeline, разрешёнными снимками alerts/jobs/audit и черновиком/описанным postmortem. Web сохраняет черновики при конфликте, native generic panels дают ограниченную карточку и фиксированные действия с проверкой прав. Local HTTP/SQLite и сборка выполнены; для окончательной приёмки нужны фактические браузерные сценарии и проверка отображения на поддерживаемых устройствах. Снимок linked job не выдаётся за свежий статус; заполненный разбор не означает утверждение.
 
 > - Показывать владельца инцидента, severity, impact, timeline, связанные alerts, действия и postmortem.
 

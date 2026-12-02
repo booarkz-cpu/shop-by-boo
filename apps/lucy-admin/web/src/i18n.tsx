@@ -1006,6 +1006,113 @@ Object.assign(EN, {
   "Каждое изменение администратора: кто, когда, что и над чем. Если действие записало изменения, видны результат и поля «было → стало». Записи не изменяются и не удаляются.": "Every administrator change: who, when, what and on which object. When an action records changes, the result and the before → after fields are shown. Records are not edited or deleted."
 });
 
+// Incident lifecycle labels are UI text; operator-authored content stays unchanged.
+Object.assign(EN, {
+  "Центр инцидентов": "Incident center",
+  "Карточка инцидента": "Incident details",
+  "Создать инцидент": "Create incident",
+  "Новый инцидент": "New incident",
+  "Выберите инцидент или создайте новый.": "Select an incident or create a new one.",
+  "Инцидентов пока нет": "No incidents yet",
+  "Обновить инциденты": "Refresh incidents",
+  "Загрузка карточки…": "Loading incident…",
+  "Название инцидента": "Incident title",
+  "Категория инцидента": "Incident category",
+  "Ручной": "Manual",
+  "Сервис": "Service",
+  "Безопасность": "Security",
+  "Уровень серьёзности": "Severity",
+  "Низкий": "Low",
+  "Средний": "Medium",
+  "Высокий": "High",
+  "Критический": "Critical",
+  "Владелец инцидента": "Incident owner",
+  "Не назначен": "Unassigned",
+  "Влияние на сервис": "Service impact",
+  "Не указано": "Not specified",
+  "Обнаружен": "Detected",
+  "Принят в работу": "Acknowledged",
+  "Расследуется": "Investigating",
+  "Влияние снижено": "Mitigated",
+  "Устранён": "Resolved",
+  "Разбор инцидента": "Postmortem",
+  "Неизвестная стадия": "Unknown phase",
+  "Стадия инцидента": "Incident phase",
+  "Принять в работу": "Acknowledge",
+  "Начать расследование": "Investigate",
+  "Подтвердить снижение влияния": "Confirm mitigation",
+  "Подтвердить устранение": "Resolve incident",
+  "Начать разбор": "Start postmortem",
+  "Доступные переходы": "Available transitions",
+  "Комментарий к переходу": "Transition note",
+  "Сначала сохраните изменения карточки.": "Save the incident changes first.",
+  "Переходы недоступны для текущего состояния.": "No transitions are available for this state.",
+  "Публичное сообщение": "Public message",
+  "Описание инцидента": "Incident description",
+  "Название и сообщение сервисного инцидента видны на странице статуса и отправляются подписчикам.": "A service incident's title and message appear on the status page and are sent to subscribers.",
+  "Владелец, влияние, история, связанные записи и разбор доступны только администраторам с правом работы с инцидентами.": "The owner, impact, history, linked records and postmortem are available only to administrators with incident access.",
+  "Сохранить карточку": "Save incident",
+  "Карточка сохранена": "Incident saved",
+  "Инцидент создан": "Incident created",
+  "Переход подтверждён сервером": "Transition confirmed by the server",
+  "Есть несохранённые изменения": "Unsaved changes",
+  "Отменить несохранённые изменения?": "Discard unsaved changes?",
+  "Обновить состояние, сохранив черновик": "Refresh state and keep draft",
+  "Актуальное состояние загружено. Черновик сохранён; проверьте его перед отправкой.": "Current state loaded. Your draft is preserved; review it before submitting.",
+  "Инцидент изменён другим действием. Черновик сохранён. Обновите состояние перед повторной отправкой.": "Another action changed this incident. Your draft is preserved. Refresh the state before submitting again.",
+  "Не удалось подтвердить изменение. Повторная отправка того же запроса безопасна.": "The change could not be confirmed. You can safely retry the same request.",
+  "Загруженное состояние": "Loaded state",
+  "Версия записи": "Record version",
+  "Создан": "Created",
+  "Время устранения": "Resolved at",
+  "История инцидента": "Incident timeline",
+  "История пока пуста": "No timeline entries yet",
+  "Системное наблюдение": "System observation",
+  "Автор не указан": "Actor not recorded",
+  "Добавить заметку": "Add note",
+  "Внутренняя заметка": "Internal note",
+  "Заметка сохранена": "Note saved",
+  "Связанные оповещения": "Linked alerts",
+  "Связанные действия": "Linked actions",
+  "Связанных записей пока нет": "No linked records yet",
+  "Источник записи": "Record source",
+  "Идентификатор записи": "Record reference",
+  "Связать запись": "Link record",
+  "Запись связана": "Record linked",
+  "Текущее состояние источника недоступно; сохранена историческая ссылка.": "The source's current state is unavailable; the historical link is retained.",
+  "Связывание записи не запускает действие.": "Linking a record does not run an action.",
+  "Текст разбора": "Postmortem report",
+  "Черновик разбора": "Draft postmortem",
+  "Разбор начат, но отчёт ещё не заполнен.": "Postmortem started; the report is still empty.",
+  "Отчёт заполнен": "Report has content",
+  "Сохранить разбор": "Save postmortem",
+  "Разбор сохранён": "Postmortem saved",
+  "Создание": "Created",
+  "Изменение карточки": "Details updated",
+  "Переход стадии": "Phase transition",
+  "Запись связана с инцидентом": "Record linked to incident",
+  "Наблюдение прежнего статуса": "Legacy status observed",
+  "Все стадии": "All phases",
+  "История ограничена последними записями": "Showing the latest timeline entries",
+  "Показаны последние инциденты": "Showing the latest incidents",
+});
+
+Object.assign(EN, {
+  "Сохранённое состояние": "Saved state",
+  "Время привязки": "Linked at",
+  "Связь удалена": "Link removed",
+  "Удалить связь": "Remove link",
+  "Операционное оповещение": "Operational alert",
+  "Задание": "Job",
+  "Действие в аудите": "Audit action",
+  "Связанные записи": "Linked records",
+  "Разбор доступен после устранения инцидента.": "Postmortem is available after the incident is resolved.",
+  "Загрузить предыдущие события": "Load earlier events",
+  "Фильтр по стадии": "Phase filter",
+  "Сервер вернул неполные данные инцидента": "The server returned incomplete incident data",
+  "Запрос уже выполнен. Обновите карточку, чтобы увидеть актуальное состояние.": "The request has already succeeded. Refresh the incident to see its current state."
+});
+
 export function translate(lang: Lang, value: string): string {
   if (!value || lang !== "en") return value;
   if (EN[value]) return EN[value];
@@ -1072,6 +1179,8 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       current = walker.nextNode();
     }
     for (const node of nodes) {
+      // Preserve operator-authored incident titles, notes and evidence verbatim.
+      if (node.parentElement?.closest('[translate="no"]')) continue;
       const value = node.nodeValue ?? "";
       const stored = (node as Text & {__i18nSource?: string}).__i18nSource;
       const source = sourceOf(value, stored, lang);
@@ -1080,6 +1189,7 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       if (node.nodeValue !== next) node.nodeValue = next;
     }
     root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea").forEach((el) => {
+      if (el.closest('[translate="no"]')) return;
       const stored = el.dataset.i18nPlaceholder;
       const source = sourceOf(el.placeholder || "", stored, lang);
       el.dataset.i18nPlaceholder = source;
@@ -1087,6 +1197,7 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       if (el.placeholder !== next) el.placeholder = next;
     });
     root.querySelectorAll<HTMLElement>("[aria-label]").forEach((el) => {
+      if (el.closest('[translate="no"]')) return;
       const label = el.getAttribute("aria-label") || "";
       const stored = el.dataset.i18nAria;
       const source = sourceOf(label, stored, lang);
@@ -1095,6 +1206,7 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       if (label !== next) el.setAttribute("aria-label", next);
     });
     root.querySelectorAll<HTMLElement>("[title]").forEach((el) => {
+      if (el.closest('[translate="no"]')) return;
       const title = el.getAttribute("title") || "";
       const stored = el.dataset.i18nTitle;
       const source = sourceOf(title, stored, lang);

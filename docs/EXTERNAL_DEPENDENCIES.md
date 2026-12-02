@@ -99,7 +99,7 @@
 | Источник | Магазин | Support Pro |
 | --- | --- | --- |
 | Опубликованный v28.161.0 | `0094_store_subscriptions` | `0008` |
-| Текущая рабочая ветка main | `0094_store_subscriptions` | `0009` |
+| Текущая рабочая ветка main | `0095_incident_lifecycle` | `0009` |
 
 В `0009` PostgreSQL расширяет `operators.totp_secret` до `text`. Откат до `0008` останавливается
 при значении с префиксом `sp1:` или длиной больше 64 символов. На отдельной PostgreSQL
@@ -142,7 +142,7 @@
 | lucide-react в кабинете и Telegram Mini App | 1.81.0 | [Общий lockfile кабинета и Mini App](../apps/user-cabinet/package-lock.json) |
 | ruff | 0.17.3 | lint |
 | pytest | 9.1.1 | тесты |
-| alembic | 1.20.1 | 92 миграции, head `0094_store_subscriptions` |
+| alembic | 1.20.1 | head рабочей ветки `0095_incident_lifecycle`; опубликованный v28.161.0 — `0094_store_subscriptions` |
 | Gradle / Android SDK | `mobile/android-*` | сборка APK/AAB |
 | Xcode | `mobile/ios-*` | сборка IPA |
 

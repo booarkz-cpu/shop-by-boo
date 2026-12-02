@@ -52,7 +52,10 @@ def render_modules() -> str:
     sections = tab_descriptions()
     rows = matrix()
     lines = [
-        f"# Модули админ-панели — {manifest['distribution_tag']}",
+        "# Модули админ-панели — рабочая ветка",
+        "",
+        f"Документ описывает текущие исходники. Опубликованный дистрибутив: `{manifest['distribution_tag']}`; "
+        "наличие маршрута в этой матрице не означает его наличие в опубликованном выпуске.",
         "",
         "Сгенерировано командой `python scripts/generate-admin-matrix.py`: модули и их API — из `services/backend/app/admin_center.py` "
         "и маршрутов приложения, разделы и их описания — из `apps/lucy-admin/web/src/sections.ts`. Сводная таблица операций — "
@@ -89,7 +92,10 @@ def render() -> str:
     checks = verified()
     ready = sum(1 for m in rows if not m["missing"])
     lines = [
-        f"# Управляемость из админки — {manifest['distribution_tag']}",
+        "# Управляемость из админки — рабочая ветка",
+        "",
+        f"Документ описывает текущие исходники. Опубликованный дистрибутив: `{manifest['distribution_tag']}`; "
+        "наличие маршрута в этой матрице не означает его наличие в опубликованном выпуске.",
         "",
         "Сгенерировано командой `python scripts/generate-admin-matrix.py` из маршрутов приложения "
         "(`services/backend/app/admin_center.py`). Те же данные показывает «Система → Админ-центр».",

@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2799**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2809**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -186,6 +186,7 @@
 | [apps/lucy-admin/web/e2e/fraud-decisions.spec.ts](../apps/lucy-admin/web/e2e/fraud-decisions.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/growth.spec.ts](../apps/lucy-admin/web/e2e/growth.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/history-import.spec.ts](../apps/lucy-admin/web/e2e/history-import.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/incidents.spec.ts](../apps/lucy-admin/web/e2e/incidents.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/install-hub.spec.ts](../apps/lucy-admin/web/e2e/install-hub.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/integrity.spec.ts](../apps/lucy-admin/web/e2e/integrity.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/masque-panel.spec.ts](../apps/lucy-admin/web/e2e/masque-panel.spec.ts) | Приложения |
@@ -269,6 +270,8 @@
 | [apps/lucy-admin/web/src/history-import.tsx](../apps/lucy-admin/web/src/history-import.tsx) | Приложения |
 | [apps/lucy-admin/web/src/hotStandby.tsx](../apps/lucy-admin/web/src/hotStandby.tsx) | Приложения |
 | [apps/lucy-admin/web/src/i18n.tsx](../apps/lucy-admin/web/src/i18n.tsx) | Приложения |
+| [apps/lucy-admin/web/src/incidents.css](../apps/lucy-admin/web/src/incidents.css) | Приложения |
+| [apps/lucy-admin/web/src/incidents.tsx](../apps/lucy-admin/web/src/incidents.tsx) | Приложения |
 | [apps/lucy-admin/web/src/insightsV52.tsx](../apps/lucy-admin/web/src/insightsV52.tsx) | Приложения |
 | [apps/lucy-admin/web/src/install-hub.tsx](../apps/lucy-admin/web/src/install-hub.tsx) | Приложения |
 | [apps/lucy-admin/web/src/legalDocs.tsx](../apps/lucy-admin/web/src/legalDocs.tsx) | Приложения |
@@ -1128,6 +1131,7 @@
 | [docs/ru/FINAL_RELEASE_READINESS.md](../docs/ru/FINAL_RELEASE_READINESS.md) | Документация |
 | [docs/ru/FUNCTION_GUIDE.md](../docs/ru/FUNCTION_GUIDE.md) | Документация |
 | [docs/ru/HISTORY_IMPORT_CURRENT.md](../docs/ru/HISTORY_IMPORT_CURRENT.md) | Документация |
+| [docs/ru/INCIDENT_LIFECYCLE_CURRENT.md](../docs/ru/INCIDENT_LIFECYCLE_CURRENT.md) | Документация |
 | [docs/ru/INFRASTRUCTURE_CHECKS_CURRENT.md](../docs/ru/INFRASTRUCTURE_CHECKS_CURRENT.md) | Документация |
 | [docs/ru/LAUNCH_GUIDE.md](../docs/ru/LAUNCH_GUIDE.md) | Документация |
 | [docs/ru/MAIL_DOMAIN_CURRENT.md](../docs/ru/MAIL_DOMAIN_CURRENT.md) | Документация |
@@ -2059,6 +2063,7 @@
 | [services/backend/alembic/versions/0092_telegram_bot.py](../services/backend/alembic/versions/0092_telegram_bot.py) | API, бот, worker и Support Pro |
 | [services/backend/alembic/versions/0093_ssh_key_rotation.py](../services/backend/alembic/versions/0093_ssh_key_rotation.py) | API, бот, worker и Support Pro |
 | [services/backend/alembic/versions/0094_store_subscriptions.py](../services/backend/alembic/versions/0094_store_subscriptions.py) | API, бот, worker и Support Pro |
+| [services/backend/alembic/versions/0095_incident_lifecycle.py](../services/backend/alembic/versions/0095_incident_lifecycle.py) | API, бот, worker и Support Pro |
 | [services/backend/app/__init__.py](../services/backend/app/__init__.py) | API, бот, worker и Support Pro |
 | [services/backend/app/abuse.py](../services/backend/app/abuse.py) | API, бот, worker и Support Pro |
 | [services/backend/app/account_actions.py](../services/backend/app/account_actions.py) | API, бот, worker и Support Pro |
@@ -2202,6 +2207,8 @@
 | [services/backend/app/host_metrics.py](../services/backend/app/host_metrics.py) | API, бот, worker и Support Pro |
 | [services/backend/app/hot_standby.py](../services/backend/app/hot_standby.py) | API, бот, worker и Support Pro |
 | [services/backend/app/import_presets.py](../services/backend/app/import_presets.py) | API, бот, worker и Support Pro |
+| [services/backend/app/incident_api.py](../services/backend/app/incident_api.py) | API, бот, worker и Support Pro |
+| [services/backend/app/incidents.py](../services/backend/app/incidents.py) | API, бот, worker и Support Pro |
 | [services/backend/app/info_pages.py](../services/backend/app/info_pages.py) | API, бот, worker и Support Pro |
 | [services/backend/app/install_catalogue.py](../services/backend/app/install_catalogue.py) | API, бот, worker и Support Pro |
 | [services/backend/app/integrity.py](../services/backend/app/integrity.py) | API, бот, worker и Support Pro |
@@ -2590,6 +2597,9 @@
 | [tests/test_host_metrics.py](../tests/test_host_metrics.py) | Проверки |
 | [tests/test_hot_standby.py](../tests/test_hot_standby.py) | Проверки |
 | [tests/test_import_presets.py](../tests/test_import_presets.py) | Проверки |
+| [tests/test_incident_lifecycle.py](../tests/test_incident_lifecycle.py) | Проверки |
+| [tests/test_incident_lifecycle_migrations.py](../tests/test_incident_lifecycle_migrations.py) | Проверки |
+| [tests/test_incident_mobile_capabilities.py](../tests/test_incident_mobile_capabilities.py) | Проверки |
 | [tests/test_incident_mode_maintenance.py](../tests/test_incident_mode_maintenance.py) | Проверки |
 | [tests/test_info_pages.py](../tests/test_info_pages.py) | Проверки |
 | [tests/test_install_catalogue.py](../tests/test_install_catalogue.py) | Проверки |

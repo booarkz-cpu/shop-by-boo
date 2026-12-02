@@ -1,6 +1,8 @@
-# Схема базы данных — v28.161.0
+# Схема базы данных — рабочая ветка
 
-Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций: `0094_store_subscriptions`. Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.
+Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций рабочей ветки: `0095_incident_lifecycle`. Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.
+
+Опубликованный `v28.161.0` содержит ревизию `0094_store_subscriptions`. [Ревизии магазина и Support Pro](../../EXTERNAL_DEPENDENCIES.md#схемы-баз-данных).
 
 ## Сущности задания
 
@@ -30,7 +32,7 @@
 
 ## Таблицы
 
-Всего таблиц: 161, внешних ключей: 57. Связи без внешнего ключа держит код; записи без связи показывает «Аналитика → Запуск и оповещения → Целостность данных» (`GET /api/admin/integrity`).
+Всего таблиц: 165, внешних ключей: 63. Связи без внешнего ключа держит код; записи без связи показывает «Аналитика → Запуск и оповещения → Целостность данных» (`GET /api/admin/integrity`).
 
 | Таблица | Модель | Колонок | Уникальные | Индексы | Внешние ключи |
 | --- | --- | --- | --- | --- | --- |
@@ -98,6 +100,10 @@
 | `history_import_jobs` | `HistoryImportJob` | 14 | — | expires_at | — |
 | `imported_payments` | `ImportedPayment` | 11 | source_key | job_id, user_id | job_id → history_import_jobs, user_id → users |
 | `imported_subscription_links` | `ImportedSubscriptionLink` | 6 | subscription_id | job_id, user_id | job_id → history_import_jobs, subscription_id → subscriptions, user_id → users |
+| `incident_links` | `IncidentLink` | 8 | incident_id+kind+source_ref | — | incident_id → security_incident_events |
+| `incident_notification_intents` | `IncidentNotificationIntent` | 9 | incident_id+edge | — | incident_id → security_incident_events |
+| `incident_operations` | `IncidentOperation` | 5 | — | — | incident_id → security_incident_events |
+| `incident_timeline` | `IncidentTimelineEntry` | 9 | — | incident_id+id | actor_id → admin_users, incident_id → security_incident_events |
 | `infra_costs` | `InfraCost` | 8 | — | month | — |
 | `jobs` | `Job` | 13 | job_key | kind, status, worker_id | — |
 | `loyalty_members` | `LoyaltyMember` | 3 | — | — | — |
@@ -155,7 +161,7 @@
 | `resellers` | `Reseller` | 13 | api_key_hash, owner_user_id, slug | — | owner_user_id → users |
 | `runtime_setting_changes` | `RuntimeSettingChange` | 12 | fingerprint | source_change_id, status | source_change_id → runtime_setting_changes |
 | `runtime_setting_state` | `RuntimeSettingState` | 3 | — | — | — |
-| `security_incident_events` | `SecurityIncidentEvent` | 8 | — | — | — |
+| `security_incident_events` | `SecurityIncidentEvent` | 16 | — | category+status+created_at | owner_admin_id → admin_users |
 | `security_incidents` | `SecurityIncident` | 7 | — | — | — |
 | `shop_api_keys` | `ShopApiKey` | 8 | secret_hash | — | — |
 | `shop_carts` | `ShopCart` | 5 | — | — | — |

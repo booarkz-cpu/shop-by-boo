@@ -4,6 +4,12 @@
 отменённое владельцем получает статус `RETIRED_BY_OWNER` с причиной и ссылкой на решение. Проверка в CI
 (`scripts/audit/requirements_register.py --check`) не пропускает исчезнувшее или изменённое требование.
 
+## 2026-12-02 · жизненный цикл и карточка инцидента
+
+- REQ-ADMIN-0016 и REQ-ADMIN-0017: NOT_IMPLEMENTED → PARTIAL. Добавлены шесть серверных стадий, карточка/хронология, безопасные связи с alerts/jobs/audit, postmortem и согласованные web/native capabilities. Миграция `0095_incident_lifecycle` сохраняет старый open/resolved-контракт; после новой истории downgrade отказывается удалять данные.
+- Локально выполнены настоящие HTTP/auth/SQLite и двухсессионные регрессии, upgrade/downgrade и сборка web. Есть браузерные сценарии с реальным тестовым backend; наличие этих сценариев и сборка не считаются их фактическим выполнением. PostgreSQL, Chromium и приёмка на устройствах учитываются отдельно.
+- Счётчик PASS остаётся 229 из 657. Опубликованный `v28.161.0`, четыре readiness-флага и внешние блокеры не изменены. Ограничения уведомлений, rollback и native-редактирования описаны в [инструкции](ru/INCIDENT_LIFECYCLE_CURRENT.md).
+
 ## 2026-12-01 · идентификаторы магазина и панели
 
 - REQ-SHOP-0001 и REQ-ADMIN-0001: NOT_IMPLEMENTED → PASS. Идентификаторы `vpn-shop` и `lucy-admin` записаны в `docs/architecture/SYSTEM_OVERVIEW.md` и совпадают с каталогами `apps/vpn-shop` и `apps/lucy-admin`. Это только идентификаторы. Объём магазина остаётся у REQ-SHOP-0002, состав панели — у REQ-ADMIN-0002. Счётчик PASS: 229 из 657.

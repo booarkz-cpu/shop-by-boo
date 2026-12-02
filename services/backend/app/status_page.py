@@ -15,13 +15,15 @@ from __future__ import annotations
 
 import asyncio
 import html
+import hashlib
+import json
 import logging
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import delete, exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import settings
@@ -101,15 +103,21 @@ async def build(db: AsyncSession, nodes: list[dict] | None = None, now: datetime
     manual = (await db.execute(select(StatusComponent).where(StatusComponent.enabled.is_(True))
                                .order_by(StatusComponent.sort_order, StatusComponent.id))).scalars().all()
     since = now - timedelta(days=int(cfg["history_days"]))
-    incidents = (await db.execute(select(SecurityIncidentEvent).where(SecurityIncidentEvent.category == "service",
-                                                                      SecurityIncidentEvent.created_at >= since)
-                                  .order_by(SecurityIncidentEvent.created_at.desc()).limit(50))).scalars().all()
+    service = SecurityIncidentEvent.category == "service"
+    active = SecurityIncidentEvent.status != "resolved"
+    # History retention applies to resolved history, not to an ongoing incident.
+    # The independent EXISTS also keeps overall truthful if more than 50 events exist.
+    has_active = await db.scalar(select(exists().where(service, active)))
+    incidents = (await db.execute(select(SecurityIncidentEvent).where(service, or_(active, SecurityIncidentEvent.created_at >= since))
+                                  .order_by(active.desc(), SecurityIncidentEvent.created_at.desc()).limit(50))).scalars().all()
     components = [{"name": "Приём оплаты", "status": "operational" if pay else "outage"}]
     components += [{"name": c.name, "status": c.status if c.status in LABELS else "degraded", "message": c.message} for c in manual]
     for c in components:
         c["label"] = LABELS.get(c["status"], c["status"])
     states = [r["status"] for r in regions] + [c["status"] for c in components]
-    if any(i.status != "resolved" for i in incidents):
+    # A concurrent create may commit between EXISTS and the list in READ COMMITTED.
+    # Never label a response healthy while that response explicitly lists an open incident.
+    if has_active or any(i.status != "resolved" for i in incidents):
         states.append("degraded")
     overall = "outage" if regions and all(r["status"] == "outage" for r in regions) else \
         "operational" if all(x == "operational" for x in states) else "degraded"
@@ -153,7 +161,8 @@ async def notify(db: AsyncSession, incident, opened: bool, sender=None) -> int:
 
 async def watch(db: AsyncSession, nodes: list[dict] | None = None, now: datetime | None = None, sender=None) -> dict:
     """Open a «service» incident for a region down past ``outage_minutes``; resolve it when a server is back."""
-    from .models import SecurityIncidentEvent
+    from . import incidents
+    from .models import AppSetting
     now = now or datetime.utcnow()
     cfg = {**DEFAULT, **(await _load(db, CONFIG_KEY, DEFAULT))}
     if nodes is None:
@@ -162,7 +171,19 @@ async def watch(db: AsyncSession, nodes: list[dict] | None = None, now: datetime
         if snap.get("error"):
             return {"skipped": snap["error"]}  # the panel did not answer: say nothing rather than a false outage
         nodes = snap.get("nodes") or []
-    state = await _load(db, STATE_KEY, {})
+    # Network snapshot is complete before locking. The persisted source binding is
+    # serialized even when Redis is absent or two workers overlap their lease.
+    await incidents.reserve_write(db)
+    if db.bind.dialect.name == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert
+    else:
+        from sqlalchemy.dialects.sqlite import insert
+    await db.execute(insert(AppSetting).values(key=STATE_KEY, value="{}").on_conflict_do_nothing(index_elements=["key"]))
+    binding = await db.scalar(select(AppSetting).where(AppSetting.key == STATE_KEY).with_for_update()
+                              .execution_options(populate_existing=True))
+    state = json.loads(binding.value)
+    if not isinstance(state, dict):
+        raise ValueError("Invalid regional incident state")
     opened, closed = [], []
     for r in regions_from(nodes):
         cc = r["country"]
@@ -171,28 +192,30 @@ async def watch(db: AsyncSession, nodes: list[dict] | None = None, now: datetime
             item.setdefault("down_since", now.isoformat())
             down_for = now - datetime.fromisoformat(item["down_since"])
             if not item.get("incident") and down_for >= timedelta(minutes=int(cfg["outage_minutes"])):
-                inc = SecurityIncidentEvent(category="service", severity="high", title=f"Серверы {cc} недоступны",
-                                            details="Подключение через этот регион сейчас не работает. Можно выбрать другой сервер.",
-                                            status="open", created_at=now)
-                db.add(inc)
-                await db.flush()
-                item["incident"] = inc.id
-                opened.append(inc)
+                episode = hashlib.sha256(f"{cc}:{item['down_since']}".encode()).hexdigest()
+                result = await incidents.execute(db, incidents.SYSTEM, "create", {
+                    "category": "service", "severity": "high", "title": f"Серверы {cc} недоступны",
+                    "details": "Подключение через этот регион сейчас не работает. Можно выбрать другой сервер.",
+                    "operation_key": "region:" + episode,
+                }, commit=False, origin="regional_watch", source_key=episode, at=now)
+                item["incident"] = result["id"]
+                if not result["replayed"]:
+                    opened.append(result["id"])
         else:
             item.pop("down_since", None)
             if item.get("incident"):
-                inc = await db.get(SecurityIncidentEvent, item.pop("incident"))
-                if inc and inc.status != "resolved":
-                    inc.status, inc.resolved_at = "resolved", now
-                    closed.append(inc)
+                incident_id = item.pop("incident")
+                try:
+                    if await incidents.legacy_resolve(db, incident_id, incidents.SYSTEM, commit=False, at=now):
+                        closed.append(incident_id)
+                except incidents.IncidentError as exc:
+                    if exc.code != "incident_not_found":
+                        raise
         state[cc] = item
-    await _save(db, STATE_KEY, state)
+    binding.value = json.dumps(state, ensure_ascii=False)
     await db.commit()
-    for inc in opened:
-        await notify(db, inc, True, sender)
-    for inc in closed:
-        await notify(db, inc, False, sender)
-    return {"opened": [i.id for i in opened], "closed": [i.id for i in closed]}
+    await incidents.dispatch_intents(db, opened + closed, sender)
+    return {"opened": opened, "closed": closed}
 
 
 # ------------------------------------------------------------------ public

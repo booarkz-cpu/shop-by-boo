@@ -45,14 +45,19 @@ def render() -> str:
     os.environ.setdefault("APP_ENV", "test")
     sys.path.insert(0, str(ROOT / "services" / "backend"))
     from app.models import Base
+    from alembic.script import ScriptDirectory
 
     manifest = json.loads((ROOT / "release-manifest.template.json").read_text())
+    source_head = ScriptDirectory(str(ROOT / "services/backend/alembic")).get_current_head()
     classes = {mapper.local_table.name: mapper.class_.__name__ for mapper in Base.registry.mappers}
     lines = [
-        f"# Схема базы данных — {manifest['distribution_tag']}",
+        "# Схема базы данных — рабочая ветка",
         "",
-        f"Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций: `{manifest['migration_head']}`. "
+        f"Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций рабочей ветки: `{source_head}`. "
         "Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.",
+        "",
+        f"Опубликованный `{manifest['distribution_tag']}` содержит ревизию `{manifest['migration_head']}`. "
+        "[Ревизии магазина и Support Pro](../../EXTERNAL_DEPENDENCIES.md#схемы-баз-данных).",
         "",
         "## Сущности задания",
         "",

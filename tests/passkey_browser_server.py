@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import os
 import tempfile
+import json
 
 test_files=tempfile.TemporaryDirectory(prefix="vpnshop-browser-")
 os.environ["MEDIA_DIR"]=str(Path(test_files.name)/"media")
@@ -20,7 +21,7 @@ from app import main as shop
 shop.RATE_LIMITS = {**shop.RATE_LIMITS, "/api/admin/auth/login": 64}
 
 from app.db import get_db
-from app.models import Base, AdminUser, FeatureFlag, User, FraudSignal
+from app.models import Base, AdminUser, AppSetting, FeatureFlag, Job, User, FraudSignal
 from app.security import hash_password
 
 # BROWSER_DATABASE_URL points the fixture at a disposable PostgreSQL database
@@ -45,6 +46,13 @@ async def lifespan(app):
         db.add(User(email='customer@example.test', email_password_hash=hash_password('customer-browser-password')))
         # One open anti-fraud signal for the decision flow in the admin panel.
         db.add(FraudSignal(user_id=1,kind='payment_velocity',score=55,details='11 payments in 24h'))
+        # Local records for the real incident-link flow. A completed inert job is
+        # never dispatched, and the alert is a stored observation, not a probe.
+        db.add(Job(job_key='incident-browser-fixture',kind='incident_browser_fixture',status='completed',
+                   payload={'private': 'BROWSER-JOB-PAYLOAD-MUST-STAY-PRIVATE'}))
+        db.add(AppSetting(key='ops_alert:incident-browser-fixture',value=json.dumps({
+            'title': 'Browser incident alert', 'severity': 'high',
+            'detail': 'BROWSER-ALERT-DETAIL-MUST-STAY-PRIVATE'})))
         await db.commit()
     yield
     await engine.dispose()

@@ -14,12 +14,13 @@ module adds its builder to ``BUILDERS``; the apps need no update.
 from __future__ import annotations
 
 import logging
+from uuid import uuid4
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .db import get_db
-from .security import require_permission
+from .security import PERMISSIONS, require_permission
 
 logger = logging.getLogger("vpnshop.mobile_panels")
 router = APIRouter()
@@ -535,8 +536,151 @@ BUILDERS = [payment_methods_panel, hot_standby_panel, autoscale_panel, block_mon
             errors_panel, growth_panel, quality_panel, churn_panel, pnl_panel, sub_proxy_panel, sessions_panel, panel_api_panel, gateways_panel, status_page_panel, corporate_panel, payment_fraud_panel, freeze_panel, dunning_panel, loyalty_panel, feedback_panel, cohorts_panel, digest_panel, speed_panel, forecast_panel, dns_filter_panel, geoip_panel, ripe_panel, payment_journal_panel, legal_panel]
 
 
+# These labels are rendered directly by existing RU/EN/UK native clients.
+# User-authored incident content is kept verbatim and is never translated here.
+_INCIDENT_TEXT = {
+    "ru": {
+        "center": "Центр инцидентов", "latest": "Последние инциденты", "editing": "Редактирование",
+        "web": "Создание, заметки и разбор — в полной web-панели приложения.",
+        "empty": "Инцидентов пока нет", "phase": "Стадия", "owner": "Владелец", "unassigned": "Не назначен",
+        "severity": "Уровень", "impact": "Влияние", "none": "Не указано", "created": "Создан",
+        "resolved_at": "Устранён", "report": "Разбор", "draft": "Черновик: отчёт не заполнен",
+        "documented": "Отчёт заполнен", "history": "История", "history_empty": "Подтверждённых записей пока нет",
+        "historical": "историческая ссылка / источник недоступен", "alerts": "Оповещения", "actions": "Действия",
+        "saved_state": "Сохранённое состояние", "linked_at": "Время привязки",
+        "more": "Остальные записи — в полной web-панели", "unknown": "Неизвестно",
+        "error": "Ошибка", "unavailable": "Не удалось загрузить инциденты. Обновите данные.",
+        "confirm": "Подтвердить переход? При изменении карточки сначала обновите данные.",
+        "detected": "Обнаружен", "acknowledged": "Принят в работу", "investigating": "Расследуется",
+        "mitigated": "Влияние снижено", "resolved": "Устранён", "postmortem": "Разбор инцидента",
+        "to_acknowledged": "Принять в работу", "to_investigating": "Начать расследование",
+        "to_mitigated": "Подтвердить снижение влияния", "to_resolved": "Подтвердить устранение",
+        "to_postmortem": "Начать разбор", "low": "Низкий", "medium": "Средний", "high": "Высокий", "critical": "Критический",
+        "created_event": "Создание", "phase_changed": "Переход стадии", "metadata_changed": "Изменение карточки",
+        "note_added": "Внутренняя заметка", "postmortem_saved": "Разбор сохранён", "link_added": "Связь добавлена",
+        "link_removed": "Связь удалена", "legacy_status_observed": "Наблюдение прежнего статуса", "observation": "Наблюдение",
+    },
+    "en": {
+        "center": "Incident center", "latest": "Latest incidents", "editing": "Editing",
+        "web": "Create incidents, add notes and edit postmortems in the app's full web panel.",
+        "empty": "No incidents yet", "phase": "Phase", "owner": "Owner", "unassigned": "Unassigned",
+        "severity": "Severity", "impact": "Impact", "none": "Not specified", "created": "Created",
+        "resolved_at": "Resolved at", "report": "Postmortem", "draft": "Draft: report is empty",
+        "documented": "Report has content", "history": "Timeline", "history_empty": "No recorded events yet",
+        "historical": "historical / unavailable", "alerts": "Alerts", "actions": "Actions",
+        "saved_state": "Saved state", "linked_at": "Linked at",
+        "more": "More records are available in the full web panel", "unknown": "Unknown",
+        "error": "Error", "unavailable": "Could not load incidents. Refresh the data.",
+        "confirm": "Confirm this transition? Refresh first if the incident has changed.",
+        "detected": "Detected", "acknowledged": "Acknowledged", "investigating": "Investigating",
+        "mitigated": "Mitigated", "resolved": "Resolved", "postmortem": "Postmortem",
+        "to_acknowledged": "Acknowledge", "to_investigating": "Investigate",
+        "to_mitigated": "Confirm mitigation", "to_resolved": "Resolve incident", "to_postmortem": "Start postmortem",
+        "low": "Low", "medium": "Medium", "high": "High", "critical": "Critical",
+        "created_event": "Created", "phase_changed": "Phase transition", "metadata_changed": "Details updated",
+        "note_added": "Internal note", "postmortem_saved": "Postmortem saved", "link_added": "Record linked",
+        "link_removed": "Link removed", "legacy_status_observed": "Legacy status observed", "observation": "Observation",
+    },
+    "uk": {
+        "center": "Центр інцидентів", "latest": "Останні інциденти", "editing": "Редагування",
+        "web": "Створення, нотатки та розбір — у повній web-панелі застосунку.",
+        "empty": "Інцидентів поки немає", "phase": "Стадія", "owner": "Власник", "unassigned": "Не призначено",
+        "severity": "Рівень", "impact": "Вплив", "none": "Не вказано", "created": "Створено",
+        "resolved_at": "Усунуто", "report": "Розбір", "draft": "Чернетка: звіт не заповнено",
+        "documented": "Звіт заповнено", "history": "Історія", "history_empty": "Підтверджених записів поки немає",
+        "historical": "історичне посилання / джерело недоступне", "alerts": "Сповіщення", "actions": "Дії",
+        "saved_state": "Збережений стан", "linked_at": "Час прив’язки",
+        "more": "Інші записи — у повній web-панелі", "unknown": "Невідомо",
+        "error": "Помилка", "unavailable": "Не вдалося завантажити інциденти. Оновіть дані.",
+        "confirm": "Підтвердити перехід? Якщо інцидент змінився, спочатку оновіть дані.",
+        "detected": "Виявлено", "acknowledged": "Прийнято в роботу", "investigating": "Розслідується",
+        "mitigated": "Вплив зменшено", "resolved": "Усунуто", "postmortem": "Розбір інциденту",
+        "to_acknowledged": "Прийняти в роботу", "to_investigating": "Почати розслідування",
+        "to_mitigated": "Підтвердити зменшення впливу", "to_resolved": "Підтвердити усунення", "to_postmortem": "Почати розбір",
+        "low": "Низький", "medium": "Середній", "high": "Високий", "critical": "Критичний",
+        "created_event": "Створення", "phase_changed": "Перехід стадії", "metadata_changed": "Зміна картки",
+        "note_added": "Внутрішня нотатка", "postmortem_saved": "Розбір збережено", "link_added": "Зв’язок додано",
+        "link_removed": "Зв’язок видалено", "legacy_status_observed": "Спостереження попереднього статусу", "observation": "Спостереження",
+    },
+}
+
+
+def _incident_excerpt(value, limit=500):
+    value = str(value or "")
+    return value if len(value) <= limit else value[:limit] + "…"
+
+
+async def incident_panels(db: AsyncSession, admin, language: str = "ru") -> list[dict]:
+    """Native V1 supports bounded summaries and fixed, versioned POST actions.
+
+    Editing uses the existing full-panel SSO path. No new input schema is sent to
+    clients that cannot render it, and none of these reads changes incident state.
+    """
+    from . import incidents
+
+    permissions = PERMISSIONS.get(getattr(admin, "role", ""), set())
+    if "ops.incidents" not in permissions:
+        return []
+    labels = _INCIDENT_TEXT.get(language, _INCIDENT_TEXT["ru"])
+    summaries = await incidents.list_incidents(db, limit=5)
+    panels = [{"id": "incidents", "title": labels["center"], "rows": [
+        row(labels["latest"], len(summaries) if summaries else labels["empty"]),
+        row(labels["editing"], labels["web"]),
+    ], "actions": []}]
+    for summary in summaries:
+        card = await incidents.incident_detail(db, summary["id"], limit=3, permissions=permissions)
+        phase = card["phase"]
+        rows = [row(labels["phase"], labels.get(phase, labels["unknown"])),
+                row(labels["severity"], labels.get(card["severity"], card["severity"])),
+                row(labels["owner"], (card.get("owner") or {}).get("label") or labels["unassigned"]),
+                row(labels["impact"], _incident_excerpt(card.get("impact")) or labels["none"]),
+                row(labels["created"], card["created_at"])]
+        if card.get("resolved_at"):
+            rows.append(row(labels["resolved_at"], card["resolved_at"]))
+        rows.append(row(labels["report"], labels["documented"] if card["postmortem_state"] == "documented" else labels["draft"]))
+        if card.get("postmortem"):
+            rows.append(row(labels["report"], _incident_excerpt(card["postmortem"])))
+        if not card["timeline"]:
+            rows.append(row(labels["history"], labels["history_empty"]))
+        for entry in card["timeline"]:
+            kind = "created_event" if entry["kind"] == "created" else entry["kind"]
+            value = f"{entry['recorded_at']} · {labels.get(kind, labels['observation'])}"
+            if entry["actor"].get("label"):
+                value += " · " + entry["actor"]["label"]
+            data = entry.get("data") or {}
+            if entry["kind"] == "phase_changed":
+                value += f" · {labels.get(data.get('from'), labels['unknown'])} → {labels.get(data.get('to'), labels['unknown'])}"
+            if data.get("note"):
+                value += " · " + _incident_excerpt(data["note"], 200)
+            rows.append(row(labels["history"], value))
+        if card.get("timeline_next_before_id"):
+            rows.append(row(labels["history"], labels["more"]))
+        for collection, label in ((card["linked_alerts"], "alerts"), (card["actions"], "actions")):
+            for link in collection[:3]:
+                value = f"{_incident_excerpt(link['label'], 180)} · {_incident_excerpt(link['source_ref'], 80)}"
+                if link["snapshot"].get("status"):
+                    value += f" · {labels['saved_state']}: {_incident_excerpt(link['snapshot']['status'], 64)}"
+                value += f" · {labels['linked_at']}: {link['created_at']}"
+                if not link["source_available"]:
+                    value += " · " + labels["historical"]
+                rows.append(row(labels[label], value, "warn" if not link["source_available"] else ""))
+            if len(collection) > 3:
+                rows.append(row(labels[label], labels["more"]))
+        actions = []
+        for phase in card["allowed_transitions"]:
+            if "to_" + phase not in labels:
+                continue
+            actions.append(action(labels["to_" + phase], "POST", f"/api/admin/v41/incidents/{card['id']}/transition", {
+                "phase": phase, "note": "", "expected_version": card["version"],
+                "expected_state_token": card["state_token"], "operation_key": str(uuid4()),
+            }, labels["confirm"]))
+        panels.append({"id": f"incident-{card['id']}", "title": f"#{card['id']} · {card['title']}",
+                       "rows": rows, "actions": actions})
+    return panels
+
+
 @router.get("/api/admin/mobile/panels")
-async def mobile_panels(db: AsyncSession = Depends(get_db), admin=Depends(require_permission("ops.diagnostics"))):
+async def mobile_panels(db: AsyncSession = Depends(get_db), admin=Depends(require_permission("ops.diagnostics")), request: Request = None):
     panels = []
     for build in BUILDERS:
         try:
@@ -545,4 +689,15 @@ async def mobile_panels(db: AsyncSession = Depends(get_db), admin=Depends(requir
             logger.warning("mobile panel %s failed: %s", build.__name__, exc)
             await db.rollback()
             panels.append({"id": build.__name__, "title": build.__name__, "rows": [row("Ошибка", str(exc)[:200], "bad")], "actions": []})
+    if "ops.incidents" in PERMISSIONS.get(getattr(admin, "role", ""), set()):
+        from .incidents import pick_language
+        language = pick_language(request.headers.get("accept-language") if request else None)
+        try:
+            panels.extend(await incident_panels(db, admin, language))
+        except Exception:  # an unavailable history must not become an empty, healthy card
+            logger.exception("mobile incident panels failed")
+            await db.rollback()
+            labels = _INCIDENT_TEXT[language]
+            panels.append({"id": "incidents", "title": labels["center"],
+                           "rows": [row(labels["error"], labels["unavailable"], "bad")], "actions": []})
     return {"panels": panels}
