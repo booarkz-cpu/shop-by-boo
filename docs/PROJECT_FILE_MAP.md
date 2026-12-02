@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2793**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2795**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2152,6 +2152,7 @@
 | [services/backend/app/content_branding_api.py](../services/backend/app/content_branding_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/content_publishing.py](../services/backend/app/content_publishing.py) | API, бот, worker и Support Pro |
 | [services/backend/app/corporate.py](../services/backend/app/corporate.py) | API, бот, worker и Support Pro |
+| [services/backend/app/csv_export.py](../services/backend/app/csv_export.py) | API, бот, worker и Support Pro |
 | [services/backend/app/customer_api.py](../services/backend/app/customer_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/customer_insights.py](../services/backend/app/customer_insights.py) | API, бот, worker и Support Pro |
 | [services/backend/app/customer_ops_api.py](../services/backend/app/customer_ops_api.py) | API, бот, worker и Support Pro |
@@ -2548,6 +2549,7 @@
 | [tests/test_critical_audit_v2006.py](../tests/test_critical_audit_v2006.py) | Проверки |
 | [tests/test_critical_startup_and_i18n.py](../tests/test_critical_startup_and_i18n.py) | Проверки |
 | [tests/test_cryptobot.py](../tests/test_cryptobot.py) | Проверки |
+| [tests/test_csv_exports.py](../tests/test_csv_exports.py) | Проверки |
 | [tests/test_current_documentation.py](../tests/test_current_documentation.py) | Проверки |
 | [tests/test_customer_passkeys.py](../tests/test_customer_passkeys.py) | Проверки |
 | [tests/test_customer_profile.py](../tests/test_customer_profile.py) | Проверки |

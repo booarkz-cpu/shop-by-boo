@@ -1,0 +1,164 @@
+"""Spreadsheet-facing exports preserve CSV structure and neutralize formula-like text."""
+import csv
+import hashlib
+import io
+import os
+import uuid
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from types import SimpleNamespace
+
+import pytest
+import pytest_asyncio
+import httpx
+from fastapi import FastAPI
+from sqlalchemy import select, text
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+from app import promo_generator, webhook_tee
+from app.csv_export import spreadsheet_cell
+from app.db import get_db
+from app.models import AdminSession, AdminUser, Base, PanelUserChange, PromoCode
+from app.security import issue_token
+
+ADMIN = SimpleNamespace(email="csv-review@example.test")
+
+
+@pytest_asyncio.fixture(params=["sqlite", "postgres"])
+async def csv_database(request):
+    root = None
+    schema = None
+    if request.param == "postgres":
+        url = os.environ.get("AUDIT_TEST_DATABASE_URL")
+        if not url:
+            pytest.skip("PostgreSQL CSV export checks require AUDIT_TEST_DATABASE_URL")
+        schema = "csv_export_test_" + uuid.uuid4().hex
+        root = create_async_engine(url)
+        async with root.begin() as conn:
+            await conn.execute(text(f"CREATE SCHEMA {schema}"))
+        engine = create_async_engine(url, connect_args={"server_settings": {"search_path": schema}})
+    else:
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda sync: Base.metadata.create_all(sync, tables=[
+                PromoCode.__table__, PanelUserChange.__table__, AdminUser.__table__, AdminSession.__table__,
+            ]))
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            yield session
+    finally:
+        await engine.dispose()
+        if root is not None:
+            async with root.begin() as conn:
+                await conn.execute(text(f"DROP SCHEMA {schema} CASCADE"))
+            await root.dispose()
+
+
+def rows(response):
+    return list(csv.reader(io.StringIO(response.body.decode("utf-8"), newline="")))
+
+
+@pytest.mark.parametrize("value", [
+    "=1+1", "+1+1", "-1+1", "@SUM(1,1)", "＝1+1", "＋1+1", "－1+1", "＠SUM(1,1)",
+    " =1+1", "\u00a0+1+1", "\ufeff=1+1", " \0\ufeff\t=1+1", "\x1b=1+1", "\t=1+1", "\r=1+1", "\n=1+1", "\0=1+1",
+    "\tplain", "\rplain", "\nplain", "\0plain",
+])
+def test_formula_like_text_is_prefixed_inside_one_quoted_cell(value):
+    out = io.StringIO(newline="")
+    csv.writer(out, quoting=csv.QUOTE_ALL).writerow([spreadsheet_cell(value), "next column"])
+    assert out.getvalue().startswith('"\t')
+    assert list(csv.reader(io.StringIO(out.getvalue(), newline=""))) == [["\t" + value, "next column"]]
+
+
+@pytest.mark.parametrize("value", [None, "", 0, -12, Decimal("-12.50"), True, "ordinary", "  ordinary", "Корги Люси", "123", "SAFE-OK", 'text, "quoted"\n=1+1'])
+def test_ordinary_cells_and_typed_numbers_keep_their_values(value):
+    assert spreadsheet_cell(value) == value
+
+
+@pytest.mark.asyncio
+async def test_promo_export_neutralizes_text_and_preserves_filters(csv_database):
+    db = csv_database
+    end = datetime(2030, 1, 2, 3, 4, 5)
+    db.add_all([
+        PromoCode(code="=1+1", kind="fixed", value=Decimal("12.50"), used_count=2, usage_limit=7, ends_at=end, enabled=True),
+        PromoCode(code="SAFE-OK", kind="percent", value=Decimal("25.00"), used_count=0, enabled=False),
+    ])
+    await db.commit()
+    response = await promo_generator.export_promo_codes("", db, ADMIN)
+    header = ["code", "kind", "value", "used", "limit", "ends_at", "enabled"]
+    assert rows(response) == [
+        header,
+        ["\t=1+1", "fixed", "12.50", "2", "7", "2030-01-02T03:04:05", "1"],
+        ["SAFE-OK", "percent", "25.00", "0", "", "", "0"],
+    ]
+    assert b'"\t=1+1"' in response.body
+    assert response.headers["content-disposition"] == 'attachment; filename="promo-codes.csv"'
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.headers["content-type"] == "text/csv; charset=utf-8"
+    assert rows(await promo_generator.export_promo_codes("safe", db, ADMIN)) == [header, rows(response)[2]]
+    assert rows(await promo_generator.export_promo_codes("missing", db, ADMIN)) == [header]
+    assert (await db.scalar(select(PromoCode).where(PromoCode.code == "=1+1"))).code == "=1+1"
+
+
+@pytest.mark.asyncio
+async def test_panel_export_neutralizes_text_and_preserves_anonymization(csv_database):
+    db = csv_database
+    recent = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=1)
+    quoted = 'Корги, "Люси"\nновая строка'
+    db.add_all([
+        PanelUserChange(created_at=recent, panel_user="=1+1", event="user.updated", source="external",
+                        changed={"description": ["+1+1", quoted], "tag": ["＠SUM(1,1)", 12]}),
+        PanelUserChange(created_at=recent - timedelta(days=100), panel_user="old-user", event="user.updated", source="external", changed={}),
+    ])
+    await db.commit()
+    response = await webhook_tee.changes_csv(False, 30, db, ADMIN)
+    exported = rows(response)
+    assert exported == [
+        ["time", "user", "event", "source", "field", "before", "after"],
+        [recent.isoformat(timespec="seconds"), "\t=1+1", "user.updated", "external", "description", "\t+1+1", quoted],
+        [recent.isoformat(timespec="seconds"), "\t=1+1", "user.updated", "external", "tag", "\t＠SUM(1,1)", "12"],
+    ]
+    assert b'"\t=1+1"' in response.body
+    assert response.headers["content-disposition"] == "attachment; filename=panel-changes.csv"
+    assert response.headers["content-type"] == "text/csv; charset=utf-8"
+    anonymous = rows(await webhook_tee.changes_csv(True, 30, db, ADMIN))
+    assert anonymous[1][1] == anonymous[2][1]
+    assert all(anonymous[1][i].startswith("id") for i in [1, 5, 6])
+    assert anonymous[2][5:] == ["\t＠SUM(1,1)", "12"]
+    assert rows(await webhook_tee.changes_csv(False, 1000, db, ADMIN)) == exported
+    assert (await db.scalar(select(PanelUserChange).where(PanelUserChange.panel_user == "=1+1"))).changed["description"] == ["+1+1", quoted]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("path", ["/api/admin/promo-codes/export.csv", "/api/admin/panel-changes.csv"])
+async def test_csv_http_downloads_require_registered_permitted_admin(csv_database, path):
+    db = csv_database
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    tokens = {}
+    for role in ("viewer", "no-export-permission"):
+        admin = AdminUser(email=f"{role}@example.test", password_hash="unused-for-bearer-test", role=role)
+        db.add(admin)
+        await db.flush()
+        jti = "csv-regression-" + role
+        db.add(AdminSession(admin_id=admin.id, jti_hash=hashlib.sha256(jti.encode()).hexdigest(),
+                            expires_at=now + timedelta(minutes=10)))
+        tokens[role] = issue_token(admin, mfa_verified=False, jti=jti)
+    await db.commit()
+
+    async def session():
+        yield db
+
+    app = FastAPI()
+    app.include_router(promo_generator.router)
+    app.include_router(webhook_tee.router)
+    # Only the database is isolated; token, session, MFA and permission checks are real.
+    app.dependency_overrides[get_db] = session
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://csv.test") as client:
+        assert (await client.get(path)).status_code == 401
+        assert (await client.get(path, headers={"Authorization": "Bearer invalid"})).status_code == 401
+        assert (await client.get(path, headers={"Authorization": "Bearer " + tokens["no-export-permission"]})).status_code == 403
+        response = await client.get(path, headers={"Authorization": "Bearer " + tokens["viewer"]})
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "text/csv; charset=utf-8"
+        assert response.headers["content-disposition"].startswith("attachment;")
+        assert len(list(csv.reader(io.StringIO(response.text)))) == 1
