@@ -136,6 +136,19 @@ async def test_supervisor_reconnects_on_a_new_token(database, monkeypatch):
     monkeypatch.setattr(bot, "TOKEN_CHECK", 0.01)
     monkeypatch.setattr(bot, "POLL_CHECK", 0.02)
 
+    report = telegram_bot.report
+    idle_committed = asyncio.Event()
+
+    async def report_with_delayed_idle(db, **fields):
+        # Exercise the real commit taking longer than the old 100 ms wait.
+        if fields.get("state") == "idle":
+            await asyncio.sleep(0.2)
+        await report(db, **fields)
+        if fields.get("state") == "idle":
+            idle_committed.set()
+
+    monkeypatch.setattr(telegram_bot, "report", report_with_delayed_idle)
+
     async def no_broadcasts(_bot):
         await asyncio.sleep(3600)
     monkeypatch.setattr(bot, "broadcast_worker", no_broadcasts)
@@ -147,21 +160,24 @@ async def test_supervisor_reconnects_on_a_new_token(database, monkeypatch):
         settings.bot_token = TOKEN_B  # the owner saves a new token in the runtime settings
     rotation = asyncio.create_task(rotate())
     task = asyncio.create_task(bot.supervise(bot_factory=FakeBot, poll=False, sessions=3))
-    await asyncio.sleep(0.3)
-    await rotation
-    for _ in range(100):
-        if FakeBot.made == [TOKEN_A, TOKEN_B]:
-            break
-        await asyncio.sleep(0.02)
-    assert FakeBot.made == [TOKEN_A, TOKEN_B], "the bot reconnected with the new token without a restart"
-    db.expire_all()
-    row = await db.get(TelegramBotState, 1)
-    assert row.state == "running" and row.username == "bot987" and row.token_fingerprint == telegram_bot.fingerprint(TOKEN_B)
-    assert row.last_ok_at and TOKEN_B not in json.dumps(telegram_bot.state_view(row))
-    settings.bot_token = ""  # ends the second session; with no token the supervisor waits
-    await asyncio.sleep(0.1)
-    task.cancel()
-    await asyncio.gather(task, return_exceptions=True)
+    try:
+        await asyncio.sleep(0.3)
+        await rotation
+        for _ in range(100):
+            if FakeBot.made == [TOKEN_A, TOKEN_B]:
+                break
+            await asyncio.sleep(0.02)
+        assert FakeBot.made == [TOKEN_A, TOKEN_B], "the bot reconnected with the new token without a restart"
+        db.expire_all()
+        row = await db.get(TelegramBotState, 1)
+        assert row.state == "running" and row.username == "bot987" and row.token_fingerprint == telegram_bot.fingerprint(TOKEN_B)
+        assert row.last_ok_at and TOKEN_B not in json.dumps(telegram_bot.state_view(row))
+        settings.bot_token = ""  # ends the second session; with no token the supervisor waits
+        await asyncio.wait_for(idle_committed.wait(), timeout=5)
+    finally:
+        rotation.cancel()
+        task.cancel()
+        await asyncio.gather(rotation, task, return_exceptions=True)
     db.expire_all()
     assert (await db.get(TelegramBotState, 1)).state == "idle"
 
@@ -169,16 +185,18 @@ async def test_supervisor_reconnects_on_a_new_token(database, monkeypatch):
     bad = "111111111:" + "C" * 35
     settings.bot_token = bad
     task = asyncio.create_task(bot.supervise(bot_factory=FakeBot, poll=False, sessions=1))
-    for _ in range(100):
-        db.expire_all()
-        row = await db.get(TelegramBotState, 1)
-        if row.state == "error":
-            break
-        await asyncio.sleep(0.02)
-    settings.bot_token = ""
-    await asyncio.sleep(0.05)
-    task.cancel()
-    await asyncio.gather(task, return_exceptions=True)
+    try:
+        for _ in range(100):
+            db.expire_all()
+            row = await db.get(TelegramBotState, 1)
+            if row.state == "error":
+                break
+            await asyncio.sleep(0.02)
+        settings.bot_token = ""
+        await asyncio.sleep(0.05)
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
     assert row.state == "error" and "Unauthorized" in row.last_error and bad not in row.last_error and "***" in row.last_error
 
 
