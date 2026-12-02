@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .csv_export import spreadsheet_cell
 from .db import get_db
 from .security import require_permission
 
@@ -86,11 +87,13 @@ async def export_batch(tag: str, db: AsyncSession = Depends(get_db), admin=Depen
     if not rows:
         raise HTTPException(404, "Пачка не найдена")
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv.writer(out, quoting=csv.QUOTE_ALL)
     writer.writerow(["code", "days", "used", "expires_at", "bot_link", "cabinet_link"])
     for g in rows:
         bot, cabinet = links(g.code)
-        writer.writerow([g.code, g.duration_days or "", g.used_count, g.expires_at.isoformat() if g.expires_at else "", bot, cabinet])
+        writer.writerow([spreadsheet_cell(value) for value in [
+            g.code, g.duration_days or "", g.used_count, g.expires_at.isoformat() if g.expires_at else "", bot, cabinet,
+        ]])
     return Response(out.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="gifts-{tag}.csv"', "Cache-Control": "private, no-store"})
 

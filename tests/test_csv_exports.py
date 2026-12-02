@@ -15,10 +15,10 @@ from fastapi import FastAPI
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-from app import promo_generator, webhook_tee
+from app import config, gift_batches, promo_generator, webhook_tee
 from app.csv_export import spreadsheet_cell
 from app.db import get_db
-from app.models import AdminSession, AdminUser, Base, PanelUserChange, PromoCode
+from app.models import AdminSession, AdminUser, Base, GiftCode, PanelUserChange, PromoCode
 from app.security import issue_token
 
 ADMIN = SimpleNamespace(email="csv-review@example.test")
@@ -42,7 +42,7 @@ async def csv_database(request):
     try:
         async with engine.begin() as conn:
             await conn.run_sync(lambda sync: Base.metadata.create_all(sync, tables=[
-                PromoCode.__table__, PanelUserChange.__table__, AdminUser.__table__, AdminSession.__table__,
+                PromoCode.__table__, PanelUserChange.__table__, GiftCode.__table__, AdminUser.__table__, AdminSession.__table__,
             ]))
         async with AsyncSession(engine, expire_on_commit=False) as session:
             yield session
@@ -52,6 +52,34 @@ async def csv_database(request):
             async with root.begin() as conn:
                 await conn.execute(text(f"DROP SCHEMA {schema} CASCADE"))
             await root.dispose()
+
+
+@pytest_asyncio.fixture
+async def csv_http(csv_database):
+    db = csv_database
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    tokens = {}
+    for role in ("viewer", "no-export-permission"):
+        admin = AdminUser(email=f"{role}@example.test", password_hash="unused-for-bearer-test", role=role)
+        db.add(admin)
+        await db.flush()
+        jti = "csv-regression-" + role
+        db.add(AdminSession(admin_id=admin.id, jti_hash=hashlib.sha256(jti.encode()).hexdigest(),
+                            expires_at=now + timedelta(minutes=10)))
+        tokens[role] = issue_token(admin, mfa_verified=False, jti=jti)
+    await db.commit()
+
+    async def session():
+        yield db
+
+    app = FastAPI()
+    app.include_router(promo_generator.router)
+    app.include_router(webhook_tee.router)
+    app.include_router(gift_batches.router)
+    # Only the database is isolated; token, session, MFA and permission checks are real.
+    app.dependency_overrides[get_db] = session
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://csv.test") as client:
+        yield SimpleNamespace(db=db, client=client, tokens=tokens)
 
 
 def rows(response):
@@ -131,34 +159,91 @@ async def test_panel_export_neutralizes_text_and_preserves_anonymization(csv_dat
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("path", ["/api/admin/promo-codes/export.csv", "/api/admin/panel-changes.csv"])
-async def test_csv_http_downloads_require_registered_permitted_admin(csv_database, path):
-    db = csv_database
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-    tokens = {}
-    for role in ("viewer", "no-export-permission"):
-        admin = AdminUser(email=f"{role}@example.test", password_hash="unused-for-bearer-test", role=role)
-        db.add(admin)
-        await db.flush()
-        jti = "csv-regression-" + role
-        db.add(AdminSession(admin_id=admin.id, jti_hash=hashlib.sha256(jti.encode()).hexdigest(),
-                            expires_at=now + timedelta(minutes=10)))
-        tokens[role] = issue_token(admin, mfa_verified=False, jti=jti)
+async def test_csv_http_downloads_require_registered_permitted_admin(csv_http, path):
+    client, tokens = csv_http.client, csv_http.tokens
+    assert (await client.get(path)).status_code == 401
+    assert (await client.get(path, headers={"Authorization": "Bearer invalid"})).status_code == 401
+    assert (await client.get(path, headers={"Authorization": "Bearer " + tokens["no-export-permission"]})).status_code == 403
+    response = await client.get(path, headers={"Authorization": "Bearer " + tokens["viewer"]})
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "text/csv; charset=utf-8"
+    assert response.headers["content-disposition"].startswith("attachment;")
+    assert len(list(csv.reader(io.StringIO(response.text)))) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("cabinet_url,mini_app_url,bot_username,export_base", [
+    pytest.param("=1+1", "https://mini.example.test", "lusi_csv_bot", "\t=1+1", id="env-formula"),
+    pytest.param("-1", "https://mini.example.test", "lusi_csv_bot", "\t-1", id="env-minus"),
+    pytest.param("\ufeff=1+1", "https://mini.example.test", "lusi_csv_bot", "\t\ufeff=1+1", id="env-bom"),
+    pytest.param("＝1+1", "https://mini.example.test", "lusi_csv_bot", "\t＝1+1", id="env-fullwidth"),
+    pytest.param(' \t=HYPERLINK("https://example.test","Люси, дом")', "", "lusi_csv_bot",
+                 '\t \t=HYPERLINK("https://example.test","Люси, дом")', id="env-quotes-controls-utf8"),
+    pytest.param("https://cabinet.example.test/ru/", "\ufeff=unused", "lusi_csv_bot",
+                 "https://cabinet.example.test/ru", id="https-cabinet-precedence"),
+    pytest.param("", "https://mini.example.test/app///", "", "https://mini.example.test/app", id="https-miniapp-fallback"),
+    pytest.param("", "\ufeff=1+1", "", "\t\ufeff=1+1", id="env-miniapp-bom-fallback"),
+    pytest.param("", "", "", "", id="empty-url-fallback"),
+])
+async def test_gift_csv_guards_env_links_and_preserves_rows(csv_http, monkeypatch, cabinet_url, mini_app_url, bot_username, export_base):
+    # Settings accepts these environment strings before runtime URL validation.
+    # Exercise that input path; no claim that the resulting link executes in a spreadsheet.
+    monkeypatch.setenv("CABINET_URL", cabinet_url)
+    monkeypatch.setenv("MINI_APP_URL", mini_app_url)
+    monkeypatch.setenv("BOT_USERNAME", bot_username)
+    settings = config.Settings(_env_file=None)
+    assert (settings.cabinet_url, settings.mini_app_url, settings.bot_username) == (cabinet_url, mini_app_url, bot_username)
+    monkeypatch.setattr(config, "settings", settings)
+
+    db = csv_http.db
+    codes = ["GIFT_REVIEW_A23456789B", "GIFT_REVIEW_C23456789D"]
+    db.add_all([
+        GiftCode(code=codes[0], plan_id=1, duration_days=30, used_count=2, expires_at=datetime(2030, 1, 2, 3, 4, 5)),
+        GiftCode(code=codes[1], plan_id=1, duration_days=None, used_count=0, enabled=False),
+        GiftCode(code="GIFT_OTHER_E23456789F", plan_id=1),
+        GiftCode(code="GIFT_REVIEWX_G23456789H", plan_id=1),
+        GiftCode(code="GIFTxREVIEWxJ23456789K", plan_id=1),
+    ])
     await db.commit()
+    snapshot = (await db.execute(select(GiftCode.__table__).order_by(GiftCode.id))).all()
+    response = await csv_http.client.get('/api/admin/gift-batches/REVIEW.csv',
+                                        headers={"Authorization": "Bearer " + csv_http.tokens["viewer"]})
+    assert response.status_code == 200
+    exported = list(csv.reader(io.StringIO(response.text, newline="")))
+    expected = [["code", "days", "used", "expires_at", "bot_link", "cabinet_link"]]
+    for code, days, used, expires in [(codes[0], "30", "2", "2030-01-02T03:04:05"), (codes[1], "", "0", "")]:
+        bot_link = f"https://t.me/{bot_username}?start={code}" if bot_username else ""
+        expected.append([code, days, used, expires, bot_link, f"{export_base}/?gift={code}"])
+    assert exported == expected
+    assert response.headers["content-disposition"] == 'attachment; filename="gifts-REVIEW.csv"'
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.headers["content-type"] == "text/csv; charset=utf-8"
+    # Unquoted numeric fields become floats (and unquoted headings fail): all six
+    # fields must instead round-trip as quoted text with CSV-aware consumers.
+    assert list(csv.reader(io.StringIO(response.text, newline=""), quoting=csv.QUOTE_NONNUMERIC)) == expected
+    assert (await db.execute(select(GiftCode.__table__).order_by(GiftCode.id))).all() == snapshot
+    assert (settings.cabinet_url, settings.mini_app_url, settings.bot_username) == (cabinet_url, mini_app_url, bot_username)
 
-    async def session():
-        yield db
 
-    app = FastAPI()
-    app.include_router(promo_generator.router)
-    app.include_router(webhook_tee.router)
-    # Only the database is isolated; token, session, MFA and permission checks are real.
-    app.dependency_overrides[get_db] = session
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://csv.test") as client:
-        assert (await client.get(path)).status_code == 401
-        assert (await client.get(path, headers={"Authorization": "Bearer invalid"})).status_code == 401
-        assert (await client.get(path, headers={"Authorization": "Bearer " + tokens["no-export-permission"]})).status_code == 403
-        response = await client.get(path, headers={"Authorization": "Bearer " + tokens["viewer"]})
-        assert response.status_code == 200
-        assert response.headers["content-type"] == "text/csv; charset=utf-8"
-        assert response.headers["content-disposition"].startswith("attachment;")
-        assert len(list(csv.reader(io.StringIO(response.text)))) == 1
+@pytest.mark.asyncio
+async def test_gift_csv_requires_permission_and_valid_existing_tag(csv_http):
+    db, client, tokens = csv_http.db, csv_http.client, csv_http.tokens
+    code = "GIFT_PRIVATE_A23456789B"
+    db.add(GiftCode(code=code, plan_id=1, duration_days=30))
+    await db.commit()
+    snapshot = (await db.execute(select(GiftCode.__table__))).all()
+    path = '/api/admin/gift-batches/PRIVATE.csv'
+    for authorization, status in [(None, 401), ("Bearer invalid", 401), ("Bearer " + tokens["no-export-permission"], 403)]:
+        response = await client.get(path, headers={"Authorization": authorization} if authorization else {})
+        assert response.status_code == status
+        assert code not in response.text
+    permitted = {"Authorization": "Bearer " + tokens["viewer"]}
+    response = await client.get(path, headers=permitted)
+    assert response.status_code == 200
+    assert list(csv.reader(io.StringIO(response.text)))[1][0] == code
+    for tag, status in [("BAD_TAG", 400), ("BAD-TAG", 400), ("MISSING", 404)]:
+        response = await client.get(f'/api/admin/gift-batches/{tag}.csv', headers=permitted)
+        assert response.status_code == status
+        assert code not in response.text
+    # Authorization legitimately records session activity; gift records stay intact.
+    assert (await db.execute(select(GiftCode.__table__))).all() == snapshot
