@@ -120,7 +120,7 @@ for (const status of [503, 401]) {
     if (status === 401) {
       await expect(page.getByRole("button", {name: "Войти", exact: true})).toBeVisible();
     } else {
-      await expect(page.locator(".alert")).toContainText("Fixture marketing refresh failed");
+      await expect(page.locator('.alert[role="alert"]')).toContainText("Fixture marketing refresh failed");
       await expect(generator.locator("textarea")).toHaveValue("-1-22222222");
       await expect(generator.getByRole("button", {name: "Скачать CSV", exact: true})).toBeVisible();
     }
@@ -155,7 +155,7 @@ test("late generation does not cancel a manual marketing load or leave its skele
     releaseGeneration.resolve();
     expect(await (await generated).finished()).toBeNull();
     // The toast is set after the real generation callback reaches reload.
-    await expect(page.locator(".alert")).toContainText("Создано кодов: 1");
+    await expect(page.locator('.alert[role="alert"]')).toContainText("Создано кодов: 1");
     releaseManual.resolve();
     expect(await (await manual).finished()).toBeNull();
     await expect(generator).toBeVisible();
