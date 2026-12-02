@@ -16,7 +16,7 @@
 | Alembic | 1.20.1 | `requirements.txt` | миграции (88 ревизий) |
 | aiogram | 3.34.0 | `requirements.txt` | Telegram-бот |
 | aiohttp | 3.14.5 | `requirements.txt` | HTTP-клиент бота |
-| httpx | 0.28.1 | `requirements.txt` | HTTP-клиент API и проверок |
+| httpx | 0.29.0 | `requirements.txt` | HTTP-клиент API и проверок |
 | h2 | 4.4.1 | `requirements.txt` | HTTP/2 для httpx |
 | redis | 8.2.0 | `requirements.txt` | клиент Redis |
 | pydantic-settings | 2.16.3 | `requirements.txt` | конфигурация из окружения |
@@ -24,11 +24,11 @@
 | cryptography | 50.0.2 | `requirements.txt` | подписи, шифрование секретов |
 | python-multipart | 0.0.34 | `requirements.txt` | загрузка файлов |
 | paramiko | 5.1.0 | `requirements.txt` | SSH-терминал узлов |
-| boto3 | 1.44.11 | `requirements.txt` | S3-совместимое хранилище копий |
+| boto3 | 1.44.12 | `requirements.txt` | S3-совместимое хранилище копий |
 | qrcode `[pil]` | 8.2 | `requirements.txt` | QR конфигураций |
 | Pillow | 13.0.0 | `requirements.txt` | обработка изображений |
 | PyYAML | 6.0.3 | `requirements.txt` | конфиги Caddy и правила |
-| reportlab | 5.1.0 | `requirements.txt` | PDF-отчёты и чеки |
+| reportlab | 5.1.2 | `requirements.txt` | PDF-отчёты и чеки |
 | webauthn | 3.0.1 | `requirements.txt` | passkeys (WebAuthn) |
 | maxminddb | 3.3.0 | `requirements.txt` | география GeoLite2 |
 
