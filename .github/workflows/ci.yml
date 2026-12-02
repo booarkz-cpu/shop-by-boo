@@ -1108,6 +1108,10 @@ jobs:
           ls apps/vpn-shop/ios/Frameworks 2>/dev/null | sed 's/^/::notice title=frameworks::/' || echo "::warning title=frameworks::none built"
           python3 scripts/ios/enable-extensions.py --tunnel --push | sed 's/^/::notice title=enable::/'
           grep -c "xcframework in Frameworks" apps/vpn-shop/ios/VpnShopUser.xcodeproj/project.pbxproj | sed 's/^/::notice title=linked frameworks::/' 
+      - name: Start iOS simulator before compiling the extensions
+        # Cold-boot migrations overlap the existing build; this is not a readiness pass.
+        timeout-minutes: 2
+        run: python3 tests/ios/tunnel_runtime.py --prewarm --diagnostics-dir "$RUNNER_TEMP/ios-tunnel-runtime"
       - name: Compile app + CorgiTunnel + CorgiNotificationService
         working-directory: apps/vpn-shop/ios
         run: |
@@ -1133,8 +1137,20 @@ jobs:
             grep -Eq "[[:space:]]_${symbol}$" "$RUNNER_TEMP/symbols.txt" || { echo "Missing linked symbol: $symbol"; exit 1; }
           done
       - name: Exercise the Swift VPN engine on an iOS simulator
-        timeout-minutes: 10
-        run: python3 tests/ios/tunnel_runtime.py
+        # 300s final preparation for the saved device, 90s startup, two traffic cycles, 30s diagnostics, 5s cleanup.
+        # The earlier 60s boot request and intervening app build have their own bounds.
+        # The outer 12m limit leaves time for evidence/cleanup; the VPN startup limit remains 90s.
+        # A preparation/launch failure remains a failed gate; the VPN probe is never retried.
+        timeout-minutes: 12
+        run: python3 tests/ios/tunnel_runtime.py --diagnostics-dir "$RUNNER_TEMP/ios-tunnel-runtime"
+      - name: Retain iOS tunnel startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-tunnel-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ios-tunnel-runtime/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Save the iOS source revisions and binary hashes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
