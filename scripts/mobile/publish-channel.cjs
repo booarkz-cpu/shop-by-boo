@@ -5,6 +5,7 @@ const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const {findReleaseIncludingDraft} = require('../github-release-lookup.cjs');
+const {commitForTag} = require('./distribution-assets.cjs');
 
 const branch = 'mobile-updates';
 const inventory = 'mobile-channel.json';
@@ -411,10 +412,10 @@ async function ensureClientRelease({github, repo, core, root, catalog, assets}) 
   const apkName = 'corgi-lusi-client.apk';
   const apkAsset = assets.get(apkName);
   if (!apkAsset) throw Error('Mobile release is missing the client APK');
-  const existing = await optional(github.rest.repos.getReleaseByTag({...repo, tag: clientTag}));
-  if (existing) {
-    if (existing.draft || existing.prerelease) throw Error(`${clientTag} is not a published release`);
-    const present = await assetsFor(github, repo, existing);
+  let release = await findReleaseIncludingDraft(github, repo, clientTag);
+  if (release?.prerelease) throw Error(`${clientTag} is a prerelease`);
+  if (release && !release.draft) {
+    const present = await assetsFor(github, repo, release);
     const apk = present.get(apkName);
     const manifestAsset = present.get(apkName.replace(/\.apk$/, '.json'));
     if (!apk || apk.digest !== apkAsset.digest || apk.size !== apkAsset.size || !manifestAsset) {
@@ -427,28 +428,58 @@ async function ensureClientRelease({github, repo, core, root, catalog, assets}) 
     core.info(`${clientTag} already matches the mobile client`);
     return 'present';
   }
+  if (release && release.target_commitish !== catalog.source) throw Error('Client draft belongs to another commit');
+  const checkTag = async () => {
+    const ref = await optional(github.rest.git.getRef({...repo, ref: 'tags/' + clientTag}));
+    if (!ref) return;
+    const commit = ref.object.type === 'commit' ? ref.object.sha : await commitForTag(github, repo, clientTag);
+    if (commit !== catalog.source) throw Error('Client tag belongs to another commit: ' + clientTag);
+  };
+  await checkTag();
   execFileSync('python3', ['scripts/audit/check_release_changelog.py', '--client-version', version.versionName], {cwd: root});
   const notes = fs.readFileSync(path.join(root, 'docs/releases', clientTag + '.md'), 'utf8');
   const sha = apkAsset.digest.slice(7);
   const body = notes.trimEnd() + `\n\n«Корги Люси: клиент» ${version.versionName} (versionCode ${version.versionCode}).\n\n` +
     `APK: \`${apkName}\` (SHA-256 \`${sha}\`). Obtainium: этот репозиторий, фильтр выпусков \`^client-v\`, фильтр APK \`^corgi-lusi-client\\.apk$\`.\n`;
-  let release;
-  try {
-    release = (await github.rest.repos.createRelease({...repo, tag_name: clientTag, target_commitish: catalog.source,
-      name: `Корги Люси: клиент ${version.versionName}`, body, draft: true, prerelease: false, make_latest: 'false'})).data;
-  } catch (error) {
-    if (error?.status !== 403 && error?.response?.status !== 403) throw error;
-    return 'BLOCKED_OWNER';
+  if (!release) {
+    try {
+      release = (await github.rest.repos.createRelease({...repo, tag_name: clientTag, target_commitish: catalog.source,
+        name: `Корги Люси: клиент ${version.versionName}`, body, draft: true, prerelease: false, make_latest: 'false'})).data;
+    } catch (error) {
+      if (error?.status !== 403 && error?.response?.status !== 403) throw error;
+      return 'BLOCKED_OWNER';
+    }
   }
-  const apk = await assetBytes(github, repo, apkAsset);
   const sidecar = checksum(sha, apkName);
   const tagged = manifest(repo, {tag: clientTag, client: version, family: catalog.family}, 'corgi-lusi-client', sha);
-  const files = new Map([[apkName, apk], [apkName + '.sha256', sidecar], [apkName.replace(/\.apk$/, '.json'), tagged]]);
-  for (const [name, data] of files) {
+  const files = new Map([[apkName, {size: apkAsset.size, digest: apkAsset.digest}]]);
+  for (const [name, data] of [[apkName + '.sha256', sidecar], [apkName.replace(/\.apk$/, '.json'), tagged]]) {
+    files.set(name, {size: data.length, digest: 'sha256:' + digest(data), data});
+  }
+  const checkedAssets = async () => {
+    const staged = await assetsFor(github, repo, release);
+    for (const [name, uploaded] of staged) {
+      const expected = files.get(name);
+      if (!expected || uploaded.state !== 'uploaded' || uploaded.size !== expected.size || uploaded.digest !== expected.digest) {
+        throw Error('Client draft contains an unexpected or mismatching asset: ' + name);
+      }
+    }
+    return staged;
+  };
+  const staged = await checkedAssets();
+  for (const [name, expected] of files) {
+    if (staged.has(name)) continue;
+    const data = expected.data ?? await assetBytes(github, repo, apkAsset);
     const uploaded = (await github.rest.repos.uploadReleaseAsset({...repo, release_id: release.id, name, data,
       headers: {'content-type': 'application/octet-stream', 'content-length': data.length}})).data;
-    if (uploaded.size !== data.length || uploaded.digest !== 'sha256:' + digest(data)) throw Error('Client release upload mismatch: ' + name);
+    if (uploaded.size !== expected.size || uploaded.digest !== expected.digest) throw Error('Client release upload mismatch: ' + name);
   }
+  const live = (await github.rest.repos.getRelease({...repo, release_id: release.id})).data;
+  if (!live.draft || live.prerelease || live.tag_name !== clientTag || live.target_commitish !== catalog.source) {
+    throw Error('Client draft changed during upload');
+  }
+  if ((await checkedAssets()).size !== files.size) throw Error('Incomplete client draft');
+  await checkTag();
   const publishedRelease = (await github.rest.repos.updateRelease({...repo, release_id: release.id, draft: false, make_latest: 'false'})).data;
   if (publishedRelease.draft || publishedRelease.prerelease || publishedRelease.tag_name !== clientTag) throw Error('Client release was not published');
   core.info(`Published ${clientTag} from ${catalog.source}`);
