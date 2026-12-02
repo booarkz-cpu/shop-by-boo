@@ -263,6 +263,10 @@ class RuntimeHarnessTests(unittest.TestCase):
             ["simctl", "boot", self.udid],
         ])
 
+    def test_default_inventory_budget_covers_the_observed_cold_runner_timeout(self):
+        self.assertEqual(tunnel_runtime.PREWARM_INVENTORY_TIMEOUT, 120)
+        self.assertEqual(tunnel_runtime.PREWARM_TIMEOUT, 60)
+
     def test_inventory_timeout_stops_before_cache_or_boot_and_clears_identity(self):
         self.fake_xcrun("", inventory_delay=30)
         self.save_record()
