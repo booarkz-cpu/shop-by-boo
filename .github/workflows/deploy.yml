@@ -7,14 +7,18 @@ on:
         description: Exact published stable tag (for example v21.0.0)
         required: true
         type: string
-  # Automatic deployment after a stable release is published, when the owner turns it on with the
-  # repository variable AUTO_DEPLOY=true (Settings → Secrets and variables → Actions → Variables).
-  # Releases are published with GITHUB_TOKEN, which raises no «release» event: follow the
-  # publishing workflow instead. The «production» environment can still require a reviewer.
-  workflow_run:
-    workflows: ["Publish GitHub release"]
-    types: [completed]
-    branches: [main]
+  # The successful promotion calls this workflow with the exact release identity.
+  workflow_call:
+    inputs:
+      release_tag:
+        required: true
+        type: string
+      promotion_release_id:
+        required: true
+        type: string
+      promotion_release_sha:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -26,45 +30,56 @@ concurrency:
 jobs:
   deploy:
     name: Deploy verified release over SSH
-    if: github.event_name == 'workflow_dispatch' || (vars.AUTO_DEPLOY == 'true' && github.event.workflow_run.conclusion == 'success')
+    if: (github.event_name == 'workflow_dispatch' && github.workflow == 'Corgi Lusi Production Deploy') || vars.AUTO_DEPLOY == 'true'
     runs-on: ubuntu-24.04
     environment: production
+    env:
+      # Reusable workflows inherit the caller's github context, including manual promotion runs.
+      MANUAL_DEPLOY: ${{ github.event_name == 'workflow_dispatch' && github.workflow == 'Corgi Lusi Production Deploy' }}
     steps:
       - name: Validate published stable release
         id: release
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
+          PROMOTION_RELEASE_ID: ${{ inputs.promotion_release_id }}
+          PROMOTION_RELEASE_SHA: ${{ inputs.promotion_release_sha }}
         with:
           script: |
-            let tag = process.env.RELEASE_TAG;
-            if (!tag) {
-              // Automatic run: only a stable release that the publishing run just created; a run that
-              // published nothing new (same version) deploys nothing.
-              const latest = (await github.rest.repos.getLatestRelease({owner: context.repo.owner, repo: context.repo.repo})).data;
-              const started = new Date(context.payload.workflow_run.run_started_at || context.payload.workflow_run.created_at);
-              if (new Date(latest.published_at) < started) {
-                core.notice(`No new release published by this run (latest is ${latest.tag_name}); nothing to deploy.`);
+            const tag = process.env.RELEASE_TAG;
+            if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw new Error('An exact stable release tag is required');
+            const repo = context.repo;
+            let release;
+            if (process.env.MANUAL_DEPLOY === 'true') {
+              release = (await github.rest.repos.getReleaseByTag({...repo, tag})).data;
+            } else {
+              const id = process.env.PROMOTION_RELEASE_ID;
+              const sha = process.env.PROMOTION_RELEASE_SHA;
+              if (!/^[1-9]\d*$/.test(id) || !/^[a-f0-9]{40}$/.test(sha))
+                throw new Error('Promotion did not supply the exact release ID and tag commit');
+              release = (await github.rest.repos.getLatestRelease(repo)).data;
+              if (release.tag_name !== tag) {
+                core.notice(`Skipping superseded promotion ${tag}: the latest distribution is ${release.tag_name}.`);
                 core.setOutput('skip', 'true');
                 return;
               }
-              tag = latest.tag_name;
+              if (String(release.id) !== id) throw new Error('Promoted release ID changed');
+              const {object} = (await github.rest.git.getRef({...repo, ref: 'tags/' + tag})).data;
+              if (object.type !== 'commit' || object.sha !== sha) throw new Error('Promoted tag commit changed');
             }
-            core.setOutput('tag', tag);
-            if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw new Error('An exact stable release tag is required');
-            const release = (await github.rest.repos.getReleaseByTag({owner: context.repo.owner, repo: context.repo.repo, tag})).data;
-            if (release.draft || release.prerelease) throw new Error('Production refuses draft and prerelease releases');
+            if (release.tag_name !== tag || release.draft || release.prerelease)
+              throw new Error('Expected the requested published stable release');
             const artifact = `remnawave_vpn_shop_v${tag.slice(1).replaceAll('.', '_')}_full_release.zip`;
             for (const name of [artifact, `${artifact}.sha256`]) {
               if (!release.assets.some(asset => asset.name === name && asset.state === 'uploaded')) {
                 throw new Error(`Release asset missing: ${name}`);
               }
             }
+            core.setOutput('tag', tag);
       - name: Check deployment secrets
         id: secrets
         if: steps.release.outputs.skip != 'true'
         env:
-          EVENT: ${{ github.event_name }}
           HAS_HOST: ${{ secrets.DEPLOY_HOST != '' }}
           HAS_USER: ${{ secrets.DEPLOY_USER != '' }}
           HAS_KEY: ${{ secrets.DEPLOY_SSH_KEY != '' }}
@@ -75,7 +90,7 @@ jobs:
           [ "$HAS_USER" = true ] || missing="$missing DEPLOY_USER"
           [ "$HAS_KEY" = true ] || missing="$missing DEPLOY_SSH_KEY"
           [ "$HAS_PATH" = true ] || missing="$missing DEPLOY_PATH"
-          if [ -n "$missing" ] && [ "$EVENT" = workflow_run ]; then
+          if [ -n "$missing" ] && [ "$MANUAL_DEPLOY" != true ]; then
             # Automatic run: the server updates itself (scripts/auto_update.py, «Выпуски → Автообновление»).
             echo "::notice title=Push deploy skipped::No${missing}. The server's own auto-update agent installs this release (nightly or «Проверить и обновить сейчас» in the admin panel)."
             echo "skip=true" >> "$GITHUB_OUTPUT"

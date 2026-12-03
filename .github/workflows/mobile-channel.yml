@@ -14,6 +14,7 @@ permissions:
 concurrency:
   group: publish-mobile-updates
   cancel-in-progress: false
+  queue: max
 
 jobs:
   verify:
@@ -136,6 +137,11 @@ jobs:
       (needs.publish.result == 'success' || needs.publish.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    # Hold the promotion lock while selecting latest and updating its three feeds.
+    concurrency:
+      group: promote-distribution-latest
+      cancel-in-progress: false
+      queue: max
     permissions:
       contents: write
     steps:
