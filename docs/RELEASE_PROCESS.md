@@ -27,6 +27,12 @@ python3 scripts/audit/release_cadence.py --published-tag v29.1.0 --candidate HEA
    `scripts/check-runtime-placeholders.py`, `scripts/generate-project-map.py --check`,
    `scripts/audit/requirements_register.py --check`.
 
+## Комплект кандидата для приёмки
+
+Отправьте подготовленный коммит в ветку `work/release-vX.Y.Z-candidate`. Версия в имени ветки должна совпадать с `distribution_tag` в манифесте. Обычный CI проверяет этот коммит. После успешных проверок задание `CI gate` упаковывает исходники и проверенную SBOM этого же запуска.
+
+В разделе Artifacts успешного запуска доступен комплект `release-candidate-<тег>-<SHA>-attempt-<номер>` на 90 дней. В нём пять файлов: ZIP, его контрольная сумма, отдельный манифест, SBOM CycloneDX и её контрольная сумма. Манифест содержит SHA коммита, адрес попытки CI и контрольные суммы ZIP и SBOM. После распаковки комплекта выполните `sha256sum -c *.sha256` и сверьте `commit` и `ci_run` манифеста с проверяемым запуском. Решение о выпуске принимается отдельно по [критериям готовности](RELEASE_READINESS.md).
+
 ## 2. Pull request
 
 - `ci.yml` («Corgi Lusi CI») запускается на каждый PR; итог — задание `CI gate`, в `needs` которого перечислены все
