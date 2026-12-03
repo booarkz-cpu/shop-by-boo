@@ -577,7 +577,7 @@
 | Risk Summary | `GET /api/admin/security/risk-summary` | — | — | — | 0/3 | — | право `security.manage` |
 | Secret Status | `GET /api/admin/security/secrets/status` | — | — | — | 0/3 | — | право `manage_admins` |
 | Step Up State | `GET /api/admin/security/step-up` | [Вызов](../apps/lucy-admin/web/src/adminSecurity.tsx) | — | — | 1/3 | [Тест](../tests/test_admin_stepup.py) | право `security.stepup` |
-| Step Up | `POST /api/admin/security/step-up` | — | — | — | 0/3 | [Тест](../tests/test_admin_stepup.py) | право `security.stepup` |
+| Step Up | `POST /api/admin/security/step-up` | [Вызов](../apps/lucy-admin/web/src/stepUp.ts) | — | — | 1/3 | [Тест](../tests/test_admin_stepup.py) | право `security.stepup` |
 | Admin Sessions | `GET /api/admin/sessions` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `sessions.manage` |
 | Get Anomalies | `GET /api/admin/sessions/anomalies` | — | — | — | 0/3 | — | право `users.read` |
 | Get Config | `GET /api/admin/sessions/config` | — | — | — | 0/3 | — | право `ops.diagnostics` |
