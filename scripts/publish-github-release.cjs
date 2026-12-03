@@ -2,8 +2,25 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const {findReleaseIncludingDraft} = require('./github-release-lookup.cjs');
 const digest = data => 'sha256:' + crypto.createHash('sha256').update(data).digest('hex');
 const missing = error => error && error.status === 404;
+
+async function assetsByName(github, repo, releaseId) {
+  const assets = new Map();
+  for (let page = 1; ; page++) {
+    const {data} = await github.rest.repos.listReleaseAssets({...repo, release_id: releaseId, per_page: 100, page});
+    for (const asset of data) {
+      if (assets.has(asset.name)) throw new Error('Duplicate release asset: ' + asset.name);
+      assets.set(asset.name, asset);
+    }
+    if (data.length < 100) return assets;
+  }
+}
+
+function matchesFile(asset, file) {
+  return asset?.state === 'uploaded' && asset.size === file.data.length && asset.digest === file.digest;
+}
 
 async function publish({github, context, core, root = process.cwd()}) {
   const repo = {owner: context.repo.owner, repo: context.repo.repo};
@@ -40,9 +57,13 @@ async function publish({github, context, core, root = process.cwd()}) {
   if (!notesPath.startsWith(path.resolve(root) + path.sep)) throw new Error('Release notes path escapes checkout');
   const body = fs.readFileSync(notesPath, 'utf8');
   const tagRef = async () => (await github.rest.git.getRef({...repo, ref: `tags/${tag}`})).data.object;
+  let release = await findReleaseIncludingDraft(github, repo, tag);
+  if (release?.draft && release.target_commitish !== sha) throw new Error('Existing draft belongs to another commit');
+  if (release?.prerelease) throw new Error('A prerelease already uses this distribution tag');
   let ref;
   try { ref = await tagRef(); } catch (error) {
     if (!missing(error)) throw error;
+    if (release && !release.draft) throw new Error('Published release is missing its tag; refusing to recreate it');
     await github.rest.git.createRef({...repo, ref: `refs/tags/${tag}`, sha});
     // A tag just created is not always visible to the next read (v28.84.0 failed with 404 here): ask again a few times.
     for (let attempt = 1; ; attempt++) {
@@ -52,9 +73,6 @@ async function publish({github, context, core, root = process.cwd()}) {
       }
     }
   }
-  let release;
-  try { release = (await github.rest.repos.getReleaseByTag({...repo, tag})).data; }
-  catch (error) { if (!missing(error)) throw error; }
   if (ref.type !== 'commit') throw new Error('Existing tag does not point directly to a commit');
   if (ref.sha !== sha) {
     if (release && !release.draft) {
@@ -67,11 +85,12 @@ async function publish({github, context, core, root = process.cwd()}) {
     ...repo, tag_name: tag, target_commitish: sha, name: template.release_title,
     body, draft: true, prerelease: false
   })).data;
+  const before = await assetsByName(github, repo, release.id);
   for (const file of files) {
-    const expectedDigest = digest(file.data);
-    const existing = release.assets.find(asset => asset.name === file.name);
+    file.digest = digest(file.data);
+    const existing = before.get(file.name);
     if (existing) {
-      if (existing.digest !== expectedDigest || existing.size !== file.data.length)
+      if (!matchesFile(existing, file))
         throw new Error(`Existing asset differs; refusing to replace ${file.name}`);
       continue;
     }
@@ -81,15 +100,28 @@ async function publish({github, context, core, root = process.cwd()}) {
       headers: {'content-type': contentTypes[file.name] || 'text/plain',
         'content-length': file.data.length}
     })).data;
-    if (uploaded.digest !== expectedDigest || uploaded.size !== file.data.length)
+    if (!matchesFile(uploaded, file))
       throw new Error(`Uploaded asset verification failed: ${file.name}`);
+  }
+  if (release.draft) {
+    const live = (await github.rest.repos.getRelease({...repo, release_id: release.id})).data;
+    if (!live.draft || live.prerelease || live.tag_name !== tag || live.target_commitish !== sha)
+      throw new Error('Distribution draft changed during upload');
+    const staged = await assetsByName(github, repo, release.id);
+    for (const file of files) {
+      if (!matchesFile(staged.get(file.name), file)) throw new Error('Missing or mismatching staged asset: ' + file.name);
+    }
   }
   ref = await tagRef();
   if (ref.type !== 'commit' || ref.sha !== sha || await main() !== sha)
     throw new Error('Main or tag moved during publication; release remains draft');
-  if (release.draft) release = (await github.rest.repos.updateRelease({
-    ...repo, release_id: release.id, draft: false, make_latest: 'true'
-  })).data;
+  if (release.draft) {
+    release = (await github.rest.repos.updateRelease({
+      ...repo, release_id: release.id, draft: false, make_latest: 'true'
+    })).data;
+    if (release.draft || release.prerelease || release.tag_name !== tag || release.target_commitish !== sha)
+      throw new Error('Distribution release was not published from the verified commit');
+  }
   const runs = (await github.rest.actions.listWorkflowRuns({...repo, workflow_id: 'docker.yml', head_sha: sha, per_page: 100})).data.workflow_runs;
   if (!runs.some(run => run.head_branch === tag &&
       (['queued', 'in_progress'].includes(run.status) || run.conclusion === 'success'))) {

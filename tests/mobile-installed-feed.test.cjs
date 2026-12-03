@@ -60,6 +60,8 @@ function scenario(createRelease) {
         const found = releases.find(item => item.tag_name === wanted && !item.draft);
         return found ? Promise.resolve({data: found}) : Promise.reject(Object.assign(Error('missing'), {status: 404}));
       },
+      getRelease: ({release_id}) => Promise.resolve({data: releases.find(item => item.id === release_id)}),
+      listReleases: () => Promise.resolve({data: releases}),
       getLatestRelease: () => Promise.resolve({data: latest}),
       listReleaseAssets: ({release_id}) => Promise.resolve({data: releases.find(item => item.id === release_id).assets}),
       getReleaseAsset: ({asset_id}) => Promise.resolve({data: asset.blobs[asset_id]}),
@@ -74,7 +76,7 @@ function scenario(createRelease) {
         return Promise.resolve({data: item});
       },
       createRelease: createRelease || (args => {
-        const created = {...args, id: 9, assets: [], draft: true, prerelease: false};
+        const created = {...args, id: Math.max(...releases.map(item => item.id)) + 1, assets: [], draft: true, prerelease: false};
         releases.push(created);
         return Promise.resolve({data: created});
       }),
@@ -119,6 +121,59 @@ test('an existing Obtainium tag is left in place', async () => {
   await advanceInstalledFeed({github, context: {repo}, core});
   assert.equal(created, 1);
   assert.equal(releases.filter(item => item.tag_name === 'client-v1.10.3').length, 1);
+});
+
+test('a retry finishes the same hidden client draft after uploading the APK', async () => {
+  const {github, releases, deleted} = scenario();
+  const options = {github, context: {repo}, core: {info() {}}};
+  const repos = github.rest.repos;
+  const upload = repos.uploadReleaseAsset;
+  const clientTag = 'client-v1.10.3';
+  repos.uploadReleaseAsset = async args => {
+    if (args.name === 'corgi-lusi-client.apk.sha256') throw new Error('upload interrupted');
+    return upload(args);
+  };
+  await assert.rejects(advanceInstalledFeed(options), /upload interrupted/);
+  const draft = releases.find(item => item.tag_name === clientTag);
+  const [originalApk] = draft.assets;
+  assert.equal(draft.draft, true);
+  assert.equal(originalApk.name, 'corgi-lusi-client.apk');
+  repos.uploadReleaseAsset = upload;
+  await advanceInstalledFeed(options);
+  assert.deepEqual(releases.filter(item => item.tag_name === clientTag), [draft]);
+  assert.equal(draft.draft, false);
+  assert.equal(draft.make_latest, 'false');
+  assert.equal(draft.assets[0].id, originalApk.id);
+  assert.deepEqual(draft.assets.map(a => a.name).sort(), ['corgi-lusi-client.apk', 'corgi-lusi-client.apk.sha256', 'corgi-lusi-client.json']);
+  assert.equal(deleted.length, 3);
+});
+
+for (const reason of ['source', 'asset']) {
+  test('a mismatching client draft is preserved on ' + reason + ' conflict', async () => {
+    const {github, releases} = scenario();
+    const draft = {id: 42, tag_name: 'client-v1.10.3', target_commitish: reason === 'source' ? 'b'.repeat(40) : source,
+      draft: true, prerelease: false, assets: []};
+    releases.push(draft);
+    const old = asset(draft, 'corgi-lusi-client.apk', 'different bytes');
+    await assert.rejects(advanceInstalledFeed({github, context: {repo}, core: {info() {}}}), /client draft/i);
+    assert.equal(draft.draft, true);
+    assert.deepEqual(draft.assets, [old]);
+    assert.equal(releases.filter(item => item.tag_name === draft.tag_name).length, 1);
+  });
+}
+
+test('a client tag moved during staging leaves the original files in a draft', async () => {
+  const {github, releases} = scenario();
+  const getRef = github.rest.git.getRef;
+  let tagReads = 0;
+  github.rest.git.getRef = async args => {
+    if (args.ref !== 'tags/client-v1.10.3') return getRef(args);
+    return {data: {object: {type: 'commit', sha: ++tagReads === 1 ? source : 'b'.repeat(40)}}};
+  };
+  await assert.rejects(advanceInstalledFeed({github, context: {repo}, core: {info() {}}}), /tag belongs to another commit/);
+  const draft = releases.find(item => item.tag_name === 'client-v1.10.3');
+  assert.equal(draft.draft, true);
+  assert.equal(draft.assets.length, 3);
 });
 
 test('GitHub 403 while creating the Obtainium release is BLOCKED_OWNER and keeps the update JSON', async () => {

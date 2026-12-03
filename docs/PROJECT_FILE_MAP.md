@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2805**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2808**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1900,6 +1900,7 @@
 | [scripts/generate-db-schema.py](../scripts/generate-db-schema.py) | Эксплуатация и релиз |
 | [scripts/generate-project-map.py](../scripts/generate-project-map.py) | Эксплуатация и релиз |
 | [scripts/geo/natural-earth-to-svg.py](../scripts/geo/natural-earth-to-svg.py) | Эксплуатация и релиз |
+| [scripts/github-release-lookup.cjs](../scripts/github-release-lookup.cjs) | Эксплуатация и релиз |
 | [scripts/github_release_fetch.py](../scripts/github_release_fetch.py) | Эксплуатация и релиз |
 | [scripts/harden-env.py](../scripts/harden-env.py) | Эксплуатация и релиз |
 | [scripts/hot-standby.sh](../scripts/hot-standby.sh) | Эксплуатация и релиз |
@@ -2240,6 +2241,7 @@
 | [services/backend/app/node_terminal.py](../services/backend/app/node_terminal.py) | API, бот, worker и Support Pro |
 | [services/backend/app/notifications_status_api.py](../services/backend/app/notifications_status_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/observability.py](../services/backend/app/observability.py) | API, бот, worker и Support Pro |
+| [services/backend/app/observation_state.py](../services/backend/app/observation_state.py) | API, бот, worker и Support Pro |
 | [services/backend/app/operations_api.py](../services/backend/app/operations_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/ops_alerts.py](../services/backend/app/ops_alerts.py) | API, бот, worker и Support Pro |
 | [services/backend/app/pagination.py](../services/backend/app/pagination.py) | API, бот, worker и Support Pro |
@@ -2635,6 +2637,7 @@
 | [tests/test_node_monitor.py](../tests/test_node_monitor.py) | Проверки |
 | [tests/test_node_terminal.py](../tests/test_node_terminal.py) | Проверки |
 | [tests/test_observability.py](../tests/test_observability.py) | Проверки |
+| [tests/test_operational_observation_metrics.py](../tests/test_operational_observation_metrics.py) | Проверки |
 | [tests/test_ops_alerts.py](../tests/test_ops_alerts.py) | Проверки |
 | [tests/test_ops_weekly.py](../tests/test_ops_weekly.py) | Проверки |
 | [tests/test_pagination.py](../tests/test_pagination.py) | Проверки |

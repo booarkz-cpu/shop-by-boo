@@ -3668,8 +3668,8 @@
 
 - Источник: Часть IV → 31. Инфраструктура, наблюдаемость и SRE → 31.1. Health и observability (строка 2325). Продукт: Все три.
 - Платформы: services/backend/API, server.
-- Доказательство: `services/backend/app/host_metrics.py`; `services/backend/app/observability.py`; `services/backend/app/main.py`; `tests/test_host_metrics.py`.
-- Примечание: С v28.159.0 в /metrics есть перцентили задержки, диск, память, нагрузка CPU, память процесса и пул БД, плюс прежние ошибки, очередь, воркеры. Нет отдельных метрик задержки вебхуков и доступности нод (доступность нод — оповещениями).
+- Доказательство: `services/backend/app/host_metrics.py`; `services/backend/app/observability.py`; `services/backend/app/observation_state.py`; `services/backend/app/node_health.py`; `services/backend/app/ops_alerts.py`; `services/backend/app/main.py`; `tests/test_host_metrics.py`; `tests/test_operational_observation_metrics.py`; `docs/OBSERVABILITY.md`.
+- Примечание: В /metrics есть перцентили задержки, диск, память, нагрузка CPU, память процесса и пул БД, ошибки, очередь и воркеры. Добавлены агрегаты локальной обработки вебхуков и общие для реплик наблюдения доступности нод и срока сертификатов с возрастом и явными missing/invalid/stale/failed/partial состояниями; отсутствие достоверного наблюдения даёт NaN. Время вебхука отсчитывается от последнего локального приёма или claim, который обновляется при повторе: это не задержка доставки провайдером и не возраст с первого приёма. Полная приёмка всех перечисленных метрик и стоимость запросов на производственном объёме истории событий не подтверждены; статус остаётся PARTIAL.
 
 > - Отслеживать error rate, latency percentiles, throughput, saturation, queue depth, failed jobs, webhook lag, DB pool, disk, memory, CPU, node availability и certificate expiry.
 

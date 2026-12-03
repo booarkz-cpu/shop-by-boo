@@ -9,6 +9,7 @@ import subprocess
 
 import pytest
 from pathlib import Path
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOTS = ROOT / "screenshots/admin_panel"
@@ -46,6 +47,17 @@ def test_checkout_receipt_has_its_own_screenshot():
     overview = (cabinet / "03_overview.png").read_bytes()
     receipt = (cabinet / "05_checkout_success.png").read_bytes()
     assert receipt != overview, "checkout receipt was replaced by the account overview"
+
+
+def test_catalog_png_pixels_decode():
+    audit = runpy.run_path(str(ROOT / "scripts/audit/check_screenshots.py"))
+    tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0"))
+    files = {path for _, pattern, _ in audit["GROUPS"] for path in ROOT.glob(pattern)
+             if path.relative_to(ROOT).as_posix() in tracked}
+    for path in sorted(files):
+        with Image.open(path) as image:
+            assert image.format == "PNG", path
+            image.load()
 
 
 def test_regenerating_gallery_preserves_the_landing_page(tmp_path):
@@ -87,6 +99,11 @@ def test_inventory_counts_identical_tracked_frames_once_and_ignores_local_captur
     assert "| Кабинет | 2 | 1440×900 (2) |" in output
     assert "screenshots/copy.png" in output and "screenshots/first.png" in output
     assert "untracked.png" not in output
+    damaged = bytearray(source.read_bytes())
+    damaged[damaged.index(b"IDAT") + 4] ^= 1
+    (group / "first.png").write_bytes(damaged)
+    with pytest.raises(ValueError, match="Invalid PNG: screenshots/first.png"):
+        render(tmp_path)
     (group / "first.png").write_bytes(b"invalid screenshot")
     with pytest.raises(ValueError, match="Invalid PNG"):
         render(tmp_path)

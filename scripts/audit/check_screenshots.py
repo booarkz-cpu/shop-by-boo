@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import struct
 import subprocess
+import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -20,6 +21,33 @@ GROUPS = (
     ("Превью чата бота", "docs/img/bot-*.png", "scripts/screenshots/bot_chat.py"),
     ("Карточки магазинов Android и iOS", "mobile/store/screenshots/**/*.png", "scripts/store/render.py"),
 )
+
+
+def png_dimensions(raw: bytes, name: str) -> tuple[int, int]:
+    # Validate chunk boundaries and CRCs even when the PNG signature and final IEND survived a damaged upload.
+    if len(raw) < 33 or raw[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR":
+        raise ValueError(f"Invalid PNG: {name}")
+    width, height = struct.unpack_from(">II", raw, 16)
+    if not width or not height:
+        raise ValueError(f"Zero-sized PNG: {name}")
+    data = memoryview(raw)
+    offset = 8
+    has_image_data = False
+    while offset + 12 <= len(raw):
+        size, kind = struct.unpack_from(">I4s", raw, offset)
+        end = offset + 8 + size
+        if end + 4 > len(raw) or zlib.crc32(data[offset + 4:end]) != struct.unpack_from(">I", raw, end)[0]:
+            break
+        if kind == b"IHDR" and offset != 8:
+            break
+        offset = end + 4
+        if kind == b"IDAT" and size:
+            has_image_data = True
+        if kind == b"IEND":
+            if size == 0 and offset == len(raw) and has_image_data:
+                return width, height
+            break
+    raise ValueError(f"Invalid PNG: {name}")
 
 
 def render(root=ROOT):
@@ -41,12 +69,7 @@ def render(root=ROOT):
                 raise ValueError(f"Capture classified twice: {name}")
             paths.add(name)
             raw = file.read_bytes()
-            if raw[:8] != b"\x89PNG\r\n\x1a\n" or raw[12:16] != b"IHDR" or raw[-8:-4] != b"IEND":
-                raise ValueError(f"Invalid PNG: {name}")
-            width, height = struct.unpack(">II", raw[16:24])
-            if not width or not height:
-                raise ValueError(f"Zero-sized PNG: {name}")
-            sizes[width, height] += 1
+            sizes[png_dimensions(raw, name)] += 1
             seen[hashlib.sha256(raw).hexdigest()].append(name)
         dimensions = ", ".join(f"{w}×{h} ({n})" for (w, h), n in sorted(sizes.items(), key=lambda x: (-x[1], x[0])))
         rows.append(f"| {product} | {len(files)} | {dimensions} | [{source}](../{source}) |")
@@ -83,7 +106,8 @@ def render(root=ROOT):
         "Превью Telegram-бота смоделированы по текстам и баннерам бота. Карточки магазинов оформлены из исходных снимков.",
         "Для подтверждения оплаты, соединения VPN или запуска на физическом устройстве нужны отдельные результаты тестов. "
         "Для привязки к новой версии сохраните ссылку на запуск, ревизию сборки и результат сценария.",
-        "Соответствие пунктов меню Lucy Admin Web существующим файлам проверяет [test_screenshots.py](../tests/test_screenshots.py).",
+        "При пересчёте проверяются границы и контрольные суммы блоков PNG. Декодирование пикселей всех снимков "
+        "и наличие изображений для пунктов меню Lucy Admin Web проверяет [test_screenshots.py](../tests/test_screenshots.py).",
         "", "Пересчёт выполняется командой `python3 scripts/audit/check_screenshots.py`. "
         "Для проверки сохранённой таблицы используйте `python3 scripts/audit/check_screenshots.py --check`.", ""])
     return "\n".join(lines)
