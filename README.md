@@ -115,8 +115,8 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v28.161.0 bash scripts/update-from-gith
 
 | Продукт | Архив v28.161.0 | Скачиваемая сборка |
 | --- | --- | --- |
-| Магазин и Lucy Admin · Android и iOS | 3.9.0 | 3.9.2 |
-| VPN-клиент · Android | 1.10.1 | 1.10.3 |
+| Магазин и Lucy Admin · Android и iOS | 3.9.0 | 3.9.3 |
+| VPN-клиент · Android | 1.10.1 | 1.10.4 |
 | Backend · Python / PostgreSQL | 3.14 / 18.6 | 3.15 / 19.0 |
 | Support Pro · Alembic | `0008` | `0009` |
 
