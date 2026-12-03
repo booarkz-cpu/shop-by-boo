@@ -56,10 +56,17 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
     var profiles: List<Profile>
         get() = synchronized(prefs) { readProfiles() }
         set(value) = synchronized(prefs) {
-            if (profilesLocked) throw VaultUnavailable("profiles unreadable; refusing to overwrite")
-            val sealed = Vault.seal(JSONArray(value.map { it.toJson() }).toString())
-            prefs.edit().putString("profiles", sealed).apply()
+            writeProfiles(value)
         }
+
+    /** Write the list and any moved selection together, after the new bytes were sealed successfully. */
+    private fun writeProfiles(value: List<Profile>, selectedIndex: Int? = null) {
+        if (profilesLocked) throw VaultUnavailable("profiles unreadable; refusing to overwrite")
+        val sealed = Vault.seal(JSONArray(value.map { it.toJson() }).toString())
+        val edit = prefs.edit().putString("profiles", sealed)
+        if (selectedIndex != null) edit.putString("active_server", selectedIndex.toString())
+        edit.apply()
+    }
 
     private fun readProfiles(): List<Profile> {
         // v1.10.0: kept encrypted (Vault); a value of an older version is plain and is re-saved encrypted.
@@ -160,7 +167,7 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
     /** The active profile id and the server in it: an index or «auto». */
     var activeProfile: String
         get() = prefs.getString("active_profile", "").orEmpty()
-        set(value) {
+        set(value) = synchronized(prefs) {
             prefs.edit().putString("active_profile", value).putBoolean("choose_server", false).apply()
         }
 
@@ -169,7 +176,7 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
 
     var activeServer: String
         get() = prefs.getString("active_server", "auto").orEmpty()
-        set(value) {
+        set(value) = synchronized(prefs) {
             prefs.edit().putString("active_server", value).putBoolean("choose_server", false).apply()
         }
 
@@ -238,7 +245,15 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
             } else {
                 current.copy(error = fetched.error, failures = current.failures + 1, triedAt = now)
             }
-            profiles = saved.map { if (it.id == next.id) next else it }
+            val selectedProfile = saved.firstOrNull { it.id == activeProfile } ?: saved.first()
+            val selectedIndex = if (fetched.error.isBlank() && current.id == selectedProfile.id) {
+                activeServer.toIntOrNull()?.let { index ->
+                    val oldEntries = current.configs.ifEmpty { current.links }
+                    val newEntries = next.configs.ifEmpty { next.links }
+                    oldEntries.getOrNull(index)?.let { entry -> newEntries.indexOf(entry).takeIf { it >= 0 } }
+                }
+            } else null
+            writeProfiles(saved.map { if (it.id == next.id) next else it }, selectedIndex)
             next
         }
     }

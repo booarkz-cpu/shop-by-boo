@@ -55,11 +55,13 @@ object Links {
         if (!(text.startsWith("[") || text.startsWith("{"))) return null
         val items = runCatching { if (text.startsWith("[")) JSONArray(text) else JSONArray().put(JSONObject(text)) }.getOrNull() ?: return null
         val out = mutableListOf<Pair<String, String>>()
+        val seen = mutableSetOf<String>()
         for (i in 0 until items.length()) {
             val item = items.optJSONObject(i) ?: continue
             val outbounds = item.optJSONArray("outbounds") ?: continue
             if ((0 until outbounds.length()).none { outbounds.optJSONObject(it)?.optString("protocol") in PROXY_PROTOCOLS }) continue
-            out += item.optString("remarks").ifBlank { "Server ${i + 1}" }.take(80) to item.toString()
+            val config = item.toString()
+            if (seen.add(config)) out += item.optString("remarks").ifBlank { "Server ${i + 1}" }.take(80) to config
         }
         return out
     }
@@ -79,9 +81,14 @@ object Links {
 
     /** Servers of a body and how many links were skipped (unsupported protocol or broken). */
     fun parseBody(body: String): Pair<List<Server>, Int> {
-        val links = decodeBody(body)
-        val servers = links.mapNotNull { runCatching { parse(it) }.getOrNull() }
-        return servers to (links.size - servers.size)
+        val servers = linkedMapOf<String, Server>()
+        var skipped = 0
+        for (link in decodeBody(body)) {
+            if (link in servers) continue
+            val server = runCatching { parse(link) }.getOrNull()
+            if (server == null) skipped++ else servers[link] = server
+        }
+        return servers.values.toList() to skipped
     }
 
     fun parse(link: String): Server? {

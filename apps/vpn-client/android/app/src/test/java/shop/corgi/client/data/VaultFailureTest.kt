@@ -1,8 +1,14 @@
 package shop.corgi.client.data
 
 import android.content.SharedPreferences
+import java.io.IOException
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.ProxySelector
 import java.net.ServerSocket
+import java.net.SocketAddress
+import java.net.URI
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
@@ -65,6 +71,52 @@ class VaultFailureTest {
             }
         } finally {
             executor.shutdownNow()
+        }
+    }
+
+    @Test fun aSuccessfulRefreshKeepsTheSelectedServerFromALegacyListWithDuplicates() {
+        val store = Store(prefs)
+        store.settings = store.settings.copy(sendHwid = false)
+        val a = "trojan://one@test.invalid:443#A"
+        val b = "trojan://two@test.invalid:443#B"
+        val sub = Profile("legacy", "Provider", "subscription", "https://provider.invalid", links = listOf(a, a, b))
+        store.profiles = listOf(sub)
+        store.activeProfile = sub.id
+        store.activeServer = "2"
+
+        // The client accepts the emulator host alias for development. Route only this fetch to a loopback fixture.
+        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { listener ->
+            listener.soTimeout = 5_000
+            val address = InetSocketAddress(listener.inetAddress, listener.localPort)
+            val previous = ProxySelector.getDefault()
+            val executor = Executors.newSingleThreadExecutor()
+            val url = "http://10.0.2.2:${listener.localPort}/subscription"
+            val body = "$a\n$a\n$b"
+            val provider = sub.copy(url = url)
+            store.replace(provider)
+            try {
+                ProxySelector.setDefault(object : ProxySelector() {
+                    override fun select(uri: URI): List<Proxy> = if (uri.toString() == url) {
+                        listOf(Proxy(Proxy.Type.HTTP, address))
+                    } else previous?.select(uri) ?: listOf(Proxy.NO_PROXY)
+                    override fun connectFailed(uri: URI, addr: SocketAddress, error: IOException) {
+                        previous?.connectFailed(uri, addr, error)
+                    }
+                })
+                val refresh = executor.submit<Profile> { Store(prefs).update(provider) }
+                listener.accept().use { socket ->
+                    socket.soTimeout = 5_000
+                    val request = socket.getInputStream().bufferedReader()
+                    while (!request.readLine().isNullOrEmpty()) { /* consume request headers */ }
+                    socket.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: ${body.length}\r\n\r\n$body".toByteArray())
+                }
+                assertEquals(listOf(a, b), refresh.get(5, TimeUnit.SECONDS).links)
+                assertEquals("1", Store(prefs).activeServer)
+                assertEquals(b, Store(prefs).active()!!.links[1])
+            } finally {
+                ProxySelector.setDefault(previous)
+                executor.shutdownNow()
+            }
         }
     }
 

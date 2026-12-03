@@ -54,6 +54,28 @@ class LinksTest {
         assertNull(runCatching { Links.parse("vless://nohost") }.getOrNull())
     }
 
+    @Test fun importKeepsTheFirstCopyAndPreservesDifferentServerSettings() {
+        val a = "trojan://one@test.invalid:443?sni=a.invalid#Home"
+        val b = a.replace("one@", "two@")
+        val c = a.replace("sni=a", "sni=b")
+        val lines = listOf(a, a, "tuic://unsupported", b, a, c, "tuic://unsupported").joinToString("\n")
+        for (body in listOf(lines, Base64.getEncoder().encodeToString(lines.toByteArray()))) {
+            val profile = Profile.fromText(body, "import", 100)
+            assertEquals(listOf(a, b, c), profile.links)
+            assertEquals(2, profile.skipped)
+        }
+    }
+
+    @Test fun jsonImportComparesTheWholeConfiguration() {
+        val first = """{"remarks":"Home","outbounds":[{"protocol":"trojan"}],"dns":{"servers":["first.invalid"]}}"""
+        val second = first.replace("first.invalid", "second.invalid")
+        val body = "[$first,$first,$second,$first]"
+        val profile = Profile.fromText(body, "import", 100)
+        assertEquals(listOf("first.invalid", "second.invalid"), profile.configs.map {
+            JSONObject(it).getJSONObject("dns").getJSONArray("servers").getString(0)
+        })
+    }
+
     @Test fun hysteria2Link() {
         val s = Links.parse("hysteria2://secret-auth@hy.example.com:443?sni=hy.example.com&alpn=h3#HY")!!
         assertEquals("hysteria", s.protocol); assertEquals("hy.example.com", s.host); assertEquals(443, s.port)
