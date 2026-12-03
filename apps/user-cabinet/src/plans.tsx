@@ -207,7 +207,7 @@ export function Plans(props: Props) {
               <ul className="plan-features">
                 {copy.features.map(feature => <li key={feature}><Check aria-hidden="true" />{feature}</li>)}
               </ul>
-              {copy.advantage && <p>{copy.advantage}</p>}
+              {copy.advantage && <p className="plan-saving"><strong>{copy.advantage}</strong></p>}
               {plan ? <div className="btn-row">
                 <button type="button" className="btn-primary" disabled={busy || !provider} onClick={() => buy(plan)}>
                   <CreditCard aria-hidden="true" />Оплатить

@@ -78,10 +78,15 @@ test('the owner creates the Lucy tariffs and the trial is offered on Lucy Mini o
     await expect(cabinet.getByRole('article', {name: 'Lucy Mini'})).toContainText(mini);
     await expect(cabinet.getByRole('article', {name: 'Lucy Max'})).toContainText(max);
     await expect(cabinet.getByRole('article', {name: 'Lucy Ultra'})).toContainText(ultra);
-    await expect(cabinet.getByRole('article', {name: 'Lucy Ultra'})).toContainText(saving);
+    const advantage = cabinet.getByRole('article', {name: 'Lucy Ultra'}).getByText(saving, {exact: true});
+    await expect(advantage).toBeVisible();
+    await expect(advantage).toHaveCSS('font-weight', '700');
+    await expect(advantage.locator('..')).toHaveCSS('border-inline-start-width', '3px');
     await expect(cabinet.getByRole('table', {name: table}).getByRole('row')).toHaveCount(4);
     await cabinet.getByRole('button', {name: switcher, exact: true}).click();
   }
+  await cabinet.getByRole('textbox', {name: 'Промокод'}).fill('ЛИЧНЫЙ');
+  await expect(cabinet.getByRole('article', {name: 'Lucy Ultra'}).getByText('За устройство дешевле, чем Lucy Max.')).toHaveCount(0);
   await cabinet.getByRole('article', {name: 'Lucy Mini'}).getByRole('button', {name: 'Перейти к пробному периоду'}).click();
   const trial = cabinet.locator('[data-trial-plan]');
   await expect(trial).toContainText('Lucy Mini');
