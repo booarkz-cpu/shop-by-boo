@@ -1,6 +1,6 @@
 # Соответствие функций Lucy Admin
 
-Число административных операций — **704**. Метод HTTP и путь взяты из [каталога OpenAPI](API_ENDPOINTS.md). Для каждого интерфейса ссылка указывает на исходник вызова. Права проверяет сервер. В последнем столбце приведено условие доступа из каталога.
+Число административных операций — **706**. Метод HTTP и путь взяты из [каталога OpenAPI](API_ENDPOINTS.md). Для каждого интерфейса ссылка указывает на исходник вызова. Права проверяет сервер. В последнем столбце приведено условие доступа из каталога.
 
 Число в столбце «Статус» показывает, у скольких из трёх интерфейсов найден вызов. «—» означает, что прямой вызов с этим методом и шаблоном пути не сопоставлен. Часть веб-компонентов собирает запросы во время работы. Возможность открыть веб-панель с одноразовым билетом указана отдельной операцией.
 
@@ -95,8 +95,8 @@
 | Admin Branding Delete | `DELETE /api/admin/branding/{kind}` | — | — | — | 0/3 | — | право `manage_content` |
 | Create Broadcast | `POST /api/admin/broadcasts` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | [Вызов](../apps/lucy-admin/android/app/src/main/java/shop/remnawave/admin/MainActivity.kt) | [Вызов](../apps/lucy-admin/ios/VpnShopAdmin/ContentView.swift) | 3/3 | — | право `manage_broadcasts` |
 | Retry Broadcast | `POST /api/admin/broadcasts/{broadcast_id}/retry` | — | [Вызов](../apps/lucy-admin/android/app/src/main/java/shop/remnawave/admin/MainActivity.kt) | [Вызов](../apps/lucy-admin/ios/VpnShopAdmin/ContentView.swift) | 2/3 | — | право `manage_broadcasts` |
-| Admin Texts | `GET /api/admin/cabinet-texts` | — | — | — | 0/3 | [Тест](../tests/test_cabinet_texts.py) | право `read` |
-| Put Texts | `PUT /api/admin/cabinet-texts` | — | — | — | 0/3 | [Тест](../tests/test_cabinet_texts.py) | право `manage_content` |
+| Admin Texts | `GET /api/admin/cabinet-texts` | [Вызов](../apps/lucy-admin/web/src/cabinet-texts.tsx) | — | — | 1/3 | [Тест](../tests/test_cabinet_texts.py) | право `read` |
+| Put Texts | `PUT /api/admin/cabinet-texts` | [Вызов](../apps/lucy-admin/web/src/cabinet-texts.tsx) | — | — | 1/3 | [Тест](../tests/test_cabinet_texts.py) | право `manage_content` |
 | Admin Cabinet Guides | `GET /api/admin/cabinet/guides` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `manage_content` |
 | Admin Cabinet Guide | `PUT /api/admin/cabinet/guides/{platform}` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `manage_content` |
 | Admin Cabinet Menu | `GET /api/admin/cabinet/menu` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `manage_content` |
@@ -124,12 +124,12 @@
 | Admin Invoice | `POST /api/admin/corporate/{company_id}/invoices` | [Вызов](../apps/lucy-admin/web/src/corporate.tsx) | — | — | 1/3 | [Тест](../tests/test_corporate.py) | право `payments.reconcile` |
 | Bulk Apply | `POST /api/admin/customer-operations/bulk/apply` | — | — | — | 0/3 | — | право `users.bulk` |
 | Bulk Preview | `POST /api/admin/customer-operations/bulk/preview` | — | — | — | 0/3 | [Тест](../tests/test_admin_customer_operations.py) | право `users.bulk` |
-| History Jobs | `GET /api/admin/customer-operations/history` | — | — | — | 0/3 | — | право `users.import` |
+| History Jobs | `GET /api/admin/customer-operations/history` | [Вызов](../apps/lucy-admin/web/src/history-import.tsx) | — | — | 1/3 | — | право `users.import` |
 | Inspect | `POST /api/admin/customer-operations/history/inspect` | — | — | — | 0/3 | — | право `users.import` |
 | Preview | `POST /api/admin/customer-operations/history/preview` | — | — | — | 0/3 | — | право `users.import` |
-| Apply | `POST /api/admin/customer-operations/history/{job_id}/apply` | — | — | — | 0/3 | — | право `users.import` |
-| Cancel | `POST /api/admin/customer-operations/history/{job_id}/cancel` | — | — | — | 0/3 | — | право `users.import` |
-| Rollback | `POST /api/admin/customer-operations/history/{job_id}/rollback` | — | — | — | 0/3 | — | право `users.import` |
+| Apply | `POST /api/admin/customer-operations/history/{job_id}/apply` | [Вызов](../apps/lucy-admin/web/src/history-import.tsx) | — | — | 1/3 | — | право `users.import` |
+| Cancel | `POST /api/admin/customer-operations/history/{job_id}/cancel` | [Вызов](../apps/lucy-admin/web/src/history-import.tsx) | — | — | 1/3 | — | право `users.import` |
+| Rollback | `POST /api/admin/customer-operations/history/{job_id}/rollback` | [Вызов](../apps/lucy-admin/web/src/history-import.tsx) | — | — | 1/3 | — | право `users.import` |
 | Import History | `GET /api/admin/customer-operations/import/history` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | [Тест](../tests/test_admin_customer_operations.py) | право `users.import` |
 | Inspect | `POST /api/admin/customer-operations/import/inspect` | — | — | — | 0/3 | — | право `users.import` |
 | Import Preview | `POST /api/admin/customer-operations/import/preview` | — | — | — | 0/3 | — | право `users.import` |
@@ -264,15 +264,15 @@
 | Withdrawals | `GET /api/admin/marketplace/withdrawals` | [Вызов](../apps/lucy-admin/web/src/partners.tsx) | — | — | 1/3 | — | право `referrals.withdrawals.read` |
 | Decide | `POST /api/admin/marketplace/withdrawals/{withdrawal_id}/decision` | — | — | — | 0/3 | [Тест](../tests/test_partners.py) | право `referrals.withdrawals.approve` |
 | State | `GET /api/admin/masque` | [Вызов](../apps/lucy-admin/web/src/masque.tsx) | — | — | 1/3 | — | право `read` |
-| Panel | `GET /api/admin/masque/panel` | — | — | — | 0/3 | — | право `read` |
-| Install | `POST /api/admin/masque/panel/nodes/{server_id}/install` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Probe | `POST /api/admin/masque/panel/nodes/{server_id}/probe` | — | — | — | 0/3 | [Тест](../tests/test_masque_panel.py) | право `read` |
-| Remove | `POST /api/admin/masque/panel/nodes/{server_id}/remove` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Status | `POST /api/admin/masque/panel/nodes/{server_id}/status` | — | — | — | 0/3 | — | право `read` |
-| Save Settings | `PUT /api/admin/masque/panel/settings` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Sync | `POST /api/admin/masque/panel/sync` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Users | `GET /api/admin/masque/panel/users` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Reissue | `POST /api/admin/masque/panel/users/{subscription}/reissue` | — | — | — | 0/3 | — | право `provision_nodes` |
+| Panel | `GET /api/admin/masque/panel` | [Вызов](../apps/lucy-admin/web/src/masque-panel.tsx) | — | — | 1/3 | — | право `read` |
+| Install | `POST /api/admin/masque/panel/nodes/{server_id}/install` | [Вызов](../apps/lucy-admin/web/src/masque-panel.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Probe | `POST /api/admin/masque/panel/nodes/{server_id}/probe` | [Вызов](../apps/lucy-admin/web/src/masque-panel.tsx) | — | — | 1/3 | [Тест](../tests/test_masque_panel.py) | право `read` |
+| Remove | `POST /api/admin/masque/panel/nodes/{server_id}/remove` | [Вызов](../apps/lucy-admin/web/src/masque-panel.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Status | `POST /api/admin/masque/panel/nodes/{server_id}/status` | [Вызов](../apps/lucy-admin/web/src/masque-panel.tsx) | — | — | 1/3 | — | право `read` |
+| Save Settings | `PUT /api/admin/masque/panel/settings` | [Вызов](../apps/lucy-admin/web/src/masque-panel.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Sync | `POST /api/admin/masque/panel/sync` | [Вызов](../apps/lucy-admin/web/src/masque-panel.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Users | `GET /api/admin/masque/panel/users` | [Вызов](../apps/lucy-admin/web/src/masque-panel.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Reissue | `POST /api/admin/masque/panel/users/{subscription}/reissue` | [Вызов](../apps/lucy-admin/web/src/masque-panel.tsx) | — | — | 1/3 | — | право `provision_nodes` |
 | Admin Menu | `POST /api/admin/menu` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `manage_content` |
 | Admin Menu Delete | `DELETE /api/admin/menu/{item_id}` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `manage_content` |
 | Admin Menu Update | `PUT /api/admin/menu/{item_id}` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `manage_content` |
@@ -314,7 +314,7 @@
 | Admin Notifications | `GET /api/admin/notifications` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `read` |
 | Admin Notification Create | `POST /api/admin/notifications` | — | — | — | 0/3 | — | право `manage_content` |
 | Admin Openapi | `GET /api/admin/openapi.json` | — | — | — | 0/3 | — | право `read` |
-| Alerts Status | `GET /api/admin/ops/alerts` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | [Вызов](../apps/lucy-admin/android/app/src/main/java/shop/remnawave/admin/MainActivity.kt) | [Вызов](../apps/lucy-admin/ios/VpnShopAdmin/ContentView.swift) | 3/3 | — | право `ops.diagnostics` |
+| Alerts Status | `GET /api/admin/ops/alerts` | [Вызов](../apps/lucy-admin/web/src/incidents.tsx) | [Вызов](../apps/lucy-admin/android/app/src/main/java/shop/remnawave/admin/MainActivity.kt) | [Вызов](../apps/lucy-admin/ios/VpnShopAdmin/ContentView.swift) | 3/3 | — | право `ops.diagnostics` |
 | Alerts Test | `POST /api/admin/ops/alerts/test` | [Вызов](../apps/lucy-admin/web/src/ops.tsx) | [Вызов](../apps/lucy-admin/android/app/src/main/java/shop/remnawave/admin/MainActivity.kt) | [Вызов](../apps/lucy-admin/ios/VpnShopAdmin/ContentView.swift) | 3/3 | — | право `ops.diagnostics` |
 | Readiness | `GET /api/admin/ops/readiness` | [Вызов](../apps/lucy-admin/web/src/ops.tsx) | [Вызов](../apps/lucy-admin/android/app/src/main/java/shop/remnawave/admin/MainActivity.kt) | [Вызов](../apps/lucy-admin/ios/VpnShopAdmin/ContentView.swift) | 3/3 | [Тест](../tests/test_ops_alerts.py) | право `ops.diagnostics` |
 | Summary Preview | `GET /api/admin/ops/summary` | [Вызов](../apps/lucy-admin/web/src/ops.tsx) | — | — | 1/3 | — | право `ops.diagnostics` |
@@ -484,12 +484,12 @@
 | Admin Apply Runtime Settings | `POST /api/admin/runtime-settings/changes/{change_id}/apply` | [Вызов](../apps/lucy-admin/web/src/runtime-settings.tsx) | — | — | 1/3 | [Тест](../apps/lucy-admin/web/e2e/remna-design.spec.ts) | право `settings.runtime.write` |
 | Admin Rollback Runtime Settings | `POST /api/admin/runtime-settings/changes/{change_id}/rollback` | [Вызов](../apps/lucy-admin/web/src/runtime-settings.tsx) | — | — | 1/3 | [Тест](../apps/lucy-admin/web/e2e/remna-design.spec.ts) | право `settings.runtime.write` |
 | Admin Stage Runtime Settings | `POST /api/admin/runtime-settings/stage` | [Вызов](../apps/lucy-admin/web/src/runtime-settings.tsx) | — | — | 1/3 | [Тест](../apps/lucy-admin/web/e2e/remna-design.spec.ts) | право `settings.runtime.write` |
-| Delete Pool | `DELETE /api/admin/rw/autoselect` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Get Pool | `GET /api/admin/rw/autoselect` | — | — | — | 0/3 | — | право `read` |
-| Put Pool | `PUT /api/admin/rw/autoselect` | — | — | — | 0/3 | — | право `provision_nodes` |
+| Delete Pool | `DELETE /api/admin/rw/autoselect` | [Вызов](../apps/lucy-admin/web/src/autoselect.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Get Pool | `GET /api/admin/rw/autoselect` | [Вызов](../apps/lucy-admin/web/src/autoselect.tsx) | — | — | 1/3 | — | право `read` |
+| Put Pool | `PUT /api/admin/rw/autoselect` | [Вызов](../apps/lucy-admin/web/src/autoselect.tsx) | — | — | 1/3 | — | право `provision_nodes` |
 | Meta | `GET /api/admin/rw/autoselect/meta` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `read` |
-| Refresh Pool | `POST /api/admin/rw/autoselect/refresh` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Reset Template | `POST /api/admin/rw/autoselect/reset-template` | — | — | — | 0/3 | — | право `provision_nodes` |
+| Refresh Pool | `POST /api/admin/rw/autoselect/refresh` | [Вызов](../apps/lucy-admin/web/src/autoselect.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Reset Template | `POST /api/admin/rw/autoselect/reset-template` | [Вызов](../apps/lucy-admin/web/src/autoselect.tsx) | — | — | 1/3 | — | право `provision_nodes` |
 | Certificates | `GET /api/admin/rw/certificates` | [Вызов](../apps/lucy-admin/web/src/domains.tsx) | — | — | 1/3 | [Тест](../tests/test_subscription_portal.py) | право `read` |
 | Check All | `POST /api/admin/rw/certificates/check` | [Вызов](../apps/lucy-admin/web/src/domains.tsx) | — | — | 1/3 | [Тест](../tests/test_subscription_portal.py) | право `read` |
 | List Domains | `GET /api/admin/rw/domains` | [Вызов](../apps/lucy-admin/web/src/domains.tsx) | — | — | 1/3 | — | право `read` |
@@ -501,7 +501,7 @@
 | Make Primary | `POST /api/admin/rw/domains/{domain_id}/primary` | [Вызов](../apps/lucy-admin/web/src/domains.tsx) | — | — | 1/3 | [Тест](../tests/test_subscription_portal.py) | право `settings.runtime.write` |
 | Check | `POST /api/admin/rw/drift/check` | — | — | — | 0/3 | — | право `read` |
 | Meta | `GET /api/admin/rw/drift/meta` | — | — | — | 0/3 | — | право `read` |
-| Overview | `GET /api/admin/rw/extensions` | — | — | — | 0/3 | — | право `read` |
+| Overview | `GET /api/admin/rw/extensions` | [Вызов](../apps/lucy-admin/web/src/rw-extensions.tsx) | — | — | 1/3 | — | право `read` |
 | Node Plugin | `POST /api/admin/rw/extensions/nodes/{node_uuid}/plugin` | — | — | — | 0/3 | — | право `provision_nodes` |
 | Node Profile | `POST /api/admin/rw/extensions/nodes/{node_uuid}/profile` | — | — | — | 0/3 | — | право `provision_nodes` |
 | Create Plugin | `POST /api/admin/rw/extensions/plugins` | — | — | — | 0/3 | — | право `provision_nodes` |
@@ -511,65 +511,65 @@
 | Create Profile | `POST /api/admin/rw/extensions/profiles` | — | — | — | 0/3 | — | право `provision_nodes` |
 | Create Reality | `POST /api/admin/rw/extensions/profiles/reality` | — | — | — | 0/3 | — | право `provision_nodes` |
 | Delete Profile | `DELETE /api/admin/rw/extensions/profiles/{profile_uuid}` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Get Profile | `GET /api/admin/rw/extensions/profiles/{profile_uuid}` | — | — | — | 0/3 | — | право `read` |
+| Get Profile | `GET /api/admin/rw/extensions/profiles/{profile_uuid}` | [Вызов](../apps/lucy-admin/web/src/rw-extensions.tsx) | — | — | 1/3 | — | право `read` |
 | Patch Profile | `PATCH /api/admin/rw/extensions/profiles/{profile_uuid}` | — | — | — | 0/3 | — | право `provision_nodes` |
 | Profile Adblock | `POST /api/admin/rw/extensions/profiles/{profile_uuid}/adblock` | — | — | — | 0/3 | — | право `provision_nodes` |
 | Profile Host | `POST /api/admin/rw/extensions/profiles/{profile_uuid}/host` | — | — | — | 0/3 | — | право `provision_nodes` |
 | Profile Warp | `POST /api/admin/rw/extensions/profiles/{profile_uuid}/warp` | — | — | — | 0/3 | — | право `provision_nodes` |
-| List Routing | `GET /api/admin/rw/extensions/routing` | — | — | — | 0/3 | — | право `read` |
+| List Routing | `GET /api/admin/rw/extensions/routing` | [Вызов](../apps/lucy-admin/web/src/rw-extensions.tsx) | — | — | 1/3 | — | право `read` |
 | Create Routing | `POST /api/admin/rw/extensions/routing` | — | — | — | 0/3 | — | право `provision_nodes` |
 | Delete Routing | `DELETE /api/admin/rw/extensions/routing/{profile_uuid}` | — | — | — | 0/3 | — | право `provision_nodes` |
 | Srr Test | `POST /api/admin/rw/extensions/srr-test` | — | — | — | 0/3 | — | право `read` |
-| Subpage Configs | `GET /api/admin/rw/extensions/subpage-configs` | — | — | — | 0/3 | — | право `read` |
+| Subpage Configs | `GET /api/admin/rw/extensions/subpage-configs` | [Вызов](../apps/lucy-admin/web/src/rw-extensions.tsx) | — | — | 1/3 | — | право `read` |
 | Create Subpage Config | `POST /api/admin/rw/extensions/subpage-configs` | — | — | — | 0/3 | — | право `settings.runtime.write` |
 | Delete Subpage Config | `DELETE /api/admin/rw/extensions/subpage-configs/{config_uuid}` | — | — | — | 0/3 | — | право `settings.runtime.write` |
 | Subpage Config | `GET /api/admin/rw/extensions/subpage-configs/{config_uuid}` | — | — | — | 0/3 | — | право `read` |
 | Patch Subpage Config | `PATCH /api/admin/rw/extensions/subpage-configs/{config_uuid}` | — | — | — | 0/3 | — | право `settings.runtime.write` |
-| Subscription Settings | `GET /api/admin/rw/extensions/subscription-settings` | — | — | — | 0/3 | — | право `read` |
+| Subscription Settings | `GET /api/admin/rw/extensions/subscription-settings` | [Вызов](../apps/lucy-admin/web/src/rw-extensions.tsx) | — | — | 1/3 | — | право `read` |
 | Patch Subscription Settings | `PATCH /api/admin/rw/extensions/subscription-settings` | — | — | — | 0/3 | — | право `settings.runtime.write` |
-| Templates | `GET /api/admin/rw/extensions/templates` | — | — | — | 0/3 | — | право `read` |
+| Templates | `GET /api/admin/rw/extensions/templates` | [Вызов](../apps/lucy-admin/web/src/rw-extensions.tsx) | — | — | 1/3 | — | право `read` |
 | Create Template | `POST /api/admin/rw/extensions/templates` | — | — | — | 0/3 | — | право `settings.runtime.write` |
 | Delete Template | `DELETE /api/admin/rw/extensions/templates/{template_uuid}` | — | — | — | 0/3 | — | право `settings.runtime.write` |
 | Template | `GET /api/admin/rw/extensions/templates/{template_uuid}` | — | — | — | 0/3 | — | право `read` |
 | Patch Template | `PATCH /api/admin/rw/extensions/templates/{template_uuid}` | — | — | — | 0/3 | — | право `settings.runtime.write` |
 | X25519 | `GET /api/admin/rw/extensions/x25519` | — | — | — | 0/3 | — | право `provision_nodes` |
-| List Installations | `GET /api/admin/rw/installations` | — | — | — | 0/3 | — | право `read` |
-| Plan Installation | `POST /api/admin/rw/installations/plan` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Get Installation | `GET /api/admin/rw/installations/{installation_id}` | — | — | — | 0/3 | — | право `read` |
+| List Installations | `GET /api/admin/rw/installations` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `read` |
+| Plan Installation | `POST /api/admin/rw/installations/plan` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Get Installation | `GET /api/admin/rw/installations/{installation_id}` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `read` |
 | Action | `POST /api/admin/rw/installations/{installation_id}/actions` | [Вызов](../apps/lucy-admin/web/src/install-hub.tsx) | — | — | 1/3 | — | право `provision_nodes` |
 | Approve | `POST /api/admin/rw/installations/{installation_id}/approve` | [Вызов](../apps/lucy-admin/web/src/install-hub.tsx) | — | — | 1/3 | — | право `provision_nodes` |
-| Cancel | `POST /api/admin/rw/installations/{installation_id}/cancel` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Connect Shop | `POST /api/admin/rw/installations/{installation_id}/connect-shop` | — | — | — | 0/3 | — | право `provision_nodes`, право `settings.runtime.write` |
-| Credentials | `POST /api/admin/rw/installations/{installation_id}/credentials` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Open Panel | `POST /api/admin/rw/installations/{installation_id}/panel-gate` | — | — | — | 0/3 | [Тест](../tests/test_panel_gate.py) | право `provision_nodes` |
-| Xray Checker | `GET /api/admin/rw/installations/{installation_id}/xray-checker` | — | — | — | 0/3 | — | право `read` |
+| Cancel | `POST /api/admin/rw/installations/{installation_id}/cancel` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Connect Shop | `POST /api/admin/rw/installations/{installation_id}/connect-shop` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `provision_nodes`, право `settings.runtime.write` |
+| Credentials | `POST /api/admin/rw/installations/{installation_id}/credentials` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Open Panel | `POST /api/admin/rw/installations/{installation_id}/panel-gate` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | [Тест](../tests/test_panel_gate.py) | право `provision_nodes` |
+| Xray Checker | `GET /api/admin/rw/installations/{installation_id}/xray-checker` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `read` |
 | Meta | `GET /api/admin/rw/meta` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `read` |
 | Ports | `GET /api/admin/rw/ports/{server_id}` | — | — | — | 0/3 | — | право `read` |
 | Close Ports | `POST /api/admin/rw/ports/{server_id}/close` | — | — | — | 0/3 | — | право `provision_nodes` |
 | Open Ports | `POST /api/admin/rw/ports/{server_id}/open` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Open Required | `POST /api/admin/rw/ports/{server_id}/open-required` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Overview | `GET /api/admin/rw/protocol-switch` | — | — | — | 0/3 | — | право `read` |
-| Start | `POST /api/admin/rw/protocol-switch` | — | — | — | 0/3 | — | право `provision_nodes` |
+| Open Required | `POST /api/admin/rw/ports/{server_id}/open-required` | [Вызов](../apps/lucy-admin/web/src/server-ports.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Overview | `GET /api/admin/rw/protocol-switch` | [Вызов](../apps/lucy-admin/web/src/protocol-switch.tsx) | — | — | 1/3 | — | право `read` |
+| Start | `POST /api/admin/rw/protocol-switch` | [Вызов](../apps/lucy-admin/web/src/protocol-switch.tsx) | — | — | 1/3 | — | право `provision_nodes` |
 | Meta | `GET /api/admin/rw/protocol-switch/meta` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `read` |
-| Check | `POST /api/admin/rw/protocol-switch/{job_id}/check` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Rollback | `POST /api/admin/rw/protocol-switch/{job_id}/rollback` | — | — | — | 0/3 | — | право `provision_nodes` |
+| Check | `POST /api/admin/rw/protocol-switch/{job_id}/check` | [Вызов](../apps/lucy-admin/web/src/protocol-switch.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Rollback | `POST /api/admin/rw/protocol-switch/{job_id}/rollback` | [Вызов](../apps/lucy-admin/web/src/protocol-switch.tsx) | — | — | 1/3 | — | право `provision_nodes` |
 | Proxy Routes | `GET /api/admin/rw/proxy-routes` | [Вызов](../apps/lucy-admin/web/src/domains.tsx) | — | — | 1/3 | [Тест](../tests/test_subscription_portal.py) | право `read` |
 | Catalogue | `GET /api/admin/rw/selfsteal/catalogue` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `read` |
-| Check | `POST /api/admin/rw/selfsteal/check` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Overview | `GET /api/admin/rw/selfsteal/overview` | — | — | — | 0/3 | — | право `read` |
+| Check | `POST /api/admin/rw/selfsteal/check` | [Вызов](../apps/lucy-admin/web/src/selfsteal.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Overview | `GET /api/admin/rw/selfsteal/overview` | [Вызов](../apps/lucy-admin/web/src/selfsteal.tsx) | — | — | 1/3 | — | право `read` |
 | Preview | `GET /api/admin/rw/selfsteal/preview/{template}` | — | — | — | 0/3 | — | право `read` |
-| List Sites | `GET /api/admin/rw/selfsteal/sites` | — | — | — | 0/3 | — | право `read` |
-| Upload Site | `POST /api/admin/rw/selfsteal/sites` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Delete Site | `DELETE /api/admin/rw/selfsteal/sites/{site_id}` | — | — | — | 0/3 | — | право `provision_nodes` |
+| List Sites | `GET /api/admin/rw/selfsteal/sites` | [Вызов](../apps/lucy-admin/web/src/selfsteal.tsx) | — | — | 1/3 | — | право `read` |
+| Upload Site | `POST /api/admin/rw/selfsteal/sites` | [Вызов](../apps/lucy-admin/web/src/selfsteal.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Delete Site | `DELETE /api/admin/rw/selfsteal/sites/{site_id}` | [Вызов](../apps/lucy-admin/web/src/selfsteal.tsx) | — | — | 1/3 | — | право `provision_nodes` |
 | List Servers | `GET /api/admin/rw/servers` | [Вызов](../apps/lucy-admin/web/src/domains.tsx) | — | — | 1/3 | — | право `read` |
-| Create Server | `POST /api/admin/rw/servers` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Scan | `POST /api/admin/rw/servers/scan` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Delete Server | `DELETE /api/admin/rw/servers/{server_id}` | — | — | — | 0/3 | — | право `provision_nodes` |
+| Create Server | `POST /api/admin/rw/servers` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Scan | `POST /api/admin/rw/servers/scan` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Delete Server | `DELETE /api/admin/rw/servers/{server_id}` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `provision_nodes` |
 | Patch Server | `PATCH /api/admin/rw/servers/{server_id}` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Check Server | `POST /api/admin/rw/servers/{server_id}/check` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Rotate Key | `POST /api/admin/rw/servers/{server_id}/rotate-key` | — | — | — | 0/3 | — | право `provision_nodes` |
-| Get State | `GET /api/admin/rw/torrent-ban` | — | — | — | 0/3 | — | право `read` |
-| Apply | `PUT /api/admin/rw/torrent-ban` | — | — | — | 0/3 | — | право `provision_nodes` |
+| Check Server | `POST /api/admin/rw/servers/{server_id}/check` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Rotate Key | `POST /api/admin/rw/servers/{server_id}/rotate-key` | [Вызов](../apps/lucy-admin/web/src/rw-installer.tsx) | — | — | 1/3 | — | право `provision_nodes` |
+| Get State | `GET /api/admin/rw/torrent-ban` | [Вызов](../apps/lucy-admin/web/src/torrent-ban.tsx) | — | — | 1/3 | — | право `read` |
+| Apply | `PUT /api/admin/rw/torrent-ban` | [Вызов](../apps/lucy-admin/web/src/torrent-ban.tsx) | — | — | 1/3 | — | право `provision_nodes` |
 | Admin Security | `GET /api/admin/security` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `read` |
 | Security History | `GET /api/admin/security/history` | [Вызов](../apps/lucy-admin/web/src/adminSecurity.tsx) | — | — | 1/3 | [Тест](../tests/test_admin_stepup.py) | право `sessions.manage` |
 | Security Incident | `POST /api/admin/security/incident` | — | — | — | 0/3 | [Тест](../tests/test_admin_coverage_security.py) | право `manage_admins` |
@@ -648,10 +648,10 @@
 | Check | `POST /api/admin/telegram/check` | — | — | — | 0/3 | — | право `settings.runtime.read` |
 | Get Commands | `GET /api/admin/telegram/commands` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `settings.runtime.read` |
 | Put Commands | `PUT /api/admin/telegram/commands` | — | — | — | 0/3 | — | право `manage_content` |
-| Errors | `GET /api/admin/telegram/errors` | — | — | — | 0/3 | — | право `ops.diagnostics` |
-| Status | `GET /api/admin/telegram/status` | — | — | — | 0/3 | — | право `settings.runtime.read` |
+| Errors | `GET /api/admin/telegram/errors` | [Вызов](../apps/lucy-admin/web/src/telegram-bot.tsx) | — | — | 1/3 | — | право `ops.diagnostics` |
+| Status | `GET /api/admin/telegram/status` | [Вызов](../apps/lucy-admin/web/src/telegram-bot.tsx) | — | — | 1/3 | — | право `settings.runtime.read` |
 | Test Message | `POST /api/admin/telegram/test-message` | — | — | — | 0/3 | — | право `manage_broadcasts` |
-| Get Texts | `GET /api/admin/telegram/texts` | — | — | — | 0/3 | — | право `settings.runtime.read` |
+| Get Texts | `GET /api/admin/telegram/texts` | [Вызов](../apps/lucy-admin/web/src/telegram-bot.tsx) | — | — | 1/3 | — | право `settings.runtime.read` |
 | Put Texts | `PUT /api/admin/telegram/texts` | — | — | — | 0/3 | — | право `manage_content` |
 | Delete Webhook | `POST /api/admin/telegram/webhook/delete` | — | — | — | 0/3 | — | право `manage_content` |
 | Admin Terminal | `GET /api/admin/terminal` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | [Тест](../tests/test_node_terminal.py) | право `nodes.terminal` |
@@ -688,8 +688,10 @@
 | V41 Features | `GET /api/admin/v41/features` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `read` |
 | V41 Feature Update | `PUT /api/admin/v41/features/{key}` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `feature_flags.manage` |
 | V41 Incidents | `GET /api/admin/v41/incidents` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `ops.incidents` |
-| V41 Incident Create | `POST /api/admin/v41/incidents` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `ops.incidents` |
-| V41 Incident Resolve | `POST /api/admin/v41/incidents/{incident_id}/resolve` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `ops.incidents` |
+| V41 Incident Create | `POST /api/admin/v41/incidents` | [Вызов](../apps/lucy-admin/web/src/incidents.tsx) | — | — | 1/3 | [Тест](../apps/lucy-admin/web/e2e/incidents.spec.ts) | право `ops.incidents` |
+| V41 Incident Detail | `GET /api/admin/v41/incidents/{incident_id}` | [Вызов](../apps/lucy-admin/web/src/incidents.tsx) | — | — | 1/3 | [Тест](../apps/lucy-admin/web/e2e/incidents.spec.ts) | право `ops.incidents` |
+| V41 Incident Update | `PATCH /api/admin/v41/incidents/{incident_id}` | [Вызов](../apps/lucy-admin/web/src/incidents.tsx) | — | — | 1/3 | [Тест](../apps/lucy-admin/web/e2e/incidents.spec.ts) | право `ops.incidents` |
+| V41 Incident Resolve | `POST /api/admin/v41/incidents/{incident_id}/resolve` | — | — | — | 0/3 | — | право `ops.incidents` |
 | V41 Passkeys | `GET /api/admin/v41/passkeys` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `security.passkeys` |
 | V41 Passkey Delete | `DELETE /api/admin/v41/passkeys/{credential_id}` | [Вызов](../apps/lucy-admin/web/src/passkeys.tsx) | — | — | 1/3 | — | право `security.passkeys` |
 | V41 Promotions | `GET /api/admin/v41/promotions` | — | — | — | 0/3 | — | право `marketing.read` |

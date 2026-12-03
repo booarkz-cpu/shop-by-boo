@@ -12,6 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import main as shop
 
+from . import incident_workflow
+from .incident_workflow import IncidentCreateIn, IncidentUpdate
+
 # ---------- Enterprise suite V44 ----------
 @shop.app.get("/api/admin/enterprise/monitoring")
 async def enterprise_monitoring(db:AsyncSession=Depends(get_db),admin=Depends(require_permission("read"))):
@@ -197,38 +200,61 @@ async def v41_diagnostics(db:AsyncSession=Depends(get_db),admin=Depends(require_
         checks.append({"name":"Remnawave","status":"error","error":"unavailable"})
     return {"status":"ok" if all(x["status"]=="ok" for x in checks) else "degraded","checks":checks,"checked_at":shop.datetime.utcnow().isoformat()}
 
-class IncidentCreateIn(BaseModel):
-    severity:str=Field(pattern="^(low|medium|high|critical)$")
-    category:str=Field(min_length=1,max_length=64)
-    title:str=Field(min_length=1,max_length=255)
-    details:str=Field(default="",max_length=10000)
+async def _incident_news(db, incident, opened):
+    if incident.category == "service":
+        from .status_page import notify
+        try:
+            return await notify(db, incident, opened)
+        except Exception as exc:
+            shop.logger.warning("Status news was not sent: %s", exc)
+    return 0
+
 
 @shop.app.get("/api/admin/v41/incidents")
-async def v41_incidents(db:AsyncSession=Depends(get_db),admin=Depends(require_permission("ops.incidents"))):
-    rows=(await db.execute(shop.select(shop.SecurityIncidentEvent).order_by(shop.SecurityIncidentEvent.id.desc()).limit(100))).scalars().all()
-    return [{"id":x.id,"severity":x.severity,"category":x.category,"title":x.title,"details":x.details,"status":x.status,"created_at":str(x.created_at),"resolved_at":str(x.resolved_at) if x.resolved_at else None} for x in rows]
+async def v41_incidents(db: AsyncSession = Depends(get_db), admin=Depends(require_permission("ops.incidents"))):
+    return await incident_workflow.incident_list(db)
+
+
+@shop.app.get("/api/admin/v41/incidents/{incident_id}")
+async def v41_incident_detail(incident_id: int, db: AsyncSession = Depends(get_db), admin=Depends(require_permission("ops.incidents"))):
+    return await incident_workflow.detail(db, incident_id)
+
 
 @shop.app.post("/api/admin/v41/incidents")
-async def v41_incident_create(payload:IncidentCreateIn,db:AsyncSession=Depends(get_db),admin=Depends(require_permission("ops.incidents"))):
-    x=shop.SecurityIncidentEvent(**payload.model_dump()); db.add(x); await shop.audit(db,"incident.created",admin.email,None,payload.model_dump()); await db.commit(); await db.refresh(x)
-    notified=0
-    if x.category=="service":  # v28.47: subscribers of the status page hear about service incidents
-        from .status_page import notify
-        try: notified=await notify(db,x,True)
-        except Exception as exc: shop.logger.warning("Status news was not sent: %s", exc)
-    return {"id":x.id,"status":x.status,"notified":notified}
+async def v41_incident_create(payload: IncidentCreateIn, db: AsyncSession = Depends(get_db), admin=Depends(require_permission("ops.incidents"))):
+    record = {"owner": payload.owner.strip() or admin.email, "impact": payload.impact.strip(), "postmortem": "",
+              "related_alerts": await incident_workflow.linked_alerts(db, payload.related_alerts, [])}
+    incident = shop.SecurityIncidentEvent(**payload.model_dump(include={"title", "category", "severity", "details"}))
+    db.add(incident)
+    await db.flush()
+    incident_workflow.detected(db, incident, admin.email, record, incident.created_at)
+    await shop.audit(db, "incident.created", admin.email, str(incident.id),
+                     payload.model_dump(include={"title", "category", "severity", "details"}))
+    await db.commit()
+    return {"id": incident.id, "status": incident.status, "notified": await _incident_news(db, incident, True)}
+
+
+@shop.app.patch("/api/admin/v41/incidents/{incident_id}")
+async def v41_incident_update(incident_id: int, payload: IncidentUpdate, db: AsyncSession = Depends(get_db),
+                              admin=Depends(require_permission("ops.incidents"))):
+    incident = await incident_workflow.lock_incident(db, incident_id)
+    resolved = await incident_workflow.change(db, incident, admin.email, payload)
+    result = await incident_workflow.detail(db, incident_id)
+    await db.commit()
+    if resolved:
+        await _incident_news(db, incident, False)
+    return result
+
 
 @shop.app.post("/api/admin/v41/incidents/{incident_id}/resolve")
-async def v41_incident_resolve(incident_id:int,db:AsyncSession=Depends(get_db),admin=Depends(require_permission("ops.incidents"))):
-    x=await db.get(shop.SecurityIncidentEvent,incident_id)
-    if not x: raise shop.HTTPException(404,"Инцидент не найден")
-    was_open=x.status!="resolved"
-    x.status="resolved"; x.resolved_at=shop.datetime.utcnow(); await shop.audit(db,"incident.resolved",admin.email,str(incident_id)); await db.commit()
-    if was_open and x.category=="service":
-        from .status_page import notify
-        try: await notify(db,x,False)
-        except Exception as exc: shop.logger.warning("Status news was not sent: %s", exc)
-    return {"ok":True}
+async def v41_incident_resolve(incident_id: int, db: AsyncSession = Depends(get_db), admin=Depends(require_permission("ops.incidents"))):
+    incident = await incident_workflow.lock_incident(db, incident_id)
+    resolved = await incident_workflow.change(db, incident, admin.email, IncidentUpdate(expected_revision=0), direct_resolve=True)
+    await db.commit()
+    if resolved:
+        await _incident_news(db, incident, False)
+    return {"ok": True}
+
 
 @shop.app.get("/api/admin/v41/backups/verification")
 async def v41_backup_verification_list(db:AsyncSession=Depends(get_db),admin=Depends(require_permission("ops.backups.verify"))):

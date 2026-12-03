@@ -134,10 +134,14 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
         assert status[requirement]['status'] == 'PASS'
         assert 'docs/ADMIN_FEATURE_PARITY_MATRIX.md' in status[requirement]['evidence']
         assert requirement in journal
+    for requirement in ('REQ-ADMIN-0016', 'REQ-ADMIN-0017'):
+        assert status[requirement]['status'] == 'PASS'
+        assert 'tests/test_incident_workflow.py' in status[requirement]['evidence']
+        assert requirement in journal
     assert status['REQ-BRAND-0006']['status'] == 'PASS'
     assert 'apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts' in status['REQ-BRAND-0006']['evidence']
     assert 'REQ-BRAND-0006' in journal
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 235
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 237
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

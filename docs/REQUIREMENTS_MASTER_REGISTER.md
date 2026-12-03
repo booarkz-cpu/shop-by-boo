@@ -11,13 +11,13 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **235** — 35.8%.
+- Подтверждено (`PASS`): **237** — 36.1%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 235 | Проверено, доказательство указано |
+| `PASS` | 237 | Проверено, доказательство указано |
 | `PARTIAL` | 251 | Сделано частично, остаток описан |
-| `NOT_IMPLEMENTED` | 18 | Функции нет |
+| `NOT_IMPLEMENTED` | 16 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
 | `NOT_TESTED` | 151 | Ещё не сверено с кодом |
@@ -29,7 +29,7 @@
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 13 | 19 | 0 | 0 |
 | Бренд и тексты | 20 | 8 | 12 | 0 | 0 |
-| Lucy Admin | 19 | 6 | 11 | 0 | 0 |
+| Lucy Admin | 19 | 8 | 11 | 0 | 0 |
 | Платежи | 44 | 8 | 19 | 1 | 9 |
 | Remnawave | 16 | 1 | 13 | 0 | 0 |
 | MASQUE | 12 | 5 | 7 | 0 | 0 |
@@ -1878,7 +1878,7 @@
 
 - Источник: Часть I → Products → Lucy Admin → Parity Fields (строка 201). Продукт: Админка.
 - Доказательство: `docs/ADMIN_FEATURE_PARITY_MATRIX.md`; `scripts/audit/admin_feature_parity.py`; `tests/test_admin_feature_parity.py`; `docs/API_ENDPOINTS.md`; `services/backend/app/mobile_panels.py`; `tests/test_payment_methods.py`; `tests/test_admin_web_ticket.py`; `scripts/audit/run_full_audit.py`.
-- Примечание: По каждой из 704 операций API приведены функция, метод и путь, источники Web / Android / iOS, статус сопоставления, тестовое свидетельство при наличии и требуемый доступ. Отдельно перечислена 31 серверная карточка. Статус требования относится к полям матрицы. Совпадение интерфейсов и производственный прогон заявляются отдельно.
+- Примечание: По каждой из 706 операций API приведены функция, метод и путь, источники Web / Android / iOS, статус сопоставления, тестовое свидетельство при наличии и требуемый доступ. Отдельно перечислена 31 серверная карточка. Статус требования относится к полям матрицы. Совпадение интерфейсов и производственный прогон заявляются отдельно.
 
 > Web; Android; iOS; API; статус; функциональность; тесты; ограничения; evidence.
 
@@ -1960,17 +1960,19 @@
 
 > - Объединить статус сервисов, нод, интеграций, платежей, бота, Mini App, кабинета, мобильных сборок, backup jobs и CI/CD.
 
-### REQ-ADMIN-0016 — `NOT_IMPLEMENTED`
+### REQ-ADMIN-0016 — `PASS`
 
 - Источник: Часть IV → 27. Lucy Admin — расширение требований → 27.4. Операционный центр (строка 2247). Продукт: Админка.
-- Примечание: Жизненного цикла инцидента (обнаружен, принят, расследуется, смягчён, решён, разбор) в панели нет. Есть режим обслуживания и документ docs/ru/new/INCIDENT_RESPONSE.md.
+- Доказательство: `services/backend/app/incident_workflow.py`; `services/backend/app/enterprise_api.py`; `services/backend/app/status_page.py`; `apps/lucy-admin/web/src/incidents.tsx`; `tests/test_incident_workflow.py`; `apps/lucy-admin/web/e2e/incidents.spec.ts`.
+- Примечание: Для оператора доступны шесть последовательных этапов от detected до postmortem. API проверяет право ops.incidents, номер редакции и переходы. Хронология фиксирует только пройденные этапы. Сохранены закрытие прежним API и автоматическое восстановление региона. Переходы подтверждены через HTTP и веб-интерфейс.
 
 > - Ввести incident lifecycle: detected, acknowledged, investigating, mitigated, resolved, postmortem.
 
-### REQ-ADMIN-0017 — `NOT_IMPLEMENTED`
+### REQ-ADMIN-0017 — `PASS`
 
 - Источник: Часть IV → 27. Lucy Admin — расширение требований → 27.4. Операционный центр (строка 2248). Продукт: Админка.
-- Примечание: Карточки инцидента с владельцем, серьёзностью, влиянием, хронологией и разбором нет.
+- Доказательство: `services/backend/app/models.py`; `services/backend/alembic/versions/0095_incident_workflow.py`; `services/backend/app/incident_workflow.py`; `apps/lucy-admin/web/src/incidents.tsx`; `apps/lucy-admin/web/e2e/incidents.spec.ts`; `tests/test_incident_workflow.py`; `docs/ru/modules/02-health-incidents-monitoring.md`.
+- Примечание: В административной карточке отображаются ответственный, серьёзность, влияние, история с автором и временем, связанные оповещения, действия и итоговый разбор. Привязанные оповещения сохраняются после их закрытия, частные записи исключены из публичной страницы статуса. Изменения проверены в БД и в Chromium через рабочие API.
 
 > - Показывать владельца инцидента, severity, impact, timeline, связанные alerts, действия и postmortem.
 
