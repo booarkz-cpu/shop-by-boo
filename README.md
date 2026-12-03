@@ -8,13 +8,13 @@
 
 | Задача | Выпуск |
 | --- | --- |
-| Установить магазин на сервер | [Дистрибутив v28.161.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v28.161.0) |
+| Установить магазин на сервер | [Дистрибутив v29.1.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.1.0) |
 | Купить подписку в VPN Shop или управлять магазином через Lucy Admin | [Мобильные приложения 3.9.2](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.2-3920-client-v1.10.3-1103) |
 | Подключиться по готовой ссылке на Android | [Корги Люси: клиент 1.10.3](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/client-v1.10.3) |
 
 Изменения из `main` попадают в дистрибутив после приёмки и публикации нового тега. [Условия выпуска](docs/RELEASE_READINESS.md)
 
-Готовится дистрибутив **v29.1.0**. В нём обновлены мониторинг платежей и серверов, повторная загрузка файлов релиза и галерея интерфейсов. [Изменения и порядок миграции](docs/ru/RELEASE_V29_1_0.md) · [Ход приёмки](https://github.com/booarkz-cpu/shop-by-boo/issues/541)
+**Что нового в v29.1.0.** Магазин и Support Pro переходят на PostgreSQL 19 с переносом данных в новые тома. Обновлены мониторинг платежей и серверов, загрузка файлов выпуска и реестр из 208 снимков экрана. Перед обновлением сохраните обе базы. [Миграция и откат](docs/ru/RELEASE_V29_1_0.md) · [Приёмка выпуска](https://github.com/booarkz-cpu/shop-by-boo/issues/541#issuecomment-7372611913)
 
 ## Скачать мобильные приложения
 
@@ -72,8 +72,8 @@ done
 Выполните на VPS от root. Установщик подготовит Docker Compose, запросит домены и параметры доступа, затем выведет адрес и данные для первого входа.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v28.161.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v28.161.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.1.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.1.0 bash /root/shop-install.sh
 ```
 
 Проверьте установку. Диагностика обращается к API и проверяет ответы админки, Mini App и кабинета.
@@ -95,7 +95,7 @@ cd /opt/vpn-shop && sudo bash scripts/backup.sh
 Сохраните `.vpb` и его `.sha256` вне сервера, а пароль — отдельно. Запишите тег и полный коммит установки либо SHA-256 установочного архива. Затем запустите обновление до выбранного опубликованного тега.
 
 ```bash
-cd /opt/vpn-shop && sudo env RELEASE_TAG=v28.161.0 bash scripts/update-from-github.sh
+cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.1.0 bash scripts/update-from-github.sh
 ```
 
 **Для восстановления** подготовьте отдельный сервер той же версии с пустыми томами. Сверьте SHA-256, расшифруйте копию, проверьте манифест, восстановите окружение, базы магазина и подключённого Support Pro, затем файлы. Перед переключением трафика проверьте подписки, вложения, вход администратора и `doctor.sh`. [Команды восстановления](docs/ru/BACKUP_CURRENT.md) · [Резервные копии](docs/wiki/ru/Backup.md) · [Обновление и откат](docs/wiki/ru/Updates.md).
@@ -115,14 +115,14 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v28.161.0 bash scripts/update-from-gith
 
 ## Версии и документация
 
-| Продукт | Архив v28.161.0 | Скачиваемая сборка |
+| Продукт | Предыдущий архив v28.161.0 | Исходный код v29.1.0 |
 | --- | --- | --- |
 | Магазин и Lucy Admin · Android и iOS | 3.9.0 | 3.9.4 |
 | VPN-клиент · Android | 1.10.1 | 1.10.4 |
 | Backend · Python / PostgreSQL | 3.14 / 18.6 | 3.15 / 19.0 |
 | Support Pro · Alembic | `0008` | `0009` |
 
-Версия runtime/API — `21.5.1`. Ревизия базы магазина в выпуске и в основной ветке — `0094_store_subscriptions`. Для скачивания доступны магазин и Lucy Admin 3.9.2 (3920) и клиент 1.10.3 (1103). Их манифесты автообновления относятся к тегу `mobile-v3.9.2-3920-client-v1.10.3-1103`. [Манифест выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v28.161.0/remnawave_vpn_shop_v28_161_0_full_release_manifest.json) · [История изменений](CHANGELOG.md) · [Предыдущая редакция README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.md).
+Версия runtime/API — `21.5.1`. Ревизия базы магазина в выпуске и в основной ветке — `0094_store_subscriptions`. Для скачивания доступны магазин и Lucy Admin 3.9.2 (3920) и клиент 1.10.3 (1103). Их манифесты автообновления относятся к тегу `mobile-v3.9.2-3920-client-v1.10.3-1103`. [Манифест выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.1.0/remnawave_vpn_shop_v29_1_0_full_release_manifest.json) · [История изменений](CHANGELOG.md) · [Предыдущая редакция README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.md).
 
 | Задача | Материалы |
 | --- | --- |

@@ -9,14 +9,14 @@
 ```bash
 cd /opt/vpn-shop &&
   bash scripts/backup.sh &&
-  RELEASE_TAG=v28.161.0 bash scripts/update-from-github.sh
+  RELEASE_TAG=v29.1.0 bash scripts/update-from-github.sh
 ```
 
-Эта команда выбирает опубликованный `v28.161.0`. Для более нового стабильного выпуска укажите его точный тег. Без `RELEASE_TAG` скрипт ищет последний стабильный выпуск. Если установленная версия такая же или новее, обновление завершится без замены файлов.
+Эта команда выбирает опубликованный `v29.1.0`. Для более нового стабильного выпуска укажите его точный тег. Без `RELEASE_TAG` скрипт ищет последний стабильный выпуск. Если установленная версия такая же или новее, обновление завершится без замены файлов.
 
 ## Что проверяет обновление
 
-Загрузчик проверяет тег и SHA-256 архива, распаковывает его во временный каталог и сверяет версию. Если дистрибутив задаёт минимальную исходную версию, проверяется и она. Для `v28.161.0` версия дистрибутива отличается от версии API, поэтому загрузчик также сверяет манифест с архивом и коммитом тега.
+Загрузчик проверяет тег и SHA-256 архива, распаковывает его во временный каталог и сверяет версию. Если дистрибутив задаёт минимальную исходную версию, проверяется и она. Для `v29.1.0` версия дистрибутива отличается от версии API, поэтому загрузчик также сверяет манифест с архивом и коммитом тега.
 
 После проверки архива `update.sh` создаёт снимок файлов и SQL-дамп базы магазина в `.rollback`, затем применяет обновление и запускает `doctor.sh`.
 
@@ -34,13 +34,13 @@ cd /opt/vpn-shop && sudo bash scripts/auto-update.sh status
 
 После начала замены файлов ошибка может привести к автоматическому откату. Проверьте журнал, состояние сервисов и наличие `.rollback/RECOVERY_MODE`. Ручной `scripts/rollback.sh` по умолчанию восстанавливает файлы из `.rollback/latest.tar.gz` и базу магазина из `.rollback/latest.sql`. Записи после создания дампа могут быть утрачены. Для восстановления обеих баз и секретов используйте полную зашифрованную копию.
 
-Команды сверены с исходниками v28.161.0. Установку и восстановление на конкретном VPS следует подтверждать результатом проверки этого сервера.
+При переходе с v28.161.0 обновлятор переносит базы магазина и Support Pro в новые тома PostgreSQL 19. После запуска проверьте количество записей и откройте подписку, платёж и обращение поддержки. На старых томах остаются данные на момент перехода. [Миграции и откат](../../ru/RELEASE_V29_1_0.md).
 
 ## Дальше
 
-- [AUTO_UPDATE.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v28.161.0/docs/AUTO_UPDATE.md) — архитектура и цикл
-- [AUTO_UPDATE_SECURITY.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v28.161.0/docs/AUTO_UPDATE_SECURITY.md) — модель угроз
-- [AUTO_UPDATE_TROUBLESHOOTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v28.161.0/docs/AUTO_UPDATE_TROUBLESHOOTING.md) — сбои
-- [AUTO_UPDATE_TESTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v28.161.0/docs/AUTO_UPDATE_TESTING.md) — 19 сценариев
+- [AUTO_UPDATE.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.1.0/docs/AUTO_UPDATE.md) — архитектура и цикл
+- [AUTO_UPDATE_SECURITY.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.1.0/docs/AUTO_UPDATE_SECURITY.md) — модель угроз
+- [AUTO_UPDATE_TROUBLESHOOTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.1.0/docs/AUTO_UPDATE_TROUBLESHOOTING.md) — сбои
+- [AUTO_UPDATE_TESTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.1.0/docs/AUTO_UPDATE_TESTING.md) — 19 сценариев
 
 [Диагностика](Troubleshooting.md) · [На главную](Home.md)

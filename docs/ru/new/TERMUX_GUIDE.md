@@ -57,8 +57,8 @@ ssh-copy-id root@203.0.113.10    # один раз введите пароль
 [INSTALLATION.md](../../INSTALLATION.md#4-установка-одной-командой). Для текущего выпуска она такая:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v28.161.0/install.sh -o /root/shop-install.sh \
-  && BRANCH=v28.161.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.1.0/install.sh -o /root/shop-install.sh \
+  && BRANCH=v29.1.0 bash /root/shop-install.sh
 ```
 
 Установщик сам ставит Docker, скачивает магазин и задаёт вопросы: домены, токен бота, адрес и токен панели Remnawave,
@@ -92,7 +92,7 @@ cd /opt/vpn-shop && bash scripts/backup.sh
 ```
 
 ```bash
-cd /opt/vpn-shop && RELEASE_TAG=v28.161.0 bash scripts/update-from-github.sh
+cd /opt/vpn-shop && RELEASE_TAG=v29.1.0 bash scripts/update-from-github.sh
 ```
 
 [Обновление и откат](../../wiki/ru/Updates.md) · [Восстановление из полной копии](../../wiki/ru/Backup.md).

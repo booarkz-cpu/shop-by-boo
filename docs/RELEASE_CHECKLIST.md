@@ -1,7 +1,7 @@
 # Чек-лист релиза
 
-Дистрибутив `v28.161.0`, runtime/API `21.5.1`, миграция магазина `0094_store_subscriptions`,
-Support Pro `0008`.
+Дистрибутив `v29.1.0`, runtime/API `21.5.1`, миграция магазина `0094_store_subscriptions`,
+Support Pro `0009`.
 
 Отмечайте пункт только при наличии подтверждения. Правило простое: то, что не проверено, остаётся
 непроверенным — см. [RELEASE_LIMITATIONS.md](RELEASE_LIMITATIONS.md).
