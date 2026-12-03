@@ -170,7 +170,9 @@ def render():
     if not rows or len(set((method, path) for method, path, _, _ in rows)) != len(rows):
         raise ValueError("Missing or duplicate administrative operations in the API catalogue")
     web = {}
-    for file in sorted((ROOT / WEB).rglob("*.tsx")):
+    for file in sorted((ROOT / WEB).rglob("*")):
+        if file.suffix not in {".ts", ".tsx"}:
+            continue
         for key in web_calls(file.read_text()):
             web.setdefault(key, file.relative_to(ROOT))
     android = set(native_calls((ROOT / ANDROID).read_text(), "Android"))

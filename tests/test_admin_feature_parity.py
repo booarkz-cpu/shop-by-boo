@@ -92,3 +92,9 @@ request(`${endpoint}/${record.id}`, {method: "PATCH"});
 request(shadowed);
 """
     assert list(parity.web_calls(source)) == [("POST", "/api/admin/example"), ("PATCH", "/api/admin/example/{}")]
+
+
+def test_web_step_up_confirmation_links_to_its_typescript_request():
+    row = next(line for line in parity.render().splitlines() if "| `POST /api/admin/security/step-up` |" in line)
+    cells = [cell.strip() for cell in row.split("|")[1:-1]]
+    assert cells[2] == "[Вызов](../apps/lucy-admin/web/src/stepUp.ts)"
