@@ -17,6 +17,7 @@ docs/img/bot-banners-all.jpg (all banners on one sheet).
     python3 scripts/bot-banners/render.py --stickers   # only dump the cut stickers to /tmp
     python3 scripts/bot-banners/render.py --assets     # only the interface stickers (apps/user-cabinet/public/assets/stickers)
     python3 scripts/bot-banners/render.py --app        # dark banners of the Android/iOS app sections (app-*.jpg)
+    python3 scripts/bot-banners/render.py --app app-vpn  # includes English and Ukrainian Android artwork
     python3 scripts/bot-banners/render.py --client     # «Корги Люси: клиент»: one banner per client section (client-*.jpg)
 
 Needs Pillow, NumPy and Python Playwright with Chromium.
@@ -26,6 +27,7 @@ import io
 import pathlib
 import shutil
 import sys
+from xml.etree import ElementTree
 
 import numpy as np
 from PIL import Image
@@ -337,7 +339,7 @@ def banner_html(key: str) -> str:
 </body></html>"""
 
 
-def app_banner_html(key: str, table: dict | None = None) -> str:
+def app_banner_html(key: str, table: dict | None = None, brand: str = "Корги Люси") -> str:
     title, caption, name, accent = (table or APP_SECTIONS)[key]
     art = sticker(name)
     scale = min(470 / art.width, 450 / art.height)
@@ -366,7 +368,7 @@ body{{width:{APP_W}px;height:{APP_H}px;overflow:hidden;font-family:Lusi,'Roboto 
  background:#ffffff14;color:#f5f2ee;border:2px solid {accent}aa}}
 .sticker{{position:absolute;display:block;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55)) drop-shadow(0 0 30px {accent}44)}}
 </style></head><body>{paws}{sparks}
-<div class="brand"><i>{PAW}</i>Корги Люси</div><div class="bar"></div>
+<div class="brand"><i>{PAW}</i>{brand}</div><div class="bar"></div>
 <div class="title" id="title">{title}</div>
 <div class="caption">{caption}</div>
 <img class="sticker" src="{data_uri(art)}" width="{aw}" height="{ah}" style="left:{985 - aw // 2}px;top:{(APP_H - ah) // 2}px;transform:rotate({tilt}deg)">
@@ -395,6 +397,29 @@ def hero_html() -> str:
 <div class="sub">Магазин подписок: бот в&nbsp;Telegram, Mini&nbsp;App, личный кабинет и&nbsp;админ-панель</div>
 {''.join(cards)}
 </body></html>"""
+
+
+def save_app_jpeg(page, html: str, target: pathlib.Path) -> None:
+    page.set_content(html)
+    page.wait_for_function("document.fonts.ready.then(() => [...document.images].every(i => i.complete && i.naturalWidth))")
+    page.evaluate("""() => { const t = document.getElementById('title'); let s = parseFloat(getComputedStyle(t).fontSize);
+      while ((t.scrollWidth > t.clientWidth || t.getBoundingClientRect().height > 2.05 * s) && s > 44) { s -= 4; t.style.fontSize = s + 'px'; } }""")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    Image.open(io.BytesIO(page.screenshot(type="png"))).convert("RGB").save(target, "JPEG", quality=86, optimize=True, progressive=True)
+    print("saved", target.relative_to(ROOT))
+
+
+def save_android_vpn_locales(page) -> None:
+    android = ROOT / "apps/vpn-shop/android/app/src/main"
+    _, _, art, accent = APP_SECTIONS["app-vpn"]
+    for lang, brand in (("en", "Corgi Lusi"), ("uk", "Коргі Люсі")):
+        strings = ElementTree.parse(android / f"res/values-{lang}/strings.xml")
+        title = strings.findtext("string[@name='vpn_banner_title']")
+        caption = strings.findtext("string[@name='vpn_banner_caption']")
+        if not title or not caption:
+            raise ValueError(f"Missing VPN banner copy for {lang}")
+        html = app_banner_html("app-vpn", {"app-vpn": (title, caption, art, accent)}, brand)
+        save_app_jpeg(page, html, android / f"assets/banners/{lang}/app-vpn.jpg")
 
 
 def main(argv):
@@ -446,13 +471,9 @@ def main(argv):
             browser = p.chromium.launch()
             page = browser.new_page(viewport={"width": APP_W, "height": APP_H})
             for key in keys:
-                page.set_content(app_banner_html(key))
-                page.wait_for_function("document.fonts.ready.then(() => [...document.images].every(i => i.complete))")
-                page.evaluate("""() => { const t = document.getElementById('title'); let s = parseFloat(getComputedStyle(t).fontSize);
-                  while ((t.scrollWidth > t.clientWidth || t.getBoundingClientRect().height > 2.05 * s) && s > 44) { s -= 4; t.style.fontSize = s + 'px'; } }""")
-                target = OUT / f"{key}.jpg"
-                Image.open(io.BytesIO(page.screenshot(type="png"))).convert("RGB").save(target, "JPEG", quality=86, optimize=True, progressive=True)
-                print("saved", target.relative_to(ROOT))
+                save_app_jpeg(page, app_banner_html(key), OUT / f"{key}.jpg")
+                if key == "app-vpn":
+                    save_android_vpn_locales(page)
             browser.close()
         tiles = [Image.open(OUT / f"{k}.jpg").resize((640, 256), Image.LANCZOS) for k in APP_SECTIONS]
         cols = 3

@@ -540,7 +540,15 @@ private fun UserApp(initialTab: String = "overview", demo: Boolean = false, demo
     }
     fun loadLayout(origin: String) {
         if (demo || origin.isBlank()) return
-        thread { LayoutStore.fetch(context, origin, lang)?.let { next -> activity.runOnUiThread { layout = next } } }
+        val requestedLanguage = lang
+        val requestedShop = base
+        thread {
+            LayoutStore.fetch(context, origin, requestedLanguage)?.let { next ->
+                activity.runOnUiThread {
+                    if (lang == requestedLanguage && base == requestedShop) layout = next
+                }
+            }
+        }
     }
     fun enablePush() {
         work {
@@ -1317,7 +1325,7 @@ private fun LoginScreen(
             Text(layout.text("brand"), color = theme.accent, fontSize = 30.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
             if (layout.feature("language_switch")) TextButton(onClick = onLanguage) { Text(languageLabel(layout.lang), color = theme.muted) }
         }
-        if (layout.feature("login_banner")) SectionBanner(base, layout.sections.firstOrNull { it.kind == "vpn" }?.banner, theme) { }
+        if (layout.feature("login_banner")) SectionBanner(base, layout.sections.firstOrNull { it.kind == "vpn" }?.banner, layout) { }
         Text(t("welcome"), color = theme.text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Muted(t("tagline"), theme)
         if (ui.notice.isNotBlank()) Text(ui.notice, color = theme.accent2)

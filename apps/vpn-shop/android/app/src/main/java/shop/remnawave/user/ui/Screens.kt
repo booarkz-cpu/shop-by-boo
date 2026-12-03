@@ -81,7 +81,7 @@ fun SectionScreen(layout: AppLayout, section: LayoutSection, base: String, data:
             SectionTitle(section.title, theme)
             if (ui.offline) Muted(layout.text("offline"), theme, center = true)
             if (ui.notice.isNotBlank()) NoticeLine(ui.notice, theme)
-            SectionBanner(base, section.banner, theme) { actions.link(it) }
+            SectionBanner(base, section.banner, layout) { actions.link(it) }
             Muted(section.subtitle, theme)
             when (section.kind) {
                 "locations" -> { LocationsBody(layout, data); SpeedCard(layout, ui, actions) }
@@ -153,7 +153,7 @@ private fun VpnScreen(layout: AppLayout, section: LayoutSection, base: String, d
     }
     if (ui.offline) Muted(layout.text("offline"), theme, center = true)
     if (ui.notice.isNotBlank()) NoticeLine(ui.notice, theme)
-    SectionBanner(base, section.banner, theme) { actions.link(it) }
+    SectionBanner(base, section.banner, layout) { actions.link(it) }
     val connect = buttons.firstOrNull { it.action == "connect" }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val (status, color) = when (ui.vpn) {
@@ -699,7 +699,7 @@ fun DocumentScreen(layout: AppLayout, base: String, doc: JSONObject, onBack: () 
         Text("←", color = theme.text, fontSize = 22.sp, modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(8.dp))
         Text(doc.optString("title"), color = theme.text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         val banner = doc.optString("banner")
-        if (banner.isNotBlank()) SectionBanner(base, LayoutBanner(banner, ""), theme, onLink)
+        if (banner.isNotBlank()) SectionBanner(base, LayoutBanner(banner, ""), layout, onLink)
         val body = doc.optString("body")
         if (body.isNotBlank()) Card(theme) { DocumentText(body, theme) }
         val items = doc.optJSONArray("items")

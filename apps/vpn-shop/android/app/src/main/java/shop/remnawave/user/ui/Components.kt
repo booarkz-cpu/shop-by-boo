@@ -1,6 +1,7 @@
 package shop.remnawave.user.ui
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
@@ -58,8 +59,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.concurrent.thread
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import shop.remnawave.user.R
+
+private const val VPN_HOME_BANNER = "/api/bot/banners/default/app-vpn.jpg"
 
 /**
  * Banner images. The default Lusi banners of the app sections ship in assets/banners and are drawn
@@ -71,9 +77,10 @@ object BannerCache {
     private val pathRule = Regex("^/(api/bot/banners/default/[a-z0-9-]{1,48}\\.jpg|media/[A-Za-z0-9._-]{1,120})$")
 
     /** "asset:banners/app-vpn.jpg" for a bundled default, otherwise the full URL, or null when not allowed. */
-    fun resolve(context: Context, base: String, url: String): String? {
+    fun resolve(context: Context, base: String, url: String, lang: String): String? {
         defaultRule.find(url)?.let { match ->
-            val asset = "banners/${match.groupValues[1]}.jpg"
+            val folder = if (url == VPN_HOME_BANNER && (lang == "en" || lang == "uk")) "banners/$lang" else "banners"
+            val asset = "$folder/${match.groupValues[1]}.jpg"
             if (try { context.assets.open(asset).close(); true } catch (_: Exception) { false }) return "asset:$asset"
         }
         return when {
@@ -109,20 +116,30 @@ object BannerCache {
 }
 
 @Composable
-fun SectionBanner(base: String, banner: LayoutBanner?, theme: LayoutTheme, onLink: (String) -> Unit) {
+fun SectionBanner(base: String, banner: LayoutBanner?, layout: AppLayout, onLink: (String) -> Unit) {
     if (banner == null) return
     val context = LocalContext.current
-    val source = remember(base, banner.url) { BannerCache.resolve(context, base, banner.url) } ?: return
+    val theme = layout.theme
+    val source = remember(context, base, banner.url, layout.lang) {
+        BannerCache.resolve(context, base, banner.url, layout.lang)
+    } ?: return
+    val description = remember(context, banner.url, layout.lang) {
+        if (banner.url == VPN_HOME_BANNER) {
+            val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(layout.lang)) }
+            val resources = context.createConfigurationContext(config).resources
+            "${resources.getString(R.string.vpn_banner_title)}. ${resources.getString(R.string.vpn_banner_caption)}"
+        } else null
+    }
     var image by remember(source) { mutableStateOf(BannerCache.get(source)) }
     LaunchedEffect(source) {
-        if (image == null) thread { BannerCache.load(context, source)?.let { loaded -> image = loaded } }
+        if (image == null) image = withContext(Dispatchers.IO) { BannerCache.load(context, source) }
     }
     val shape = RoundedCornerShape(theme.radius.dp)
     Box(
         Modifier.fillMaxWidth().aspectRatio(2.5f).clip(shape).background(theme.surface)
             .then(if (banner.link.isNotBlank()) Modifier.clickable { onLink(banner.link) } else Modifier)
     ) {
-        image?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(2.5f)) }
+        image?.let { Image(it, contentDescription = description, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(2.5f)) }
     }
 }
 
