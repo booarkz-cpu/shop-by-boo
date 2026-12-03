@@ -1143,8 +1143,8 @@ jobs:
           grep -c "xcframework in Frameworks" apps/vpn-shop/ios/VpnShopUser.xcodeproj/project.pbxproj | sed 's/^/::notice title=linked frameworks::/' 
       - name: Start iOS simulator before compiling the extensions
         # Cold-boot migrations overlap the existing build; this is not a readiness pass.
-        # 120s inventory + 60s cache/boot; one extra minute for process teardown and logs.
-        timeout-minutes: 4
+        # 300s for cold CoreSimulator discovery, 60s for cache/boot, then one minute for teardown and logs.
+        timeout-minutes: 7
         run: python3 tests/ios/tunnel_runtime.py --prewarm --diagnostics-dir "$RUNNER_TEMP/ios-tunnel-runtime"
       - name: Compile app + CorgiTunnel + CorgiNotificationService
         working-directory: apps/vpn-shop/ios
@@ -1172,7 +1172,7 @@ jobs:
           done
       - name: Exercise the Swift VPN engine on an iOS simulator
         # 300s final preparation for the saved device, 90s startup, two traffic cycles, 30s diagnostics, 5s cleanup.
-        # The earlier 120s inventory, separate 60s cache/boot and app build have their own bounds.
+        # The earlier 300s inventory, separate 60s cache/boot and app build have their own bounds.
         # The outer 12m limit leaves time for evidence/cleanup; the VPN startup limit remains 90s.
         # A preparation/launch failure remains a failed gate; the VPN probe is never retried.
         timeout-minutes: 12

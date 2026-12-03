@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2801**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2806**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1332,6 +1332,7 @@
 | [docs/ru/RELEASE_V28_98_0.md](../docs/ru/RELEASE_V28_98_0.md) | Документация |
 | [docs/ru/RELEASE_V28_99_0.md](../docs/ru/RELEASE_V28_99_0.md) | Документация |
 | [docs/ru/RELEASE_V28_9_0.md](../docs/ru/RELEASE_V28_9_0.md) | Документация |
+| [docs/ru/RELEASE_V29_1_0.md](../docs/ru/RELEASE_V29_1_0.md) | Документация |
 | [docs/ru/RUNTIME_SETTINGS_CURRENT.md](../docs/ru/RUNTIME_SETTINGS_CURRENT.md) | Документация |
 | [docs/ru/SECURITY_AUDIT_20_0_14.md](../docs/ru/SECURITY_AUDIT_20_0_14.md) | Документация |
 | [docs/ru/SECURITY_UPGRADE_20_0_14.md](../docs/ru/SECURITY_UPGRADE_20_0_14.md) | Документация |
@@ -1823,6 +1824,7 @@
 | [scripts/audit/check_release_changelog.py](../scripts/audit/check_release_changelog.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_readiness.py](../scripts/audit/check_release_readiness.py) | Эксплуатация и релиз |
 | [scripts/audit/check_spelling.py](../scripts/audit/check_spelling.py) | Эксплуатация и релиз |
+| [scripts/audit/release_cadence.py](../scripts/audit/release_cadence.py) | Эксплуатация и релиз |
 | [scripts/audit/requirements_register.py](../scripts/audit/requirements_register.py) | Эксплуатация и релиз |
 | [scripts/audit/run_full_audit.py](../scripts/audit/run_full_audit.py) | Эксплуатация и релиз |
 | [scripts/audit/source_traceability.py](../scripts/audit/source_traceability.py) | Эксплуатация и релиз |
@@ -2237,6 +2239,7 @@
 | [services/backend/app/node_terminal.py](../services/backend/app/node_terminal.py) | API, бот, worker и Support Pro |
 | [services/backend/app/notifications_status_api.py](../services/backend/app/notifications_status_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/observability.py](../services/backend/app/observability.py) | API, бот, worker и Support Pro |
+| [services/backend/app/observation_state.py](../services/backend/app/observation_state.py) | API, бот, worker и Support Pro |
 | [services/backend/app/operations_api.py](../services/backend/app/operations_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/ops_alerts.py](../services/backend/app/ops_alerts.py) | API, бот, worker и Support Pro |
 | [services/backend/app/pagination.py](../services/backend/app/pagination.py) | API, бот, worker и Support Pro |
@@ -2632,6 +2635,7 @@
 | [tests/test_node_monitor.py](../tests/test_node_monitor.py) | Проверки |
 | [tests/test_node_terminal.py](../tests/test_node_terminal.py) | Проверки |
 | [tests/test_observability.py](../tests/test_observability.py) | Проверки |
+| [tests/test_operational_observation_metrics.py](../tests/test_operational_observation_metrics.py) | Проверки |
 | [tests/test_ops_alerts.py](../tests/test_ops_alerts.py) | Проверки |
 | [tests/test_ops_weekly.py](../tests/test_ops_weekly.py) | Проверки |
 | [tests/test_pagination.py](../tests/test_pagination.py) | Проверки |
@@ -2670,6 +2674,7 @@
 | [tests/test_referral_bonus_days.py](../tests/test_referral_bonus_days.py) | Проверки |
 | [tests/test_referral_program.py](../tests/test_referral_program.py) | Проверки |
 | [tests/test_release_archive_compatibility.py](../tests/test_release_archive_compatibility.py) | Проверки |
+| [tests/test_release_cadence.py](../tests/test_release_cadence.py) | Проверки |
 | [tests/test_release_changelog.py](../tests/test_release_changelog.py) | Проверки |
 | [tests/test_release_quality_v2_2.py](../tests/test_release_quality_v2_2.py) | Проверки |
 | [tests/test_release_readiness.py](../tests/test_release_readiness.py) | Проверки |

@@ -14,6 +14,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import yaml
+
 FILE = Path(__file__).resolve().parents[1] / "scripts/ios/verify_tunnel_frameworks.py"
 SPEC = importlib.util.spec_from_file_location("verify_tunnel_frameworks", FILE)
 verifier = importlib.util.module_from_spec(SPEC)
@@ -264,8 +266,14 @@ class RuntimeHarnessTests(unittest.TestCase):
         ])
 
     def test_default_inventory_budget_covers_the_observed_cold_runner_timeout(self):
-        self.assertEqual(tunnel_runtime.PREWARM_INVENTORY_TIMEOUT, 120)
+        self.assertEqual(tunnel_runtime.PREWARM_INVENTORY_TIMEOUT, 300)
         self.assertEqual(tunnel_runtime.PREWARM_TIMEOUT, 60)
+        self.assertEqual(tunnel_runtime.STARTUP_TIMEOUT, 90)
+        workflow = yaml.safe_load((tunnel_runtime.ROOT / ".github/workflows/ci.yml").read_text())
+        stages = workflow["jobs"]["ios-extensions"]["steps"]
+        warmup = next(step for step in stages if "--prewarm" in step.get("run", ""))
+        self.assertGreaterEqual(warmup["timeout-minutes"] * 60,
+                                tunnel_runtime.PREWARM_INVENTORY_TIMEOUT + tunnel_runtime.PREWARM_TIMEOUT + 60)
 
     def test_inventory_timeout_stops_before_cache_or_boot_and_clears_identity(self):
         self.fake_xcrun("", inventory_delay=30)
