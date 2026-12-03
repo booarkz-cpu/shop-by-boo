@@ -1,26 +1,49 @@
-"""Download links, the catalog and iOS projects use the Android Gradle versions."""
+"""Download links follow the published catalog. Android and iOS sources agree for the next build."""
 from pathlib import Path
 
 import runpy
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKER = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))
 
 
-def test_downloadable_versions_match_the_android_sources():
-    current = CHECKER["source_versions"]()
-    assert current["tag"] == "mobile-v3.9.2-3920-client-v1.10.3-1103"
-    assert current["family_name"] == "3.9.2" and current["family_code"] == 3920
-    assert current["client_name"] == "1.10.3" and current["client_code"] == 1103
+def test_readmes_and_catalog_offer_the_published_builds():
+    published = CHECKER["published_versions"]()
+    source = CHECKER["source_versions"]()
+    for product in ("family", "client"):
+        name = f"{product}_name"
+        code = f"{product}_code"
+        published_version = tuple(map(int, published[name].split(".")))
+        source_version = tuple(map(int, source[name].split(".")))
+        assert published_version <= source_version
+        assert published[code] <= source[code]
+        if published[code] == source[code]:
+            assert published_version == source_version
     for name in ("README.md", "README.en.md", "README.uk.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
-        assert current["tag"] in text
-        assert "3.9.2 (3920)" in text
-        assert "1.10.3 (1103)" in text
+        assert published["tag"] in text
+        for product in ("family", "client"):
+            assert f"{published[product + '_name']} ({published[product + '_code']})" in text
         assert "releases/latest/download/corgi-lusi-" not in text
     catalog = (ROOT / "services/backend/app/mobile_catalog.py").read_text(encoding="utf-8")
-    assert current["tag"] in catalog
-    assert catalog.count('"version": "3.9.2"') == 2
+    assert catalog.count(f'"version": "{published["family_name"]}"') == 2
+
+
+@pytest.mark.parametrize("release", [
+    "https://example.test/other/mobile-v3.9.2-3920-client-v1.10.3-1103/",
+    "https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/",
+    "https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-0-client-v1.10.3-1103/",
+])
+def test_published_catalog_requires_an_official_versioned_release(tmp_path, monkeypatch, release):
+    catalog = tmp_path / "services/backend/app/mobile_catalog.py"
+    catalog.parent.mkdir(parents=True)
+    catalog.write_text(f'MOBILE_RELEASE = "{release}"\n', encoding="utf-8")
+    published_versions = CHECKER["published_versions"]
+    monkeypatch.setitem(published_versions.__globals__, "ROOT", tmp_path)
+    with pytest.raises(ValueError, match="official tagged mobile release"):
+        published_versions()
 
 
 def test_ios_projects_use_the_shop_version():

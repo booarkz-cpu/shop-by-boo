@@ -1,11 +1,13 @@
 """v28.101.0 (N11): «Xray core watch» — the pinned AndroidLibXrayLite commit, the client's next version and the note."""
 import importlib.util
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("watch", ROOT / "scripts/mobile/xray-core-watch.py")
@@ -208,3 +210,36 @@ def test_shared_engine_version_gate_watcher_and_release_notes_in_real_git_checko
     staged_map = git("show", ":docs/PROJECT_FILE_MAP.md")
     assert f"docs/releases/{mobile}.md" in staged_map
     assert f"docs/releases/client-v{client_ver[0]}.md" in staged_map
+
+@pytest.mark.parametrize(("first", "second", "query_exit", "created"), [
+    ("546", "", 0, False),
+    ("", "548", 0, False),
+    ("", "", 19, False),
+    ("", "", 0, True),
+])
+def test_watch_opens_a_pr_only_when_the_queue_remains_clear(tmp_path, first, second, query_exit, created):
+    workflow = yaml.safe_load((ROOT / ".github/workflows/xray-core-watch.yml").read_text())
+    steps = workflow["jobs"]["watch"]["steps"]
+    command = next(step["run"] for step in steps if step.get("name") == "A pull request when the core changed")
+    trace = tmp_path / "trace"
+    counter = tmp_path / "queried"
+    commands = {
+        "python3": 'echo "update old new 1.10.4"',
+        "git": 'case "$1" in ls-remote) exit 2 ;; esac',
+        "gh": ('if [ "$1 $2" = "pr list" ]; then '
+               'if [ -e "$COUNTER" ]; then echo "$SECOND"; else touch "$COUNTER"; echo "$FIRST"; fi; '
+               'exit "$QUERY_EXIT"; fi'),
+    }
+    for name, body in commands.items():
+        binary = tmp_path / name
+        binary.write_text(f'#!/bin/sh\nprintf "%s %s\\n" "{name}" "$*" >> "$TRACE"\n{body}\n')
+        binary.chmod(0o755)
+    env = dict(os.environ, PATH=f"{tmp_path}:{os.environ['PATH']}", TRACE=str(trace),
+               COUNTER=str(counter), FIRST=first, SECOND=second, QUERY_EXIT=str(query_exit),
+               TAG="v26.12.2", COMMIT="a" * 40, GITHUB_STEP_SUMMARY=str(tmp_path / "summary"))
+    result = subprocess.run(["bash", "-c", command], cwd=tmp_path, env=env, capture_output=True, text=True)
+    observed = trace.read_text().splitlines()
+    assert result.returncode == query_exit, result.stderr
+    assert any(line.startswith("git push ") for line in observed) is created
+    assert any(line.startswith("gh pr create ") for line in observed) is created
+    assert any(line.startswith("gh workflow run ") for line in observed) is created

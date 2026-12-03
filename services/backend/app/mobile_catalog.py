@@ -87,7 +87,7 @@ DEFAULTS: dict[str, dict] = {
     },
 }
 
-# Signed Android builds of the current mobile release. tests/test_app_versions.py checks this tag against Gradle.
+# Signed Android builds of the current mobile release. Keep these downloads pinned until the next mobile release is public and verified.
 # The shop cabinet serves a file an administrator uploaded instead of these links.
 MOBILE_RELEASE = "https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/"
 OFFICIAL_APPS = (
