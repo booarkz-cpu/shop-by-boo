@@ -95,3 +95,26 @@ def test_both_mobile_uploaders_trigger_promotion_and_only_a_change_triggers_depl
         "promotion_release_id": "${{ needs.promote.outputs.release_id }}",
         "promotion_release_sha": "${{ needs.promote.outputs.release_sha }}",
     }
+
+
+def test_installed_feed_and_promotion_queue_for_the_same_latest_release():
+    def workflow(name):
+        return yaml.load(WORKFLOW.with_name(name).read_text(), Loader=yaml.BaseLoader)
+
+    mobile = workflow("mobile-channel.yml")
+    promotion = workflow("promote-distribution.yml")
+    feed = mobile["jobs"]["installed-feed"]
+    writers = [
+        (feed, "await advanceInstalledFeed("),
+        (promotion["jobs"]["promote"], "await promote("),
+    ]
+    lock = promotion["jobs"]["promote"]["concurrency"]
+    assert lock["group"] and "${{" not in lock["group"]
+    for job, call in writers:
+        assert any(call in step.get("with", {}).get("script", "") for step in job["steps"])
+        assert job["concurrency"] == lock
+        assert job["concurrency"]["queue"] == "max"
+        assert job["concurrency"]["cancel-in-progress"] == "false"
+    # The mobile workflow holds its own lock while its installed-feed job waits.
+    assert mobile["concurrency"]["group"] != lock["group"]
+    assert mobile["concurrency"]["queue"] == "max"

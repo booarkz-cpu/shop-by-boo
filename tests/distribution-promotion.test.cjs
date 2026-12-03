@@ -44,12 +44,15 @@ function fixture() {
     getBranch: async () => ({data:{commit:{sha}}}),
     getContent: async () => ({data:{content:Buffer.from(JSON.stringify({distribution_tag:state.target})).toString('base64')}}),
     getLatestRelease: async () => ({data:state.latest}),
-    getReleaseByTag: async () => ({data:release}),
+    getReleaseByTag: async ({tag: requested}) => {
+      if (requested === tag) return {data:release};
+      throw Object.assign(Error('Missing release'), {status:404});
+    },
     listReleaseAssets: async ({release_id, page, per_page}) => ({data:[...state.assets[release_id].values()].slice((page-1)*per_page,page*per_page)}),
-    updateRelease: async args => {state.updates.push(args); state.latest = release; return {data:release};},
+    updateRelease: async args => {state.updates.push(args); release.body = args.body; state.latest = release; return {data:release};},
   };
   const args = {github:{rest:{repos,git:{getRef: async () => ({data:{object:{sha,type:'commit'}}})}}},
-    context:{repo}, core:{info: message => state.log.push(message)}, expected:{tag,sha,id:2},
+    context:{repo,runId:7001}, runAttempt:1, core:{info: message => state.log.push(message)}, expected:{tag,sha,id:2},
     request: async where => new Response(state.public.get(where) || null, {status:state.public.has(where) ? 200 : 404}),
     checkApk: async (file,project,update) => {
       assert.equal(digest(fs.readFileSync(file)), update.sha256);
@@ -110,4 +113,53 @@ test('a newer release appearing during downloads supersedes the pending candidat
   f.args.checkApk = async (_file,project) => {if (project==='vpn-client') f.state.latest = {id:3,tag_name:'v30.0.0'};};
   assert.equal(await promote(f.args), undefined);
   assert.deepEqual(f.state.updates, []);
+});
+
+
+for (const failure of ['lost update response', 'failed latest readback', 'lost job output']) {
+  test('rerunning the original promotion recovers deployment after ' + failure, async () => {
+    const f = fixture(), api = f.args.github.rest.repos;
+    f.all();
+    if (failure === 'lost update response') {
+      const update = api.updateRelease;
+      api.updateRelease = async args => { await update(args); throw Error(failure); };
+    } else if (failure === 'failed latest readback') {
+      const latest = api.getLatestRelease;
+      api.getLatestRelease = async () => {
+        if (f.state.updates.length) throw Error(failure);
+        return latest();
+      };
+    }
+    if (failure === 'lost job output') assert.equal(await promote(f.args), true);
+    else await assert.rejects(promote(f.args), new RegExp(failure));
+    assert.equal(f.state.latest.id, 2);
+    api.getLatestRelease = async () => ({data:f.state.latest});
+    f.args.runAttempt = 2;
+    // A new candidate may already be on main, while this is still the live distribution.
+    if (failure === 'lost job output') f.state.target = 'v29.11.0';
+    const selected = await candidate(f.args);
+    assert.equal(selected?.release.id, 2);
+    assert.equal(await promote(f.args), true);
+    assert.equal(f.state.updates.length, 1);
+    assert.deepEqual(f.state.verified, ['vpn-shop','lucy-admin','vpn-client']);
+  });
+}
+
+test('another run, a superseding latest or changed receipt identity cannot replay the deployment', async () => {
+  const f = fixture();
+  f.all();
+  await promote(f.args);
+  f.args.runAttempt = 2;
+  f.args.context.runId++;
+  assert.equal(await candidate(f.args), undefined);
+  f.args.context.runId--;
+  const original = {...f.state.latest};
+  for (const change of [{id:22}, {target_commitish:'b'.repeat(40)}, {tag_name:'v30.0.0'}, {body:'No receipt'}]) {
+    f.state.latest = {...original, ...change};
+    assert.equal(await candidate(f.args), undefined);
+  }
+  f.state.latest = original;
+  f.args.github.rest.git.getRef = async () => ({data:{object:{sha:'c'.repeat(40), type:'commit'}}});
+  await assert.rejects(candidate(f.args), /source changed/);
+  assert.equal(f.state.updates.length, 1);
 });

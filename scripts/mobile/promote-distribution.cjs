@@ -33,14 +33,28 @@ async function optional(request) {
   try { return (await request).data; } catch (error) { if (error.status !== 404) throw error; }
 }
 
-async function candidate({github, context, core, requestedTag}) {
+function promotionReceipt(runId, release) {
+  if (!Number.isSafeInteger(runId) || runId < 1) throw Error('Expected a GitHub Actions run ID');
+  return `<!-- distribution-promotion run=${runId} release=${release.id} tag=${release.tag_name} sha=${release.target_commitish} -->`;
+}
+
+async function candidate({github, context, core, requestedTag, runAttempt = process.env.GITHUB_RUN_ATTEMPT}) {
   const repo = context.repo, api = github.rest.repos;
+  const previous = await optional(api.getLatestRelease(repo));
+  // A rerun retains its run ID. Recover the deployment output if the original run stopped after switching latest.
+  if (Number(runAttempt) > 1 && previous && !previous.draft && !previous.prerelease &&
+      (!requestedTag || requestedTag === previous.tag_name) &&
+      previous.body?.split('\n').includes(promotionReceipt(context.runId, previous))) {
+    version(previous.tag_name);
+    const sha = await commitForTag(github, repo, previous.tag_name);
+    if (sha !== previous.target_commitish) throw Error('Promoted distribution source changed: ' + previous.tag_name);
+    return {tag: previous.tag_name, sha, release: previous, alreadyPromoted: true};
+  }
   const head = (await api.getBranch({...repo, branch: 'main'})).data.commit.sha;
   const file = (await api.getContent({...repo, path: 'release-manifest.template.json', ref: head})).data;
   const tag = JSON.parse(Buffer.from(file.content, 'base64')).distribution_tag;
   version(tag);
   if (requestedTag && tag !== requestedTag) throw Error('Requested tag is not the configured distribution: ' + requestedTag);
-  const previous = await optional(api.getLatestRelease(repo));
   if (previous && !newer(tag, previous.tag_name)) {
     core.info('No newer distribution than ' + previous.tag_name);
     return;
@@ -101,12 +115,16 @@ function verifyApk(file, project, update, sourceDir) {
   if (pins?.length !== 1 || signer !== pins[0]) throw Error('Unexpected release signer: ' + project);
 }
 
-async function promote({github, context, core, expected, sourceDir, request = fetch, checkApk = verifyApk}) {
-  const args = {github, context, core, requestedTag: expected.tag};
+async function promote({github, context, core, expected, sourceDir, runAttempt, request = fetch, checkApk = verifyApk}) {
+  const args = {github, context, core, requestedTag: expected.tag, runAttempt};
   const initial = await candidate(args);
   if (!initial) return;
   const {tag, sha, release, previous, assets} = initial;
   if (sha !== expected.sha || String(release.id) !== String(expected.id)) throw Error('Selected distribution changed');
+  if (initial.alreadyPromoted) {
+    core.info('Resuming deployment of ' + tag + ' promoted by this workflow run');
+    return true;
+  }
   const repo = context.repo, publicFile = name => readPublic(repo, tag, assets.get(name), request);
   const [manifestName, archive, archiveSum, sbom, sbomSum] = sourceFiles(tag);
   const source = JSON.parse(await publicFile(manifestName));
@@ -158,7 +176,8 @@ async function promote({github, context, core, expected, sourceDir, request = fe
   }
   const marker = '\n<!-- mobile-production-status -->';
   const body = (fresh.release.body || '').split(marker)[0] + marker +
-    `\n\nMobile ${status.version}: Android **${status.android}**, iOS **${status.ios}**.\n`;
+    `\n\nMobile ${status.version}: Android **${status.android}**, iOS **${status.ios}**.\n` +
+    promotionReceipt(context.runId, fresh.release) + '\n';
   await github.rest.repos.updateRelease({...repo, release_id: release.id, body, make_latest: 'true'});
   const latest = (await github.rest.repos.getLatestRelease(repo)).data;
   if (latest.id !== release.id || latest.tag_name !== tag) throw Error('GitHub did not confirm latest ' + tag);

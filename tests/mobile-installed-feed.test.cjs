@@ -199,3 +199,21 @@ test('any other Obtainium error still fails the job after the update JSON is wri
   const {github} = scenario(() => Promise.reject(Object.assign(Error('unavailable'), {status: 500})));
   await assert.rejects(advanceInstalledFeed({github, context: {repo}, core: {info() {}, warning() {}, summary: {addHeading() { return this; }, addRaw() { return this; }, write: async () => {}}}}), /unavailable/);
 });
+
+test('a queued mobile writer selects the distribution promoted before its turn', async () => {
+  const {github, latest: old, names, releases} = scenario();
+  const previousIds = old.assets.map(item => item.id);
+  const promoted = {id: 11, tag_name: 'v29.1.0', draft: false, prerelease: false, assets: []};
+  for (const item of old.assets) asset(promoted, item.name, asset.blobs[item.id]);
+  releases.push(promoted);
+  github.rest.repos.getLatestRelease = async () => ({data: promoted});
+
+  await advanceInstalledFeed({github, context: {repo}, core: {info() {}}});
+  assert.deepEqual(old.assets.map(item => item.id), previousIds);
+  for (const apk of names) {
+    const manifest = promoted.assets.find(item => item.name === apk.replace(/\.apk$/, '.json'));
+    const update = JSON.parse(asset.blobs[manifest.id]);
+    assert.equal(update.versionCode, apk.endsWith('client.apk') ? catalog.client.versionCode : catalog.family.versionCode);
+    assert.equal(update.apk, `https://github.com/${repo.owner}/${repo.repo}/releases/download/${tag}/${apk}`);
+  }
+});
