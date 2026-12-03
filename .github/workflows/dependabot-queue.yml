@@ -4,8 +4,9 @@ name: Dependabot queue
 # identity is stored, and the next one is reopened when the active request is gone.
 # The decision script is the copy on main, never the code from the dependency PR.
 on:
-  pull_request_target:
-    types: [opened, reopened, closed, synchronize]
+  workflow_run:
+    workflows: [Autonomous audit]
+    types: [requested]
   push:
     branches: [main]
   schedule:
@@ -18,12 +19,18 @@ permissions:
   checks: read
   actions: write
 
-concurrency:
-  group: dependabot-queue
-  cancel-in-progress: false
-
 jobs:
   intake:
+    # Audit is a wake-up only. Intake re-reads queue state and PRs from the repository API.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.path == '.github/workflows/autonomous-audit.yml' &&
+        github.event.workflow_run.head_repository.id == github.event.repository.id))
+    concurrency:
+      group: dependabot-queue
+      cancel-in-progress: false
     name: One dependency update at a time
     runs-on: ubuntu-24.04
     steps:
@@ -31,6 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          persist-credentials: false
           sparse-checkout: |
             scripts/dependabot-queue.cjs
             docs/dependabot-queue.json

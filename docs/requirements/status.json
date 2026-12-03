@@ -3409,10 +3409,15 @@
     "note": "В scripts/audit/ — проверка реестра требований и реестра провайдеров; остальные проверки — в scripts/check-*.py и CI."
   },
   "REQ-QA-0021": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
+    "status": "PASS",
+    "evidence": [
+      "docs/SCREENSHOT_COVERAGE.md",
+      "scripts/audit/check_screenshots.py",
+      "tests/test_screenshots.py",
+      "scripts/audit/run_full_audit.py"
+    ],
     "platforms": "all products",
-    "note": "docs/SCREENSHOT_COVERAGE.md ещё нет."
+    "note": "Реестр сопоставляет сохранённые изображения с продуктами и сценариями, сверяет размеры и SHA-256, перечисляет побайтные дубликаты и ограничения. Самостоятельные требования к визуальным сценариям и метаданным каждой съёмки оцениваются отдельно."
   },
   "REQ-QA-0025": {
     "status": "PARTIAL",

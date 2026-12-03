@@ -124,7 +124,10 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
         assert label in header
     assert status['REQ-DOC-0003']['status'] == 'PASS'
     assert 'docs/INDEX.md' in status['REQ-DOC-0003']['evidence']
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 230
+    assert status['REQ-QA-0021']['status'] == 'PASS'
+    assert 'docs/SCREENSHOT_COVERAGE.md' in status['REQ-QA-0021']['evidence']
+    assert 'REQ-QA-0021' in journal
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 231
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

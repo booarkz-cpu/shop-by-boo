@@ -14,6 +14,8 @@ A VPN subscription shop for your Remnawave panel. Customers buy access in Telegr
 
 Changes on `main` reach the distribution after acceptance and publication of a new tag. [Release criteria](docs/RELEASE_READINESS.md)
 
+Distribution **v29.1.0** is in preparation. It updates payment and server monitoring, resumes interrupted release uploads, and adds an inventory of interface screenshots. [Changes and migration steps (in Russian)](docs/ru/RELEASE_V29_1_0.md) · [Release progress](https://github.com/booarkz-cpu/shop-by-boo/issues/541)
+
 ## Download the mobile apps
 
 **[Download the latest mobile apps](https://github.com/booarkz-cpu/shop-by-boo/releases?q=mobile-v)**. Each mobile release includes the APKs, iOS packages and their SHA-256 checksums. The tables below are that release: Shop and Lucy Admin 3.9.2 (3920), Client 1.10.3 (1103).

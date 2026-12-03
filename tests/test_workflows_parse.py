@@ -18,6 +18,29 @@ def test_there_are_workflows():
     assert len(WORKFLOWS) > 10
 
 
+def test_dependency_queue_uses_a_read_only_pr_signal_and_only_trusted_main_code():
+    audit_file = next(path for path in WORKFLOWS if path.name == "autonomous-audit.yml")
+    queue_file = audit_file.with_name("dependabot-queue.yml")
+    audit = yaml.load(audit_file.read_text(), Loader=yaml.BaseLoader)
+    queue = yaml.load(queue_file.read_text(), Loader=yaml.BaseLoader)
+    assert set(audit['on']['pull_request']['types']) == {'opened', 'reopened', 'synchronize', 'closed'}
+    assert audit['permissions'] == {'contents': 'read'}
+    assert "github.event.action != 'closed'" in audit['jobs']['audit']['if']
+    assert set(queue['on']) == {'workflow_run', 'push', 'schedule', 'workflow_dispatch'}
+    assert queue['on']['workflow_run'] == {'workflows': [audit['name']], 'types': ['requested']}
+    assert queue['on']['push']['branches'] == ['main']
+    intake = queue['jobs']['intake']
+    for boundary in ("github.ref == 'refs/heads/main'", "github.event.workflow_run.event == 'pull_request'",
+                     "github.event.workflow_run.path == '.github/workflows/autonomous-audit.yml'",
+                     'github.event.workflow_run.head_repository.id == github.event.repository.id'):
+        assert boundary in intake['if']
+    assert intake['concurrency'] == {'group': 'dependabot-queue', 'cancel-in-progress': 'false'}
+    steps = intake['steps']
+    assert [step['uses'].split('@')[0] for step in steps] == ['actions/checkout', 'actions/github-script']
+    assert steps[0]['with']['ref'] == 'main' and steps[0]['with']['persist-credentials'] == 'false'
+    assert 'context.payload' not in steps[1]['with']['script']
+
+
 def test_promtool_uses_one_pinned_image_for_both_rule_checks():
     ci = next(path for path in WORKFLOWS if path.name == "ci.yml")
     steps = yaml.safe_load(ci.read_text(encoding="utf-8"))["jobs"]["compose"]["steps"]

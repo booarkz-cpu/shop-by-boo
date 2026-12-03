@@ -3,7 +3,13 @@
 The set is rebuilt by ``apps/lucy-admin/web/scripts/screenshots-catalog.mjs`` (Playwright on the browser fixture with demo data);
 numbers of existing sections are kept, new sections get the next numbers."""
 import re
+import runpy
+import shutil
+import subprocess
+
+import pytest
 from pathlib import Path
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOTS = ROOT / "screenshots/admin_panel"
@@ -36,10 +42,39 @@ def test_readme_images_exist():
                 assert (path.parent / ref).is_file(), f"{doc}: {ref} is missing"
 
 
+def test_checkout_receipt_has_its_own_screenshot():
+    cabinet = ROOT / "screenshots/storefront_user"
+    overview = (cabinet / "03_overview.png").read_bytes()
+    receipt = (cabinet / "05_checkout_success.png").read_bytes()
+    assert receipt != overview, "checkout receipt was replaced by the account overview"
+
+
+def test_catalog_png_pixels_decode():
+    audit = runpy.run_path(str(ROOT / "scripts/audit/check_screenshots.py"))
+    tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0"))
+    files = {path for _, pattern, _ in audit["GROUPS"] for path in ROOT.glob(pattern)
+             if path.relative_to(ROOT).as_posix() in tracked}
+    for path in sorted(files):
+        with Image.open(path) as image:
+            assert image.format == "PNG", path
+            image.load()
+
+
+def test_screenshot_tag_uses_capture_revision_and_imports_its_inventories():
+    import yaml
+
+    workflow = yaml.safe_load((ROOT / '.github/workflows/mobile-screenshots.yml').read_text())
+    steps = workflow['jobs']['commit']['steps']
+    checkout = next(step for step in steps if step.get('uses', '').startswith('actions/checkout@'))
+    assert checkout['with']['ref'] == '${{ github.sha }}'
+    script = next(step['run'] for step in steps if 'git push origin' in step.get('run', ''))
+    notice = next(line for line in script.splitlines() if '::notice title=screenshots::' in line)
+    for path in ('screenshots', 'docs/SCREENSHOT_COVERAGE.md', 'docs/PROJECT_FILE_MAP.md'):
+        assert path in notice.split('git checkout $tag -- ', 1)[1].strip('"').split()
+
+
 def test_regenerating_gallery_preserves_the_landing_page(tmp_path):
     import json
-    import shutil
-    import subprocess
     import sys
 
     script = Path("scripts/screenshots/readme_admin.py")
@@ -58,3 +93,37 @@ def test_regenerating_gallery_preserves_the_landing_page(tmp_path):
     assert after.split(end)[1] == before.split(end)[1]
     assert f"![Обзор](admin_panel/{shot})" in after and (SHOTS / shot).is_file()
     assert (tmp_path / "README.md").read_bytes() == (ROOT / "README.md").read_bytes()
+
+
+def test_inventory_counts_identical_tracked_frames_once_and_ignores_local_captures(tmp_path, monkeypatch):
+    render = runpy.run_path(str(ROOT / "scripts/audit/check_screenshots.py"))["render"]
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    group = tmp_path / "screenshots"
+    group.mkdir()
+    source = ROOT / "screenshots/storefront_user/03_overview.png"
+    for name in ("first.png", "copy.png", "untracked.png"):
+        shutil.copyfile(source, group / name)
+    scenario = tmp_path / "scenario.js"
+    scenario.touch()
+    subprocess.run(["git", "add", "screenshots/first.png", "screenshots/copy.png", "scenario.js"], cwd=tmp_path, check=True)
+    monkeypatch.setitem(render.__globals__, "GROUPS", (("Кабинет", "screenshots/*.png", "scenario.js"),))
+    output = render(tmp_path)
+    assert output == render(tmp_path)
+    assert "| Кабинет | 2 | 1440×900 (2) |" in output
+    assert "screenshots/copy.png" in output and "screenshots/first.png" in output
+    assert "untracked.png" not in output
+    damaged = bytearray(source.read_bytes())
+    damaged[damaged.index(b"IDAT") + 4] ^= 1
+    (group / "first.png").write_bytes(damaged)
+    with pytest.raises(ValueError, match="Invalid PNG: screenshots/first.png"):
+        render(tmp_path)
+    (group / "first.png").write_bytes(b"invalid screenshot")
+    with pytest.raises(ValueError, match="Invalid PNG"):
+        render(tmp_path)
+    shutil.copyfile(source, group / "first.png")
+    (group / "new-client").mkdir()
+    extra = group / "new-client/home.png"
+    shutil.copyfile(source, extra)
+    subprocess.run(["git", "add", "screenshots/new-client/home.png"], cwd=tmp_path, check=True)
+    with pytest.raises(ValueError, match="Unclassified screenshot: screenshots/new-client/home.png"):
+        render(tmp_path)
