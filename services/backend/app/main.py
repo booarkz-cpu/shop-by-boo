@@ -843,21 +843,19 @@ async def claim_trial(payload:TrialIn,request:Request,db:AsyncSession=Depends(ge
     # Serialize trial claims per user; the UNIQUE constraint remains the final
     # database invariant, while this prevents duplicate grants under concurrency.
     await _advisory_lock(db, 720000000 + int(user.id))
-    from .lucy_plans import (
-        TRIAL_ACTIVE_SUBSCRIPTION, TRIAL_USED, ongoing_subscription_query, trial_days, trial_grant_query, trial_plan,
-    )
-    if await db.scalar(trial_grant_query(user.id)) is not None:
-        raise HTTPException(409, TRIAL_USED)
+    from . import lucy_plans
+    if await db.scalar(lucy_plans.trial_grant_query(user.id)) is not None:
+        raise HTTPException(409, lucy_plans.TRIAL_USED)
     from .remnawave_events import trial_guard
     trial_ip_hash=await trial_guard(db,user,_client_ip(request))
-    if await db.scalar(ongoing_subscription_query(user.id).with_for_update()) is not None:
-        raise HTTPException(409, TRIAL_ACTIVE_SUBSCRIPTION)
-    plan=await trial_plan(db,payload.plan_id)  # v28.63.0: only the trial plan (Lucy Mini) once the owner set one
+    if await db.scalar(lucy_plans.ongoing_subscription_query(user.id).with_for_update()) is not None:
+        raise HTTPException(409, lucy_plans.TRIAL_ACTIVE_SUBSCRIPTION)
+    plan=await lucy_plans.trial_plan(db,payload.plan_id)  # v28.63.0: only the trial plan (Lucy Mini) once the owner set one
     from .tariff_api import linked_constructor_id
     if await linked_constructor_id(db, plan.id):
         raise HTTPException(400,"Пробный период для конструктора недоступен")
     max_days=max(1,min(int(settings.trial_max_days or 3),30))
-    days=trial_days(plan,int(payload.days),max_days)
+    days=lucy_plans.trial_days(plan,int(payload.days),max_days)
     target=await reserve_target(db,user,plan.id,{})
     now=datetime.utcnow(); grant=TrialGrant(user_id=user.id,subscription_id=target.id,plan_id=plan.id,days=days,
         traffic_limit_gb_snapshot=plan.traffic_limit_gb,device_limit_snapshot=plan.device_limit,
