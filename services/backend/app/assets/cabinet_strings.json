@@ -575,6 +575,14 @@
   "en": "Trial activated",
   "uk": "Пробний період активовано"
  },
+ "Пробный период недоступен при действующей подписке": {
+  "en": "The free trial is unavailable while you have an active subscription.",
+  "uk": "Пробний період недоступний, поки у вас діє підписка."
+ },
+ "Пробный период уже использован": {
+  "en": "You have already used your free trial.",
+  "uk": "Ви вже використали пробний період."
+ },
  "Провайдер оплаты": {
   "en": "Payment provider",
   "uk": "Провайдер оплати"

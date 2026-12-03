@@ -92,6 +92,22 @@ test('the owner creates the Lucy tariffs and the trial is offered on Lucy Mini o
   await expect(trial).toContainText('Lucy Mini');
   await expect(trial).toContainText('1 устр.');
   await expect(trial.locator('article')).toHaveCount(1);
+  await cabinet.setViewportSize({width: 1280, height: 800});
+  // An ongoing secondary subscription or a previous trial can block this account even when the shop offers Lucy Mini.
+  for (const reason of ['Пробный период недоступен при действующей подписке', 'Пробный период уже использован']) {
+    await cabinet.route('**/api/me/dashboard', async route => {
+      const response = await route.fetch();
+      await route.fulfill({response, json: {...await response.json(), trial_unavailable_reason: reason}});
+    });
+    await cabinet.reload();
+    await expect(cabinet.getByText(reason, {exact: true})).toBeVisible();
+    await expect(cabinet.getByRole('button', {name: 'Активировать пробный период'})).toHaveCount(0);
+    await nav.getByRole('button', {name: /^Тарифы$/}).click();
+    await expect(cabinet.getByRole('article', {name: 'Lucy Max'})).toBeVisible();
+    await expect(cabinet.getByRole('article', {name: 'Lucy Mini'})).toHaveCount(0);
+    await nav.getByRole('button', {name: /Пробный период/}).click();
+    await cabinet.unroute('**/api/me/dashboard');
+  }
   await cabinet.close();
 
   page.once('dialog', d => d.accept());

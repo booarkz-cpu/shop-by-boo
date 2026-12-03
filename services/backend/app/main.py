@@ -843,14 +843,15 @@ async def claim_trial(payload:TrialIn,request:Request,db:AsyncSession=Depends(ge
     # Serialize trial claims per user; the UNIQUE constraint remains the final
     # database invariant, while this prevents duplicate grants under concurrency.
     await _advisory_lock(db, 720000000 + int(user.id))
-    if await db.scalar(select(TrialGrant).where(TrialGrant.user_id==user.id)): raise HTTPException(409,"Пробный период уже использован")
+    from .lucy_plans import (
+        TRIAL_ACTIVE_SUBSCRIPTION, TRIAL_USED, ongoing_subscription_query, trial_days, trial_grant_query, trial_plan,
+    )
+    if await db.scalar(trial_grant_query(user.id)) is not None:
+        raise HTTPException(409, TRIAL_USED)
     from .remnawave_events import trial_guard
     trial_ip_hash=await trial_guard(db,user,_client_ip(request))
-    now=datetime.utcnow()
-    active_sub=(await db.execute(select(Subscription).where(Subscription.user_id==user.id, Subscription.lifecycle_status.in_(["active","cancel_scheduled","grace"]), or_(Subscription.expires_at.is_(None), Subscription.expires_at>now)).limit(1).with_for_update())).scalar_one_or_none()
-    if active_sub:
-        raise HTTPException(409,"Пробный период недоступен при действующей подписке")
-    from .lucy_plans import trial_days, trial_plan
+    if await db.scalar(ongoing_subscription_query(user.id).with_for_update()) is not None:
+        raise HTTPException(409, TRIAL_ACTIVE_SUBSCRIPTION)
     plan=await trial_plan(db,payload.plan_id)  # v28.63.0: only the trial plan (Lucy Mini) once the owner set one
     from .tariff_api import linked_constructor_id
     if await linked_constructor_id(db, plan.id):
