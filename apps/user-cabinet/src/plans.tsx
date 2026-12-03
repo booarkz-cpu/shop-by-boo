@@ -50,6 +50,10 @@ function salePrice(plan: SalePlan) {
   return plan.final_price ?? plan.price;
 }
 
+function perDeviceCents(price: number, devices: number) {
+  return Math.round(Math.round(price * 100) / devices);
+}
+
 function catalogOffers(plans: SalePlan[], trialPlan?: TrialPlan | null) {
   return [
     ...(trialPlan ? [{
@@ -81,7 +85,6 @@ function describeOffer(offer: Offer, max: SalePlan | undefined, lang: Lang, prom
   else if (offer.devices && offer.devices >= 2) introduction = text("Подключите телефон и ноутбук по одной подписке.");
 
   // Advertise the comparison only for the named pair, the same term, and a visible saving at currency precision.
-  const perDeviceCents = (price: number, devices: number) => Math.round(Math.round(price * 100) / devices);
   const cheaper = offer.name === "Lucy Ultra" && offer.price !== null && offer.devices && max?.device_limit &&
     max.duration_days === offer.days && !promo.trim() &&
     perDeviceCents(offer.price, offer.devices) < perDeviceCents(salePrice(max), max.device_limit);
@@ -109,7 +112,7 @@ function PlanComparison({offers, currency}: {offers: Offer[]; currency: string})
               <td>{offer.devices ?? "—"}</td>
               <td>{offer.traffic || "Безлимит"}</td>
               <td>{offer.price === null ? "Бесплатно" : `${numbers.format(offer.price)} ${currency}`}</td>
-              <td>{offer.price !== null && offer.devices ? `${numbers.format(offer.price / offer.devices)} ${currency}` : "—"}</td>
+              <td>{offer.price !== null && offer.devices ? `${numbers.format(perDeviceCents(offer.price, offer.devices) / 100)} ${currency}` : "—"}</td>
             </tr>
           ))}</tbody>
         </table>

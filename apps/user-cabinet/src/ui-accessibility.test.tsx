@@ -72,6 +72,24 @@ it('compares the configured trial and current sale terms, including regional and
   expect(screen.queryByText("Сравнить тарифы")).to.equal(null);
 });
 
+it('rounds per-device amounts to the same cents in the comparison table and saving claim', () => {
+  const max = {id: 2, name: "Lucy Max", duration_days: 30, device_limit: 6, traffic_limit_gb: null, price: 100.35};
+  const ultra = {...max, id: 3, name: "Lucy Ultra", device_limit: 8, price: 133.76};
+  const view = render(<Plans {...checkout} plans={[max, ultra]} />);
+  fireEvent.click(screen.getByText("Сравнить тарифы"));
+  const table = within(screen.getByRole("table", {name: "Сравнение тарифов"}));
+  const unitPrice = (name: string) => within(table.getByRole("row", {name: new RegExp(name)})).getAllByRole("cell").at(-1)?.textContent;
+  // 100.35 / 6 = 16.725 before rounding to the nearest cent.
+  expect(unitPrice(max.name)).to.equal("16,73 EUR");
+  expect(unitPrice(ultra.name)).to.equal("16,72 EUR");
+  const saving = "За устройство дешевле, чем Lucy Max.";
+  expect(screen.getByRole("article", {name: ultra.name}).textContent).to.include(saving);
+
+  view.rerender(<Plans {...checkout} plans={[max, {...ultra, price: 133.84}]} />);
+  expect(unitPrice(ultra.name)).to.equal("16,73 EUR");
+  expect(screen.getByRole("article", {name: ultra.name}).textContent).not.to.include(saving);
+});
+
 it('shows independent descriptions and plain text from current limits, with a price claim only for comparable Lucy offers', () => {
   const trial = {id: 1, name: "Тест владельца", days: 2, device_limit: 1, traffic_limit_gb: 8};
   const max = {id: 2, name: "Lucy Max", duration_days: 30, device_limit: 2, traffic_limit_gb: null, price: 300};
