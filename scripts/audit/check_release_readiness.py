@@ -19,13 +19,19 @@ PUBLISHED_TAG = "v29.1.0"
 ISSUE_541_PREVIOUS_TAG = "v28.161.0"
 ISSUE_541_TAG = "v29.1.0"
 ISSUE_541_TREE_SHA256 = "097ed59e070db922f3f72c5081249b9fb098be068b93c30e06dbf253d7bffa8a"
+# https://github.com/booarkz-cpu/shop-by-boo/issues/558#issuecomment-7379542904
+ISSUE_558_PREVIOUS_TAG = "v29.1.0"
+ISSUE_558_TAG = "v29.2.0"
+ISSUE_558_TREE_SHA256 = "5653d0e7f380c02eec7c94945ae6af3b72b55a0c00560ea2e513eaba32ee749a"
 ACCEPTED = {"PASS", "NOT_APPLICABLE", "RETIRED_BY_OWNER"}
 STATES = ACCEPTED | {"PARTIAL", "FAIL", "NOT_IMPLEMENTED", "NOT_TESTED", "BLOCKED_EXTERNAL",
                      "BLOCKED_SECRETS", "SOURCE_UNAVAILABLE"}
 FLAGS = ("production_ready", "full_function_transfer", "production_e2e_verified", "signed")
 
 
-def candidate_tree_digest(root: Path, tree: str = "HEAD") -> str:
+def candidate_tree_digest(root: Path, tree: str = "HEAD", *, issue: int = 541) -> str:
+    """Hash the candidate tree with only the selected decision's checksum value blanked."""
+    declaration = f"ISSUE_{issue:d}_TREE_SHA256".encode("ascii")
     entries = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--full-tree", tree], cwd=root)
     policy = b"scripts/audit/check_release_readiness.py"
     digest = hashlib.sha256()
@@ -36,8 +42,8 @@ def candidate_tree_digest(root: Path, tree: str = "HEAD") -> str:
         if path == policy:
             mode, kind, oid = header.split()
             source = subprocess.check_output(["git", "cat-file", "blob", oid], cwd=root)
-            normalized, count = re.subn(rb'(?m)^ISSUE_541_TREE_SHA256 = "[0-9a-f]{64}"$',
-                                        b'ISSUE_541_TREE_SHA256 = ""', source)
+            normalized, count = re.subn(rb"(?m)^" + declaration + rb' = "[0-9a-f]{64}"$',
+                                        declaration + b' = ""', source)
             if count != 1:
                 raise ValueError("Invalid distribution acceptance checksum declaration")
             header = b" ".join((mode, kind, hashlib.sha256(normalized).hexdigest().encode("ascii")))
@@ -104,12 +110,17 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     if args.new_release_only and report["distribution_tag"] == args.published_tag:
         print("Existing immutable published tag: no new release is authorized by this exception.")
         return 0
-    if (args.new_release_only and args.published_tag == ISSUE_541_PREVIOUS_TAG
-            and report["distribution_tag"] == ISSUE_541_TAG):
+    approvals = {
+        (ISSUE_541_PREVIOUS_TAG, ISSUE_541_TAG): (541, ISSUE_541_TREE_SHA256),
+        (ISSUE_558_PREVIOUS_TAG, ISSUE_558_TAG): (558, ISSUE_558_TREE_SHA256),
+    }
+    approval = approvals.get((args.published_tag, report["distribution_tag"]))
+    if args.new_release_only and approval is not None:
+        issue, accepted_digest = approval
         try:
             subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root, check=True)
-            if candidate_tree_digest(root) == ISSUE_541_TREE_SHA256:
-                print("Issue #541: owner accepted these distribution files for v29.1.0.")
+            if candidate_tree_digest(root, issue=issue) == accepted_digest:
+                print(f"Issue #{issue}: owner accepted these distribution files for {report['distribution_tag']}.")
                 return 0
         except (OSError, ValueError, subprocess.CalledProcessError) as exc:
             print(f"Cannot verify the accepted candidate: {exc}", file=sys.stderr)
