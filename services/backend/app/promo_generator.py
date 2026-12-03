@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .csv_export import spreadsheet_cell
 from .db import get_db
 from .models import PromoCode
 from .security import require_permission
@@ -69,9 +70,11 @@ async def export_promo_codes(prefix: str = "", db: AsyncSession = Depends(get_db
         query = query.where(PromoCode.code.like(f"{prefix.upper()}-%"))
     rows = (await db.execute(query)).scalars().all()
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv.writer(out, quoting=csv.QUOTE_ALL)
     writer.writerow(["code", "kind", "value", "used", "limit", "ends_at", "enabled"])
     for x in rows:
-        writer.writerow([x.code, x.kind, str(x.value), x.used_count, x.usage_limit or "", x.ends_at.isoformat() if x.ends_at else "", int(x.enabled)])
+        writer.writerow([spreadsheet_cell(value) for value in (
+            x.code, x.kind, x.value, x.used_count, x.usage_limit or "", x.ends_at.isoformat() if x.ends_at else "", int(x.enabled)
+        )])
     return Response(out.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": 'attachment; filename="promo-codes.csv"', "Cache-Control": "private, no-store"})

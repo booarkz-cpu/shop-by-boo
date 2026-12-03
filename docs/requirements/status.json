@@ -1548,9 +1548,13 @@
     "note": "После операции проверяются состояние в панели и открытый порт; Xray Checker проверяет подключение по расписанию. Проверки настоящим клиентом сразу после операции нет."
   },
   "REQ-ADMIN-0001": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
-    "note": "Идентификатор продукта `lucy-admin` из мастер-промпта в коде и документации не используется: панель называется «панель администратора»."
+    "status": "PASS",
+    "evidence": [
+      "docs/architecture/SYSTEM_OVERVIEW.md",
+      "apps/lucy-admin",
+      "tests/test_product_ids.py"
+    ],
+    "note": "01.12.2026. Идентификатор lucy-admin записан в docs/architecture/SYSTEM_OVERVIEW.md и совпадает с каталогом apps/lucy-admin. Это только идентификатор продукта, не полнота модулей панели."
   },
   "REQ-ADMIN-0002": {
     "status": "PARTIAL",
@@ -2045,9 +2049,13 @@
     "note": "Правило честности записано, тексты обещают только условия тарифов. Автоматической проверки всех текстов интерфейсов на лишние обещания нет."
   },
   "REQ-SHOP-0001": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
-    "note": "Идентификатор продукта `vpn-shop` из мастер-промпта в коде и документации не используется."
+    "status": "PASS",
+    "evidence": [
+      "docs/architecture/SYSTEM_OVERVIEW.md",
+      "apps/vpn-shop",
+      "tests/test_product_ids.py"
+    ],
+    "note": "01.12.2026. Идентификатор vpn-shop записан в docs/architecture/SYSTEM_OVERVIEW.md и совпадает с каталогом apps/vpn-shop. Это только идентификатор продукта, не объём магазина из REQ-SHOP-0002."
   },
   "REQ-SHOP-0002": {
     "status": "PARTIAL",
@@ -2930,13 +2938,24 @@
     "platforms": "services/backend/API, server"
   },
   "REQ-MIG-0018": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/MONOREPO_LAYOUT.md",
-      "docs/OWNER_DECISIONS.md"
+      "docs/OWNER_DECISIONS.md",
+      "apps/vpn-client/android/app/build.gradle.kts",
+      "scripts/build-ios-packages.sh",
+      "services/backend/alembic/env.py",
+      "services/support-pro/alembic/env.py",
+      "tests/test_layout_stage4.py",
+      "tests/test_layout_stage5.py",
+      ".github/workflows/ci.yml",
+      ".github/workflows/mobile-release.yml"
     ],
-    "platforms": "all products",
-    "note": "План перекладки по структуре промпта без пустых модулей и с сохранением самостоятельных сборок (решение владельца № 14, 2026-11-14); этапы выполняются выпусками."
+    "note": "25.11.2026. Действующие приложения и сервисы перенесены по решению №14. Сохранены отдельные Android, iOS и web-сборки, сервисная принадлежность миграций и переходники обновления. В MONOREPO_LAYOUT приведены PR #351, точные SHA, 20/20 CI и 3/3 упаковки на слиянии и тегах v28.158.0 и v28.161.0, а также опубликованные артефакты трёх продуктов. Искусственные приложения для отсутствующих платформ не создавались.",
+    "release_evidence": [
+      "https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v28.158.0",
+      "https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v28.161.0"
+    ]
   },
   "REQ-MIG-0019": {
     "status": "PASS",
@@ -3145,10 +3164,20 @@
     "evidence": [
       "docs/SBOM_AND_LICENSES.md",
       "THIRD_PARTY_NOTICES.md",
-      "scripts/ci/check-licenses.py"
+      "scripts/ci/check-licenses.py",
+      ".github/workflows/ci.yml",
+      ".github/workflows/publish-release.yml",
+      "scripts/ci/android-sbom.gradle",
+      "scripts/ci/android-sbom.py",
+      "scripts/ci/check-sbom.py",
+      "scripts/package-distribution.py",
+      "scripts/ci/merge-cyclonedx.py",
+      "scripts/publish-github-release.cjs",
+      "tests/test_sbom_release.py",
+      "tests/test_android_sbom.py"
     ],
     "platforms": "all products",
-    "note": "SBOM CycloneDX и проверка лицензий в CI; зависимостей Android-приложений в SBOM нет (нет gradle.lockfile), SBOM не прикреплён к выпуску файлом."
+    "note": "Кандидат объединяет Trivy, проверенные Gradle-графы трёх Android-приложений и встроенные Xray AAR, JNI и Go. Для JSON проверяются коммит, размер и SHA-256. Статус PARTIAL до успешной приёмки CI, публикации и проверки обоих SBOM-файлов следующего выпуска и условий распространения именованных лицензий."
   },
   "REQ-DOC-0025": {
     "status": "PASS",
@@ -3375,10 +3404,15 @@
     "note": "В scripts/audit/ — проверка реестра требований и реестра провайдеров; остальные проверки — в scripts/check-*.py и CI."
   },
   "REQ-QA-0021": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
+    "status": "PASS",
+    "evidence": [
+      "docs/SCREENSHOT_COVERAGE.md",
+      "scripts/audit/check_screenshots.py",
+      "tests/test_screenshots.py",
+      "scripts/audit/run_full_audit.py"
+    ],
     "platforms": "all products",
-    "note": "docs/SCREENSHOT_COVERAGE.md ещё нет."
+    "note": "Реестр сопоставляет сохранённые изображения с продуктами и сценариями, сверяет размеры и SHA-256, перечисляет побайтные дубликаты и ограничения. Самостоятельные требования к визуальным сценариям и метаданным каждой съёмки оцениваются отдельно."
   },
   "REQ-QA-0025": {
     "status": "PARTIAL",
@@ -3502,7 +3536,7 @@
       "docs/MONOREPO_LAYOUT.md"
     ],
     "platforms": "all products",
-    "note": "Структура по промпту — этапы 1–3 перенесены (клиент, мобильные приложения, веб-панель, кабинет, Mini App); этапы 4–5 (infrastructure/, services/) впереди."
+    "note": "Этапы 1–5 структуры реализованы до v28.158.0. Независимые сборки и переходники подтверждены для REQ-MIG-0018. Полная приёмка общего API, контрактов, границ данных и сохранности при обновлении установленной системы учитывается отдельно."
   },
   "REQ-GOV-0076": {
     "status": "PARTIAL",
@@ -3520,10 +3554,24 @@
     "note": "docs/PROJECT_BALANCED_DEVELOPMENT.md, PROJECT_WORKLOAD_MATRIX.md, PROJECT_COMPLETION_MATRIX.md ещё нет."
   },
   "REQ-GOV-0007": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
+    "status": "PASS",
+    "evidence": [
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_full_audit.py"
+    ],
     "platforms": "all products",
-    "note": "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md ещё нет."
+    "note": "01.12.2026. Файл docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md уже есть: 657 строк с колонками ID, исходная формулировка, раздел, критерии, зависимости, статус, ссылка на код, тест, доказательство, дата и версия. Статусы копируются из status.json. Дата и версия остаются «—», если строка не перепринималась отдельно: выдуманная дата приёмки не подставляется. validate_acceptance_inventory отклоняет пропуск, дубль и расхождение формулировки. Прежняя пометка «файла ещё нет» была устаревшей."
+  },
+  "REQ-GOV-0008": {
+    "status": "PASS",
+    "evidence": [
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_full_audit.py"
+    ],
+    "platforms": "all products",
+    "note": "01.12.2026. Заголовок чеклиста содержит одиннадцать полей: ID, исходная формулировка, раздел, критерии, зависимости, статус, ссылка на код, тест, доказательство, дата и версия. validate_acceptance_inventory отклоняет строку не из одиннадцати ячеек. Дата и версия в строке остаются «—», если эта строка не перепринималась отдельно."
   },
   "REQ-GOV-0015": {
     "status": "NOT_IMPLEMENTED",
@@ -4600,5 +4648,180 @@
       "docs/wiki/uk/Troubleshooting.md"
     ],
     "note": "В репозитории есть инструкция по первому созданию и наполнению GitHub Wiki и диагностические страницы на трёх языках. Сверены файлы и пути ссылок. Создание, публикация и навигация в отдельной GitHub Wiki требуют самостоятельного подтверждения."
+  },
+  "REQ-DOC-0011": {
+    "status": "PASS",
+    "evidence": [
+      ".github/workflows/autonomous-audit.yml",
+      ".github/workflows/xray-core-watch.yml",
+      "scripts/audit/run_full_audit.py",
+      "scripts/mobile/xray-core-watch.py",
+      "docs/AUTONOMOUS_AUDIT.md",
+      "CI_CD_RU.md"
+    ],
+    "note": "26.11.2026. Проверены два запуска события schedule в main на назначенных GitHub-hosted Ubuntu 24.04. Аудит из PR #377 на 2cdf72092d174849b4d9fc9ae1dcd48739b5a304, run 45807443215, job 139866286052 сохранил отчёт по 657 ID и семь успешных проверок. Наблюдатель Xray с изменениями из PR #396 на 26dc21f2dac8882e33685fc0f3ff471888ce16e9, run 45819915923, job 139909208792 получил up-to-date для v26.11.26. В руководстве сопоставлены плановое время, начало работы runner и фактический результат. Область подтверждения — процессы репозитория на main."
+  },
+  "REQ-QA-0007": {
+    "status": "PASS",
+    "evidence": [
+      "docs/DOCKER_ACCEPTANCE.md",
+      "docker-compose.yml",
+      "docker-compose.integration.yml",
+      "docker-compose.test.yml",
+      "services/support-pro/docker-compose.yml",
+      "scripts/ci/check-compose-profiles.py",
+      "scripts/ci/restore-drill.sh",
+      "tests/test_docker_installer.py",
+      "tests/test_container_logs.py",
+      ".github/workflows/ci.yml",
+      ".github/workflows/docker.yml"
+    ],
+    "note": "Все перечисленные части Docker-аудита связаны с исполняемыми проверками: Dockerfile и multi-arch сборки, все комбинации Compose-профилей, постоянные тома и восстановление после их удаления, сети и опубликованные порты, healthcheck/dependencies, restart/read-only/non-root, окружение и обязательные секреты, чистые PostgreSQL 19/Alembic и восстановленная база, маскирование логов. Точная карта критериев и границ доказательства приведена в docs/DOCKER_ACCEPTANCE.md.",
+    "platforms": "server, CI/CD"
+  },
+  "REQ-QA-0031": {
+    "status": "PASS",
+    "evidence": [
+      "README.md",
+      "README.en.md",
+      "README.uk.md",
+      "docs/wiki/en/Mobile.md",
+      "docs/wiki/ru/Mobile.md",
+      "docs/wiki/uk/Mobile.md",
+      "scripts/audit/check-mobile-release-links.py",
+      "tests/test_download_links.py",
+      ".github/workflows/autonomous-audit.yml"
+    ],
+    "note": "27.11.2026. README.md, README.en.md, README.uk.md и три Wiki-страницы Mobile содержат постоянные ссылки releases/latest/download только на три APK, которые действительно публикует mobile-release.yml. Живая проверка GitHub API и HTTP-редиректов сверяет эти имена с последним опубликованным непререлизным выпуском, ненулевым размером и sha256 digest каждого asset. На момент приёмки v28.161.0 подтверждены corgi-lusi-android.apk (160292276 B, 84ffb596…), corgi-lusi-android-admin.apk (9760473 B, 8bdec403…) и corgi-lusi-client.apk (159049531 B, c812d056…). Проверка выполняется в Autonomous audit на каждом PR и push main.",
+    "platforms": "documentation, Android, CI/CD"
+  },
+  "REQ-QA-0061": {
+    "status": "PARTIAL",
+    "platforms": [
+      "Android client"
+    ],
+    "evidence": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Backup.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ProxyBackupSchemeTest.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt",
+      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/data/VaultTest.kt",
+      "docs/ru/new/ANDROID_CLIENT_APP.md"
+    ],
+    "note": "Восстановление копии v1 из JSON или ссылки проверяет версию, список профилей и настройки до записи. Явно пустой список допустим. JVM-регрессия охватывает повреждённые поля, тест Android проверяет сохранность зашифрованных данных и выбора сервера при повторном открытии хранилища. Добавлена регрессия прямого импорта ссылки и JSON для Android Keystore. Проверка на JVM воспроизводит потерю обновлённого профиля при позднем сетевом отказе и проверяет сохранность последнего списка и выбора сервера, учёт повторных попыток и отсутствие записи после удаления провайдера. Общее требование остаётся частично проверенным."
+  },
+  "REQ-QA-0034": {
+    "status": "PASS",
+    "platforms": [
+      "GitHub Wiki",
+      "documentation"
+    ],
+    "evidence": [
+      "docs/wiki/README.md",
+      "scripts/export_wiki.py",
+      "tests/test_wiki_export.py"
+    ],
+    "note": "Инструкция описывает включение Wikis, сохранение первой страницы, отдельный Git-адрес, сверку опубликованной версии и диагностику редиректа, 404 и отказов записи. Экспорт из исходников сохраняет 36 языковых страниц, общую Home и боковое меню. Регрессия проверяет переходы внутри каждого языка, смену языка, ссылки в основной репозиторий, отсутствие записи поверх существующего каталога и отказ при битой ссылке. Статус относится к инструкции и воспроизводимой подготовке страниц. Публикация на github.com учитывается отдельно."
+  },
+  "REQ-QA-0035": {
+    "status": "PASS",
+    "platforms": "documentation, Android, iOS, installation and recovery",
+    "evidence": [
+      "README.md",
+      "README.en.md",
+      "README.uk.md",
+      "docs/wiki/ru/Backup.md",
+      "docs/wiki/en/Backup.md",
+      "docs/wiki/uk/Backup.md",
+      "docs/ru/BACKUP_CURRENT.md",
+      "scripts/backup.sh",
+      "scripts/ci/restore-drill.sh",
+      "tests/test_current_documentation.py",
+      "tests/test_download_links.py"
+    ],
+    "note": "27.11.2026. Во всех трёх README доступны установка из тега выпуска, обновление, восстановление .vpb и загрузка приложений. Имена Android APK проверяются для каждого языка и сверяются с опубликованным выпуском. Описаны неподписанные iOS IPA и пакеты симулятора. Регламент проверяет контрольную сумму до расшифровки и использует pg_restore для дампов магазина и Support Pro. Регрессия на прежних инструкциях обнаружила шесть ошибочных или неполных точек входа. Приёмка относится к документации. Реальная установка на VPS и подпись iOS учитываются отдельно."
+  },
+  "REQ-DOC-0001": {
+    "status": "PASS",
+    "evidence": [
+      "README.md",
+      "README.en.md",
+      "README.uk.md",
+      "docs/ru/README.md",
+      "docs/en/README.md",
+      "docs/uk/README.md",
+      "docs/ru/new/TERMUX_GUIDE.md",
+      "screenshots/README.md",
+      "scripts/audit/check-mobile-release-links.py",
+      "tests/test_current_documentation.py",
+      "tests/test_download_links.py",
+      "tests/test_release_tooling.py",
+      "tests/test_screenshots.py"
+    ],
+    "note": "27.11.2026: полный README принят PR #508. Проверены назначение, архитектура, продукты, требования, установка, обновление, Docker/VPS/Termux, семь мобильных загрузок и их SHA-256, платежи, Remnawave, админка, диагностика, безопасность и ссылки на русском, английском и украинском. PR HEAD a53a45f001c84b70390da26c9e71a90a9e6196fc: CI 45976511356 — 28/28, mobile screenshots 45976511442 — 3 успешных и 3 штатно пропущенных. Подписанный main 34a436d9aa0f25d68d93ccdacd19b339fe7623d2: семь push-процессов, 46/46 заданий успешны; основной CI 45980692980 — 28/28.",
+    "release_evidence": [
+      "v28.161.0: 33 published assets and SHA-256",
+      "PR #508 @ a53a45f001c84b70390da26c9e71a90a9e6196fc",
+      "main @ 34a436d9aa0f25d68d93ccdacd19b339fe7623d2",
+      "post-merge CI 45980692980"
+    ],
+    "platforms": "GitHub README, Web, Android, iOS"
+  },
+  "REQ-DOC-0008": {
+    "status": "PASS",
+    "evidence": [
+      "README.md",
+      "README.en.md",
+      "README.uk.md",
+      "docs/ru/new/TERMUX_GUIDE.md",
+      "docs/ru/BACKUP_CURRENT.md",
+      "docs/wiki/ru/Installation.md",
+      "docs/wiki/en/Installation.md",
+      "docs/wiki/uk/Installation.md",
+      "docs/wiki/ru/Backup.md",
+      "docs/wiki/en/Backup.md",
+      "docs/wiki/uk/Backup.md",
+      "docs/wiki/ru/Updates.md",
+      "docs/wiki/en/Updates.md",
+      "docs/wiki/uk/Updates.md",
+      "scripts/audit/check-mobile-release-links.py",
+      "tests/test_current_documentation.py",
+      "tests/test_download_links.py",
+      "tests/test_release_tooling.py",
+      "tests/test_screenshots.py"
+    ],
+    "note": "27.11.2026: критерий полного README с мобильными ссылками, установкой, обновлением и восстановлением принят PR #508. В трёх языках проверены семь опубликованных загрузок, собственные SHA-256, подписанные Android APK, неподписанные iOS IPA и ZIP симулятора, SSH host-key verification, стабильная установка v28.161.0, backup/update/isolated restore. На PR HEAD a53a45f001c84b70390da26c9e71a90a9e6196fc прошли 33 применимые проверки и 3 штатных skip; на подписанном main 34a436d9aa0f25d68d93ccdacd19b339fe7623d2 — 46/46 заданий семи push-процессов, включая CI 45980692980 и Mobile packages 45980692916.",
+    "release_evidence": [
+      "v28.161.0: seven mobile packages with per-file SHA-256",
+      "PR #508 @ a53a45f001c84b70390da26c9e71a90a9e6196fc",
+      "main @ 34a436d9aa0f25d68d93ccdacd19b339fe7623d2",
+      "post-merge Mobile packages 45980692916"
+    ],
+    "platforms": "GitHub README, Web, Android, iOS"
+  },
+  "REQ-DOC-0003": {
+    "status": "PASS",
+    "platforms": "Документация монорепозитория и исходники Wiki (RU/EN/UK)",
+    "acceptance_criteria": "В указателе есть доступное тематическое руководство для каждого из 13 пунктов строки 778 мастер-промпта.",
+    "evidence": [
+      "docs/INDEX.md",
+      "docs/architecture/SYSTEM_OVERVIEW.md",
+      "docs/INSTALLATION.md",
+      "docs/ru/new/ADMIN_PANEL_GUIDE.md",
+      "docs/ru/new/USER_CABINET_GUIDE.md",
+      "CONTRIBUTING.md",
+      "docs/wiki/ru/Payments.md",
+      "docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md",
+      "docs/ru/new/NODE_PLUGINS.md",
+      "docs/MASQUE_PANEL.md",
+      "docs/ru/MOBILE_GUIDE.md",
+      "docs/ru/BACKUP_CURRENT.md",
+      "docs/wiki/ru/Updates.md",
+      "docs/wiki/ru/Security.md",
+      "tests/test_current_documentation.py::test_guides_index_reaches_each_topic_from_the_source_requirement",
+      "tests/test_wiki_export.py",
+      "scripts/check-doc-links.py"
+    ],
+    "note": "На коммите 773b94940ed84e51f5cc16576f89d4524b517cae сверены 13 тем исходного требования, содержание целевых руководств, относительные ссылки, входы из исходников Wiki на трёх языках и их экспорт. Для инструкций установки и обновления дополнительно проверены имена параметров установщика и томов Compose. Опубликованная Wiki, реальные устройства, платежи и восстановление на VPS имеют отдельные критерии приёмки."
   }
 }

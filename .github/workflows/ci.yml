@@ -32,7 +32,7 @@ jobs:
           - arch: aarch64
             runner: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build and smoke-test native images without publishing
         env:
           EXPECTED_ARCH: ${{ matrix.arch }}
@@ -46,13 +46,54 @@ jobs:
             docker run --rm --network none --read-only --entrypoint python "local/$image:ci" -c 'import os, platform, sys, asyncpg, cryptography, PIL, yaml; assert os.getuid() == 10001; assert sys.version_info[:2] == (3, 15); assert platform.machine() == sys.argv[1]; assert not os.access("/", os.W_OK)' "$EXPECTED_ARCH"
           done
           docker run --rm --network none --read-only --entrypoint pg_dump local/backend:ci --version | grep -E 'PostgreSQL\) 19\.'
+      - name: Verify the six installer images against the release Compose file
+        run: |
+          export APP_DIR="$RUNNER_TEMP/installer-pins"
+          mkdir -p "$APP_DIR"
+          cp docker-compose.yml "$APP_DIR/"
+          echo 'INSTALL_PIN_CHECK=preserved' > "$APP_DIR/.env"
+          bash scripts/pin-images.sh
+          cp "$APP_DIR/.env" "$APP_DIR/first.env"
+          bash scripts/pin-images.sh
+          cmp "$APP_DIR/first.env" "$APP_DIR/.env"
+          grep -Fxq 'INSTALL_PIN_CHECK=preserved' "$APP_DIR/.env"
+          test "$(wc -l < "$APP_DIR/.env.images")" -eq 6
+          test "$(stat -c %a "$APP_DIR/.env")" = 600
+      - name: Check the standalone Support Pro nginx bootstrap
+        working-directory: services/support-pro
+        run: |
+          cp .env.example .env
+          export COMPOSE_PROJECT_NAME=support-nginx-ci
+          mkdir -p nginx/certbot/www/.well-known/acme-challenge
+          echo ci-probe > nginx/certbot/www/.well-known/acme-challenge/ci-probe
+          trap 'docker compose down --remove-orphans' EXIT
+          docker compose run --rm --no-deps --entrypoint sh nginx -ec '
+            test "$(id -u):$(id -g)" = "101:101"
+            grep -Eq "^[^ ]+ / [^ ]+ ro[, ]" /proc/mounts
+            grep -Eq "^CapEff:[[:space:]]+0+$" /proc/self/status
+            grep -Eq "^NoNewPrivs:[[:space:]]+1$" /proc/self/status
+            nginx -v 2>&1 | grep -Fx "nginx version: nginx/1.30.8"
+            nginx -t
+            nginx
+            trap "nginx -s quit" EXIT
+            test "$(wget -T 5 -qO- http://127.0.0.1/.well-known/acme-challenge/ci-probe)" = ci-probe
+            response=$(wget -T 5 -S -O /dev/null http://127.0.0.1/ 2>&1) && exit 1
+            printf "%s\n" "$response" | grep -E "HTTP/1\.[01] 503"
+          '
+
+      - name: Exercise Support Pro uploads with native ClamAV
+        working-directory: services/support-pro
+        run: |
+          cp .env.example .env
+          image="$(docker compose --env-file .env --profile antivirus config --images clamav)"
+          python3 ../../scripts/ci/check-support-clamav.py "$image"
 
   python315-native-arm64:
     name: Python 3.15 native ARM64 dependency smoke
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -84,7 +125,7 @@ jobs:
       matrix:
         arch: [x86_64, aarch64]
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -137,7 +178,7 @@ jobs:
           --health-timeout 5s
           --health-retries 20
       redis:
-        image: redis:8.10-alpine@sha256:71885d8cc6e42f2bc0aa2eb853bfc4be200b5108a46ac50e117ae1df0531fb80
+        image: redis:8.12-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
         ports:
           - 6379:6379
         options: >-
@@ -163,7 +204,7 @@ jobs:
       AUDIT_TEST_DATABASE_URL: postgresql+asyncpg://vpnshop:ci-password@127.0.0.1:5432/vpnshop
     steps:
       - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -194,6 +235,13 @@ jobs:
           python scripts/audit/check_release_readiness.py
           python scripts/audit/run_full_audit.py
           python scripts/audit/check_payment_provider_registry.py --check
+      - name: Require an upgrade for both apps when their shared Android engine changes
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000') || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+        env:
+          ENGINE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git fetch --no-tags --depth=1 origin "${ENGINE_BASE:-main}"
+          python scripts/mobile/xray-core-watch.py --check-against "$(git rev-parse FETCH_HEAD)"
       - name: Admin modules — which test exercises each changing route (docs/ru/new/ADMIN_VERIFICATION.md)
         env:
           MEDIA_DIR: /tmp/media
@@ -208,7 +256,7 @@ jobs:
         with:
           node-version: "26"
       - name: Release publisher invariants
-        run: node --test tests/release-publisher.test.cjs tests/dependabot-automerge.test.cjs tests/dependabot-queue.test.cjs tests/mobile-client-release.test.cjs
+        run: node --test tests/release-publisher.test.cjs tests/dependabot-automerge.test.cjs tests/dependabot-queue.test.cjs tests/mobile-client-release.test.cjs tests/mobile-publish-channel.test.cjs tests/mobile-installed-feed.test.cjs
       - name: Terminal screen model
         run: node --experimental-strip-types --test tests/terminal-screen.test.mjs
       - name: Panel survives a wrapped list and an incomplete label
@@ -218,6 +266,7 @@ jobs:
         if: matrix.shard == 1
         timeout-minutes: 5
         run: |
+          sudo bash scripts/ci/drop-microsoft-apt-feed.sh
           sudo apt-get install -y -qq nftables iproute2 >/dev/null
           sudo env "PATH=$PATH" bash scripts/ci/node-port-guard.sh
       - name: Server modules of «Установка» (guard, MSS clamp, swap) for real
@@ -225,6 +274,7 @@ jobs:
         if: matrix.shard == 1
         timeout-minutes: 8
         run: |
+          sudo bash scripts/ci/drop-microsoft-apt-feed.sh
           sudo apt-get install -y -qq nftables iproute2 iputils-ping >/dev/null
           sudo env "PATH=$PATH" bash scripts/ci/netmods-check.sh
       - name: CrowdSec module of «Установка» for real (install, ban reaches nftables, removal)
@@ -306,7 +356,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -316,6 +366,7 @@ jobs:
           ruff check services/backend scripts tests --output-format github
       - name: Spelling dictionaries (RU/EN/UK)
         run: |
+          sudo bash scripts/ci/drop-microsoft-apt-feed.sh
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends hunspell hunspell-en-us hunspell-en-gb hunspell-ru hunspell-uk
           python scripts/audit/check_spelling.py --self-test
@@ -323,7 +374,16 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
-            const open = await github.paginate(github.rest.pulls.list, {...context.repo, state: 'open', per_page: 100});
+            const listOpen = () => github.paginate(github.rest.pulls.list, {...context.repo, state: 'open', per_page: 100});
+            let open = await listOpen();
+            // Intake runs independently. Give it up to five minutes to record and defer a batch.
+            for (let remaining = 15; open.length > 1 && remaining > 0; remaining--) {
+              const outsideQueue = open.filter(pr => pr.user?.login !== 'dependabot[bot]' || !pr.head?.ref?.startsWith('dependabot/'));
+              if (outsideQueue.length > 1) break;
+              core.info(`Waiting for Dependabot intake: ${open.length} pull requests open.`);
+              await new Promise(resolve => setTimeout(resolve, 20000));
+              open = await listOpen();
+            }
             if (open.length > 1) core.setFailed('Owner policy: consolidate changes into one active PR before merging. Open: ' + open.map(pr => '#' + pr.number).join(', '));
             else core.info('Single active PR policy: ' + open.length + ' open.');
       - name: Shell scripts parse
@@ -337,7 +397,7 @@ jobs:
     name: Content, customer operations and passkeys • Chromium end-to-end
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -356,6 +416,9 @@ jobs:
       - name: Install runtime and browser
         run: |
           python -m pip install -r services/backend/requirements.txt -r services/backend/requirements-test.txt
+          # packages.microsoft.com answers 403 often enough to fail apt-get update
+          # inside `playwright install --with-deps`. Chromium does not need that feed.
+          sudo bash scripts/ci/drop-microsoft-apt-feed.sh
           cd apps/lucy-admin/web
           npm ci
           npm ci --prefix ../../user-cabinet
@@ -395,7 +458,7 @@ jobs:
     env:
       AUDIT_TEST_SUPPORT_DATABASE_URL: postgresql+asyncpg://support:ci-support-password@127.0.0.1:5432/support
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           # Match the Support Pro runtime image: dependency upgrades must pass on Python 3.15 itself.
@@ -410,7 +473,7 @@ jobs:
     name: Dependency vulnerability audit
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -440,12 +503,15 @@ jobs:
           docker run --rm -v "$PWD:/src" aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb fs --quiet --scanners vuln,secret --severity HIGH,CRITICAL --exit-code 1 /src
           mkdir -p "$RUNNER_TEMP/sbom"
           docker run --rm -v "$PWD:/src" -v "$RUNNER_TEMP/sbom:/out" aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb fs --quiet --format cyclonedx --output /out/sbom.cdx.json /src
-          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); n=len(d.get('components') or []); print(f'SBOM: {n} components'); assert n > 100" "$RUNNER_TEMP/sbom/sbom.cdx.json"
+          python -m venv "$RUNNER_TEMP/sbom-validator"
+          "$RUNNER_TEMP/sbom-validator/bin/python" -m pip install --only-binary=:all: 'cyclonedx-python-lib[json-validation]==11.13.0'
+          "$RUNNER_TEMP/sbom-validator/bin/python" scripts/ci/check-sbom.py "$RUNNER_TEMP/sbom/sbom.cdx.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: sbom
+          name: repository-sbom-input
           path: ${{ runner.temp }}/sbom/sbom.cdx.json
-          retention-days: 90
+          if-no-files-found: error
+          retention-days: 3
       - name: Dependency licences
         # A strong copyleft or source-available licence among the shipped dependencies blocks the merge
         # (scripts/ci/check-licenses.py; weak copyleft — LGPL, MPL — is allowed for a library used as is).
@@ -475,7 +541,7 @@ jobs:
         working-directory: ${{ matrix.dir }}
     steps:
       - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -500,7 +566,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validate compose
         run: |
           cp .env.example .env
@@ -519,18 +585,24 @@ jobs:
           if [ "$want" != "$pinned" ]; then echo "::notice title=postgres:19.0-alpine was rebuilt::pinned $pinned, the tag now points to $want — repin"; fi
           cp .env.test.example .env.test
           docker compose --env-file .env.test -f docker-compose.test.yml config --quiet
+          cp services/support-pro/.env.example services/support-pro/.env
+          python3 scripts/ci/check-compose-profiles.py
+      - name: Run the isolated integration entry point on PostgreSQL
+        timeout-minutes: 20
+        run: bash scripts/integration-test.sh tests/test_schema_matches_migrations.py tests/test_integration_billing_vpn.py
       - name: Prometheus alert rules
-        # v28.75.0: the alert rules are checked and unit-tested with promtool (the image of the infrastructure/monitoring stack).
+        env:
+          PROMTOOL_IMAGE: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
         run: |
-          docker run --rm -v "$PWD/infrastructure/monitoring/prometheus:/rules:ro" --entrypoint promtool prom/prometheus:v3.5.0 check rules /rules/vpnshop-alerts.yml
-          docker run --rm -v "$PWD/infrastructure/monitoring/prometheus:/rules:ro" -w /rules --entrypoint promtool prom/prometheus:v3.5.0 test rules vpnshop-alerts.test.yml
+          docker run --rm -v "$PWD/infrastructure/monitoring/prometheus:/rules:ro" --entrypoint promtool "$PROMTOOL_IMAGE" check rules /rules/vpnshop-alerts.yml
+          docker run --rm -v "$PWD/infrastructure/monitoring/prometheus:/rules:ro" -w /rules --entrypoint promtool "$PROMTOOL_IMAGE" test rules vpnshop-alerts.test.yml
 
   containers:
     name: Containers • non-root startup and Redis authentication
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Prepare isolated test configuration
         run: |
           cp .env.example .env
@@ -544,16 +616,18 @@ jobs:
           p=Path('support-pro/.env')
           p.write_text(p.read_text()+'\nSESSION_SECRET='+secrets.token_hex(32)+'\nBOT_TOKEN=123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi\n')
           PY
-      - name: Move PostgreSQL 16 data to PostgreSQL 18
+      - name: Move PostgreSQL 16 data through PostgreSQL 18 to PostgreSQL 19
         run: |
+          set -euo pipefail
           project="$(docker compose config --format json | jq -r .name)"
           old=postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
           seed(){ # volume user db
             docker volume create "${project}_$1" >/dev/null
             docker run -d --name "seed-$1" -e POSTGRES_USER="$2" -e POSTGRES_PASSWORD=seed -e POSTGRES_DB="$3" -v "${project}_$1":/var/lib/postgresql/data "$old" >/dev/null
-            for i in $(seq 1 60); do docker exec "seed-$1" pg_isready -U "$2" -d "$3" >/dev/null 2>&1 && break; sleep 2; done
-            sleep 3
-            docker exec "seed-$1" psql -U "$2" -d "$3" -v ON_ERROR_STOP=1 -c "CREATE TABLE legacy_orders(id serial PRIMARY KEY, note text, paid numeric(12,2)); INSERT INTO legacy_orders(note, paid) SELECT 'order '||g, g FROM generate_series(1,1500) g; CREATE TABLE legacy_users(id int PRIMARY KEY); INSERT INTO legacy_users SELECT generate_series(1,42);"
+            # The entrypoint's temporary init server only accepts Unix sockets.
+            for i in $(seq 1 60); do docker exec "seed-$1" pg_isready -h 127.0.0.1 -U "$2" -d "$3" >/dev/null 2>&1 && break; sleep 2; done
+            docker exec "seed-$1" pg_isready -h 127.0.0.1 -U "$2" -d "$3"
+            docker exec "seed-$1" psql -U "$2" -d "$3" -v ON_ERROR_STOP=1 -c "CREATE TABLE legacy_orders(id serial PRIMARY KEY, note text, paid numeric(12,2)); INSERT INTO legacy_orders(note, paid) SELECT current_database()||' order '||g, g FROM generate_series(1,1500) g; CREATE TABLE legacy_users(id int PRIMARY KEY); INSERT INTO legacy_users SELECT generate_series(1,42);"
             docker rm -f "seed-$1" >/dev/null
           }
           seed postgres_data vpnshop vpnshop
@@ -565,11 +639,12 @@ jobs:
           grep -q 'db: moved to PostgreSQL 19' "$RUNNER_TEMP/upgrade19.log"
           grep -q 'support_db: moved to PostgreSQL 19' "$RUNNER_TEMP/upgrade19.log"
           docker compose up -d --wait db support_db
-          test "$(docker compose exec -T db psql -U vpnshop -d vpnshop -At -c 'SELECT count(*), sum(paid) FROM legacy_orders')" = "1500|1125750.00"
-          test "$(docker compose exec -T support_db psql -U support -d support -At -c 'SELECT count(*) FROM legacy_users')" = "42"
-          docker compose exec -T db psql -U vpnshop -d vpnshop -At -c 'SHOW server_version' | grep -E '^19\.'
+          python3 scripts/ci/verify-pg-upgrade-fixture.py vpnshop 19 docker compose exec -T db psql -U vpnshop -d vpnshop
+          python3 scripts/ci/verify-pg-upgrade-fixture.py support 19 docker compose exec -T support_db psql -U support -d support
           # A second run is a no-op. PostgreSQL 16 and 18 volumes stay for rollback.
-          APP_DIR="$PWD" ROLLBACK_DIR="$RUNNER_TEMP/rollback" bash scripts/upgrade-postgres19.sh | grep -q 'db: already moved to PostgreSQL 19'
+          APP_DIR="$PWD" ROLLBACK_DIR="$RUNNER_TEMP/rollback" bash scripts/upgrade-postgres19.sh | tee "$RUNNER_TEMP/upgrade19-repeat.log"
+          grep -q '^db: already moved to PostgreSQL 19' "$RUNNER_TEMP/upgrade19-repeat.log"
+          grep -q '^support_db: already moved to PostgreSQL 19' "$RUNNER_TEMP/upgrade19-repeat.log"
           # A stale marker must never certify a missing or wrong destination cluster.
           docker volume create "${project}_pg19_invalid_marker" >/dev/null
           docker run --rm --entrypoint sh -v "${project}_pg19_invalid_marker":/new postgres:19.0-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f -c 'touch /new/.migrated-from-postgres18'
@@ -599,11 +674,23 @@ jobs:
           docker volume inspect "${project}_postgres18_data" >/dev/null
           ls "$RUNNER_TEMP/rollback"/postgres16-db-*.dump
           ls "$RUNNER_TEMP/rollback"/postgres18-db-*.dump
-          # The PostgreSQL 18 volume still answers with the copied rows. Nothing deleted it.
-          docker run -d --name pg18-rollback --network none -v "${project}_postgres18_data":/var/lib/postgresql postgres:18.7-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff >/dev/null
-          for i in $(seq 1 60); do docker exec pg18-rollback pg_isready -U vpnshop -d vpnshop >/dev/null 2>&1 && break; sleep 2; done
-          test "$(docker exec pg18-rollback psql -U vpnshop -d vpnshop -At -c 'SELECT count(*) FROM legacy_orders')" = "1500"
-          docker rm -f pg18-rollback >/dev/null
+          # Start each rollback copy on its original major. The retained sources stay read-only.
+          verify_rollback() (
+            volume=$1 user=$2 db=$3
+            cid=$(docker run -d --network none -v "${project}_$volume":/baseline:ro \
+              -e PGDATA=/var/lib/postgresql/18/docker --entrypoint sh \
+              postgres:18.7-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff \
+              -ec 'mkdir -p "$PGDATA"; cp -a /baseline/18/docker/. "$PGDATA/"; exec docker-entrypoint.sh postgres')
+            trap 'docker rm -fv "$cid" >/dev/null 2>&1 || true' EXIT
+            for i in $(seq 1 60); do
+              docker exec "$cid" pg_isready -h 127.0.0.1 -U "$user" -d "$db" >/dev/null 2>&1 && break
+              sleep 2
+            done
+            docker exec "$cid" pg_isready -h 127.0.0.1 -U "$user" -d "$db"
+            python3 scripts/ci/verify-pg-upgrade-fixture.py "$db" 18 docker exec -i "$cid" psql -U "$user" -d "$db"
+          )
+          verify_rollback postgres18_data vpnshop vpnshop
+          verify_rollback support_postgres18_data support support
           # Restore both retained dumps into independent disposable PostgreSQL 19 clusters.
           shopt -s nullglob
           verify_backup() (
@@ -619,9 +706,7 @@ jobs:
             done
             docker exec "$cid" pg_isready -h 127.0.0.1 -U "$user" -d "$db"
             docker exec -i "$cid" pg_restore -U "$user" -d "$db" --no-owner --single-transaction --exit-on-error < "${backups[0]}"
-            test "$(docker exec "$cid" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 -At -c 'SELECT count(*), sum(paid) FROM legacy_orders')" = '1500|1125750.00'
-            test "$(docker exec "$cid" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 -At -c 'SELECT count(*) FROM legacy_users')" = '42'
-            docker exec "$cid" psql -U "$user" -d "$db" -v ON_ERROR_STOP=1 -At -c 'SHOW server_version' | grep -E '^19\.'
+            python3 scripts/ci/verify-pg-upgrade-fixture.py "$db" 19 docker exec -i "$cid" psql -U "$user" -d "$db"
           )
           verify_backup db vpnshop vpnshop
           verify_backup support_db support support
@@ -641,6 +726,13 @@ jobs:
           docker compose exec -T db postgres --version | grep -E 'PostgreSQL\) 19\.'
           docker compose exec -T support_db postgres --version | grep -E 'PostgreSQL\) 19\.'
           docker compose exec -T backend pg_dump --version | grep -E 'PostgreSQL\) 19\.'
+          # Capture the final image actually built for this Compose service without rebuilding or starting it.
+          docker compose up --no-start --no-deps --no-build --pull never caddy
+          caddy_container="$(docker compose ps -a -q caddy)"
+          [[ "$caddy_container" =~ ^[0-9a-f]{64}$ ]]
+          caddy_image="$(docker inspect --type container --format '{{.Image}}' "$caddy_container")"
+          [[ "$caddy_image" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "CADDY_CANDIDATE_IMAGE=$caddy_image" >> "$GITHUB_ENV"
       - name: Verify privilege and authentication boundaries
         run: |
           for service in backend admin miniapp cabinet support_pro; do
@@ -654,6 +746,30 @@ jobs:
           docker compose exec -T backend python -c "from pathlib import Path; p=Path('/data/app-packages/.write-test'); p.write_text('ok'); p.unlink()"
           docker compose run --rm --no-deps --entrypoint caddy caddy validate --config /etc/caddy/Caddyfile
           test "$(docker compose run --rm --no-deps --entrypoint id caddy -u)" = 10001
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: services/backend/requirements.txt
+      - name: Install the real Domain Manager test dependencies
+        run: python -m pip install -r services/backend/requirements.txt -r services/backend/requirements-test.txt
+      - name: Verify the built Caddy image and on-demand TLS
+        env:
+          APP_SECRET: ci-only-secret
+          APP_ENV: test
+          DATABASE_URL: sqlite+aiosqlite:///./live.db
+          CADDY_EVIDENCE_DIR: ${{ runner.temp }}/caddy-image-evidence
+        run: bash scripts/ci/caddy-on-demand-live.sh
+      - name: Retain final Caddy image evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: caddy-final-image-containers
+          path: |
+            ${{ runner.temp }}/caddy-image-evidence/
+            ${{ runner.temp }}/build.log
+          if-no-files-found: warn
+          retention-days: 3
       - name: Container scan (the images the shop builds)
         # A HIGH or CRITICAL vulnerability that already has a fix blocks the merge: update the base image digest,
         # the package or the dependency. Trivy is pinned by digest. Exceptions: .trivyignore, each with a reason
@@ -662,10 +778,30 @@ jobs:
           images="$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -E '^shop-by-boo-' | sort -u)"
           test -n "$images"
           for image in $images; do
+            # Caddy already passed the stricter final-image scan above, including unfixed findings.
+            if [ "$(docker image inspect --format '{{.Id}}' "$image")" = "$CADDY_CANDIDATE_IMAGE" ]; then continue; fi
             echo "== $image"
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore:/.trivyignore:ro" aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
               image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /.trivyignore --exit-code 1 "$image"
           done
+      - name: Exercise the mail and standby profiles
+        env:
+          MAIL_RECEIVER_PUBLISH: "127.0.0.1:"
+        run: |
+          profiles=(docker compose --profile mail --profile standby)
+          "${profiles[@]}" up -d --build --wait --wait-timeout 240 mail_receiver backend_standby
+          for service in mail_receiver backend_standby; do
+            cid="$("${profiles[@]}" ps -q "$service")"
+            test "$(docker inspect --format '{{.State.Health.Status}} {{.HostConfig.ReadonlyRootfs}}' "$cid")" = "healthy true"
+            docker exec "$cid" python -c 'import os; assert os.geteuid() == 10001'
+          done
+          "${profiles[@]}" exec -T mail_receiver python - <<'PYMAIL'
+          from smtplib import SMTP
+          with SMTP("127.0.0.1", 2525, timeout=5) as smtp:
+              assert smtp.ehlo()[0] == 250
+          PYMAIL
+          "${profiles[@]}" exec -T backend_standby python -c "from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8000/health', timeout=5).status == 200"
+          "${profiles[@]}" rm --stop --force mail_receiver backend_standby
       - name: Restore drill (copy, total loss, restore, same data)
         # Stage 19, C2: scripts/backup.sh → every volume and .env lost → the copy alone brings back every table,
         # the customer's subscription and payment, the administrator's sign-in and the files.
@@ -682,7 +818,7 @@ jobs:
           done
       - name: Stop isolated services
         if: always()
-        run: docker compose down -v
+        run: docker compose --profile mail --profile standby down -v
 
   android:
     name: Android • ${{ matrix.app }} PKCE build
@@ -694,9 +830,10 @@ jobs:
           - {app: android-user, dir: apps/vpn-shop/android}
           - {app: android-admin, dir: apps/lucy-admin/android}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: '21'
           cache: gradle
@@ -715,27 +852,41 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: '21'
           cache: gradle
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: "platform-tools platforms;android-35 platforms;android-37.1 build-tools;35.0.0"
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: stable
+          go-version: '1.27.4'
           cache: false
+      - name: Identify the Android engine toolchain
+        id: xray_toolchain
+        run: |
+          key="$(bash scripts/mobile/build-xray-aar.sh --toolchain-key)"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
       - id: xray
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/vpn-shop/android/app/libs/libv2ray.aar
-          key: xray-aar-${{ hashFiles('scripts/mobile/build-xray-aar.sh', 'scripts/mobile/xray-artifact.py') }}
+          key: xray-aar-${{ steps.xray_toolchain.outputs.key }}-${{ hashFiles('scripts/mobile/build-xray-aar.sh', 'scripts/mobile/xray-artifact.py') }}
       - name: Build libv2ray.aar
         if: steps.xray.outputs.cache-hit != 'true'
         run: bash scripts/mobile/build-xray-aar.sh
+      - name: Rebuild the AAR from an independent checkout and Go build cache
+        if: steps.xray.outputs.cache-hit != 'true'
+        run: |
+          aar=apps/vpn-shop/android/app/libs/libv2ray.aar
+          sha256sum "$aar" > "$RUNNER_TEMP/xray-first.sha256"
+          clean="$(mktemp -d "$RUNNER_TEMP/xray-rebuild.XXXXXXXX")"
+          RUNNER_TEMP="$clean" GOCACHE="$clean/go-build" bash scripts/mobile/build-xray-aar.sh
+          sha256sum --check --strict "$RUNNER_TEMP/xray-first.sha256"
       - name: Cache the Gradle distribution only
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -762,6 +913,65 @@ jobs:
           bash scripts/ci/gradle-warm.sh --exec apps/vpn-shop/android -- assembleDebug --no-daemon
           # Compare the packaged libgojni.so for each ABI against the AAR.
           bash scripts/mobile/build-xray-aar.sh --verify-apk apps/vpn-shop/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Share the verified release engine with the SBOM job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: android-sbom-engine
+          path: apps/vpn-shop/android/app/libs/libv2ray.aar
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+
+  release-sbom:
+    name: Release SBOM • repository and three Android products
+    runs-on: ubuntu-24.04
+    needs: [security, android-engine]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          problem-matcher: true
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: "platform-tools platforms;android-35 platforms;android-37.1 build-tools;35.0.0"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-sbom-engine
+          path: apps/vpn-shop/android/app/libs
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: repository-sbom-input
+          path: ${{ runner.temp }}/repository-sbom
+          digest-mismatch: error
+      - name: Resolve, verify and join the release dependency graphs
+        run: |
+          for product in vpn-shop vpn-client lucy-admin; do
+            bash scripts/ci/gradle-warm.sh --exec "apps/$product/android" -- \
+              --init-script "$GITHUB_WORKSPACE/scripts/ci/android-sbom.gradle" :app:verifyReleaseSbomInputs --no-daemon
+          done
+          mkdir -p "$RUNNER_TEMP/release-sbom"
+          python -m pip install --only-binary=:all: 'cyclonedx-python-lib[json-validation]==11.13.0' 'license-expression==30.4.4'
+          python scripts/ci/android-sbom.py "$RUNNER_TEMP/repository-sbom/sbom.cdx.json" "$RUNNER_TEMP/release-sbom/sbom.cdx.json"
+          python scripts/ci/check-sbom.py --release --source-root . "$RUNNER_TEMP/release-sbom/sbom.cdx.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sbom
+          path: |
+            ${{ runner.temp }}/release-sbom/sbom.cdx.json
+            ${{ runner.temp }}/release-sbom/sbom.cdx.json.sha256
+          if-no-files-found: error
+          retention-days: 90
 
   android-ui:
     # Compose UI tests of both apps on an emulator, in the demo mode of the debug builds.
@@ -769,9 +979,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: '21'
           cache: gradle
@@ -806,9 +1017,10 @@ jobs:
     # Hosted arm64 jobs were cancelled before acquisition during the capacity incident.
     # Standard Intel macOS 26 supplies the same XCUITest scenario; arm64 build jobs remain separate.
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    # A runner startup timeout took 33 minutes. Allow time to boot and test once more.
+    timeout-minutes: 65
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Runner and Xcode identity
         run: |
           uname -m
@@ -824,18 +1036,30 @@ jobs:
           xcrun simctl boot "$device" || true
           xcrun simctl bootstatus "$device" -b
           result_bundle="$RUNNER_TEMP/xcuitest-first.xcresult"
-          run_tests() { xcodebuild test -project VpnShopUser.xcodeproj -scheme VpnShopUser -destination "id=$device" -configuration Debug -resultBundlePath "$result_bundle" CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/xcuitest.log" "$result_bundle.log" | tail -n 80; }
+          run_tests() {
+            if xcodebuild test -project VpnShopUser.xcodeproj -scheme VpnShopUser \
+                -destination "id=$device" -parallel-testing-enabled NO -configuration Debug \
+                -resultBundlePath "$result_bundle" CODE_SIGNING_ALLOWED=NO 2>&1 \
+                | tee "$RUNNER_TEMP/xcuitest.log" "$result_bundle.log" | tail -n 80; then
+              return 0
+            fi
+            if xcrun xcresulttool get test-results summary --path "$result_bundle" > "$result_bundle.summary.tmp"; then
+              mv "$result_bundle.summary.tmp" "$result_bundle.summary.json"
+            fi
+            return 1
+          }
+          report_failure() {
+            grep -Eim30 'error:|failed|XCTAssert|XCTDaemonErrorDomain' "$RUNNER_TEMP/xcuitest.log" || tail -n 8 "$RUNNER_TEMP/xcuitest.log"
+            echo "::error title=XCUITest::xcodebuild failed; the full log is in the job artifact"
+          }
           if ! run_tests; then
-            # A busy macOS runner sometimes cannot launch the app at all («does not have a process ID», «Failed to launch»).
-            # Only that infrastructure failure gets one more try on a freshly erased simulator; a failed assertion does not.
-            if grep -qE "does not have a process ID|Failed to launch|Failed to get background assertion" "$RUNNER_TEMP/xcuitest.log" \
-               && ! grep -qE "XCTAssert" "$RUNNER_TEMP/xcuitest.log"; then
-              echo "::warning title=XCUITest::the simulator could not launch the app; retrying once"
+            if reason=$(python3 "$GITHUB_WORKSPACE/scripts/ci/xcuitest_retry.py" "$RUNNER_TEMP/xcuitest.log" "$result_bundle"); then
+              echo "::warning title=XCUITest::$reason; retrying once"
               xcrun simctl shutdown "$device" || true; xcrun simctl erase "$device"; xcrun simctl boot "$device"; xcrun simctl bootstatus "$device" -b
               result_bundle="$RUNNER_TEMP/xcuitest-retry.xcresult"
-              run_tests || { grep -E "error:|failed|XCTAssert" "$RUNNER_TEMP/xcuitest.log" | head -30 | sed 's/^/::error title=XCUITest::/'; exit 1; }
+              run_tests || { report_failure; exit 1; }
             else
-              grep -E "error:|failed|XCTAssert" "$RUNNER_TEMP/xcuitest.log" | head -30 | sed 's/^/::error title=XCUITest::/'; exit 1
+              report_failure; exit 1
             fi
           fi
 
@@ -852,13 +1076,22 @@ jobs:
             ${{ runner.temp }}/xcuitest-verified.json
             ${{ runner.temp }}/xcuitest.log
             ${{ runner.temp }}/xcuitest-*.xcresult.log
+            ${{ runner.temp }}/xcuitest-*.xcresult.summary.json
           if-no-files-found: error
           retention-days: 14
 
   ios:
     name: iOS • ${{ matrix.app }} PKCE build
-    runs-on: macos-latest
+    # macos-latest (arm64) was cancelled before a runner was assigned, with no steps:
+    # run 46516269049 job 142192596956 (ios-user, 21:23–21:39Z) and
+    # run 46521164934 job 142210007596 (ios-admin, 21:51–22:06Z).
+    # XCUITest and the extension build already use Intel for the same capacity failure.
+    # This job only compiles the simulator target. It does not replace those checks
+    # and it is not an arm64 device or App Store build.
+    runs-on: macos-26-intel
+    timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix:
         include:
           - app: ios-user
@@ -868,7 +1101,7 @@ jobs:
             project: VpnShopAdmin
             dir: apps/lucy-admin/ios
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Compile simulator application
         working-directory: ${{ matrix.dir }}
         run: xcodebuild -project ${{ matrix.project }}.xcodeproj -scheme ${{ matrix.project }} -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
@@ -882,8 +1115,8 @@ jobs:
     runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27.3"
           cache: false
@@ -908,6 +1141,11 @@ jobs:
           ls apps/vpn-shop/ios/Frameworks 2>/dev/null | sed 's/^/::notice title=frameworks::/' || echo "::warning title=frameworks::none built"
           python3 scripts/ios/enable-extensions.py --tunnel --push | sed 's/^/::notice title=enable::/'
           grep -c "xcframework in Frameworks" apps/vpn-shop/ios/VpnShopUser.xcodeproj/project.pbxproj | sed 's/^/::notice title=linked frameworks::/' 
+      - name: Start iOS simulator before compiling the extensions
+        # Cold-boot migrations overlap the existing build; this is not a readiness pass.
+        # 300s for cold CoreSimulator discovery, 60s for cache/boot, then one minute for teardown and logs.
+        timeout-minutes: 7
+        run: python3 tests/ios/tunnel_runtime.py --prewarm --diagnostics-dir "$RUNNER_TEMP/ios-tunnel-runtime"
       - name: Compile app + CorgiTunnel + CorgiNotificationService
         working-directory: apps/vpn-shop/ios
         run: |
@@ -933,8 +1171,20 @@ jobs:
             grep -Eq "[[:space:]]_${symbol}$" "$RUNNER_TEMP/symbols.txt" || { echo "Missing linked symbol: $symbol"; exit 1; }
           done
       - name: Exercise the Swift VPN engine on an iOS simulator
-        timeout-minutes: 10
-        run: python3 tests/ios/tunnel_runtime.py
+        # 300s final preparation for the saved device, 90s startup, two traffic cycles, 30s diagnostics, 5s cleanup.
+        # The earlier 300s inventory, separate 60s cache/boot and app build have their own bounds.
+        # The outer 12m limit leaves time for evidence/cleanup; the VPN startup limit remains 90s.
+        # A preparation/launch failure remains a failed gate; the VPN probe is never retried.
+        timeout-minutes: 12
+        run: python3 tests/ios/tunnel_runtime.py --diagnostics-dir "$RUNNER_TEMP/ios-tunnel-runtime"
+      - name: Retain iOS tunnel startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-tunnel-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ios-tunnel-runtime/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Save the iOS source revisions and binary hashes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -949,7 +1199,7 @@ jobs:
     # A new job must be added to `needs` — otherwise the gate does not wait for it.
     name: CI gate
     if: always()
-    needs: [native-python-containers, python315-native-arm64, python315-wheels, backend, lint, passkey-browser, support, security, frontend, compose, containers, android, android-engine, android-ui, ios-ui, ios, ios-extensions]
+    needs: [native-python-containers, python315-native-arm64, python315-wheels, backend, lint, passkey-browser, support, security, frontend, compose, containers, android, android-engine, release-sbom, android-ui, ios-ui, ios, ios-extensions]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

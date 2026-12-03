@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2758**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2805**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -72,6 +72,7 @@
 | [.github/workflows/hetzner-live.yml](../.github/workflows/hetzner-live.yml) | GitHub CI/CD |
 | [.github/workflows/load-live.yml](../.github/workflows/load-live.yml) | GitHub CI/CD |
 | [.github/workflows/load-security.yml](../.github/workflows/load-security.yml) | GitHub CI/CD |
+| [.github/workflows/mobile-channel.yml](../.github/workflows/mobile-channel.yml) | GitHub CI/CD |
 | [.github/workflows/mobile-release.yml](../.github/workflows/mobile-release.yml) | GitHub CI/CD |
 | [.github/workflows/mobile-screenshots.yml](../.github/workflows/mobile-screenshots.yml) | GitHub CI/CD |
 | [.github/workflows/payments-acceptance.yml](../.github/workflows/payments-acceptance.yml) | GitHub CI/CD |
@@ -177,6 +178,7 @@
 | [apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts](../apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/content-publishing.spec.ts](../apps/lucy-admin/web/e2e/content-publishing.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/control-center.spec.ts](../apps/lucy-admin/web/e2e/control-center.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/csv-export.spec.ts](../apps/lucy-admin/web/e2e/csv-export.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/customer-operations.spec.ts](../apps/lucy-admin/web/e2e/customer-operations.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/documents-banner.spec.ts](../apps/lucy-admin/web/e2e/documents-banner.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/domains-portal.spec.ts](../apps/lucy-admin/web/e2e/domains-portal.spec.ts) | Приложения |
@@ -248,6 +250,7 @@
 | [apps/lucy-admin/web/src/content-publishing.tsx](../apps/lucy-admin/web/src/content-publishing.tsx) | Приложения |
 | [apps/lucy-admin/web/src/control-center.tsx](../apps/lucy-admin/web/src/control-center.tsx) | Приложения |
 | [apps/lucy-admin/web/src/corporate.tsx](../apps/lucy-admin/web/src/corporate.tsx) | Приложения |
+| [apps/lucy-admin/web/src/csvExport.ts](../apps/lucy-admin/web/src/csvExport.ts) | Приложения |
 | [apps/lucy-admin/web/src/customer-desk.tsx](../apps/lucy-admin/web/src/customer-desk.tsx) | Приложения |
 | [apps/lucy-admin/web/src/customer-operations.tsx](../apps/lucy-admin/web/src/customer-operations.tsx) | Приложения |
 | [apps/lucy-admin/web/src/dashboard.tsx](../apps/lucy-admin/web/src/dashboard.tsx) | Приложения |
@@ -772,6 +775,7 @@
 | [docs/CODE_REUSE_REGISTER.md](../docs/CODE_REUSE_REGISTER.md) | Документация |
 | [docs/CROWDSEC.md](../docs/CROWDSEC.md) | Документация |
 | [docs/DISTRIBUTION_ARCHIVE.md](../docs/DISTRIBUTION_ARCHIVE.md) | Документация |
+| [docs/DOCKER_ACCEPTANCE.md](../docs/DOCKER_ACCEPTANCE.md) | Документация |
 | [docs/EXTERNAL_DEPENDENCIES.md](../docs/EXTERNAL_DEPENDENCIES.md) | Документация |
 | [docs/INDEX.md](../docs/INDEX.md) | Документация |
 | [docs/INSTALLATION.md](../docs/INSTALLATION.md) | Документация |
@@ -1098,6 +1102,9 @@
 | [docs/modules/zero_downtime.md](../docs/modules/zero_downtime.md) | Документация |
 | [docs/production/PRODUCTION_LAUNCH_V16_RU.md](../docs/production/PRODUCTION_LAUNCH_V16_RU.md) | Документация |
 | [docs/prompts/MASTER_PROMPT_V6.md](../docs/prompts/MASTER_PROMPT_V6.md) | Документация |
+| [docs/releases/client-v1.10.2.md](../docs/releases/client-v1.10.2.md) | Документация |
+| [docs/releases/client-v1.10.3.md](../docs/releases/client-v1.10.3.md) | Документация |
+| [docs/releases/mobile-v3.9.2-3920-client-v1.10.3-1103.md](../docs/releases/mobile-v3.9.2-3920-client-v1.10.3-1103.md) | Документация |
 | [docs/requirements/register.json](../docs/requirements/register.json) | Документация |
 | [docs/requirements/status.json](../docs/requirements/status.json) | Документация |
 | [docs/ru/ACCOUNT_MERGE_CURRENT.md](../docs/ru/ACCOUNT_MERGE_CURRENT.md) | Документация |
@@ -1326,6 +1333,7 @@
 | [docs/ru/RELEASE_V28_98_0.md](../docs/ru/RELEASE_V28_98_0.md) | Документация |
 | [docs/ru/RELEASE_V28_99_0.md](../docs/ru/RELEASE_V28_99_0.md) | Документация |
 | [docs/ru/RELEASE_V28_9_0.md](../docs/ru/RELEASE_V28_9_0.md) | Документация |
+| [docs/ru/RELEASE_V29_1_0.md](../docs/ru/RELEASE_V29_1_0.md) | Документация |
 | [docs/ru/RUNTIME_SETTINGS_CURRENT.md](../docs/ru/RUNTIME_SETTINGS_CURRENT.md) | Документация |
 | [docs/ru/SECURITY_AUDIT_20_0_14.md](../docs/ru/SECURITY_AUDIT_20_0_14.md) | Документация |
 | [docs/ru/SECURITY_UPGRADE_20_0_14.md](../docs/ru/SECURITY_UPGRADE_20_0_14.md) | Документация |
@@ -1570,6 +1578,8 @@
 | [infrastructure/reverse-proxy/Caddyfile](../infrastructure/reverse-proxy/Caddyfile) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/Caddyfile.example](../infrastructure/reverse-proxy/Caddyfile.example) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/caddy/Dockerfile](../infrastructure/reverse-proxy/caddy/Dockerfile) | Установка, прокси, мониторинг |
+| [infrastructure/reverse-proxy/caddy/go.mod](../infrastructure/reverse-proxy/caddy/go.mod) | Установка, прокси, мониторинг |
+| [infrastructure/reverse-proxy/caddy/go.sum](../infrastructure/reverse-proxy/caddy/go.sum) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/nginx/default.conf](../infrastructure/reverse-proxy/nginx/default.conf) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/nginx/nginx.conf](../infrastructure/reverse-proxy/nginx/nginx.conf) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/nginx/test-proxy.conf](../infrastructure/reverse-proxy/nginx/test-proxy.conf) | Установка, прокси, мониторинг |
@@ -1625,6 +1635,7 @@
 | [packages/localization/user.json](../packages/localization/user.json) | Общие пакеты |
 | [release-manifest.template.json](../release-manifest.template.json) | Корень проекта |
 | [ruff.toml](../ruff.toml) | Корень проекта |
+| [screenshots/README.md](../screenshots/README.md) | Корень проекта |
 | [screenshots/admin_panel/00_all_sections.png](../screenshots/admin_panel/00_all_sections.png) | Корень проекта |
 | [screenshots/admin_panel/01_login.png](../screenshots/admin_panel/01_login.png) | Корень проекта |
 | [screenshots/admin_panel/02_dashboard.png](../screenshots/admin_panel/02_dashboard.png) | Корень проекта |
@@ -1809,11 +1820,13 @@
 | [screenshots/storefront_user/21_info.png](../screenshots/storefront_user/21_info.png) | Корень проекта |
 | [screenshots/storefront_user/22_faq.png](../screenshots/storefront_user/22_faq.png) | Корень проекта |
 | [screenshots/storefront_user/23_offer.png](../screenshots/storefront_user/23_offer.png) | Корень проекта |
+| [scripts/audit/check-mobile-release-links.py](../scripts/audit/check-mobile-release-links.py) | Эксплуатация и релиз |
 | [scripts/audit/check_payment_provider_registry.py](../scripts/audit/check_payment_provider_registry.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_changelog.py](../scripts/audit/check_release_changelog.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_readiness.py](../scripts/audit/check_release_readiness.py) | Эксплуатация и релиз |
 | [scripts/audit/check_screenshots.py](../scripts/audit/check_screenshots.py) | Эксплуатация и релиз |
 | [scripts/audit/check_spelling.py](../scripts/audit/check_spelling.py) | Эксплуатация и релиз |
+| [scripts/audit/release_cadence.py](../scripts/audit/release_cadence.py) | Эксплуатация и релиз |
 | [scripts/audit/requirements_register.py](../scripts/audit/requirements_register.py) | Эксплуатация и релиз |
 | [scripts/audit/run_full_audit.py](../scripts/audit/run_full_audit.py) | Эксплуатация и релиз |
 | [scripts/audit/source_traceability.py](../scripts/audit/source_traceability.py) | Эксплуатация и релиз |
@@ -1841,13 +1854,21 @@
 | [scripts/check-external-links.py](../scripts/check-external-links.py) | Эксплуатация и релиз |
 | [scripts/check-migration-heads.py](../scripts/check-migration-heads.py) | Эксплуатация и релиз |
 | [scripts/check-runtime-placeholders.py](../scripts/check-runtime-placeholders.py) | Эксплуатация и релиз |
+| [scripts/ci/android-sbom.gradle](../scripts/ci/android-sbom.gradle) | Эксплуатация и релиз |
+| [scripts/ci/android-sbom.py](../scripts/ci/android-sbom.py) | Эксплуатация и релиз |
 | [scripts/ci/caddy-on-demand-live.sh](../scripts/ci/caddy-on-demand-live.sh) | Эксплуатация и релиз |
+| [scripts/ci/check-caddy-image.py](../scripts/ci/check-caddy-image.py) | Эксплуатация и релиз |
+| [scripts/ci/check-compose-profiles.py](../scripts/ci/check-compose-profiles.py) | Эксплуатация и релиз |
 | [scripts/ci/check-licenses.py](../scripts/ci/check-licenses.py) | Эксплуатация и релиз |
+| [scripts/ci/check-sbom.py](../scripts/ci/check-sbom.py) | Эксплуатация и релиз |
+| [scripts/ci/check-support-clamav.py](../scripts/ci/check-support-clamav.py) | Эксплуатация и релиз |
 | [scripts/ci/crowdsec-check.sh](../scripts/ci/crowdsec-check.sh) | Эксплуатация и релиз |
+| [scripts/ci/drop-microsoft-apt-feed.sh](../scripts/ci/drop-microsoft-apt-feed.sh) | Эксплуатация и релиз |
 | [scripts/ci/geo-check.sh](../scripts/ci/geo-check.sh) | Эксплуатация и релиз |
 | [scripts/ci/gradle-warm.sh](../scripts/ci/gradle-warm.sh) | Эксплуатация и релиз |
 | [scripts/ci/k6-summary.py](../scripts/ci/k6-summary.py) | Эксплуатация и релиз |
 | [scripts/ci/masque-check.sh](../scripts/ci/masque-check.sh) | Эксплуатация и релиз |
+| [scripts/ci/merge-cyclonedx.py](../scripts/ci/merge-cyclonedx.py) | Эксплуатация и релиз |
 | [scripts/ci/mtproto-check.sh](../scripts/ci/mtproto-check.sh) | Эксплуатация и релиз |
 | [scripts/ci/netmods-check.sh](../scripts/ci/netmods-check.sh) | Эксплуатация и релиз |
 | [scripts/ci/node-port-guard.sh](../scripts/ci/node-port-guard.sh) | Эксплуатация и релиз |
@@ -1860,8 +1881,10 @@
 | [scripts/ci/secret-leak-check.py](../scripts/ci/secret-leak-check.py) | Эксплуатация и релиз |
 | [scripts/ci/test-shard.py](../scripts/ci/test-shard.py) | Эксплуатация и релиз |
 | [scripts/ci/tinyauth-live.sh](../scripts/ci/tinyauth-live.sh) | Эксплуатация и релиз |
+| [scripts/ci/verify-pg-upgrade-fixture.py](../scripts/ci/verify-pg-upgrade-fixture.py) | Эксплуатация и релиз |
 | [scripts/ci/verify_xcuitest_results.py](../scripts/ci/verify_xcuitest_results.py) | Эксплуатация и релиз |
 | [scripts/ci/wizard-caddy-check.sh](../scripts/ci/wizard-caddy-check.sh) | Эксплуатация и релиз |
+| [scripts/ci/xcuitest_retry.py](../scripts/ci/xcuitest_retry.py) | Эксплуатация и релиз |
 | [scripts/ci/zap-summary.py](../scripts/ci/zap-summary.py) | Эксплуатация и релиз |
 | [scripts/cleanup-branches.sh](../scripts/cleanup-branches.sh) | Эксплуатация и релиз |
 | [scripts/compose-build.sh](../scripts/compose-build.sh) | Эксплуатация и релиз |
@@ -1869,6 +1892,7 @@
 | [scripts/dependabot-automerge.cjs](../scripts/dependabot-automerge.cjs) | Эксплуатация и релиз |
 | [scripts/dependabot-queue.cjs](../scripts/dependabot-queue.cjs) | Эксплуатация и релиз |
 | [scripts/doctor.sh](../scripts/doctor.sh) | Эксплуатация и релиз |
+| [scripts/export_wiki.py](../scripts/export_wiki.py) | Эксплуатация и релиз |
 | [scripts/generate-admin-matrix.py](../scripts/generate-admin-matrix.py) | Эксплуатация и релиз |
 | [scripts/generate-api-docs.py](../scripts/generate-api-docs.py) | Эксплуатация и релиз |
 | [scripts/generate-architecture-docs.py](../scripts/generate-architecture-docs.py) | Эксплуатация и релиз |
@@ -1885,13 +1909,18 @@
 | [scripts/ios/enable-extensions.py](../scripts/ios/enable-extensions.py) | Эксплуатация и релиз |
 | [scripts/ios/verify_tunnel_frameworks.py](../scripts/ios/verify_tunnel_frameworks.py) | Эксплуатация и релиз |
 | [scripts/masque-selfcheck.sh](../scripts/masque-selfcheck.sh) | Эксплуатация и релиз |
+| [scripts/mobile/apk-signer-digest.py](../scripts/mobile/apk-signer-digest.py) | Эксплуатация и релиз |
 | [scripts/mobile/build-xray-aar.sh](../scripts/mobile/build-xray-aar.sh) | Эксплуатация и релиз |
+| [scripts/mobile/check-apk-version.py](../scripts/mobile/check-apk-version.py) | Эксплуатация и релиз |
 | [scripts/mobile/client-ktlint.sh](../scripts/mobile/client-ktlint.sh) | Эксплуатация и релиз |
 | [scripts/mobile/client-ui-e2e.sh](../scripts/mobile/client-ui-e2e.sh) | Эксплуатация и релиз |
 | [scripts/mobile/client-vpn-e2e.sh](../scripts/mobile/client-vpn-e2e.sh) | Эксплуатация и релиз |
+| [scripts/mobile/distribution-assets.cjs](../scripts/mobile/distribution-assets.cjs) | Эксплуатация и релиз |
 | [scripts/mobile/emulator-quiet.sh](../scripts/mobile/emulator-quiet.sh) | Эксплуатация и релиз |
 | [scripts/mobile/export-default-layout.py](../scripts/mobile/export-default-layout.py) | Эксплуатация и релиз |
 | [scripts/mobile/maestro-screens.sh](../scripts/mobile/maestro-screens.sh) | Эксплуатация и релиз |
+| [scripts/mobile/publish-channel.cjs](../scripts/mobile/publish-channel.cjs) | Эксплуатация и релиз |
+| [scripts/mobile/test-published-upgrade.sh](../scripts/mobile/test-published-upgrade.sh) | Эксплуатация и релиз |
 | [scripts/mobile/vpn-e2e.sh](../scripts/mobile/vpn-e2e.sh) | Эксплуатация и релиз |
 | [scripts/mobile/xray-artifact.py](../scripts/mobile/xray-artifact.py) | Эксплуатация и релиз |
 | [scripts/mobile/xray-core-watch.py](../scripts/mobile/xray-core-watch.py) | Эксплуатация и релиз |
@@ -2129,6 +2158,7 @@
 | [services/backend/app/content_branding_api.py](../services/backend/app/content_branding_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/content_publishing.py](../services/backend/app/content_publishing.py) | API, бот, worker и Support Pro |
 | [services/backend/app/corporate.py](../services/backend/app/corporate.py) | API, бот, worker и Support Pro |
+| [services/backend/app/csv_export.py](../services/backend/app/csv_export.py) | API, бот, worker и Support Pro |
 | [services/backend/app/customer_api.py](../services/backend/app/customer_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/customer_insights.py](../services/backend/app/customer_insights.py) | API, бот, worker и Support Pro |
 | [services/backend/app/customer_ops_api.py](../services/backend/app/customer_ops_api.py) | API, бот, worker и Support Pro |
@@ -2350,6 +2380,7 @@
 | [services/support-pro/app/bot.py](../services/support-pro/app/bot.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/cli.py](../services/support-pro/app/cli.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/client_ip.py](../services/support-pro/app/client_ip.py) | API, бот, worker и Support Pro |
+| [services/support-pro/app/csv_export.py](../services/support-pro/app/csv_export.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/db.py](../services/support-pro/app/db.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/email_admin.py](../services/support-pro/app/email_admin.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/email_channel.py](../services/support-pro/app/email_channel.py) | API, бот, worker и Support Pro |
@@ -2419,6 +2450,7 @@
 | [services/support-pro/tests/test_migrations.py](../services/support-pro/tests/test_migrations.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_operations.py](../services/support-pro/tests/test_operations.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_remote_history.py](../services/support-pro/tests/test_remote_history.py) | API, бот, worker и Support Pro |
+| [services/support-pro/tests/test_report_csv.py](../services/support-pro/tests/test_report_csv.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_security_audit.py](../services/support-pro/tests/test_security_audit.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_shop_bridge.py](../services/support-pro/tests/test_shop_bridge.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_totp_store.py](../services/support-pro/tests/test_totp_store.py) | API, бот, worker и Support Pro |
@@ -2443,6 +2475,8 @@
 | [tests/load/shop.js](../tests/load/shop.js) | Проверки |
 | [tests/main_source.py](../tests/main_source.py) | Проверки |
 | [tests/mobile-client-release.test.cjs](../tests/mobile-client-release.test.cjs) | Проверки |
+| [tests/mobile-installed-feed.test.cjs](../tests/mobile-installed-feed.test.cjs) | Проверки |
+| [tests/mobile-publish-channel.test.cjs](../tests/mobile-publish-channel.test.cjs) | Проверки |
 | [tests/passkey_browser_server.py](../tests/passkey_browser_server.py) | Проверки |
 | [tests/release-publisher.test.cjs](../tests/release-publisher.test.cjs) | Проверки |
 | [tests/terminal-screen.test.mjs](../tests/terminal-screen.test.mjs) | Проверки |
@@ -2463,10 +2497,12 @@
 | [tests/test_admin_ssh_ip.py](../tests/test_admin_ssh_ip.py) | Проверки |
 | [tests/test_admin_stepup.py](../tests/test_admin_stepup.py) | Проверки |
 | [tests/test_admin_web_ticket.py](../tests/test_admin_web_ticket.py) | Проверки |
+| [tests/test_android_sbom.py](../tests/test_android_sbom.py) | Проверки |
 | [tests/test_anti_sharing.py](../tests/test_anti_sharing.py) | Проверки |
 | [tests/test_app_config.py](../tests/test_app_config.py) | Проверки |
 | [tests/test_app_growth.py](../tests/test_app_growth.py) | Проверки |
 | [tests/test_app_login.py](../tests/test_app_login.py) | Проверки |
+| [tests/test_app_versions.py](../tests/test_app_versions.py) | Проверки |
 | [tests/test_architecture_docs.py](../tests/test_architecture_docs.py) | Проверки |
 | [tests/test_audit_changes.py](../tests/test_audit_changes.py) | Проверки |
 | [tests/test_audit_seal.py](../tests/test_audit_seal.py) | Проверки |
@@ -2477,6 +2513,7 @@
 | [tests/test_backup_bundle.py](../tests/test_backup_bundle.py) | Проверки |
 | [tests/test_backup_cli.py](../tests/test_backup_cli.py) | Проверки |
 | [tests/test_backup_retention_verified.py](../tests/test_backup_retention_verified.py) | Проверки |
+| [tests/test_backup_s3_prefix.py](../tests/test_backup_s3_prefix.py) | Проверки |
 | [tests/test_baked_shop_url.py](../tests/test_baked_shop_url.py) | Проверки |
 | [tests/test_behaviour_auth.py](../tests/test_behaviour_auth.py) | Проверки |
 | [tests/test_behaviour_csrf.py](../tests/test_behaviour_csrf.py) | Проверки |
@@ -2503,6 +2540,7 @@
 | [tests/test_cabinet_apps_block.py](../tests/test_cabinet_apps_block.py) | Проверки |
 | [tests/test_cabinet_stage8.py](../tests/test_cabinet_stage8.py) | Проверки |
 | [tests/test_cabinet_texts.py](../tests/test_cabinet_texts.py) | Проверки |
+| [tests/test_caddy_image_verification.py](../tests/test_caddy_image_verification.py) | Проверки |
 | [tests/test_ci_shards.py](../tests/test_ci_shards.py) | Проверки |
 | [tests/test_client_api_contract.py](../tests/test_client_api_contract.py) | Проверки |
 | [tests/test_client_banners.py](../tests/test_client_banners.py) | Проверки |
@@ -2520,6 +2558,7 @@
 | [tests/test_critical_audit_v2006.py](../tests/test_critical_audit_v2006.py) | Проверки |
 | [tests/test_critical_startup_and_i18n.py](../tests/test_critical_startup_and_i18n.py) | Проверки |
 | [tests/test_cryptobot.py](../tests/test_cryptobot.py) | Проверки |
+| [tests/test_csv_exports.py](../tests/test_csv_exports.py) | Проверки |
 | [tests/test_current_documentation.py](../tests/test_current_documentation.py) | Проверки |
 | [tests/test_customer_passkeys.py](../tests/test_customer_passkeys.py) | Проверки |
 | [tests/test_customer_profile.py](../tests/test_customer_profile.py) | Проверки |
@@ -2531,6 +2570,7 @@
 | [tests/test_distribution_update.py](../tests/test_distribution_update.py) | Проверки |
 | [tests/test_docker_installer.py](../tests/test_docker_installer.py) | Проверки |
 | [tests/test_download_links.py](../tests/test_download_links.py) | Проверки |
+| [tests/test_drop_microsoft_apt_feed.py](../tests/test_drop_microsoft_apt_feed.py) | Проверки |
 | [tests/test_e2e_journeys.py](../tests/test_e2e_journeys.py) | Проверки |
 | [tests/test_e2e_v2.py](../tests/test_e2e_v2.py) | Проверки |
 | [tests/test_economics.py](../tests/test_economics.py) | Проверки |
@@ -2570,6 +2610,7 @@
 | [tests/test_log_redact.py](../tests/test_log_redact.py) | Проверки |
 | [tests/test_login_fallback_reset.py](../tests/test_login_fallback_reset.py) | Проверки |
 | [tests/test_loyalty.py](../tests/test_loyalty.py) | Проверки |
+| [tests/test_maestro_journeys.py](../tests/test_maestro_journeys.py) | Проверки |
 | [tests/test_mail_domain.py](../tests/test_mail_domain.py) | Проверки |
 | [tests/test_mail_receiver.py](../tests/test_mail_receiver.py) | Проверки |
 | [tests/test_main_split.py](../tests/test_main_split.py) | Проверки |
@@ -2615,12 +2656,15 @@
 | [tests/test_postgres18.py](../tests/test_postgres18.py) | Проверки |
 | [tests/test_postgres19_migration.py](../tests/test_postgres19_migration.py) | Проверки |
 | [tests/test_postgres19_preflight.py](../tests/test_postgres19_preflight.py) | Проверки |
+| [tests/test_postgres_readiness.py](../tests/test_postgres_readiness.py) | Проверки |
+| [tests/test_product_ids.py](../tests/test_product_ids.py) | Проверки |
 | [tests/test_production_installer_v2016.py](../tests/test_production_installer_v2016.py) | Проверки |
 | [tests/test_promo_generator_and_tg_backup.py](../tests/test_promo_generator_and_tg_backup.py) | Проверки |
 | [tests/test_provider_contract_20260928.py](../tests/test_provider_contract_20260928.py) | Проверки |
 | [tests/test_provider_metric_counters.py](../tests/test_provider_metric_counters.py) | Проверки |
 | [tests/test_provider_report.py](../tests/test_provider_report.py) | Проверки |
 | [tests/test_provisioner.py](../tests/test_provisioner.py) | Проверки |
+| [tests/test_published_upgrade_root.py](../tests/test_published_upgrade_root.py) | Проверки |
 | [tests/test_push.py](../tests/test_push.py) | Проверки |
 | [tests/test_push_campaigns.py](../tests/test_push_campaigns.py) | Проверки |
 | [tests/test_push_style.py](../tests/test_push_style.py) | Проверки |
@@ -2629,6 +2673,7 @@
 | [tests/test_referral_bonus_days.py](../tests/test_referral_bonus_days.py) | Проверки |
 | [tests/test_referral_program.py](../tests/test_referral_program.py) | Проверки |
 | [tests/test_release_archive_compatibility.py](../tests/test_release_archive_compatibility.py) | Проверки |
+| [tests/test_release_cadence.py](../tests/test_release_cadence.py) | Проверки |
 | [tests/test_release_changelog.py](../tests/test_release_changelog.py) | Проверки |
 | [tests/test_release_quality_v2_2.py](../tests/test_release_quality_v2_2.py) | Проверки |
 | [tests/test_release_readiness.py](../tests/test_release_readiness.py) | Проверки |
@@ -2660,6 +2705,7 @@
 | [tests/test_sandbox_provider_selection.py](../tests/test_sandbox_provider_selection.py) | Проверки |
 | [tests/test_sandbox_refund_regression.py](../tests/test_sandbox_refund_regression.py) | Проверки |
 | [tests/test_sandbox_without_gateways.py](../tests/test_sandbox_without_gateways.py) | Проверки |
+| [tests/test_sbom_release.py](../tests/test_sbom_release.py) | Проверки |
 | [tests/test_schema_matches_migrations.py](../tests/test_schema_matches_migrations.py) | Проверки |
 | [tests/test_screenshots.py](../tests/test_screenshots.py) | Проверки |
 | [tests/test_secret_leak_check.py](../tests/test_secret_leak_check.py) | Проверки |
@@ -2761,6 +2807,7 @@
 | [tests/test_v45_5_deep_regressions.py](../tests/test_v45_5_deep_regressions.py) | Проверки |
 | [tests/test_v45_deep_regressions.py](../tests/test_v45_deep_regressions.py) | Проверки |
 | [tests/test_widget.py](../tests/test_widget.py) | Проверки |
+| [tests/test_wiki_export.py](../tests/test_wiki_export.py) | Проверки |
 | [tests/test_workflows_parse.py](../tests/test_workflows_parse.py) | Проверки |
 | [tests/test_xcuitest_results.py](../tests/test_xcuitest_results.py) | Проверки |
 | [tests/test_xray_artifact.py](../tests/test_xray_artifact.py) | Проверки |

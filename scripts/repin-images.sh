@@ -3,7 +3,7 @@
 #
 # scripts/pin-images.sh writes immutable digests into .env, and .env overrides the defaults of
 # docker-compose.yml. Without this step an update would keep running the image the install was pinned to
-# (for example Redis 7.4 after the release moved to Redis 8.10). Only the image name and tag are compared:
+# (for example Redis 7.4 after the release moved to Redis 8.12). Only the image name and tag are compared:
 # the same tag keeps its digest, another tag is replaced by the release default (tag + digest).
 #
 # KEEP_PINNED_IMAGES=1 keeps the owner's pins untouched (an image chosen on purpose).

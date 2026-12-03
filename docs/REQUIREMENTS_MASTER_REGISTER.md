@@ -11,25 +11,25 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **217** — 33.0%.
+- Подтверждено (`PASS`): **231** — 35.2%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 217 | Проверено, доказательство указано |
+| `PASS` | 231 | Проверено, доказательство указано |
 | `PARTIAL` | 252 | Сделано частично, остаток описан |
-| `NOT_IMPLEMENTED` | 25 | Функции нет |
+| `NOT_IMPLEMENTED` | 21 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
-| `NOT_TESTED` | 161 | Ещё не сверено с кодом |
+| `NOT_TESTED` | 151 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Правила работы и приёмка | 125 | 13 | 7 | 0 | 102 |
-| Монорепозиторий и перенос | 28 | 14 | 14 | 0 | 0 |
+| Правила работы и приёмка | 125 | 15 | 7 | 0 | 101 |
+| Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
-| Магазин, кабинет, Telegram | 32 | 12 | 19 | 0 | 0 |
+| Магазин, кабинет, Telegram | 32 | 13 | 19 | 0 | 0 |
 | Бренд и тексты | 20 | 7 | 13 | 0 | 0 |
-| Lucy Admin | 19 | 3 | 11 | 0 | 0 |
+| Lucy Admin | 19 | 4 | 11 | 0 | 0 |
 | Платежи | 44 | 8 | 19 | 1 | 9 |
 | Remnawave | 16 | 1 | 13 | 0 | 0 |
 | MASQUE | 12 | 5 | 7 | 0 | 0 |
@@ -40,8 +40,8 @@
 | Интерфейсы | 11 | 1 | 10 | 0 | 0 |
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 |
-| Документация | 38 | 24 | 5 | 0 | 8 |
-| Аудит, тесты, скриншоты | 69 | 20 | 8 | 0 | 40 |
+| Документация | 38 | 28 | 5 | 0 | 4 |
+| Аудит, тесты, скриншоты | 69 | 25 | 9 | 0 | 35 |
 | Безопасность | 15 | 8 | 6 | 0 | 1 |
 | Архитектура | 20 | 12 | 7 | 0 | 0 |
 | Производительность и стоимость | 7 | 1 | 4 | 0 | 0 |
@@ -90,18 +90,22 @@
 
 > docs/PROJECT_BALANCED_DEVELOPMENT.md; docs/PROJECT_WORKLOAD_MATRIX.md; docs/PROJECT_COMPLETION_MATRIX.md.
 
-### REQ-GOV-0007 — `NOT_IMPLEMENTED`
+### REQ-GOV-0007 — `PASS`
 
 - Источник: Часть I → Acceptance Checklist → File (строка 862). Продукт: Все три.
 - Платформы: all products.
 - Названные файлы: `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` — есть (`docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`).
-- Примечание: docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md ещё нет.
+- Доказательство: `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`; `scripts/audit/run_full_audit.py`; `tests/test_full_audit.py`.
+- Примечание: 01.12.2026. Файл docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md уже есть: 657 строк с колонками ID, исходная формулировка, раздел, критерии, зависимости, статус, ссылка на код, тест, доказательство, дата и версия. Статусы копируются из status.json. Дата и версия остаются «—», если строка не перепринималась отдельно: выдуманная дата приёмки не подставляется. validate_acceptance_inventory отклоняет пропуск, дубль и расхождение формулировки. Прежняя пометка «файла ещё нет» была устаревшей.
 
 > docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md
 
-### REQ-GOV-0008 — `NOT_TESTED`
+### REQ-GOV-0008 — `PASS`
 
 - Источник: Часть I → Acceptance Checklist → Fields (строка 866). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`; `scripts/audit/run_full_audit.py`; `tests/test_full_audit.py`.
+- Примечание: 01.12.2026. Заголовок чеклиста содержит одиннадцать полей: ID, исходная формулировка, раздел, критерии, зависимости, статус, ссылка на код, тест, доказательство, дата и версия. validate_acceptance_inventory отклоняет строку не из одиннадцати ячеек. Дата и версия в строке остаются «—», если эта строка не перепринималась отдельно.
 
 > Уникальный ID; исходная формулировка; описание; критерии; зависимости; статус; ссылка на код; тест; доказательство; дата; версия.
 
@@ -191,7 +195,7 @@
 - Источник: Часть I → First Execution Sequence → Monorepo architecture (строки 966–968). Продукт: Все три.
 - Платформы: all products.
 - Доказательство: `docs/MONOREPO_LAYOUT.md`.
-- Примечание: Структура по промпту — этапы 1–3 перенесены (клиент, мобильные приложения, веб-панель, кабинет, Mini App); этапы 4–5 (infrastructure/, services/) впереди.
+- Примечание: Этапы 1–5 структуры реализованы до v28.158.0. Независимые сборки и переходники подтверждены для REQ-MIG-0018. Полная приёмка общего API, контрактов, границ данных и сохранности при обновлении установленной системы учитывается отдельно.
 
 > `n` = `3`
 > Сохранить имя shop-by-boo; подготовить структуру; границы трёх продуктов; общие библиотеки; API; БД; контракты; независимые сборки; план миграции и проверки сохранности.
@@ -1037,12 +1041,11 @@
 
 > database/migrations; database/schemas; database/seeds; scripts/audit; scripts/build; scripts/migration; scripts/release; scripts/maintenance; tests/unit; tests/integration; tests/e2e; tests/security; tests/mobile; tests/infrastructure; docs/ru; docs/en; docs/uk; docs/architecture; docs/payments; docs/remnawave; docs/masque; docs/installation; docs/security; docs/screenshots; artifacts/audit; artifacts/builds; artifacts/screenshots; artifacts/reports; .github/workflows.
 
-### REQ-MIG-0018 — `PARTIAL`
+### REQ-MIG-0018 — `PASS`
 
 - Источник: Часть I → Monorepo → Rule (строка 102). Продукт: Все три.
-- Платформы: all products.
-- Доказательство: `docs/MONOREPO_LAYOUT.md`; `docs/OWNER_DECISIONS.md`.
-- Примечание: План перекладки по структуре промпта без пустых модулей и с сохранением самостоятельных сборок (решение владельца № 14, 2026-11-14); этапы выполняются выпусками.
+- Доказательство: `docs/MONOREPO_LAYOUT.md`; `docs/OWNER_DECISIONS.md`; `apps/vpn-client/android/app/build.gradle.kts`; `scripts/build-ios-packages.sh`; `services/backend/alembic/env.py`; `services/support-pro/alembic/env.py`; `tests/test_layout_stage4.py`; `tests/test_layout_stage5.py`; `.github/workflows/ci.yml`; `.github/workflows/mobile-release.yml`.
+- Примечание: 25.11.2026. Действующие приложения и сервисы перенесены по решению №14. Сохранены отдельные Android, iOS и web-сборки, сервисная принадлежность миграций и переходники обновления. В MONOREPO_LAYOUT приведены PR #351, точные SHA, 20/20 CI и 3/3 упаковки на слиянии и тегах v28.158.0 и v28.161.0, а также опубликованные артефакты трёх продуктов. Искусственные приложения для отсутствующих платформ не создавались.
 
 > Адаптируй структуру к фактическому стеку, не создавай фиктивных пустых модулей и не теряй самостоятельность сборок.
 
@@ -1430,10 +1433,11 @@
 
 ## Магазин, кабинет, Telegram
 
-### REQ-SHOP-0001 — `NOT_IMPLEMENTED`
+### REQ-SHOP-0001 — `PASS`
 
 - Источник: Часть I → Products → VPN Shop by Corgi Lucy (строка 152). Продукт: Магазин.
-- Примечание: Идентификатор продукта `vpn-shop` из мастер-промпта в коде и документации не используется.
+- Доказательство: `docs/architecture/SYSTEM_OVERVIEW.md`; `apps/vpn-shop`; `tests/test_product_ids.py`.
+- Примечание: 01.12.2026. Идентификатор vpn-shop записан в docs/architecture/SYSTEM_OVERVIEW.md и совпадает с каталогом apps/vpn-shop. Это только идентификатор продукта, не объём магазина из REQ-SHOP-0002.
 
 > `id` = `vpn-shop`
 
@@ -1836,10 +1840,11 @@
 
 ## Lucy Admin
 
-### REQ-ADMIN-0001 — `NOT_IMPLEMENTED`
+### REQ-ADMIN-0001 — `PASS`
 
 - Источник: Часть I → Products → Lucy Admin (строка 185). Продукт: Админка.
-- Примечание: Идентификатор продукта `lucy-admin` из мастер-промпта в коде и документации не используется: панель называется «панель администратора».
+- Доказательство: `docs/architecture/SYSTEM_OVERVIEW.md`; `apps/lucy-admin`; `tests/test_product_ids.py`.
+- Примечание: 01.12.2026. Идентификатор lucy-admin записан в docs/architecture/SYSTEM_OVERVIEW.md и совпадает с каталогом apps/lucy-admin. Это только идентификатор продукта, не полнота модулей панели.
 
 > `id` = `lucy-admin`
 
@@ -4068,9 +4073,12 @@
 
 ## Документация
 
-### REQ-DOC-0001 — `NOT_TESTED`
+### REQ-DOC-0001 — `PASS`
 
 - Источник: Часть I → Documentation → Readme (строка 770). Продукт: Все три.
+- Платформы: GitHub README, Web, Android, iOS.
+- Доказательство: `README.md`; `README.en.md`; `README.uk.md`; `docs/ru/README.md`; `docs/en/README.md`; `docs/uk/README.md`; `docs/ru/new/TERMUX_GUIDE.md`; `screenshots/README.md`; `scripts/audit/check-mobile-release-links.py`; `tests/test_current_documentation.py`; `tests/test_download_links.py`; `tests/test_release_tooling.py`; `tests/test_screenshots.py`.
+- Примечание: 27.11.2026: полный README принят PR #508. Проверены назначение, архитектура, продукты, требования, установка, обновление, Docker/VPS/Termux, семь мобильных загрузок и их SHA-256, платежи, Remnawave, админка, диагностика, безопасность и ссылки на русском, английском и украинском. PR HEAD a53a45f001c84b70390da26c9e71a90a9e6196fc: CI 45976511356 — 28/28, mobile screenshots 45976511442 — 3 успешных и 3 штатно пропущенных. Подписанный main 34a436d9aa0f25d68d93ccdacd19b339fe7623d2: семь push-процессов, 46/46 заданий успешны; основной CI 45980692980 — 28/28.
 
 > Назначение; архитектура; продукты; требования; установка; обновление; Docker; VPS; Termux; мобильные приложения; платежи; Remnawave; админка; диагностика; безопасность; ссылки.
 
@@ -4083,9 +4091,12 @@
 
 > Русский; English; Українська.
 
-### REQ-DOC-0003 — `NOT_TESTED`
+### REQ-DOC-0003 — `PASS`
 
 - Источник: Часть I → Documentation → Guides (строка 778). Продукт: Все три.
+- Платформы: Документация монорепозитория и исходники Wiki (RU/EN/UK).
+- Доказательство: `docs/INDEX.md`; `docs/architecture/SYSTEM_OVERVIEW.md`; `docs/INSTALLATION.md`; `docs/ru/new/ADMIN_PANEL_GUIDE.md`; `docs/ru/new/USER_CABINET_GUIDE.md`; `CONTRIBUTING.md`; `docs/wiki/ru/Payments.md`; `docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md`; `docs/ru/new/NODE_PLUGINS.md`; `docs/MASQUE_PANEL.md`; `docs/ru/MOBILE_GUIDE.md`; `docs/ru/BACKUP_CURRENT.md`; `docs/wiki/ru/Updates.md`; `docs/wiki/ru/Security.md`; `tests/test_current_documentation.py::test_guides_index_reaches_each_topic_from_the_source_requirement`; `tests/test_wiki_export.py`; `scripts/check-doc-links.py`.
+- Примечание: На коммите 773b94940ed84e51f5cc16576f89d4524b517cae сверены 13 тем исходного требования, содержание целевых руководств, относительные ссылки, входы из исходников Wiki на трёх языках и их экспорт. Для инструкций установки и обновления дополнительно проверены имена параметров установщика и томов Compose. Опубликованная Wiki, реальные устройства, платежи и восстановление на VPS имеют отдельные критерии приёмки.
 
 > Архитектура; установка; администратор; пользователь; разработчик; платежи; Remnawave; VPN-ноды; MASQUE; мобильные приложения; восстановление; обновления; безопасность.
 
@@ -4122,9 +4133,12 @@
 
 > - Инструкция по `git config user.name` и `git config user.email`, включая Android.
 
-### REQ-DOC-0008 — `NOT_TESTED`
+### REQ-DOC-0008 — `PASS`
 
 - Источник: Часть II → II.5. VPS, Termux, GitHub и документация (строка 1609). Продукт: Все три.
+- Платформы: GitHub README, Web, Android, iOS.
+- Доказательство: `README.md`; `README.en.md`; `README.uk.md`; `docs/ru/new/TERMUX_GUIDE.md`; `docs/ru/BACKUP_CURRENT.md`; `docs/wiki/ru/Installation.md`; `docs/wiki/en/Installation.md`; `docs/wiki/uk/Installation.md`; `docs/wiki/ru/Backup.md`; `docs/wiki/en/Backup.md`; `docs/wiki/uk/Backup.md`; `docs/wiki/ru/Updates.md`; `docs/wiki/en/Updates.md`; `docs/wiki/uk/Updates.md`; `scripts/audit/check-mobile-release-links.py`; `tests/test_current_documentation.py`; `tests/test_download_links.py`; `tests/test_release_tooling.py`; `tests/test_screenshots.py`.
+- Примечание: 27.11.2026: критерий полного README с мобильными ссылками, установкой, обновлением и восстановлением принят PR #508. В трёх языках проверены семь опубликованных загрузок, собственные SHA-256, подписанные Android APK, неподписанные iOS IPA и ZIP симулятора, SSH host-key verification, стабильная установка v28.161.0, backup/update/isolated restore. На PR HEAD a53a45f001c84b70390da26c9e71a90a9e6196fc прошли 33 применимые проверки и 3 штатных skip; на подписанном main 34a436d9aa0f25d68d93ccdacd19b339fe7623d2 — 46/46 заданий семи push-процессов, включая CI 45980692980 и Mobile packages 45980692916.
 
 > - Полный README с мобильными ссылками, установкой, обновлением и восстановлением.
 
@@ -4143,9 +4157,11 @@
 
 > - Обновить README, LICENSE, документацию, выпустить релиз и проверить ветки; удалять ветки только безопасно и с разрешением.
 
-### REQ-DOC-0011 — `NOT_TESTED`
+### REQ-DOC-0011 — `PASS`
 
 - Источник: Часть II → II.5. VPS, Termux, GitHub и документация (строка 1612). Продукт: Все три.
+- Доказательство: `.github/workflows/autonomous-audit.yml`; `.github/workflows/xray-core-watch.yml`; `scripts/audit/run_full_audit.py`; `scripts/mobile/xray-core-watch.py`; `docs/AUTONOMOUS_AUDIT.md`; `CI_CD_RU.md`.
+- Примечание: 26.11.2026. Проверены два запуска события schedule в main на назначенных GitHub-hosted Ubuntu 24.04. Аудит из PR #377 на 2cdf72092d174849b4d9fc9ae1dcd48739b5a304, run 45807443215, job 139866286052 сохранил отчёт по 657 ID и семь успешных проверок. Наблюдатель Xray с изменениями из PR #396 на 26dc21f2dac8882e33685fc0f3ff471888ce16e9, run 45819915923, job 139909208792 получил up-to-date для v26.11.26. В руководстве сопоставлены плановое время, начало работы runner и фактический результат. Область подтверждения — процессы репозитория на main.
 
 > - Ночные GitHub Actions для аудита/обновлений только при наличии реального runner; не обещать непрерывную работу без runner.
 
@@ -4385,8 +4401,8 @@
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2455). Продукт: Все три.
 - Платформы: all products.
 - Названные файлы: `docs/SBOM_AND_LICENSES.md` — есть (`docs/SBOM_AND_LICENSES.md`).
-- Доказательство: `docs/SBOM_AND_LICENSES.md`; `THIRD_PARTY_NOTICES.md`; `scripts/ci/check-licenses.py`.
-- Примечание: SBOM CycloneDX и проверка лицензий в CI; зависимостей Android-приложений в SBOM нет (нет gradle.lockfile), SBOM не прикреплён к выпуску файлом.
+- Доказательство: `docs/SBOM_AND_LICENSES.md`; `THIRD_PARTY_NOTICES.md`; `scripts/ci/check-licenses.py`; `.github/workflows/ci.yml`; `.github/workflows/publish-release.yml`; `scripts/ci/android-sbom.gradle`; `scripts/ci/android-sbom.py`; `scripts/ci/check-sbom.py`; `scripts/package-distribution.py`; `scripts/ci/merge-cyclonedx.py`; `scripts/publish-github-release.cjs`; `tests/test_sbom_release.py`; `tests/test_android_sbom.py`.
+- Примечание: Кандидат объединяет Trivy, проверенные Gradle-графы трёх Android-приложений и встроенные Xray AAR, JNI и Go. Для JSON проверяются коммит, размер и SHA-256. Статус PARTIAL до успешной приёмки CI, публикации и проверки обоих SBOM-файлов следующего выпуска и условий распространения именованных лицензий.
 
 > - `docs/SBOM_AND_LICENSES.md`
 
@@ -4453,9 +4469,12 @@
 
 > (s || []).map is not a function
 
-### REQ-QA-0007 — `NOT_TESTED`
+### REQ-QA-0007 — `PASS`
 
 - Источник: Часть I → Full Audit → Docker Checks (строка 237). Продукт: Все три.
+- Платформы: server, CI/CD.
+- Доказательство: `docs/DOCKER_ACCEPTANCE.md`; `docker-compose.yml`; `docker-compose.integration.yml`; `docker-compose.test.yml`; `services/support-pro/docker-compose.yml`; `scripts/ci/check-compose-profiles.py`; `scripts/ci/restore-drill.sh`; `tests/test_docker_installer.py`; `tests/test_container_logs.py`; `.github/workflows/ci.yml`; `.github/workflows/docker.yml`.
+- Примечание: Все перечисленные части Docker-аудита связаны с исполняемыми проверками: Dockerfile и multi-arch сборки, все комбинации Compose-профилей, постоянные тома и восстановление после их удаления, сети и опубликованные порты, healthcheck/dependencies, restart/read-only/non-root, окружение и обязательные секреты, чистые PostgreSQL 19/Alembic и восстановленная база, маскирование логов. Точная карта критериев и границ доказательства приведена в docs/DOCKER_ACCEPTANCE.md.
 
 > Dockerfile; Compose; volumes; networks; ports; health checks; restart policies; dependencies; environment; secrets; database; migrations; logs; доступность сервисов.
 
@@ -4540,12 +4559,13 @@
 
 > Скриншоты настоящие, из запущенного приложения, актуальные и привязанные к версии. Не генерировать фальшивые скриншоты и не использовать макеты как доказательство. Проверять desktop/mobile, адаптивность, loading, ошибки, успешные операции, доступность элементов, отсутствие чёрных и пустых экранов.
 
-### REQ-QA-0021 — `NOT_IMPLEMENTED`
+### REQ-QA-0021 — `PASS`
 
 - Источник: Часть I → Screenshot Coverage → Document (строка 840). Продукт: Все три.
 - Платформы: all products.
 - Названные файлы: `docs/SCREENSHOT_COVERAGE.md` — есть (`docs/SCREENSHOT_COVERAGE.md`).
-- Примечание: docs/SCREENSHOT_COVERAGE.md ещё нет.
+- Доказательство: `docs/SCREENSHOT_COVERAGE.md`; `scripts/audit/check_screenshots.py`; `tests/test_screenshots.py`; `scripts/audit/run_full_audit.py`.
+- Примечание: Реестр сопоставляет сохранённые изображения с продуктами и сценариями, сверяет размеры и SHA-256, перечисляет побайтные дубликаты и ограничения. Самостоятельные требования к визуальным сценариям и метаданным каждой съёмки оцениваются отдельно.
 
 > docs/SCREENSHOT_COVERAGE.md
 
@@ -4621,9 +4641,12 @@
 
 > Проверить Telegram Bot отдельно от статуса контейнера: webhook/polling, токен в окружении без его вывода, команды, callback, платежные сценарии и доступность Telegram API.
 
-### REQ-QA-0031 — `NOT_TESTED`
+### REQ-QA-0031 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Product And Service Reliability → Task (строка 1485). Продукт: Все три.
+- Платформы: documentation, Android, CI/CD.
+- Доказательство: `README.md`; `README.en.md`; `README.uk.md`; `docs/wiki/en/Mobile.md`; `docs/wiki/ru/Mobile.md`; `docs/wiki/uk/Mobile.md`; `scripts/audit/check-mobile-release-links.py`; `tests/test_download_links.py`; `.github/workflows/autonomous-audit.yml`.
+- Примечание: 27.11.2026. README.md, README.en.md, README.uk.md и три Wiki-страницы Mobile содержат постоянные ссылки releases/latest/download только на три APK, которые действительно публикует mobile-release.yml. Живая проверка GitHub API и HTTP-редиректов сверяет эти имена с последним опубликованным непререлизным выпуском, ненулевым размером и sha256 digest каждого asset. На момент приёмки v28.161.0 подтверждены corgi-lusi-android.apk (160292276 B, 84ffb596…), corgi-lusi-android-admin.apk (9760473 B, 8bdec403…) и corgi-lusi-client.apk (159049531 B, c812d056…). Проверка выполняется в Autonomous audit на каждом PR и push main.
 
 > Проверить, что все ссылки на мобильные приложения в README ведут на реальные релизы/артефакты, а не на несуществующие файлы.
 
@@ -4645,15 +4668,21 @@
 
 > Подготовить пошаговую инструкцию, как проверить git config user.name и user.email, в том числе с Android/Termux; не публиковать личный email без необходимости.
 
-### REQ-QA-0034 — `NOT_TESTED`
+### REQ-QA-0034 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Product And Service Reliability → Task (строка 1497). Продукт: Все три.
+- Платформы: ['GitHub Wiki', 'documentation'].
+- Доказательство: `docs/wiki/README.md`; `scripts/export_wiki.py`; `tests/test_wiki_export.py`.
+- Примечание: Инструкция описывает включение Wikis, сохранение первой страницы, отдельный Git-адрес, сверку опубликованной версии и диагностику редиректа, 404 и отказов записи. Экспорт из исходников сохраняет 36 языковых страниц, общую Home и боковое меню. Регрессия проверяет переходы внутри каждого языка, смену языка, ссылки в основной репозиторий, отсутствие записи поверх существующего каталога и отказ при битой ссылке. Статус относится к инструкции и воспроизводимой подготовке страниц. Публикация на github.com учитывается отдельно.
 
 > Подготовить подробную инструкцию создания/включения GitHub Wiki и диагностики, если Wiki не открывается.
 
-### REQ-QA-0035 — `NOT_TESTED`
+### REQ-QA-0035 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Product And Service Reliability → Task (строка 1501). Продукт: Все три.
+- Платформы: documentation, Android, iOS, installation and recovery.
+- Доказательство: `README.md`; `README.en.md`; `README.uk.md`; `docs/wiki/ru/Backup.md`; `docs/wiki/en/Backup.md`; `docs/wiki/uk/Backup.md`; `docs/ru/BACKUP_CURRENT.md`; `scripts/backup.sh`; `scripts/ci/restore-drill.sh`; `tests/test_current_documentation.py`; `tests/test_download_links.py`.
+- Примечание: 27.11.2026. Во всех трёх README доступны установка из тега выпуска, обновление, восстановление .vpb и загрузка приложений. Имена Android APK проверяются для каждого языка и сверяются с опубликованным выпуском. Описаны неподписанные iOS IPA и пакеты симулятора. Регламент проверяет контрольную сумму до расшифровки и использует pg_restore для дампов магазина и Support Pro. Регрессия на прежних инструкциях обнаружила шесть ошибочных или неполных точек входа. Приёмка относится к документации. Реальная установка на VPS и подпись iOS учитываются отдельно.
 
 > Обновить README с мобильными ссылками, установкой, обновлением и восстановлением.
 
@@ -4841,9 +4870,12 @@
 
 > - Недоступность одной ноды не ломает остальные.
 
-### REQ-QA-0061 — `NOT_TESTED`
+### REQ-QA-0061 — `PARTIAL`
 
 - Источник: Часть IV → 34. Полная стратегия тестирования → 34.2. Обязательные проверки регрессии (строка 2393). Продукт: Все три.
+- Платформы: ['Android client'].
+- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Backup.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ProxyBackupSchemeTest.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt`; `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/data/VaultTest.kt`; `docs/ru/new/ANDROID_CLIENT_APP.md`.
+- Примечание: Восстановление копии v1 из JSON или ссылки проверяет версию, список профилей и настройки до записи. Явно пустой список допустим. JVM-регрессия охватывает повреждённые поля, тест Android проверяет сохранность зашифрованных данных и выбора сервера при повторном открытии хранилища. Добавлена регрессия прямого импорта ссылки и JSON для Android Keystore. Проверка на JVM воспроизводит потерю обновлённого профиля при позднем сетевом отказе и проверяет сохранность последнего списка и выбора сервера, учёт повторных попыток и отсутствие записи после удаления провайдера. Общее требование остаётся частично проверенным.
 
 > - Неудачный импорт не повреждает действующий профиль.
 

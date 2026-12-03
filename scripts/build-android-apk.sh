@@ -45,16 +45,19 @@ esac
 # (mobile/android-signing-cert.sha256, a public value) or given as ANDROID_SIGNING_CERT_SHA256.
 EXPECTED_CERT="${ANDROID_SIGNING_CERT_SHA256:-$(grep -v '^#' "$ROOT/mobile/android-signing-cert.sha256" 2>/dev/null | tr -d ' :\n' || true)}"
 EXPECTED_CERT="$(printf '%s' "$EXPECTED_CERT" | tr -d ' :' | tr 'A-F' 'a-f')"
+if [[ "$SUFFIX" == release && ! "$EXPECTED_CERT" =~ ^[0-9a-f]{64}$ ]]; then
+  echo "Expected a SHA-256 signing certificate pin" >&2
+  exit 1
+fi
 verify_signature() {
   local file="$1" kind="$2" got
-  [[ -n "$EXPECTED_CERT" ]] || { echo "No expected signing certificate: skipping the check of $file" >&2; return 0; }
   if [[ "$kind" == apk ]]; then
     local signer
     # The build-tools the release workflows install (35.0.0), else the newest present.
     signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
     [[ -x "$signer" ]] || signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
     # --verbose: without it newer apksigner versions print no certificate digests.
-    got="$("$signer" verify --verbose --print-certs "$file" | sed -n 's/^Signer[^:]*certificate SHA-256 digest: //p' | head -1)"
+    got="$("$signer" verify --verbose --print-certs "$file" | python3 "$ROOT/scripts/mobile/apk-signer-digest.py")"
   else
     # An Android App Bundle carries a JAR signature.
     jarsigner -verify "$file" >/dev/null
@@ -102,8 +105,8 @@ for app in android-user android-admin; do
     cp "$OUT/$name" "$OUT/$stable"
     (cd "$OUT" && sha256sum "$stable" > "$stable.sha256")
     # v28.119.0: the app's own update check reads this manifest (shop.remnawave.*.update.AppUpdate).
-    code="$(sed -n 's/^ *versionCode = \([0-9][0-9]*\).*/\1/p' "$dir/app/build.gradle.kts" | head -1)"
-    [[ "$code" =~ ^[0-9]+$ ]] || { echo "No versionCode in $dir/app/build.gradle.kts" >&2; exit 1; }
+    # Read the actual package identity before publishing the update feed.
+    code="$(python3 "$ROOT/scripts/mobile/check-apk-version.py" "$dir/app/build.gradle.kts" "$OUT/$stable")"
     printf '{"versionCode":%s,"versionName":"%s","sha256":"%s","apk":"https://github.com/%s/releases/latest/download/%s"}\n' \
       "$code" "$version" "$(cut -d' ' -f1 "$OUT/$stable.sha256")" "${GITHUB_REPOSITORY:-booarkz-cpu/shop-by-boo}" "$stable" > "$OUT/${stable%.apk}.json"
     echo "APK (permanent name): $OUT/$stable"

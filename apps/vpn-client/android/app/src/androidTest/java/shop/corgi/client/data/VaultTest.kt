@@ -3,6 +3,10 @@ package shop.corgi.client.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,6 +16,7 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import shop.corgi.client.core.Backup
 import shop.corgi.client.core.Profile
 
 /** v1.10.0: subscriptions and the local proxy's password on the device are encrypted with a key of the Android Keystore. */
@@ -27,6 +32,79 @@ class VaultTest {
 
     @After fun restoreCipher() {
         Vault.cipher = Vault.androidCipher
+    }
+
+    @Test fun anIncompleteBackupKeepsTheEncryptedActiveProfileAndSettings() {
+        val store = Store(context)
+        val profile = store.add("trojan://test-only@vpn.example.invalid:443#Active")
+        store.activeServer = "0"
+        store.settings = store.settings.copy(sort = "name")
+        val backup = store.backup()
+        val missingProfiles = backup.toJson().apply { remove("profiles") }.toString()
+        val damagedServers = backup.toJson().apply {
+            getJSONArray("profiles").getJSONObject(0).put("links", org.json.JSONObject())
+        }.toString()
+        val before = prefs.all.toMap()
+        for (damaged in listOf(missingProfiles, damagedServers)) {
+            for (input in listOf(damaged, "corgi://restore/" + Backup.encode(damaged))) {
+                val error = runCatching { store.restore(Backup.parse(input)) }.exceptionOrNull()
+                assertTrue(error is IllegalArgumentException)
+                assertEquals(before, prefs.all)
+            }
+        }
+        val reopened = Store(context)
+        assertEquals(profile, reopened.active())
+        assertEquals(profile.id, reopened.activeProfile)
+        assertEquals("0", reopened.activeServer)
+        assertEquals("name", reopened.settings.sort)
+    }
+
+    @Test fun rejectedDirectImportsKeepTheEncryptedProfileAndSelection() {
+        val store = Store(context)
+        val active = store.add("trojan://test-only@vpn.example.invalid:443#Selected")
+        store.activeServer = "0"
+        val before = prefs.all.toMap()
+        for (input in listOf("", "not a server link", "{broken")) {
+            assertTrue(runCatching { store.add(input) }.isFailure)
+            assertEquals(before, prefs.all)
+        }
+        val reopened = Store(context)
+        assertEquals(active, reopened.active())
+        assertEquals(active.id, reopened.activeProfile)
+        assertEquals("0", reopened.activeServer)
+    }
+
+    @Test fun restoringDuringARefreshKeepsTheRestoredCiphertextAndServer() {
+        val store = Store(context)
+        store.settings = store.settings.copy(sendHwid = false)
+        val worker = Executors.newSingleThreadExecutor()
+        try {
+            ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { listener ->
+                listener.soTimeout = 15_000
+                val initial = store.add("https://127.0.0.1:${listener.localPort}/subscription")
+                val servers = listOf(
+                    "trojan://test-only@vpn.example.invalid:443#First",
+                    "trojan://test-only@vpn.example.invalid:444#Restored"
+                )
+                val restored = initial.copy(links = servers)
+                val backup = store.backup().copy(profiles = listOf(restored), activeServer = "1")
+                val refresh = worker.submit<Profile> { Store(context).update(initial) }
+                val sealed = listener.accept().use {
+                    listener.close()
+                    store.restore(Backup.parse(backup.link()))
+                    prefs.getString("profiles", null)!!
+                }
+                assertTrue(Vault.isSealed(sealed))
+                assertEquals(restored, refresh.get(20, TimeUnit.SECONDS))
+                val reopened = Store(context)
+                assertEquals(sealed, prefs.getString("profiles", null))
+                assertEquals(restored, reopened.active())
+                assertEquals(restored.id, reopened.activeProfile)
+                assertEquals("1", reopened.activeServer)
+            }
+        } finally {
+            worker.shutdownNow()
+        }
     }
 
     @Test fun aValueComesBackAndIsNotReadableWhenStored() {

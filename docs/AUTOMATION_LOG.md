@@ -2,6 +2,45 @@
 
 Записи идут от новых к старым. Каждая содержит что сделано, чем проверено и что осталось.
 
+## 2026-12-01 — выпуск Obtainium client-v1.10.3 заблокирован владельцем
+
+- Три JSON на `releases/latest/download` уже отдают магазин и Lucy Admin 3.9.2 (3920) и клиент 1.10.3 (1103). Тег `client-v1.10.3` не создан: `POST /repos/booarkz-cpu/shop-by-boo/releases` вернул 403 `Resource not accessible by integration` (прогоны [46625062684](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46625062684) и [46636001870](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46636001870)).
+- Статус: **BLOCKED_OWNER**. Это не PASS. Отдельного ID в реестре требований нет, `status.json` не менялся, счётчик PASS не увеличен. Job `installed-feed` при таком 403 пишет предупреждение и сводку и не красится; любая другая ошибка шага по-прежнему останавливает job.
+
+## 2026-12-01 — идентификаторы магазина и панели
+
+- REQ-SHOP-0001 и REQ-ADMIN-0001 были NOT_IMPLEMENTED: идентификаторы из промпта не были записаны как контракт. Теперь `vpn-shop` и `lucy-admin` указаны в `docs/architecture/SYSTEM_OVERVIEW.md` и проверены как каталоги `apps/`. Статус PASS. Счётчик PASS: 229 из 657. Полнота функций магазина и панели не менялась.
+
+## 2026-12-01 — поля чеклиста приёмки уже были в заголовке
+
+- REQ-GOV-0008 не имел явной записи и считался NOT_TESTED. Заголовок `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` уже содержит одиннадцать требуемых колонок, а аудит отклоняет строку с другим числом ячеек. Статус исправлен на PASS. Счётчик PASS: 227 из 657. Дата и версия строк по-прежнему «—», если строка не перепринималась.
+
+## 2026-12-01 — чеклист приёмки уже был в репозитории
+
+- REQ-GOV-0007 был NOT_IMPLEMENTED с пометкой, что `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` ещё нет. Файл есть, в нём 657 строк и колонки реестра. Аудит отклоняет устаревшую строку. Статус исправлен на PASS. Счётчик PASS: 226 из 657. Дата и версия в строках чеклиста по-прежнему «—», если строка не перепринималась.
+
+## 2026-12-01 — журнал уже принятых требований
+
+- REQ-QA-0007, REQ-QA-0031, REQ-QA-0034, REQ-QA-0035, REQ-DOC-0001 и REQ-DOC-0008 уже были PASS. В `docs/REQUIREMENTS_CHANGELOG.md` этих записей не было. Журнал дополнен ссылками на PR №500, №501, №503, №504 и №510. `status.json` не менялся: PASS остаётся 225 из 657.
+
+## 2026-12-01 — снимок очереди Dependabot после слияния #515
+
+- Post-merge CI gate на `64407c0e` success: [прогон 46560925544](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46560925544), job `142359017796`. Squash #515: голова `675775ed`, родитель `3d9a8c2c`.
+- Оперативное состояние ветки `automation/dependabot-queue` на `a684da47` (02:26Z): активный PR пуст. В очереди закрытые и не влитые #512, #513, #514, #516, #518, #517. Их SHA сверены с GitHub. Повторное открытие #512, #513, #514, #516 и #517 GitHub отклонил (HTTP 422); ближайшее окно — не раньше `reopenAfter`. #518 ждёт без этого окна. Открытых PR нет. PASS не менялся.
+
+## 2026-12-01 — ночная проверка ссылок не считает 503 и CDN релиза поломкой
+
+- Прогоны Documentation links с 24 по 30 ноября на `56b7ea88` падали в «External links over the network». Последний: [46456709050](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46456709050), 226 ссылок, 66 broken. Большая часть — HTTP 503 `github.com`. Загрузки `v28.161.0` перенаправлялись на `release-assets.githubusercontent.com`. 404 по-прежнему ошибка. Повторный 503 остаётся непроверенным, а не доказательством удалённой страницы. PASS не менялся.
+
+## 2026-12-01 — маркер обновления после перезагрузки снова требует root
+
+- Post-merge CI gate на `679d4bb2` success: [прогон 46530350706](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46530350706). Публикация мобильных обновлений дважды остановилась на эмуляторе: [46534473251](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46534473251) и [46534507811](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46534507811). Три APK обновились с сохранением UID. После перезагрузки `adb` потерял root, и запись `/data/user/0/shop.corgi.client/.corgi-upgrade-ci` для `client-v1.10.1` получила Permission denied. Публичный выпуск из-за этого не создан. PASS не менялся.
+
+## 2026-12-01 — сборка PKCE уходит с очереди macos-latest
+
+- На `35574684` CI gate [46521164934](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46521164934) красный только из-за `ios: abandoned`. Job `142210007596` (`iOS • ios-admin PKCE build`) отменён в 01:06 Europe/Moscow без раннера и без шагов. На предыдущей голове так же отменён job `142192596956` (`ios-user`). Остальные задания gate, включая `macos-26-intel`, были success.
+- Компиляция симулятора переведена на `macos-26-intel`, как уже сделано для XCUITest. Это не проверка устройства, не arm64-сборка релиза и не подпись Apple. PASS не менялся.
+
 ## 2026-11-24 — перенос PostgreSQL 18 в новые тома 19
 
 - Рабочий образ Compose — `postgres:19.0-alpine` с индексом `sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f`, прочитанным с registry-1.docker.io. Клиент в образе backend — major 19.

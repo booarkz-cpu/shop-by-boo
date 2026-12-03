@@ -24,24 +24,30 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: "platform-tools platforms;android-35 platforms;android-37.1 build-tools;35.0.0"
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: stable
+          go-version: '1.27.4'
           cache: false
       # The same engine as the customer app (same cache): consumed directly from apps/vpn-shop/android/app/libs.
+      - name: Identify the Android engine toolchain
+        id: xray_toolchain
+        run: |
+          key="$(bash scripts/mobile/build-xray-aar.sh --toolchain-key)"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
       - id: xray
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/vpn-shop/android/app/libs/libv2ray.aar
-          key: xray-aar-${{ hashFiles('scripts/mobile/build-xray-aar.sh', 'scripts/mobile/xray-artifact.py') }}
+          key: xray-aar-${{ steps.xray_toolchain.outputs.key }}-${{ hashFiles('scripts/mobile/build-xray-aar.sh', 'scripts/mobile/xray-artifact.py') }}
       - name: Build the VPN engine (libv2ray.aar)
         if: steps.xray.outputs.cache-hit != 'true'
         run: bash scripts/mobile/build-xray-aar.sh
@@ -54,8 +60,12 @@ jobs:
       - name: Unit tests, debug and release builds
         run: |
           set -euo pipefail
+          df -h
+          # --stacktrace: packageRelease has failed here with an empty
+          # IncrementalSplitterRunnable message. The trace names the cause
+          # (disk, heap, signing) instead of hiding it.
           bash scripts/ci/gradle-warm.sh --exec apps/vpn-client/android -- \
-            :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest --no-daemon
+            :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest --no-daemon --stacktrace
           bash scripts/mobile/build-xray-aar.sh --verify-apk \
             apps/vpn-client/android/app/build/outputs/apk/debug/app-debug.apk \
             apps/vpn-client/android/app/build/outputs/apk/release/*.apk
@@ -64,6 +74,13 @@ jobs:
         with:
           name: android-client-unit-tests
           path: apps/vpn-client/android/app/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: android-client-problems
+          path: apps/vpn-client/android/build/reports/problems/
           if-no-files-found: ignore
           retention-days: 7
       - name: Xray server for the runner (latest release, SHA-256 from its .dgst)

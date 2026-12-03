@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout exact revision
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Setup Python
@@ -31,6 +31,11 @@ jobs:
           python-version: "3.15"
       - name: Check source and documentation conditions
         run: python scripts/audit/run_full_audit.py
+      - name: Verify published mobile download links
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_LIVE_RELEASE_LINK_CHECK: "1"
+        run: python scripts/audit/check-mobile-release-links.py
       - name: Retain readable summary
         if: always()
         run: |

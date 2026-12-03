@@ -4,7 +4,7 @@ name: Mobile screenshots
 # demo mode (fixed data, no network): Android with --ez corgi_demo true, iOS with -CorgiDemo.
 # The pictures are uploaded as the "mobile-screenshots" artifacts of the run.
 # Run by hand with «commit» to also refresh the admin panel and cabinet catalog and commit every
-# picture (screenshots/mobile, screenshots/admin_panel, screenshots/storefront_user, screenshots/client, README) to the branch.
+# picture (screenshots/mobile, screenshots/admin_panel, screenshots/storefront_user, screenshots/client, screenshots/README.md) to the branch.
 on:
   workflow_dispatch:
     inputs:
@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
   pull_request:
-    paths: ['apps/vpn-shop/android/**', 'apps/vpn-shop/ios/**', 'apps/lucy-admin/android/**', 'apps/lucy-admin/ios/**', 'packages/localization/**', 'mobile/maestro/**', '.github/workflows/mobile-screenshots.yml']
+    paths: ['apps/vpn-shop/android/**', 'apps/vpn-shop/ios/**', 'apps/lucy-admin/android/**', 'apps/lucy-admin/ios/**', 'packages/localization/**', 'mobile/maestro/**', 'scripts/mobile/maestro-screens.sh', '.github/workflows/mobile-screenshots.yml']
 
 permissions:
   contents: read
@@ -28,9 +28,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: '21'
           cache: gradle
@@ -84,9 +85,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: '21'
           cache: gradle
@@ -128,12 +130,7 @@ jobs:
           script: |
             bash scripts/mobile/emulator-quiet.sh
             adb install -r apps/vpn-shop/android/app/build/outputs/apk/debug/app-debug.apk
-            # The CI emulator starts a freshly installed debug build slowly («failed to attach»): compile it ahead
-            # of time and open it once, so every flow's cold start fits Maestro's wait.
             adb shell cmd package compile -m speed -f shop.remnawave.user.preview || true
-            adb shell am start -W -n shop.remnawave.user.preview/shop.remnawave.user.MainActivity --ez corgi_demo true || true
-            sleep 8
-            adb shell am force-stop shop.remnawave.user.preview || true
             bash scripts/mobile/maestro-screens.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
@@ -147,7 +144,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build simulator applications
         run: |
           (cd apps/vpn-shop/ios && xcodebuild -project VpnShopUser.xcodeproj -scheme VpnShopUser -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build)
@@ -192,7 +189,7 @@ jobs:
     timeout-minutes: 40
     services:
       postgres:
-        image: postgres:19.0-alpine
+        image: postgres:19.0-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
         env:
           POSTGRES_USER: shots
           POSTGRES_PASSWORD: shots-password
@@ -204,10 +201,10 @@ jobs:
           --health-timeout 5s
           --health-retries 20
       redis:
-        image: redis:8.10-alpine
+        image: redis:8.12-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
         ports: ["6379:6379"]
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -225,6 +222,7 @@ jobs:
       - name: Install and build
         run: |
           python -m pip install -r services/backend/requirements.txt -r services/backend/requirements-test.txt
+          sudo bash scripts/ci/drop-microsoft-apt-feed.sh
           cd apps/lucy-admin/web
           npm ci
           npm ci --prefix ../../user-cabinet
@@ -264,16 +262,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: '21'
           cache: gradle
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: "platform-tools platforms;android-35 platforms;android-37.1 build-tools;35.0.0"
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: stable
           cache: false
@@ -318,7 +317,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref_name }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -338,20 +337,20 @@ jobs:
           cp -r "$shots"/admin-screenshots/admin_panel "$shots"/admin-screenshots/storefront_user screenshots/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Only the generated admin block of README changes; the rest of README stays as on the branch.
+          # Refresh the generated admin gallery within screenshots/.
           commit() {
             python3 scripts/screenshots/readme_admin.py "$shots"/admin-screenshots/admin-screenshots-index.json
             git add screenshots
             python3 scripts/audit/check_screenshots.py
             python3 scripts/generate-project-map.py
-            git add README.md docs/PROJECT_FILE_MAP.md docs/SCREENSHOT_COVERAGE.md
+            git add docs/SCREENSHOT_COVERAGE.md docs/PROJECT_FILE_MAP.md
             git diff --cached --quiet && { echo "No changes"; return 0; }
             git commit -q -m "Скриншоты: приложения Android/iOS, админ-панель и кабинет (workflow Mobile screenshots)"
           }
           commit
           # Branches accept pushes only from trusted apps (repository ruleset), so the pictures go to a
-          # tag; the maintainer takes them into the branch: git checkout screenshots-<run> -- screenshots README.md
+          # tag; the maintainer takes them into the branch: git checkout screenshots-<run> -- screenshots
           tag="screenshots-${{ github.run_id }}"
           git tag "$tag"
           git push origin "refs/tags/$tag"
-          echo "::notice title=screenshots::git fetch origin tag $tag && git checkout $tag -- screenshots README.md docs/PROJECT_FILE_MAP.md"
+          echo "::notice title=screenshots::git fetch origin tag $tag && git checkout $tag -- screenshots docs/PROJECT_FILE_MAP.md"

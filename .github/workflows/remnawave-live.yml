@@ -6,7 +6,7 @@ on:
   pull_request:
     paths: ['services/backend/app/remnawave.py', 'services/backend/app/node_autoscale.py', 'services/backend/app/block_monitor.py', 'services/backend/app/node_health.py',
             'services/backend/app/rw_*.py', 'services/backend/app/provisioner.py', 'tests/live/**', 'scripts/ci/remnawave-live.sh',
-            'scripts/ci/rw-install-live.sh', 'scripts/ci/caddy-on-demand-live.sh', 'scripts/ci/tinyauth-live.sh', 'scripts/ci/panel-gate-live.sh', 'services/backend/app/panel_gate.py', 'infrastructure/reverse-proxy/Caddyfile', 'infrastructure/reverse-proxy/caddy/**',
+            'scripts/ci/rw-install-live.sh', 'scripts/ci/caddy-on-demand-live.sh', 'scripts/ci/check-caddy-image.py', 'scripts/ci/tinyauth-live.sh', 'scripts/ci/panel-gate-live.sh', 'services/backend/app/panel_gate.py', 'infrastructure/reverse-proxy/Caddyfile', 'infrastructure/reverse-proxy/caddy/**',
             'services/backend/app/sub_proxy.py', 'services/backend/app/sub_portal.py', 'services/backend/app/bot.py', 'services/backend/app/telegram_bot.py',
             '.github/workflows/remnawave-live.yml']
   push:
@@ -27,7 +27,7 @@ jobs:
       APP_ENV: test
       DATABASE_URL: sqlite+aiosqlite:///./live.db
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -46,7 +46,7 @@ jobs:
       APP_ENV: test
       DATABASE_URL: sqlite+aiosqlite:///./live.db
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -65,15 +65,36 @@ jobs:
       APP_ENV: test
       DATABASE_URL: sqlite+aiosqlite:///./live.db
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
           cache: pip
           cache-dependency-path: services/backend/requirements.txt
       - run: pip install -r services/backend/requirements.txt -r services/backend/requirements-test.txt
-      - name: On-demand certificates of portal domains
+      - name: Build the production Caddy candidate once
+        run: |
+          if ! docker build --iidfile "$RUNNER_TEMP/caddy-image-id" infrastructure/reverse-proxy/caddy > "$RUNNER_TEMP/caddy-build.log" 2>&1; then
+            tail -n 150 "$RUNNER_TEMP/caddy-build.log"
+            exit 1
+          fi
+          caddy_image="$(cat "$RUNNER_TEMP/caddy-image-id")"
+          [[ "$caddy_image" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "CADDY_CANDIDATE_IMAGE=$caddy_image" >> "$GITHUB_ENV"
+      - name: Verify the built Caddy image and on-demand TLS
+        env:
+          CADDY_EVIDENCE_DIR: ${{ runner.temp }}/caddy-image-evidence
         run: bash scripts/ci/caddy-on-demand-live.sh
+      - name: Retain final Caddy image evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: caddy-final-image-remnawave
+          path: |
+            ${{ runner.temp }}/caddy-image-evidence/
+            ${{ runner.temp }}/caddy-build.log
+          if-no-files-found: warn
+          retention-days: 3
 
   # v28.78.0 (stage 18): «Доступ к панели → Вход через TinyAuth» — the wizard's files with the real TinyAuth and Caddy.
   tinyauth:
@@ -84,7 +105,7 @@ jobs:
       APP_ENV: test
       DATABASE_URL: sqlite+aiosqlite:///./live.db
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -107,7 +128,7 @@ jobs:
       DATABASE_URL: sqlite+aiosqlite:///./live.db
       GH_API_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
@@ -132,7 +153,7 @@ jobs:
       DATABASE_URL: sqlite+aiosqlite:///./live.db
       TELEGRAM_TEST_BOT_TOKEN: ${{ secrets.TELEGRAM_TEST_BOT_TOKEN }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"

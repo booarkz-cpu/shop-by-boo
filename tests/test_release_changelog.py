@@ -53,6 +53,12 @@ def test_mismatch_between_changelog_and_release_notes_is_an_error(tmp_path):
         validate(tmp_path)
 
 
+def test_prepared_v29_distribution_matches_changelog_before_manifest_promotion():
+    from scripts.audit.check_release_changelog import ROOT, validate_notes
+
+    assert "structure OK" in validate_notes(ROOT, "v29.1.0", "docs/ru/RELEASE_V29_1_0.md")
+
+
 def test_only_the_requested_release_section_is_compared():
     text = "# v28.162.0\n\n" + table() + "\n# v28.161.0\n\n- Исторические заметки.\n"
     assert table_rows(release_section(text, "v28.162.0"), "fixture") == [ROW]

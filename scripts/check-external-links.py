@@ -10,7 +10,12 @@ What counts as a problem:
 
 * HTTP 404/410 — the page or repository is gone;
 * a redirect to a different host that is not in ``ALLOWED_REDIRECTS`` (a moved resource);
-* a DNS failure or a timeout that persists after ``--retries``.
+* an unexpected HTTP status that persists after ``--retries``.
+
+HTTP 500/502/503/504 after the retries is unverified, the same as a transport failure: the host
+did not show that the page is gone. GitHub release files may redirect to
+``release-assets.githubusercontent.com``. Individual transport failures are reported as unverified.
+An unusable client or a run in which no server returned an HTTP response exits with status 2.
 
 Badge images (``img.shields.io``) and ``example.com``/``*.example.*``/``*.ДОМЕН`` placeholders are
 skipped: they are documentation fixtures, not links to check.
@@ -35,8 +40,14 @@ SKIP_DIRS = {"node_modules", ".git", "dist", ".next", "archive"}
 VERBATIM = ("docs/prompts/", "docs/REQUIREMENTS_MASTER_REGISTER.md")
 HOSTS_SKIPPED = {"img.shields.io", "badgen.net", "shields.io", "localhost", "127.0.0.1"}
 # Hosts a link may legitimately be redirected to when the site moved to a canonical address.
+GITHUB_RELEASE_HOSTS = {
+    "release-assets.githubusercontent.com",
+    "objects.githubusercontent.com",
+    "github-releases.githubusercontent.com",
+}
+UNAVAILABLE = {500, 502, 503, 504}
 ALLOWED_REDIRECTS = {
-    "github.com": {"docs.github.com", "github.blog"},
+    "github.com": {"docs.github.com", "github.blog", *GITHUB_RELEASE_HOSTS},
     # The console is behind Google sign-in: an anonymous GET is redirected to the login page on purpose.
     "console.firebase.google.com": {"accounts.google.com"},
     "console.cloud.google.com": {"accounts.google.com"},
@@ -80,6 +91,13 @@ def collect(only: str) -> dict[str, list[str]]:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
+        if path == ROOT / "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md":
+            # Each generated requirement row begins with its ID and verbatim source wording.
+            # Keep checking links in its evidence and notes, as well as the document header.
+            text = "\n".join(
+                re.split(r"(?<!\\)\|", line, maxsplit=3)[-1] if line.startswith("| REQ-") else line
+                for line in text.splitlines()
+            )
         for match in list(LINK.finditer(text)) + list(BARE_URL.finditer(text)):
             url = match.group(1).rstrip(".,;:")
             if placeholder(url):
@@ -90,39 +108,59 @@ def collect(only: str) -> dict[str, list[str]]:
     return found
 
 
-def probe(url: str, timeout: float, retries: int) -> tuple[str, str]:
-    """Return ``(status, detail)``: status is one of ok/fail/skip."""
-    import httpx
+def verdict(url: str, code: int, location: str = "") -> tuple[str, str] | None:
+    """Classify one HTTP response. None means the same URL should be requested again."""
+    if code in (404, 410):
+        return "fail", f"HTTP {code}"
+    if code in (301, 302, 303, 307, 308):
+        source_host = (urlsplit(url).hostname or "").lower()
+        target_host = (urlsplit(location).hostname or source_host).lower()
+        allowed = {host.lower() for host in ALLOWED_REDIRECTS.get(source_host, set())}
+        if target_host != source_host and target_host not in allowed:
+            return "fail", f"redirects to {target_host}"
+        return "ok", f"HTTP {code} → {location[:80]}"
+    if 200 <= code < 400:
+        return "ok", f"HTTP {code}"
+    if code in (400, 401, 403, 429, 405):
+        return "skip", f"HTTP {code} (host answers, request needs a parameter or access)"
+    if code in UNAVAILABLE:
+        return None
+    return "fail", f"HTTP {code}"
 
-    headers = {"User-Agent": "corgi-doc-link-check/1.0 (+https://github.com/booarkz-cpu/shop-by-boo)"}
-    last = ""
-    for attempt in range(retries):
-        try:
-            with httpx.Client(follow_redirects=False, timeout=timeout, headers=headers) as client:
-                response = client.get(url)
-            code = response.status_code
-            if code in (404, 410):
-                return "fail", f"HTTP {code}"
-            if code in (301, 302, 303, 307, 308):
-                location = response.headers.get("location", "")
-                source_host = urlsplit(url).hostname or ""
-                target_host = urlsplit(location).hostname or source_host
-                allowed = ALLOWED_REDIRECTS.get(source_host, set())
-                if target_host != source_host and target_host not in allowed:
-                    return "fail", f"redirects to {target_host}"
-                return "ok", f"HTTP {code} → {location[:80]}"
-            if 200 <= code < 400:
-                return "ok", f"HTTP {code}"
-            # The server answered, so the host exists: a guard, a rate limit or a parameter requirement
-            # is not a broken link. Only 404/410 and a moved resource are.
-            if code in (400, 401, 403, 429, 405):
-                return "skip", f"HTTP {code} (host answers, request needs a parameter or access)"
-            last = f"HTTP {code}"
-        except Exception as exc:  # noqa: BLE001 — any transport error is reported, not raised
-            # A DNS failure or a timeout in this sandbox says nothing about the page: report it as
-            # unverified instead of accusing the documentation of a dead link.
-            return "skip", f"unverified: {type(exc).__name__}"
+
+def exhausted(last: str) -> tuple[str, str]:
+    """A repeated 5xx is an outage, not proof that the page was removed."""
+    number = last.removeprefix("HTTP ")
+    if number.isdigit() and int(number) in UNAVAILABLE:
+        return "unverified", last
     return "fail", last or "unreachable"
+
+
+def probe(url: str, timeout: float, retries: int) -> tuple[str, str]:
+    """Check one URL, keeping cookies and retries isolated from other URLs."""
+    headers = {"User-Agent": "corgi-doc-link-check/1.0 (+https://github.com/booarkz-cpu/shop-by-boo)"}
+    try:
+        import httpx
+        client = httpx.Client(follow_redirects=False, timeout=timeout, headers=headers)
+    except (ImportError, ValueError) as exc:
+        return "setup_error", type(exc).__name__
+
+    last = ""
+    with client:
+        for attempt in range(retries):
+            try:
+                response = client.get(url)
+            except httpx.RequestError as exc:
+                if attempt + 1 == retries:
+                    return "unverified", f"unverified: {type(exc).__name__}"
+                continue
+            code = response.status_code
+            decision = verdict(url, code, response.headers.get("location", ""))
+            if decision is None:
+                last = f"HTTP {code}"
+                continue
+            return decision
+    return exhausted(last)
 
 
 def main() -> None:
@@ -139,15 +177,19 @@ def main() -> None:
         return
     failures: list[tuple[str, str, list[str]]] = []
     skipped = 0
+    unanswered = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         futures = {pool.submit(probe, url, args.timeout, args.retries): url for url in urls}
         for future in concurrent.futures.as_completed(futures):
             url = futures[future]
             status, detail = future.result()
+            if status == "setup_error":
+                parser.exit(2, f"HTTP client setup failed ({detail}). Check proxy settings and installed HTTPX transports.\n")
             if status == "fail":
                 failures.append((url, detail, urls[url]))
-            elif status == "skip":
+            elif status in ("skip", "unverified"):
                 skipped += 1
+                unanswered += status == "unverified"
                 print(f"  skip {url} — {detail}")
     print(f"\nchecked {len(urls)} external links: "
           f"{len(urls) - len(failures) - skipped} ok, {skipped} skipped, {len(failures)} broken")
@@ -155,6 +197,8 @@ def main() -> None:
         print(f"  BROKEN {url} — {detail}")
         for name in sorted(set(files))[:3]:
             print(f"        referenced in {name}")
+    if unanswered == len(urls):
+        parser.exit(2, "No HTTP response from any selected URL. Check the runner network and proxy settings.\n")
     if failures:
         raise SystemExit(1)
 

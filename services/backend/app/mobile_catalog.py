@@ -87,25 +87,25 @@ DEFAULTS: dict[str, dict] = {
     },
 }
 
-# The project's signed Android builds: permanent names in every release (scripts/build-android-apk.sh), so these
-# links always lead to the latest release. The shop cabinet serves the file an administrator uploaded instead.
-RELEASES_LATEST = "https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/"
+# Signed Android builds of the current mobile release. tests/test_app_versions.py checks this tag against Gradle.
+# The shop cabinet serves a file an administrator uploaded instead of these links.
+MOBILE_RELEASE = "https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/"
 OFFICIAL_APPS = (
     {
         "id": "android-user",
         "audience": "user",
         "platform": "android",
-        "version": "latest",
-        "url": RELEASES_LATEST + "corgi-lusi-android.apk",
-        "checksum_url": RELEASES_LATEST + "corgi-lusi-android.apk.sha256",
+        "version": "3.9.2",
+        "url": MOBILE_RELEASE + "corgi-lusi-android.apk",
+        "checksum_url": MOBILE_RELEASE + "corgi-lusi-android.apk.sha256",
     },
     {
         "id": "android-admin",
         "audience": "admin",
         "platform": "android",
-        "version": "latest",
-        "url": RELEASES_LATEST + "corgi-lusi-android-admin.apk",
-        "checksum_url": RELEASES_LATEST + "corgi-lusi-android-admin.apk.sha256",
+        "version": "3.9.2",
+        "url": MOBILE_RELEASE + "corgi-lusi-android-admin.apk",
+        "checksum_url": MOBILE_RELEASE + "corgi-lusi-android-admin.apk.sha256",
     },
 )
 
