@@ -196,13 +196,54 @@ def certificate_problems(days: dict[str, int | None]) -> list[Problem]:
     return out
 
 
-async def certificate_check(now: datetime, read=cert_days_left) -> list[Problem]:
+async def certificate_check(now: datetime, read=None, *, db: AsyncSession | None = None) -> list[Problem]:
     import asyncio
-    if _CERT_CACHE["at"] is None or now - _CERT_CACHE["at"] >= CERT_EVERY:
-        hosts = shop_hosts()
-        lefts = await asyncio.gather(*(asyncio.to_thread(read, h) for h in hosts)) if hosts else []
-        _CERT_CACHE.update(at=now, days=dict(zip(hosts, lefts)))
-    return certificate_problems(_CERT_CACHE["days"])
+    from . import observation_state
+    read = read or cert_days_left
+    now = observation_state.utc(now)
+    hosts = shop_hosts()
+    checked = _CERT_CACHE.get("at")
+    checked = observation_state.utc(checked) if isinstance(checked, datetime) else None
+    if checked is None or now < checked or now - checked >= CERT_EVERY or set(hosts) != set(_CERT_CACHE["days"]):
+        lefts = await asyncio.gather(*(asyncio.to_thread(read, h) for h in hosts), return_exceptions=True) if hosts else []
+        days = {host: left if type(left) is int and -365_000 <= left <= 365_000 else None for host, left in zip(hosts, lefts)}
+        _CERT_CACHE.update(at=now, days=days)
+    problems = certificate_problems(_CERT_CACHE["days"])
+    if db is not None:
+        counts = dict.fromkeys(observation_state.COUNT_STATES["certificates"], 0)
+        known = []
+        for left in _CERT_CACHE["days"].values():
+            if left is None:
+                counts["unknown"] += 1
+                continue
+            known.append(left)
+            state = "expired" if left < 0 else "critical" if left < CERT_CRITICAL_DAYS else "warning" if left < CERT_WARN_DAYS else "valid"
+            counts[state] += 1
+        state = "unconfigured" if not hosts else "failed" if not known else "partial" if counts["unknown"] else "ok"
+        await observation_state.record(db, "certificates", _CERT_CACHE["at"], state,
+                                       counts=counts if known else None, minimum_days=min(known) if known else None)
+        # A failed recheck cannot prove recovery of an expiry already reported.
+        # Read only current unknown hosts, so the existing initial-unknown policy stays unchanged.
+        unknown = [PREFIX + f"cert:{host}" for host, left in _CERT_CACHE["days"].items() if left is None]
+        if unknown:
+            rows = (await db.execute(select(AppSetting.key, AppSetting.value).where(AppSetting.key.in_(unknown)))).all()
+            for key, raw in rows:
+                previous = json.loads(raw)
+                severity = previous.get("severity", "high")
+                host = key[len(PREFIX + "cert:"):]
+                problems.append(Problem(key[len(PREFIX):], f"Не удалось повторно проверить сертификат {host}",
+                                        "Восстановление ранее отмеченного сертификата не подтверждено. "
+                                        "Проверьте доступность домена и журнал Caddy; ожидается успешная проверка срока.", severity))
+    return problems
+
+
+async def certificate_monitor(db: AsyncSession, now: datetime) -> list[Problem]:
+    """Publish the collector sample even without alert recipients; never probe from /metrics."""
+    if settings.app_env == "production":
+        return await certificate_check(now, db=db)
+    from . import observation_state
+    await observation_state.record(db, "certificates", now, "disabled")
+    return []
 
 
 # v28.147.0 (REQ-INFRA-0028): the server's clock. Webhook signatures with a time window, TOTP codes, certificates and
@@ -289,8 +330,8 @@ async def collect(db: AsyncSession, now: datetime | None = None, remnawave=None)
     for key, title, detail, severity in await standby_problems(db, now):
         out.append(Problem(key, title, detail, severity))
     out += await recovery_point_problems(db, now)
+    out += await certificate_monitor(db, now)
     if settings.app_env == "production":       # test and local stands have no public certificates to ask
-        out += await certificate_check(now)
         out += await clock_check(now)
     backup = await db.scalar(select(BackupJob).order_by(BackupJob.id.desc()).limit(1))
     if backup and backup.status == "failed" and backup.created_at >= day:
@@ -353,6 +394,10 @@ async def ops_alert_scheduler(session_factory=None):
                     await dispatch(db, await collect(db))
                 async with factory() as db:
                     await send_weekly_summary(db)
+            else:
+                async with factory() as db:
+                    await certificate_monitor(db, datetime.utcnow())
+                    await db.commit()
         except Exception:
             logger.exception("operator alert scheduler failed")
         await asyncio.sleep(TICK_SECONDS)

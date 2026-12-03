@@ -64,6 +64,29 @@ async def test_an_offline_node_is_restarted_then_reported_then_welcomed_back(dat
 
 
 @pytest.mark.asyncio
+async def test_unknown_status_neither_restarts_a_node_nor_closes_an_outage(database, world):
+    panel, sent, sender = world
+
+    async def check(minutes):
+        return await node_health.monitor_pass(database, T0 + timedelta(minutes=minutes), panel=panel, sender=sender)
+
+    panel.status = {"n-1": None, "n-2": False}
+    await check(0)
+    result = await check(11)
+    assert panel.restarts == ["n-2"]
+    assert result["alerts"] == ["n-2"]
+
+    panel.status["n-2"] = None
+    result = await check(30)
+    assert result["restarted"] == result["alerts"] == result["recovered"] == []
+    assert len(sent) == 1
+
+    panel.status["n-2"] = True
+    assert (await check(31))["recovered"] == ["n-2"]
+    assert panel.restarts == ["n-2"]
+
+
+@pytest.mark.asyncio
 async def test_silent_node_agents_are_reported_once(database, world):
     panel, sent, sender = world
     database.add(NodeAgent(name="de-1", token_hash="h" * 64, last_seen_at=(T0 - timedelta(minutes=11)).replace(tzinfo=None)))
@@ -80,8 +103,9 @@ async def test_silent_node_agents_are_reported_once(database, world):
 
 
 @pytest.mark.asyncio
-async def test_planned_restart_and_node_update_run_once_a_moscow_day(database, world):
+async def test_planned_restart_and_node_update_run_once_a_moscow_day(database, world, monkeypatch):
     panel, sent, sender = world
+    monkeypatch.setattr(node_health, "_now", lambda: T0)
     database.add(NodeAgent(name="de-1", token_hash="g" * 64, last_seen_at=T0.replace(tzinfo=None)))
     await database.commit()
     await node_health.nodes_health_config(node_health.MonitorConfigIn(scheduled_restart=True, restart_time="04:30", auto_update=True,
