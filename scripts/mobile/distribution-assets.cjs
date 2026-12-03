@@ -16,10 +16,19 @@ async function commitForTag(github, repo, tag) {
 }
 
 // A workflow_run may observe a newer release in /latest. Resolve the triggering commit's own distribution.
-async function selectDistribution({github, context, core}, requestedTag) {
+async function selectDistribution({github, context, core}, requestedTag, iosPool) {
   const repo = context.repo;
   const automatic = context.eventName === 'workflow_run';
   const trigger = context.payload.workflow_run;
+  let runner = 'macos-26-intel';
+  if (iosPool && iosPool !== 'default') {
+    if (!['macos-26-intel', 'macos-26'].includes(iosPool)) throw Error('Unsupported iOS runner pool');
+    if (automatic || !/^v\d+\.\d+\.\d+$/.test(requestedTag || '')) {
+      throw Error('Choosing an iOS runner requires a manual run with an exact stable distribution tag');
+    }
+    runner = iosPool;
+  }
+  core.setOutput('ios_runner', runner);
   let tag = requestedTag;
   if (automatic) {
     const file = (await github.rest.repos.getContent({...repo, path: 'release-manifest.template.json', ref: trigger.head_sha})).data;

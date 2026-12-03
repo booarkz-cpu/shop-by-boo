@@ -332,9 +332,28 @@ test('manual selection handles an explicit tag and empty input without workflow_
     const result = {};
     await selectDistribution({github, context:{eventName:'workflow_dispatch',payload:{},repo},
       core:{...quiet,setOutput(k,v){result[k]=v;}}}, input);
-    assert.deepEqual(result, {tag:'v28.89.0',ref:sha,release_id:'1'});
+    assert.deepEqual(result, {tag:'v28.89.0',ref:sha,release_id:'1',ios_runner:'macos-26-intel'});
   }
   assert.equal(lookups, 1);
+});
+
+test('a release recovery selects only fixed hosted macOS pools and requires an exact stable tag', async () => {
+  const sha = 'c'.repeat(40);
+  const github = fakeGitHub(sha, {releases: [release]});
+  github.rest.repos.getLatestRelease = () => assert.fail('recovery must not fall back to latest');
+  const outputs = {};
+  const params = {github, context: {eventName:'workflow_dispatch', payload:{}, repo},
+    core: {...quiet, setOutput(k, v) { outputs[k] = v; }}};
+  for (const runner of ['macos-26-intel', 'macos-26']) {
+    await selectDistribution(params, release.tag_name, runner);
+    assert.equal(outputs.ios_runner, runner);
+    assert.equal(outputs.ref, sha);
+    await assert.rejects(selectDistribution(params, '', runner), /exact stable distribution tag/);
+    await assert.rejects(selectDistribution(params, 'main', runner), /exact stable distribution tag/);
+  }
+  await assert.rejects(selectDistribution(params, release.tag_name, 'self-hosted'), /Unsupported iOS runner/);
+  const workflow = fs.readFileSync(path.join(__dirname, '../.github/workflows/build-mobile.yml'), 'utf8');
+  assert.match(workflow, /runs-on: \$\{\{ needs\.release\.outputs\.ios_runner \}\}/);
 });
 
 test('automatic release selection resolves the trigger SHA and ignores distributions for other commits', async () => {
@@ -351,7 +370,7 @@ test('automatic release selection resolves the trigger SHA and ignores distribut
   };
   const context = {eventName:'workflow_run', payload:{workflow_run:{head_sha:sha}},repo};
   await selectDistribution({github,context,core}, '');
-  assert.deepEqual(outputs, {tag:release.tag_name,ref:sha,release_id:'1'});
+  assert.deepEqual(outputs, {tag:release.tag_name,ref:sha,release_id:'1',ios_runner:'macos-26-intel'});
   github.rest.git.getRef = async () => ({data:{object:{type:'tag',sha:'d'.repeat(40)}}});
   github.rest.git.getTag = async () => ({data:{object:{type:'commit',sha:'e'.repeat(40)}}});
   await selectDistribution({github,context,core}, '');
