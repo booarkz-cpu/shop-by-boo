@@ -17,6 +17,7 @@ class ProjectMatricesTest(unittest.TestCase):
         result = subprocess.run([sys.executable, SCRIPT, "--check"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         guide = (ROOT / "docs/PROJECT_BALANCED_DEVELOPMENT.md").read_text(encoding="utf-8")
+        self.assertIn("](prompts/MASTER_PROMPT_V6.md?plain=1#L851)", guide)
         for name in ("PROJECT_WORKLOAD_MATRIX.md", "PROJECT_COMPLETION_MATRIX.md"):
             self.assertIn(f"]({name})", guide)
 
@@ -27,8 +28,24 @@ class ProjectMatricesTest(unittest.TestCase):
                           if status.get(entry["id"], {}).get("status") not in
                           {"PASS", "NOT_APPLICABLE", "RETIRED_BY_OWNER"})
         workload = (ROOT / "docs/PROJECT_WORKLOAD_MATRIX.md").read_text(encoding="utf-8")
-        actual = re.findall(r"\[(REQ-[A-Z]+-\d+)\]\(prompts/MASTER_PROMPT_V6.md#L(\d+)\)", workload)
+        actual = re.findall(r"\[(REQ-[A-Z]+-\d+)\]\(prompts/MASTER_PROMPT_V6\.md\?plain=1#L(\d+)\)", workload)
         self.assertEqual(sorted(actual), expected)
+
+    def test_doc_link_checker_validates_the_file_for_source_view_links(self):
+        checker = Path("scripts/check-doc-links.py")
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            (checkout / checker.parent).mkdir()
+            shutil.copy(ROOT / checker, checkout / checker)
+            source = checkout / "Source text.md"
+            source.write_text("first\nsecond\n", encoding="utf-8")
+            (checkout / "README.md").write_text("[Source](Source%20text.md?plain=1#L2)\n", encoding="utf-8")
+            passed = subprocess.run([sys.executable, checker], cwd=checkout, capture_output=True, text=True)
+            self.assertEqual(passed.returncode, 0, passed.stdout)
+            source.unlink()
+            failed = subprocess.run([sys.executable, checker], cwd=checkout, capture_output=True, text=True)
+            self.assertEqual(failed.returncode, 1)
+            self.assertIn("missing Source%20text.md?plain=1#L2", failed.stdout)
 
     def test_scope_and_status_transitions(self):
         from scripts.audit.project_matrices import render

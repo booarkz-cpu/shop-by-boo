@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {"node_modules", ".git", "dist", ".next"}
@@ -52,7 +52,7 @@ def check(path: Path) -> list[str]:
         target = match.group(1)
         if target.startswith(("http://", "https://", "mailto:", "#", "data:")):
             continue
-        file_part = unquote(target.split("#")[0])
+        file_part = unquote(urlsplit(target).path)
         if not file_part:
             continue
         resolved = (path.parent / file_part).resolve()

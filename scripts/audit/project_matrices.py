@@ -36,7 +36,7 @@ def render(entries: list[dict], statuses: dict) -> tuple[str, str]:
         counts[product][state] += 1
         if state not in CLOSED:
             first = entry["lines"][0]
-            queue[product, entry["prefix"], state].append(f"[{identity}](prompts/MASTER_PROMPT_V6.md#L{first})")
+            queue[product, entry["prefix"], state].append(f"[{identity}](prompts/MASTER_PROMPT_V6.md?plain=1#L{first})")
     if statuses.keys() - seen:
         raise ValueError("В реестре статусов есть требования, отсутствующие в исходном задании")
 
