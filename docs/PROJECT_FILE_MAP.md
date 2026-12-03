@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2833**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2834**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1364,6 +1364,7 @@
 | [docs/ru/TRAFFIC_ANALYSIS_CURRENT.md](../docs/ru/TRAFFIC_ANALYSIS_CURRENT.md) | Документация |
 | [docs/ru/UPDATE_TO_CURRENT_20_0_28.md](../docs/ru/UPDATE_TO_CURRENT_20_0_28.md) | Документация |
 | [docs/ru/UPDATE_TO_CURRENT_20_0_29.md](../docs/ru/UPDATE_TO_CURRENT_20_0_29.md) | Документация |
+| [docs/ru/V29_2_0_RELEASE_VERIFICATION.md](../docs/ru/V29_2_0_RELEASE_VERIFICATION.md) | Документация |
 | [docs/ru/VDS_PRODUCTION_20_0_17.md](../docs/ru/VDS_PRODUCTION_20_0_17.md) | Документация |
 | [docs/ru/VDS_PRODUCTION_20_0_18.md](../docs/ru/VDS_PRODUCTION_20_0_18.md) | Документация |
 | [docs/ru/VDS_PRODUCTION_20_0_21.md](../docs/ru/VDS_PRODUCTION_20_0_21.md) | Документация |
