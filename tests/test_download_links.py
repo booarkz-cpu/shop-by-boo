@@ -38,7 +38,7 @@ def test_release_workflow_publishes_the_permanent_names():
 
 def test_every_download_link_points_to_a_produced_file():
     check = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))
-    current = check["source_versions"]()
+    current = check["published_versions"]()
     produced = _produced()
     tagged = re.compile(re.escape(current["prefix"]) + r"([A-Za-z0-9._-]+)")
     readmes = [ROOT / "README.md", ROOT / "README.en.md", ROOT / "README.uk.md"]
@@ -164,6 +164,6 @@ def test_live_readme_mobile_links_match_latest_published_release():
     """REQ-QA-0031: execute the standalone live audit used by Autonomous audit."""
     checker = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))
     result = checker["verify"]()
-    assert result["tag"] == checker["source_versions"]()["tag"]
+    assert result["tag"] == checker["published_versions"]()["tag"]
     assert {asset["name"] for asset in result["assets"]} == _produced()
     assert len(result["ios_assets"]) == 4

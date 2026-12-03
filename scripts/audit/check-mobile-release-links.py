@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY = "booarkz-cpu/shop-by-boo"
 LINK = re.compile(r"https://github\.com/booarkz-cpu/shop-by-boo/releases/latest/download/([A-Za-z0-9._-]+)")
-MOBILE_TAG = re.compile(r"mobile-v\d+\.\d+\.\d+-\d+-client-v\d+\.\d+\.\d+-\d+")
+MOBILE_TAG = re.compile(r"mobile-v(\d+\.\d+\.\d+)-([1-9]\d*)-client-v(\d+\.\d+\.\d+)-([1-9]\d*)")
 TAGGED_IOS = re.compile(
     r"https://github\.com/booarkz-cpu/shop-by-boo/releases/download/"
     r"(v\d+\.\d+\.\d+|mobile-v\d+\.\d+\.\d+-\d+-client-v\d+\.\d+\.\d+-\d+)/"
@@ -59,6 +59,22 @@ def source_versions() -> dict:
     if gradle_version("apps/lucy-admin/android/app/build.gradle.kts") != (family_name, family_code):
         raise ValueError("Shop and Lucy Admin versions differ")
     client_name, client_code = gradle_version("apps/vpn-client/android/app/build.gradle.kts")
+    return mobile_versions(family_name, family_code, client_name, client_code)
+
+
+def published_versions() -> dict:
+    """The cabinet keeps offering the published packages while the next versions are being built."""
+    catalog = (ROOT / "services/backend/app/mobile_catalog.py").read_text(encoding="utf-8")
+    prefix = f"https://github.com/{REPOSITORY}/releases/download/"
+    tags = re.findall(rf'^MOBILE_RELEASE = "{re.escape(prefix)}([^/"\s]+)/"$', catalog, re.M)
+    match = MOBILE_TAG.fullmatch(tags[0]) if len(tags) == 1 else None
+    if not match:
+        raise ValueError("Expected one official tagged mobile release in the download catalog")
+    family_name, family_code, client_name, client_code = match.groups()
+    return mobile_versions(family_name, int(family_code), client_name, int(client_code))
+
+
+def mobile_versions(family_name: str, family_code: int, client_name: str, client_code: int) -> dict:
     tag = f"mobile-v{family_name}-{family_code}-client-v{client_name}-{client_code}"
     return {
         "tag": tag,
@@ -107,7 +123,7 @@ def readme_downloads(text: str, page: str, apks: set[str]) -> set[tuple[str, str
         raise ValueError(f"{page}: expected Android and iOS in the first download section")
 
     android = table_packages(platforms["Android"], page)
-    current = source_versions()
+    current = published_versions()
     prefix = current["prefix"]
     expected = {(role, prefix + apk) for role, apk in ANDROID_APKS.items()}
     if set(ANDROID_APKS.values()) != apks or len(android) != len(expected) or set(android) != expected:
@@ -121,7 +137,6 @@ def readme_downloads(text: str, page: str, apks: set[str]) -> set[tuple[str, str
         if not match:
             raise ValueError(f"{page}: invalid iOS release link {url}")
         tag, name, role, version, kind = match.groups()
-        current = source_versions()
         if tag != current["tag"] or version != current["family_name"].replace(".", "_"):
             raise ValueError(f"{page}: iOS package {name} is not the current mobile release")
         if row_role != role:
@@ -168,7 +183,7 @@ def verify() -> dict:
     pages = [readme_downloads(doc.read_text(), doc.name, apks) for doc in READMES]
     if any(ios != pages[0] for ios in pages[1:]):
         raise ValueError("localized README pages offer different iOS downloads")
-    current = source_versions()
+    current = published_versions()
     for doc in sorted((ROOT / "docs/wiki").glob("*/Mobile.md")):
         linked = set(re.findall(re.escape(current["prefix"]) + r"([A-Za-z0-9._-]+\.apk)", doc.read_text()))
         if linked != apks:
@@ -230,7 +245,7 @@ def verify() -> dict:
             feed = json.load(response)
         apk = current["prefix"] + stem + ".apk"
         if feed.get("versionName") != expected_name or feed.get("versionCode") != expected_code or feed.get("apk") != apk:
-            raise ValueError(f"mobile-updates/{stem}.json does not match the source versions")
+            raise ValueError(f"mobile-updates/{stem}.json does not match the published versions")
         asset = assets[stem + ".apk"]
         if feed.get("sha256") != asset["digest"].removeprefix("sha256:"):
             raise ValueError(f"mobile-updates/{stem}.json does not match the published APK")

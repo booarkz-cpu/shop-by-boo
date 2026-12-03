@@ -47,8 +47,17 @@ jobs:
           out=$(python3 scripts/mobile/xray-core-watch.py --tag "$TAG" --commit "$COMMIT")
           echo "$out" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$out" = "up-to-date" ] && exit 0
+          defer_if_pr_open() {
+            local active
+            active=$(gh pr list --state open --limit 1 --json number --jq '.[0].number // empty') || return $?
+            if [[ -n "$active" ]]; then
+              echo "Deferred AndroidLibXrayLite $TAG while PR #$active is open." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          }
+          defer_if_pr_open
           branch="auto/xray-core-$TAG"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then echo "$branch is already open"; exit 0; fi
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then echo "Branch $branch already exists"; exit 0; fi
           python3 scripts/mobile/xray-core-watch.py --tag "$TAG" --commit "$COMMIT" --write
           version=$(echo "$out" | awk '{print $4}')
           git config user.name "github-actions[bot]"
@@ -68,6 +77,7 @@ jobs:
           git commit -m "docs(mobile): release notes for AndroidLibXrayLite $TAG and client $version"
           # The branch ruleset lets only trusted apps create branches; the workflow token is not one of them unless the
           # owner allows it. Then the new core becomes an issue (once per tag) for a maintainer to open the pull request.
+          defer_if_pr_open
           if ! git push origin "$branch"; then
             title="Ядро Xray: AndroidLibXrayLite $TAG"
             if [ -z "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')" ]; then
