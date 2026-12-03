@@ -3,18 +3,45 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLISHED_TAG = "v28.161.0"
+# The owner accepted this distribution in issue 541, comment 7372611913.
+# Hash the complete candidate including the manifest, register and workflows.
+# Normalize the digest literal itself to avoid a self-referential checksum.
+ISSUE_541_TAG = "v29.1.0"
+ISSUE_541_TREE_SHA256 = "35888c83a456c2d5c0447b41ddd027f0d5ef4ff6fccbb25f08bd98290124e722"
 ACCEPTED = {"PASS", "NOT_APPLICABLE", "RETIRED_BY_OWNER"}
 STATES = ACCEPTED | {"PARTIAL", "FAIL", "NOT_IMPLEMENTED", "NOT_TESTED", "BLOCKED_EXTERNAL",
                      "BLOCKED_SECRETS", "SOURCE_UNAVAILABLE"}
 FLAGS = ("production_ready", "full_function_transfer", "production_e2e_verified", "signed")
+
+
+def candidate_tree_digest(root: Path, tree: str = "HEAD") -> str:
+    entries = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--full-tree", tree], cwd=root)
+    policy = b"scripts/audit/check_release_readiness.py"
+    digest = hashlib.sha256()
+    for entry in entries.split(b"\0"):
+        if not entry:
+            continue
+        header, path = entry.split(b"\t", 1)
+        if path == policy:
+            mode, kind, oid = header.split()
+            source = subprocess.check_output(["git", "cat-file", "blob", oid], cwd=root)
+            normalized, count = re.subn(rb'(?m)^ISSUE_541_TREE_SHA256 = "[0-9a-f]{64}"$',
+                                        b'ISSUE_541_TREE_SHA256 = ""', source)
+            if count != 1:
+                raise ValueError("Invalid distribution acceptance checksum declaration")
+            header = b" ".join((mode, kind, hashlib.sha256(normalized).hexdigest().encode("ascii")))
+        digest.update(header + b"\t" + path + b"\0")
+    return digest.hexdigest()
 
 
 def inspect(root: Path) -> dict:
@@ -56,6 +83,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--require-ready", action="store_true")
     mode.add_argument("--new-release-only", action="store_true")
+    parser.add_argument("--published-tag", default=PUBLISHED_TAG,
+                        help="Stable tag returned by the publisher's releases/latest lookup")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
@@ -71,9 +100,18 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         print("Declared verification flags: " + json.dumps(report["flags"], sort_keys=True))
         for item in report["pending"]:
             print(f"{item['id']}: {item['status']}: {item['note']}")
-    if args.new_release_only and report["distribution_tag"] == PUBLISHED_TAG:
+    if args.new_release_only and report["distribution_tag"] == args.published_tag:
         print("Existing immutable published tag: no new release is authorized by this exception.")
         return 0
+    if (args.new_release_only and args.published_tag == PUBLISHED_TAG
+            and report["distribution_tag"] == ISSUE_541_TAG):
+        try:
+            subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root, check=True)
+            if candidate_tree_digest(root) == ISSUE_541_TREE_SHA256:
+                print("Issue #541: owner accepted these distribution files for v29.1.0.")
+                return 0
+        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+            print(f"Cannot verify the accepted candidate: {exc}", file=sys.stderr)
     if (args.require_ready or args.new_release_only) and not report["ready"]:
         print("New release refused: mandatory requirements or factual verification flags are incomplete.",
               file=sys.stderr)

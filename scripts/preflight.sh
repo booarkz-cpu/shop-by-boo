@@ -9,7 +9,7 @@ python3 -m compileall -q services/backend
 if command -v docker >/dev/null 2>&1; then if [[ "${REQUIRE_PINNED_IMAGES:-1}" == "1" ]]; then
   [[ -f .env.images ]] || { echo "Missing .env.images: run ./scripts/pin-images.sh before production start." >&2; exit 2; }
   grep -Eq '^REDIS_IMAGE=.*@sha256:' .env.images || { echo "REDIS_IMAGE is not digest-pinned" >&2; exit 2; }
-  grep -Eq '^POSTGRES_IMAGE=.*@sha256:' .env.images || { echo "POSTGRES_IMAGE is not digest-pinned" >&2; exit 2; }
+  grep -Eq '^PG19_POSTGRES_IMAGE=.*@sha256:' .env.images || { echo "PG19_POSTGRES_IMAGE is not digest-pinned" >&2; exit 2; }
   grep -Eq '^CADDY_IMAGE=.*@sha256:' .env.images || { echo "CADDY_IMAGE is not digest-pinned" >&2; exit 2; }
 fi
 docker compose config --quiet >/dev/null; fi

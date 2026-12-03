@@ -38,6 +38,7 @@ jobs:
             const {requireVerifiedMain} = require('./scripts/release-gate.cjs');
             await requireVerifiedMain({github, context, core});
       - name: Count new PASS requirements since the published distribution
+        id: cadence
         if: steps.gate.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,6 +48,7 @@ jobs:
           published=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq 'select(.draft == false and .prerelease == false) | .tag_name')
           candidate=$(jq -er '.distribution_tag' release-manifest.template.json)
           [[ "$published" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$candidate" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "published_tag=$published" >> "$GITHUB_OUTPUT"
           if [[ "$published" != "$candidate" ]]; then
             if [[ "$(git rev-parse --is-shallow-repository)" == true ]]; then
               git fetch --no-tags --unshallow origin refs/heads/main
@@ -67,11 +69,12 @@ jobs:
         if: steps.gate.outputs.ready == 'true'
         env:
           VERIFIED_CI_URL: ${{ steps.gate.outputs.ci_run }}
+          PUBLISHED_TAG: ${{ steps.cadence.outputs.published_tag }}
         run: |
           python3 scripts/check-current-docs.py
           python3 scripts/audit/check_release_changelog.py
           python3 scripts/audit/requirements_register.py --check
-          python3 scripts/audit/check_release_readiness.py --new-release-only
+          python3 scripts/audit/check_release_readiness.py --new-release-only --published-tag "$PUBLISHED_TAG"
           python3 scripts/package-distribution.py --ci-run "$VERIFIED_CI_URL" \
             --sbom "$RUNNER_TEMP/release-sbom/sbom.cdx.json" \
             --sbom-checksum "$RUNNER_TEMP/release-sbom/sbom.cdx.json.sha256"

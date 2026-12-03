@@ -635,7 +635,34 @@ jobs:
           APP_DIR="$PWD" ROLLBACK_DIR="$RUNNER_TEMP/rollback" bash scripts/upgrade-postgres.sh | tee "$RUNNER_TEMP/upgrade.log"
           grep -q 'db: moved to PostgreSQL 18' "$RUNNER_TEMP/upgrade.log"
           grep -q 'support_db: moved to PostgreSQL 18' "$RUNNER_TEMP/upgrade.log"
-          APP_DIR="$PWD" ROLLBACK_DIR="$RUNNER_TEMP/rollback" bash scripts/upgrade-postgres19.sh | tee "$RUNNER_TEMP/upgrade19.log"
+          # Use the actual published updater. Its post-overlay hook is the entry point
+          # installed v28 servers run. Limit the build/health stage of this drill to both databases.
+          baseline=a3d4b19b6842d2c9b3633c19583d4f34fc7e54b8
+          git fetch --no-tags --depth=1 origin "$baseline"
+          installed="$RUNNER_TEMP/installed-shop"
+          stage="$RUNNER_TEMP/candidate-shop"
+          mkdir -p "$installed" "$stage"
+          git archive "$baseline" | tar -x -C "$installed"
+          git archive HEAD | tar -x -C "$stage"
+          cp .env "$installed/.env"
+          cp support-pro/.env "$installed/support-pro/.env"
+          pg18=postgres:18.7-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff
+          sed -i '/^POSTGRES_IMAGE=/d; /^PG19_POSTGRES_IMAGE=/d' "$installed/.env"
+          echo "POSTGRES_IMAGE=$pg18" | tee "$installed/.env.images" >> "$installed/.env"
+          cat > "$stage/infrastructure/deployment/build-production.sh" <<'SH'
+          set -euo pipefail
+          docker compose config --format json | jq -e '.services.db.image | startswith("postgres:19.")'
+          docker compose up -d --wait db support_db
+          SH
+          cat > "$stage/scripts/doctor.sh" <<'SH'
+          set -eu
+          docker compose exec -T db pg_isready -U vpnshop -d vpnshop
+          docker compose exec -T support_db pg_isready -U support -d support
+          SH
+          COMPOSE_PROJECT_NAME="$project" APP_DIR="$installed" UPDATE_STAGE="$stage" ROLLBACK_DIR="$RUNNER_TEMP/rollback" \
+            bash "$installed/scripts/update.sh" | tee "$RUNNER_TEMP/upgrade19.log"
+          grep -Fxq "POSTGRES_IMAGE=$pg18" "$installed/.env.images"
+          grep -Eq '^PG19_POSTGRES_IMAGE=postgres:19.*@sha256:' "$installed/.env.images"
           grep -q 'db: moved to PostgreSQL 19' "$RUNNER_TEMP/upgrade19.log"
           grep -q 'support_db: moved to PostgreSQL 19' "$RUNNER_TEMP/upgrade19.log"
           docker compose up -d --wait db support_db

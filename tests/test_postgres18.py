@@ -116,17 +116,31 @@ def test_rejects_malformed_specs(tmp_path):
     assert run.returncode == 2 and "Bad PG_UPGRADE_SPEC" in run.stderr
 
 
-def test_installs_pinned_to_postgres_16_are_switched_to_18(tmp_path):
+def test_old_postgres_pins_are_preserved_for_rollback_and_the_new_stack_uses_19(tmp_path):
     bin_dir, _ = fake_docker(tmp_path)
-    old = "postgres:16-alpine@sha256:" + "1" * 64
-    (tmp_path / ".env").write_text(f"DB_PASSWORD=x\nPOSTGRES_IMAGE={old}\nREDIS_IMAGE=redis@sha256:{'2'*64}\n")
-    (tmp_path / ".env.images").write_text(f"POSTGRES_IMAGE={old}\n")
-    run = subprocess.run(["bash", str(SCRIPT)], env={**os.environ, "APP_DIR": str(tmp_path), "PATH": f"{bin_dir}:{os.environ['PATH']}"},
-                         capture_output=True, text=True)
-    assert run.returncode == 0, run.stderr
-    default = re.search(r"\$\{POSTGRES_IMAGE:-([^}]+)\}", (ROOT / "docker-compose.yml").read_text()).group(1)
-    for name in (".env", ".env.images"):
-        text = (tmp_path / name).read_text()
-        assert f"POSTGRES_IMAGE={default}" in text and "postgres:16" not in text
-    assert "REDIS_IMAGE=redis@sha256:" in (tmp_path / ".env").read_text()
-    assert ".env: POSTGRES_IMAGE postgres:16-alpine -> postgres:19.0-alpine" in run.stdout
+    compose = (ROOT / "docker-compose.yml").read_text()
+    default = re.search(r"\$\{PG19_POSTGRES_IMAGE:-([^}]+)\}", compose).group(1)
+    assert default == POSTGRES_PIN
+    for major in (16, 18):
+        old = f"postgres:{major}-alpine@sha256:" + "1" * 64
+        (tmp_path / ".env").write_text(f"DB_PASSWORD=x\nPOSTGRES_IMAGE={old}\nPG19_POSTGRES_IMAGE=\n")
+        (tmp_path / ".env.images").write_text(f"POSTGRES_IMAGE={old}\n")
+        for _ in range(2):
+            run = subprocess.run(["bash", str(SCRIPT)], capture_output=True, text=True,
+                                 env={**os.environ, "APP_DIR": str(tmp_path), "PATH": f"{bin_dir}:{os.environ['PATH']}"})
+            assert run.returncode == 0, run.stderr
+        for name in (".env", ".env.images"):
+            lines = (tmp_path / name).read_text().splitlines()
+            assert lines.count(f"POSTGRES_IMAGE={old}") == 1
+            assert lines.count(f"PG19_POSTGRES_IMAGE={default}") == 1
+
+
+def test_previous_updater_hook_runs_postgres19_and_propagates_failure(tmp_path):
+    bin_dir, _ = fake_docker(tmp_path)
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/upgrade-postgres19.sh").write_text('echo "staged-19"\nexit 17\n')
+    run = subprocess.run(["bash", str(SCRIPT)], capture_output=True, text=True,
+                         env={**os.environ, "APP_DIR": str(tmp_path), "UPDATE_STAGE": str(tmp_path),
+                              "PATH": f"{bin_dir}:{os.environ['PATH']}"})
+    assert run.stdout.count("staged-19") == 1
+    assert run.returncode == 17
