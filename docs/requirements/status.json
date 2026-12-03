@@ -4385,9 +4385,10 @@
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/CappedTest.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Links.kt",
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/LinksTest.kt",
-      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/SubInfo.kt"
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/SubInfo.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt"
     ],
-    "note": "Пустой список, неизвестный протокол, неверный формат, недоступный адрес, ошибка HTTP и TLS оставляют прежние серверы и показывают причину; с 1.9.8 ответ больше 8 МБ не читается. Истёкшая подписка показывается по заголовку подписки. Дубли серверов не убираются; отдельных тестов на редирект и ошибку TLS нет.",
+    "note": "Пустой список, неизвестный протокол, неверный формат, недоступный адрес, ошибка HTTP и TLS оставляют прежние серверы и показывают причину; с 1.9.8 ответ больше 8 МБ не читается. Истёкшая подписка показывается по заголовку подписки. При импорте и обновлении точные повторы ссылок и одинаковые полные конфигурации Xray JSON удаляются внутри одной подписки. Порядок первых записей сохраняется. Если выбранная запись сохранилась, клиент сопоставляет её со свежим списком. Отдельная приёмка перенаправлений и ошибок сертификата TLS остаётся открытой.",
     "platforms": "Android client"
   },
   "REQ-CLIENT-0017": {
