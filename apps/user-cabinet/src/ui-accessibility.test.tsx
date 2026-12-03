@@ -102,6 +102,7 @@ it('shows independent descriptions and plain text from current limits, with a pr
   expect(screen.getByRole("article", {name: max.name}).textContent).to.include("2 устройства").and.include("Безлимитный трафик");
   const advantage = "За устройство дешевле, чем Lucy Max.";
   expect(screen.getByRole("article", {name: ultra.name}).textContent).to.include("4 устройства").and.include(advantage);
+  expect(within(screen.getByRole("article", {name: ultra.name})).getByText(advantage).tagName).to.equal("STRONG");
   fireEvent.click(screen.getByText("Коротко о тарифах"));
   const short = screen.getByRole("list", {name: "Коротко о тарифах"});
   expect(within(short).getAllByRole("listitem")).to.have.length(3);

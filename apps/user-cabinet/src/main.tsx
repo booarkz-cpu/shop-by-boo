@@ -236,10 +236,11 @@ function App() {
   const [msgError, setMsgError] = useState(false);
 
   const [cfg, setCfg] = useState<any>({});
+  const defaultTrialDays = Number(cfg.trial_days || 3);
   const configuredTrial = useTrialPlan(req);
   const trialPlan = configuredTrial && {
     ...configuredTrial,
-    days: configuredTrial.effective_days ?? Math.min(configuredTrial.days, Number(cfg.trial_days || configuredTrial.days))
+    days: configuredTrial.effective_days ?? Math.min(configuredTrial.days, defaultTrialDays)
   };
   const [menu, setMenu] = useState<MenuItem[]>(FALLBACK_MENU);
   const [tab, setTab] = useState(accountFlow?"overview":location.hash.slice(1)||"overview");
@@ -600,11 +601,10 @@ function App() {
     }, wallet, gift);
   }
 
-  async function claimTrial(planId: number) {
+  async function claimTrial(planId: number, days: number) {
     setBusy(true);
     flash("");
     try {
-      const days = Number(cfg.trial_days || 3);
       await req("/api/me/trial", {method: "POST", body: JSON.stringify({plan_id: planId, days})});
       flash(t("Пробный период активирован"));
       await loadSession();
@@ -653,6 +653,7 @@ function App() {
   const brand = config.brand?.name || cfg.app_name || cfg.bot_name || "VPN Shop by Corgi";
   const currency = !cfg.currency || cfg.currency === "RUB" ? "₽" : cfg.currency;
   const sub = dash?.subscription;
+  const trialUnavailableReason = dash?.trial_unavailable_reason;
   const subUrl = connection?.subscription_url || sub?.subscription_url || "";
   const known = menu.find((m) => m.slug === tab);
   const activeItem = known || menu[0];
@@ -922,14 +923,14 @@ function App() {
 
                 {activeItem?.kind === "plans" && <ConsentGate request={req} force={needConsent} onAccepted={() => setNeedConsent(false)} />}
                 {activeItem?.kind === "plans" && (
-                  <Plans plans={plans} trialPlan={trialPlan} openTrial={menu.some(item => item.kind === "trial") ? () => goKind("trial") : undefined} constructors={constructors} pick={pick} setPick={setPick} defaultPick={defaultPick} constructorTotal={constructorTotal} promo={promo} setPromo={setPromo} providers={cfg.payment_providers || []} methods={cfg.payment_methods || []} method={payMethod} setMethod={setPayMethod} provider={provider} setProvider={setProvider} profiles={profiles} profileTarget={profileTarget} setProfileTarget={setProfileTarget} busy={busy} currency={currency} buy={buy} buyWallet={buyWallet} buyConstructor={buyConstructor} offers={<PersonalOffers request={req} onSelect={setPromo}/>} />
+                  <Plans plans={plans} trialPlan={trialUnavailableReason ? null : trialPlan} openTrial={menu.some(item => item.kind === "trial") ? () => goKind("trial") : undefined} constructors={constructors} pick={pick} setPick={setPick} defaultPick={defaultPick} constructorTotal={constructorTotal} promo={promo} setPromo={setPromo} providers={cfg.payment_providers || []} methods={cfg.payment_methods || []} method={payMethod} setMethod={setPayMethod} provider={provider} setProvider={setProvider} profiles={profiles} profileTarget={profileTarget} setProfileTarget={setProfileTarget} busy={busy} currency={currency} buy={buy} buyWallet={buyWallet} buyConstructor={buyConstructor} offers={<PersonalOffers request={req} onSelect={setPromo}/>} />
                 )}
 
                 {activeItem?.kind === "plans" && <StarsSubscribe plans={plans} request={req} flash={flash} subscriptionId={profileTarget==="current"?dash?.subscription?.id:profileTarget==="new"?null:Number(profileTarget)||null} />}
                 {activeItem?.kind === "trial" && (
                   <>
                     <h2 className="section-title">Пробный период</h2>
-                    {trialPlan ? <div className="plan-list" data-trial-plan={trialPlan.id}>
+                    {trialUnavailableReason ? <p className="section-sub">{t(trialUnavailableReason)}</p> : trialPlan ? <div className="plan-list" data-trial-plan={trialPlan.id}>
                       <article className="plan-item">
                         <div>
                           <h3>{trialPlan.name}</h3>
@@ -937,13 +938,13 @@ function App() {
                             {trialPlan.days} дн. бесплатно · {trialPlan.device_limit != null && <>{trialPlan.device_limit} устр. · </>} {trialPlan.traffic_limit_gb ? `${trialPlan.traffic_limit_gb} ГБ` : "без лимита трафика"}
                           </p>
                         </div>
-                        <button type="button" className="btn-primary" disabled={busy} onClick={() => claimTrial(trialPlan.id)}>
+                        <button type="button" className="btn-primary" disabled={busy} onClick={() => claimTrial(trialPlan.id, trialPlan.days)}>
                           Активировать пробный период
                         </button>
                       </article>
                     </div> : <>
                     <p className="section-sub">
-                      Пробный период · {cfg.trial_days || 3} дней
+                      Пробный период · {defaultTrialDays} дней
                     </p>
                     <div className="plan-list">
                       {plans.map((p) => (
@@ -951,10 +952,10 @@ function App() {
                           <div>
                             <h3>{p.name}</h3>
                             <p className="section-sub" style={{margin: 0}}>
-                              {cfg.trial_days || 3} дней бесплатно
+                              {defaultTrialDays} дней бесплатно
                             </p>
                           </div>
-                          <button type="button" className="btn-primary" disabled={busy} onClick={() => claimTrial(p.id)}>
+                          <button type="button" className="btn-primary" disabled={busy} onClick={() => claimTrial(p.id, defaultTrialDays)}>
                             Активировать пробный период
                           </button>
                         </article>

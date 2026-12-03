@@ -18,7 +18,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 
 from app import cabinet_security, lucy_plans, main as shop, remnawave
-from app.models import AppSetting, AuditLog, Plan, Subscription, UserSession
+from app.models import AppSetting, AuditLog, Plan, Subscription, TrialGrant, UserSession
 from test_subscription_commerce import database, request  # noqa: F401
 
 ADMIN = SimpleNamespace(email="owner@corgi.test", role="admin")
@@ -28,6 +28,31 @@ HWID_A, HWID_B = "HWID-AAAAAAAAAA-1", "HWID-BBBBBBBBBB-2"
 def _session(user_id, jti, **kw):
     return UserSession(user_id=user_id, jti_hash=hashlib.sha256(jti.encode()).hexdigest(), ip="203.0.113.5",
                        user_agent="Firefox", expires_at=datetime.utcnow() + timedelta(days=1), **kw)
+
+
+@pytest.mark.asyncio
+async def test_dashboard_explains_account_trial_blocks(database):
+    db = database
+    sub = await db.get(Subscription, 1)
+    # A secondary subscription also blocks the trial. A missing expiry is ongoing.
+    sub.is_primary = False
+    sub.expires_at = None
+    for status in ("active", "cancel_scheduled", "grace"):
+        sub.lifecycle_status = status
+        await db.flush()
+        dashboard = await shop.customer_dashboard(request(), db)
+        assert dashboard["subscription"] is None
+        assert dashboard["trial_unavailable_reason"] == "Пробный период недоступен при действующей подписке"
+
+    sub.expires_at = datetime.utcnow() - timedelta(days=1)
+    await db.flush()
+    assert (await shop.customer_dashboard(request(), db))["trial_unavailable_reason"] is None
+    db.add(TrialGrant(user_id=2, plan_id=1, days=3))
+    await db.flush()
+    assert (await shop.customer_dashboard(request(), db))["trial_unavailable_reason"] is None
+    db.add(TrialGrant(user_id=1, plan_id=1, days=3, status="expired"))
+    await db.flush()
+    assert (await shop.customer_dashboard(request(), db))["trial_unavailable_reason"] == "Пробный период уже использован"
 
 
 @pytest.mark.asyncio

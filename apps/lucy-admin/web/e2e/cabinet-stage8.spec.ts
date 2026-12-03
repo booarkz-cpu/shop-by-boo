@@ -78,18 +78,60 @@ test('the owner creates the Lucy tariffs and the trial is offered on Lucy Mini o
     await expect(cabinet.getByRole('article', {name: 'Lucy Mini'})).toContainText(mini);
     await expect(cabinet.getByRole('article', {name: 'Lucy Max'})).toContainText(max);
     await expect(cabinet.getByRole('article', {name: 'Lucy Ultra'})).toContainText(ultra);
-    await expect(cabinet.getByRole('article', {name: 'Lucy Ultra'})).toContainText(saving);
+    const advantage = cabinet.getByRole('article', {name: 'Lucy Ultra'}).getByText(saving, {exact: true});
+    await expect(advantage).toBeVisible();
+    await expect(advantage).toHaveCSS('font-weight', '700');
+    await expect(advantage.locator('..')).toHaveCSS('border-inline-start-width', '3px');
     await expect(cabinet.getByRole('table', {name: table}).getByRole('row')).toHaveCount(4);
     await cabinet.getByRole('button', {name: switcher, exact: true}).click();
   }
+  await cabinet.getByRole('textbox', {name: 'Промокод'}).fill('ЛИЧНЫЙ');
+  await expect(cabinet.getByRole('article', {name: 'Lucy Ultra'}).getByText('За устройство дешевле, чем Lucy Max.')).toHaveCount(0);
   await cabinet.getByRole('article', {name: 'Lucy Mini'}).getByRole('button', {name: 'Перейти к пробному периоду'}).click();
   const trial = cabinet.locator('[data-trial-plan]');
   await expect(trial).toContainText('Lucy Mini');
   await expect(trial).toContainText('1 устр.');
   await expect(trial.locator('article')).toHaveCount(1);
+  await cabinet.setViewportSize({width: 1280, height: 800});
+  // An ongoing secondary subscription or a previous trial can block this account even when the shop offers Lucy Mini.
+  for (const reason of ['Пробный период недоступен при действующей подписке', 'Пробный период уже использован']) {
+    await cabinet.route('**/api/me/dashboard', async route => {
+      const response = await route.fetch();
+      await route.fulfill({response, json: {...await response.json(), trial_unavailable_reason: reason}});
+    });
+    await cabinet.reload();
+    await expect(cabinet.getByText(reason, {exact: true})).toBeVisible();
+    await expect(cabinet.getByRole('button', {name: 'Активировать пробный период'})).toHaveCount(0);
+    await nav.getByRole('button', {name: /^Тарифы$/}).click();
+    await expect(cabinet.getByRole('article', {name: 'Lucy Max'})).toBeVisible();
+    await expect(cabinet.getByRole('article', {name: 'Lucy Mini'})).toHaveCount(0);
+    await nav.getByRole('button', {name: /Пробный период/}).click();
+    await cabinet.unroute('**/api/me/dashboard');
+  }
   await cabinet.close();
 
   page.once('dialog', d => d.accept());
   await lucy.getByRole('button', {name: 'Пробный период на любом тарифе'}).click();
   await expect(lucy.getByRole('button', {name: 'Пробный период на любом тарифе'})).toHaveCount(0);
+});
+
+test('request the trial length shown when the public settings are unavailable', async ({page}) => {
+  await customer(page);
+  await page.route('**/api/public/config', route => route.abort('failed'));
+  const sale = {id: 12, name: 'Lucy Max', price: 300, duration_days: 30, device_limit: 2, traffic_limit_gb: null};
+  await page.route('**/api/plans', route => route.fulfill({json: [sale]}));
+  await page.route('**/api/me/trial', route => route.fulfill({json: {ok: true}}));
+  const mini = {id: 7, name: 'Lucy Mini', days: 30, device_limit: 1, traffic_limit_gb: null};
+  for (const [plan, expectedDays] of [[{...mini, effective_days: 6}, 6], [mini, 3], [null, 3]] as const) {
+    await page.route('**/api/public/trial', route => route.fulfill({json: {plan}}));
+    await page.reload();
+    await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Пробный период/}).click();
+    const card = page.getByRole('article').filter({has: page.getByRole('heading', {name: plan?.name ?? sale.name})});
+    await expect(card).toContainText(plan ? `${expectedDays} дн. бесплатно` : `${expectedDays} дней бесплатно`);
+    const submitted = page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/api/me/trial');
+    await card.getByRole('button', {name: 'Активировать пробный период'}).click();
+    expect((await submitted).postDataJSON()).toEqual({plan_id: plan?.id ?? sale.id, days: expectedDays});
+    await expect(page.getByText('Пробный период активирован', {exact: true})).toBeVisible();
+    await page.unroute('**/api/public/trial');
+  }
 });
