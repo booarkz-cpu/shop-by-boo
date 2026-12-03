@@ -52,6 +52,9 @@ async def test_heartbeat_token_admin_view_and_alerts(database, monkeypatch):
     async def quiet(*a, **k):
         return None
     import app.main as main
+    from app import release_identity
+
+    monkeypatch.setattr(release_identity, "DISTRIBUTION_TAG", "v99.0.0")
     monkeypatch.setattr(main, "audit", quiet)
     monkeypatch.setattr(settings, "api_domain", "api.corgi.test")
     payload = hs.HeartbeatIn(in_recovery=True, lag_seconds=1.5, primary_ok=True)
@@ -59,6 +62,8 @@ async def test_heartbeat_token_admin_view_and_alerts(database, monkeypatch):
         await hs.heartbeat(payload, beat_request("anything"), db)  # no token issued yet
     issued = await hs.new_token(db, ADMIN)
     assert "corgi-standby install" in issued["install"] and issued["token"] in issued["install"]
+    url = f"https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/{release_identity.PUBLISHED_DISTRIBUTION_TAG}/scripts/standby-agent.py"
+    assert issued["install"].startswith(f"curl -fsSL {url} -o ")
     assert issued["token"] not in str(await hs._load(db, hs.CONFIG_KEY, {})), "only the hash is stored"
     with pytest.raises(HTTPException):
         await hs.heartbeat(payload, beat_request("wrong"), db)

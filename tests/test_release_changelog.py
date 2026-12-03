@@ -53,10 +53,11 @@ def test_mismatch_between_changelog_and_release_notes_is_an_error(tmp_path):
         validate(tmp_path)
 
 
-def test_prepared_v29_distribution_matches_changelog_before_manifest_promotion():
+@pytest.mark.parametrize("tag", ["v29.1.0", "v29.2.0"])
+def test_distribution_notes_match_changelog(tag):
     from scripts.audit.check_release_changelog import ROOT, validate_notes
 
-    assert "structure OK" in validate_notes(ROOT, "v29.1.0", "docs/ru/RELEASE_V29_1_0.md")
+    assert "structure OK" in validate_notes(ROOT, tag, f"docs/ru/RELEASE_{tag.upper().replace('.', '_')}.md")
 
 
 def test_only_the_requested_release_section_is_compared():

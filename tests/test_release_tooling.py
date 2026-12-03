@@ -45,8 +45,15 @@ def test_readmes_show_published_and_source_migrations():
     support = ScriptDirectory(str(ROOT / "services/support-pro/alembic")).get_current_head()
     shop = migration_head()
     row = f"| Support Pro · Alembic | `{published_support}` | `{support}` |"
+    # The candidate may be reviewed on main before it is available for installation.
+    published = "https://github.com/booarkz-cpu/shop-by-boo/releases"
+    manifest_name = f"remnawave_vpn_shop_{PUBLISHED_TAG.replace('.', '_')}_full_release_manifest.json"
     for name in ("README.md", "README.en.md", "README.uk.md"):
         text = (ROOT / name).read_text()
+        assert f"{published}/tag/{PUBLISHED_TAG})" in text, name
+        assert f"{published}/download/{PUBLISHED_TAG}/{manifest_name})" in text, name
+        assert f"/{PUBLISHED_TAG}/install.sh" in text and f"BRANCH={PUBLISHED_TAG} " in text, name
+        assert f"RELEASE_TAG={PUBLISHED_TAG} " in text, name
         assert row in text, name
         assert all(f"`{rev}`" in text for rev in (shop, published_shop)), name
     for language in ("ru", "en", "uk"):

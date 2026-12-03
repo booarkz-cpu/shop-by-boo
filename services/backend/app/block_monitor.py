@@ -254,7 +254,7 @@ async def probe_report(payload: ReportIn, request: Request, db: AsyncSession = D
 
 @router.get("/api/admin/block-monitor")
 async def get_monitor(db: AsyncSession = Depends(get_db), admin=Depends(require_permission("ops.diagnostics"))):
-    from .release_identity import DISTRIBUTION_TAG
+    from .release_identity import PUBLISHED_DISTRIBUTION_TAG
     config = await _load(db, CONFIG_KEY, DEFAULT_CONFIG)
     probes = await _load(db, PROBES_KEY, {})
     state = await _load(db, STATE_KEY, {"targets": {}, "blocked": {}})
@@ -270,7 +270,7 @@ async def get_monitor(db: AsyncSession = Depends(get_db), admin=Depends(require_
         "blocked": state.get("blocked", {}),
         "fallback_active": bool(state.get("fallback_active")),
         "fallback_error": state.get("fallback_error"),
-        "script_url": f"https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/{DISTRIBUTION_TAG}/scripts/block-probe.py",
+        "script_url": f"https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/{PUBLISHED_DISTRIBUTION_TAG}/scripts/block-probe.py",
     }
 
 
@@ -301,8 +301,8 @@ async def add_probe(payload: ProbeIn, db: AsyncSession = Depends(get_db), admin=
     await db.commit()
     shop_url = f"https://{settings.api_domain}"
     # The token is shown once; only its hash is stored.
-    from .release_identity import DISTRIBUTION_TAG
-    script = f"https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/{DISTRIBUTION_TAG}/scripts/block-probe.py"
+    from .release_identity import PUBLISHED_DISTRIBUTION_TAG
+    script = f"https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/{PUBLISHED_DISTRIBUTION_TAG}/scripts/block-probe.py"
     return {"id": pid, "token": token,
             "install": f"curl -fsSL {script} -o /usr/local/bin/corgi-probe && "
                        f"sudo SHOP_URL={shop_url} PROBE_TOKEN={token} python3 /usr/local/bin/corgi-probe install"}

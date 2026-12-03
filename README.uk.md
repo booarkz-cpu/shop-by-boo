@@ -14,7 +14,7 @@
 
 Зміни з `main` потрапляють до дистрибутива після приймання та публікації нового тегу. [Умови випуску](docs/RELEASE_READINESS.md)
 
-**Що нового у v29.1.0.** Магазин і Support Pro переходять на PostgreSQL 19 з перенесенням даних у нові томи. Оновлено моніторинг платежів і серверів, відновлення завантаження файлів випуску та реєстр із 208 знімків екрана. Перед оновленням збережіть обидві бази. [Міграція та відкат (російською)](docs/ru/RELEASE_V29_1_0.md) · [Приймання випуску](https://github.com/booarkz-cpu/shop-by-boo/issues/541#issuecomment-7372611913)
+**Що змінилося у v29.2.0.** У Lucy Admin оператор може провести інцидент від виявлення до розбору причин і переглянути історію дій. Каталог пов’язує адміністративні операції з правами та інтерфейсами. Перед перемиканням каналу оновлень перевіряються файли дистрибутива та трьох мобільних застосунків. [Зміни, міграція та відкат (російською)](docs/ru/RELEASE_V29_2_0.md)
 
 ## Завантажити мобільні застосунки
 
@@ -115,14 +115,14 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.1.0 bash scripts/update-from-github
 
 ## Версії та документація
 
-| Продукт | Попередній архів v28.161.0 | Вихідний код v29.1.0 |
+| Продукт | Опублікований v29.1.0 | Кандидат v29.2.0 |
 | --- | --- | --- |
-| Магазин і Lucy Admin · Android та iOS | 3.9.0 | 3.9.4 |
-| VPN-клієнт · Android | 1.10.1 | 1.10.4 |
-| Backend · Python / PostgreSQL | 3.14 / 18.6 | 3.15 / 19.0 |
-| Support Pro · Alembic | `0008` | `0009` |
+| Магазин і Lucy Admin · Android та iOS | 3.9.4 | 3.9.4 |
+| VPN-клієнт · Android | 1.10.4 | 1.10.4 |
+| Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
+| Support Pro · Alembic | `0009` | `0009` |
 
-Версія runtime/API — `21.5.1`. У дистрибутиві v29.1.0 ревізія бази магазину — `0094_store_subscriptions`. У робочій гілці ревізія бази магазину — `0095_incident_workflow`. Для завантаження доступні магазин і Lucy Admin 3.9.4 (3940) та клієнт 1.10.4 (1104). Їхні маніфести автооновлення вказують на тег `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Маніфест випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.1.0/remnawave_vpn_shop_v29_1_0_full_release_manifest.json) · [Історія змін](CHANGELOG.md) · [Попередня редакція README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.uk.md).
+Версія runtime/API — `21.5.1`. У дистрибутиві v29.1.0 ревізія бази магазину — `0094_store_subscriptions`. У кандидата v29.2.0 ревізія бази магазину — `0095_incident_workflow`. Для завантаження доступні магазин і Lucy Admin 3.9.4 (3940) та клієнт 1.10.4 (1104). Їхні маніфести автооновлення вказують на тег `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Маніфест випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.1.0/remnawave_vpn_shop_v29_1_0_full_release_manifest.json) · [Історія змін](CHANGELOG.md) · [Попередня редакція README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.uk.md).
 
 | Завдання | Матеріали |
 | --- | --- |

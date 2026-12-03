@@ -14,7 +14,7 @@ A VPN subscription shop for your Remnawave panel. Customers buy access in Telegr
 
 Changes on `main` reach the distribution after acceptance and publication of a new tag. [Release criteria](docs/RELEASE_READINESS.md)
 
-**What changed in v29.1.0.** The shop and Support Pro move to PostgreSQL 19 using new data volumes. This release updates payment and server monitoring, resumes interrupted release uploads and indexes 208 screenshots. Back up both databases before upgrading. [Migration and rollback (Russian)](docs/ru/RELEASE_V29_1_0.md) · [Release acceptance](https://github.com/booarkz-cpu/shop-by-boo/issues/541#issuecomment-7372611913)
+**What’s new in v29.2.0.** In Lucy Admin, operators can move an incident from detection through postmortem and review its activity history. The admin catalogue maps operations to permissions and interfaces. The release process verifies the distribution files and all three mobile apps before switching the update channel. [Changes, migration and rollback (Russian)](docs/ru/RELEASE_V29_2_0.md)
 
 ## Download the mobile apps
 
@@ -115,14 +115,14 @@ In a standard deployment, Caddy routes HTTPS requests to the API and web apps. T
 
 ## Versions and documentation
 
-| Product | Previous archive v28.161.0 | Source in v29.1.0 |
+| Product | Published v29.1.0 | Candidate v29.2.0 |
 | --- | --- | --- |
-| Shop and Lucy Admin · Android and iOS | 3.9.0 | 3.9.4 |
-| VPN client · Android | 1.10.1 | 1.10.4 |
-| Backend · Python / PostgreSQL | 3.14 / 18.6 | 3.15 / 19.0 |
-| Support Pro · Alembic | `0008` | `0009` |
+| Shop and Lucy Admin · Android and iOS | 3.9.4 | 3.9.4 |
+| VPN client · Android | 1.10.4 | 1.10.4 |
+| Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
+| Support Pro · Alembic | `0009` | `0009` |
 
-The runtime/API version is `21.5.1`. Distribution v29.1.0 uses shop migration `0094_store_subscriptions`. The working branch uses shop migration `0095_incident_workflow`. The available downloads are Shop and Lucy Admin 3.9.4 (3940) and Client 1.10.4 (1104). Their update manifests point to `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Release manifest](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.1.0/remnawave_vpn_shop_v29_1_0_full_release_manifest.json) · [Changelog](CHANGELOG.md) · [Previous README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.en.md).
+The runtime/API version is `21.5.1`. Distribution v29.1.0 uses shop migration `0094_store_subscriptions`. Candidate v29.2.0 uses shop migration `0095_incident_workflow`. The available downloads are Shop and Lucy Admin 3.9.4 (3940) and Client 1.10.4 (1104). Their update manifests point to `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Release manifest](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.1.0/remnawave_vpn_shop_v29_1_0_full_release_manifest.json) · [Changelog](CHANGELOG.md) · [Previous README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.en.md).
 
 | Task | Where to go |
 | --- | --- |
