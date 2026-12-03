@@ -83,7 +83,7 @@ async function publish({github, context, core, root = process.cwd()}) {
   }
   if (!release) release = (await github.rest.repos.createRelease({
     ...repo, tag_name: tag, target_commitish: sha, name: template.release_title,
-    body, draft: true, prerelease: false
+    body, draft: true, prerelease: false, make_latest: 'false'
   })).data;
   const before = await assetsByName(github, repo, release.id);
   for (const file of files) {
@@ -117,7 +117,7 @@ async function publish({github, context, core, root = process.cwd()}) {
     throw new Error('Main or tag moved during publication; release remains draft');
   if (release.draft) {
     release = (await github.rest.repos.updateRelease({
-      ...repo, release_id: release.id, draft: false, make_latest: 'true'
+      ...repo, release_id: release.id, draft: false, make_latest: 'false'
     })).data;
     if (release.draft || release.prerelease || release.tag_name !== tag || release.target_commitish !== sha)
       throw new Error('Distribution release was not published from the verified commit');
@@ -131,4 +131,4 @@ async function publish({github, context, core, root = process.cwd()}) {
   core.info(`Published ${release.html_url}`);
   return release;
 }
-module.exports = {publish};
+module.exports = {assetsByName, publish};

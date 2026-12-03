@@ -486,4 +486,4 @@ async function ensureClientRelease({github, repo, core, root, catalog, assets}) 
   return 'published';
 }
 
-module.exports = {advanceInstalledFeed, getBaselineTag, planChannel, publishChannel, verifyPublicChannel};
+module.exports = {advanceInstalledFeed, getBaselineTag, planChannel, published, publishChannel, verifyPublicChannel};

@@ -24,7 +24,13 @@ function fakeGitHub(sha, state) {
     rest: {
       repos: {
         getReleaseAsset: async ({asset_id}) => ({data: Object.values(state.assets).flat().find(a => a.id === asset_id).bytes}),
-        getBranch: async () => ({data: {commit: {sha}}}),
+        getBranch: async () => ({data: {commit: {sha: state.main || sha}}}),
+        getContent: async ({ref, path: name}) => {
+          assert.equal(ref, state.main);
+          assert.equal(name, 'release-manifest.template.json');
+          return {data: {content: Buffer.from(JSON.stringify({distribution_tag: state.desired})).toString('base64')}};
+        },
+        getLatestRelease: async () => ({data: {tag_name: state.latest, draft: false, prerelease: false}}),
         getReleaseByTag: async ({tag}) => {
           const release = state.releases.find(r => r.tag_name === tag);
           if (!release) { const e = new Error('Not Found'); e.status = 404; throw e; }
@@ -45,8 +51,9 @@ function fakeGitHub(sha, state) {
         deleteReleaseAsset: async () => ({}),
         updateRelease: async () => ({}),
       },
-      actions: {listWorkflowRuns: async () => ({data: {workflow_runs: [{head_sha: sha, event: 'push', status: 'completed', conclusion: 'success'}]}})},
-      git: {getRef: async () => ({data: {object: {type: 'commit', sha}}}), getTag: async () => ({data: {object: {type: 'commit', sha}}})},
+      actions: {listWorkflowRuns: async ({workflow_id}) => ({data: {workflow_runs: workflow_id === 'publish-release.yml'
+        ? state.publisher || [] : state.ci || [{id: 1, head_sha: sha, head_branch: 'main', event: 'push', status: 'completed', conclusion: 'success'}]}})},
+      git: {getRef: async () => ({data: {object: {type: 'commit', sha: state.tagSha || sha}}}), getTag: async () => ({data: {object: {type: 'commit', sha}}})},
     },
   };
 }
@@ -59,6 +66,9 @@ function workspace(clientVersion) {
   fs.writeFileSync(path.join(dir, 'apps/vpn-shop/android/app/build.gradle.kts'), 'versionName = "3.7.0"\n');
   fs.mkdirSync(path.join(dir, 'scripts/mobile'), {recursive: true});
   fs.copyFileSync(path.join(ROOT, 'scripts/mobile/distribution-assets.cjs'), path.join(dir, 'scripts/mobile/distribution-assets.cjs'));
+  for (const name of ['mobile/promote-distribution.cjs', 'publish-github-release.cjs', 'github-release-lookup.cjs']) {
+    fs.copyFileSync(path.join(ROOT, 'scripts', name), path.join(dir, 'scripts', name));
+  }
   fs.mkdirSync(path.join(dir, 'scripts/audit'), {recursive: true});
   fs.copyFileSync(path.join(ROOT, 'scripts/audit/check_release_changelog.py'),
     path.join(dir, 'scripts/audit/check_release_changelog.py'));
@@ -89,11 +99,45 @@ async function run(dir, state, sha = 'c0ffee') {
   const cwd = process.cwd();
   process.chdir(dir);
   try {
-    await new AsyncFunction('github', 'context', 'core', 'require', publishScript())(
-      fakeGitHub(sha, state), {repo: {owner: 'o', repo: 'r'}, sha, runId: 1}, core, require);
+    await new AsyncFunction('github', 'context', 'core', 'require', 'setTimeout', publishScript())(
+      fakeGitHub(sha, state), {repo: {owner: 'o', repo: 'r'}, sha, runId: 1}, core, require, done => done());
   } finally { process.chdir(cwd); }
   return notices;
 }
+
+function staged() {
+  return {main: 'newer-main', desired: 'v28.89.0', latest: 'v28.88.0', uploads: [], assets: {},
+    releases: [{id: 1, tag_name: 'v28.89.0', draft: false, prerelease: false, target_commitish: 'c0ffee', body: 'notes'}]};
+}
+
+test('the original source can finish a still-pending distribution after main advances', async () => {
+  const state = staged();
+  await run(workspace('1.4.0'), state);
+  assert.ok(state.uploads.includes('1/corgi-lusi-client.apk'));
+  const uploads = state.uploads.slice();
+  await run(workspace('1.4.0'), state);
+  assert.deepEqual(state.uploads, uploads);
+});
+
+test('maintenance and historical sources cannot attach to another release', async () => {
+  for (const change of [{desired: 'v28.90.0'}, {latest: 'v28.89.0'}, {latest: 'v28.100.0'},
+                         {tagSha: 'other'}, {releases: [{...staged().releases[0], target_commitish: 'other'}]}, {releases: []}, {releases: [{...staged().releases[0], draft: true}]}]) {
+    const state = {...staged(), ...change};
+    await run(workspace('1.4.0'), state);
+    assert.deepEqual(state.uploads, [], JSON.stringify(change));
+  }
+});
+
+test('pending, failed or unrelated CI cannot publish a staged distribution on timeout', async () => {
+  const green = {id: 10, head_sha: 'c0ffee', head_branch: 'main', event: 'push', status: 'completed', conclusion: 'success'};
+  for (const ci of [[{...green, head_branch: 'feature'}], [{...green, head_sha: 'other'}],
+                    [{...green, status: 'in_progress', conclusion: null}],
+                    [green, {...green, id: 11, conclusion: 'failure'}]]) {
+    const state = {...staged(), ci, publisher: [green]};
+    await assert.rejects(run(workspace('1.4.0'), state), /CI failed|not available/);
+    assert.deepEqual(state.uploads, []);
+  }
+});
 
 test('the client gets its own release once, never as «latest», with a manifest pointing at that release', async () => {
   const state = {releases: [{id: 1, tag_name: 'v28.89.0', draft: false, body: 'notes'}], assets: {}, uploads: []};

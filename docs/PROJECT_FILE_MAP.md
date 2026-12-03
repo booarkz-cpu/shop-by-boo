@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2814**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2819**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -76,6 +76,7 @@
 | [.github/workflows/mobile-release.yml](../.github/workflows/mobile-release.yml) | GitHub CI/CD |
 | [.github/workflows/mobile-screenshots.yml](../.github/workflows/mobile-screenshots.yml) | GitHub CI/CD |
 | [.github/workflows/payments-acceptance.yml](../.github/workflows/payments-acceptance.yml) | GitHub CI/CD |
+| [.github/workflows/promote-distribution.yml](../.github/workflows/promote-distribution.yml) | GitHub CI/CD |
 | [.github/workflows/publish-release.yml](../.github/workflows/publish-release.yml) | GitHub CI/CD |
 | [.github/workflows/remnawave-live.yml](../.github/workflows/remnawave-live.yml) | GitHub CI/CD |
 | [.github/workflows/resolve-image-digests.yml](../.github/workflows/resolve-image-digests.yml) | GitHub CI/CD |
@@ -1926,6 +1927,7 @@
 | [scripts/mobile/emulator-quiet.sh](../scripts/mobile/emulator-quiet.sh) | Эксплуатация и релиз |
 | [scripts/mobile/export-default-layout.py](../scripts/mobile/export-default-layout.py) | Эксплуатация и релиз |
 | [scripts/mobile/maestro-screens.sh](../scripts/mobile/maestro-screens.sh) | Эксплуатация и релиз |
+| [scripts/mobile/promote-distribution.cjs](../scripts/mobile/promote-distribution.cjs) | Эксплуатация и релиз |
 | [scripts/mobile/publish-channel.cjs](../scripts/mobile/publish-channel.cjs) | Эксплуатация и релиз |
 | [scripts/mobile/test-published-upgrade.sh](../scripts/mobile/test-published-upgrade.sh) | Эксплуатация и релиз |
 | [scripts/mobile/vpn-e2e.sh](../scripts/mobile/vpn-e2e.sh) | Эксплуатация и релиз |
@@ -2467,6 +2469,7 @@
 | [tests/app_contract.py](../tests/app_contract.py) | Проверки |
 | [tests/dependabot-automerge.test.cjs](../tests/dependabot-automerge.test.cjs) | Проверки |
 | [tests/dependabot-queue.test.cjs](../tests/dependabot-queue.test.cjs) | Проверки |
+| [tests/distribution-promotion.test.cjs](../tests/distribution-promotion.test.cjs) | Проверки |
 | [tests/frontend_sources.py](../tests/frontend_sources.py) | Проверки |
 | [tests/ios/TunnelRuntime.swift](../tests/ios/TunnelRuntime.swift) | Проверки |
 | [tests/ios/tunnel_runtime.py](../tests/ios/tunnel_runtime.py) | Проверки |
@@ -2483,6 +2486,7 @@
 | [tests/load/shop.js](../tests/load/shop.js) | Проверки |
 | [tests/main_source.py](../tests/main_source.py) | Проверки |
 | [tests/mobile-client-release.test.cjs](../tests/mobile-client-release.test.cjs) | Проверки |
+| [tests/mobile-forwarded-feed.test.cjs](../tests/mobile-forwarded-feed.test.cjs) | Проверки |
 | [tests/mobile-installed-feed.test.cjs](../tests/mobile-installed-feed.test.cjs) | Проверки |
 | [tests/mobile-publish-channel.test.cjs](../tests/mobile-publish-channel.test.cjs) | Проверки |
 | [tests/passkey_browser_server.py](../tests/passkey_browser_server.py) | Проверки |
@@ -2573,6 +2577,7 @@
 | [tests/test_database_schema_doc.py](../tests/test_database_schema_doc.py) | Проверки |
 | [tests/test_dependabot_coverage.py](../tests/test_dependabot_coverage.py) | Проверки |
 | [tests/test_dependency_locks.py](../tests/test_dependency_locks.py) | Проверки |
+| [tests/test_deploy_promotion.py](../tests/test_deploy_promotion.py) | Проверки |
 | [tests/test_design_tokens.py](../tests/test_design_tokens.py) | Проверки |
 | [tests/test_diagnostics.py](../tests/test_diagnostics.py) | Проверки |
 | [tests/test_distribution_update.py](../tests/test_distribution_update.py) | Проверки |
