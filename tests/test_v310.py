@@ -32,7 +32,7 @@ def test_install_guide_and_package_checksum():
     # The catalog links to the current mobile release, the same tag the Android sources declare.
     from app.mobile_catalog import OFFICIAL_APPS
     urls = {app["id"]: app["url"] for app in OFFICIAL_APPS}
-    tag = "mobile-v3.9.2-3920-client-v1.10.3-1103"
+    tag = "mobile-v3.9.4-3940-client-v1.10.4-1104"
     assert urls["android-user"].endswith(f"/releases/download/{tag}/corgi-lusi-android.apk")
     assert urls["android-admin"].endswith(f"/releases/download/{tag}/corgi-lusi-android-admin.apk")
     cabinet = __import__("frontend_sources").cabinet_sources()

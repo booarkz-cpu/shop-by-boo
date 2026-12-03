@@ -1,6 +1,6 @@
 # Android and iOS apps
 
-**Download:** [Android customer app](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-android.apk) · [«Corgi Lusi: client»](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-client.apk) · [Android admin app](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-android-admin.apk) — mobile release 3.9.2 / 1.10.3.
+**Download:** [Android customer app](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.4-3940-client-v1.10.4-1104/corgi-lusi-android.apk) · [«Corgi Lusi: client»](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.4-3940-client-v1.10.4-1104/corgi-lusi-client.apk) · [Android admin app](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.4-3940-client-v1.10.4-1104/corgi-lusi-android-admin.apk) — mobile release 3.9.4 / 1.10.4.
 
 | | Android | iOS |
 | --- | --- | --- |

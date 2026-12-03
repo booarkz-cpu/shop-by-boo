@@ -17,7 +17,7 @@ PUBLISHED_TAG = "v28.161.0"
 # Hash the complete candidate including the manifest, register and workflows.
 # Normalize the digest literal itself to avoid a self-referential checksum.
 ISSUE_541_TAG = "v29.1.0"
-ISSUE_541_TREE_SHA256 = "35888c83a456c2d5c0447b41ddd027f0d5ef4ff6fccbb25f08bd98290124e722"
+ISSUE_541_TREE_SHA256 = "097ed59e070db922f3f72c5081249b9fb098be068b93c30e06dbf253d7bffa8a"
 ACCEPTED = {"PASS", "NOT_APPLICABLE", "RETIRED_BY_OWNER"}
 STATES = ACCEPTED | {"PARTIAL", "FAIL", "NOT_IMPLEMENTED", "NOT_TESTED", "BLOCKED_EXTERNAL",
                      "BLOCKED_SECRETS", "SOURCE_UNAVAILABLE"}

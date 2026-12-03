@@ -69,12 +69,7 @@ class WikiExportTests(unittest.TestCase):
     def test_anchors_and_code_examples_survive_and_missing_pages_stop_export(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            shutil.copytree(ROOT / "docs/wiki", root / "docs/wiki")
-            shutil.copyfile(ROOT / "docs/INDEX.md", root / "docs/INDEX.md")
-            for lang in ("en", "uk"):
-                guide = Path("docs") / lang / "guides/README.md"
-                (root / guide).parent.mkdir(parents=True)
-                shutil.copyfile(ROOT / guide, root / guide)
+            shutil.copytree(ROOT / "docs", root / "docs")
             page = root / "docs/wiki/en/Backup.md"
             example = "`[sample](not-a-page.md)`\n\n```md\n[sample](not-a-page.md)\n```\n"
             page.write_text(page.read_text() + "\n[Start](Home.md#start)\n" + example)
