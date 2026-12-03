@@ -8,10 +8,10 @@ import pytest
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.audit.check_release_readiness import FLAGS, inspect, main  # noqa: E402
+from scripts.audit.check_release_readiness import FLAGS, PUBLISHED_TAG, inspect, main  # noqa: E402
 
 
-def write(root, *, state="PASS", flags=True, evidence=True, tag="v28.162.0"):
+def write(root, *, state="PASS", flags=True, evidence=True, tag="v29.2.0"):
     path = root / "docs/requirements"
     path.mkdir(parents=True, exist_ok=True)
     (path / "register.json").write_text(json.dumps([{"id": "REQ-QA-0001"}]), encoding="utf-8")
@@ -60,7 +60,7 @@ def test_duplicate_trace_ids_are_refused(tmp_path):
 
 
 def test_published_tag_exception_does_not_report_readiness(tmp_path):
-    write(tmp_path, state="PARTIAL", flags=False, tag="v28.161.0")
+    write(tmp_path, state="PARTIAL", flags=False, tag=PUBLISHED_TAG)
     assert main(["--new-release-only"], tmp_path) == 0
     assert not inspect(tmp_path)["ready"]
     assert main(["--require-ready"], tmp_path) == 1
@@ -101,13 +101,13 @@ def test_issue_541_approval_is_bound_to_candidate_files_and_distribution(tmp_pat
     policy_file.write_text(policy_file.read_text().replace(policy.ISSUE_541_TREE_SHA256, approved))
     git("commit", "-qam", "Record acceptance")
     monkeypatch.setattr(policy, "ISSUE_541_TREE_SHA256", approved)
-    assert main(["--new-release-only"], tmp_path) == 0
+    assert main(["--new-release-only", "--published-tag", policy.ISSUE_541_PREVIOUS_TAG], tmp_path) == 0
     assert main(["--require-ready"], tmp_path) == 1
     assert main(["--new-release-only", "--published-tag", "v28.160.0"], tmp_path) == 1
     (tmp_path / "evidence.txt").write_text("Different artifact")
-    assert main(["--new-release-only"], tmp_path) == 1
+    assert main(["--new-release-only", "--published-tag", policy.ISSUE_541_PREVIOUS_TAG], tmp_path) == 1
     git("commit", "-qam", "Different source tree")
-    assert main(["--new-release-only"], tmp_path) == 1
+    assert main(["--new-release-only", "--published-tag", policy.ISSUE_541_PREVIOUS_TAG], tmp_path) == 1
     assert main(["--new-release-only", "--published-tag", policy.ISSUE_541_TAG], tmp_path) == 0
     assert main(["--require-ready"], tmp_path) == 1
 

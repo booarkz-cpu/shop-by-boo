@@ -12,10 +12,11 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLISHED_TAG = "v28.161.0"
+PUBLISHED_TAG = "v29.1.0"
 # The owner accepted this distribution in issue 541, comment 7372611913.
 # Hash the complete candidate including the manifest, register and workflows.
 # Normalize the digest literal itself to avoid a self-referential checksum.
+ISSUE_541_PREVIOUS_TAG = "v28.161.0"
 ISSUE_541_TAG = "v29.1.0"
 ISSUE_541_TREE_SHA256 = "097ed59e070db922f3f72c5081249b9fb098be068b93c30e06dbf253d7bffa8a"
 ACCEPTED = {"PASS", "NOT_APPLICABLE", "RETIRED_BY_OWNER"}
@@ -103,7 +104,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     if args.new_release_only and report["distribution_tag"] == args.published_tag:
         print("Existing immutable published tag: no new release is authorized by this exception.")
         return 0
-    if (args.new_release_only and args.published_tag == PUBLISHED_TAG
+    if (args.new_release_only and args.published_tag == ISSUE_541_PREVIOUS_TAG
             and report["distribution_tag"] == ISSUE_541_TAG):
         try:
             subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root, check=True)

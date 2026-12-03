@@ -218,14 +218,14 @@ async def new_token(db: AsyncSession = Depends(get_db), admin=Depends(require_pe
     """A new agent token (the old one stops working); shown once with the command for the standby server."""
     from .config import settings
     from .main import audit
-    from .release_identity import DISTRIBUTION_TAG
+    from .release_identity import PUBLISHED_DISTRIBUTION_TAG
     token = secrets.token_urlsafe(32)
     config = await _load(db, CONFIG_KEY, DEFAULT_CONFIG)
     config["token_sha"] = _hash(token)
     await _save(db, CONFIG_KEY, config)
     await audit(db, "standby.token", admin.email, None, None)
     await db.commit()
-    raw = f"https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/{DISTRIBUTION_TAG}/scripts/standby-agent.py"
+    raw = f"https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/{PUBLISHED_DISTRIBUTION_TAG}/scripts/standby-agent.py"
     return {"token": token,
             "install": f"curl -fsSL {raw} -o /usr/local/bin/corgi-standby && sudo SHOP_URL=https://{settings.api_domain} "
                        f"STANDBY_TOKEN={token} PRIMARY_IP=<IP основного> python3 /usr/local/bin/corgi-standby install"}

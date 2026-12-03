@@ -53,13 +53,19 @@ async def report(db, token, failing):
 
 
 @pytest.mark.asyncio
-async def test_a_target_blocked_for_the_whole_region_is_acted_on(env):
+async def test_a_target_blocked_for_the_whole_region_is_acted_on(env, monkeypatch):
+    from app import release_identity
+
+    monkeypatch.setattr(release_identity, "DISTRIBUTION_TAG", "v99.0.0")
     db = env.db
     await bm.put_monitor(bm.ConfigIn(enabled=True, fail_streak=3), db, ADMIN)
     one = await bm.add_probe(bm.ProbeIn(name="Москва", region="RU"), db, ADMIN)
     two = await bm.add_probe(bm.ProbeIn(name="Питер", region="RU"), db, ADMIN)
     assert one["token"] not in str(await bm._load(db, bm.PROBES_KEY, {})), "only a hash of the token is stored"
     assert "corgi-probe install" in one["install"] and one["token"] in one["install"]
+    url = f"https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/{release_identity.PUBLISHED_DISTRIBUTION_TAG}/scripts/block-probe.py"
+    assert (await bm.get_monitor(db, ADMIN))["script_url"] == url
+    assert one["install"].startswith(f"curl -fsSL {url} -o ")
     with pytest.raises(HTTPException):
         await bm.probe_targets(probe_request("wrong"), db)
     targets = (await bm.probe_targets(probe_request(one["token"]), db))["targets"]
