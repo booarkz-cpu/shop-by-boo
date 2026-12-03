@@ -33,6 +33,28 @@ def test_every_language_has_every_text():
         assert all(v.strip() for v in brand_copy.PUBLIC[key].values()), key
 
 
+def test_lucy_tariff_copy_covers_cards_comparison_and_plain_text():
+    tariffs = DOC.split("\n## Тарифы\n", 1)[1].split("\n## ", 1)[0]
+    cards, comparison = tariffs.split("### Сравнительный блок", 1)
+    table, plain = comparison.split("### Простой текстовый вариант", 1)
+    plain = plain.split("```text\n", 1)[1].split("```", 1)[0]
+    rows = [[cell.strip() for cell in line.strip("|").split("|")]
+            for line in table.splitlines() if line.startswith("|")]
+    assert rows[0] == ["", "Lucy Mini — Test", "Lucy Max", "Lucy Ultra"]
+    values = {row[0]: row[1:] for row in rows[2:]}
+    assert values["Устройства"] == ["1", "2", "4"]
+    assert values["Срок"][0] == "3 дня" and values["Цена"][0] == "Бесплатно"
+    assert values["Трафик"][1:] == ["Без лимита", "Без лимита"]
+    for name, facts in [("Lucy Mini — Test", ["3 дня", "1 устройство", "бесплатно"]),
+                        ("Lucy Max", ["2 устройства", "без лимита"]),
+                        ("Lucy Ultra", ["4 устройства", "без лимита", "дешевле"])]:
+        card = cards.split(f"### {name}\n", 1)[1].split("\n### ", 1)[0]
+        short = next(line for line in plain.splitlines() if line.startswith(name + ":"))
+        for fact in facts:
+            assert fact in card.casefold() and fact in short.casefold()
+    assert "подключение за минуту" not in cards.casefold()
+
+
 def test_the_english_name_is_one_everywhere():
     assert bot_texts.DEFAULTS["shop_name"][2] == brand_copy.NAME["en"] == "Corgi Lusi"
     for path in (ROOT / "services/backend/app").glob("*.py"):
