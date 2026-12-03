@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2816**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2829**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -76,6 +76,7 @@
 | [.github/workflows/mobile-release.yml](../.github/workflows/mobile-release.yml) | GitHub CI/CD |
 | [.github/workflows/mobile-screenshots.yml](../.github/workflows/mobile-screenshots.yml) | GitHub CI/CD |
 | [.github/workflows/payments-acceptance.yml](../.github/workflows/payments-acceptance.yml) | GitHub CI/CD |
+| [.github/workflows/promote-distribution.yml](../.github/workflows/promote-distribution.yml) | GitHub CI/CD |
 | [.github/workflows/publish-release.yml](../.github/workflows/publish-release.yml) | GitHub CI/CD |
 | [.github/workflows/remnawave-live.yml](../.github/workflows/remnawave-live.yml) | GitHub CI/CD |
 | [.github/workflows/resolve-image-digests.yml](../.github/workflows/resolve-image-digests.yml) | GitHub CI/CD |
@@ -761,6 +762,7 @@
 | [docker-compose.test.yml](../docker-compose.test.yml) | Корень проекта |
 | [docker-compose.yml](../docker-compose.yml) | Корень проекта |
 | [docs/ACCESSIBILITY_AUDIT.md](../docs/ACCESSIBILITY_AUDIT.md) | Документация |
+| [docs/ADMIN_FEATURE_PARITY_MATRIX.md](../docs/ADMIN_FEATURE_PARITY_MATRIX.md) | Документация |
 | [docs/API_ENDPOINTS.md](../docs/API_ENDPOINTS.md) | Документация |
 | [docs/AUDIT_LOG_INTEGRITY.md](../docs/AUDIT_LOG_INTEGRITY.md) | Документация |
 | [docs/AUTOMATION_LOG.md](../docs/AUTOMATION_LOG.md) | Документация |
@@ -801,9 +803,12 @@
 | [docs/POSTGRES19_MIGRATION_PREFLIGHT.md](../docs/POSTGRES19_MIGRATION_PREFLIGHT.md) | Документация |
 | [docs/PRIVACY_DATA_MAP.md](../docs/PRIVACY_DATA_MAP.md) | Документация |
 | [docs/PROJECT_ARCHITECTURE.md](../docs/PROJECT_ARCHITECTURE.md) | Документация |
+| [docs/PROJECT_BALANCED_DEVELOPMENT.md](../docs/PROJECT_BALANCED_DEVELOPMENT.md) | Документация |
+| [docs/PROJECT_COMPLETION_MATRIX.md](../docs/PROJECT_COMPLETION_MATRIX.md) | Документация |
 | [docs/PROJECT_FILE_MAP.md](../docs/PROJECT_FILE_MAP.md) | Документация |
 | [docs/PROJECT_INVENTORY.md](../docs/PROJECT_INVENTORY.md) | Документация |
 | [docs/PROJECT_MAP_RU.md](../docs/PROJECT_MAP_RU.md) | Документация |
+| [docs/PROJECT_WORKLOAD_MATRIX.md](../docs/PROJECT_WORKLOAD_MATRIX.md) | Документация |
 | [docs/PROTOCOL_SWITCH.md](../docs/PROTOCOL_SWITCH.md) | Документация |
 | [docs/REFERENCE_REPOSITORIES.md](../docs/REFERENCE_REPOSITORIES.md) | Документация |
 | [docs/RELEASE_CHANGELOG_POLICY.md](../docs/RELEASE_CHANGELOG_POLICY.md) | Документация |
@@ -1825,12 +1830,14 @@
 | [screenshots/storefront_user/21_info.png](../screenshots/storefront_user/21_info.png) | Корень проекта |
 | [screenshots/storefront_user/22_faq.png](../screenshots/storefront_user/22_faq.png) | Корень проекта |
 | [screenshots/storefront_user/23_offer.png](../screenshots/storefront_user/23_offer.png) | Корень проекта |
+| [scripts/audit/admin_feature_parity.py](../scripts/audit/admin_feature_parity.py) | Эксплуатация и релиз |
 | [scripts/audit/check-mobile-release-links.py](../scripts/audit/check-mobile-release-links.py) | Эксплуатация и релиз |
 | [scripts/audit/check_payment_provider_registry.py](../scripts/audit/check_payment_provider_registry.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_changelog.py](../scripts/audit/check_release_changelog.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_readiness.py](../scripts/audit/check_release_readiness.py) | Эксплуатация и релиз |
 | [scripts/audit/check_screenshots.py](../scripts/audit/check_screenshots.py) | Эксплуатация и релиз |
 | [scripts/audit/check_spelling.py](../scripts/audit/check_spelling.py) | Эксплуатация и релиз |
+| [scripts/audit/project_matrices.py](../scripts/audit/project_matrices.py) | Эксплуатация и релиз |
 | [scripts/audit/release_cadence.py](../scripts/audit/release_cadence.py) | Эксплуатация и релиз |
 | [scripts/audit/requirements_register.py](../scripts/audit/requirements_register.py) | Эксплуатация и релиз |
 | [scripts/audit/run_full_audit.py](../scripts/audit/run_full_audit.py) | Эксплуатация и релиз |
@@ -1927,6 +1934,7 @@
 | [scripts/mobile/emulator-quiet.sh](../scripts/mobile/emulator-quiet.sh) | Эксплуатация и релиз |
 | [scripts/mobile/export-default-layout.py](../scripts/mobile/export-default-layout.py) | Эксплуатация и релиз |
 | [scripts/mobile/maestro-screens.sh](../scripts/mobile/maestro-screens.sh) | Эксплуатация и релиз |
+| [scripts/mobile/promote-distribution.cjs](../scripts/mobile/promote-distribution.cjs) | Эксплуатация и релиз |
 | [scripts/mobile/publish-channel.cjs](../scripts/mobile/publish-channel.cjs) | Эксплуатация и релиз |
 | [scripts/mobile/test-published-upgrade.sh](../scripts/mobile/test-published-upgrade.sh) | Эксплуатация и релиз |
 | [scripts/mobile/vpn-e2e.sh](../scripts/mobile/vpn-e2e.sh) | Эксплуатация и релиз |
@@ -2468,6 +2476,7 @@
 | [tests/app_contract.py](../tests/app_contract.py) | Проверки |
 | [tests/dependabot-automerge.test.cjs](../tests/dependabot-automerge.test.cjs) | Проверки |
 | [tests/dependabot-queue.test.cjs](../tests/dependabot-queue.test.cjs) | Проверки |
+| [tests/distribution-promotion.test.cjs](../tests/distribution-promotion.test.cjs) | Проверки |
 | [tests/frontend_sources.py](../tests/frontend_sources.py) | Проверки |
 | [tests/ios/TunnelRuntime.swift](../tests/ios/TunnelRuntime.swift) | Проверки |
 | [tests/ios/tunnel_runtime.py](../tests/ios/tunnel_runtime.py) | Проверки |
@@ -2484,6 +2493,7 @@
 | [tests/load/shop.js](../tests/load/shop.js) | Проверки |
 | [tests/main_source.py](../tests/main_source.py) | Проверки |
 | [tests/mobile-client-release.test.cjs](../tests/mobile-client-release.test.cjs) | Проверки |
+| [tests/mobile-forwarded-feed.test.cjs](../tests/mobile-forwarded-feed.test.cjs) | Проверки |
 | [tests/mobile-installed-feed.test.cjs](../tests/mobile-installed-feed.test.cjs) | Проверки |
 | [tests/mobile-publish-channel.test.cjs](../tests/mobile-publish-channel.test.cjs) | Проверки |
 | [tests/passkey_browser_server.py](../tests/passkey_browser_server.py) | Проверки |
@@ -2501,6 +2511,7 @@
 | [tests/test_admin_coverage_platform.py](../tests/test_admin_coverage_platform.py) | Проверки |
 | [tests/test_admin_coverage_security.py](../tests/test_admin_coverage_security.py) | Проверки |
 | [tests/test_admin_customer_operations.py](../tests/test_admin_customer_operations.py) | Проверки |
+| [tests/test_admin_feature_parity.py](../tests/test_admin_feature_parity.py) | Проверки |
 | [tests/test_admin_passkeys.py](../tests/test_admin_passkeys.py) | Проверки |
 | [tests/test_admin_route_permissions.py](../tests/test_admin_route_permissions.py) | Проверки |
 | [tests/test_admin_ssh_ip.py](../tests/test_admin_ssh_ip.py) | Проверки |
@@ -2575,6 +2586,7 @@
 | [tests/test_database_schema_doc.py](../tests/test_database_schema_doc.py) | Проверки |
 | [tests/test_dependabot_coverage.py](../tests/test_dependabot_coverage.py) | Проверки |
 | [tests/test_dependency_locks.py](../tests/test_dependency_locks.py) | Проверки |
+| [tests/test_deploy_promotion.py](../tests/test_deploy_promotion.py) | Проверки |
 | [tests/test_design_tokens.py](../tests/test_design_tokens.py) | Проверки |
 | [tests/test_diagnostics.py](../tests/test_diagnostics.py) | Проверки |
 | [tests/test_distribution_update.py](../tests/test_distribution_update.py) | Проверки |
@@ -2670,6 +2682,7 @@
 | [tests/test_postgres_readiness.py](../tests/test_postgres_readiness.py) | Проверки |
 | [tests/test_product_ids.py](../tests/test_product_ids.py) | Проверки |
 | [tests/test_production_installer_v2016.py](../tests/test_production_installer_v2016.py) | Проверки |
+| [tests/test_project_matrices.py](../tests/test_project_matrices.py) | Проверки |
 | [tests/test_promo_generator_and_tg_backup.py](../tests/test_promo_generator_and_tg_backup.py) | Проверки |
 | [tests/test_provider_contract_20260928.py](../tests/test_provider_contract_20260928.py) | Проверки |
 | [tests/test_provider_metric_counters.py](../tests/test_provider_metric_counters.py) | Проверки |

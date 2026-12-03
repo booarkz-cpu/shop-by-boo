@@ -148,6 +148,7 @@ function fixture(t) {
       },
       updateRelease: async args => {
         assert.equal(args.draft, false);
+        assert.equal(args.make_latest, 'false', 'source files alone cannot switch installed update URLs');
         state.publications++; state.release.draft = false;
         return {data: state.release};
       }

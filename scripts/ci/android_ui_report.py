@@ -33,11 +33,13 @@ def main():
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     suite = ET.Element('testsuite', name=args.product)
+    incomplete = 0
     for path in sorted(args.results.rglob('TEST-*.xml')):
         try:
             tests = ET.parse(path)
-        except (OSError, ET.ParseError):
-            print(f'{args.product}: incomplete JUnit XML')
+        except (OSError, ET.ParseError, LookupError, ValueError):
+            # Expat can reject the declared encoding before it parses any elements.
+            incomplete += 1
             continue
         for case in tests.iter('testcase'):
             failures = [entry for entry in case if entry.tag in {'failure', 'error'}]
@@ -55,8 +57,13 @@ def main():
                 if EXCEPTION.fullmatch(kind) and IDENTIFIER.fullmatch(kind):
                     entry.set('type', kind)
                 entry.text = stack_trace(failure)
+    messages = []
+    if incomplete:
+        messages.append(f'Unreadable or incomplete JUnit XML files: {incomplete}.')
     if not len(suite):
-        message = 'Instrumentation command failed without a readable JUnit failure.'
+        messages.append('Instrumentation command failed without a readable JUnit failure.')
+    if messages:
+        message = '\n'.join(messages)
         ET.SubElement(suite, 'system-err').text = message
         print(f'{args.product}: {message}')
     args.output.parent.mkdir(parents=True, exist_ok=True)

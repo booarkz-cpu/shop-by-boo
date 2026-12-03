@@ -11,25 +11,25 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **231** — 35.2%.
+- Подтверждено (`PASS`): **234** — 35.6%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 231 | Проверено, доказательство указано |
+| `PASS` | 234 | Проверено, доказательство указано |
 | `PARTIAL` | 252 | Сделано частично, остаток описан |
-| `NOT_IMPLEMENTED` | 21 | Функции нет |
+| `NOT_IMPLEMENTED` | 18 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
 | `NOT_TESTED` | 151 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Правила работы и приёмка | 125 | 15 | 7 | 0 | 101 |
+| Правила работы и приёмка | 125 | 16 | 7 | 0 | 101 |
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 13 | 19 | 0 | 0 |
 | Бренд и тексты | 20 | 7 | 13 | 0 | 0 |
-| Lucy Admin | 19 | 4 | 11 | 0 | 0 |
+| Lucy Admin | 19 | 6 | 11 | 0 | 0 |
 | Платежи | 44 | 8 | 19 | 1 | 9 |
 | Remnawave | 16 | 1 | 13 | 0 | 0 |
 | MASQUE | 12 | 5 | 7 | 0 | 0 |
@@ -81,12 +81,13 @@
 
 > Все три продукта развиваются параллельно и имеют равную продуктовую значимость. P0–P5 обозначают только техническую срочность, риски и зависимости, не ценность продукта.
 
-### REQ-GOV-0006 — `NOT_IMPLEMENTED`
+### REQ-GOV-0006 — `PASS`
 
 - Источник: Часть I → Balanced Development → Documents (строка 855). Продукт: Все три.
 - Платформы: all products.
-- Названные файлы: `docs/PROJECT_BALANCED_DEVELOPMENT.md` — нет; `docs/PROJECT_COMPLETION_MATRIX.md` — нет; `docs/PROJECT_WORKLOAD_MATRIX.md` — нет.
-- Примечание: docs/PROJECT_BALANCED_DEVELOPMENT.md, PROJECT_WORKLOAD_MATRIX.md, PROJECT_COMPLETION_MATRIX.md ещё нет.
+- Названные файлы: `docs/PROJECT_BALANCED_DEVELOPMENT.md` — есть (`docs/PROJECT_BALANCED_DEVELOPMENT.md`); `docs/PROJECT_COMPLETION_MATRIX.md` — есть (`docs/PROJECT_COMPLETION_MATRIX.md`); `docs/PROJECT_WORKLOAD_MATRIX.md` — есть (`docs/PROJECT_WORKLOAD_MATRIX.md`).
+- Доказательство: `docs/PROJECT_BALANCED_DEVELOPMENT.md`; `docs/PROJECT_WORKLOAD_MATRIX.md`; `docs/PROJECT_COMPLETION_MATRIX.md`; `scripts/audit/project_matrices.py`; `tests/test_project_matrices.py`; `scripts/audit/run_full_audit.py`.
+- Примечание: Три документа покрывают отдельные очереди клиента, магазина, админки и общую работу. Матрицы строятся из тех же формулировок, областей и статусов, что основной реестр. Проверены однократный учёт общих требований, блокировки, отсутствие явного статуса, переход в PASS и отказ проверки при устаревшем или удалённом документе.
 
 > docs/PROJECT_BALANCED_DEVELOPMENT.md; docs/PROJECT_WORKLOAD_MATRIX.md; docs/PROJECT_COMPLETION_MATRIX.md.
 
@@ -136,7 +137,7 @@
 ### REQ-GOV-0012 — `NOT_TESTED`
 
 - Источник: Часть I → State Tracking → Files (строка 908). Продукт: Все три.
-- Названные файлы: `AUTOMATION_LOG.md` — есть (`docs/AUTOMATION_LOG.md`); `IMPLEMENTATION_STATUS.md` — есть (`docs/ru/new/IMPLEMENTATION_STATUS.md`); `KNOWN_LIMITATIONS.md` — есть (`docs/ru/new/KNOWN_LIMITATIONS.md`); `MASTER_ROADMAP.md` — нет; `docs/ADMIN_FEATURE_PARITY_MATRIX.md` — нет; `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` — есть (`docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`); `docs/AUTO_SELECTION.md` — есть (`docs/AUTO_SELECTION.md`); `docs/CODE_REUSE_REGISTER.md` — есть (`docs/CODE_REUSE_REGISTER.md`); `docs/MASQUE_IMPLEMENTATION_REPORT.md` — есть (`docs/MASQUE_IMPLEMENTATION_REPORT.md`); `docs/PAYMENT_TESTING.md` — есть (`docs/ru/new/PAYMENT_TESTING.md`); `docs/PROJECT_BALANCED_DEVELOPMENT.md` — нет; `docs/PROJECT_COMPLETION_MATRIX.md` — нет; `docs/PROJECT_WORKLOAD_MATRIX.md` — нет; `docs/REFERENCE_REPOSITORIES.md` — есть (`docs/REFERENCE_REPOSITORIES.md`); `docs/SCREENSHOT_COVERAGE.md` — есть (`docs/SCREENSHOT_COVERAGE.md`).
+- Названные файлы: `AUTOMATION_LOG.md` — есть (`docs/AUTOMATION_LOG.md`); `IMPLEMENTATION_STATUS.md` — есть (`docs/ru/new/IMPLEMENTATION_STATUS.md`); `KNOWN_LIMITATIONS.md` — есть (`docs/ru/new/KNOWN_LIMITATIONS.md`); `MASTER_ROADMAP.md` — нет; `docs/ADMIN_FEATURE_PARITY_MATRIX.md` — есть (`docs/ADMIN_FEATURE_PARITY_MATRIX.md`); `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` — есть (`docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`); `docs/AUTO_SELECTION.md` — есть (`docs/AUTO_SELECTION.md`); `docs/CODE_REUSE_REGISTER.md` — есть (`docs/CODE_REUSE_REGISTER.md`); `docs/MASQUE_IMPLEMENTATION_REPORT.md` — есть (`docs/MASQUE_IMPLEMENTATION_REPORT.md`); `docs/PAYMENT_TESTING.md` — есть (`docs/ru/new/PAYMENT_TESTING.md`); `docs/PROJECT_BALANCED_DEVELOPMENT.md` — есть (`docs/PROJECT_BALANCED_DEVELOPMENT.md`); `docs/PROJECT_COMPLETION_MATRIX.md` — есть (`docs/PROJECT_COMPLETION_MATRIX.md`); `docs/PROJECT_WORKLOAD_MATRIX.md` — есть (`docs/PROJECT_WORKLOAD_MATRIX.md`); `docs/REFERENCE_REPOSITORIES.md` — есть (`docs/REFERENCE_REPOSITORIES.md`); `docs/SCREENSHOT_COVERAGE.md` — есть (`docs/SCREENSHOT_COVERAGE.md`).
 
 > IMPLEMENTATION_STATUS.md; MASTER_ROADMAP.md; AUTOMATION_LOG.md; KNOWN_LIMITATIONS.md; docs/ADMIN_FEATURE_PARITY_MATRIX.md; docs/SCREENSHOT_COVERAGE.md; docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md; docs/PROJECT_BALANCED_DEVELOPMENT.md; docs/PROJECT_WORKLOAD_MATRIX.md; docs/PROJECT_COMPLETION_MATRIX.md; docs/MASQUE_IMPLEMENTATION_REPORT.md; docs/CODE_REUSE_REGISTER.md; docs/REFERENCE_REPOSITORIES.md; docs/PAYMENT_TESTING.md; docs/AUTO_SELECTION.md.
 
@@ -1864,18 +1865,20 @@
 
 > Dashboard; Users; Roles; Tariffs; Subscriptions; Payments; Payment Providers; Remnawave; VPN Nodes; Node Provisioning; MASQUE; VLESS/REALITY; Hysteria 2; Server Monitoring; Network Monitoring; Telegram Bot; Telegram Mini App; User Cabinet; VPN Client Management; Commercial App Management; Android Builds; iOS Builds; GitHub; CI/CD; Pull Requests; Releases; Docker; Installer; Database; Backup/Restore/Rollback; Updates; Security Center; Audit Logs; API Management; Notifications; Support; Localization; Documentation; System Settings; Automation Center; Autonomous Audit; Checklist Dashboard; Screenshot Coverage; Admin Feature Parity; Payment Testing; Protocol Compatibility; Infrastructure Diagnostics; Node Installation and Maintenance; Auto-selection Management; Subscription Status Page; Server Protection; Dangerous Operations; Repair and Recovery; Migration Tools.
 
-### REQ-ADMIN-0004 — `NOT_IMPLEMENTED`
+### REQ-ADMIN-0004 — `PASS`
 
 - Источник: Часть I → Products → Lucy Admin → Parity Document (строка 197). Продукт: Админка.
-- Названные файлы: `docs/ADMIN_FEATURE_PARITY_MATRIX.md` — нет.
-- Примечание: Документа docs/ADMIN_FEATURE_PARITY_MATRIX.md нет. Есть матрица разделов веб-панели и API: docs/ru/new/ADMIN_CONTROL_MATRIX.md.
+- Названные файлы: `docs/ADMIN_FEATURE_PARITY_MATRIX.md` — есть (`docs/ADMIN_FEATURE_PARITY_MATRIX.md`).
+- Доказательство: `docs/ADMIN_FEATURE_PARITY_MATRIX.md`; `scripts/audit/admin_feature_parity.py`; `tests/test_admin_feature_parity.py`; `scripts/audit/run_full_audit.py`.
+- Примечание: Матрица Lucy Admin доступна в отдельном документе. Генератор и отдельный регрессионный тест сверяют все административные операции каталога OpenAPI и относительные ссылки на исходники.
 
 > docs/ADMIN_FEATURE_PARITY_MATRIX.md
 
-### REQ-ADMIN-0005 — `NOT_IMPLEMENTED`
+### REQ-ADMIN-0005 — `PASS`
 
 - Источник: Часть I → Products → Lucy Admin → Parity Fields (строка 201). Продукт: Админка.
-- Примечание: Сводной таблицы «Web / Android / iOS / API» по каждой функции нет.
+- Доказательство: `docs/ADMIN_FEATURE_PARITY_MATRIX.md`; `scripts/audit/admin_feature_parity.py`; `tests/test_admin_feature_parity.py`; `docs/API_ENDPOINTS.md`; `services/backend/app/mobile_panels.py`; `tests/test_payment_methods.py`; `tests/test_admin_web_ticket.py`; `scripts/audit/run_full_audit.py`.
+- Примечание: По каждой из 704 операций API приведены функция, метод и путь, источники Web / Android / iOS, статус сопоставления, тестовое свидетельство при наличии и требуемый доступ. Отдельно перечислена 31 серверная карточка. Статус требования относится к полям матрицы. Совпадение интерфейсов и производственный прогон заявляются отдельно.
 
 > Web; Android; iOS; API; статус; функциональность; тесты; ограничения; evidence.
 
@@ -3944,8 +3947,8 @@
 ### REQ-MOBILE-0003 — `PARTIAL`
 
 - Источник: Часть I → Mobile → Admin Mobile (строка 717). Продукт: Все три.
-- Доказательство: `apps/lucy-admin/android`; `apps/lucy-admin/ios`; `tests/test_v270_mobile_apps.py`.
-- Примечание: Приложения администратора есть и работают через тот же API с теми же правами. В них 10 разделов против примерно 100 в веб-панели; матрицы соответствия нет (REQ-ADMIN-0004).
+- Доказательство: `apps/lucy-admin/android`; `apps/lucy-admin/ios`; `tests/test_v270_mobile_apps.py`; `docs/ADMIN_FEATURE_PARITY_MATRIX.md`.
+- Примечание: Мобильная и веб-панель используют общий API с серверной проверкой прав. В матрице показаны сопоставленные вызовы и доступность серверных карточек для Android и iOS. Полное совпадение операций и параметров на всех трёх интерфейсах остаётся частично проверенным.
 
 > Android/iOS Lucy Admin; функциональная совместимость с Web Admin; критические действия доступны согласно RBAC.
 
