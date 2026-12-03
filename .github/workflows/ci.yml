@@ -1028,6 +1028,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Run UI tests on an emulator
+        id: android_ui
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
@@ -1036,8 +1037,16 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            (cd apps/vpn-shop/android && bash gradlew connectedDebugAndroidTest --no-daemon) || { grep -rh -A3 "<failure" apps/vpn-shop/android/app/build/outputs/androidTest-results | head -40 | sed 's/^/::error title=android-user UI test::/'; exit 1; }
-            (cd apps/lucy-admin/android && bash gradlew connectedDebugAndroidTest --no-daemon) || { grep -rh -A3 "<failure" apps/lucy-admin/android/app/build/outputs/androidTest-results | head -40 | sed 's/^/::error title=android-admin UI test::/'; exit 1; }
+            (cd apps/vpn-shop/android && bash gradlew connectedDebugAndroidTest --no-daemon) || { python3 scripts/ci/android_ui_report.py vpn-shop apps/vpn-shop/android/app/build/outputs/androidTest-results "$RUNNER_TEMP/android-ui-failures/vpn-shop.xml"; exit 1; }
+            (cd apps/lucy-admin/android && bash gradlew connectedDebugAndroidTest --no-daemon) || { python3 scripts/ci/android_ui_report.py lucy-admin apps/lucy-admin/android/app/build/outputs/androidTest-results "$RUNNER_TEMP/android-ui-failures/lucy-admin.xml"; exit 1; }
+      - name: Retain Android UI failure reports
+        if: failure() && steps.android_ui.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: android-ui-failures-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/android-ui-failures/*.xml
+          if-no-files-found: warn
+          retention-days: 14
 
   ios-ui:
     name: iOS • UI tests

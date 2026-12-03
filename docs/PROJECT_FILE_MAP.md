@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2814**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2816**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1861,6 +1861,7 @@
 | [scripts/check-runtime-placeholders.py](../scripts/check-runtime-placeholders.py) | Эксплуатация и релиз |
 | [scripts/ci/android-sbom.gradle](../scripts/ci/android-sbom.gradle) | Эксплуатация и релиз |
 | [scripts/ci/android-sbom.py](../scripts/ci/android-sbom.py) | Эксплуатация и релиз |
+| [scripts/ci/android_ui_report.py](../scripts/ci/android_ui_report.py) | Эксплуатация и релиз |
 | [scripts/ci/caddy-on-demand-live.sh](../scripts/ci/caddy-on-demand-live.sh) | Эксплуатация и релиз |
 | [scripts/ci/check-caddy-image.py](../scripts/ci/check-caddy-image.py) | Эксплуатация и релиз |
 | [scripts/ci/check-compose-profiles.py](../scripts/ci/check-compose-profiles.py) | Эксплуатация и релиз |
@@ -2506,6 +2507,7 @@
 | [tests/test_admin_stepup.py](../tests/test_admin_stepup.py) | Проверки |
 | [tests/test_admin_web_ticket.py](../tests/test_admin_web_ticket.py) | Проверки |
 | [tests/test_android_sbom.py](../tests/test_android_sbom.py) | Проверки |
+| [tests/test_android_ui_report.py](../tests/test_android_ui_report.py) | Проверки |
 | [tests/test_anti_sharing.py](../tests/test_anti_sharing.py) | Проверки |
 | [tests/test_app_config.py](../tests/test_app_config.py) | Проверки |
 | [tests/test_app_growth.py](../tests/test_app_growth.py) | Проверки |
