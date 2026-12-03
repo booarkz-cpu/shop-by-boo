@@ -80,7 +80,6 @@ function PlanForm({initial, squads, squadError, busy, onSubmit, onCancel, submit
   submitLabel: string;
 }) {
   const [form, setForm] = useState<Form>(initial);
-  useEffect(() => setForm(initial), [initial]);
   const custom = !DURATIONS.some((d) => String(d.days) === form.duration_days);
   const known = squads.some((s) => s.uuid === form.remnawave_profile_id);
   const set = (patch: Partial<Form>) => setForm({...form, ...patch});

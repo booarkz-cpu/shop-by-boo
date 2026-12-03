@@ -1,4 +1,4 @@
-# Схема базы данных — v29.1.0
+# Схема базы данных — v29.2.0
 
 Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций: `0095_incident_workflow`. Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.
 

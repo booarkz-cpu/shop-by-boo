@@ -43,7 +43,9 @@ sudo docker compose exec -T backend alembic current
 sudo docker compose exec -T support_db psql -U support -d support -Atc 'SELECT version_num FROM alembic_version'
 ```
 
-Ожидаемая версия API `21.5.1` (это не номер тега), head магазина `0094_store_subscriptions`, Support Pro `0009`.
+После установки v29.1.0 ожидаемая версия API `21.5.1` (это не номер тега), head магазина `0094_store_subscriptions`, Support Pro `0009`.
+
+В кандидате `v29.2.0` ревизия магазина — `0095_incident_workflow`. [Миграция и откат кандидата](RELEASE_V29_2_0.md).
 
 Проверьте HTTPS всех доменов, `/health/ready`, вход, worker, кабинет и Support Pro. Health не подтверждает внешние платежи, SMTP или VPN. Реальные платежи не включайте вручную в AppSetting; [порядок E2E](STAGING_E2E_V2_IMPLEMENTATION.md).
 

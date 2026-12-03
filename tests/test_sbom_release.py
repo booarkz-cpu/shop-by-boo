@@ -129,6 +129,28 @@ def test_ci_builds_full_android_sbom_and_release_downloads_exact_ci_artifact():
     assert any("--sbom-checksum" in step.get("run", "") for step in release["jobs"]["release"]["steps"])
 
 
+def test_candidate_artifact_uses_the_checked_commit_and_the_same_runs_verified_sbom():
+    ci = yaml.load((ROOT / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
+    assert ci["on"]["push"]["branches"] == ["main", "work/release-v[0-9]+.[0-9]+.[0-9]+-candidate"]
+    assert ci["permissions"] == {"contents": "read", "pull-requests": "read"}
+    steps = ci["jobs"]["gate"]["steps"]
+    checkout, download, package, upload = steps[-4:]
+    assert steps.index(next(step for step in steps if step["name"] == "Every job passed")) < steps.index(checkout)
+    assert checkout["with"]["ref"] == "${{ github.sha }}"
+    assert checkout["with"]["persist-credentials"] == "false"
+    assert "refs/heads/work/release-v" in checkout["if"] and "'-candidate'" in checkout["if"]
+    assert "pull_request" not in checkout["if"] and "always()" not in checkout["if"]
+    assert download["if"] == package["if"] == f"steps.{checkout['id']}.outcome == 'success'"
+    assert download["with"]["name"] == "sbom" and download["with"]["digest-mismatch"] == "error"
+    assert "run-id" not in download["with"]
+    assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in package["run"]
+    assert 'test "$GITHUB_REF_NAME" = "work/release-${tag}-candidate"' in package["run"]
+    assert "scripts/package-distribution.py" in package["run"] and "--sbom-checksum" in package["run"]
+    assert upload["if"] == f"steps.{package['id']}.outcome == 'success'"
+    assert upload["with"]["name"].startswith("release-candidate-") and "github.sha" in upload["with"]["name"]
+    assert upload["with"]["if-no-files-found"] == "error"
+
+
 def test_scanner_identity_is_stable_and_vulnerability_targets_follow_components():
     builder = load_script()
     def scan(root_ref, package_ref, vuln_ref):

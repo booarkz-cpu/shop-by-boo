@@ -1,6 +1,6 @@
 # Актуальная документация
 
-Тег дистрибутива v29.1.0, runtime/API 21.5.1, миграция 0094_store_subscriptions. [Главный указатель](../DOCUMENTATION.md) содержит текущие инструкции по всем функциям. [Установка](../INSTALL.md), [шаги SSH/Termius](../INSTALL_STEPS.md), [функции](../FUNCTIONS.md), [live-настройки](ru/RUNTIME_SETTINGS_CURRENT.md), [объединение аккаунтов](ru/ACCOUNT_MERGE_CURRENT.md), [заметки v29.1.0](ru/RELEASE_V29_1_0.md), [границы готовности](ru/FINAL_RELEASE_READINESS.md).
+Кандидат v29.2.0 использует runtime/API 21.5.1 и миграцию 0095_incident_workflow. [Заметки кандидата](ru/RELEASE_V29_2_0.md). [Главный указатель](../DOCUMENTATION.md) содержит текущие инструкции по всем функциям. [Установка](../INSTALL.md), [шаги SSH/Termius](../INSTALL_STEPS.md), [функции](../FUNCTIONS.md), [live-настройки](ru/RUNTIME_SETTINGS_CURRENT.md), [объединение аккаунтов](ru/ACCOUNT_MERGE_CURRENT.md), [заметки v29.1.0](ru/RELEASE_V29_1_0.md), [границы готовности](ru/FINAL_RELEASE_READINESS.md).
 
 [Матрица покрытия](ru/WORKSPACE_COVERAGE.md), [критерии завершения](ru/MATRIX_COMPLETION_21_5_1.md), [API](API_ENDPOINTS.md), [обновление](ru/WORKSPACE_UPGRADE.md), [мобильные приложения](../MOBILE.md), [лицензия](../LICENSE).
 

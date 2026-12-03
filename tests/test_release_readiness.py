@@ -8,10 +8,10 @@ import pytest
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.audit.check_release_readiness import FLAGS, inspect, main  # noqa: E402
+from scripts.audit.check_release_readiness import FLAGS, PUBLISHED_TAG, inspect, main  # noqa: E402
 
 
-def write(root, *, state="PASS", flags=True, evidence=True, tag="v28.162.0"):
+def write(root, *, state="PASS", flags=True, evidence=True, tag="v29.2.0"):
     path = root / "docs/requirements"
     path.mkdir(parents=True, exist_ok=True)
     (path / "register.json").write_text(json.dumps([{"id": "REQ-QA-0001"}]), encoding="utf-8")
@@ -60,7 +60,7 @@ def test_duplicate_trace_ids_are_refused(tmp_path):
 
 
 def test_published_tag_exception_does_not_report_readiness(tmp_path):
-    write(tmp_path, state="PARTIAL", flags=False, tag="v28.161.0")
+    write(tmp_path, state="PARTIAL", flags=False, tag=PUBLISHED_TAG)
     assert main(["--new-release-only"], tmp_path) == 0
     assert not inspect(tmp_path)["ready"]
     assert main(["--require-ready"], tmp_path) == 1
@@ -83,32 +83,50 @@ def test_missing_status_record_is_not_silently_treated_as_pass(tmp_path):
     assert main(["--new-release-only"], tmp_path) == 1
 
 
-def test_issue_541_approval_is_bound_to_candidate_files_and_distribution(tmp_path, monkeypatch):
+@pytest.mark.parametrize(("issue", "previous", "candidate"), [
+    (541, "v28.161.0", "v29.1.0"),
+    (558, "v29.1.0", "v29.2.0"),
+])
+def test_owner_approval_is_bound_to_one_distribution_transition_and_tree(tmp_path, monkeypatch, issue, previous, candidate):
     from scripts.audit import check_release_readiness as policy
 
     def git(*args):
         subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.test", *args],
                        cwd=tmp_path, check=True, capture_output=True)
 
-    write(tmp_path, state="PARTIAL", flags=False, tag=policy.ISSUE_541_TAG)
+    write(tmp_path, state="PARTIAL", flags=False, tag=candidate)
     policy_file = tmp_path / "scripts/audit/check_release_readiness.py"
     policy_file.parent.mkdir(parents=True)
     policy_file.write_text(Path(policy.__file__).read_text())
+    workflow = tmp_path / ".github/workflows/ci.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text("name: original\n")
     git("init", "-q")
     git("add", ".")
     git("commit", "-qm", "Candidate")
-    approved = policy.candidate_tree_digest(tmp_path)
-    policy_file.write_text(policy_file.read_text().replace(policy.ISSUE_541_TREE_SHA256, approved))
+
+    attribute = f"ISSUE_{issue}_TREE_SHA256"
+    approved = policy.candidate_tree_digest(tmp_path, issue=issue)
+    policy_file.write_text(policy_file.read_text().replace(getattr(policy, attribute), approved))
     git("commit", "-qam", "Record acceptance")
-    monkeypatch.setattr(policy, "ISSUE_541_TREE_SHA256", approved)
-    assert main(["--new-release-only"], tmp_path) == 0
+    monkeypatch.setattr(policy, attribute, approved)
+    release = ["--new-release-only", "--published-tag", previous]
+    assert main(release, tmp_path) == 0
     assert main(["--require-ready"], tmp_path) == 1
     assert main(["--new-release-only", "--published-tag", "v28.160.0"], tmp_path) == 1
-    (tmp_path / "evidence.txt").write_text("Different artifact")
-    assert main(["--new-release-only"], tmp_path) == 1
-    git("commit", "-qam", "Different source tree")
-    assert main(["--new-release-only"], tmp_path) == 1
-    assert main(["--new-release-only", "--published-tag", policy.ISSUE_541_TAG], tmp_path) == 0
+
+    other_digest = policy.ISSUE_558_TREE_SHA256 if issue == 541 else policy.ISSUE_541_TREE_SHA256
+    policy_file.write_text(policy_file.read_text().replace(other_digest, "f" * 64))
+    git("commit", "-qam", "Alter another decision")
+    assert main(release, tmp_path) == 1
+    git("revert", "--no-edit", "HEAD")
+    assert main(release, tmp_path) == 0
+
+    workflow.write_text("name: changed\n")
+    assert main(release, tmp_path) == 1
+    git("commit", "-qam", "Alter the build workflow")
+    assert main(release, tmp_path) == 1
+    assert main(["--new-release-only", "--published-tag", candidate], tmp_path) == 0
     assert main(["--require-ready"], tmp_path) == 1
 
 

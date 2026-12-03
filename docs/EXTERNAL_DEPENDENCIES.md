@@ -1,6 +1,6 @@
 # Внешние зависимости
 
-Дистрибутив `v28.161.0`, runtime/API `21.5.1`.
+Опубликован дистрибутив `v29.1.0`. Кандидат `v29.2.0` использует runtime/API `21.5.1`.
 
 Перечень всего, без чего часть функций не работает. Для каждой зависимости: зачем нужна, что
 происходит без неё, где брать. Пошаговое тестирование — в
@@ -99,7 +99,8 @@
 | Источник | Магазин | Support Pro |
 | --- | --- | --- |
 | Опубликованный v28.161.0 | `0094_store_subscriptions` | `0008` |
-| Принятый v29.1.0 | `0094_store_subscriptions` | `0009` |
+| Опубликованный v29.1.0 | `0094_store_subscriptions` | `0009` |
+| Кандидат v29.2.0 | `0095_incident_workflow` | `0009` |
 | Текущая рабочая ветка main | `0095_incident_workflow` | `0009` |
 
 В `0009` PostgreSQL расширяет `operators.totp_secret` до `text`. Откат до `0008` останавливается
@@ -143,7 +144,7 @@
 | lucide-react в кабинете и Telegram Mini App | 1.81.0 | [Общий lockfile кабинета и Mini App](../apps/user-cabinet/package-lock.json) |
 | ruff | 0.17.3 | lint |
 | pytest | 9.1.1 | тесты |
-| alembic | 1.20.1 | 92 миграции, head `0094_store_subscriptions` |
+| alembic | 1.20.1 | head кандидата `0095_incident_workflow` |
 | Gradle / Android SDK | `mobile/android-*` | сборка APK/AAB |
 | Xcode | `mobile/ios-*` | сборка IPA |
 
