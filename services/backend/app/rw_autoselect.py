@@ -274,14 +274,18 @@ async def apply_pool(db: AsyncSession, payload: PoolIn, actor: str) -> dict:
     await _panel("PATCH", "/api/subscription-templates", json={"uuid": template_uuid, "templateJson": template})
 
     first = by_uuid[payload.hosts[0]]
+    # Other subscription formats use the tile as a plain connection to the first host.
+    # Refresh its endpoint too. A null explicitly clears the old host's TLS or transport overrides.
+    nullable_fields = ("path", "sni", "host", "alpn", "fingerprint", "xhttpExtraParams", "muxParams",
+                       "sockoptParams", "finalMask", "vlessRouteId", "pinnedPeerCertSha256",
+                       "verifyPeerCertByName", "mihomoIpVersion")
+    endpoint = {key: first.get(key) for key in nullable_fields}
+    for key in ("address", "port", "inbound", "nodes", "securityLayer", "overrideSniFromAddress",
+                "keepSniBlank", "shuffleHost", "mihomoX25519", "mapper"):
+        if key in first:
+            endpoint[key] = first[key]
     if not tile_uuid:
-        body = {"remark": payload.name, "address": first.get("address"), "port": first.get("port"),
-                "inbound": {"configProfileUuid": (first.get("inbound") or {}).get("configProfileUuid"),
-                            "configProfileInboundUuid": (first.get("inbound") or {}).get("configProfileInboundUuid")}}
-        for key in ("sni", "host", "path", "alpn", "fingerprint"):
-            if first.get(key):
-                body[key] = first[key]
-        created = await _panel("POST", "/api/hosts", json=body)
+        created = await _panel("POST", "/api/hosts", json={"remark": payload.name, **endpoint})
         tile_uuid = (created or {}).get("uuid")
         if not tile_uuid:
             raise HTTPException(502, "Remnawave: панель не вернула UUID плитки")
@@ -293,7 +297,7 @@ async def apply_pool(db: AsyncSession, payload: PoolIn, actor: str) -> dict:
     # With the nodes visible the tile lives only in the Xray JSON format (a real balancer). With the nodes hidden it
     # stays in every format, else Clash / sing-box / Base64 customers would get an empty list.
     await _panel("PATCH", "/api/hosts", json={
-        "uuid": tile_uuid, "remark": payload.name, "isHidden": False, "isDisabled": False, "xrayJsonTemplateUuid": template_uuid,
+        **endpoint, "uuid": tile_uuid, "remark": payload.name, "isHidden": False, "isDisabled": False, "xrayJsonTemplateUuid": template_uuid,
         "serverDescription": "Автовыбор узла", "excludeFromSubscriptionTypes": [] if payload.hide_nodes else NON_JSON_TYPES})
 
     ours = [u for u in config.get("hidden_by_us") or [] if u in by_uuid]

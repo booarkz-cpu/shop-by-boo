@@ -205,6 +205,48 @@ async def test_a_node_leaving_the_pool_returns_to_the_list_and_rename(env):
 
 
 @pytest.mark.asyncio
+async def test_refresh_updates_the_existing_subscription_tile_after_first_host_is_removed(env):
+    panel, stored, db = env
+    panel.hosts[DE].update(path="/previous", securityLayer="TLS", pinnedPeerCertSha256="old-certificate")
+    await auto.put_pool(pool(hide_nodes=True), db, ADMIN)
+    identity = stored["tile_uuid"]
+    assert panel.tile()["address"] == panel.hosts[DE]["address"]
+    del panel.hosts[DE]
+    new_inbound = {"configProfileUuid": uid(61), "configProfileInboundUuid": uid(51)}
+    panel.hosts[CZ].update(address="new.example.test", port=8443, inbound=new_inbound, sni=None,
+                           securityLayer="DEFAULT", host="cdn.example.test", pinnedPeerCertSha256=None)
+    await auto.refresh_pool(db, ADMIN)
+    tile = panel.tile()
+    assert tile["uuid"] == identity
+    assert (tile["address"], tile["port"], tile["inbound"]) == ("new.example.test", 8443, new_inbound)
+    assert tile["nodes"] == panel.hosts[CZ]["nodes"]
+    assert tile["sni"] is None and tile["path"] is None and tile["pinnedPeerCertSha256"] is None
+    assert tile["securityLayer"] == "DEFAULT" and tile["host"] == "cdn.example.test"
+    assert tile["excludeFromSubscriptionTypes"] == []
+    assert panel.pool_template()["remnawave"]["injectHosts"][0]["selector"]["values"] == [CZ, NL]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("algorithm", auto.ALGORITHMS)
+async def test_equal_load_and_offline_panel_readings_do_not_reorder_client_probe_targets(env, algorithm):
+    panel, _, db = env
+    for node in panel.nodes:
+        node.update(isConnected=True, usersOnline=3)
+    await auto.put_pool(pool(hosts=[NL, DE, CZ], algorithm=algorithm), db, ADMIN)
+    before = panel.pool_template()
+    assert before["remnawave"]["injectHosts"][0]["selector"]["values"] == [NL, DE, CZ]
+    # The panel's last status and connected-user count are not the client's probe measurements.
+    for node in panel.nodes:
+        node.update(isConnected=False, lastStatusChange="2020-01-01T00:00:00Z", usersOnline=300)
+    view = await auto.refresh_pool(db, ADMIN)
+    assert view["stats"]["pool_offline"] == 3 and view["stats"]["pool_online"] == 0
+    assert not any(host["users_online"] for host in view["hosts"] if host["in_pool"])
+    assert panel.pool_template() == before
+    assert before["routing"]["balancers"][0]["fallbackTag"] == "proxy"
+    assert set(panel.tile()["excludeFromSubscriptionTypes"]) == {"XRAY_BASE64", "MIHOMO", "STASH", "CLASH", "SINGBOX"}
+
+
+@pytest.mark.asyncio
 async def test_repeating_the_same_request_changes_nothing(env):
     panel, stored, db = env
     await auto.put_pool(pool(hide_nodes=True), db, ADMIN)
