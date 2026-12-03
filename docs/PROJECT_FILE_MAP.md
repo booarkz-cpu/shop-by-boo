@@ -150,8 +150,8 @@
 | [apps/lucy-admin/android/gradle.properties](../apps/lucy-admin/android/gradle.properties) | Приложения |
 | [apps/lucy-admin/android/gradle/wrapper/gradle-wrapper.jar](../apps/lucy-admin/android/gradle/wrapper/gradle-wrapper.jar) | Приложения |
 | [apps/lucy-admin/android/gradle/wrapper/gradle-wrapper.properties](../apps/lucy-admin/android/gradle/wrapper/gradle-wrapper.properties) | Приложения |
-| [apps/lucy-admin/android/gradlew.bat](../apps/lucy-admin/android/gradlew.bat) | Приложения |
 | [apps/lucy-admin/android/gradlew](../apps/lucy-admin/android/gradlew) | Приложения |
+| [apps/lucy-admin/android/gradlew.bat](../apps/lucy-admin/android/gradlew.bat) | Приложения |
 | [apps/lucy-admin/android/settings.gradle.kts](../apps/lucy-admin/android/settings.gradle.kts) | Приложения |
 | [apps/lucy-admin/ios/VpnShopAdmin.xcodeproj/project.pbxproj](../apps/lucy-admin/ios/VpnShopAdmin.xcodeproj/project.pbxproj) | Приложения |
 | [apps/lucy-admin/ios/VpnShopAdmin/Assets.xcassets/AppIcon.appiconset/Contents.json](../apps/lucy-admin/ios/VpnShopAdmin/Assets.xcassets/AppIcon.appiconset/Contents.json) | Приложения |
@@ -624,8 +624,8 @@
 | [apps/vpn-client/android/gradle.properties](../apps/vpn-client/android/gradle.properties) | Приложения |
 | [apps/vpn-client/android/gradle/wrapper/gradle-wrapper.jar](../apps/vpn-client/android/gradle/wrapper/gradle-wrapper.jar) | Приложения |
 | [apps/vpn-client/android/gradle/wrapper/gradle-wrapper.properties](../apps/vpn-client/android/gradle/wrapper/gradle-wrapper.properties) | Приложения |
-| [apps/vpn-client/android/gradlew.bat](../apps/vpn-client/android/gradlew.bat) | Приложения |
 | [apps/vpn-client/android/gradlew](../apps/vpn-client/android/gradlew) | Приложения |
+| [apps/vpn-client/android/gradlew.bat](../apps/vpn-client/android/gradlew.bat) | Приложения |
 | [apps/vpn-client/android/ktlint-files.txt](../apps/vpn-client/android/ktlint-files.txt) | Приложения |
 | [apps/vpn-client/android/settings.gradle.kts](../apps/vpn-client/android/settings.gradle.kts) | Приложения |
 | [apps/vpn-shop/android/.gitignore](../apps/vpn-shop/android/.gitignore) | Приложения |
@@ -706,8 +706,8 @@
 | [apps/vpn-shop/android/gradle.properties](../apps/vpn-shop/android/gradle.properties) | Приложения |
 | [apps/vpn-shop/android/gradle/wrapper/gradle-wrapper.jar](../apps/vpn-shop/android/gradle/wrapper/gradle-wrapper.jar) | Приложения |
 | [apps/vpn-shop/android/gradle/wrapper/gradle-wrapper.properties](../apps/vpn-shop/android/gradle/wrapper/gradle-wrapper.properties) | Приложения |
-| [apps/vpn-shop/android/gradlew.bat](../apps/vpn-shop/android/gradlew.bat) | Приложения |
 | [apps/vpn-shop/android/gradlew](../apps/vpn-shop/android/gradlew) | Приложения |
+| [apps/vpn-shop/android/gradlew.bat](../apps/vpn-shop/android/gradlew.bat) | Приложения |
 | [apps/vpn-shop/android/settings.gradle.kts](../apps/vpn-shop/android/settings.gradle.kts) | Приложения |
 | [apps/vpn-shop/ios/.gitignore](../apps/vpn-shop/ios/.gitignore) | Приложения |
 | [apps/vpn-shop/ios/CorgiNotificationService/Info.plist](../apps/vpn-shop/ios/CorgiNotificationService/Info.plist) | Приложения |
@@ -1587,8 +1587,8 @@
 | [infrastructure/monitoring/prometheus/vpnshop-alerts.test.yml](../infrastructure/monitoring/prometheus/vpnshop-alerts.test.yml) | Установка, прокси, мониторинг |
 | [infrastructure/monitoring/prometheus/vpnshop-alerts.yml](../infrastructure/monitoring/prometheus/vpnshop-alerts.yml) | Установка, прокси, мониторинг |
 | [infrastructure/provisioning/corgi/main.tf](../infrastructure/provisioning/corgi/main.tf) | Установка, прокси, мониторинг |
-| [infrastructure/reverse-proxy/Caddyfile.example](../infrastructure/reverse-proxy/Caddyfile.example) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/Caddyfile](../infrastructure/reverse-proxy/Caddyfile) | Установка, прокси, мониторинг |
+| [infrastructure/reverse-proxy/Caddyfile.example](../infrastructure/reverse-proxy/Caddyfile.example) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/caddy/Dockerfile](../infrastructure/reverse-proxy/caddy/Dockerfile) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/caddy/go.mod](../infrastructure/reverse-proxy/caddy/go.mod) | Установка, прокси, мониторинг |
 | [infrastructure/reverse-proxy/caddy/go.sum](../infrastructure/reverse-proxy/caddy/go.sum) | Установка, прокси, мониторинг |
@@ -1981,8 +1981,8 @@
 | [scripts/verify-release.sh](../scripts/verify-release.sh) | Эксплуатация и релиз |
 | [scripts/zero-downtime-backend.sh](../scripts/zero-downtime-backend.sh) | Эксплуатация и релиз |
 | [services/backend/.dockerignore](../services/backend/.dockerignore) | API, бот, worker и Support Pro |
-| [services/backend/Dockerfile.bot](../services/backend/Dockerfile.bot) | API, бот, worker и Support Pro |
 | [services/backend/Dockerfile](../services/backend/Dockerfile) | API, бот, worker и Support Pro |
+| [services/backend/Dockerfile.bot](../services/backend/Dockerfile.bot) | API, бот, worker и Support Pro |
 | [services/backend/alembic.ini](../services/backend/alembic.ini) | API, бот, worker и Support Pro |
 | [services/backend/alembic/README](../services/backend/alembic/README) | API, бот, worker и Support Pro |
 | [services/backend/alembic/env.py](../services/backend/alembic/env.py) | API, бот, worker и Support Pro |
