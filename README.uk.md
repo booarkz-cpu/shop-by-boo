@@ -122,7 +122,7 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.1.0 bash scripts/update-from-github
 | Backend · Python / PostgreSQL | 3.14 / 18.6 | 3.15 / 19.0 |
 | Support Pro · Alembic | `0008` | `0009` |
 
-Версія runtime/API — `21.5.1`. Ревізія бази магазину у випуску й основній гілці — `0094_store_subscriptions`. Для завантаження доступні магазин і Lucy Admin 3.9.4 (3940) та клієнт 1.10.4 (1104). Їхні маніфести автооновлення вказують на тег `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Маніфест випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.1.0/remnawave_vpn_shop_v29_1_0_full_release_manifest.json) · [Історія змін](CHANGELOG.md) · [Попередня редакція README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.uk.md).
+Версія runtime/API — `21.5.1`. У дистрибутиві v29.1.0 ревізія бази магазину — `0094_store_subscriptions`. У робочій гілці ревізія бази магазину — `0095_incident_workflow`. Для завантаження доступні магазин і Lucy Admin 3.9.4 (3940) та клієнт 1.10.4 (1104). Їхні маніфести автооновлення вказують на тег `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Маніфест випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.1.0/remnawave_vpn_shop_v29_1_0_full_release_manifest.json) · [Історія змін](CHANGELOG.md) · [Попередня редакція README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.uk.md).
 
 | Завдання | Матеріали |
 | --- | --- |
