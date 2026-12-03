@@ -159,7 +159,17 @@ async def test_lucy_tariffs_and_the_trial_on_lucy_mini(database, monkeypatch):
     # On sale: Max and Ultra, never Mini.
     on_sale = {p["name"] for p in await shop.plans(db, None)}
     assert {"Lucy Max", "Lucy Ultra"} <= on_sale and "Lucy Mini" not in on_sale
-    assert (await lucy_plans.public_trial(db))["plan"]["device_limit"] == 1
+    monkeypatch.setattr(shop.settings, "trial_max_days", 2)
+    monkeypatch.setattr(shop.settings, "default_currency", "EUR")
+    public = (await lucy_plans.public_trial(db))["plan"]
+    assert public["device_limit"] == 1 and public["days"] == 3 and public["effective_days"] == 2
+    assert (await shop.public_config(db))["currency"] == "EUR"
+
+    monkeypatch.setattr(shop.settings, "trial_max_days", 6)
+    assert (await lucy_plans.public_trial(db))["plan"]["effective_days"] == 3
+    mini.enabled = True
+    assert (await lucy_plans.public_trial(db))["plan"]["effective_days"] == 6
+    mini.enabled = False
 
     # The trial: only Lucy Mini, and not longer than Lucy Mini.
     with pytest.raises(HTTPException) as err:

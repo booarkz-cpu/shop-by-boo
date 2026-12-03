@@ -3,6 +3,15 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Сравнить тарифы": "Compare plans",
+  "Сравнение тарифов": "Plan comparison",
+  "Тариф": "Plan",
+  "Срок, дни": "Duration, days",
+  "Трафик, ГБ": "Traffic, GB",
+  "Цена за срок": "Price for the term",
+  "За устройство за срок": "Per device for the term",
+  "Бесплатно": "Free",
+  "Цены указаны до применения промокода.": "Prices are shown before promo codes.",
   "Личный кабинет": "Account",
   "Реферальная программа": "Referral program",
   "Магазин VPN": "VPN shop",
@@ -101,6 +110,15 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Сравнить тарифы": "Порівняти тарифи",
+  "Сравнение тарифов": "Порівняння тарифів",
+  "Тариф": "Тариф",
+  "Срок, дни": "Строк, дні",
+  "Трафик, ГБ": "Трафік, ГБ",
+  "Цена за срок": "Ціна за строк",
+  "За устройство за срок": "За пристрій за строк",
+  "Бесплатно": "Безкоштовно",
+  "Цены указаны до применения промокода.": "Ціни вказано до застосування промокоду.",
   "Личный кабинет": "Особистий кабінет",
   "Реферальная программа": "Реферальна програма",
   "Магазин VPN": "Магазин VPN",

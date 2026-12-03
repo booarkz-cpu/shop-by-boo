@@ -1,14 +1,29 @@
 import React from "react";
 import {Check, CreditCard, Gift, Wallet} from "lucide-react";
+import type {TrialPlan} from "./cabinet-security";
+import {useLang} from "./i18n";
 
-type Pick = Record<string, number>;
+type SalePlan = {
+  id: number;
+  name: string;
+  duration_days: number;
+  device_limit: number | null;
+  traffic_limit_gb: number | null;
+  price: number;
+  final_price?: number;
+  discount?: number;
+  discount_percent?: number;
+};
+
+type ConstructorPick = Record<string, number>;
 type Props = {
-  plans: any[];
+  plans: SalePlan[];
+  trialPlan?: TrialPlan | null;
   constructors: any[];
-  pick: Record<number, Pick>;
-  setPick: React.Dispatch<React.SetStateAction<Record<number, Pick>>>;
-  defaultPick: (row: any) => Pick;
-  constructorTotal: (row: any, selected: Pick) => number;
+  pick: Record<number, ConstructorPick>;
+  setPick: React.Dispatch<React.SetStateAction<Record<number, ConstructorPick>>>;
+  defaultPick: (row: any) => ConstructorPick;
+  constructorTotal: (row: any, selected: ConstructorPick) => number;
   promo: string;
   setPromo: (value: string) => void;
   providers: string[];
@@ -30,7 +45,51 @@ type Props = {
 
 const AGENTS: Record<string, string> = {yookassa: "YooKassa", rollypay: "RollyPay", platega: "Platega", cryptobot: "Криптовалюта (CryptoBot)",freekassa:"Карта или СБП (Freekassa)",cloudpayments:"Карта или СБП (CloudPayments)",lava:"Карта или СБП (Lava)",pal24:"Карта или СБП (Pal24)",mulenpay:"Карта или СБП (Mulen Pay)",wata:"Карта или СБП (WATA)",antilopay:"Карта или СБП (Antilopay)",aurapay:"Карта или СБП (AuraPay)",anore:"Карта или СБП (Anore)",cashera:"Карта или СБП (Cashera)",paritypay:"Карта или СБП (ParityPay)", sandbox: "Тестовый платёж"};
 
-function features(plan: any): string[] {
+function salePrice(plan: SalePlan) {
+  return plan.final_price ?? plan.price;
+}
+
+function PlanComparison({plans, trialPlan, currency, promo}: Pick<Props, "plans" | "trialPlan" | "currency" | "promo">) {
+  const {lang} = useLang();
+  const numbers = new Intl.NumberFormat(lang, {maximumFractionDigits: 2});
+  if (plans.length + (trialPlan ? 1 : 0) < 2) return null;
+  const offers = [
+    ...(trialPlan ? [{
+      key: `trial-${trialPlan.id}`, name: trialPlan.name, days: trialPlan.days,
+      devices: trialPlan.device_limit, traffic: trialPlan.traffic_limit_gb, price: null,
+    }] : []),
+    ...plans.map(plan => ({
+      key: `sale-${plan.id}`, name: plan.name, days: plan.duration_days, devices: plan.device_limit,
+      traffic: plan.traffic_limit_gb, price: salePrice(plan),
+    })),
+  ];
+  return (
+    <details className="plan-comparison">
+      <summary>Сравнить тарифы</summary>
+      {promo.trim() && <p className="section-sub">Цены указаны до применения промокода.</p>}
+      <div className="table-scroll" tabIndex={0} role="region" aria-label="Сравнение тарифов">
+        <table aria-label="Сравнение тарифов">
+          <thead><tr>
+            {["Тариф", "Срок, дни", "Устройства", "Трафик, ГБ", "Цена за срок", "За устройство за срок"].map(label =>
+              <th key={label} scope="col">{label}</th>)}
+          </tr></thead>
+          <tbody>{offers.map(offer => (
+            <tr key={offer.key}>
+              <th scope="row">{offer.name}</th>
+              <td>{offer.days}</td>
+              <td>{offer.devices ?? "—"}</td>
+              <td>{offer.traffic || "Безлимит"}</td>
+              <td>{offer.price === null ? "Бесплатно" : `${numbers.format(offer.price)} ${currency}`}</td>
+              <td>{offer.price !== null && offer.devices ? `${numbers.format(offer.price / offer.devices)} ${currency}` : "—"}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+function features(plan: SalePlan): string[] {
   const out: string[] = [];
   if (plan.traffic_limit_gb === 0 || plan.traffic_limit_gb === null || plan.traffic_limit_gb === undefined) out.push("Безлимитный трафик");
   else out.push(`${plan.traffic_limit_gb} ГБ трафика`);
@@ -42,12 +101,14 @@ function features(plan: any): string[] {
 /** Tariff catalogue: fixed plans, constructor and the purchase/renewal target. */
 export function Plans(props: Props) {
   const {plans, constructors, pick, setPick, defaultPick, constructorTotal, promo, setPromo, providers, methods = [], method = "", setMethod, provider, setProvider, profiles, profileTarget, setProfileTarget, busy, currency, buy, buyWallet, buyConstructor, offers} = props;
-  const cheapestPerDay = plans.length ? Math.min(...plans.map((p) => Number(p.final_price ?? p.price) / Math.max(1, Number(p.duration_days) || 1))) : 0;
+  const cheapestPerDay = plans.length ? Math.min(...plans.map((p) => salePrice(p) / Math.max(1, Number(p.duration_days) || 1))) : 0;
   return (
     <div className="plans">
       {offers}
       <h2 className="section-title">Тарифы</h2>
       <p className="section-sub">Выберите тариф и способ оплаты</p>
+
+      <PlanComparison plans={plans} trialPlan={props.trialPlan} currency={currency} promo={promo} />
 
       <section className="form-card checkout-options">
         <label className="field">
@@ -92,7 +153,7 @@ export function Plans(props: Props) {
 
       <div className="plan-grid">
         {plans.map((p) => {
-          const price = Number(p.final_price ?? p.price);
+          const price = salePrice(p);
           const perDay = price / Math.max(1, Number(p.duration_days) || 1);
           const best = plans.length > 1 && Math.abs(perDay - cheapestPerDay) < 0.005;
           return (
@@ -101,7 +162,7 @@ export function Plans(props: Props) {
               <h3>{p.name}</h3>
               <p className="price">
                 <strong>
-                  {p.final_price ?? p.price} {currency}
+                  {salePrice(p)} {currency}
                 </strong>
                 <span> · {p.duration_days} дней</span>
               </p>

@@ -52,7 +52,18 @@ test('the owner creates the Lucy tariffs and the trial is offered on Lucy Mini o
 
   const cabinet = await browser.newPage();
   await customer(cabinet);
-  await cabinet.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Пробный период/}).click();
+  const nav = cabinet.getByRole('navigation', {name: 'Разделы кабинета'});
+  await nav.getByRole('button', {name: /^Тарифы$/}).click();
+  await cabinet.getByText('Сравнить тарифы', {exact: true}).click();
+  const comparison = cabinet.getByRole('table', {name: 'Сравнение тарифов'});
+  for (const [name, expected] of [
+    ['Lucy Mini', ['3', '1', 'Безлимит', 'Бесплатно', '—']],
+    ['Lucy Max', ['30', '2', 'Безлимит', '300 ₽', '150 ₽']],
+    ['Lucy Ultra', ['30', '4', 'Безлимит', '500 ₽', '125 ₽']],
+  ] as const) {
+    await expect(comparison.getByRole('row', {name: new RegExp(name)}).getByRole('cell')).toHaveText([...expected]);
+  }
+  await nav.getByRole('button', {name: /Пробный период/}).click();
   const trial = cabinet.locator('[data-trial-plan]');
   await expect(trial).toContainText('Lucy Mini');
   await expect(trial).toContainText('1 устр.');

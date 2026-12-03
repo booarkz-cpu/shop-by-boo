@@ -1724,8 +1724,8 @@
 ### REQ-BRAND-0006 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Vpn Shop Brand And Customer Content → Tariff Copy → Task (строка 1243). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/lucy_plans.py`; `tests/test_brand_copy.py`; `tests/test_cabinet_stage8.py`.
-- Примечание: Проверены три отдельные карточки, общая таблица и простой текст для стандартных условий Lucy Mini, Max и Ultra. Мастер Lucy проверяет базовую цену за устройство. При ручных изменениях, акциях и региональных ценах выгода сверяется по действующей витрине. Вывод трёх вариантов в пользовательских интерфейсах остаётся открытым.
+- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/lucy_plans.py`; `tests/test_brand_copy.py`; `tests/test_cabinet_stage8.py`; `apps/user-cabinet/src/plans.tsx`; `apps/user-cabinet/src/ui-accessibility.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts`.
+- Примечание: Три формы текста для Lucy Mini, Max и Ultra подготовлены в руководстве. В разделе «Тарифы» кабинета и Mini App сравнение показывает фактические условия пробного тарифа, сроки, лимиты, цены после автоматических акций и цену за устройство. Публичный вывод короткого текста и полных отдельных описаний ещё не подтверждён.
 
 > Подготовить описания каждого тарифа отдельно, единый сравнительный блок трёх тарифов и упрощённый текстовый вариант.
 

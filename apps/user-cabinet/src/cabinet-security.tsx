@@ -91,8 +91,17 @@ export function SessionsList({request, onCurrentRevoked}: {request: RequestFn; o
 }
 
 /** The free trial: Lucy Mini when the owner configured a trial plan, otherwise null (any plan on sale). */
+export type TrialPlan = {
+  id: number;
+  name: string;
+  days: number;
+  effective_days?: number;
+  device_limit: number | null;
+  traffic_limit_gb: number | null;
+};
+
 export function useTrialPlan(request: RequestFn) {
-  const [plan, setPlan] = useState<any>(undefined);
+  const [plan, setPlan] = useState<TrialPlan | null>();
   useEffect(() => { request("/api/public/trial").then(x => setPlan(x?.plan || null)).catch(() => setPlan(null)); }, []);
   return plan;
 }

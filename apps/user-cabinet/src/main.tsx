@@ -236,7 +236,11 @@ function App() {
   const [msgError, setMsgError] = useState(false);
 
   const [cfg, setCfg] = useState<any>({});
-  const trialPlan = useTrialPlan(req);
+  const configuredTrial = useTrialPlan(req);
+  const trialPlan = configuredTrial && {
+    ...configuredTrial,
+    days: configuredTrial.effective_days ?? Math.min(configuredTrial.days, Number(cfg.trial_days || configuredTrial.days))
+  };
   const [menu, setMenu] = useState<MenuItem[]>(FALLBACK_MENU);
   const [tab, setTab] = useState(accountFlow?"overview":location.hash.slice(1)||"overview");
   const [dash, setDash] = useState<any>();
@@ -647,7 +651,7 @@ function App() {
   }
 
   const brand = config.brand?.name || cfg.app_name || cfg.bot_name || "VPN Shop by Corgi";
-  const currency = cfg.currency || "₽";
+  const currency = !cfg.currency || cfg.currency === "RUB" ? "₽" : cfg.currency;
   const sub = dash?.subscription;
   const subUrl = connection?.subscription_url || sub?.subscription_url || "";
   const known = menu.find((m) => m.slug === tab);
@@ -918,7 +922,7 @@ function App() {
 
                 {activeItem?.kind === "plans" && <ConsentGate request={req} force={needConsent} onAccepted={() => setNeedConsent(false)} />}
                 {activeItem?.kind === "plans" && (
-                  <Plans plans={plans} constructors={constructors} pick={pick} setPick={setPick} defaultPick={defaultPick} constructorTotal={constructorTotal} promo={promo} setPromo={setPromo} providers={cfg.payment_providers || []} methods={cfg.payment_methods || []} method={payMethod} setMethod={setPayMethod} provider={provider} setProvider={setProvider} profiles={profiles} profileTarget={profileTarget} setProfileTarget={setProfileTarget} busy={busy} currency={currency} buy={buy} buyWallet={buyWallet} buyConstructor={buyConstructor} offers={<PersonalOffers request={req} onSelect={setPromo}/>} />
+                  <Plans plans={plans} trialPlan={trialPlan} constructors={constructors} pick={pick} setPick={setPick} defaultPick={defaultPick} constructorTotal={constructorTotal} promo={promo} setPromo={setPromo} providers={cfg.payment_providers || []} methods={cfg.payment_methods || []} method={payMethod} setMethod={setPayMethod} provider={provider} setProvider={setProvider} profiles={profiles} profileTarget={profileTarget} setProfileTarget={setProfileTarget} busy={busy} currency={currency} buy={buy} buyWallet={buyWallet} buyConstructor={buyConstructor} offers={<PersonalOffers request={req} onSelect={setPromo}/>} />
                 )}
 
                 {activeItem?.kind === "plans" && <StarsSubscribe plans={plans} request={req} flash={flash} subscriptionId={profileTarget==="current"?dash?.subscription?.id:profileTarget==="new"?null:Number(profileTarget)||null} />}
@@ -930,7 +934,7 @@ function App() {
                         <div>
                           <h3>{trialPlan.name}</h3>
                           <p className="section-sub" style={{margin: 0}}>
-                            {Math.min(trialPlan.days, Number(cfg.trial_days || trialPlan.days))} дн. бесплатно · {trialPlan.device_limit || 1} устр. · {trialPlan.traffic_limit_gb ? `${trialPlan.traffic_limit_gb} ГБ` : "без лимита трафика"}
+                            {trialPlan.days} дн. бесплатно · {trialPlan.device_limit != null && <>{trialPlan.device_limit} устр. · </>} {trialPlan.traffic_limit_gb ? `${trialPlan.traffic_limit_gb} ГБ` : "без лимита трафика"}
                           </p>
                         </div>
                         <button type="button" className="btn-primary" disabled={busy} onClick={() => claimTrial(trialPlan.id)}>

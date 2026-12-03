@@ -23,6 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .config import settings
 from .db import get_db
 from .models import AppSetting, Plan
 from .security import require_permission
@@ -96,7 +97,9 @@ async def public_trial(db: AsyncSession = Depends(get_db)):
     plan = await db.get(Plan, plan_id) if plan_id else None
     if not plan:
         return {"plan": None}
-    return {"plan": {"id": plan.id, "name": plan.name, "days": plan.duration_days, "device_limit": plan.device_limit,
+    max_days = settings.trial_max_days
+    return {"plan": {"id": plan.id, "name": plan.name, "days": plan.duration_days,
+                     "effective_days": trial_days(plan, max_days, max_days), "device_limit": plan.device_limit,
                      "traffic_limit_gb": plan.traffic_limit_gb}}
 
 
