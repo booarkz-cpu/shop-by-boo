@@ -123,6 +123,29 @@ function checkUpdate(update, candidate, asset, repo, tag, allowLatest) {
       update.versionCode !== candidate.versionCode) throw Error('Published APK/manifest mismatch: ' + asset.name);
 }
 
+async function checkAttachedUpdate(github, repo, release, group, existing, allowLatest) {
+  const manifest = existing.get(group.manifest);
+  const update = await jsonAsset(github, repo, manifest);
+  const tag = typeof update.apk === 'string' && update.apk.split('/').at(-2);
+  if (!allowLatest || !/^mobile-v\d+\.\d+\.\d+-\d+-client-v\d+\.\d+\.\d+-\d+$/.test(tag)) {
+    checkUpdate(update, group.update, existing.get(group.apk), repo, release.tag_name, allowLatest);
+    return;
+  }
+  if (update.apk !== api(repo, 'download/' + tag, group.apk) || update.versionCode < group.update.versionCode ||
+      (update.versionCode === group.update.versionCode && update.versionName !== group.update.versionName)) {
+    throw Error('Published APK/manifest mismatch: ' + group.apk);
+  }
+  // Installed apps can point at the channel's separately built APK even at the same version.
+  // Use its tagged, verified manifest instead of comparing the two independent APK builds.
+  const {published} = require('./publish-channel.cjs');
+  const mobile = (await github.rest.repos.getReleaseByTag({...repo, tag})).data;
+  const packed = await published(github, repo, mobile);
+  if (packed.catalog.tag !== tag || await commitForTag(github, repo, tag) !== packed.catalog.source) {
+    throw Error('Mobile tag does not match its source: ' + tag);
+  }
+  if (manifest.digest !== digest(packed.manifests[group.manifest])) throw Error('Published APK/manifest mismatch: ' + group.apk);
+}
+
 // Inspect every group before uploading anything. A partial group may only be completed by its original bytes.
 // Manifests are last in each group. The GitHub upload API rejects concurrent duplicates.
 async function attachGroups({github, repo, release, groups, core}) {
@@ -151,17 +174,7 @@ async function attachGroups({github, repo, release, groups, core}) {
         }
       }
       if (g.alias && existing.get(g.alias).digest !== existing.get(g.apk).digest) throw Error('Published aliases differ: ' + g.apk);
-      if (g.update) {
-        const publishedUpdate = await jsonAsset(github, repo, existing.get(g.manifest));
-        // The installed-app feed may already name a newer mobile release. Leave that pointer in place:
-        // replacing it with this distribution's older manifest would hide the update from installed apps.
-        if (publishedUpdate.versionCode > g.update.versionCode) {
-          core.notice(release.tag_name + ': update feed already offers ' + publishedUpdate.versionName +
-            ' (' + publishedUpdate.versionCode + '); leaving it');
-        } else {
-          checkUpdate(publishedUpdate, g.update, existing.get(g.apk), repo, release.tag_name, allowLatest);
-        }
-      }
+      if (g.update) await checkAttachedUpdate(github, repo, release, g, existing, allowLatest);
       core.notice(release.tag_name + ': already published ' + g.packages.join(', '));
       continue;
     }
