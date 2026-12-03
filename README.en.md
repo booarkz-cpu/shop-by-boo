@@ -122,7 +122,7 @@ In a standard deployment, Caddy routes HTTPS requests to the API and web apps. T
 | Backend · Python / PostgreSQL | 3.14 / 18.6 | 3.15 / 19.0 |
 | Support Pro · Alembic | `0008` | `0009` |
 
-The runtime/API version is `21.5.1`. The shop database uses migration `0094_store_subscriptions` in both the release and the main branch. The available downloads are Shop and Lucy Admin 3.9.4 (3940) and Client 1.10.4 (1104). Their update manifests point to `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Release manifest](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.1.0/remnawave_vpn_shop_v29_1_0_full_release_manifest.json) · [Changelog](CHANGELOG.md) · [Previous README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.en.md).
+The runtime/API version is `21.5.1`. Distribution v29.1.0 uses shop migration `0094_store_subscriptions`. The working branch uses shop migration `0095_incident_workflow`. The available downloads are Shop and Lucy Admin 3.9.4 (3940) and Client 1.10.4 (1104). Their update manifests point to `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Release manifest](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.1.0/remnawave_vpn_shop_v29_1_0_full_release_manifest.json) · [Changelog](CHANGELOG.md) · [Previous README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.en.md).
 
 | Task | Where to go |
 | --- | --- |

@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2822**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2827**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -186,6 +186,7 @@
 | [apps/lucy-admin/web/e2e/fraud-decisions.spec.ts](../apps/lucy-admin/web/e2e/fraud-decisions.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/growth.spec.ts](../apps/lucy-admin/web/e2e/growth.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/history-import.spec.ts](../apps/lucy-admin/web/e2e/history-import.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/incidents.spec.ts](../apps/lucy-admin/web/e2e/incidents.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/install-hub.spec.ts](../apps/lucy-admin/web/e2e/install-hub.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/integrity.spec.ts](../apps/lucy-admin/web/e2e/integrity.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/masque-panel.spec.ts](../apps/lucy-admin/web/e2e/masque-panel.spec.ts) | Приложения |
@@ -269,6 +270,7 @@
 | [apps/lucy-admin/web/src/history-import.tsx](../apps/lucy-admin/web/src/history-import.tsx) | Приложения |
 | [apps/lucy-admin/web/src/hotStandby.tsx](../apps/lucy-admin/web/src/hotStandby.tsx) | Приложения |
 | [apps/lucy-admin/web/src/i18n.tsx](../apps/lucy-admin/web/src/i18n.tsx) | Приложения |
+| [apps/lucy-admin/web/src/incidents.tsx](../apps/lucy-admin/web/src/incidents.tsx) | Приложения |
 | [apps/lucy-admin/web/src/insightsV52.tsx](../apps/lucy-admin/web/src/insightsV52.tsx) | Приложения |
 | [apps/lucy-admin/web/src/install-hub.tsx](../apps/lucy-admin/web/src/install-hub.tsx) | Приложения |
 | [apps/lucy-admin/web/src/legalDocs.tsx](../apps/lucy-admin/web/src/legalDocs.tsx) | Приложения |
@@ -2076,6 +2078,7 @@
 | [services/backend/alembic/versions/0092_telegram_bot.py](../services/backend/alembic/versions/0092_telegram_bot.py) | API, бот, worker и Support Pro |
 | [services/backend/alembic/versions/0093_ssh_key_rotation.py](../services/backend/alembic/versions/0093_ssh_key_rotation.py) | API, бот, worker и Support Pro |
 | [services/backend/alembic/versions/0094_store_subscriptions.py](../services/backend/alembic/versions/0094_store_subscriptions.py) | API, бот, worker и Support Pro |
+| [services/backend/alembic/versions/0095_incident_workflow.py](../services/backend/alembic/versions/0095_incident_workflow.py) | API, бот, worker и Support Pro |
 | [services/backend/app/__init__.py](../services/backend/app/__init__.py) | API, бот, worker и Support Pro |
 | [services/backend/app/abuse.py](../services/backend/app/abuse.py) | API, бот, worker и Support Pro |
 | [services/backend/app/account_actions.py](../services/backend/app/account_actions.py) | API, бот, worker и Support Pro |
@@ -2219,6 +2222,7 @@
 | [services/backend/app/host_metrics.py](../services/backend/app/host_metrics.py) | API, бот, worker и Support Pro |
 | [services/backend/app/hot_standby.py](../services/backend/app/hot_standby.py) | API, бот, worker и Support Pro |
 | [services/backend/app/import_presets.py](../services/backend/app/import_presets.py) | API, бот, worker и Support Pro |
+| [services/backend/app/incident_workflow.py](../services/backend/app/incident_workflow.py) | API, бот, worker и Support Pro |
 | [services/backend/app/info_pages.py](../services/backend/app/info_pages.py) | API, бот, worker и Support Pro |
 | [services/backend/app/install_catalogue.py](../services/backend/app/install_catalogue.py) | API, бот, worker и Support Pro |
 | [services/backend/app/integrity.py](../services/backend/app/integrity.py) | API, бот, worker и Support Pro |
@@ -2611,6 +2615,7 @@
 | [tests/test_hot_standby.py](../tests/test_hot_standby.py) | Проверки |
 | [tests/test_import_presets.py](../tests/test_import_presets.py) | Проверки |
 | [tests/test_incident_mode_maintenance.py](../tests/test_incident_mode_maintenance.py) | Проверки |
+| [tests/test_incident_workflow.py](../tests/test_incident_workflow.py) | Проверки |
 | [tests/test_info_pages.py](../tests/test_info_pages.py) | Проверки |
 | [tests/test_install_catalogue.py](../tests/test_install_catalogue.py) | Проверки |
 | [tests/test_install_status.py](../tests/test_install_status.py) | Проверки |

@@ -72,3 +72,23 @@ def test_local_features_record_scope_status_test_and_limit():
         function, web, android, ios, api, status, test, limitation = [cell.strip() for cell in row.split("|")[1:-1]]
         assert function and api and limitation and test
         assert status == f"{sum(cell != '—' for cell in (web, android, ios))}/3"
+
+
+def test_incident_actions_link_the_web_client_and_its_http_scenario():
+    text = (parity.ROOT / parity.DOC).read_text()
+    for method in ("GET", "PATCH"):
+        row, = [line for line in text.splitlines() if f"| `{method} /api/admin/v41/incidents/{{incident_id}}` |" in line]
+        assert "web/src/incidents.tsx" in row and "e2e/incidents.spec.ts" in row
+        assert "1/3" in row
+
+
+def test_literal_route_constants_preserve_methods_but_ambiguous_constants_stay_unmapped():
+    source = """
+const endpoint = "/api/admin/example";
+const shadowed = "/api/admin/unused";
+function elsewhere() { const shadowed = unknown(); request(shadowed); }
+request(endpoint, {method: "POST"});
+request(`${endpoint}/${record.id}`, {method: "PATCH"});
+request(shadowed);
+"""
+    assert list(parity.web_calls(source)) == [("POST", "/api/admin/example"), ("PATCH", "/api/admin/example/{}")]

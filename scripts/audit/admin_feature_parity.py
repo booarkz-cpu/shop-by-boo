@@ -28,6 +28,16 @@ def template_text(text):
 
 
 def web_calls(text):
+    # Resolve module-level literal routes used as the first request argument. Leave computed routes unknown.
+    for match in re.finditer(r"^const (\w+)\s*=\s*" + URL + r";\s*$", text, re.M):
+        name = match[1]
+        if len(re.findall(r"\b(?:const|let|var)\s+" + re.escape(name) + r"\b", text)) != 1:
+            continue
+        call = r"(\b(?:request|req|fetch)\(\s*)"
+        text = re.sub(call + re.escape(name) + r"(?=\s*[,\)])",
+                      lambda found, route=match["url"]: found[1] + '"' + route + '"', text)
+        text = re.sub(call + r"`\$\{" + re.escape(name) + r"\}(?=/|`|\?)",
+                      lambda found, route=match["url"]: found[1] + "`" + route, text)
     source = template_text(text)
     for match in re.finditer(r"\b(?:request|req|fetch)\(\s*" + URL, source):
         tail = source[match.end():].lstrip()

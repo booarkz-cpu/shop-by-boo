@@ -70,6 +70,8 @@ def render():
     os.environ.setdefault('APP_ENV', 'test')
     sys.path.insert(0, str(ROOT/'services' / 'backend'))
     from app.main import app
+    from alembic.script import ScriptDirectory
+    head = ScriptDirectory(str(ROOT / "services/backend/alembic")).get_current_head()
     manifest = json.loads((ROOT/'release-manifest.template.json').read_text())
     access = access_table(app)
     rows = []
@@ -81,7 +83,7 @@ def render():
             rows.append(f'| `{method.upper()}` | `{path}` | {title} | {access.get((method.upper(), path), "открытый")} |')
     return f'''# Каталог API — {manifest['distribution_tag']} / API v{manifest['version']}
 
-Сгенерирован из OpenAPI текущих исходников. Миграция: `{manifest['migration_head']}`.
+Сгенерирован из OpenAPI текущих исходников. Миграция: `{head}`.
 Авторизация, права, CSRF и принадлежность записей проверяются сервером; схема маршрута не заменяет права роли.
 Сценарии: [руководство](ru/WORKSPACE_USER_GUIDE.md), [рефералы](ru/REFERRALS_CURRENT.md), [HTTP API](../API_REFERENCE_RU.md).
 

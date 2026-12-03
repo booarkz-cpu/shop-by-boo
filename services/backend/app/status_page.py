@@ -153,6 +153,7 @@ async def notify(db: AsyncSession, incident, opened: bool, sender=None) -> int:
 
 async def watch(db: AsyncSession, nodes: list[dict] | None = None, now: datetime | None = None, sender=None) -> dict:
     """Open a «service» incident for a region down past ``outage_minutes``; resolve it when a server is back."""
+    from . import incident_workflow
     from .models import SecurityIncidentEvent
     now = now or datetime.utcnow()
     cfg = {**DEFAULT, **(await _load(db, CONFIG_KEY, DEFAULT))}
@@ -176,14 +177,16 @@ async def watch(db: AsyncSession, nodes: list[dict] | None = None, now: datetime
                                             status="open", created_at=now)
                 db.add(inc)
                 await db.flush()
+                incident_workflow.detected(db, inc, "status-monitor", incident_workflow.empty_record(), now)
                 item["incident"] = inc.id
                 opened.append(inc)
         else:
             item.pop("down_since", None)
             if item.get("incident"):
-                inc = await db.get(SecurityIncidentEvent, item.pop("incident"))
+                inc = await db.get(SecurityIncidentEvent, item.pop("incident"), with_for_update=True, populate_existing=True)
                 if inc and inc.status != "resolved":
-                    inc.status, inc.resolved_at = "resolved", now
+                    await incident_workflow.change(db, inc, "status-monitor", incident_workflow.IncidentUpdate(expected_revision=0),
+                                                   direct_resolve=True, at=now)
                     closed.append(inc)
         state[cc] = item
     await _save(db, STATE_KEY, state)

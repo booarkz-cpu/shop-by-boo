@@ -23,12 +23,16 @@ def test_migration_table_identifies_both_source_and_published_revisions():
     support_readme = (ROOT / "services/support-pro/README.md").read_text().split("\n# ", 1)[0]
     assert f"В рабочей ветке ревизия Alembic — `{support}`" in support_readme
     manifest = json.loads((ROOT / "release-manifest.template.json").read_text())
+    # A maintained released template describes the files at its tag. The current code
+    # can have further migrations recorded in the separate working-branch row.
+    release_schemas = {tag: (db, aux) for tag, db, aux in re.findall(
+        r"^\| (?:Опубликованный|Принятый) (v[0-9.]+) \| `([^`]+)` \| `([^`]+)` \|", table, re.M)}
+    assert (manifest["migration_head"], manifest["support_migration_head"]) == release_schemas.get(
+        manifest["distribution_tag"], (shop, support))
     if manifest["distribution_tag"] == PUBLISHED_TAG:
         published_row = f"| Опубликованный {PUBLISHED_TAG} | `{manifest['migration_head']}` | `{manifest['support_migration_head']}` |"
         assert published_row in table
         assert f"В выпуске `{PUBLISHED_TAG}` ревизия Support Pro — `{manifest['support_migration_head']}`" in support_readme
-    else:
-        assert (manifest["migration_head"], manifest["support_migration_head"]) == (shop, support)
 
 
 def test_readmes_show_published_and_source_migrations():

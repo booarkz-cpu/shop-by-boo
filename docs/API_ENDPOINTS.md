@@ -1,6 +1,6 @@
 # Каталог API — v29.1.0 / API v21.5.1
 
-Сгенерирован из OpenAPI текущих исходников. Миграция: `0094_store_subscriptions`.
+Сгенерирован из OpenAPI текущих исходников. Миграция: `0095_incident_workflow`.
 Авторизация, права, CSRF и принадлежность записей проверяются сервером; схема маршрута не заменяет права роли.
 Сценарии: [руководство](ru/WORKSPACE_USER_GUIDE.md), [рефералы](ru/REFERRALS_CURRENT.md), [HTTP API](../API_REFERENCE_RU.md).
 
@@ -692,6 +692,8 @@ production gate остаётся закрытым без полного applicat
 | `PUT` | `/api/admin/v41/features/{key}` | V41 Feature Update | право `feature_flags.manage` |
 | `GET` | `/api/admin/v41/incidents` | V41 Incidents | право `ops.incidents` |
 | `POST` | `/api/admin/v41/incidents` | V41 Incident Create | право `ops.incidents` |
+| `GET` | `/api/admin/v41/incidents/{incident_id}` | V41 Incident Detail | право `ops.incidents` |
+| `PATCH` | `/api/admin/v41/incidents/{incident_id}` | V41 Incident Update | право `ops.incidents` |
 | `POST` | `/api/admin/v41/incidents/{incident_id}/resolve` | V41 Incident Resolve | право `ops.incidents` |
 | `GET` | `/api/admin/v41/passkeys` | V41 Passkeys | право `security.passkeys` |
 | `DELETE` | `/api/admin/v41/passkeys/{credential_id}` | V41 Passkey Delete | право `security.passkeys` |
