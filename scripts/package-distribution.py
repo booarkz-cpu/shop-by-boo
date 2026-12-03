@@ -21,7 +21,8 @@ def main() -> None:
     if args.sbom_checksum and not args.sbom:
         parser.error("--sbom-checksum requires --sbom")
     root = Path(__file__).resolve().parents[1]
-    manifest = json.loads((root / "release-manifest.template.json").read_text())
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root).decode().strip()
+    manifest = json.loads(subprocess.check_output(["git", "show", f"{commit}:release-manifest.template.json"], cwd=root))
     tag = manifest["distribution_tag"]
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         raise SystemExit("Distribution tag must be a stable semantic version")
@@ -29,7 +30,6 @@ def main() -> None:
     detached = artifact.removesuffix(".zip") + "_manifest.json"
     if manifest["artifact"] != artifact or manifest["detached_manifest"] != detached:
         raise SystemExit("Distribution filenames do not match its tag")
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root).decode().strip()
     if args.sbom:
         raw = args.sbom.read_bytes()
         sbom_digest = hashlib.sha256(raw).hexdigest()
@@ -42,7 +42,7 @@ def main() -> None:
         (root / sbom_name).write_bytes(raw)
         (root / (sbom_name + ".sha256")).write_text(f"{sbom_digest}  {sbom_name}\n")
         manifest["sbom"] = {"name": sbom_name, "sha256": sbom_digest, "size": len(raw)}
-    subprocess.run([sys.executable, str(root / "scripts/package-source.py"), artifact], cwd=root, check=True)
+    subprocess.run([sys.executable, str(root / "scripts/package-source.py"), artifact, "--commit", commit], cwd=root, check=True)
     digest = hashlib.sha256((root / artifact).read_bytes()).hexdigest()
     (root / (artifact + ".sha256")).write_text(f"{digest}  {artifact}\n")
     manifest.update(sha256=digest, commit=commit, ci_run=args.ci_run, signed=False,
