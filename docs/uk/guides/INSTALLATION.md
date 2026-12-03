@@ -16,8 +16,8 @@
 ## Встановлення однією командою
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.1.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v29.1.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.2.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.2.0 bash /root/shop-install.sh
 ```
 
 `install.sh` ставить `git`, `curl` і Docker (`infrastructure/deployment/install-docker.sh`), клонує випуск у `/opt/vpn-shop-src` і передає роботу `infrastructure/deployment/install-vps.sh`, який:

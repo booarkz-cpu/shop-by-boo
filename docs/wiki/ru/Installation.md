@@ -13,8 +13,8 @@ dig +short api.example.com
 ## Установка опубликованной версии
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.1.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v29.1.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.2.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.2.0 bash /root/shop-install.sh
 ```
 
 Выполните команды в SSH-сеансе. Установщик запросит домены и реквизиты, создаст `.env` и запустит сервисы. По умолчанию рабочий каталог — `/opt/vpn-shop`. При настройке UFW скрипт учитывает порт SSH и добавляет правила для TCP 80/443 и UDP 443.

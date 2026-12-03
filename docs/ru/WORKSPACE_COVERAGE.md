@@ -1,4 +1,4 @@
-> Инструкция для кандидата v29.2.0. Runtime/API `21.5.1`, head магазина `0095_incident_workflow`, Support Pro `0009`.
+> Инструкция для дистрибутива v29.2.0. Runtime/API `21.5.1`, head магазина `0095_incident_workflow`, Support Pro `0009`.
 
 # Карта функционального покрытия
 

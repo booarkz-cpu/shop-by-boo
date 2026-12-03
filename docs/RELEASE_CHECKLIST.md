@@ -1,6 +1,6 @@
 # Чек-лист релиза
 
-Дистрибутив `v29.1.0`, runtime/API `21.5.1`, миграция магазина `0094_store_subscriptions`,
+Дистрибутив `v29.2.0`, runtime/API `21.5.1`, миграция магазина `0095_incident_workflow`,
 Support Pro `0009`.
 
 Отмечайте пункт только при наличии подтверждения. Правило простое: то, что не проверено, остаётся
@@ -58,7 +58,7 @@ cd apps/user-cabinet && npm ci && npm run typecheck && npm test && npm run build
 
 ```bash
 cd services/backend
-alembic heads     # один head: 0094_store_subscriptions
+alembic heads     # один head: 0095_incident_workflow
 alembic upgrade head
 ```
 

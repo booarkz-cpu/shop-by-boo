@@ -8,7 +8,7 @@
 
 | Задача | Выпуск |
 | --- | --- |
-| Установить магазин на сервер | [Дистрибутив v29.1.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.1.0) |
+| Установить магазин на сервер | [Дистрибутив v29.2.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.2.0) |
 | Купить подписку в VPN Shop или управлять магазином через Lucy Admin | [Мобильные приложения 3.9.4](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.4-3940-client-v1.10.4-1104) |
 | Подключиться по готовой ссылке на Android | [Корги Люси: клиент 1.10.4](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/client-v1.10.4) |
 
@@ -72,8 +72,8 @@ done
 Выполните на VPS от root. Установщик подготовит Docker Compose, запросит домены и параметры доступа, затем выведет адрес и данные для первого входа.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.1.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v29.1.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.2.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.2.0 bash /root/shop-install.sh
 ```
 
 Проверьте установку. Диагностика обращается к API и проверяет ответы админки, Mini App и кабинета.
@@ -95,7 +95,7 @@ cd /opt/vpn-shop && sudo bash scripts/backup.sh
 Сохраните `.vpb` и его `.sha256` вне сервера, а пароль — отдельно. Запишите тег и полный коммит установки либо SHA-256 установочного архива. Затем запустите обновление до выбранного опубликованного тега.
 
 ```bash
-cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.1.0 bash scripts/update-from-github.sh
+cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github.sh
 ```
 
 **Для восстановления** подготовьте отдельный сервер той же версии с пустыми томами. Сверьте SHA-256, расшифруйте копию, проверьте манифест, восстановите окружение, базы магазина и подключённого Support Pro, затем файлы. Перед переключением трафика проверьте подписки, вложения, вход администратора и `doctor.sh`. [Команды восстановления](docs/ru/BACKUP_CURRENT.md) · [Резервные копии](docs/wiki/ru/Backup.md) · [Обновление и откат](docs/wiki/ru/Updates.md).
@@ -115,14 +115,14 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.1.0 bash scripts/update-from-github
 
 ## Версии и документация
 
-| Продукт | Опубликованный v29.1.0 | Кандидат v29.2.0 |
+| Продукт | Предыдущий v29.1.0 | Опубликованный v29.2.0 |
 | --- | --- | --- |
 | Магазин и Lucy Admin · Android и iOS | 3.9.4 | 3.9.4 |
 | VPN-клиент · Android | 1.10.4 | 1.10.4 |
 | Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
 | Support Pro · Alembic | `0009` | `0009` |
 
-Версия runtime/API — `21.5.1`. В дистрибутиве v29.1.0 ревизия базы магазина — `0094_store_subscriptions`. В кандидате v29.2.0 схема магазина — `0095_incident_workflow`. Для скачивания доступны магазин и Lucy Admin 3.9.4 (3940) и клиент 1.10.4 (1104). Их манифесты автообновления относятся к тегу `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Манифест выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.1.0/remnawave_vpn_shop_v29_1_0_full_release_manifest.json) · [История изменений](CHANGELOG.md) · [Предыдущая редакция README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.md).
+Версия runtime/API — `21.5.1`. В дистрибутиве v29.1.0 ревизия базы магазина — `0094_store_subscriptions`. В выпуске v29.2.0 схема магазина — `0095_incident_workflow`. Для скачивания доступны магазин и Lucy Admin 3.9.4 (3940) и клиент 1.10.4 (1104). Их манифесты автообновления относятся к тегу `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Манифест выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.2.0/remnawave_vpn_shop_v29_2_0_full_release_manifest.json) · [История изменений](CHANGELOG.md) · [Предыдущая редакция README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.md).
 
 | Задача | Материалы |
 | --- | --- |
