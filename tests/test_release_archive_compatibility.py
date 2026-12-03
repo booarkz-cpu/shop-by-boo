@@ -1,7 +1,9 @@
 """The actual distribution must pass the updater already installed on servers."""
 import hashlib
 import importlib.util
+import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -22,6 +24,31 @@ def load_script(name, filename):
 
 
 class ReleaseArchiveCompatibilityTest(unittest.TestCase):
+    def test_staging_preserves_git_executables_under_the_installer_umask(self):
+        updater = load_script('release_archive_updater', 'github_release_fetch.py')
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, 'w') as archive:
+            for name, mode in [('run.sh', 0o100755), ('notes.txt', 0o100644)]:
+                info = zipfile.ZipInfo(name)
+                info.create_system = 3
+                info.external_attr = mode << 16
+                archive.writestr(info, '#!/bin/sh\nprintf "ready\\n"\n')
+        for mask, executable, regular in [(0o022, 0o755, 0o644), (0o077, 0o700, 0o600), (0o111, 0o644, 0o644)]:
+            with self.subTest(mask=mask), tempfile.TemporaryDirectory() as folder:
+                stage = Path(folder)
+                # An interrupted run may have used the opposite modes for the same two paths.
+                (stage / 'run.sh').touch(mode=0o600)
+                (stage / 'notes.txt').touch(mode=0o700)
+                previous = os.umask(mask)
+                try:
+                    updater.safe_extract(stream.getvalue(), stage)
+                finally:
+                    os.umask(previous)
+                self.assertEqual((stage / 'run.sh').stat().st_mode & 0o7777, executable)
+                self.assertEqual((stage / 'notes.txt').stat().st_mode & 0o7777, regular)
+                if executable & 0o100:
+                    self.assertEqual(subprocess.check_output([stage / 'run.sh'], text=True), 'ready\n')
+
     def test_real_package_is_accepted_without_losing_runtime_assets(self):
         updater = load_script('release_archive_updater', 'github_release_fetch.py')
         with tempfile.TemporaryDirectory() as directory:

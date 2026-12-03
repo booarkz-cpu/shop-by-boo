@@ -15,6 +15,7 @@ import stat
 import sys
 import urllib.request
 import zipfile
+from functools import partial
 from pathlib import Path
 
 REPO = "booarkz-cpu/shop-by-boo"
@@ -161,7 +162,12 @@ def safe_extract(blob: bytes, destination: Path) -> None:
                 fail("Release archive contains an unsafe path")
             target.parent.mkdir(parents=True, exist_ok=True)
             written = 0
-            with archive.open(info) as source, target.open("wb") as handle:
+            # package-source.py records Git's two regular-file modes. Let open apply the installer's umask.
+            executable = info.create_system == 3 and (info.external_attr >> 16) == 0o100755
+            opener = partial(os.open, mode=0o755 if executable else 0o644)
+            # A retry may reuse a stage. Recreate its file so an old executable bit cannot survive a mode change.
+            target.unlink(missing_ok=True)
+            with archive.open(info) as source, open(target, "xb", opener=opener) as handle:
                 while True:
                     chunk = source.read(1024 * 1024)
                     if not chunk:
