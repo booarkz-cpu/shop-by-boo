@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2827**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2829**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1933,6 +1933,7 @@
 | [scripts/mobile/emulator-quiet.sh](../scripts/mobile/emulator-quiet.sh) | Эксплуатация и релиз |
 | [scripts/mobile/export-default-layout.py](../scripts/mobile/export-default-layout.py) | Эксплуатация и релиз |
 | [scripts/mobile/maestro-screens.sh](../scripts/mobile/maestro-screens.sh) | Эксплуатация и релиз |
+| [scripts/mobile/observe-distribution.py](../scripts/mobile/observe-distribution.py) | Эксплуатация и релиз |
 | [scripts/mobile/promote-distribution.cjs](../scripts/mobile/promote-distribution.cjs) | Эксплуатация и релиз |
 | [scripts/mobile/publish-channel.cjs](../scripts/mobile/publish-channel.cjs) | Эксплуатация и релиз |
 | [scripts/mobile/test-published-upgrade.sh](../scripts/mobile/test-published-upgrade.sh) | Эксплуатация и релиз |
@@ -2587,6 +2588,7 @@
 | [tests/test_deploy_promotion.py](../tests/test_deploy_promotion.py) | Проверки |
 | [tests/test_design_tokens.py](../tests/test_design_tokens.py) | Проверки |
 | [tests/test_diagnostics.py](../tests/test_diagnostics.py) | Проверки |
+| [tests/test_distribution_observer.py](../tests/test_distribution_observer.py) | Проверки |
 | [tests/test_distribution_update.py](../tests/test_distribution_update.py) | Проверки |
 | [tests/test_docker_installer.py](../tests/test_docker_installer.py) | Проверки |
 | [tests/test_download_links.py](../tests/test_download_links.py) | Проверки |
