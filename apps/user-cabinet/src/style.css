@@ -435,6 +435,8 @@ label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 1
 .workspace-record p { margin: 2px 0 0; }
 .workspace-history { display: grid; gap: 10px; }
 .plan-comparison { margin-bottom: 16px; min-width: 0; }
+.plan-summary { padding-inline-start: 1.5rem; }
+.plan-summary li + li { margin-top: .5rem; }
 .plan-comparison summary { width: fit-content; padding: 8px 0; color: var(--text-strong); font-weight: 650; cursor: pointer; }
 .table-scroll, .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); -webkit-overflow-scrolling: touch; }
 .table-scroll table, .table-wrap table { width: 100%; border-collapse: collapse; font-size: 14px; }

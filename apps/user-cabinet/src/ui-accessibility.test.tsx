@@ -4,8 +4,9 @@ import {expect} from "chai";
 import {cleanup, fireEvent, render, screen, within} from '@testing-library/react';
 import {Meter} from './ui';
 import {Plans} from './plans';
+import {setOverrides} from './i18n';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); setOverrides({}); });
 
 it('announces missing data without claiming a numerical measurement', () => {
   const view = render(<Meter label="Использованный трафик" value={null}/>);
@@ -69,4 +70,42 @@ it('compares the configured trial and current sale terms, including regional and
   expect(cells("Четыре экрана")).to.deep.equal(["45", "—", "150", "0 EUR", "—"]);
   view.rerender(<Plans {...checkout} plans={[plans[0]]} />);
   expect(screen.queryByText("Сравнить тарифы")).to.equal(null);
+});
+
+it('shows independent descriptions and plain text from current limits, with a price claim only for comparable Lucy offers', () => {
+  const trial = {id: 1, name: "Тест владельца", days: 2, device_limit: 1, traffic_limit_gb: 8};
+  const max = {id: 2, name: "Lucy Max", duration_days: 30, device_limit: 2, traffic_limit_gb: null, price: 300};
+  const ultra = {id: 3, name: "Lucy Ultra", duration_days: 30, device_limit: 4, traffic_limit_gb: 120, price: 500};
+  const show = (plans: React.ComponentProps<typeof Plans>["plans"], promo = "", trialPlan: typeof trial | null = trial) =>
+    <Plans {...checkout} plans={plans} trialPlan={trialPlan} promo={promo} />;
+  const view = render(show([max, ultra]));
+  const trialCard = screen.getByRole("article", {name: trial.name});
+  expect(trialCard.textContent).to.include("2 дня").and.include("1 устройство").and.include("8 ГБ");
+  expect(screen.getByRole("article", {name: max.name}).textContent).to.include("2 устройства").and.include("Безлимитный трафик");
+  const advantage = "За устройство дешевле, чем Lucy Max.";
+  expect(screen.getByRole("article", {name: ultra.name}).textContent).to.include("4 устройства").and.include(advantage);
+  fireEvent.click(screen.getByText("Коротко о тарифах"));
+  const short = screen.getByRole("list", {name: "Коротко о тарифах"});
+  expect(within(short).getAllByRole("listitem")).to.have.length(3);
+  expect(short.textContent).to.include(trial.name).and.include("2 дня").and.include("120 ГБ").and.include(advantage);
+  for (const update of [
+    show([{...max, final_price: 200}, ultra]), show([max, {...max, id: 7}, ultra]), show([max, {...ultra, duration_days: 45}]),
+    show([{...max, price: 0.30}, {...ultra, price: 0.58}]),
+    show([max, ultra], "ЛИЧНЫЙ"), show([{...max, name: "Мой тариф"}, ultra]),
+  ]) {
+    view.rerender(update);
+    expect(screen.queryAllByText(advantage, {exact: false})).to.have.length(0);
+  }
+  view.rerender(show([max], "", null));
+  expect(within(short).getAllByRole("listitem")).to.have.length(1);
+  expect(screen.queryByRole("article", {name: trial.name})).to.equal(null);
+});
+
+
+it('uses the owner’s description in the card and localized device text in both forms', () => {
+  setOverrides({ru: {"Подключите телефон и ноутбук по одной подписке.": "Тариф для рабочего телефона и ноутбука.", "устройства": "личных устройства"}});
+  render(<Plans {...checkout} plans={[{id: 2, name: "Для работы", duration_days: 14, device_limit: 2, traffic_limit_gb: 10, price: 40}]} />);
+  expect(screen.getByRole("article", {name: "Для работы"}).textContent).to.include("Тариф для рабочего телефона и ноутбука.").and.include("2 личных устройства");
+  fireEvent.click(screen.getByText("Коротко о тарифах"));
+  expect(screen.getByRole("list", {name: "Коротко о тарифах"}).textContent).to.include("2 личных устройства");
 });

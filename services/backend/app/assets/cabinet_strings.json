@@ -51,6 +51,10 @@
   "en": "Unlimited",
   "uk": "Безліміт"
  },
+ "Безлимитный трафик": {
+  "en": "Unlimited traffic",
+  "uk": "Трафік без обмежень"
+ },
  "Безопасный доступ к сети": {
   "en": "Secure network access",
   "uk": "Безпечний доступ до мережі"
@@ -127,6 +131,10 @@
   "en": "Sign out everywhere",
   "uk": ""
  },
+ "ГБ трафика": {
+  "en": "GB of traffic",
+  "uk": "ГБ трафіку"
+ },
  "Главная": {
   "en": "Home",
   "uk": ""
@@ -150,6 +158,10 @@
  "Добро пожаловать": {
   "en": "Welcome",
   "uk": "Ласкаво просимо"
+ },
+ "За устройство дешевле, чем Lucy Max.": {
+  "en": "Costs less per device than Lucy Max.",
+  "uk": "За пристрій дешевше, ніж Lucy Max."
  },
  "За устройство за срок": {
   "en": "Per device for the term",
@@ -258,6 +270,10 @@
  "Копировать ссылку": {
   "en": "Copy link",
   "uk": "Копіювати посилання"
+ },
+ "Коротко о тарифах": {
+  "en": "Plans at a glance",
+  "uk": "Коротко про тарифи"
  },
  "Кошелёк": {
   "en": "Wallet",
@@ -379,6 +395,10 @@
   "en": "Merge accounts",
   "uk": ""
  },
+ "Одна подписка для нескольких телефонов и компьютеров.": {
+  "en": "One subscription for several phones and computers.",
+  "uk": "Одна підписка для кількох телефонів і комп’ютерів."
+ },
  "Одноразовый код": {
   "en": "One-time code",
   "uk": ""
@@ -471,6 +491,10 @@
   "en": "Password",
   "uk": "Пароль"
  },
+ "Перейти к пробному периоду": {
+  "en": "View free trial",
+  "uk": "Перейти до пробного періоду"
+ },
  "Платёж создан": {
   "en": "Payment created",
   "uk": "Платіж створено"
@@ -502,6 +526,10 @@
  "Подключение": {
   "en": "Connection",
   "uk": "Підключення"
+ },
+ "Подключите телефон и ноутбук по одной подписке.": {
+  "en": "Connect your phone and laptop with one subscription.",
+  "uk": "Підключіть телефон і ноутбук за однією підпискою."
  },
  "Подписка": {
   "en": "Subscription",
@@ -551,6 +579,10 @@
   "en": "Payment provider",
   "uk": "Провайдер оплати"
  },
+ "Проверьте подключение до покупки подписки.": {
+  "en": "Try the connection before buying a subscription.",
+  "uk": "Перевірте підключення перед покупкою підписки."
+ },
  "Промокод": {
   "en": "Promo code",
   "uk": "Промокод"
@@ -599,6 +631,10 @@
   "en": "Pay from balance",
   "uk": "З балансу"
  },
+ "Самая низкая цена за день": {
+  "en": "Lowest price per day",
+  "uk": "Найнижча ціна за день"
+ },
  "Серверы": {
   "en": "Servers",
   "uk": "Сервери"
@@ -630,6 +666,10 @@
  "Скопировать ссылку приглашения": {
   "en": "Copy referral link",
   "uk": ""
+ },
+ "Сменить язык": {
+  "en": "Change language",
+  "uk": "Змінити мову"
  },
  "Сначала создайте код в аккаунте, данные которого нужно перенести. Затем войдите в основной аккаунт, вставьте код и проверьте план переноса. Запись выполняется только после подтверждения обеих сторон.": {
   "en": "First create a code in the account whose data you want to transfer. Then sign in to the primary account, paste the code, and review the transfer plan. Nothing is written until both sides are confirmed.",
@@ -822,5 +862,17 @@
  "или": {
   "en": "or",
   "uk": "або"
+ },
+ "устройств": {
+  "en": "devices",
+  "uk": "пристроїв"
+ },
+ "устройства": {
+  "en": "devices",
+  "uk": "пристрої"
+ },
+ "устройство": {
+  "en": "device",
+  "uk": "пристрій"
  }
 }

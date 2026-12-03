@@ -1,0 +1,89 @@
+name: Promote verified distribution
+
+on:
+  workflow_run:
+    workflows: ["Mobile packages", "Build mobile apps for a release"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact stable distribution to verify and promote
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency:
+      group: promote-distribution-latest
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: write
+    outputs:
+      promoted: ${{ steps.publish.outputs.promoted }}
+      tag: ${{ steps.select.outputs.tag }}
+      release_id: ${{ steps.select.outputs.id }}
+      release_sha: ${{ steps.select.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select the staged distribution and check both mobile uploads
+        id: select
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+        with:
+          script: |
+            const {candidate} = require('./scripts/mobile/promote-distribution.cjs');
+            const item = await candidate({github, context, core, requestedTag: process.env.REQUESTED_TAG});
+            if (!item) return;
+            core.setOutput('tag', item.tag);
+            core.setOutput('sha', item.sha);
+            core.setOutput('id', String(item.release.id));
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.select.outputs.id != ''
+        with:
+          ref: ${{ steps.select.outputs.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        if: steps.select.outputs.id != ''
+        with:
+          packages: "build-tools;35.0.0"
+      - name: Verify the public signed downloads and switch latest
+        id: publish
+        if: steps.select.outputs.id != ''
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          TAG: ${{ steps.select.outputs.tag }}
+          SHA: ${{ steps.select.outputs.sha }}
+          RELEASE_ID: ${{ steps.select.outputs.id }}
+        with:
+          script: |
+            const {promote} = require('./scripts/mobile/promote-distribution.cjs');
+            const expected = {tag: process.env.TAG, sha: process.env.SHA, id: process.env.RELEASE_ID};
+            const changed = await promote({github, context, core, expected, sourceDir: 'candidate'});
+            core.setOutput('promoted', changed === true);
+
+  deploy:
+    needs: promote
+    if: needs.promote.outputs.promoted == 'true' && vars.AUTO_DEPLOY == 'true'
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+    secrets: inherit
+    with:
+      release_tag: ${{ needs.promote.outputs.tag }}
+      promotion_release_id: ${{ needs.promote.outputs.release_id }}
+      promotion_release_sha: ${{ needs.promote.outputs.release_sha }}

@@ -1,7 +1,7 @@
 import React from "react";
 import {Check, CreditCard, Gift, Wallet} from "lucide-react";
 import type {TrialPlan} from "./cabinet-security";
-import {useLang} from "./i18n";
+import {translate, useLang, type Lang} from "./i18n";
 
 type SalePlan = {
   id: number;
@@ -19,6 +19,7 @@ type ConstructorPick = Record<string, number>;
 type Props = {
   plans: SalePlan[];
   trialPlan?: TrialPlan | null;
+  openTrial?: () => void;
   constructors: any[];
   pick: Record<number, ConstructorPick>;
   setPick: React.Dispatch<React.SetStateAction<Record<number, ConstructorPick>>>;
@@ -49,24 +50,52 @@ function salePrice(plan: SalePlan) {
   return plan.final_price ?? plan.price;
 }
 
-function PlanComparison({plans, trialPlan, currency, promo}: Pick<Props, "plans" | "trialPlan" | "currency" | "promo">) {
-  const {lang} = useLang();
-  const numbers = new Intl.NumberFormat(lang, {maximumFractionDigits: 2});
-  if (plans.length + (trialPlan ? 1 : 0) < 2) return null;
-  const offers = [
+function catalogOffers(plans: SalePlan[], trialPlan?: TrialPlan | null) {
+  return [
     ...(trialPlan ? [{
       key: `trial-${trialPlan.id}`, name: trialPlan.name, days: trialPlan.days,
-      devices: trialPlan.device_limit, traffic: trialPlan.traffic_limit_gb, price: null,
+      devices: trialPlan.device_limit, traffic: trialPlan.traffic_limit_gb, price: null, plan: null,
     }] : []),
     ...plans.map(plan => ({
       key: `sale-${plan.id}`, name: plan.name, days: plan.duration_days, devices: plan.device_limit,
-      traffic: plan.traffic_limit_gb, price: salePrice(plan),
+      traffic: plan.traffic_limit_gb, price: salePrice(plan), plan,
     })),
   ];
+}
+
+type Offer = ReturnType<typeof catalogOffers>[number];
+
+function describeOffer(offer: Offer, max: SalePlan | undefined, lang: Lang, promo: string) {
+  const text = (value: string) => translate(lang, value);
+  const duration = new Intl.NumberFormat(lang, {style: "unit", unit: "day", unitDisplay: "long"}).format(offer.days);
+  const features: string[] = [];
+  if (offer.devices) {
+    const plural = new Intl.PluralRules(lang).select(offer.devices);
+    const unit = plural === "one" ? "устройство" : plural === "few" ? "устройства" : "устройств";
+    features.push(`${offer.devices} ${text(unit)}`);
+  }
+  features.push(offer.traffic ? `${offer.traffic} ${text("ГБ трафика")}` : text("Безлимитный трафик"));
+  let introduction = "";
+  if (!offer.plan) introduction = text("Проверьте подключение до покупки подписки.");
+  else if (offer.devices && offer.devices >= 4) introduction = text("Одна подписка для нескольких телефонов и компьютеров.");
+  else if (offer.devices && offer.devices >= 2) introduction = text("Подключите телефон и ноутбук по одной подписке.");
+
+  // Advertise the comparison only for the named pair, the same term, and a visible saving at currency precision.
+  const perDeviceCents = (price: number, devices: number) => Math.round(Math.round(price * 100) / devices);
+  const cheaper = offer.name === "Lucy Ultra" && offer.price !== null && offer.devices && max?.device_limit &&
+    max.duration_days === offer.days && !promo.trim() &&
+    perDeviceCents(offer.price, offer.devices) < perDeviceCents(salePrice(max), max.device_limit);
+  const advantage = cheaper ? text("За устройство дешевле, чем Lucy Max.") : "";
+  return {duration, features, introduction, advantage};
+}
+
+function PlanComparison({offers, currency}: {offers: Offer[]; currency: string}) {
+  const {lang} = useLang();
+  const numbers = new Intl.NumberFormat(lang, {maximumFractionDigits: 2});
+  if (offers.length < 2) return null;
   return (
     <details className="plan-comparison">
       <summary>Сравнить тарифы</summary>
-      {promo.trim() && <p className="section-sub">Цены указаны до применения промокода.</p>}
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Сравнение тарифов">
         <table aria-label="Сравнение тарифов">
           <thead><tr>
@@ -89,18 +118,17 @@ function PlanComparison({plans, trialPlan, currency, promo}: Pick<Props, "plans"
   );
 }
 
-function features(plan: SalePlan): string[] {
-  const out: string[] = [];
-  if (plan.traffic_limit_gb === 0 || plan.traffic_limit_gb === null || plan.traffic_limit_gb === undefined) out.push("Безлимитный трафик");
-  else out.push(`${plan.traffic_limit_gb} ГБ трафика`);
-  if (plan.device_limit) out.push(`До ${plan.device_limit} устройств`);
-  out.push("Все серверы и протоколы");
-  return out;
-}
-
 /** Tariff catalogue: fixed plans, constructor and the purchase/renewal target. */
 export function Plans(props: Props) {
   const {plans, constructors, pick, setPick, defaultPick, constructorTotal, promo, setPromo, providers, methods = [], method = "", setMethod, provider, setProvider, profiles, profileTarget, setProfileTarget, busy, currency, buy, buyWallet, buyConstructor, offers} = props;
+  const {lang} = useLang();
+  const numbers = new Intl.NumberFormat(lang, {maximumFractionDigits: 2});
+  const maxPlans = plans.filter(plan => plan.name === "Lucy Max");
+  const max = maxPlans.length === 1 ? maxPlans[0] : undefined;
+  const catalog = catalogOffers(plans, props.trialPlan).map(offer => ({
+    ...offer, copy: describeOffer(offer, max, lang, promo),
+    amount: offer.price === null ? translate(lang, "Бесплатно") : `${numbers.format(offer.price)} ${currency}`,
+  }));
   const cheapestPerDay = plans.length ? Math.min(...plans.map((p) => salePrice(p) / Math.max(1, Number(p.duration_days) || 1))) : 0;
   return (
     <div className="plans">
@@ -108,7 +136,16 @@ export function Plans(props: Props) {
       <h2 className="section-title">Тарифы</h2>
       <p className="section-sub">Выберите тариф и способ оплаты</p>
 
-      <PlanComparison plans={plans} trialPlan={props.trialPlan} currency={currency} promo={promo} />
+      {promo.trim() && <p className="section-sub">Цены указаны до применения промокода.</p>}
+      <PlanComparison offers={catalog} currency={currency} />
+      {catalog.length > 0 && <details className="plan-comparison">
+        <summary>Коротко о тарифах</summary>
+        <ul className="plan-summary" aria-label="Коротко о тарифах">
+          {catalog.map(({key, name, copy, amount}) => (
+            <li key={key}><strong>{name}</strong> — {[copy.duration, amount, ...copy.features].join(" · ")}. {copy.advantage}</li>
+          ))}
+        </ul>
+      </details>}
 
       <section className="form-card checkout-options">
         <label className="field">
@@ -152,50 +189,36 @@ export function Plans(props: Props) {
       </section>
 
       <div className="plan-grid">
-        {plans.map((p) => {
-          const price = salePrice(p);
-          const perDay = price / Math.max(1, Number(p.duration_days) || 1);
-          const best = plans.length > 1 && Math.abs(perDay - cheapestPerDay) < 0.005;
+        {catalog.map(({key, plan, name, days, price, amount, copy}) => {
+          const best = price !== null && plans.length > 1 && price / Math.max(1, days) === cheapestPerDay;
           return (
-            <article className="plan-card" data-best={best || undefined} key={p.id}>
-              {best && <span className="plan-flag">Выгоднее всего</span>}
-              <h3>{p.name}</h3>
-              <p className="price">
-                <strong>
-                  {salePrice(p)} {currency}
-                </strong>
-                <span> · {p.duration_days} дней</span>
-              </p>
-              {Number(p.discount) > 0 && (
-                <p className="plan-discount">
-                  <s>
-                    {p.price} {currency}
-                  </s>{" "}
-                  −{p.discount_percent}%
-                </p>
+            <article className="plan-card" data-best={best || undefined} key={key} aria-labelledby={`plan-title-${key}`}>
+              {!plan && <span className="plan-flag">Пробный период</span>}
+              {best && <span className="plan-flag">Самая низкая цена за день</span>}
+              <h3 id={`plan-title-${key}`}>{name}</h3>
+              {copy.introduction && <p>{copy.introduction}</p>}
+              <p className="price"><strong>{amount}</strong><span> · {copy.duration}</span></p>
+              {plan && Number(plan.discount) > 0 && (
+                <p className="plan-discount"><s>{plan.price} {currency}</s>{" "}−{plan.discount_percent}%</p>
               )}
               <ul className="plan-features">
-                {features(p).map((f) => (
-                  <li key={f}>
-                    <Check aria-hidden="true" />
-                    {f}
-                  </li>
-                ))}
+                {copy.features.map(feature => <li key={feature}><Check aria-hidden="true" />{feature}</li>)}
               </ul>
-              <div className="btn-row">
-                <button type="button" className="btn-primary" disabled={busy || !provider} onClick={() => buy(p)}>
-                  <CreditCard aria-hidden="true" />
-                  Оплатить
+              {copy.advantage && <p>{copy.advantage}</p>}
+              {plan ? <div className="btn-row">
+                <button type="button" className="btn-primary" disabled={busy || !provider} onClick={() => buy(plan)}>
+                  <CreditCard aria-hidden="true" />Оплатить
                 </button>
-                <button type="button" className="btn-ghost" disabled={busy} onClick={() => buyWallet(p)}>
-                  <Wallet aria-hidden="true" />
-                  С баланса
+                <button type="button" className="btn-ghost" disabled={busy} onClick={() => buyWallet(plan)}>
+                  <Wallet aria-hidden="true" />С баланса
                 </button>
-              </div>
+              </div> : props.openTrial && <button type="button" className="btn-ghost" onClick={props.openTrial}>
+                Перейти к пробному периоду
+              </button>}
             </article>
           );
         })}
-        {!plans.length && <p className="section-sub">Выберите тариф</p>}
+        {!catalog.length && <p className="section-sub">Выберите тариф</p>}
       </div>
 
       {!!constructors.length && <h3 className="section-title section-title-sm">Конструктор тарифов</h3>}

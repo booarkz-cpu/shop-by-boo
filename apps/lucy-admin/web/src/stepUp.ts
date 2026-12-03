@@ -41,15 +41,15 @@ function dialog(method: "totp" | "password", submit: (value: string) => Promise<
 }
 
 /** Ask once even when several requests need it at the same time. */
-export function stepUp(call: Call): Promise<boolean> {
+export function stepUp(request: Call): Promise<boolean> {
   if (pending) return pending;
   pending = (async () => {
     try {
-      const state = await call("/api/admin/security/step-up");
+      const state = await request("/api/admin/security/step-up");
       if (state?.fresh) return true;
       return await dialog(state?.method === "totp" ? "totp" : "password", async value => {
         try {
-          await call("/api/admin/security/step-up", {method: "POST",
+          await request("/api/admin/security/step-up", {method: "POST",
             body: JSON.stringify(state?.method === "totp" ? {code: value} : {password: value})});
           return null;
         } catch (e: any) {

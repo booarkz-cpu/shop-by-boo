@@ -63,7 +63,26 @@ test('the owner creates the Lucy tariffs and the trial is offered on Lucy Mini o
   ] as const) {
     await expect(comparison.getByRole('row', {name: new RegExp(name)}).getByRole('cell')).toHaveText([...expected]);
   }
-  await nav.getByRole('button', {name: /Пробный период/}).click();
+  await cabinet.setViewportSize({width: 390, height: 844});
+  await cabinet.getByText('Коротко о тарифах', {exact: true}).focus();
+  await cabinet.keyboard.press('Enter');
+  for (const [lang, switcher, short, table, mini, max, ultra, saving] of [
+    ['ru', 'Сменить язык', 'Коротко о тарифах', 'Сравнение тарифов', '3 дня', '2 устройства', '4 устройства', 'За устройство дешевле, чем Lucy Max.'],
+    ['en', 'Change language', 'Plans at a glance', 'Plan comparison', '3 days', '2 devices', '4 devices', 'Costs less per device than Lucy Max.'],
+    ['uk', 'Змінити мову', 'Коротко про тарифи', 'Порівняння тарифів', '3 дні', '2 пристрої', '4 пристрої', 'За пристрій дешевше, ніж Lucy Max.'],
+  ] as const) {
+    await expect(cabinet.locator('html')).toHaveAttribute('lang', lang);
+    const shortList = cabinet.getByRole('list', {name: short});
+    await expect(shortList.getByRole('listitem')).toHaveCount(3);
+    await expect(shortList.getByText('Lucy Ultra', {exact: true}).locator('..')).toContainText(saving);
+    await expect(cabinet.getByRole('article', {name: 'Lucy Mini'})).toContainText(mini);
+    await expect(cabinet.getByRole('article', {name: 'Lucy Max'})).toContainText(max);
+    await expect(cabinet.getByRole('article', {name: 'Lucy Ultra'})).toContainText(ultra);
+    await expect(cabinet.getByRole('article', {name: 'Lucy Ultra'})).toContainText(saving);
+    await expect(cabinet.getByRole('table', {name: table}).getByRole('row')).toHaveCount(4);
+    await cabinet.getByRole('button', {name: switcher, exact: true}).click();
+  }
+  await cabinet.getByRole('article', {name: 'Lucy Mini'}).getByRole('button', {name: 'Перейти к пробному периоду'}).click();
   const trial = cabinet.locator('[data-trial-plan]');
   await expect(trial).toContainText('Lucy Mini');
   await expect(trial).toContainText('1 устр.');
