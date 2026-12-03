@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Корги Люси</string>
+    <string name="vpn_banner_title">Защита в одно касание</string>
+    <string name="vpn_banner_caption">Подключение без лишних шагов</string>
     <string name="diagnostics">Диагностика</string>
     <string name="privacy">Конфиденциальность</string>
     <string name="widget_description">Статус VPN-подписки, срок и остаток трафика</string>

@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
   pull_request:
-    paths: ['apps/vpn-shop/android/**', 'apps/vpn-shop/ios/**', 'apps/lucy-admin/android/**', 'apps/lucy-admin/ios/**', 'packages/localization/**', 'mobile/maestro/**', 'scripts/mobile/maestro-screens.sh', '.github/workflows/mobile-screenshots.yml']
+    paths: ['apps/vpn-shop/android/**', 'apps/vpn-shop/ios/**', 'apps/lucy-admin/android/**', 'apps/lucy-admin/ios/**', 'packages/localization/**', 'mobile/maestro/**', 'scripts/mobile/maestro-screens.sh', 'scripts/mobile/capture-vpn-locales.py', '.github/workflows/mobile-screenshots.yml']
 
 permissions:
   contents: read
@@ -67,15 +67,17 @@ jobs:
             bash scripts/mobile/emulator-quiet.sh
             adb install -r apps/vpn-shop/android/app/build/outputs/apk/debug/app-debug.apk
             mkdir -p shots
-            for tab in vpn subscription premium locations settings support devices family status giveaways; do adb shell am force-stop shop.remnawave.user.preview; adb shell am start -W -n shop.remnawave.user.preview/shop.remnawave.user.MainActivity --ez corgi_demo true --es corgi_tab $tab --es corgi_lang ru; sleep 6; bash scripts/mobile/emulator-quiet.sh dismiss; adb exec-out screencap -p > shots/android-$tab.png; done
+            python3 scripts/mobile/capture-vpn-locales.py
+            for tab in subscription premium locations settings support devices family status giveaways; do adb shell am force-stop shop.remnawave.user.preview; adb shell am start -W -n shop.remnawave.user.preview/shop.remnawave.user.MainActivity --ez corgi_demo true --es corgi_tab $tab --es corgi_lang ru; sleep 6; bash scripts/mobile/emulator-quiet.sh dismiss; adb exec-out screencap -p > shots/android-$tab.png; done
             adb shell am force-stop shop.remnawave.user.preview; adb shell am start -W -n shop.remnawave.user.preview/shop.remnawave.user.MainActivity --ez corgi_demo true --ez corgi_vpn_on true --es corgi_tab vpn --es corgi_lang ru; sleep 6; bash scripts/mobile/emulator-quiet.sh dismiss; adb exec-out screencap -p > shots/android-vpn-on.png
-            adb shell am force-stop shop.remnawave.user.preview; adb shell am start -W -n shop.remnawave.user.preview/shop.remnawave.user.MainActivity --ez corgi_demo true --es corgi_tab vpn --es corgi_lang en; sleep 6; bash scripts/mobile/emulator-quiet.sh dismiss; adb exec-out screencap -p > shots/android-vpn-en.png
             adb install -r apps/lucy-admin/android/app/build/outputs/apk/debug/app-debug.apk
             for tab in overview launch payments monitoring ops support panel; do adb shell am force-stop shop.remnawave.admin.preview; adb shell am start -W -n shop.remnawave.admin.preview/shop.remnawave.admin.MainActivity --ez corgi_demo true --es corgi_tab $tab; sleep 6; bash scripts/mobile/emulator-quiet.sh dismiss; adb exec-out screencap -p > shots/android-admin-$tab.png; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mobile-screenshots-android
-          path: shots/*.png
+          path: |
+            shots/*.png
+            shots/android-vpn-locales.json
           if-no-files-found: error
 
   maestro:
