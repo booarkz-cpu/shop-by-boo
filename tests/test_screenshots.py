@@ -60,6 +60,19 @@ def test_catalog_png_pixels_decode():
             image.load()
 
 
+def test_screenshot_tag_uses_capture_revision_and_imports_its_inventories():
+    import yaml
+
+    workflow = yaml.safe_load((ROOT / '.github/workflows/mobile-screenshots.yml').read_text())
+    steps = workflow['jobs']['commit']['steps']
+    checkout = next(step for step in steps if step.get('uses', '').startswith('actions/checkout@'))
+    assert checkout['with']['ref'] == '${{ github.sha }}'
+    script = next(step['run'] for step in steps if 'git push origin' in step.get('run', ''))
+    notice = next(line for line in script.splitlines() if '::notice title=screenshots::' in line)
+    for path in ('screenshots', 'docs/SCREENSHOT_COVERAGE.md', 'docs/PROJECT_FILE_MAP.md'):
+        assert path in notice.split('git checkout $tag -- ', 1)[1].strip('"').split()
+
+
 def test_regenerating_gallery_preserves_the_landing_page(tmp_path):
     import json
     import sys
