@@ -46,7 +46,15 @@ data class Profile(
     fun configFor(selected: String): String? {
         if (configs.isEmpty()) return null
         selected.toIntOrNull()?.let { i -> configs.getOrNull(i)?.let { return it } }
-        return configs.firstOrNull { it.contains("\"observatory\"") || it.contains("\"burstObservatory\"") } ?: configs.first()
+        return configs.firstOrNull { raw ->
+            val routing = runCatching { JSONObject(raw).optJSONObject("routing") }.getOrNull() ?: return@firstOrNull false
+            val rules = routing.optJSONArray("rules") ?: return@firstOrNull false
+            val balancers = routing.optJSONArray("balancers") ?: return@firstOrNull false
+            val tags = (0 until balancers.length()).mapNotNull { i ->
+                (balancers.optJSONObject(i)?.opt("tag") as? String)?.takeIf { it.isNotBlank() }
+            }.toSet()
+            (0 until rules.length()).any { i -> (rules.optJSONObject(i)?.opt("balancerTag") as? String) in tags }
+        } ?: configs.first()
     }
 
     fun due(now: Long): Boolean = kind == "subscription" && autoUpdateHours > 0 && now - updatedAt >= autoUpdateHours * 3_600_000L

@@ -81,6 +81,27 @@ class LinksTest {
         assertEquals(profile, Profile.of(profile.toJson()))
     }
 
+    @Test fun autoUsesTheConfiguredBalancerInAnImportedSubscription() {
+        val outbounds = """[{"tag":"proxy","protocol":"socks","settings":{"servers":[{"address":"127.0.0.1","port":1080}]}}]"""
+        val observation = """"observatory":{"subjectSelector":["proxy"]}"""
+        val balancers = """"balancers":[{"tag":"pool","selector":["proxy"],"strategy":{"type":"roundRobin"}}]"""
+        val ordinary = """{"remarks":"first","outbounds":$outbounds}"""
+        val observed = """{"remarks":"monitored","outbounds":$outbounds,$observation}"""
+        val unused = """{"remarks":"unused","outbounds":$outbounds,"routing":{$balancers,"rules":[{"network":"tcp,udp","outboundTag":"proxy"}]}}"""
+        val pooled = """{"remarks":"pool","outbounds":$outbounds,"routing":{$balancers,"rules":[{"network":"tcp,udp","balancerTag":"pool"}]}}"""
+
+        fun imported(vararg configs: String) = Profile.fromText(configs.joinToString(prefix = "[", postfix = "]"), "local", 0L)
+        fun selected(profile: Profile, selection: String): JSONObject =
+            JSONObject(ConfigBuilder.fromJson(profile.configFor(selection)!!, Settings()))
+
+        val profile = imported(ordinary, observed, unused, pooled)
+        val auto = selected(profile, "auto")
+        assertEquals("pool", auto.getString("remarks"))
+        assertEquals("pool", auto.getJSONObject("routing").getJSONArray("rules").getJSONObject(0).getString("balancerTag"))
+        assertEquals("monitored", selected(profile, "1").getString("remarks"))
+        assertEquals("first", selected(imported(ordinary, observed, unused), "auto").getString("remarks"))
+    }
+
     /** v1.9.4: the shop's MASQUE subscription (services/backend/app/rw_masque.py client_config) — whole JSON configs, one per node. */
     @Test fun masqueJsonSubscription() {
         val proxy = """{"tag":"proxy","protocol":"masque","settings":{"address":"de.example.com","port":2087},
