@@ -2,6 +2,10 @@
 
 Записи идут от новых к старым. Каждая содержит что сделано, чем проверено и что осталось.
 
+## 2026-12-03 — приёмка мобильных обновлений
+
+Клиент 1.10.3 (1103) опубликован 2 декабря. Три файла доступны в отдельном выпуске для Obtainium. Штатный издатель подтвердил соответствие APK мобильному комплекту. 3 декабря владелец подтвердил проверку физических устройств и подписей, после чего задача № 509 закрыта как выполненная. [Выпуск клиента](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/client-v1.10.3) · [Проверка канала](https://github.com/booarkz-cpu/shop-by-boo/issues/509#issuecomment-7336591358) · [Итоговая приёмка](https://github.com/booarkz-cpu/shop-by-boo/issues/509).
+
 ## 2026-12-01 — выпуск Obtainium client-v1.10.3 заблокирован владельцем
 
 - Три JSON на `releases/latest/download` уже отдают магазин и Lucy Admin 3.9.2 (3920) и клиент 1.10.3 (1103). Тег `client-v1.10.3` не создан: `POST /repos/booarkz-cpu/shop-by-boo/releases` вернул 403 `Resource not accessible by integration` (прогоны [46625062684](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46625062684) и [46636001870](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46636001870)).
