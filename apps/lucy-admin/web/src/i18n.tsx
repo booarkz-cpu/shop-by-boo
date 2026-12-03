@@ -1006,6 +1006,42 @@ Object.assign(EN, {
   "Каждое изменение администратора: кто, когда, что и над чем. Если действие записало изменения, видны результат и поля «было → стало». Записи не изменяются и не удаляются.": "Every administrator change: who, when, what and on which object. When an action records changes, the result and the before → after fields are shown. Records are not edited or deleted."
 });
 
+Object.assign(EN, {
+  "Обнаружен": "Detected",
+  "Принят в работу": "Acknowledged",
+  "Расследуется": "Investigating",
+  "Последствия смягчены": "Mitigated",
+  "Устранён": "Resolved",
+  "Разбор завершён": "Postmortem complete",
+  "Низкий": "Low",
+  "Средний": "Medium",
+  "Высокий": "High",
+  "Критический": "Critical",
+  "Открытых оповещений нет": "There are no open alerts",
+  "Ключи связанных оповещений, по одному в строке": "Linked alert keys, one per line",
+  "Показать открытые оповещения": "Show open alerts",
+  "Новый инцидент": "New incident",
+  "Уровень серьёзности": "Severity",
+  "Описание инцидента": "Incident description",
+  "Ответственный": "Incident owner",
+  "Влияние на работу сервиса": "Service impact",
+  "Зарегистрировать инцидент": "Register incident",
+  "Обновить карточку инцидента": "Update incident",
+  "Этап инцидента": "Incident stage",
+  "Выполненное действие": "Action taken",
+  "Разбор инцидента": "Postmortem",
+  "Загрузить актуальную карточку": "Load current incident",
+  "Загрузка…": "Loading…",
+  "Связанные оповещения": "Linked alerts",
+  "Связанных оповещений нет": "No linked alerts",
+  "Хронология инцидента": "Incident timeline",
+  "Изменённые поля": "Changed fields",
+  "Название и описание инцидента категории service будут видны на публичной странице статуса.": "The title and description of a service incident will appear on the public status page.",
+  "К списку инцидентов": "Back to incidents",
+  "Инцидентов нет": "No incidents",
+  "Не назначен": "Unassigned"
+});
+
 export function translate(lang: Lang, value: string): string {
   if (!value || lang !== "en") return value;
   if (EN[value]) return EN[value];
@@ -1072,6 +1108,7 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       current = walker.nextNode();
     }
     for (const node of nodes) {
+      if (node.parentElement?.closest('[translate="no"]')) continue;
       const value = node.nodeValue ?? "";
       const stored = (node as Text & {__i18nSource?: string}).__i18nSource;
       const source = sourceOf(value, stored, lang);

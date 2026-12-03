@@ -99,7 +99,8 @@
 | Источник | Магазин | Support Pro |
 | --- | --- | --- |
 | Опубликованный v28.161.0 | `0094_store_subscriptions` | `0008` |
-| Текущая рабочая ветка main | `0094_store_subscriptions` | `0009` |
+| Принятый v29.1.0 | `0094_store_subscriptions` | `0009` |
+| Текущая рабочая ветка main | `0095_incident_workflow` | `0009` |
 
 В `0009` PostgreSQL расширяет `operators.totp_secret` до `text`. Откат до `0008` останавливается
 при значении с префиксом `sp1:` или длиной больше 64 символов. На отдельной PostgreSQL

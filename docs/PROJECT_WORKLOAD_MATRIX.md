@@ -31,7 +31,6 @@
 | --- | --- | --- |
 | Lucy Admin | `PARTIAL` | [REQ-ADMIN-0002](prompts/MASTER_PROMPT_V6.md?plain=1#L189), [REQ-ADMIN-0003](prompts/MASTER_PROMPT_V6.md?plain=1#L193), [REQ-ADMIN-0006](prompts/MASTER_PROMPT_V6.md?plain=1#L205), [REQ-ADMIN-0007](prompts/MASTER_PROMPT_V6.md?plain=1#L2229), [REQ-ADMIN-0009](prompts/MASTER_PROMPT_V6.md?plain=1#L2231), [REQ-ADMIN-0011](prompts/MASTER_PROMPT_V6.md?plain=1#L2233), [REQ-ADMIN-0013](prompts/MASTER_PROMPT_V6.md?plain=1#L2238), [REQ-ADMIN-0014](prompts/MASTER_PROMPT_V6.md?plain=1#L2242) |
 | Lucy Admin | `PARTIAL` | [REQ-ADMIN-0015](prompts/MASTER_PROMPT_V6.md?plain=1#L2246), [REQ-ADMIN-0018](prompts/MASTER_PROMPT_V6.md?plain=1#L2249), [REQ-ADMIN-0019](prompts/MASTER_PROMPT_V6.md?plain=1#L2250) |
-| Lucy Admin | `NOT_IMPLEMENTED` | [REQ-ADMIN-0016](prompts/MASTER_PROMPT_V6.md?plain=1#L2247), [REQ-ADMIN-0017](prompts/MASTER_PROMPT_V6.md?plain=1#L2248) |
 
 ## Общие требования
 

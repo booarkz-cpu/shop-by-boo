@@ -879,6 +879,18 @@ class SecurityIncidentEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     resolved_at: Mapped[datetime|None] = mapped_column(DateTime)
 
+class IncidentActivity(Base):
+    """Append-only private record; the incident's public status is still open/resolved."""
+    __tablename__ = "incident_activity"
+    incident_id: Mapped[int] = mapped_column(ForeignKey("security_incident_events.id", ondelete="CASCADE"), primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer, primary_key=True)
+    stage: Mapped[str] = mapped_column(String(24), nullable=False)
+    actor: Mapped[str | None] = mapped_column(String(320))
+    action: Mapped[str] = mapped_column(Text, nullable=False)
+    record: Mapped[dict] = mapped_column(JSON, nullable=False)
+    at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
 class BackupVerification(Base):
     __tablename__ = "backup_verifications"
     id: Mapped[int] = mapped_column(primary_key=True)

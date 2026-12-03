@@ -1,6 +1,6 @@
 # Схема базы данных — v29.1.0
 
-Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций: `0094_store_subscriptions`. Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.
+Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций: `0095_incident_workflow`. Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.
 
 ## Сущности задания
 
@@ -30,7 +30,7 @@
 
 ## Таблицы
 
-Всего таблиц: 161, внешних ключей: 57. Связи без внешнего ключа держит код; записи без связи показывает «Аналитика → Запуск и оповещения → Целостность данных» (`GET /api/admin/integrity`).
+Всего таблиц: 162, внешних ключей: 58. Связи без внешнего ключа держит код; записи без связи показывает «Аналитика → Запуск и оповещения → Целостность данных» (`GET /api/admin/integrity`).
 
 | Таблица | Модель | Колонок | Уникальные | Индексы | Внешние ключи |
 | --- | --- | --- | --- | --- | --- |
@@ -98,6 +98,7 @@
 | `history_import_jobs` | `HistoryImportJob` | 14 | — | expires_at | — |
 | `imported_payments` | `ImportedPayment` | 11 | source_key | job_id, user_id | job_id → history_import_jobs, user_id → users |
 | `imported_subscription_links` | `ImportedSubscriptionLink` | 6 | subscription_id | job_id, user_id | job_id → history_import_jobs, subscription_id → subscriptions, user_id → users |
+| `incident_activity` | `IncidentActivity` | 7 | — | — | incident_id → security_incident_events |
 | `infra_costs` | `InfraCost` | 8 | — | month | — |
 | `jobs` | `Job` | 13 | job_key | kind, status, worker_id | — |
 | `loyalty_members` | `LoyaltyMember` | 3 | — | — | — |
