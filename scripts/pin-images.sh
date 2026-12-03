@@ -25,7 +25,7 @@ release_image() {
 pins="$(mktemp .env.images.XXXXXX)"
 tmp=""
 trap 'rm -f -- "$pins" "$tmp"' EXIT
-for key in REDIS_IMAGE POSTGRES_IMAGE CADDY_IMAGE PYTHON_BASE_IMAGE NODE_BASE_IMAGE NGINX_BASE_IMAGE; do
+for key in REDIS_IMAGE PG19_POSTGRES_IMAGE CADDY_IMAGE PYTHON_BASE_IMAGE NODE_BASE_IMAGE NGINX_BASE_IMAGE; do
   image="$(release_image "$key")"
   printf '%s=%s\n' "$key" "$image" >> "$pins"
 done
@@ -33,8 +33,12 @@ done
 # Compose reads .env automatically. Replace only the six release image settings.
 if [[ -f .env ]]; then
   tmp="$(mktemp .env.pins.XXXXXX)"
-  awk '!/^(REDIS_IMAGE|POSTGRES_IMAGE|CADDY_IMAGE|PYTHON_BASE_IMAGE|NODE_BASE_IMAGE|NGINX_BASE_IMAGE)=/' .env > "$tmp"
+  awk '!/^(REDIS_IMAGE|PG19_POSTGRES_IMAGE|CADDY_IMAGE|PYTHON_BASE_IMAGE|NODE_BASE_IMAGE|NGINX_BASE_IMAGE)=/' .env > "$tmp"
   cat "$pins" >> "$tmp"
+fi
+# The previous distribution reads its own pin when its code is restored.
+if [[ -f .env.images ]]; then
+  awk '/^POSTGRES_IMAGE=/ {print}' .env.images >> "$pins"
 fi
 mv -f -- "$pins" .env.images
 if [[ -n "$tmp" ]]; then mv -f -- "$tmp" .env; fi

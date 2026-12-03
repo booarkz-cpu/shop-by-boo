@@ -36,25 +36,26 @@ dest=""
 cleanup(){ [[ -n "$temp" ]] && docker rm -f "$temp" >/dev/null 2>&1 || true; [[ -n "$dest" ]] && docker rm -f "$dest" >/dev/null 2>&1 || true; rm -rf "$work"; }
 trap cleanup EXIT
 
-# Installs pinned before v28.23.0 keep POSTGRES_IMAGE=postgres:16… in .env and .env.images.
-# Docker Compose would start PostgreSQL 16 on the new volume; switch them to the
-# PostgreSQL 18 digest from docker-compose.yml first.
-repin_postgres(){
+# Leave the installed major's pin in place for rollback. The new Compose file
+# reads PG19_POSTGRES_IMAGE. A staged update also keeps .env and .env.images.
+pin_postgres19(){
   local default file value
-  default="$(sed -nE 's/.*\$\{POSTGRES_IMAGE:-([^}]+)\}.*/\1/p' docker-compose.yml | head -1)"
-  [[ "$default" == postgres:19* ]] || { echo "docker-compose.yml has no PostgreSQL 19 default image" >&2; exit 2; }
+  default="$(sed -nE 's/.*[$][{]PG19_POSTGRES_IMAGE:-([^}]+)[}].*/\1/p' docker-compose.yml | head -1)"
+  [[ "$default" =~ ^postgres:19[.-][^@]+@sha256:[a-f0-9]{64}$ ]] || { echo "Missing pinned PostgreSQL 19 release image" >&2; exit 2; }
   for file in .env .env.images; do
     [[ -f "$file" ]] || continue
+    value="$(sed -nE 's/^PG19_POSTGRES_IMAGE=(.*)$/\1/p' "$file" | tail -1)"
+    if [[ -n "$value" ]]; then continue; fi
     value="$(sed -nE 's/^POSTGRES_IMAGE=(.*)$/\1/p' "$file" | tail -1)"
-    if [[ -n "$value" && "$value" != postgres:18* ]]; then
-      sed -i -E "s|^POSTGRES_IMAGE=.*$|POSTGRES_IMAGE=${default}|" "$file"
-      echo "$file: POSTGRES_IMAGE ${value%%@*} -> ${default%%@*}"
+    [[ "$value" =~ ^[a-z0-9./_:-]+:19[.-][a-zA-Z0-9._-]+@sha256:[a-f0-9]{64}$ ]] || value="$default"
+    if grep -q '^PG19_POSTGRES_IMAGE=' "$file"; then
+      sed -i "s|^PG19_POSTGRES_IMAGE=.*$|PG19_POSTGRES_IMAGE=$value|" "$file"
+    else
+      printf '\nPG19_POSTGRES_IMAGE=%s\n' "$value" >> "$file"
     fi
   done
 }
-repin_postgres
-export POSTGRES_IMAGE="$(sed -nE 's/^POSTGRES_IMAGE=(.*)$/\1/p' .env.images 2>/dev/null | tail -1)"
-[[ -n "$POSTGRES_IMAGE" ]] || unset POSTGRES_IMAGE
+pin_postgres19
 
 # psql \gexec prints "schema.table count" for every user table, sorted.
 COUNT_SQL="SELECT format('SELECT %L || '' '' || count(*) FROM %I.%I', schemaname || '.' || tablename, schemaname, tablename) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') ORDER BY schemaname, tablename \\gexec"
@@ -166,3 +167,7 @@ if (( stopped )); then
   docker compose down --remove-orphans
 fi
 echo "PostgreSQL 18 check finished"
+# A running v28 updater invokes this hook from the newly overlaid release.
+if [[ -n "${UPDATE_STAGE:-}" ]]; then
+  bash scripts/upgrade-postgres19.sh
+fi

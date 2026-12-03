@@ -16,8 +16,8 @@ Russian original: [INSTALLATION_GUIDE](../../ru/new/INSTALLATION_GUIDE.md). Othe
 ## One-command install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v28.161.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v28.161.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.1.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.1.0 bash /root/shop-install.sh
 ```
 
 `install.sh` installs `git`, `curl` and Docker (`infrastructure/deployment/install-docker.sh`), clones the release to `/opt/vpn-shop-src` and hands over to `infrastructure/deployment/install-vps.sh`, which:

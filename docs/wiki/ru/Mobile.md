@@ -1,6 +1,6 @@
 # Приложения Android и iOS
 
-**Скачать:** [клиент Android](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-android.apk) · [«Корги Люси: клиент»](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-client.apk) · [админка Android](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.2-3920-client-v1.10.3-1103/corgi-lusi-android-admin.apk) — мобильный выпуск 3.9.2 / 1.10.3.
+**Скачать:** [клиент Android](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.4-3940-client-v1.10.4-1104/corgi-lusi-android.apk) · [«Корги Люси: клиент»](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.4-3940-client-v1.10.4-1104/corgi-lusi-client.apk) · [админка Android](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.4-3940-client-v1.10.4-1104/corgi-lusi-android-admin.apk) — мобильный выпуск 3.9.4 / 1.10.4.
 
 | | Android | iOS |
 | --- | --- | --- |

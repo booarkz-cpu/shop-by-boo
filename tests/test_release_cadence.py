@@ -130,10 +130,14 @@ def test_publication_step_in_a_shallow_checkout(history, published, target, gain
     workflow = yaml.safe_load((ROOT / ".github/workflows/publish-release.yml").read_text())
     step = next(item for item in workflow["jobs"]["release"]["steps"]
                 if item["name"] == "Count new PASS requirements since the published distribution")
+    outputs = repo / "step-outputs"
     result = subprocess.run(["bash", "-c", step["run"]], cwd=checkout, capture_output=True, text=True,
                             env={**os.environ, "PATH": str(fake_tools) + os.pathsep + os.environ["PATH"],
-                                 "GITHUB_REPOSITORY": "example/project", "TEST_PUBLISHED_TAG": published})
+                                 "GITHUB_REPOSITORY": "example/project", "TEST_PUBLISHED_TAG": published,
+                                 "GITHUB_OUTPUT": str(outputs)})
     assert result.returncode == expected, result.stderr
+    if expected == 0:
+        assert outputs.read_text().splitlines() == [f"published_tag={published}"]
     assert git(checkout, "rev-parse", "--is-shallow-repository") == shallow
     if shallow == "false":
         assert len(json.loads(result.stdout)["added"]) == gains

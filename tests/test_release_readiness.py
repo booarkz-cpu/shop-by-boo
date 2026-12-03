@@ -1,5 +1,6 @@
 """Readiness fixtures validate refusal behavior; they are not production verification evidence."""
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -80,6 +81,35 @@ def test_missing_status_record_is_not_silently_treated_as_pass(tmp_path):
     assert report["pending"][0]["id"] == "REQ-QA-0001"
     assert not report["ready"]
     assert main(["--new-release-only"], tmp_path) == 1
+
+
+def test_issue_541_approval_is_bound_to_candidate_files_and_distribution(tmp_path, monkeypatch):
+    from scripts.audit import check_release_readiness as policy
+
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.test", *args],
+                       cwd=tmp_path, check=True, capture_output=True)
+
+    write(tmp_path, state="PARTIAL", flags=False, tag=policy.ISSUE_541_TAG)
+    policy_file = tmp_path / "scripts/audit/check_release_readiness.py"
+    policy_file.parent.mkdir(parents=True)
+    policy_file.write_text(Path(policy.__file__).read_text())
+    git("init", "-q")
+    git("add", ".")
+    git("commit", "-qm", "Candidate")
+    approved = policy.candidate_tree_digest(tmp_path)
+    policy_file.write_text(policy_file.read_text().replace(policy.ISSUE_541_TREE_SHA256, approved))
+    git("commit", "-qam", "Record acceptance")
+    monkeypatch.setattr(policy, "ISSUE_541_TREE_SHA256", approved)
+    assert main(["--new-release-only"], tmp_path) == 0
+    assert main(["--require-ready"], tmp_path) == 1
+    assert main(["--new-release-only", "--published-tag", "v28.160.0"], tmp_path) == 1
+    (tmp_path / "evidence.txt").write_text("Different artifact")
+    assert main(["--new-release-only"], tmp_path) == 1
+    git("commit", "-qam", "Different source tree")
+    assert main(["--new-release-only"], tmp_path) == 1
+    assert main(["--new-release-only", "--published-tag", policy.ISSUE_541_TAG], tmp_path) == 0
+    assert main(["--require-ready"], tmp_path) == 1
 
 
 def test_each_verification_flag_is_individually_required(tmp_path):

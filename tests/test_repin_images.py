@@ -57,4 +57,4 @@ def test_update_runs_it_before_the_build():
     update = (ROOT / "scripts/update.sh").read_text()
     assert update.index("bash scripts/upgrade-postgres.sh") < update.index("bash infrastructure/deployment/build-production.sh")
     upgrade = (ROOT / "scripts/upgrade-postgres.sh").read_text()
-    assert upgrade.index("bash scripts/repin-images.sh") < upgrade.index("repin_postgres\n")
+    assert upgrade.index("bash scripts/repin-images.sh") < upgrade.index("pin_postgres19\n")
