@@ -4407,7 +4407,7 @@
 - Платформы: all products.
 - Названные файлы: `docs/SBOM_AND_LICENSES.md` — есть (`docs/SBOM_AND_LICENSES.md`).
 - Доказательство: `docs/SBOM_AND_LICENSES.md`; `THIRD_PARTY_NOTICES.md`; `scripts/ci/check-licenses.py`; `.github/workflows/ci.yml`; `.github/workflows/publish-release.yml`; `scripts/ci/android-sbom.gradle`; `scripts/ci/android-sbom.py`; `scripts/ci/check-sbom.py`; `scripts/package-distribution.py`; `scripts/ci/merge-cyclonedx.py`; `scripts/publish-github-release.cjs`; `tests/test_sbom_release.py`; `tests/test_android_sbom.py`.
-- Примечание: Кандидат объединяет Trivy, проверенные Gradle-графы трёх Android-приложений и встроенные Xray AAR, JNI и Go. Для JSON проверяются коммит, размер и SHA-256. Статус PARTIAL до успешной приёмки CI, публикации и проверки обоих SBOM-файлов следующего выпуска и условий распространения именованных лицензий.
+- Примечание: 03.12.2026. Публичный SBOM v29.2.0 и отдельная сумма скачаны и сверены с манифестом и GitHub. Валидатор CycloneDX 1.7 на коммите 09703eca проверил 730 компонентов, четыре манифеста, графы трёх Android-приложений и нативные зависимости. В руководстве приведены команды и состав именованных лицензий. Остаётся сверить их условия распространения для выбранного канала публикации.
 
 > - `docs/SBOM_AND_LICENSES.md`
 
