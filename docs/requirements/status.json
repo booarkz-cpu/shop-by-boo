@@ -1579,14 +1579,28 @@
     "note": "Разделы веб-панели покрывают перечень; построчной сверки каждого названного раздела не было. MASQUE и Hysteria 2 в панели не сверены."
   },
   "REQ-ADMIN-0004": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
-    "note": "Документа docs/ADMIN_FEATURE_PARITY_MATRIX.md нет. Есть матрица разделов веб-панели и API: docs/ru/new/ADMIN_CONTROL_MATRIX.md."
+    "status": "PASS",
+    "evidence": [
+      "docs/ADMIN_FEATURE_PARITY_MATRIX.md",
+      "scripts/audit/admin_feature_parity.py",
+      "tests/test_admin_feature_parity.py",
+      "scripts/audit/run_full_audit.py"
+    ],
+    "note": "Матрица Lucy Admin доступна в отдельном документе. Генератор и отдельный регрессионный тест сверяют все административные операции каталога OpenAPI и относительные ссылки на исходники."
   },
   "REQ-ADMIN-0005": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
-    "note": "Сводной таблицы «Web / Android / iOS / API» по каждой функции нет."
+    "status": "PASS",
+    "evidence": [
+      "docs/ADMIN_FEATURE_PARITY_MATRIX.md",
+      "scripts/audit/admin_feature_parity.py",
+      "tests/test_admin_feature_parity.py",
+      "docs/API_ENDPOINTS.md",
+      "services/backend/app/mobile_panels.py",
+      "tests/test_payment_methods.py",
+      "tests/test_admin_web_ticket.py",
+      "scripts/audit/run_full_audit.py"
+    ],
+    "note": "По каждой из 704 операций API приведены функция, метод и путь, источники Web / Android / iOS, статус сопоставления, тестовое свидетельство при наличии и требуемый доступ. Отдельно перечислена 31 серверная карточка. Статус требования относится к полям матрицы. Совпадение интерфейсов и производственный прогон заявляются отдельно."
   },
   "REQ-ADMIN-0006": {
     "status": "PARTIAL",
@@ -2586,9 +2600,10 @@
     "evidence": [
       "apps/lucy-admin/android",
       "apps/lucy-admin/ios",
-      "tests/test_v270_mobile_apps.py"
+      "tests/test_v270_mobile_apps.py",
+      "docs/ADMIN_FEATURE_PARITY_MATRIX.md"
     ],
-    "note": "Приложения администратора есть и работают через тот же API с теми же правами. В них 10 разделов против примерно 100 в веб-панели; матрицы соответствия нет (REQ-ADMIN-0004)."
+    "note": "Мобильная и веб-панель используют общий API с серверной проверкой прав. В матрице показаны сопоставленные вызовы и доступность серверных карточек для Android и iOS. Полное совпадение операций и параметров на всех трёх интерфейсах остаётся частично проверенным."
   },
   "REQ-MOBILE-0004": {
     "status": "PASS",
@@ -3553,10 +3568,17 @@
     "note": "Один репозиторий с отдельными сборками каждого приложения; backend ещё один сервис с модулями."
   },
   "REQ-GOV-0006": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
+    "status": "PASS",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "docs/PROJECT_WORKLOAD_MATRIX.md",
+      "docs/PROJECT_COMPLETION_MATRIX.md",
+      "scripts/audit/project_matrices.py",
+      "tests/test_project_matrices.py",
+      "scripts/audit/run_full_audit.py"
+    ],
     "platforms": "all products",
-    "note": "docs/PROJECT_BALANCED_DEVELOPMENT.md, PROJECT_WORKLOAD_MATRIX.md, PROJECT_COMPLETION_MATRIX.md ещё нет."
+    "note": "Три документа покрывают отдельные очереди клиента, магазина, админки и общую работу. Матрицы строятся из тех же формулировок, областей и статусов, что основной реестр. Проверены однократный учёт общих требований, блокировки, отсутствие явного статуса, переход в PASS и отказ проверки при устаревшем или удалённом документе."
   },
   "REQ-GOV-0007": {
     "status": "PASS",
