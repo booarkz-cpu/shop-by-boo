@@ -361,6 +361,7 @@ label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 1
 .plan-flag { position: absolute; top: -11px; right: 16px; padding: 3px 10px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 11.5px; font-weight: 700; }
 .price { margin: 0; color: var(--muted); }
 .price strong { color: var(--text-strong); font-size: 26px; letter-spacing: -.02em; }
+.plan-saving { margin: 0; padding: 6px 10px; border-inline-start: 3px solid var(--primary); color: var(--text-strong); background: var(--primary-soft); }
 .plan-discount { margin: -6px 0 0; color: var(--success); font-size: 13px; font-weight: 600; }
 .plan-discount s { color: var(--subtle); }
 .plan-features { display: grid; gap: 6px; margin: 4px 0 8px; padding: 0; list-style: none; color: var(--muted); font-size: 14px; }
@@ -434,10 +435,15 @@ label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 1
 .workspace-record.unread { border-color: rgb(var(--primary-rgb) / .35); box-shadow: inset 3px 0 0 var(--primary); }
 .workspace-record p { margin: 2px 0 0; }
 .workspace-history { display: grid; gap: 10px; }
+.plan-comparison { margin-bottom: 16px; min-width: 0; }
+.plan-summary { padding-inline-start: 1.5rem; }
+.plan-summary li + li { margin-top: .5rem; }
+.plan-comparison summary { width: fit-content; padding: 8px 0; color: var(--text-strong); font-weight: 650; cursor: pointer; }
 .table-scroll, .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); -webkit-overflow-scrolling: touch; }
 .table-scroll table, .table-wrap table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table-scroll th, .table-wrap th { padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--surface-soft); color: var(--subtle); font: 650 11px var(--font-mono); letter-spacing: .06em; text-align: left; text-transform: uppercase; white-space: nowrap; }
 .table-scroll td, .table-wrap td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+.plan-comparison th[scope="row"] { text-transform: none; white-space: normal; }
 .table-scroll tr:last-child td, .table-wrap tr:last-child td { border-bottom: 0; }
 .table-scroll td[data-tone="ok"], .table-scroll td[data-tone="warn"], .table-scroll td[data-tone="danger"] { font-weight: 650; }
 .table-scroll td[data-tone="ok"] { color: var(--success); }

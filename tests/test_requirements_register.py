@@ -138,7 +138,13 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
         assert status[requirement]['status'] == 'PASS'
         assert 'tests/test_incident_workflow.py' in status[requirement]['evidence']
         assert requirement in journal
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 236
+    assert status['REQ-BRAND-0006']['status'] == 'PASS'
+    assert 'apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts' in status['REQ-BRAND-0006']['evidence']
+    assert 'REQ-BRAND-0006' in journal
+    assert status['REQ-BRAND-0017']['status'] == 'PASS'
+    assert 'apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts' in status['REQ-BRAND-0017']['evidence']
+    assert 'REQ-BRAND-0017' in journal
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 238
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

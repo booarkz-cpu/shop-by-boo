@@ -1977,20 +1977,29 @@
     ]
   },
   "REQ-BRAND-0006": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/BRAND_COPY.md",
-      "services/backend/app/lucy_plans.py"
+      "services/backend/app/lucy_plans.py",
+      "tests/test_brand_copy.py",
+      "tests/test_cabinet_stage8.py",
+      "apps/user-cabinet/src/plans.tsx",
+      "apps/user-cabinet/src/ui-accessibility.test.tsx",
+      "apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts"
     ],
-    "note": "Описания каждого тарифа, сравнительный блок и текстовый вариант подготовлены в docs/BRAND_COPY.md; панель не даёт сделать Ultra невыгоднее Max. В интерфейсы эти описания не вшиты."
+    "note": "В кабинете и Mini App покупатель видит отдельные карточки, общую таблицу и короткий текст. Обе production-сборки проверены в Chromium с PostgreSQL после настройки Mini, Max и Ultra через панель владельца. На ширине 390 px проверены клавиатурное раскрытие, три языка и переход к пробному периоду. Условия берутся из текущих предложений. Выгода Ultra показана только при меньшей цене за устройство за тот же срок."
   },
   "REQ-BRAND-0017": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/BRAND_COPY.md",
-      "services/backend/app/lucy_plans.py"
+      "services/backend/app/lucy_plans.py",
+      "apps/user-cabinet/src/plans.tsx",
+      "apps/user-cabinet/src/style.css",
+      "apps/user-cabinet/src/ui-accessibility.test.tsx",
+      "apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts"
     ],
-    "note": "Описания каждого тарифа, сравнительный блок и текстовый вариант подготовлены в docs/BRAND_COPY.md; панель не даёт сделать Ultra невыгоднее Max. В интерфейсы эти описания не вшиты."
+    "note": "В production-сборках кабинета и Mini App проверены карточки трёх тарифов, общая таблица и короткие описания. При равном сроке Max за 300 ₽ на два устройства и Ultra за 500 ₽ на четыре дали 150 и 125 ₽ за устройство. В Chromium на ширине 390 px в трёх языках проверены видимость, полужирный текст и боковая полоса у сообщения о выгоде. При вводе промокода выделение скрывается. Регрессии покрывают скидку, неоднозначный Max, разные сроки и округление."
   },
   "REQ-BRAND-0007": {
     "status": "PARTIAL",

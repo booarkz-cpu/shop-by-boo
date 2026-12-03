@@ -16,19 +16,23 @@ Lucy Mini не продаётся (``enabled = False``): он назначает
 существующие с тем же названием; изменение тарифа не трогает уже выданные подписки (у них свои снимки лимитов)."""
 from __future__ import annotations
 
+from datetime import datetime
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .config import settings
 from .db import get_db
-from .models import AppSetting, Plan
+from .models import AppSetting, Plan, Subscription, TrialGrant
 from .security import require_permission
 
 router = APIRouter()
 TRIAL_KEY = "trial_plan_id"
+TRIAL_USED = "Пробный период уже использован"
+TRIAL_ACTIVE_SUBSCRIPTION = "Пробный период недоступен при действующей подписке"
 MINI, MAX, ULTRA = "Lucy Mini", "Lucy Max", "Lucy Ultra"
 DEVICES = {MINI: 1, MAX: 2, ULTRA: 4}
 
@@ -57,6 +61,27 @@ async def _setting(db: AsyncSession, key: str) -> str:
 async def configured_trial_plan_id(db: AsyncSession) -> int | None:
     value = (await _setting(db, TRIAL_KEY)).strip()
     return int(value) if value.isdigit() else None
+
+
+def trial_grant_query(user_id: int):
+    return select(TrialGrant.id).where(TrialGrant.user_id == user_id)
+
+
+def ongoing_subscription_query(user_id: int):
+    return select(Subscription.id).where(
+        Subscription.user_id == user_id,
+        Subscription.lifecycle_status.in_(("active", "cancel_scheduled", "grace")),
+        or_(Subscription.expires_at.is_(None), Subscription.expires_at > datetime.utcnow()),
+    ).limit(1)
+
+
+async def account_trial_block(db: AsyncSession, user_id: int) -> str | None:
+    used, ongoing = (await db.execute(select(
+        trial_grant_query(user_id).exists(), ongoing_subscription_query(user_id).exists(),
+    ))).one()
+    if used:
+        return TRIAL_USED
+    return TRIAL_ACTIVE_SUBSCRIPTION if ongoing else None
 
 
 async def trial_plan(db: AsyncSession, plan_id: int) -> Plan:
@@ -96,7 +121,9 @@ async def public_trial(db: AsyncSession = Depends(get_db)):
     plan = await db.get(Plan, plan_id) if plan_id else None
     if not plan:
         return {"plan": None}
-    return {"plan": {"id": plan.id, "name": plan.name, "days": plan.duration_days, "device_limit": plan.device_limit,
+    max_days = settings.trial_max_days
+    return {"plan": {"id": plan.id, "name": plan.name, "days": plan.duration_days,
+                     "effective_days": trial_days(plan, max_days, max_days), "device_limit": plan.device_limit,
                      "traffic_limit_gb": plan.traffic_limit_gb}}
 
 
