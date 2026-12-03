@@ -11,6 +11,12 @@ import java.net.SocketAddress
 import java.net.URI
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.HttpsURLConnection
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.tls.HandshakeCertificates
+import okhttp3.tls.HeldCertificate
+import okio.Buffer
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -21,6 +27,8 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import shop.corgi.client.core.Backup
+import shop.corgi.client.core.Capped
+import shop.corgi.client.core.tr
 import shop.corgi.client.core.Profile
 import shop.corgi.client.core.Settings
 
@@ -118,6 +126,111 @@ class VaultFailureTest {
                 executor.shutdownNow()
             }
         }
+    }
+
+    private fun withHttpsProvider(trusted: Boolean, test: (MockWebServer, String) -> Unit) {
+        val certificate = HeldCertificate.Builder().addSubjectAlternativeName("127.0.0.1").build()
+        val serverTls = HandshakeCertificates.Builder().heldCertificate(certificate).build()
+        MockWebServer().use { server ->
+            server.useHttps(serverTls.sslSocketFactory(), false)
+            server.start(InetAddress.getByName("127.0.0.1"), 0)
+            val original = HttpsURLConnection.getDefaultSSLSocketFactory()
+            try {
+                if (trusted) HttpsURLConnection.setDefaultSSLSocketFactory(
+                    HandshakeCertificates.Builder().addTrustedCertificate(certificate.certificate).build().sslSocketFactory())
+                test(server, "https://127.0.0.1:${server.port}")
+            } finally {
+                if (trusted) HttpsURLConnection.setDefaultSSLSocketFactory(original)
+            }
+        }
+    }
+
+    @Test fun followsHttpsRedirectAndReadsOnlyTheFinalSubscription() {
+        val link = "trojan://updated@node.example.invalid:443#Current"
+        withHttpsProvider(true) { server, base ->
+            server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "/servers"))
+            server.enqueue(MockResponse().setHeader("profile-title", "Final provider").setBody(link))
+            val store = Store(prefs)
+            store.settings = store.settings.copy(sendHwid = false)
+            val updated = store.update(store.add("$base/provider"))
+            assertEquals("/provider", server.takeRequest(2, TimeUnit.SECONDS)?.path)
+            assertEquals("/servers", server.takeRequest(2, TimeUnit.SECONDS)?.path)
+            assertEquals("", updated.error)
+            assertEquals(listOf(link), updated.links)
+            assertEquals("Final provider", updated.title)
+            assertEquals("$base/provider", updated.url)
+            assertEquals(updated, Store(prefs).active())
+        }
+    }
+
+    @Test fun untrustedHttpsShowsCertificateErrorAndPreservesLastGoodServers() {
+        withHttpsProvider(false) { server, base ->
+            server.enqueue(MockResponse().setResponseCode(503))
+            val store = Store(prefs)
+            store.settings = store.settings.copy(sendHwid = false)
+            val profile = store.add("$base/private-subscription").copy(
+                links = listOf("trojan://previous@node.example.invalid:443#Saved"), updatedAt = 12345)
+            store.replace(profile)
+            store.activeServer = "0"
+            val result = store.update(profile)
+            assertEquals(0, server.requestCount)
+            assertEquals(tr("Не удалось подтвердить TLS-соединение. Проверьте адрес и сертификат сервера подписки.",
+                "Could not verify the TLS connection. Check the subscription server address and certificate.",
+                "Не вдалося підтвердити TLS-з’єднання. Перевірте адресу й сертифікат сервера підписки."), result.error)
+            assertEquals(1, result.failures)
+            assertTrue(result.triedAt > profile.updatedAt)
+            assertEquals(profile, result.copy(error = "", failures = 0, triedAt = 0))
+            assertEquals(result, Store(prefs).active())
+            assertEquals("0", store.activeServer)
+        }
+    }
+
+    @Test fun invalidProviderResponsesKeepTheSavedServersAndExpiryIsVisible() {
+        val store = Store(prefs)
+        store.settings = store.settings.copy(sendHwid = false)
+        val link = "trojan://known@node.example.invalid:443#Previous"
+        val expired = tr("Срок подписки истёк", "Subscription expired", "Строк дії підписки закінчився")
+        lateinit var last: Profile
+        withHttpsProvider(true) { server, base ->
+            server.enqueue(MockResponse().setBody(link).setHeader("subscription-userinfo", "expire=1000000000"))
+            val accepted = store.update(store.add("$base/expired-valid"))
+            assertEquals("", accepted.error)
+            assertEquals(listOf(link), accepted.links)
+            assertEquals(1000000000L, accepted.info.expire)
+            assertTrue(accepted.info.expiryLabel().startsWith(expired))
+            store.activeServer = "0"
+
+            val responses = mapOf(
+                "empty" to MockResponse().setBody("[]"),
+                "invalid" to MockResponse().setBody("{broken"),
+                "unsupported" to MockResponse().setBody("tuic://unused@example.invalid:443"),
+                "expired-empty" to MockResponse().setBody("[]").setHeader("subscription-userinfo", "expire=1000000000"),
+                "missing" to MockResponse().setResponseCode(404),
+                "oversized" to MockResponse().setChunkedBody(Buffer().write(ByteArray(Capped.SUBSCRIPTION_BYTES + 1)), 65536)
+            )
+            for ((route, response) in responses) {
+                server.enqueue(response)
+                val before = accepted.copy(url = "$base/$route")
+                store.replace(before)
+                val result = store.update(before)
+                assertTrue(route, result.error.isNotBlank())
+                when (route) {
+                    "expired-empty" -> assertEquals(route, expired, result.error)
+                    "missing" -> assertEquals(route, "HTTP 404", result.error)
+                    "oversized" -> assertTrue(route, result.error.contains("8"))
+                }
+                assertEquals(route, before, result.copy(error = "", failures = 0, triedAt = before.triedAt))
+                assertEquals(route, 1, result.failures)
+                assertEquals(route, result, Store(prefs).active())
+                assertEquals(route, "0", store.activeServer)
+            }
+            last = accepted.copy(url = "$base/closed")
+            store.replace(last)
+        }
+        val unavailable = store.update(last)
+        assertTrue(unavailable.error.isNotBlank())
+        assertEquals(last, unavailable.copy(error = "", failures = 0, triedAt = last.triedAt))
+        assertEquals(unavailable, Store(prefs).active())
     }
 
     @Test fun aRemovedSubscriptionIsNotWrittenBackByAnOldRefresh() {

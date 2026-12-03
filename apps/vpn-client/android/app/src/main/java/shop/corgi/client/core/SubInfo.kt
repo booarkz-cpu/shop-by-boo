@@ -21,10 +21,20 @@ data class SubInfo(
     val used: Long get() = upload + download
     val empty: Boolean get() = this == SubInfo()
 
+    fun expired(nowSeconds: Long = System.currentTimeMillis() / 1000): Boolean = expire > 0 && expire <= nowSeconds
+
+    fun expiryLabel(): String {
+        if (expire <= 0) return "∞"
+        val date = java.text.SimpleDateFormat("dd.MM.yy", java.util.Locale.ROOT).format(java.util.Date(expire * 1000))
+        return if (expired()) "${expiryMessage()} · $date" else tr("до ", "until ", "до ") + date
+    }
+
     fun toJson(): JSONObject = JSONObject().put("title", title).put("upload", upload).put("download", download).put("total", total)
         .put("expire", expire).put("supportUrl", supportUrl).put("webUrl", webUrl).put("updateHours", updateHours).put("announce", announce)
 
     companion object {
+        fun expiryMessage(): String = tr("Срок подписки истёк", "Subscription expired", "Строк дії підписки закінчився")
+
         fun of(j: JSONObject?): SubInfo = if (j == null) SubInfo() else SubInfo(j.optString("title"), j.optLong("upload"), j.optLong("download"),
             j.optLong("total"), j.optLong("expire"), j.optString("supportUrl"), j.optString("webUrl"), j.optInt("updateHours"), j.optString("announce"))
 

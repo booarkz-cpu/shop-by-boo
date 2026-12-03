@@ -33,9 +33,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import shop.corgi.client.data.Store
 import shop.corgi.client.ui.MainActivity
+import java.net.InetAddress
 import java.util.Locale
+import javax.net.ssl.HttpsURLConnection
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.tls.HandshakeCertificates
+import okhttp3.tls.HeldCertificate
 
-/** Screens of «Корги Люси: клиент» on an emulator: adding links, servers, routing rules, settings. No network. */
+/** Screens of «Корги Люси: клиент» on an emulator: adding links, servers, routing rules, settings and a private loopback subscription provider. */
 @RunWith(AndroidJUnit4::class)
 class ClientScreensTest {
     @get:Rule val compose = createEmptyComposeRule()
@@ -92,6 +98,44 @@ class ClientScreensTest {
         store.settings = store.settings.copy(autoUpdate = false)
         scenario?.close(); launch()
         assertTrue(compose.onAllNodesWithTag("next-update", useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test fun subscriptionRedirectAndCertificateFailureAreVisibleOnTheProviderCard() {
+        val store = Store(context)
+        store.settings = store.settings.copy(updateOnLaunch = false, autoUpdate = false, sendHwid = false)
+        val identity = HeldCertificate.Builder().addSubjectAlternativeName("127.0.0.1").build()
+        val serverTls = HandshakeCertificates.Builder().heldCertificate(identity).build()
+        val clientTls = HandshakeCertificates.Builder().addTrustedCertificate(identity.certificate).build()
+        MockWebServer().use { provider ->
+            provider.useHttps(serverTls.sslSocketFactory(), false)
+            provider.start(InetAddress.getByName("127.0.0.1"), 0)
+            val base = "https://127.0.0.1:${provider.port}"
+            val first = links.lines().first()
+            provider.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "$base/servers"))
+            provider.enqueue(MockResponse().setBody("$first\n$first").setHeader("Connection", "close")
+                .setHeader("subscription-userinfo", "expire=1000000000"))
+            provider.enqueue(MockResponse().setResponseCode(503))
+            val original = HttpsURLConnection.getDefaultSSLSocketFactory()
+            val saved = try {
+                HttpsURLConnection.setDefaultSSLSocketFactory(clientTls.sslSocketFactory())
+                store.update(store.add("$base/subscription"))
+            } finally {
+                HttpsURLConnection.setDefaultSSLSocketFactory(original)
+            }
+            assertEquals("", saved.error)
+            assertEquals(listOf(first), saved.links)
+            assertEquals(2, provider.requestCount)
+            store.activeServer = "0"
+            val failed = store.update(saved)
+            assertEquals(2, provider.requestCount)
+            assertEquals(saved.links, failed.links)
+            assertEquals(saved.updatedAt, failed.updatedAt)
+            assertEquals(failed, Store(context).active())
+            assertEquals("0", store.activeServer)
+            launch()
+            exists("Could not verify the TLS connection")
+            exists("Subscription expired")
+        }
     }
 
     @Test fun serversListSearchFilterAndChoice() {

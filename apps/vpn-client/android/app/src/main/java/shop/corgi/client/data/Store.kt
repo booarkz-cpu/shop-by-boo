@@ -263,7 +263,8 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
         val configs = Links.jsonConfigs(body)
         val (servers, skipped) = if (configs == null) Links.parseBody(body) else emptyList<Server>() to 0
         require(!configs.isNullOrEmpty() || servers.isNotEmpty()) {
-            tr("В подписке нет поддерживаемых серверов", "The subscription has no supported servers", "У підписці немає підтримуваних серверів")
+            if (info.expired()) SubInfo.expiryMessage()
+            else tr("В подписке нет поддерживаемых серверов", "The subscription has no supported servers", "У підписці немає підтримуваних серверів")
         }
         profile.copy(
             links = servers.map { it.link },
@@ -273,6 +274,10 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
             updatedAt = System.currentTimeMillis(),
             info = info
         )
+    } catch (_: javax.net.ssl.SSLException) {
+        profile.copy(error = tr("Не удалось подтвердить TLS-соединение. Проверьте адрес и сертификат сервера подписки.",
+            "Could not verify the TLS connection. Check the subscription server address and certificate.",
+            "Не вдалося підтвердити TLS-з’єднання. Перевірте адресу й сертифікат сервера підписки."))
     } catch (exc: Exception) {
         profile.copy(error = exc.message?.takeIf { it.isNotBlank() } ?: exc.javaClass.simpleName)
     }
@@ -488,8 +493,12 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
     private fun fetchSubscription(url: String): Pair<String, SubInfo> {
         val connection = open(url, subscription = true)
         // v1.9.8: at most Capped.SUBSCRIPTION_BYTES — an endless answer no longer fills the memory.
-        val body = connection.inputStream.use { shop.corgi.client.core.Capped.text(it, declared = connection.contentLengthLong) }
-        return body to SubInfo.parse { name -> connection.getHeaderField(name) }
+        return try {
+            val body = connection.inputStream.use { shop.corgi.client.core.Capped.text(it, declared = connection.contentLengthLong) }
+            body to SubInfo.parse { name -> connection.getHeaderField(name) }
+        } finally {
+            connection.disconnect()
+        }
     }
 
     private fun fetch(url: String): String {

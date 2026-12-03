@@ -347,7 +347,7 @@ internal fun ProviderCard(store: Store, profile: Profile, expanded: Boolean?, on
             }
             if (profile.kind == "subscription" && (info.total > 0 || info.used > 0 || info.expire > 0)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (info.expire > 0) tr("до ", "until ", "до ") + SimpleDateFormat("dd.MM.yy", Locale.ROOT).format(Date(info.expire * 1000)) else "∞",
+                    Text(info.expiryLabel(),
                         style = MaterialTheme.typography.bodySmall)
                     LinearProgressIndicator(progress = { if (info.total > 0) (info.used.toFloat() / info.total).coerceIn(0f, 1f) else 0f },
                         Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)))
