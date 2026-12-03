@@ -1,6 +1,6 @@
 # Покрытие экранов изображениями
 
-В проверяемых каталогах 208 PNG-файлов и 206 различных значений SHA-256. Таблица учитывает сохранённые изображения. Источник указывает сценарий их получения.
+В проверяемых каталогах 208 PNG-файлов и 207 различных значений SHA-256. Таблица учитывает сохранённые изображения. Источник указывает сценарий их получения.
 
 | Интерфейс или материал | Файлов | Размеры в пикселях (количество) | Сценарий |
 | --- | ---: | --- | --- |
@@ -18,7 +18,6 @@
 ## Одинаковые файлы
 
 - [screenshots/client/home-v150.png](../screenshots/client/home-v150.png), [screenshots/client/home.png](../screenshots/client/home.png)
-- [screenshots/storefront_user/03_overview.png](../screenshots/storefront_user/03_overview.png), [screenshots/storefront_user/05_checkout_success.png](../screenshots/storefront_user/05_checkout_success.png)
 
 ## Какие сценарии остаются открытыми
 

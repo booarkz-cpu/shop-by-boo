@@ -41,6 +41,13 @@ def test_readme_images_exist():
                 assert (path.parent / ref).is_file(), f"{doc}: {ref} is missing"
 
 
+def test_checkout_receipt_has_its_own_screenshot():
+    cabinet = ROOT / "screenshots/storefront_user"
+    overview = (cabinet / "03_overview.png").read_bytes()
+    receipt = (cabinet / "05_checkout_success.png").read_bytes()
+    assert receipt != overview, "checkout receipt was replaced by the account overview"
+
+
 def test_regenerating_gallery_preserves_the_landing_page(tmp_path):
     import json
     import sys
