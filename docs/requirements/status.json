@@ -3345,10 +3345,14 @@
   "REQ-QA-0039": {
     "status": "PARTIAL",
     "evidence": [
-      "tests/test_rw_autoselect.py"
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py",
+      "scripts/ci/xray_pool_test.go",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Profiles.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/LinksTest.kt"
     ],
     "platforms": "all products",
-    "note": "Каждый алгоритм строит балансировщик по выбранным хостам, неизвестный алгоритм и пустой пул отклоняются; равные метрики и устаревшие данные отдельными тестами не проверены."
+    "note": "Тест ядра Xray охватывает четыре стратегии, равные и устаревшие измерения и недоступные узлы. Тесты магазина на модели панели проверяют смену состава, обновление плитки, скрытие и возврат узлов. Тест Android-клиента проверяет импорт массива Xray JSON, автоматический выбор используемого балансировщика и ручной выбор узла. Остаётся проверить выдачу действующей панелью и импорт на устройствах для разных форматов подписки."
   },
   "REQ-QA-0048": {
     "status": "PASS",
