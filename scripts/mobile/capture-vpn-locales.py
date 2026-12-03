@@ -17,6 +17,7 @@ ACTIVITY = f"{PACKAGE}/shop.remnawave.user.MainActivity"
 def wait_for_banner(expected: str) -> str:
     dump = "/sdcard/corgi-vpn-banner.xml"
     deadline = time.monotonic() + 45
+    last_observation = "no matching accessibility description"
     while time.monotonic() < deadline:
         subprocess.run(["adb", "shell", "rm", "-f", dump], check=True)
         subprocess.run(["adb", "shell", "uiautomator", "dump", dump], check=False, stdout=subprocess.DEVNULL)
@@ -28,10 +29,12 @@ def wait_for_banner(expected: str) -> str:
                     observed = node.get("content-desc")
                     if node.get("package") == PACKAGE and observed == expected:
                         return observed
-            except ElementTree.ParseError:
-                pass
+            except ElementTree.ParseError as error:
+                last_observation = f"unreadable accessibility tree ({error})"
+        else:
+            last_observation = "accessibility tree unavailable"
         time.sleep(1)
-    raise RuntimeError(f"Android did not display the expected VPN banner: {expected}")
+    raise RuntimeError(f"Android did not display {expected!r}: {last_observation}")
 
 
 def main() -> None:

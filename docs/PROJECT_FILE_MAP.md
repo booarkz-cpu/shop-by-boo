@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2810**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2814**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -647,6 +647,8 @@
 | [apps/vpn-shop/android/app/src/main/assets/banners/app-support.jpg](../apps/vpn-shop/android/app/src/main/assets/banners/app-support.jpg) | Приложения |
 | [apps/vpn-shop/android/app/src/main/assets/banners/app-vpn.jpg](../apps/vpn-shop/android/app/src/main/assets/banners/app-vpn.jpg) | Приложения |
 | [apps/vpn-shop/android/app/src/main/assets/banners/app-wallet.jpg](../apps/vpn-shop/android/app/src/main/assets/banners/app-wallet.jpg) | Приложения |
+| [apps/vpn-shop/android/app/src/main/assets/banners/en/app-vpn.jpg](../apps/vpn-shop/android/app/src/main/assets/banners/en/app-vpn.jpg) | Приложения |
+| [apps/vpn-shop/android/app/src/main/assets/banners/uk/app-vpn.jpg](../apps/vpn-shop/android/app/src/main/assets/banners/uk/app-vpn.jpg) | Приложения |
 | [apps/vpn-shop/android/app/src/main/assets/default_layout.json](../apps/vpn-shop/android/app/src/main/assets/default_layout.json) | Приложения |
 | [apps/vpn-shop/android/app/src/main/assets/l10n.json](../apps/vpn-shop/android/app/src/main/assets/l10n.json) | Приложения |
 | [apps/vpn-shop/android/app/src/main/java/shop/remnawave/user/MainActivity.kt](../apps/vpn-shop/android/app/src/main/java/shop/remnawave/user/MainActivity.kt) | Приложения |
@@ -1107,6 +1109,7 @@
 | [docs/releases/client-v1.10.4.md](../docs/releases/client-v1.10.4.md) | Документация |
 | [docs/releases/mobile-v3.9.2-3920-client-v1.10.3-1103.md](../docs/releases/mobile-v3.9.2-3920-client-v1.10.3-1103.md) | Документация |
 | [docs/releases/mobile-v3.9.3-3930-client-v1.10.4-1104.md](../docs/releases/mobile-v3.9.3-3930-client-v1.10.4-1104.md) | Документация |
+| [docs/releases/mobile-v3.9.4-3940-client-v1.10.4-1104.md](../docs/releases/mobile-v3.9.4-3940-client-v1.10.4-1104.md) | Документация |
 | [docs/requirements/register.json](../docs/requirements/register.json) | Документация |
 | [docs/requirements/status.json](../docs/requirements/status.json) | Документация |
 | [docs/ru/ACCOUNT_MERGE_CURRENT.md](../docs/ru/ACCOUNT_MERGE_CURRENT.md) | Документация |
@@ -1914,6 +1917,7 @@
 | [scripts/masque-selfcheck.sh](../scripts/masque-selfcheck.sh) | Эксплуатация и релиз |
 | [scripts/mobile/apk-signer-digest.py](../scripts/mobile/apk-signer-digest.py) | Эксплуатация и релиз |
 | [scripts/mobile/build-xray-aar.sh](../scripts/mobile/build-xray-aar.sh) | Эксплуатация и релиз |
+| [scripts/mobile/capture-vpn-locales.py](../scripts/mobile/capture-vpn-locales.py) | Эксплуатация и релиз |
 | [scripts/mobile/check-apk-version.py](../scripts/mobile/check-apk-version.py) | Эксплуатация и релиз |
 | [scripts/mobile/client-ktlint.sh](../scripts/mobile/client-ktlint.sh) | Эксплуатация и релиз |
 | [scripts/mobile/client-ui-e2e.sh](../scripts/mobile/client-ui-e2e.sh) | Эксплуатация и релиз |
