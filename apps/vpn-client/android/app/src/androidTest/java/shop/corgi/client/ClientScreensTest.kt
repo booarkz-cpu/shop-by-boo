@@ -102,7 +102,7 @@ class ClientScreensTest {
 
     @Test fun subscriptionRedirectAndCertificateFailureAreVisibleOnTheProviderCard() {
         val store = Store(context)
-        store.settings = store.settings.copy(updateOnLaunch = false, autoUpdate = false, sendHwid = false)
+        store.settings = store.settings.copy(updateOnLaunch = false, autoUpdate = false, autoUpdateApp = false, sendHwid = false)
         val identity = HeldCertificate.Builder().addSubjectAlternativeName("127.0.0.1").build()
         val serverTls = HandshakeCertificates.Builder().heldCertificate(identity).build()
         val clientTls = HandshakeCertificates.Builder().addTrustedCertificate(identity.certificate).build()

@@ -28,9 +28,9 @@ import org.junit.Before
 import org.junit.Test
 import shop.corgi.client.core.Backup
 import shop.corgi.client.core.Capped
-import shop.corgi.client.core.tr
 import shop.corgi.client.core.Profile
 import shop.corgi.client.core.Settings
+import shop.corgi.client.core.tr
 
 /** Keystore failures are injected. No device and no claim that a phone lost data. */
 class VaultFailureTest {
@@ -106,7 +106,9 @@ class VaultFailureTest {
                 ProxySelector.setDefault(object : ProxySelector() {
                     override fun select(uri: URI): List<Proxy> = if (uri.toString() == url) {
                         listOf(Proxy(Proxy.Type.HTTP, address))
-                    } else previous?.select(uri) ?: listOf(Proxy.NO_PROXY)
+                    } else {
+                        previous?.select(uri) ?: listOf(Proxy.NO_PROXY)
+                    }
                     override fun connectFailed(uri: URI, addr: SocketAddress, error: IOException) {
                         previous?.connectFailed(uri, addr, error)
                     }
@@ -136,8 +138,11 @@ class VaultFailureTest {
             server.start(InetAddress.getByName("127.0.0.1"), 0)
             val original = HttpsURLConnection.getDefaultSSLSocketFactory()
             try {
-                if (trusted) HttpsURLConnection.setDefaultSSLSocketFactory(
-                    HandshakeCertificates.Builder().addTrustedCertificate(certificate.certificate).build().sslSocketFactory())
+                if (trusted) {
+                    HttpsURLConnection.setDefaultSSLSocketFactory(
+                        HandshakeCertificates.Builder().addTrustedCertificate(certificate.certificate).build().sslSocketFactory()
+                    )
+                }
                 test(server, "https://127.0.0.1:${server.port}")
             } finally {
                 if (trusted) HttpsURLConnection.setDefaultSSLSocketFactory(original)
@@ -168,15 +173,21 @@ class VaultFailureTest {
             server.enqueue(MockResponse().setResponseCode(503))
             val store = Store(prefs)
             store.settings = store.settings.copy(sendHwid = false)
-            val profile = store.add("$base/private-subscription").copy(
-                links = listOf("trojan://previous@node.example.invalid:443#Saved"), updatedAt = 12345)
+            val profile = store.add(
+                "$base/private-subscription"
+            ).copy(links = listOf("trojan://previous@node.example.invalid:443#Saved"), updatedAt = 12345)
             store.replace(profile)
             store.activeServer = "0"
             val result = store.update(profile)
             assertEquals(0, server.requestCount)
-            assertEquals(tr("Не удалось подтвердить TLS-соединение. Проверьте адрес и сертификат сервера подписки.",
-                "Could not verify the TLS connection. Check the subscription server address and certificate.",
-                "Не вдалося підтвердити TLS-з’єднання. Перевірте адресу й сертифікат сервера підписки."), result.error)
+            assertEquals(
+                tr(
+                    "Не удалось подтвердить TLS-соединение. Проверьте адрес и сертификат сервера подписки.",
+                    "Could not verify the TLS connection. Check the subscription server address and certificate.",
+                    "Не вдалося підтвердити TLS-з’єднання. Перевірте адресу й сертифікат сервера підписки."
+                ),
+                result.error
+            )
             assertEquals(1, result.failures)
             assertTrue(result.triedAt > profile.updatedAt)
             assertEquals(profile, result.copy(error = "", failures = 0, triedAt = 0))

@@ -4390,9 +4390,11 @@
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Links.kt",
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/LinksTest.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/SubInfo.kt",
-      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt"
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/ClientApp.kt",
+      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt"
     ],
-    "note": "Пустой список, неизвестный протокол, неверный формат, недоступный адрес, ошибка HTTP и TLS оставляют прежние серверы и показывают причину; с 1.9.8 ответ больше 8 МБ не читается. Истёкшая подписка показывается по заголовку подписки. При импорте и обновлении точные повторы ссылок и одинаковые полные конфигурации Xray JSON удаляются внутри одной подписки. Порядок первых записей сохраняется. Если выбранная запись сохранилась, клиент сопоставляет её со свежим списком. Отдельная приёмка перенаправлений и ошибок сертификата TLS остаётся открытой.",
+    "note": "Обновление подписки на JVM проверено по HTTPS с локальным провайдером. Относительное перенаправление ведёт к действительному ответу. Отказ TLS показывает причину, пустой или некорректный ответ, неизвестный протокол, HTTP 404, недоступный адрес и поток больше 8 МиБ сохраняют прежние серверы и выбор. Истёкший срок виден по заголовку провайдера, в том числе при пустом ответе. При импорте ссылок и полных конфигураций Xray JSON точные повторы удаляются в пределах одной подписки. Ожидает прогона инструментальный тест Android с системным TLS, хранилищем профилей и карточкой провайдера.",
     "platforms": "Android client"
   },
   "REQ-CLIENT-0017": {
