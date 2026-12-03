@@ -25,6 +25,7 @@ type Detail = Incident & {
 };
 type Request = (path: string, options?: RequestInit) => Promise<any>;
 type Msg = (value: string) => string;
+type WriteState = {busy: boolean; setBusy: (busy: boolean) => void};
 
 function AlertKeys({value, onChange, request, msg}: {value: string[]; onChange: (value: string[]) => void; request: Request; msg: Msg}) {
   const [open, setOpen] = useState<Alert[]>([]);
@@ -56,12 +57,11 @@ function AlertKeys({value, onChange, request, msg}: {value: string[]; onChange: 
 
 const cleanKeys = (values: string[]) => Array.from(new Set(values.map(value => value.trim()).filter(Boolean)));
 
-function NewIncident({request, onCreated, msg}: {request: Request; onCreated: (id: number) => void; msg: Msg}) {
+function NewIncident({request, onCreated, msg, busy, setBusy}: {request: Request; onCreated: (id: number) => void; msg: Msg} & WriteState) {
   const [severity, setSeverity] = useState("high");
   const [category, setCategory] = useState("manual");
   const isPublic = category.trim() === "service";
   const [alerts, setAlerts] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,16 +98,15 @@ function NewIncident({request, onCreated, msg}: {request: Request; onCreated: (i
   </form>;
 }
 
-function RecordForm({detail, request, onSaved, reload, msg}: {
+function RecordForm({detail, request, onSaved, reload, msg, busy, setBusy}: {
   detail: Detail; request: Request; onSaved: (detail: Detail) => void; reload: () => void; msg: Msg;
-}) {
+} & WriteState) {
   const [stage, setStage] = useState<Stage>(detail.stage);
   const [owner, setOwner] = useState(detail.owner || "");
   const [impact, setImpact] = useState(detail.impact || "");
   const [alerts, setAlerts] = useState(detail.related_alerts.map(alert => alert.key));
   const [postmortem, setPostmortem] = useState(detail.postmortem || "");
   const [action, setAction] = useState("");
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [conflict, setConflict] = useState(false);
   const current = stages.indexOf(detail.stage);
@@ -149,7 +148,9 @@ function RecordForm({detail, request, onSaved, reload, msg}: {
   </form>;
 }
 
-function RecordView({id, request, onSaved, msg}: {id: number; request: Request; onSaved: (row: Incident) => void; msg: Msg}) {
+function RecordView({id, request, onSaved, msg, busy, setBusy}: {
+  id: number; request: Request; onSaved: (row: Incident) => void; msg: Msg;
+} & WriteState) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -184,7 +185,7 @@ function RecordView({id, request, onSaved, msg}: {id: number; request: Request; 
         {entry.action && <p translate="no">{entry.action}</p>}
       </li>)}</ol>
     </section>
-    <RecordForm key={detail.revision} detail={detail} request={request} msg={msg} reload={reload}
+    <RecordForm key={detail.revision} detail={detail} request={request} msg={msg} reload={reload} busy={busy} setBusy={setBusy}
       onSaved={record => {setDetail(record); onSaved(record);}}/>
   </>;
 }
@@ -192,6 +193,7 @@ function RecordView({id, request, onSaved, msg}: {id: number; request: Request; 
 export function Incidents({rows, request}: {rows: Incident[]; request: Request}) {
   const {lang} = useLang();
   const msg: Msg = value => translate(lang, value);
+  const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<number | "new" | null>(null);
   const [changed, setChanged] = useState<Map<number, Incident>>(new Map());
   const remember = useCallback((row: Incident) => setChanged(prior => new Map(prior).set(row.id, row)), []);
@@ -201,9 +203,9 @@ export function Incidents({rows, request}: {rows: Incident[]; request: Request})
   }
   const items = Array.from(indexed.values()).sort((left, right) => right.id - left.id);
   if (selected !== null) return <div>
-    <button type="button" onClick={() => setSelected(null)}>{msg("К списку инцидентов")}</button>
-    {selected === "new" ? <NewIncident request={request} onCreated={setSelected} msg={msg}/>
-      : <RecordView key={selected} id={selected} request={request} onSaved={remember} msg={msg}/>}
+    <button type="button" disabled={busy} onClick={() => setSelected(null)}>{msg("К списку инцидентов")}</button>
+    {selected === "new" ? <NewIncident request={request} onCreated={setSelected} msg={msg} busy={busy} setBusy={setBusy}/>
+      : <RecordView key={selected} id={selected} request={request} onSaved={remember} msg={msg} busy={busy} setBusy={setBusy}/>}
   </div>;
   return <section className="card">
     <div className="toolbar"><h3>{msg("Центр инцидентов")}</h3>

@@ -38,20 +38,37 @@ test("the incident card keeps the operator's record, all six stages and conflict
   await page.getByLabel("Выполненное действие", {exact: true}).fill("Черновик действия");
   await page.getByRole("button", {name: "Сохранить изменения"}).click();
   await expect(page.locator("form").getByRole("alert")).toBeVisible();
+  const back = page.getByRole("button", {name: "К списку инцидентов"});
+  await expect(back).toBeEnabled();
   await expect(page.getByLabel("Выполненное действие", {exact: true})).toHaveValue("Черновик действия");
   await page.getByRole("button", {name: "Загрузить актуальную карточку"}).click();
   await expect(page.getByLabel("Ответственный", {exact: true})).toHaveValue("дежурный");
   await expect(page.getByRole("listitem").filter({hasText: "Изменённые поля · Ответственный"})).toBeVisible();
+  let backDisabledDuringFinalSave = false;
   for (const next of ["Принят в работу", "Расследуется", "Последствия смягчены", "Устранён", "Разбор завершён"]) {
     await stage.click();
     await page.getByRole("option", {name: next, exact: true}).click();
     const note = "Действие — " + next;
     await page.getByLabel("Выполненное действие", {exact: true}).fill(note);
-    if (next === "Разбор завершён") await page.getByLabel("Разбор инцидента", {exact: true}).fill("Добавили проверку задержки.");
+    if (next === "Разбор завершён") {
+      await page.getByLabel("Разбор инцидента", {exact: true}).fill("Добавили проверку задержки.");
+      await page.route(`**/api/admin/v41/incidents/${id}`, async route => {
+        if (route.request().method() === "PATCH") backDisabledDuringFinalSave = await back.isDisabled();
+        await route.continue();
+      }, {times: 1});
+    }
+    const saved = page.waitForResponse(response =>
+      new URL(response.url()).pathname === `/api/admin/v41/incidents/${id}` && response.request().method() === "PATCH");
     await page.getByRole("button", {name: "Сохранить изменения"}).click();
-    await expect(page.getByText(note, {exact: true})).toBeVisible();
+    const response = await saved;
+    expect(response.status()).toBe(200);
+    const record = await response.json();
+    expect(record.timeline.at(-1)).toMatchObject({action: note});
+    await expect(page.getByRole("listitem").getByText(note, {exact: true})).toBeVisible();
   }
-  await page.getByRole("button", {name: "К списку инцидентов"}).click();
+  expect(backDisabledDuringFinalSave).toBe(true);
+  await expect(back).toBeEnabled();
+  await back.click();
   await page.getByRole("button", {name: `#${id} · ${title}`}).click();
   await expect(page.getByLabel("Разбор инцидента", {exact: true})).toHaveValue("Добавили проверку задержки.");
   await expect(page.getByRole("listitem").filter({hasText: "Действие —"})).toHaveCount(5);
