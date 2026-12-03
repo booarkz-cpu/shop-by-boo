@@ -114,3 +114,24 @@ test('the owner creates the Lucy tariffs and the trial is offered on Lucy Mini o
   await lucy.getByRole('button', {name: 'Пробный период на любом тарифе'}).click();
   await expect(lucy.getByRole('button', {name: 'Пробный период на любом тарифе'})).toHaveCount(0);
 });
+
+test('request the trial length shown when the public settings are unavailable', async ({page}) => {
+  await customer(page);
+  await page.route('**/api/public/config', route => route.abort('failed'));
+  const sale = {id: 12, name: 'Lucy Max', price: 300, duration_days: 30, device_limit: 2, traffic_limit_gb: null};
+  await page.route('**/api/plans', route => route.fulfill({json: [sale]}));
+  await page.route('**/api/me/trial', route => route.fulfill({json: {ok: true}}));
+  const mini = {id: 7, name: 'Lucy Mini', days: 30, device_limit: 1, traffic_limit_gb: null};
+  for (const [plan, expectedDays] of [[{...mini, effective_days: 6}, 6], [mini, 3], [null, 3]] as const) {
+    await page.route('**/api/public/trial', route => route.fulfill({json: {plan}}));
+    await page.reload();
+    await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Пробный период/}).click();
+    const card = page.getByRole('article').filter({has: page.getByRole('heading', {name: plan?.name ?? sale.name})});
+    await expect(card).toContainText(plan ? `${expectedDays} дн. бесплатно` : `${expectedDays} дней бесплатно`);
+    const submitted = page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/api/me/trial');
+    await card.getByRole('button', {name: 'Активировать пробный период'}).click();
+    expect((await submitted).postDataJSON()).toEqual({plan_id: plan?.id ?? sale.id, days: expectedDays});
+    await expect(page.getByText('Пробный период активирован', {exact: true})).toBeVisible();
+    await page.unroute('**/api/public/trial');
+  }
+});
