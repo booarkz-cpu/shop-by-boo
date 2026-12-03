@@ -11,13 +11,13 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **230** — 35.0%.
+- Подтверждено (`PASS`): **231** — 35.2%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 230 | Проверено, доказательство указано |
+| `PASS` | 231 | Проверено, доказательство указано |
 | `PARTIAL` | 252 | Сделано частично, остаток описан |
-| `NOT_IMPLEMENTED` | 22 | Функции нет |
+| `NOT_IMPLEMENTED` | 21 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
 | `NOT_TESTED` | 151 | Ещё не сверено с кодом |
@@ -41,7 +41,7 @@
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 |
 | Документация | 38 | 28 | 5 | 0 | 4 |
-| Аудит, тесты, скриншоты | 69 | 24 | 9 | 0 | 35 |
+| Аудит, тесты, скриншоты | 69 | 25 | 9 | 0 | 35 |
 | Безопасность | 15 | 8 | 6 | 0 | 1 |
 | Архитектура | 20 | 12 | 7 | 0 | 0 |
 | Производительность и стоимость | 7 | 1 | 4 | 0 | 0 |
@@ -136,7 +136,7 @@
 ### REQ-GOV-0012 — `NOT_TESTED`
 
 - Источник: Часть I → State Tracking → Files (строка 908). Продукт: Все три.
-- Названные файлы: `AUTOMATION_LOG.md` — есть (`docs/AUTOMATION_LOG.md`); `IMPLEMENTATION_STATUS.md` — есть (`docs/ru/new/IMPLEMENTATION_STATUS.md`); `KNOWN_LIMITATIONS.md` — есть (`docs/ru/new/KNOWN_LIMITATIONS.md`); `MASTER_ROADMAP.md` — нет; `docs/ADMIN_FEATURE_PARITY_MATRIX.md` — нет; `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` — есть (`docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`); `docs/AUTO_SELECTION.md` — есть (`docs/AUTO_SELECTION.md`); `docs/CODE_REUSE_REGISTER.md` — есть (`docs/CODE_REUSE_REGISTER.md`); `docs/MASQUE_IMPLEMENTATION_REPORT.md` — есть (`docs/MASQUE_IMPLEMENTATION_REPORT.md`); `docs/PAYMENT_TESTING.md` — есть (`docs/ru/new/PAYMENT_TESTING.md`); `docs/PROJECT_BALANCED_DEVELOPMENT.md` — нет; `docs/PROJECT_COMPLETION_MATRIX.md` — нет; `docs/PROJECT_WORKLOAD_MATRIX.md` — нет; `docs/REFERENCE_REPOSITORIES.md` — есть (`docs/REFERENCE_REPOSITORIES.md`); `docs/SCREENSHOT_COVERAGE.md` — нет.
+- Названные файлы: `AUTOMATION_LOG.md` — есть (`docs/AUTOMATION_LOG.md`); `IMPLEMENTATION_STATUS.md` — есть (`docs/ru/new/IMPLEMENTATION_STATUS.md`); `KNOWN_LIMITATIONS.md` — есть (`docs/ru/new/KNOWN_LIMITATIONS.md`); `MASTER_ROADMAP.md` — нет; `docs/ADMIN_FEATURE_PARITY_MATRIX.md` — нет; `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` — есть (`docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`); `docs/AUTO_SELECTION.md` — есть (`docs/AUTO_SELECTION.md`); `docs/CODE_REUSE_REGISTER.md` — есть (`docs/CODE_REUSE_REGISTER.md`); `docs/MASQUE_IMPLEMENTATION_REPORT.md` — есть (`docs/MASQUE_IMPLEMENTATION_REPORT.md`); `docs/PAYMENT_TESTING.md` — есть (`docs/ru/new/PAYMENT_TESTING.md`); `docs/PROJECT_BALANCED_DEVELOPMENT.md` — нет; `docs/PROJECT_COMPLETION_MATRIX.md` — нет; `docs/PROJECT_WORKLOAD_MATRIX.md` — нет; `docs/REFERENCE_REPOSITORIES.md` — есть (`docs/REFERENCE_REPOSITORIES.md`); `docs/SCREENSHOT_COVERAGE.md` — есть (`docs/SCREENSHOT_COVERAGE.md`).
 
 > IMPLEMENTATION_STATUS.md; MASTER_ROADMAP.md; AUTOMATION_LOG.md; KNOWN_LIMITATIONS.md; docs/ADMIN_FEATURE_PARITY_MATRIX.md; docs/SCREENSHOT_COVERAGE.md; docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md; docs/PROJECT_BALANCED_DEVELOPMENT.md; docs/PROJECT_WORKLOAD_MATRIX.md; docs/PROJECT_COMPLETION_MATRIX.md; docs/MASQUE_IMPLEMENTATION_REPORT.md; docs/CODE_REUSE_REGISTER.md; docs/REFERENCE_REPOSITORIES.md; docs/PAYMENT_TESTING.md; docs/AUTO_SELECTION.md.
 
@@ -4559,12 +4559,13 @@
 
 > Скриншоты настоящие, из запущенного приложения, актуальные и привязанные к версии. Не генерировать фальшивые скриншоты и не использовать макеты как доказательство. Проверять desktop/mobile, адаптивность, loading, ошибки, успешные операции, доступность элементов, отсутствие чёрных и пустых экранов.
 
-### REQ-QA-0021 — `NOT_IMPLEMENTED`
+### REQ-QA-0021 — `PASS`
 
 - Источник: Часть I → Screenshot Coverage → Document (строка 840). Продукт: Все три.
 - Платформы: all products.
-- Названные файлы: `docs/SCREENSHOT_COVERAGE.md` — нет.
-- Примечание: docs/SCREENSHOT_COVERAGE.md ещё нет.
+- Названные файлы: `docs/SCREENSHOT_COVERAGE.md` — есть (`docs/SCREENSHOT_COVERAGE.md`).
+- Доказательство: `docs/SCREENSHOT_COVERAGE.md`; `scripts/audit/check_screenshots.py`; `tests/test_screenshots.py`; `scripts/audit/run_full_audit.py`.
+- Примечание: Реестр сопоставляет сохранённые изображения с продуктами и сценариями, сверяет размеры и SHA-256, перечисляет побайтные дубликаты и ограничения. Самостоятельные требования к визуальным сценариям и метаданным каждой съёмки оцениваются отдельно.
 
 > docs/SCREENSHOT_COVERAGE.md
 
@@ -4587,7 +4588,7 @@
 
 - Источник: Часть I → Audit Automation → Scripts (строка 885). Продукт: Все три.
 - Платформы: all products.
-- Названные файлы: `check_admin_parity.py` — нет; `check_android_client.py` — нет; `check_api_contracts.py` — нет; `check_auto_selection.py` — нет; `check_backup_restore.py` — нет; `check_balanced_development.py` — нет; `check_dependencies.py` — нет; `check_doc_links.py` — есть (`scripts/check-doc-links.py`); `check_docker.py` — нет; `check_documentation.py` — нет; `check_installation.py` — нет; `check_ios_client.py` — нет; `check_licenses.py` — нет; `check_masque_support.py` — нет; `check_migration_integrity.py` — нет; `check_mobile_builds.py` — нет; `check_mobile_ui.py` — нет; `check_node_maintenance.py` — нет; `check_node_provisioning.py` — нет; `check_payments.py` — нет; `check_products_separation.py` — нет; `check_protocol_repair.py` — нет; `check_release_artifacts.py` — нет; `check_remnawave.py` — нет; `check_repository_monorepo.py` — нет; `check_requirements.py` — нет; `check_runtime_placeholders.py` — есть (`scripts/check-runtime-placeholders.py`); `check_screenshots.py` — нет; `check_secrets.py` — нет; `check_server_security.py` — нет; `check_status_page.py` — нет; `check_tests.py` — нет; `check_vpn_protocols.py` — нет; `generate_audit_report.py` — нет; `generate_checklist.py` — нет; `generate_project_map.py` — есть (`scripts/generate-project-map.py`); `run_full_audit.py` — есть (`scripts/audit/run_full_audit.py`).
+- Названные файлы: `check_admin_parity.py` — нет; `check_android_client.py` — нет; `check_api_contracts.py` — нет; `check_auto_selection.py` — нет; `check_backup_restore.py` — нет; `check_balanced_development.py` — нет; `check_dependencies.py` — нет; `check_doc_links.py` — есть (`scripts/check-doc-links.py`); `check_docker.py` — нет; `check_documentation.py` — нет; `check_installation.py` — нет; `check_ios_client.py` — нет; `check_licenses.py` — нет; `check_masque_support.py` — нет; `check_migration_integrity.py` — нет; `check_mobile_builds.py` — нет; `check_mobile_ui.py` — нет; `check_node_maintenance.py` — нет; `check_node_provisioning.py` — нет; `check_payments.py` — нет; `check_products_separation.py` — нет; `check_protocol_repair.py` — нет; `check_release_artifacts.py` — нет; `check_remnawave.py` — нет; `check_repository_monorepo.py` — нет; `check_requirements.py` — нет; `check_runtime_placeholders.py` — есть (`scripts/check-runtime-placeholders.py`); `check_screenshots.py` — есть (`scripts/audit/check_screenshots.py`); `check_secrets.py` — нет; `check_server_security.py` — нет; `check_status_page.py` — нет; `check_tests.py` — нет; `check_vpn_protocols.py` — нет; `generate_audit_report.py` — нет; `generate_checklist.py` — нет; `generate_project_map.py` — есть (`scripts/generate-project-map.py`); `run_full_audit.py` — есть (`scripts/audit/run_full_audit.py`).
 - Доказательство: `scripts/audit/run_full_audit.py`; `.github/workflows/autonomous-audit.yml`; `tests/test_full_audit.py`; `docs/AUTONOMOUS_AUDIT.md`.
 - Примечание: Добавлен run_full_audit.py: выполняет семь существующих проверок реальных условий и собирает полный перечень требований. Остальные специализированные проверки исходного списка не подменены; полный продуктовый аудит не завершён.
 

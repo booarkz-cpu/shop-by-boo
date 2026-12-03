@@ -196,7 +196,7 @@
 | `REQ-QA-0018` | Часть I → Screenshot Coverage → Coverage → Auto-selection; L827; `84f175995b3f` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
 | `REQ-QA-0019` | Часть I → Screenshot Coverage → Tools; L832; `7b5f38c84bc2` | `PASS` | `apps/lucy-admin/web/e2e` | `.github/workflows/ci.yml`; `.github/workflows/android-client.yml` | Не сопоставлено | Не сопоставлен |
 | `REQ-QA-0020` | Часть I → Screenshot Coverage → Rules; L836; `5705266273ad` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
-| `REQ-QA-0021` | Часть I → Screenshot Coverage → Document; L840; `d3015c11265c` | `NOT_IMPLEMENTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
+| `REQ-QA-0021` | Часть I → Screenshot Coverage → Document; L840; `d3015c11265c` | `PASS` | Не сопоставлено | `scripts/audit/check_screenshots.py`; `tests/test_screenshots.py`; `scripts/audit/run_full_audit.py` | `docs/SCREENSHOT_COVERAGE.md` | Не сопоставлен |
 | `REQ-QA-0022` | Часть I → Screenshot Coverage → Metadata; L844; `3247d471c9bb` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
 | `REQ-GOV-0005` | Часть I → Balanced Development → Rule; L851; `2874de9abda0` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
 | `REQ-GOV-0006` | Часть I → Balanced Development → Documents; L855; `c6d1b86c66c9` | `NOT_IMPLEMENTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
