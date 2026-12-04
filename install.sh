@@ -2,7 +2,7 @@
 #
 # Remnawave VPN Shop — one-step installer / установка в один шаг
 #
-#   curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v28/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.2.0/install.sh -o shop-install.sh && sudo env BRANCH=v29.2.0 bash shop-install.sh
 #
 # Этот файл готовит Docker и исходники, затем передаёт управление
 # infrastructure/deployment/install-vps.sh. Все операторские данные вводятся там.
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 REPO_URL="${REPO_URL:-https://github.com/booarkz-cpu/shop-by-boo.git}"
-BRANCH="${BRANCH:-v29.1.0}"
+BRANCH="${BRANCH:-v29.2.0}"
 SOURCE_DIR="${SOURCE_DIR:-/opt/vpn-shop-src}"
 
 if [[ $EUID -ne 0 ]]; then

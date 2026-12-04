@@ -1,6 +1,6 @@
 # Установка: от нуля до продакшена
 
-Пошаговая инструкция для дистрибутива `v29.1.0` (runtime/API `21.5.1`, миграция магазина `0094_store_subscriptions`, Support Pro `0009`). Она собирает в одном месте то, что подробно описано в [руководстве по запуску](ru/LAUNCH_GUIDE.md), [инструкции production](ru/PRODUCTION_CURRENT.md) и [30 инструкциях по модулям](ru/modules/README.md). Если что-то здесь расходится с ними, верны они.
+Пошаговая инструкция для дистрибутива `v29.2.0` (runtime/API `21.5.1`, миграция магазина `0095_incident_workflow`, Support Pro `0009`). Она собирает в одном месте то, что подробно описано в [руководстве по запуску](ru/LAUNCH_GUIDE.md), [инструкции production](ru/PRODUCTION_CURRENT.md) и [30 инструкциях по модулям](ru/modules/README.md). Если что-то здесь расходится с ними, верны они.
 
 С телефона на Android (через Termux, пошагово для новичка) — [TERMUX_GUIDE.md](ru/new/TERMUX_GUIDE.md).
 Если сервер потерян целиком — порядок полного восстановления и классы данных: [DISASTER_RECOVERY.md](ru/DISASTER_RECOVERY.md).
@@ -79,8 +79,8 @@ AAAA добавляйте только если IPv6 действительно 
 ## 4. Установка одной командой
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.1.0/install.sh -o /root/shop-install.sh \
-  && BRANCH=v29.1.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.2.0/install.sh -o /root/shop-install.sh \
+  && BRANCH=v29.2.0 bash /root/shop-install.sh
 ```
 
 Что делает установщик (`install.sh` → `infrastructure/deployment/install-vps.sh`):
@@ -95,7 +95,7 @@ curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.1.0/ins
 Ручная установка без установщика:
 
 ```bash
-git clone --branch v29.1.0 https://github.com/booarkz-cpu/shop-by-boo.git /opt/vpn-shop
+git clone --branch v29.2.0 https://github.com/booarkz-cpu/shop-by-boo.git /opt/vpn-shop
 cd /opt/vpn-shop
 cp .env.example .env            # заполните (раздел 5)
 python3 scripts/harden-env.py   # сгенерирует недостающие секреты (значения не печатаются)
@@ -142,7 +142,7 @@ docker compose up -d
 При старте `backend` выполняет `alembic upgrade head`. Отдельный контейнер `support_migrate` запускает `python -m app.migrate` для базы поддержки. В стандартном стеке после миграции проверьте обе базы.
 
 ```bash
-docker compose exec -T backend alembic current     # 0094_store_subscriptions (head)
+docker compose exec -T backend alembic current     # 0095_incident_workflow (head)
 docker compose exec -T support_db psql -U support -d support -Atc 'SELECT version_num FROM alembic_version;'  # 0009
 ```
 
@@ -176,7 +176,7 @@ bash scripts/doctor.sh                       # здоровье API и отве�
 
 ```bash
 bash /opt/vpn-shop/scripts/backup.sh
-sudo env APP_DIR=/opt/vpn-shop RELEASE_TAG=v29.1.0 bash /opt/vpn-shop/scripts/update-from-github.sh
+sudo env APP_DIR=/opt/vpn-shop RELEASE_TAG=v29.2.0 bash /opt/vpn-shop/scripts/update-from-github.sh
 ```
 
 Скрипт скачивает архив выпуска, сверяет SHA-256 и манифест, делает копию, собирает образы, применяет миграции и проверяет здоровье ([регламент](ru/DISTRIBUTION_UPGRADE_CURRENT.md)).

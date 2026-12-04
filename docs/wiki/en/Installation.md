@@ -13,8 +13,8 @@ dig +short api.example.com
 ## Install the published version
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.1.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v29.1.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.2.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.2.0 bash /root/shop-install.sh
 ```
 
 Run the commands in your SSH session. The installer prompts for domains and credentials, creates `.env` and starts the services. The default installation directory is `/opt/vpn-shop`. When configuring UFW, the installer accounts for the SSH port and adds rules for TCP 80/443 and UDP 443.

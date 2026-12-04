@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.audit.check_release_readiness import FLAGS, PUBLISHED_TAG, inspect, main  # noqa: E402
 
 
-def write(root, *, state="PASS", flags=True, evidence=True, tag="v29.2.0"):
+def write(root, *, state="PASS", flags=True, evidence=True, tag="v999.0.0"):
     path = root / "docs/requirements"
     path.mkdir(parents=True, exist_ok=True)
     (path / "register.json").write_text(json.dumps([{"id": "REQ-QA-0001"}]), encoding="utf-8")
