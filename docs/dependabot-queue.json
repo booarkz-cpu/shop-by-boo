@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-07T03:30:49.809Z",
+  "updatedAt": "2026-12-07T03:58:32.087Z",
   "active": null,
   "deferred": [
     {
@@ -102,6 +102,58 @@
       "ecosystem": "pip",
       "security": false,
       "createdAt": "2026-12-07T03:30:48Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 572,
+      "ref": "dependabot/pip/services/backend/cryptography-51.0.0",
+      "sha": "35824b15aaebc81fae740b0d062477d4144f1c6d",
+      "title": "build(deps): bump cryptography from 50.0.2 to 51.0.0 in /services/backend",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-12-07T03:30:56Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 573,
+      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-d7b9b8311a",
+      "sha": "dbfce36991b103966ccb59c058ba6ef376f0fc5c",
+      "title": "build(deps): bump the android-user-minor group in /apps/vpn-shop/android with 5 updates",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-07T03:33:15Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 574,
+      "ref": "dependabot/gradle/apps/lucy-admin/android/android-admin-minor-d7b9b8311a",
+      "sha": "b39b2c722076875f233eb2f547d75140080020e6",
+      "title": "build(deps): bump the android-admin-minor group in /apps/lucy-admin/android with 5 updates",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-07T03:33:57Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 575,
+      "ref": "dependabot/gradle/apps/vpn-client/android/android-client-minor-abee22dd5c",
+      "sha": "1af171f1b2e754c5aca3857c9e572c6626617896",
+      "title": "build(deps): bump the android-client-minor group in /apps/vpn-client/android with 4 updates",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-07T03:34:46Z",
       "status": "waiting",
       "attempts": 0,
       "conflicts": 0,
@@ -569,6 +621,30 @@
       "at": "2026-12-07T03:30:49.809Z",
       "action": "defer",
       "number": 571,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-07T03:58:32.087Z",
+      "action": "defer",
+      "number": 572,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-07T03:58:32.087Z",
+      "action": "defer",
+      "number": 573,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-07T03:58:32.087Z",
+      "action": "defer",
+      "number": 574,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-07T03:58:32.087Z",
+      "action": "defer",
+      "number": 575,
       "reason": "another pull request is open"
     }
   ]
