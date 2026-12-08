@@ -16,15 +16,15 @@
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
 | `PASS` | 261 | Проверено, доказательство указано |
-| `PARTIAL` | 293 | Сделано частично, остаток описан |
+| `PARTIAL` | 317 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 14 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
-| `NOT_TESTED` | 87 | Ещё не сверено с кодом |
+| `NOT_TESTED` | 63 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Правила работы и приёмка | 125 | 35 | 28 | 0 | 61 |
+| Правила работы и приёмка | 125 | 35 | 46 | 0 | 43 |
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 13 | 19 | 0 | 0 |
@@ -41,7 +41,7 @@
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 |
 | Документация | 38 | 30 | 8 | 0 | 0 |
-| Аудит, тесты, скриншоты | 69 | 25 | 18 | 0 | 26 |
+| Аудит, тесты, скриншоты | 69 | 25 | 24 | 0 | 20 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 |
 | Архитектура | 20 | 12 | 8 | 0 | 0 |
 | Производительность и стоимость | 7 | 1 | 4 | 0 | 0 |
@@ -311,15 +311,19 @@
 
 > VPN Client работает как бесплатный универсальный клиент.
 
-### REQ-GOV-0034 — `NOT_TESTED`
+### REQ-GOV-0034 — `PARTIAL`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1034). Продукт: Все три.
+- Доказательство: `services/backend/app/lucy_plans.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Lucy Mini — 1 устройство и пробные 3 дня, Lucy Max — 2, Lucy Ultra — 4; Ultra дороже за устройство магазин не принимает. Живые продажи не проводились.
 
 > VPN Shop работает как коммерческая платформа.
 
-### REQ-GOV-0035 — `NOT_TESTED`
+### REQ-GOV-0035 — `PARTIAL`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1038). Продукт: Все три.
+- Доказательство: `services/backend/app/security.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Роль admin включает ноды, возвраты, восстановление копий и пользователей. Роль viewer этого не может. Совместимость Web/Android/iOS админки этим тестом не доказана.
 
 > Lucy Admin управляет экосистемой.
 
@@ -337,15 +341,19 @@
 
 > Платёжные адаптеры имеют подтверждённые статусы.
 
-### REQ-GOV-0038 — `NOT_TESTED`
+### REQ-GOV-0038 — `PARTIAL`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1050). Продукт: Все три.
+- Доказательство: `services/backend/app/remnawave.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Клиент панели берёт адрес и токен из настроек и не печатает токен в базовом URL. Живая панель этим тестом не вызывалась.
 
 > Remnawave интегрирован.
 
-### REQ-GOV-0039 — `NOT_TESTED`
+### REQ-GOV-0039 — `PARTIAL`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1054). Продукт: Все три.
+- Доказательство: `docs/MASQUE_PANEL.md`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Документ прямо говорит, что панель Remnawave не знает MASQUE и магазин ведёт его сам. Сверка с исходниками Xray-core в этом тесте не делалась.
 
 > MASQUE исследован по реальным возможностям движков.
 
@@ -355,9 +363,11 @@
 
 > Установка и обслуживание нод проверены.
 
-### REQ-GOV-0041 — `NOT_TESTED`
+### REQ-GOV-0041 — `PARTIAL`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1062). Продукт: Все три.
+- Доказательство: `services/backend/app/rw_autoselect.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Четыре алгоритма пула собирают шаблон с запасным тегом proxy, не direct. На живых нодах пул не проверялся.
 
 > Auto-selection проверен по всем алгоритмам.
 
@@ -369,9 +379,11 @@
 
 > Backup/restore проверены.
 
-### REQ-GOV-0043 — `NOT_TESTED`
+### REQ-GOV-0043 — `PARTIAL`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1070). Продукт: Все три.
+- Доказательство: `docker-compose.yml`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Compose проверяет базу через pg_isready и backend через HTTP /health. Контейнеры здесь не запускались.
 
 > Installer и Docker работают.
 
@@ -381,9 +393,11 @@
 
 > Известные ошибки исправлены.
 
-### REQ-GOV-0045 — `NOT_TESTED`
+### REQ-GOV-0045 — `PARTIAL`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1078). Продукт: Все три.
+- Доказательство: `services/backend/app/auth_api.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: initData Mini App сверяется HMAC и отвергает подмену и просрочку. Команды бота и живой Telegram API в этом тесте не вызывались.
 
 > Telegram Bot и Mini App проверены.
 
@@ -522,15 +536,19 @@
 
 > Дополнение к предыдущим разделам. Ничего из основного документа не отменяет и не заменяет. Все нижеследующие требования обязательны, должны получить отдельные IDs в общем acceptance checklist и трассировку к исходному разделу.
 
-### REQ-GOV-0063 — `NOT_TESTED`
+### REQ-GOV-0063 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Autonomous Execution Strict → Rule (строка 1152). Продукт: Все три.
+- Доказательство: `.github/workflows/ci.yml`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: CI сам запускает pytest на pull_request. Этот прогон тоже выполнил тесты без ручного шага владельца. Не все проверки репозитория сюда входят.
 
 > Все проверки, доступные в предоставленной среде, выполнять полностью автономно, без участия пользователя.
 
-### REQ-GOV-0064 — `NOT_TESTED`
+### REQ-GOV-0064 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Autonomous Execution Strict → Rule (строка 1156). Продукт: Все три.
+- Доказательство: `.github/workflows/ci.yml`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Рутинный pytest и аудит запускаются кодом CI, а не просьбой к владельцу. Секреты касс и физические устройства по-прежнему нельзя получить из этой среды.
 
 > Не просить пользователя вручную запускать тесты, собирать логи или подтверждать рутинные безопасные действия, если это можно сделать доступными инструментами, CI, тестовым стендом или эмулятором.
 
@@ -557,9 +575,11 @@
 
 > Для routine actions использовать автономный цикл. Для необратимых, финансовых, production и destructive действий действуют ограничения безопасности основного документа.
 
-### REQ-GOV-0068 — `NOT_TESTED`
+### REQ-GOV-0068 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Expanded State Requirements → Requirement (строка 1535). Продукт: Все три.
+- Доказательство: `scripts/audit/requirements_register.py`; `docs/requirements/register.json`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: У каждого требования есть устойчивый ID, дословный текст, источник и продукт. Отдельных полей критериев и зависимостей в записи реестра нет: они остаются в исходном тексте.
 
 > Создать общий реестр требований, где у каждой задачи есть уникальный ID, дословная/смысловая исходная формулировка, источник (сообщение/скриншот/репозиторий/раздел XML), целевой продукт, модуль, критерии приёмки, зависимости, статус, evidence и история изменения.
 
@@ -579,15 +599,19 @@
 
 > Разделять IMPLEMENTED, BUILT, TESTED, VERIFIED и PRODUCTION_VERIFIED — это разные состояния.
 
-### REQ-GOV-0071 — `NOT_TESTED`
+### REQ-GOV-0071 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Expanded State Requirements → Requirement (строка 1547). Продукт: Все три.
+- Доказательство: `scripts/audit/requirements_register.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Поле платформы необязательно: реестр без него строится. Платформа указана не у каждой функции.
 
 > Для каждой функции фиксировать, на какой платформе она работает: Web, Android, iOS, Telegram Bot, Mini App, backend/API, server/node.
 
-### REQ-GOV-0072 — `NOT_TESTED`
+### REQ-GOV-0072 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Expanded State Requirements → Requirement (строка 1551). Продукт: Все три.
+- Доказательство: `docs/requirements/register.json`; `scripts/audit/requirements_register.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: 657 идентификаторов уникальны, у каждого сохранены строки источника. Отдельной таблицы слияния дублей в одну каноническую задачу нет.
 
 > При объединении дублей сохранять связи всех исходных task IDs с одной канонической задачей; не терять историю и критерии.
 
@@ -793,9 +817,11 @@
 
 > 3. Кабинет, бот, Mini App, админка и VPN-клиент работают на целевых платформах.
 
-### REQ-GOV-0097 — `NOT_TESTED`
+### REQ-GOV-0097 — `PARTIAL`
 
 - Источник: Часть IV → 38. Расширенный критерий готовности к эксплуатации (строка 2466). Продукт: Все три.
+- Доказательство: `docs/PAYMENT_PROVIDER_INVENTORY.md`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Инвентарь делит кассы по статусу и прямо говорит, что ни одна не дошла до PRODUCTION_VERIFIED. Sandbox с ключами владельца не прогонялся.
 
 > 4. Платёжные интеграции разделены по статусам и проверены в sandbox; live доступность не выдумана.
 
@@ -823,9 +849,11 @@
 
 > 8. Security review не содержит неустранённых критических/высоких рисков без документированного принятия риска владельцем.
 
-### REQ-GOV-0102 — `NOT_TESTED`
+### REQ-GOV-0102 — `PARTIAL`
 
 - Источник: Часть IV → 38. Расширенный критерий готовности к эксплуатации (строка 2471). Продукт: Все три.
+- Доказательство: `.github/workflows/ci.yml`; `release-manifest.template.json`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: CI запускает тесты, а манифест держит production_ready и signed ложными. Полный набор релизных артефактов этого коммита не публиковался.
 
 > 9. CI/CD и релизные артефакты проверены.
 
@@ -855,9 +883,11 @@
 
 > 13. Все скриншоты — реальные, привязанные к версии и тестовому сценарию.
 
-### REQ-GOV-0107 — `NOT_TESTED`
+### REQ-GOV-0107 — `PARTIAL`
 
 - Источник: Часть IV → 38. Расширенный критерий готовности к эксплуатации (строка 2476). Продукт: Все три.
+- Доказательство: `scripts/audit/check_screenshots.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Проверка отвергает байты, которые не являются PNG. Обход всех экранов на фиктивные кнопки в этом тесте не делался.
 
 > 14. Нет фиктивных экранов, кнопок, данных, метрик или отчётов.
 
@@ -881,9 +911,11 @@
 
 > Финальный отчёт должен содержать:
 
-### REQ-GOV-0111 — `NOT_TESTED`
+### REQ-GOV-0111 — `PARTIAL`
 
 - Источник: Часть IV → 40. Обязательный финальный ответ владельцу (строка 2486). Продукт: Все три.
+- Доказательство: `docs/PROJECT_BALANCED_DEVELOPMENT.md`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Документ равного развития называет три продукта и их разные проверки. Это не финальный отчёт релиза.
 
 > - краткий итог по каждому из трёх продуктов;
 
@@ -938,15 +970,19 @@
 
 > - как установить, обновить и восстановить систему;
 
-### REQ-GOV-0120 — `NOT_TESTED`
+### REQ-GOV-0120 — `PARTIAL`
 
 - Источник: Часть IV → 40. Обязательный финальный ответ владельцу (строка 2495). Продукт: Все три.
+- Доказательство: `docs/KNOWN_LIMITATIONS.md`; `docs/IMPLEMENTATION_STATUS.md`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Блокеры названы с ID. Полный список несверенных требований остаётся в реестре, а не в одном финальном отчёте.
 
 > - нерешённые задачи с ID и причиной;
 
-### REQ-GOV-0121 — `NOT_TESTED`
+### REQ-GOV-0121 — `PARTIAL`
 
 - Источник: Часть IV → 40. Обязательный финальный ответ владельцу (строка 2496). Продукт: Все три.
+- Доказательство: `docs/KNOWN_LIMITATIONS.md`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: REQ-INFRA-0026 и REQ-PAY-0025 перечислены как внешние блокировки. Не каждый секрет и не каждое устройство расписаны отдельной строкой.
 
 > - какие действия требуют внешних credentials, физического устройства, merchant approval или явного разрешения владельца;
 
@@ -4755,9 +4791,11 @@
 
 > Скрипты проверяют реальные условия, а не только наличие файлов.
 
-### REQ-QA-0028 — `NOT_TESTED`
+### REQ-QA-0028 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Product And Service Reliability → Task (строка 1473). Продукт: Все три.
+- Доказательство: `services/backend/app/main.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Без ответа базы /health возвращает ok=false, даже если процесс жив. Контейнеры admin, cabinet и bot здесь не поднимались.
 
 > Проверить, что сервисы backend, admin, cabinet и bot, даже если Docker показывает UP, действительно отвечают по HTTP/API и выполняют пользовательские сценарии.
 
@@ -4767,9 +4805,11 @@
 
 > Проверить все страницы админки и кабинета: проблема «чёрных страниц» и недоступных модулей ранее уже сообщалась.
 
-### REQ-QA-0030 — `NOT_TESTED`
+### REQ-QA-0030 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Product And Service Reliability → Task (строка 1481). Продукт: Все три.
+- Доказательство: `services/backend/app/auth_api.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Поддельная и просроченная initData отклоняются, текст ошибки не содержит токен бота. Webhook, команды и доступность Telegram API не проверялись.
 
 > Проверить Telegram Bot отдельно от статуса контейнера: webhook/polling, токен в окружении без его вывода, команды, callback, платежные сценарии и доступность Telegram API.
 
@@ -4818,9 +4858,11 @@
 
 > Обновить README с мобильными ссылками, установкой, обновлением и восстановлением.
 
-### REQ-QA-0036 — `NOT_TESTED`
+### REQ-QA-0036 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Expanded Test Matrix → Payments (строка 1508). Продукт: Все три.
+- Доказательство: `services/backend/app/payments.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Подпись RollyPay отвергает чужое тело и просроченную метку. Не у каждой кассы в этом тесте прогнаны дубль, таймаут и возврат.
 
 > Автоматические sandbox-сценарии для каждого доступного провайдера; positive/negative; duplicate webhook; invalid signature; wrong amount/currency/order; timeout; provider unavailable; retry; refund simulation; reconciliation; recurring renewal; notification retry; expired invoice; transaction replay; provider failover. Production tests только с разрешённым тестовым контуром и без несанкционированного списания.
 
@@ -4830,9 +4872,11 @@
 
 > Создание/изменение/удаление тестового пользователя; выдача и продление подписки; смена тарифа; лимит устройств; лимит трафика; expiry; отключённая нода; API timeout; повтор запроса; рассинхронизация; backup/restore; журнал.
 
-### REQ-QA-0038 — `NOT_TESTED`
+### REQ-QA-0038 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Expanded Test Matrix → Node Ops (строка 1516). Продукт: Все три.
+- Доказательство: `services/backend/app/rw_plan.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Диагностика планирует только preflight с report_only и не останавливает контейнеры. Не каждая ошибка диска, SSH и ACME прогнана.
 
 > Для каждой серверной операции: dry-run; совместимость; порт занят/свободен; SSH недоступен; sudo отсутствует; диск заполнен; DNS ошибка; ACME failure; частичная установка; повторный запуск; rollback; удаление только компонента; восстановление.
 
@@ -4891,9 +4935,11 @@
 
 > - Проверить ошибку установщика `ERROR: installation failed at line 427`.
 
-### REQ-QA-0046 — `NOT_TESTED`
+### REQ-QA-0046 — `PARTIAL`
 
 - Источник: Часть II → II.1. Дополнительные технические ошибки и проверки (строка 1568). Продукт: Все три.
+- Доказательство: `docker-compose.yml`; `services/backend/app/main.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Healthcheck backend бьёт в /health, а не только смотрит состояние контейнера. Пользовательские сценарии в поднятом Compose не выполнялись.
 
 > - Проверить `docker compose config`, volumes, networks, ports, healthchecks, статусы backend/admin/cabinet/bot и реальные пользовательские сценарии, а не только состояние контейнеров.
 
@@ -4971,9 +5017,11 @@
 
 > - Installer/upgrade/restore tests на чистых и обновляемых окружениях.
 
-### REQ-QA-0056 — `NOT_TESTED`
+### REQ-QA-0056 — `PARTIAL`
 
 - Источник: Часть IV → 34. Полная стратегия тестирования → 34.1. Уровни тестов (строка 2385). Продукт: Все три.
+- Доказательство: `services/backend/app/gateway_ops.py`; `tests/test_requirement_batch_shop_ops.py`.
+- Примечание: Сухой пересчёт очереди касс не пишет приоритеты и не делает commit. Отдельного chaos-модуля в services нет. Боевой контур не задевался.
 
 > - Chaos/failure injection только на изолированном тестовом контуре.
 
