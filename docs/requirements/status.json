@@ -3491,6 +3491,85 @@
     "platforms": "all products",
     "note": "Во время аудита формируются checklist-results.json, FULL_AUDIT_REPORT.md и отфильтрованные логи. Содержат все требования и настоящие результаты семи команд; полные продуктовые доказательства, скриншоты и все внешние связи ещё не собраны."
   },
+  "REQ-GOV-0001": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "docs/requirements/register.json",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Реестр хранит все 657 требований промпта с исходным текстом и строками. Скрипт отказывается переписать реестр, если требование пропало. Тест test_a_requirement_removed_from_the_prompt_is_refused удаляет одну строку промпта и ждёт отказ."
+  },
+  "REQ-GOV-0004": {
+    "status": "PASS",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "docs/PROJECT_COMPLETION_MATRIX.md"
+    ],
+    "platforms": "all products",
+    "note": "В правилах разработки три продукта названы равными по значимости. Матрица выполнения считает общие требования один раз и не поднимает один продукт над другими. Это правило учёта, а не утверждение, что функции трёх продуктов уже одинаково полны."
+  },
+  "REQ-GOV-0005": {
+    "status": "PASS",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md"
+    ],
+    "platforms": "all products",
+    "note": "Тот же документ: равная продуктовая значимость, а P0–P5 — только техническая срочность, риски и зависимости. Очередь каждого продукта ведётся отдельно."
+  },
+  "REQ-GOV-0012": {
+    "status": "PASS",
+    "evidence": [
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/MASTER_ROADMAP.md",
+      "docs/AUTOMATION_LOG.md",
+      "docs/KNOWN_LIMITATIONS.md",
+      "docs/ADMIN_FEATURE_PARITY_MATRIX.md",
+      "docs/SCREENSHOT_COVERAGE.md",
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "docs/PROJECT_WORKLOAD_MATRIX.md",
+      "docs/PROJECT_COMPLETION_MATRIX.md",
+      "docs/MASQUE_IMPLEMENTATION_REPORT.md",
+      "docs/CODE_REUSE_REGISTER.md",
+      "docs/REFERENCE_REPOSITORIES.md",
+      "docs/ru/new/PAYMENT_TESTING.md",
+      "docs/AUTO_SELECTION.md",
+      "scripts/audit/state_tracking.py"
+    ],
+    "platforms": "all products",
+    "note": "Все файлы учёта из строки 908 есть. Три сводки (статус, дорожная карта, ограничения) собираются из реестра и сверяются state_tracking.py --check внутри run_full_audit.py. Журнал этапов до 16.11.2026 остаётся в docs/ru/new и не подменяет текущие счётчики. Промежуточные PROMPT_VPN_SHOP — отдельное REQ-GOV-0013."
+  },
+  "REQ-GOV-0054": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "docs/REQUIREMENTS_CHANGELOG.md",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Правило сохранения требований абсолютное: скрипт не записывает реестр, если из промпта пропал уже известный ID. Журнал прямо запрещает удаление. Отмена возможна только статусом RETIRED_BY_OWNER."
+  },
+  "REQ-GOV-0055": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Ранее поставленное требование нельзя убрать из реестра: тест удаляет одну фразу промпта, и пересборка завершается с кодом 1 и текстом «пропали». Это защита списка задач, а не автоматический запрет удалять исходный код."
+  },
+  "REQ-GOV-0084": {
+    "status": "PASS",
+    "evidence": [
+      "docs/requirements/register.json",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Идентификаторы REQ-<раздел>-<номер> стабильны: номер берётся из порядка промпта. Тест хранит SHA-256 прежнего среза из 653 и 654 записей, поэтому сдвиг ID ломает проверку. Новые требования дописываются следующими номерами."
+  },
   "REQ-GOV-0002": {
     "status": "PASS",
     "evidence": [

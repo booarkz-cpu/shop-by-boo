@@ -11,20 +11,20 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **239** — 36.4%.
+- Подтверждено (`PASS`): **246** — 37.4%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 239 | Проверено, доказательство указано |
+| `PASS` | 246 | Проверено, доказательство указано |
 | `PARTIAL` | 251 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 14 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
-| `NOT_TESTED` | 151 | Ещё не сверено с кодом |
+| `NOT_TESTED` | 144 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Правила работы и приёмка | 125 | 16 | 7 | 0 | 101 |
+| Правила работы и приёмка | 125 | 23 | 7 | 0 | 94 |
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 13 | 19 | 0 | 0 |
@@ -48,9 +48,12 @@
 
 ## Правила работы и приёмка
 
-### REQ-GOV-0001 — `NOT_TESTED`
+### REQ-GOV-0001 — `PASS`
 
 - Источник: Часть I → Document Purpose (строка 17). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `scripts/audit/requirements_register.py`; `docs/requirements/register.json`; `tests/test_requirements_register.py`.
+- Примечание: Реестр хранит все 657 требований промпта с исходным текстом и строками. Скрипт отказывается переписать реестр, если требование пропало. Тест test_a_requirement_removed_from_the_prompt_is_refused удаляет одну строку промпта и ждёт отказ.
 
 > Полный мастер-промпт Claude AI. Все задачи, требования и критерии сохраняются. Разрешено добавлять и объединять дубли только без потери уникальных требований.
 
@@ -69,15 +72,21 @@
 
 > Действуй как автономная команда Principal Architect, Senior/Staff Engineers, DevOps, Security, QA, Mobile и Product Engineering. Не ограничивайся планом: анализируй, реализуй, тестируй, документируй и доказывай результат. Не заявляй о выполнении без доказательств. Не повторяй вопросы, ответы на которые уже есть в исходниках.
 
-### REQ-GOV-0004 — `NOT_TESTED`
+### REQ-GOV-0004 — `PASS`
 
 - Источник: Часть I → Products (строка 106). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `docs/PROJECT_BALANCED_DEVELOPMENT.md`; `docs/PROJECT_COMPLETION_MATRIX.md`.
+- Примечание: В правилах разработки три продукта названы равными по значимости. Матрица выполнения считает общие требования один раз и не поднимает один продукт над другими. Это правило учёта, а не утверждение, что функции трёх продуктов уже одинаково полны.
 
 > `equal_priority` = `true`
 
-### REQ-GOV-0005 — `NOT_TESTED`
+### REQ-GOV-0005 — `PASS`
 
 - Источник: Часть I → Balanced Development → Rule (строка 851). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `docs/PROJECT_BALANCED_DEVELOPMENT.md`.
+- Примечание: Тот же документ: равная продуктовая значимость, а P0–P5 — только техническая срочность, риски и зависимости. Очередь каждого продукта ведётся отдельно.
 
 > Все три продукта развиваются параллельно и имеют равную продуктовую значимость. P0–P5 обозначают только техническую срочность, риски и зависимости, не ценность продукта.
 
@@ -134,10 +143,13 @@
 
 > DISCOVER → AUDIT → BUILD CHECKLIST → VERIFY CAPABILITIES → ARCHITECT → PLAN → IMPLEMENT → TEST → SELF-CHECK → COLLECT EVIDENCE → FIX FAILURES → RE-RUN CHECKLIST → UPDATE DOCUMENTATION → CONTINUE. Не останавливаться на анализе; не повторять бесконечно неудачную команду; фиксировать внешние блокировки; продолжать независимые задачи; проверять исправления; сохранять результаты; обновлять документацию.
 
-### REQ-GOV-0012 — `NOT_TESTED`
+### REQ-GOV-0012 — `PASS`
 
 - Источник: Часть I → State Tracking → Files (строка 908). Продукт: Все три.
-- Названные файлы: `AUTOMATION_LOG.md` — есть (`docs/AUTOMATION_LOG.md`); `IMPLEMENTATION_STATUS.md` — есть (`docs/ru/new/IMPLEMENTATION_STATUS.md`); `KNOWN_LIMITATIONS.md` — есть (`docs/ru/new/KNOWN_LIMITATIONS.md`); `MASTER_ROADMAP.md` — нет; `docs/ADMIN_FEATURE_PARITY_MATRIX.md` — есть (`docs/ADMIN_FEATURE_PARITY_MATRIX.md`); `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` — есть (`docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`); `docs/AUTO_SELECTION.md` — есть (`docs/AUTO_SELECTION.md`); `docs/CODE_REUSE_REGISTER.md` — есть (`docs/CODE_REUSE_REGISTER.md`); `docs/MASQUE_IMPLEMENTATION_REPORT.md` — есть (`docs/MASQUE_IMPLEMENTATION_REPORT.md`); `docs/PAYMENT_TESTING.md` — есть (`docs/ru/new/PAYMENT_TESTING.md`); `docs/PROJECT_BALANCED_DEVELOPMENT.md` — есть (`docs/PROJECT_BALANCED_DEVELOPMENT.md`); `docs/PROJECT_COMPLETION_MATRIX.md` — есть (`docs/PROJECT_COMPLETION_MATRIX.md`); `docs/PROJECT_WORKLOAD_MATRIX.md` — есть (`docs/PROJECT_WORKLOAD_MATRIX.md`); `docs/REFERENCE_REPOSITORIES.md` — есть (`docs/REFERENCE_REPOSITORIES.md`); `docs/SCREENSHOT_COVERAGE.md` — есть (`docs/SCREENSHOT_COVERAGE.md`).
+- Платформы: all products.
+- Названные файлы: `AUTOMATION_LOG.md` — есть (`docs/AUTOMATION_LOG.md`); `IMPLEMENTATION_STATUS.md` — есть (`docs/IMPLEMENTATION_STATUS.md`); `KNOWN_LIMITATIONS.md` — есть (`docs/KNOWN_LIMITATIONS.md`); `MASTER_ROADMAP.md` — есть (`docs/MASTER_ROADMAP.md`); `docs/ADMIN_FEATURE_PARITY_MATRIX.md` — есть (`docs/ADMIN_FEATURE_PARITY_MATRIX.md`); `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` — есть (`docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`); `docs/AUTO_SELECTION.md` — есть (`docs/AUTO_SELECTION.md`); `docs/CODE_REUSE_REGISTER.md` — есть (`docs/CODE_REUSE_REGISTER.md`); `docs/MASQUE_IMPLEMENTATION_REPORT.md` — есть (`docs/MASQUE_IMPLEMENTATION_REPORT.md`); `docs/PAYMENT_TESTING.md` — есть (`docs/ru/new/PAYMENT_TESTING.md`); `docs/PROJECT_BALANCED_DEVELOPMENT.md` — есть (`docs/PROJECT_BALANCED_DEVELOPMENT.md`); `docs/PROJECT_COMPLETION_MATRIX.md` — есть (`docs/PROJECT_COMPLETION_MATRIX.md`); `docs/PROJECT_WORKLOAD_MATRIX.md` — есть (`docs/PROJECT_WORKLOAD_MATRIX.md`); `docs/REFERENCE_REPOSITORIES.md` — есть (`docs/REFERENCE_REPOSITORIES.md`); `docs/SCREENSHOT_COVERAGE.md` — есть (`docs/SCREENSHOT_COVERAGE.md`).
+- Доказательство: `docs/IMPLEMENTATION_STATUS.md`; `docs/MASTER_ROADMAP.md`; `docs/AUTOMATION_LOG.md`; `docs/KNOWN_LIMITATIONS.md`; `docs/ADMIN_FEATURE_PARITY_MATRIX.md`; `docs/SCREENSHOT_COVERAGE.md`; `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`; `docs/PROJECT_BALANCED_DEVELOPMENT.md`; `docs/PROJECT_WORKLOAD_MATRIX.md`; `docs/PROJECT_COMPLETION_MATRIX.md`; `docs/MASQUE_IMPLEMENTATION_REPORT.md`; `docs/CODE_REUSE_REGISTER.md`; `docs/REFERENCE_REPOSITORIES.md`; `docs/ru/new/PAYMENT_TESTING.md`; `docs/AUTO_SELECTION.md`; `scripts/audit/state_tracking.py`.
+- Примечание: Все файлы учёта из строки 908 есть. Три сводки (статус, дорожная карта, ограничения) собираются из реестра и сверяются state_tracking.py --check внутри run_full_audit.py. Журнал этапов до 16.11.2026 остаётся в docs/ru/new и не подменяет текущие счётчики. Промежуточные PROMPT_VPN_SHOP — отдельное REQ-GOV-0013.
 
 > IMPLEMENTATION_STATUS.md; MASTER_ROADMAP.md; AUTOMATION_LOG.md; KNOWN_LIMITATIONS.md; docs/ADMIN_FEATURE_PARITY_MATRIX.md; docs/SCREENSHOT_COVERAGE.md; docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md; docs/PROJECT_BALANCED_DEVELOPMENT.md; docs/PROJECT_WORKLOAD_MATRIX.md; docs/PROJECT_COMPLETION_MATRIX.md; docs/MASQUE_IMPLEMENTATION_REPORT.md; docs/CODE_REUSE_REGISTER.md; docs/REFERENCE_REPOSITORIES.md; docs/PAYMENT_TESTING.md; docs/AUTO_SELECTION.md.
 
@@ -420,15 +432,21 @@
 
 > Неподтверждённые функции не объявлены готовыми.
 
-### REQ-GOV-0054 — `NOT_TESTED`
+### REQ-GOV-0054 — `PASS`
 
 - Источник: Часть I → Non Loss Rule (строка 1114). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `scripts/audit/requirements_register.py`; `docs/REQUIREMENTS_CHANGELOG.md`; `tests/test_requirements_register.py`.
+- Примечание: Правило сохранения требований абсолютное: скрипт не записывает реестр, если из промпта пропал уже известный ID. Журнал прямо запрещает удаление. Отмена возможна только статусом RETIRED_BY_OWNER.
 
 > `priority` = `absolute`
 
-### REQ-GOV-0055 — `NOT_TESTED`
+### REQ-GOV-0055 — `PASS`
 
 - Источник: Часть I → Non Loss Rule → Rule (строка 1118). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py`.
+- Примечание: Ранее поставленное требование нельзя убрать из реестра: тест удаляет одну фразу промпта, и пересборка завершается с кодом 1 и текстом «пропали». Это защита списка задач, а не автоматический запрет удалять исходный код.
 
 > Не удалять ни одну ранее поставленную пользователем задачу.
 
@@ -622,9 +640,12 @@
 >    - backlog, TODO, комментариев в коде, CI и installer;
 >    - найденных во время аудита скрытых, недокументированных и частично реализованных функций.
 
-### REQ-GOV-0084 — `NOT_TESTED`
+### REQ-GOV-0084 — `PASS`
 
 - Источник: Часть IV → 23. Протокол сохранения требований и управления изменениями (строка 2116). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `docs/requirements/register.json`; `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py`.
+- Примечание: Идентификаторы REQ-<раздел>-<номер> стабильны: номер берётся из порядка промпта. Тест хранит SHA-256 прежнего среза из 653 и 654 записей, поэтому сдвиг ID ломает проверку. Новые требования дописываются следующими номерами.
 
 > 2. Для каждого требования завести стабильный ID, например `REQ-CLIENT-0001`, `REQ-SHOP-0001`, `REQ-ADMIN-0001`, `REQ-PAY-0001`, `REQ-NODE-0001`, `REQ-INFRA-0001`, `REQ-DOC-0001`.
 

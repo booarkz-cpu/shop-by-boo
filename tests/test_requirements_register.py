@@ -149,7 +149,12 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert 'REQ-DOC-0029' in journal
     assert status['REQ-ARCH-0006']['status'] == 'PARTIAL'
     assert 'scripts/audit/check_architecture.py' in status['REQ-ARCH-0006']['evidence']
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 239
+    for requirement in ('REQ-GOV-0001', 'REQ-GOV-0004', 'REQ-GOV-0005', 'REQ-GOV-0012',
+                        'REQ-GOV-0054', 'REQ-GOV-0055', 'REQ-GOV-0084'):
+        assert status[requirement]['status'] == 'PASS'
+        assert requirement in journal
+    assert 'docs/MASTER_ROADMAP.md' in status['REQ-GOV-0012']['evidence']
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 246
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

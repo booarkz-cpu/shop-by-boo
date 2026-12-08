@@ -2,6 +2,12 @@
 
 Записи идут от новых к старым. Каждая содержит что сделано, чем проверено и что осталось.
 
+## 2026-12-08 — сводки состояния из реестра
+
+- Добавлен `scripts/audit/state_tracking.py`. Он пишет `docs/IMPLEMENTATION_STATUS.md`, `docs/MASTER_ROADMAP.md` и `docs/KNOWN_LIMITATIONS.md` только из `status.json` и входит в `run_full_audit.py`.
+- REQ-GOV-0001, REQ-GOV-0004, REQ-GOV-0005, REQ-GOV-0012, REQ-GOV-0054, REQ-GOV-0055, REQ-GOV-0084: `PASS`. Счётчик PASS: 246 из 657. NOT_TESTED: 144. Журнал этапов в `docs/ru/new/IMPLEMENTATION_STATUS.md` не переписывался: его счётчики от 16.11.2026.
+- Локально `python3 scripts/audit/run_full_audit.py` завершился с кодом 0; `python3 -m pytest tests/test_state_tracking.py tests/test_requirements_register.py tests/test_architecture_boundaries.py tests/test_full_audit.py` — 37 passed. Полный CI головы с этим коммитом ещё впереди.
+
 ## 2026-12-08 — PR № 563: карта файлов, честный SLO и частичная граница служб
 
 - CI головы `b4abdcd7` падал до pytest: `scripts/generate-project-map.py --check` сообщал, что карта устарела. Autonomous audit падал по той же причине. Новые файлы `docs/SLO_BASELINE.md` и `scripts/audit/check_architecture.py` не были в `docs/PROJECT_FILE_MAP.md`.
