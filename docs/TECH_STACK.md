@@ -21,7 +21,7 @@
 | redis | 8.2.0 | `requirements.txt` | клиент Redis |
 | pydantic-settings | 2.16.3 | `requirements.txt` | конфигурация из окружения |
 | PyJWT | 2.15.1 | `requirements.txt` | токены сессий и агентов |
-| cryptography | 50.0.2 | `requirements.txt` | подписи, шифрование секретов |
+| cryptography | 51.0.1 | `requirements.txt` | подписи, шифрование секретов |
 | python-multipart | 0.0.34 | `requirements.txt` | загрузка файлов |
 | paramiko | 5.1.0 | `requirements.txt` | SSH-терминал узлов |
 | boto3 | 1.44.12 | `requirements.txt` | S3-совместимое хранилище копий |
