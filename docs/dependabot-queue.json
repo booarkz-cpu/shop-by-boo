@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-08T08:28:16.656Z",
+  "updatedAt": "2026-12-08T08:29:50.786Z",
   "active": {
     "number": 565,
     "ref": "dependabot/docker_compose/services/support-pro/clamav/clamav-debian-1.5.5",
@@ -673,6 +673,18 @@
     },
     {
       "at": "2026-12-08T08:26:38.523Z",
+      "action": "reopen-requested",
+      "number": 565,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-12-08T08:29:50.786Z",
+      "action": "keep",
+      "number": 565,
+      "reason": "recorded candidate was not open"
+    },
+    {
+      "at": "2026-12-08T08:29:50.786Z",
       "action": "reopen-requested",
       "number": 565,
       "reason": "promoted"
