@@ -5482,5 +5482,202 @@
       "tests/test_requirements_register.py",
       "tests/test_requirement_batch_client_ops.py"
     ]
+  },
+  "REQ-GOV-0034": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/lucy_plans.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Lucy Mini — 1 устройство и пробные 3 дня, Lucy Max — 2, Lucy Ultra — 4; Ultra дороже за устройство магазин не принимает. Живые продажи не проводились."
+  },
+  "REQ-GOV-0035": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/security.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Роль admin включает ноды, возвраты, восстановление копий и пользователей. Роль viewer этого не может. Совместимость Web/Android/iOS админки этим тестом не доказана."
+  },
+  "REQ-GOV-0038": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/remnawave.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Клиент панели берёт адрес и токен из настроек и не печатает токен в базовом URL. Живая панель этим тестом не вызывалась."
+  },
+  "REQ-GOV-0039": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/MASQUE_PANEL.md",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Документ прямо говорит, что панель Remnawave не знает MASQUE и магазин ведёт его сам. Сверка с исходниками Xray-core в этом тесте не делалась."
+  },
+  "REQ-GOV-0041": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Четыре алгоритма пула собирают шаблон с запасным тегом proxy, не direct. На живых нодах пул не проверялся."
+  },
+  "REQ-GOV-0043": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docker-compose.yml",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Compose проверяет базу через pg_isready и backend через HTTP /health. Контейнеры здесь не запускались."
+  },
+  "REQ-GOV-0045": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/auth_api.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "initData Mini App сверяется HMAC и отвергает подмену и просрочку. Команды бота и живой Telegram API в этом тесте не вызывались."
+  },
+  "REQ-GOV-0063": {
+    "status": "PARTIAL",
+    "evidence": [
+      ".github/workflows/ci.yml",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "CI сам запускает pytest на pull_request. Этот прогон тоже выполнил тесты без ручного шага владельца. Не все проверки репозитория сюда входят."
+  },
+  "REQ-GOV-0064": {
+    "status": "PARTIAL",
+    "evidence": [
+      ".github/workflows/ci.yml",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Рутинный pytest и аудит запускаются кодом CI, а не просьбой к владельцу. Секреты касс и физические устройства по-прежнему нельзя получить из этой среды."
+  },
+  "REQ-GOV-0068": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "docs/requirements/register.json",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "У каждого требования есть устойчивый ID, дословный текст, источник и продукт. Отдельных полей критериев и зависимостей в записи реестра нет: они остаются в исходном тексте."
+  },
+  "REQ-GOV-0071": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Поле платформы необязательно: реестр без него строится. Платформа указана не у каждой функции."
+  },
+  "REQ-GOV-0072": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/requirements/register.json",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "657 идентификаторов уникальны, у каждого сохранены строки источника. Отдельной таблицы слияния дублей в одну каноническую задачу нет."
+  },
+  "REQ-GOV-0097": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/PAYMENT_PROVIDER_INVENTORY.md",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Инвентарь делит кассы по статусу и прямо говорит, что ни одна не дошла до PRODUCTION_VERIFIED. Sandbox с ключами владельца не прогонялся."
+  },
+  "REQ-GOV-0102": {
+    "status": "PARTIAL",
+    "evidence": [
+      ".github/workflows/ci.yml",
+      "release-manifest.template.json",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "CI запускает тесты, а манифест держит production_ready и signed ложными. Полный набор релизных артефактов этого коммита не публиковался."
+  },
+  "REQ-GOV-0107": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/check_screenshots.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Проверка отвергает байты, которые не являются PNG. Обход всех экранов на фиктивные кнопки в этом тесте не делался."
+  },
+  "REQ-GOV-0111": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Документ равного развития называет три продукта и их разные проверки. Это не финальный отчёт релиза."
+  },
+  "REQ-GOV-0120": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "docs/IMPLEMENTATION_STATUS.md",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Блокеры названы с ID. Полный список несверенных требований остаётся в реестре, а не в одном финальном отчёте."
+  },
+  "REQ-GOV-0121": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "REQ-INFRA-0026 и REQ-PAY-0025 перечислены как внешние блокировки. Не каждый секрет и не каждое устройство расписаны отдельной строкой."
+  },
+  "REQ-QA-0028": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/main.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Без ответа базы /health возвращает ok=false, даже если процесс жив. Контейнеры admin, cabinet и bot здесь не поднимались."
+  },
+  "REQ-QA-0030": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/auth_api.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Поддельная и просроченная initData отклоняются, текст ошибки не содержит токен бота. Webhook, команды и доступность Telegram API не проверялись."
+  },
+  "REQ-QA-0036": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/payments.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Подпись RollyPay отвергает чужое тело и просроченную метку. Не у каждой кассы в этом тесте прогнаны дубль, таймаут и возврат."
+  },
+  "REQ-QA-0038": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/rw_plan.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Диагностика планирует только preflight с report_only и не останавливает контейнеры. Не каждая ошибка диска, SSH и ACME прогнана."
+  },
+  "REQ-QA-0046": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docker-compose.yml",
+      "services/backend/app/main.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Healthcheck backend бьёт в /health, а не только смотрит состояние контейнера. Пользовательские сценарии в поднятом Compose не выполнялись."
+  },
+  "REQ-QA-0056": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/gateway_ops.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Сухой пересчёт очереди касс не пишет приоритеты и не делает commit. Отдельного chaos-модуля в services нет. Боевой контур не задевался."
   }
 }
