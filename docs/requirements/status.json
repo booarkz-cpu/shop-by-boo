@@ -1298,7 +1298,7 @@
     "status": "PASS",
     "evidence": [
       "docs/THREAT_MODEL.md",
-      "SECURITY_MODEL_RU.md"
+      "docs/SECURITY_MODEL_RU.md"
     ]
   },
   "REQ-SEC-0006": {
@@ -2527,9 +2527,9 @@
     "status": "PASS",
     "evidence": [
       "docs/ru/new/UI_UX_GUIDE.md",
-      "THIRD_PARTY_NOTICES.md"
+      "docs/THIRD_PARTY_NOTICES.md"
     ],
-    "note": "Интерфейс написан с нуля в репозитории; кода и материалов Support Pro сторонних авторов в нём нет — состав стороннего кода перечислен в THIRD_PARTY_NOTICES.md."
+    "note": "Интерфейс написан с нуля в репозитории; кода и материалов Support Pro сторонних авторов в нём нет — состав стороннего кода перечислен в docs/THIRD_PARTY_NOTICES.md."
   },
   "REQ-UI-0003": {
     "status": "PARTIAL",
@@ -2684,7 +2684,7 @@
     "status": "PASS",
     "evidence": [
       "docs/EXTERNAL_DEPENDENCIES.md",
-      "THIRD_PARTY_NOTICES.md"
+      "docs/THIRD_PARTY_NOTICES.md"
     ],
     "note": "Платных сервисов и регулярных расходов работа не добавляла: все внешние зависимости перечислены, обязательных платных среди них нет."
   },
@@ -3017,12 +3017,12 @@
   "REQ-MIG-0024": {
     "status": "PARTIAL",
     "evidence": [
-      "THIRD_PARTY_NOTICES.md",
+      "docs/THIRD_PARTY_NOTICES.md",
       "docs/REFERENCE_REPOSITORIES.md",
       "docs/OWNER_DECISIONS.md"
     ],
     "platforms": "all products",
-    "note": "Чужой код не копируется (решение № 13: только идеи); уведомления о сторонних зависимостях в THIRD_PARTY_NOTICES.md. Сверка старых репозиториев владельца ещё не проведена."
+    "note": "Чужой код не копируется (решение № 13: только идеи); уведомления о сторонних зависимостях в docs/THIRD_PARTY_NOTICES.md. Сверка старых репозиториев владельца ещё не проведена."
   },
   "REQ-MIG-0001": {
     "status": "PASS",
@@ -3211,7 +3211,7 @@
     "status": "PARTIAL",
     "evidence": [
       "docs/SBOM_AND_LICENSES.md",
-      "THIRD_PARTY_NOTICES.md",
+      "docs/THIRD_PARTY_NOTICES.md",
       "scripts/ci/check-licenses.py",
       ".github/workflows/ci.yml",
       ".github/workflows/publish-release.yml",
@@ -3917,7 +3917,7 @@
       "docs/REFERENCE_REPOSITORIES.md",
       "docs/CODE_REUSE_REGISTER.md",
       "docs/OWNER_DECISIONS.md",
-      "THIRD_PARTY_NOTICES.md"
+      "docs/THIRD_PARTY_NOTICES.md"
     ],
     "platforms": "all products"
   },
@@ -4835,7 +4835,7 @@
       "scripts/audit/run_full_audit.py",
       "scripts/mobile/xray-core-watch.py",
       "docs/AUTONOMOUS_AUDIT.md",
-      "CI_CD_RU.md"
+      "docs/CI_CD_RU.md"
     ],
     "note": "26.11.2026. Проверены два запуска события schedule в main на назначенных GitHub-hosted Ubuntu 24.04. Аудит из PR #377 на 2cdf72092d174849b4d9fc9ae1dcd48739b5a304, run 45807443215, job 139866286052 сохранил отчёт по 657 ID и семь успешных проверок. Наблюдатель Xray с изменениями из PR #396 на 26dc21f2dac8882e33685fc0f3ff471888ce16e9, run 45819915923, job 139909208792 получил up-to-date для v26.11.26. В руководстве сопоставлены плановое время, начало работы runner и фактический результат. Область подтверждения — процессы репозитория на main."
   },
@@ -4987,7 +4987,7 @@
       "docs/INSTALLATION.md",
       "docs/ru/new/ADMIN_PANEL_GUIDE.md",
       "docs/ru/new/USER_CABINET_GUIDE.md",
-      "CONTRIBUTING.md",
+      "docs/CONTRIBUTING.md",
       "docs/wiki/ru/Payments.md",
       "docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md",
       "docs/ru/new/NODE_PLUGINS.md",

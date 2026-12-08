@@ -54,7 +54,7 @@ def test_the_command_line(tmp_path):
 @pytest.fixture
 def watch_checkout(tmp_path):
     for path in (Path(watch.__file__), watch.AAR, watch.GRADLE, watch.NOTES, watch.NOTICES, watch.SHOP, watch.ADMIN,
-                 *watch.IOS, *(ROOT / name for name in watch.READMES), ROOT / "MOBILE.md", ROOT / "docs/TECH_STACK.md",
+                 *watch.IOS, *(ROOT / name for name in watch.READMES), ROOT / "docs/MOBILE.md", ROOT / "docs/TECH_STACK.md",
                  ROOT / "scripts/audit/check_release_changelog.py", ROOT / "CHANGELOG.md", ROOT / ".gitignore",
                  ROOT / "scripts/generate-project-map.py", ROOT / "release-manifest.template.json"):
         destination = tmp_path / path.relative_to(ROOT)
@@ -103,7 +103,7 @@ def test_stale_notice_aborts_before_any_file_changes(watch_checkout):
         [sys.executable, str(root / Path(watch.__file__).relative_to(ROOT)), "--tag", "v99.12.17", "--commit", "f" * 40, "--write"],
         capture_output=True, text=True,
     )
-    assert result.returncode == 2 and "THIRD_PARTY_NOTICES.md" in result.stderr
+    assert result.returncode == 2 and "docs/THIRD_PARTY_NOTICES.md" in result.stderr
     assert [p.read_bytes() for p in files] == snapshot
 
 
@@ -132,7 +132,7 @@ def test_the_workflow_starts_the_ci_of_its_branch():
     wf = (ROOT / ".github/workflows/xray-core-watch.yml").read_text()
     assert "gh workflow run ci.yml" in wf and "gh workflow run android-client.yml" in wf
     assert "--write" in wf and "auto/xray-core-" in wf
-    assert "THIRD_PARTY_NOTICES.md" in next(line for line in wf.splitlines() if line.lstrip().startswith("git add "))
+    assert "docs/THIRD_PARTY_NOTICES.md" in next(line for line in wf.splitlines() if line.lstrip().startswith("git add "))
     assert "gh workflow run android-vpn-e2e.yml" in wf
 
 def test_shared_engine_version_gate_watcher_and_release_notes_in_real_git_checkout(watch_checkout):

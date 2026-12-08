@@ -337,7 +337,7 @@ bash -n infrastructure/deployment/install-vps.sh
 `docker-compose.yml`, 7 в test, 3 в integration, 9 в `support-pro` — структура валидна. Установщик
 проходит `bash -n`.
 
-**Сценарий.** Установка на чистый VPS по [INSTALL.md](../INSTALL.md), затем повторная установка
+**Сценарий.** Установка на чистый VPS по [INSTALL.md](INSTALL.md), затем повторная установка
 (должна сохранять `.env` и данные).
 
 **Текущий статус:** `BLOCKED_ACCESS`.

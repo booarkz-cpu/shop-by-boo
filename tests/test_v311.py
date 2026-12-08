@@ -59,10 +59,10 @@ def test_docs_explain_gate_and_install_in_both_languages():
     assert "Сначала необходимо успешно завершить полный staging E2E" in instruction
     assert "Результат staging E2E устарел" in instruction
     assert "3.1.1" in readme and "3.1.0" in readme and "3.0.1" in readme
-    assert "INSTALL_STEPS.md" in readme and "9.15" in readme
+    assert "docs/INSTALL_STEPS.md" in readme and "9.15" in readme
     assert "личный кабинет" in readme and "Конструктор тарифов" in readme
     assert "3.1.1" in security and "[скрыто]" in security and "FULL_E2E_PASS" in security
     assert "3.1.0" in security
     assert "3.1.1" in notes and "Русский" in notes and "English" in notes
     assert "2.10.0" in notes and "2.12.0" in notes and "0038_v2_6_0_platform" in notes
-    assert "INSTALL_STEPS.md" in docs and "RELEASE_NOTES_V3_1_1.md" in docs
+    assert "docs/INSTALL_STEPS.md" in docs and "RELEASE_NOTES_V3_1_1.md" in docs

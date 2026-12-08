@@ -2,8 +2,8 @@
 
 # Support Pro — v21.5.1
 
-Актуальная пошаговая инструкция: [Support Pro](docs/ru/WORKSPACE_SUPPORT_BRIDGE.md). Общий каталог: [DOCUMENTATION.md](DOCUMENTATION.md).
+Актуальная пошаговая инструкция: [Support Pro](ru/WORKSPACE_SUPPORT_BRIDGE.md). Общий каталог: [DOCUMENTATION.md](DOCUMENTATION.md).
 
 Стабильный канал текущего ядра не подтверждает полный перенос функций или production E2E. Реальные платежи открыты с момента установки; администратор может остановить их аварийной кнопкой. Используйте текущие три агента: YooKassa, Platega, RollyPay; прежние агенты не принимают новые покупки.
 
-Предыдущая редакция сохранена как [исторический документ](docs/archive/instructions_before_21_0_1/SUPPORT_PRO_INTEGRATION_RU.md); её команды и обещания не являются текущей инструкцией.
+Предыдущая редакция сохранена как [исторический документ](archive/instructions_before_21_0_1/SUPPORT_PRO_INTEGRATION_RU.md); её команды и обещания не являются текущей инструкцией.

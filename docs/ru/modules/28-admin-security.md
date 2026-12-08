@@ -86,4 +86,4 @@
 
 ## Подробнее
 
-[Ключи доступа администратора](../ADMIN_PASSKEYS.md) · [Модель безопасности](../../../SECURITY_MODEL_RU.md) · [SECURITY.md](../../../SECURITY.md).
+[Ключи доступа администратора](../ADMIN_PASSKEYS.md) · [Модель безопасности](../../SECURITY_MODEL_RU.md) · [SECURITY.md](../../SECURITY.md).

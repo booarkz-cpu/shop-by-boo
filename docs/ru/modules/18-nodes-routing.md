@@ -128,4 +128,4 @@ Squad — набор инбаундов, к которым получает до
 
 ## Подробнее
 
-[Агенты и антиабуз](19-node-agent-antiabuse.md) · [Мониторинг узлов](../../NODE_MONITORING_RUNBOOK_RU.md) · [Интеграция с Remnawave](../../../REMNAWAVE_SHOP_INTEGRATION_RU.md).
+[Агенты и антиабуз](19-node-agent-antiabuse.md) · [Мониторинг узлов](../../NODE_MONITORING_RUNBOOK_RU.md) · [Интеграция с Remnawave](../../REMNAWAVE_SHOP_INTEGRATION_RU.md).

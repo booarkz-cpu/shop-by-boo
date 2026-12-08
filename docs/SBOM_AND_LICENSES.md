@@ -6,7 +6,7 @@
 ## Лицензия проекта
 
 Авторский код — по собственной лицензии из [LICENSE](../LICENSE). Лицензии зависимостей она не заменяет: состав и
-обязательные уведомления — в [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Чужой код из проектов под AGPL,
+обязательные уведомления — в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Чужой код из проектов под AGPL,
 Commons Clause или без лицензии не копируется — только идеи (решение владельца № 13, `docs/OWNER_DECISIONS.md`;
 источники — [REFERENCE_REPOSITORIES.md](REFERENCE_REPOSITORIES.md)).
 

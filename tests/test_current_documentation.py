@@ -305,7 +305,7 @@ def test_guides_index_reaches_each_topic_from_the_source_requirement():
     targets = {p.split('#')[0] for p in re.findall(r'\]\(([^)\s]+)\)', index)}
     expected = {
         'architecture/SYSTEM_OVERVIEW.md', 'INSTALLATION.md', 'ru/new/ADMIN_PANEL_GUIDE.md',
-        'ru/new/USER_CABINET_GUIDE.md', '../CONTRIBUTING.md', 'wiki/ru/Payments.md',
+        'ru/new/USER_CABINET_GUIDE.md', 'CONTRIBUTING.md', 'wiki/ru/Payments.md',
         'ru/new/REMNAWAVE_INSTALLATION_GUIDE.md', 'ru/new/NODE_PLUGINS.md', 'MASQUE_PANEL.md',
         'ru/MOBILE_GUIDE.md', 'ru/BACKUP_CURRENT.md', 'wiki/ru/Updates.md', 'wiki/ru/Security.md',
     }
@@ -324,7 +324,7 @@ def test_installation_guide_prepares_all_unconditional_required_answers():
 def test_documented_contributor_lint_checks_the_shipped_services():
     import shlex
 
-    guide = (ROOT / 'CONTRIBUTING.md').read_text()
+    guide = (ROOT / 'docs/CONTRIBUTING.md').read_text()
     ci = (ROOT / '.github/workflows/ci.yml').read_text()
     ruff, = set(re.findall(r'\bpip install (ruff==[\d.]+)', ci))
     assert f'pip install {ruff}' in guide

@@ -140,4 +140,4 @@
 * [PROJECT_INVENTORY.md](PROJECT_INVENTORY.md) — что физически есть в репозитории
 * [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md) — как компоненты связаны
 * [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md) — внешние репозитории и лицензии
-* [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) — сторонние компоненты
+* [../THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — сторонние компоненты

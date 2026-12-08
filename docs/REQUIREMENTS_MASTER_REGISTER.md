@@ -1023,7 +1023,7 @@
 
 - Источник: Часть I → Source Repositories → Rule (строка 75). Продукт: Все три.
 - Платформы: all products.
-- Доказательство: `docs/REFERENCE_REPOSITORIES.md`; `docs/CODE_REUSE_REGISTER.md`; `docs/OWNER_DECISIONS.md`; `THIRD_PARTY_NOTICES.md`.
+- Доказательство: `docs/REFERENCE_REPOSITORIES.md`; `docs/CODE_REUSE_REGISTER.md`; `docs/OWNER_DECISIONS.md`; `docs/THIRD_PARTY_NOTICES.md`.
 
 > Исходные репозитории — источники аудита и миграции, а не отдельные целевые репозитории. Проверить лицензии, авторские права, историю, зависимости и происхождение кода. Не удалять исходные репозитории и ветки. Составить карту компонентов, API, уникальных и дублирующихся функций, ошибок, плана миграции и результатов тестов.
 
@@ -1128,8 +1128,8 @@
 
 - Источник: Часть I → Completeness Supplement → Repository Migration Expanded → Migration Inventory → Task (строка 1197). Продукт: Все три.
 - Платформы: all products.
-- Доказательство: `THIRD_PARTY_NOTICES.md`; `docs/REFERENCE_REPOSITORIES.md`; `docs/OWNER_DECISIONS.md`.
-- Примечание: Чужой код не копируется (решение № 13: только идеи); уведомления о сторонних зависимостях в THIRD_PARTY_NOTICES.md. Сверка старых репозиториев владельца ещё не проведена.
+- Доказательство: `docs/THIRD_PARTY_NOTICES.md`; `docs/REFERENCE_REPOSITORIES.md`; `docs/OWNER_DECISIONS.md`.
+- Примечание: Чужой код не копируется (решение № 13: только идеи); уведомления о сторонних зависимостях в docs/THIRD_PARTY_NOTICES.md. Сверка старых репозиториев владельца ещё не проведена.
 
 > Сохранить attribution, лицензии, copyright notices и обязательные файлы лицензий.
 
@@ -3880,8 +3880,8 @@
 ### REQ-UI-0002 — `PASS`
 
 - Источник: Часть I → Ui Ux → Reference (строка 683). Продукт: Все три.
-- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `THIRD_PARTY_NOTICES.md`.
-- Примечание: Интерфейс написан с нуля в репозитории; кода и материалов Support Pro сторонних авторов в нём нет — состав стороннего кода перечислен в THIRD_PARTY_NOTICES.md.
+- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `docs/THIRD_PARTY_NOTICES.md`.
+- Примечание: Интерфейс написан с нуля в репозитории; кода и материалов Support Pro сторонних авторов в нём нет — состав стороннего кода перечислен в docs/THIRD_PARTY_NOTICES.md.
 
 > Ориентироваться на функциональную ясность Support Pro, не копируя закрытые код и материалы.
 
@@ -4130,7 +4130,7 @@
 
 - Источник: Часть I → Documentation → Guides (строка 778). Продукт: Все три.
 - Платформы: Документация монорепозитория и исходники Wiki (RU/EN/UK).
-- Доказательство: `docs/INDEX.md`; `docs/architecture/SYSTEM_OVERVIEW.md`; `docs/INSTALLATION.md`; `docs/ru/new/ADMIN_PANEL_GUIDE.md`; `docs/ru/new/USER_CABINET_GUIDE.md`; `CONTRIBUTING.md`; `docs/wiki/ru/Payments.md`; `docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md`; `docs/ru/new/NODE_PLUGINS.md`; `docs/MASQUE_PANEL.md`; `docs/ru/MOBILE_GUIDE.md`; `docs/ru/BACKUP_CURRENT.md`; `docs/wiki/ru/Updates.md`; `docs/wiki/ru/Security.md`; `tests/test_current_documentation.py::test_guides_index_reaches_each_topic_from_the_source_requirement`; `tests/test_wiki_export.py`; `scripts/check-doc-links.py`.
+- Доказательство: `docs/INDEX.md`; `docs/architecture/SYSTEM_OVERVIEW.md`; `docs/INSTALLATION.md`; `docs/ru/new/ADMIN_PANEL_GUIDE.md`; `docs/ru/new/USER_CABINET_GUIDE.md`; `docs/CONTRIBUTING.md`; `docs/wiki/ru/Payments.md`; `docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md`; `docs/ru/new/NODE_PLUGINS.md`; `docs/MASQUE_PANEL.md`; `docs/ru/MOBILE_GUIDE.md`; `docs/ru/BACKUP_CURRENT.md`; `docs/wiki/ru/Updates.md`; `docs/wiki/ru/Security.md`; `tests/test_current_documentation.py::test_guides_index_reaches_each_topic_from_the_source_requirement`; `tests/test_wiki_export.py`; `scripts/check-doc-links.py`.
 - Примечание: На коммите 773b94940ed84e51f5cc16576f89d4524b517cae сверены 13 тем исходного требования, содержание целевых руководств, относительные ссылки, входы из исходников Wiki на трёх языках и их экспорт. Для инструкций установки и обновления дополнительно проверены имена параметров установщика и томов Compose. Опубликованная Wiki, реальные устройства, платежи и восстановление на VPS имеют отдельные критерии приёмки.
 
 > Архитектура; установка; администратор; пользователь; разработчик; платежи; Remnawave; VPN-ноды; MASQUE; мобильные приложения; восстановление; обновления; безопасность.
@@ -4195,7 +4195,7 @@
 ### REQ-DOC-0011 — `PASS`
 
 - Источник: Часть II → II.5. VPS, Termux, GitHub и документация (строка 1612). Продукт: Все три.
-- Доказательство: `.github/workflows/autonomous-audit.yml`; `.github/workflows/xray-core-watch.yml`; `scripts/audit/run_full_audit.py`; `scripts/mobile/xray-core-watch.py`; `docs/AUTONOMOUS_AUDIT.md`; `CI_CD_RU.md`.
+- Доказательство: `.github/workflows/autonomous-audit.yml`; `.github/workflows/xray-core-watch.yml`; `scripts/audit/run_full_audit.py`; `scripts/mobile/xray-core-watch.py`; `docs/AUTONOMOUS_AUDIT.md`; `docs/CI_CD_RU.md`.
 - Примечание: 26.11.2026. Проверены два запуска события schedule в main на назначенных GitHub-hosted Ubuntu 24.04. Аудит из PR #377 на 2cdf72092d174849b4d9fc9ae1dcd48739b5a304, run 45807443215, job 139866286052 сохранил отчёт по 657 ID и семь успешных проверок. Наблюдатель Xray с изменениями из PR #396 на 26dc21f2dac8882e33685fc0f3ff471888ce16e9, run 45819915923, job 139909208792 получил up-to-date для v26.11.26. В руководстве сопоставлены плановое время, начало работы runner и фактический результат. Область подтверждения — процессы репозитория на main.
 
 > - Ночные GitHub Actions для аудита/обновлений только при наличии реального runner; не обещать непрерывную работу без runner.
@@ -4437,7 +4437,7 @@
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2455). Продукт: Все три.
 - Платформы: all products.
 - Названные файлы: `docs/SBOM_AND_LICENSES.md` — есть (`docs/SBOM_AND_LICENSES.md`).
-- Доказательство: `docs/SBOM_AND_LICENSES.md`; `THIRD_PARTY_NOTICES.md`; `scripts/ci/check-licenses.py`; `.github/workflows/ci.yml`; `.github/workflows/publish-release.yml`; `scripts/ci/android-sbom.gradle`; `scripts/ci/android-sbom.py`; `scripts/ci/check-sbom.py`; `scripts/package-distribution.py`; `scripts/ci/merge-cyclonedx.py`; `scripts/publish-github-release.cjs`; `tests/test_sbom_release.py`; `tests/test_android_sbom.py`.
+- Доказательство: `docs/SBOM_AND_LICENSES.md`; `docs/THIRD_PARTY_NOTICES.md`; `scripts/ci/check-licenses.py`; `.github/workflows/ci.yml`; `.github/workflows/publish-release.yml`; `scripts/ci/android-sbom.gradle`; `scripts/ci/android-sbom.py`; `scripts/ci/check-sbom.py`; `scripts/package-distribution.py`; `scripts/ci/merge-cyclonedx.py`; `scripts/publish-github-release.cjs`; `tests/test_sbom_release.py`; `tests/test_android_sbom.py`.
 - Примечание: Кандидат объединяет Trivy, проверенные Gradle-графы трёх Android-приложений и встроенные Xray AAR, JNI и Go. Для JSON проверяются коммит, размер и SHA-256. Статус PARTIAL до успешной приёмки CI, публикации и проверки обоих SBOM-файлов следующего выпуска и условий распространения именованных лицензий.
 
 > - `docs/SBOM_AND_LICENSES.md`
@@ -5010,7 +5010,7 @@
 ### REQ-SEC-0005 — `PASS`
 
 - Источник: Часть IV → 32. Безопасность и privacy — расширение (строка 2351). Продукт: Все три.
-- Доказательство: `docs/THREAT_MODEL.md`; `SECURITY_MODEL_RU.md`.
+- Доказательство: `docs/THREAT_MODEL.md`; `docs/SECURITY_MODEL_RU.md`.
 
 > - Создать threat model для трёх продуктов и отдельно для payment, admin, node provisioning и mobile VPN client.
 
@@ -5293,7 +5293,7 @@
 ### REQ-PERF-0006 — `PASS`
 
 - Источник: Часть IV → 36. Управление производительностью и стоимостью (строка 2426). Продукт: Все три.
-- Доказательство: `docs/EXTERNAL_DEPENDENCIES.md`; `THIRD_PARTY_NOTICES.md`.
+- Доказательство: `docs/EXTERNAL_DEPENDENCIES.md`; `docs/THIRD_PARTY_NOTICES.md`.
 - Примечание: Платных сервисов и регулярных расходов работа не добавляла: все внешние зависимости перечислены, обязательных платных среди них нет.
 
 > - Не вводить платные сервисы и recurring расходы без согласования владельца.
