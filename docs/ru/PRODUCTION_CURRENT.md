@@ -231,7 +231,7 @@ TLS: проверьте A/AAAA, 80/443, логи Caddy и срок сертиф�
 
 ## 19. Мобильные приложения
 
-Android/iOS исходники и CI-сборки присутствуют, но production APK/IPA требуют ключей владельца и проверенной подписи. GitHub Release содержит `mobile-production-status.json` с фактическим статусом. Не переименовывайте debug/unsigned artifact в production-пакет. [Инструкция по сборке/скачиванию](../../MOBILE.md). Системные push-уведомления, виджет Android и ключи доступа в приложениях работают после настройки ключей владельца: [push](PUSH_NOTIFICATIONS_CURRENT.md), [ключи доступа](NATIVE_PASSKEYS_CURRENT.md), [модуль «Мобильные приложения»](modules/16-mobile-apps.md).
+Android/iOS исходники и CI-сборки присутствуют, но production APK/IPA требуют ключей владельца и проверенной подписи. GitHub Release содержит `mobile-production-status.json` с фактическим статусом. Не переименовывайте debug/unsigned artifact в production-пакет. [Инструкция по сборке/скачиванию](../MOBILE.md). Системные push-уведомления, виджет Android и ключи доступа в приложениях работают после настройки ключей владельца: [push](PUSH_NOTIFICATIONS_CURRENT.md), [ключи доступа](NATIVE_PASSKEYS_CURRENT.md), [модуль «Мобильные приложения»](modules/16-mobile-apps.md).
 
 ## 20. Критерий готовности
 

@@ -13,51 +13,6 @@
 | [.env.test.example](../.env.test.example) | Корень проекта |
 | [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md) | GitHub CI/CD |
 | [.github/dependabot.yml](../.github/dependabot.yml) | GitHub CI/CD |
-| [.github/release-mobile-v2.14.1.md](../.github/release-mobile-v2.14.1.md) | GitHub CI/CD |
-| [.github/release-v20.0.1.md](../.github/release-v20.0.1.md) | GitHub CI/CD |
-| [.github/release-v20.0.10.md](../.github/release-v20.0.10.md) | GitHub CI/CD |
-| [.github/release-v20.0.11.md](../.github/release-v20.0.11.md) | GitHub CI/CD |
-| [.github/release-v20.0.12.md](../.github/release-v20.0.12.md) | GitHub CI/CD |
-| [.github/release-v20.0.13.md](../.github/release-v20.0.13.md) | GitHub CI/CD |
-| [.github/release-v20.0.14.md](../.github/release-v20.0.14.md) | GitHub CI/CD |
-| [.github/release-v20.0.15.md](../.github/release-v20.0.15.md) | GitHub CI/CD |
-| [.github/release-v20.0.16.md](../.github/release-v20.0.16.md) | GitHub CI/CD |
-| [.github/release-v20.0.17.md](../.github/release-v20.0.17.md) | GitHub CI/CD |
-| [.github/release-v20.0.18.md](../.github/release-v20.0.18.md) | GitHub CI/CD |
-| [.github/release-v20.0.19.md](../.github/release-v20.0.19.md) | GitHub CI/CD |
-| [.github/release-v20.0.2.md](../.github/release-v20.0.2.md) | GitHub CI/CD |
-| [.github/release-v20.0.20.md](../.github/release-v20.0.20.md) | GitHub CI/CD |
-| [.github/release-v20.0.21.md](../.github/release-v20.0.21.md) | GitHub CI/CD |
-| [.github/release-v20.0.22.md](../.github/release-v20.0.22.md) | GitHub CI/CD |
-| [.github/release-v20.0.23.md](../.github/release-v20.0.23.md) | GitHub CI/CD |
-| [.github/release-v20.0.24.md](../.github/release-v20.0.24.md) | GitHub CI/CD |
-| [.github/release-v20.0.25.md](../.github/release-v20.0.25.md) | GitHub CI/CD |
-| [.github/release-v20.0.26.md](../.github/release-v20.0.26.md) | GitHub CI/CD |
-| [.github/release-v20.0.27.md](../.github/release-v20.0.27.md) | GitHub CI/CD |
-| [.github/release-v20.0.28.md](../.github/release-v20.0.28.md) | GitHub CI/CD |
-| [.github/release-v20.0.29.md](../.github/release-v20.0.29.md) | GitHub CI/CD |
-| [.github/release-v20.0.3.md](../.github/release-v20.0.3.md) | GitHub CI/CD |
-| [.github/release-v20.0.4.md](../.github/release-v20.0.4.md) | GitHub CI/CD |
-| [.github/release-v20.0.5.md](../.github/release-v20.0.5.md) | GitHub CI/CD |
-| [.github/release-v20.0.6.md](../.github/release-v20.0.6.md) | GitHub CI/CD |
-| [.github/release-v20.0.7.md](../.github/release-v20.0.7.md) | GitHub CI/CD |
-| [.github/release-v20.0.8.md](../.github/release-v20.0.8.md) | GitHub CI/CD |
-| [.github/release-v20.0.9.md](../.github/release-v20.0.9.md) | GitHub CI/CD |
-| [.github/release-v21.0.0-alpha.1.md](../.github/release-v21.0.0-alpha.1.md) | GitHub CI/CD |
-| [.github/release-v21.0.0-alpha.2.md](../.github/release-v21.0.0-alpha.2.md) | GitHub CI/CD |
-| [.github/release-v21.0.0-alpha.3.md](../.github/release-v21.0.0-alpha.3.md) | GitHub CI/CD |
-| [.github/release-v21.0.0-alpha.4.md](../.github/release-v21.0.0-alpha.4.md) | GitHub CI/CD |
-| [.github/release-v21.0.0-alpha.5.md](../.github/release-v21.0.0-alpha.5.md) | GitHub CI/CD |
-| [.github/release-v21.0.0-alpha.6.md](../.github/release-v21.0.0-alpha.6.md) | GitHub CI/CD |
-| [.github/release-v21.0.0-alpha.7.md](../.github/release-v21.0.0-alpha.7.md) | GitHub CI/CD |
-| [.github/release-v21.0.0.md](../.github/release-v21.0.0.md) | GitHub CI/CD |
-| [.github/release-v21.0.1.md](../.github/release-v21.0.1.md) | GitHub CI/CD |
-| [.github/release-v21.1.0.md](../.github/release-v21.1.0.md) | GitHub CI/CD |
-| [.github/release-v21.2.0.md](../.github/release-v21.2.0.md) | GitHub CI/CD |
-| [.github/release-v21.3.0.md](../.github/release-v21.3.0.md) | GitHub CI/CD |
-| [.github/release-v21.4.0.md](../.github/release-v21.4.0.md) | GitHub CI/CD |
-| [.github/release-v21.5.0.md](../.github/release-v21.5.0.md) | GitHub CI/CD |
-| [.github/release-v21.5.1.md](../.github/release-v21.5.1.md) | GitHub CI/CD |
 | [.github/workflows/android-client.yml](../.github/workflows/android-client.yml) | GitHub CI/CD |
 | [.github/workflows/android-vpn-e2e.yml](../.github/workflows/android-vpn-e2e.yml) | GitHub CI/CD |
 | [.github/workflows/autonomous-audit.yml](../.github/workflows/autonomous-audit.yml) | GitHub CI/CD |
@@ -84,37 +39,12 @@
 | [.gitignore](../.gitignore) | Корень проекта |
 | [.trivyignore](../.trivyignore) | Корень проекта |
 | [.zap/rules.tsv](../.zap/rules.tsv) | Корень проекта |
-| [ADMIN_GUIDE_RU.md](../ADMIN_GUIDE_RU.md) | Корень проекта |
-| [API_REFERENCE_RU.md](../API_REFERENCE_RU.md) | Корень проекта |
 | [CHANGELOG.md](../CHANGELOG.md) | Корень проекта |
-| [CI_CD_RU.md](../CI_CD_RU.md) | Корень проекта |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Корень проекта |
-| [DOCUMENTATION.md](../DOCUMENTATION.md) | Корень проекта |
-| [DOCUMENTATION_RU.md](../DOCUMENTATION_RU.md) | Корень проекта |
-| [E2E_PROCEDURE_RU.md](../E2E_PROCEDURE_RU.md) | Корень проекта |
-| [FUNCTIONS.md](../FUNCTIONS.md) | Корень проекта |
-| [INSTALL.md](../INSTALL.md) | Корень проекта |
-| [INSTALL_STEPS.md](../INSTALL_STEPS.md) | Корень проекта |
-| [INSTRUCTION.md](../INSTRUCTION.md) | Корень проекта |
 | [LICENSE](../LICENSE) | Корень проекта |
-| [MOBILE.md](../MOBILE.md) | Корень проекта |
-| [MODULES.md](../MODULES.md) | Корень проекта |
-| [OPERATIONS_RUNBOOK_RU.md](../OPERATIONS_RUNBOOK_RU.md) | Корень проекта |
-| [PRODUCTION_CHECKLIST.md](../PRODUCTION_CHECKLIST.md) | Корень проекта |
-| [PROJECT_SPEC.md](../PROJECT_SPEC.md) | Корень проекта |
-| [PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md) | Корень проекта |
 | [README.en.md](../README.en.md) | Корень проекта |
 | [README.md](../README.md) | Корень проекта |
 | [README.uk.md](../README.uk.md) | Корень проекта |
-| [README_GITHUB.md](../README_GITHUB.md) | Корень проекта |
-| [README_PRODUCTION_RU.md](../README_PRODUCTION_RU.md) | Корень проекта |
-| [RELEASE_DOCUMENTATION_INDEX_RU.md](../RELEASE_DOCUMENTATION_INDEX_RU.md) | Корень проекта |
-| [REMNAWAVE_SHOP_INTEGRATION_RU.md](../REMNAWAVE_SHOP_INTEGRATION_RU.md) | Корень проекта |
-| [SECURITY.md](../SECURITY.md) | Корень проекта |
-| [SECURITY_MODEL_RU.md](../SECURITY_MODEL_RU.md) | Корень проекта |
-| [SUPPORT_PRO_INTEGRATION_RU.md](../SUPPORT_PRO_INTEGRATION_RU.md) | Корень проекта |
-| [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Корень проекта |
-| [UNIFIED_ARCHITECTURE_RU.md](../UNIFIED_ARCHITECTURE_RU.md) | Корень проекта |
 | [apps/lucy-admin/android/app/build.gradle.kts](../apps/lucy-admin/android/app/build.gradle.kts) | Приложения |
 | [apps/lucy-admin/android/app/src/androidTest/java/shop/remnawave/admin/AdminScreensTest.kt](../apps/lucy-admin/android/app/src/androidTest/java/shop/remnawave/admin/AdminScreensTest.kt) | Приложения |
 | [apps/lucy-admin/android/app/src/debug/AndroidManifest.xml](../apps/lucy-admin/android/app/src/debug/AndroidManifest.xml) | Приложения |
@@ -765,7 +695,9 @@
 | [docker-compose.yml](../docker-compose.yml) | Корень проекта |
 | [docs/ACCESSIBILITY_AUDIT.md](../docs/ACCESSIBILITY_AUDIT.md) | Документация |
 | [docs/ADMIN_FEATURE_PARITY_MATRIX.md](../docs/ADMIN_FEATURE_PARITY_MATRIX.md) | Документация |
+| [docs/ADMIN_GUIDE_RU.md](../docs/ADMIN_GUIDE_RU.md) | Документация |
 | [docs/API_ENDPOINTS.md](../docs/API_ENDPOINTS.md) | Документация |
+| [docs/API_REFERENCE_RU.md](../docs/API_REFERENCE_RU.md) | Документация |
 | [docs/AUDIT_LOG_INTEGRITY.md](../docs/AUDIT_LOG_INTEGRITY.md) | Документация |
 | [docs/AUTOMATION_LOG.md](../docs/AUTOMATION_LOG.md) | Документация |
 | [docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md](../docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md) | Документация |
@@ -777,15 +709,23 @@
 | [docs/AUTO_UPDATE_TROUBLESHOOTING.md](../docs/AUTO_UPDATE_TROUBLESHOOTING.md) | Документация |
 | [docs/BRANCHES.md](../docs/BRANCHES.md) | Документация |
 | [docs/BRAND_COPY.md](../docs/BRAND_COPY.md) | Документация |
+| [docs/CI_CD_RU.md](../docs/CI_CD_RU.md) | Документация |
 | [docs/CLAUDE_GITHUB_AUTOMATION.md](../docs/CLAUDE_GITHUB_AUTOMATION.md) | Документация |
 | [docs/CODE_REUSE_REGISTER.md](../docs/CODE_REUSE_REGISTER.md) | Документация |
 | [docs/CROWDSEC.md](../docs/CROWDSEC.md) | Документация |
 | [docs/DISTRIBUTION_ARCHIVE.md](../docs/DISTRIBUTION_ARCHIVE.md) | Документация |
 | [docs/DOCKER_ACCEPTANCE.md](../docs/DOCKER_ACCEPTANCE.md) | Документация |
+| [docs/DOCUMENTATION.md](../docs/DOCUMENTATION.md) | Документация |
+| [docs/DOCUMENTATION_RU.md](../docs/DOCUMENTATION_RU.md) | Документация |
+| [docs/E2E_PROCEDURE_RU.md](../docs/E2E_PROCEDURE_RU.md) | Документация |
 | [docs/EXTERNAL_DEPENDENCIES.md](../docs/EXTERNAL_DEPENDENCIES.md) | Документация |
+| [docs/FUNCTIONS.md](../docs/FUNCTIONS.md) | Документация |
 | [docs/IMPLEMENTATION_STATUS.md](../docs/IMPLEMENTATION_STATUS.md) | Документация |
 | [docs/INDEX.md](../docs/INDEX.md) | Документация |
+| [docs/INSTALL.md](../docs/INSTALL.md) | Документация |
 | [docs/INSTALLATION.md](../docs/INSTALLATION.md) | Документация |
+| [docs/INSTALL_STEPS.md](../docs/INSTALL_STEPS.md) | Документация |
+| [docs/INSTRUCTION.md](../docs/INSTRUCTION.md) | Документация |
 | [docs/IOS_UI_VERIFICATION.md](../docs/IOS_UI_VERIFICATION.md) | Документация |
 | [docs/KNOWN_LIMITATIONS.md](../docs/KNOWN_LIMITATIONS.md) | Документация |
 | [docs/MASQUE_IMPLEMENTATION_REPORT.md](../docs/MASQUE_IMPLEMENTATION_REPORT.md) | Документация |
@@ -798,29 +738,39 @@
 | [docs/MASTER_ROADMAP.md](../docs/MASTER_ROADMAP.md) | Документация |
 | [docs/MASTER_ROADMAP_VPN_SHOP.md](../docs/MASTER_ROADMAP_VPN_SHOP.md) | Документация |
 | [docs/MIGRATION_MAPPING.md](../docs/MIGRATION_MAPPING.md) | Документация |
+| [docs/MOBILE.md](../docs/MOBILE.md) | Документация |
 | [docs/MOBILE_RELEASE_GUIDE.md](../docs/MOBILE_RELEASE_GUIDE.md) | Документация |
+| [docs/MODULES.md](../docs/MODULES.md) | Документация |
 | [docs/MONOREPO_LAYOUT.md](../docs/MONOREPO_LAYOUT.md) | Документация |
 | [docs/NODE_MONITORING_RUNBOOK_RU.md](../docs/NODE_MONITORING_RUNBOOK_RU.md) | Документация |
 | [docs/OBSERVABILITY.md](../docs/OBSERVABILITY.md) | Документация |
+| [docs/OPERATIONS_RUNBOOK_RU.md](../docs/OPERATIONS_RUNBOOK_RU.md) | Документация |
 | [docs/OWNER_DECISIONS.md](../docs/OWNER_DECISIONS.md) | Документация |
 | [docs/PAYMENT_PROVIDER_INVENTORY.md](../docs/PAYMENT_PROVIDER_INVENTORY.md) | Документация |
 | [docs/PERFORMANCE_BASELINE.md](../docs/PERFORMANCE_BASELINE.md) | Документация |
 | [docs/POSTGRES19_MIGRATION_PREFLIGHT.md](../docs/POSTGRES19_MIGRATION_PREFLIGHT.md) | Документация |
 | [docs/PRIVACY_DATA_MAP.md](../docs/PRIVACY_DATA_MAP.md) | Документация |
+| [docs/PRODUCTION_CHECKLIST.md](../docs/PRODUCTION_CHECKLIST.md) | Документация |
 | [docs/PROJECT_ARCHITECTURE.md](../docs/PROJECT_ARCHITECTURE.md) | Документация |
 | [docs/PROJECT_BALANCED_DEVELOPMENT.md](../docs/PROJECT_BALANCED_DEVELOPMENT.md) | Документация |
 | [docs/PROJECT_COMPLETION_MATRIX.md](../docs/PROJECT_COMPLETION_MATRIX.md) | Документация |
 | [docs/PROJECT_FILE_MAP.md](../docs/PROJECT_FILE_MAP.md) | Документация |
 | [docs/PROJECT_INVENTORY.md](../docs/PROJECT_INVENTORY.md) | Документация |
 | [docs/PROJECT_MAP_RU.md](../docs/PROJECT_MAP_RU.md) | Документация |
+| [docs/PROJECT_SPEC.md](../docs/PROJECT_SPEC.md) | Документация |
+| [docs/PROJECT_STRUCTURE.md](../docs/PROJECT_STRUCTURE.md) | Документация |
 | [docs/PROJECT_WORKLOAD_MATRIX.md](../docs/PROJECT_WORKLOAD_MATRIX.md) | Документация |
 | [docs/PROTOCOL_SWITCH.md](../docs/PROTOCOL_SWITCH.md) | Документация |
+| [docs/README_GITHUB.md](../docs/README_GITHUB.md) | Документация |
+| [docs/README_PRODUCTION_RU.md](../docs/README_PRODUCTION_RU.md) | Документация |
 | [docs/REFERENCE_REPOSITORIES.md](../docs/REFERENCE_REPOSITORIES.md) | Документация |
 | [docs/RELEASE_CHANGELOG_POLICY.md](../docs/RELEASE_CHANGELOG_POLICY.md) | Документация |
 | [docs/RELEASE_CHECKLIST.md](../docs/RELEASE_CHECKLIST.md) | Документация |
+| [docs/RELEASE_DOCUMENTATION_INDEX_RU.md](../docs/RELEASE_DOCUMENTATION_INDEX_RU.md) | Документация |
 | [docs/RELEASE_LIMITATIONS.md](../docs/RELEASE_LIMITATIONS.md) | Документация |
 | [docs/RELEASE_PROCESS.md](../docs/RELEASE_PROCESS.md) | Документация |
 | [docs/RELEASE_READINESS.md](../docs/RELEASE_READINESS.md) | Документация |
+| [docs/REMNAWAVE_SHOP_INTEGRATION_RU.md](../docs/REMNAWAVE_SHOP_INTEGRATION_RU.md) | Документация |
 | [docs/REPOSITORY_AUDIT.md](../docs/REPOSITORY_AUDIT.md) | Документация |
 | [docs/REQUIREMENTS_CHANGELOG.md](../docs/REQUIREMENTS_CHANGELOG.md) | Документация |
 | [docs/REQUIREMENTS_MASTER_REGISTER.md](../docs/REQUIREMENTS_MASTER_REGISTER.md) | Документация |
@@ -828,16 +778,21 @@
 | [docs/RW_DRIFT.md](../docs/RW_DRIFT.md) | Документация |
 | [docs/SBOM_AND_LICENSES.md](../docs/SBOM_AND_LICENSES.md) | Документация |
 | [docs/SCREENSHOT_COVERAGE.md](../docs/SCREENSHOT_COVERAGE.md) | Документация |
+| [docs/SECURITY.md](../docs/SECURITY.md) | Документация |
 | [docs/SECURITY_BASELINE.md](../docs/SECURITY_BASELINE.md) | Документация |
 | [docs/SECURITY_FINDINGS.md](../docs/SECURITY_FINDINGS.md) | Документация |
+| [docs/SECURITY_MODEL_RU.md](../docs/SECURITY_MODEL_RU.md) | Документация |
 | [docs/SERVER_PORTS.md](../docs/SERVER_PORTS.md) | Документация |
 | [docs/SLO_BASELINE.md](../docs/SLO_BASELINE.md) | Документация |
 | [docs/SOURCE_TRACEABILITY_MATRIX.md](../docs/SOURCE_TRACEABILITY_MATRIX.md) | Документация |
 | [docs/SPELLING_AUDIT.md](../docs/SPELLING_AUDIT.md) | Документация |
+| [docs/SUPPORT_PRO_INTEGRATION_RU.md](../docs/SUPPORT_PRO_INTEGRATION_RU.md) | Документация |
 | [docs/TECH_STACK.md](../docs/TECH_STACK.md) | Документация |
 | [docs/TESTING_GUIDE_EXTERNAL_DEPENDENCIES.md](../docs/TESTING_GUIDE_EXTERNAL_DEPENDENCIES.md) | Документация |
+| [docs/THIRD_PARTY_NOTICES.md](../docs/THIRD_PARTY_NOTICES.md) | Документация |
 | [docs/THREAT_MODEL.md](../docs/THREAT_MODEL.md) | Документация |
 | [docs/TORRENT_BAN.md](../docs/TORRENT_BAN.md) | Документация |
+| [docs/UNIFIED_ARCHITECTURE_RU.md](../docs/UNIFIED_ARCHITECTURE_RU.md) | Документация |
 | [docs/UPGRADE_ROLLBACK.md](../docs/UPGRADE_ROLLBACK.md) | Документация |
 | [docs/VERSIONING.md](../docs/VERSIONING.md) | Документация |
 | [docs/architecture/ADR/0000-template.md](../docs/architecture/ADR/0000-template.md) | Документация |
@@ -908,6 +863,51 @@
 | [docs/archive/instructions_before_21_0_1/docs__uk__DOCUMENTATION.md](../docs/archive/instructions_before_21_0_1/docs__uk__DOCUMENTATION.md) | Документация |
 | [docs/archive/instructions_before_21_0_1/docs__uk__PAYMENTS.md](../docs/archive/instructions_before_21_0_1/docs__uk__PAYMENTS.md) | Документация |
 | [docs/archive/instructions_before_21_0_1/docs__uk__README.md](../docs/archive/instructions_before_21_0_1/docs__uk__README.md) | Документация |
+| [docs/archive/releases/release-mobile-v2.14.1.md](../docs/archive/releases/release-mobile-v2.14.1.md) | Документация |
+| [docs/archive/releases/release-v20.0.1.md](../docs/archive/releases/release-v20.0.1.md) | Документация |
+| [docs/archive/releases/release-v20.0.10.md](../docs/archive/releases/release-v20.0.10.md) | Документация |
+| [docs/archive/releases/release-v20.0.11.md](../docs/archive/releases/release-v20.0.11.md) | Документация |
+| [docs/archive/releases/release-v20.0.12.md](../docs/archive/releases/release-v20.0.12.md) | Документация |
+| [docs/archive/releases/release-v20.0.13.md](../docs/archive/releases/release-v20.0.13.md) | Документация |
+| [docs/archive/releases/release-v20.0.14.md](../docs/archive/releases/release-v20.0.14.md) | Документация |
+| [docs/archive/releases/release-v20.0.15.md](../docs/archive/releases/release-v20.0.15.md) | Документация |
+| [docs/archive/releases/release-v20.0.16.md](../docs/archive/releases/release-v20.0.16.md) | Документация |
+| [docs/archive/releases/release-v20.0.17.md](../docs/archive/releases/release-v20.0.17.md) | Документация |
+| [docs/archive/releases/release-v20.0.18.md](../docs/archive/releases/release-v20.0.18.md) | Документация |
+| [docs/archive/releases/release-v20.0.19.md](../docs/archive/releases/release-v20.0.19.md) | Документация |
+| [docs/archive/releases/release-v20.0.2.md](../docs/archive/releases/release-v20.0.2.md) | Документация |
+| [docs/archive/releases/release-v20.0.20.md](../docs/archive/releases/release-v20.0.20.md) | Документация |
+| [docs/archive/releases/release-v20.0.21.md](../docs/archive/releases/release-v20.0.21.md) | Документация |
+| [docs/archive/releases/release-v20.0.22.md](../docs/archive/releases/release-v20.0.22.md) | Документация |
+| [docs/archive/releases/release-v20.0.23.md](../docs/archive/releases/release-v20.0.23.md) | Документация |
+| [docs/archive/releases/release-v20.0.24.md](../docs/archive/releases/release-v20.0.24.md) | Документация |
+| [docs/archive/releases/release-v20.0.25.md](../docs/archive/releases/release-v20.0.25.md) | Документация |
+| [docs/archive/releases/release-v20.0.26.md](../docs/archive/releases/release-v20.0.26.md) | Документация |
+| [docs/archive/releases/release-v20.0.27.md](../docs/archive/releases/release-v20.0.27.md) | Документация |
+| [docs/archive/releases/release-v20.0.28.md](../docs/archive/releases/release-v20.0.28.md) | Документация |
+| [docs/archive/releases/release-v20.0.29.md](../docs/archive/releases/release-v20.0.29.md) | Документация |
+| [docs/archive/releases/release-v20.0.3.md](../docs/archive/releases/release-v20.0.3.md) | Документация |
+| [docs/archive/releases/release-v20.0.4.md](../docs/archive/releases/release-v20.0.4.md) | Документация |
+| [docs/archive/releases/release-v20.0.5.md](../docs/archive/releases/release-v20.0.5.md) | Документация |
+| [docs/archive/releases/release-v20.0.6.md](../docs/archive/releases/release-v20.0.6.md) | Документация |
+| [docs/archive/releases/release-v20.0.7.md](../docs/archive/releases/release-v20.0.7.md) | Документация |
+| [docs/archive/releases/release-v20.0.8.md](../docs/archive/releases/release-v20.0.8.md) | Документация |
+| [docs/archive/releases/release-v20.0.9.md](../docs/archive/releases/release-v20.0.9.md) | Документация |
+| [docs/archive/releases/release-v21.0.0-alpha.1.md](../docs/archive/releases/release-v21.0.0-alpha.1.md) | Документация |
+| [docs/archive/releases/release-v21.0.0-alpha.2.md](../docs/archive/releases/release-v21.0.0-alpha.2.md) | Документация |
+| [docs/archive/releases/release-v21.0.0-alpha.3.md](../docs/archive/releases/release-v21.0.0-alpha.3.md) | Документация |
+| [docs/archive/releases/release-v21.0.0-alpha.4.md](../docs/archive/releases/release-v21.0.0-alpha.4.md) | Документация |
+| [docs/archive/releases/release-v21.0.0-alpha.5.md](../docs/archive/releases/release-v21.0.0-alpha.5.md) | Документация |
+| [docs/archive/releases/release-v21.0.0-alpha.6.md](../docs/archive/releases/release-v21.0.0-alpha.6.md) | Документация |
+| [docs/archive/releases/release-v21.0.0-alpha.7.md](../docs/archive/releases/release-v21.0.0-alpha.7.md) | Документация |
+| [docs/archive/releases/release-v21.0.0.md](../docs/archive/releases/release-v21.0.0.md) | Документация |
+| [docs/archive/releases/release-v21.0.1.md](../docs/archive/releases/release-v21.0.1.md) | Документация |
+| [docs/archive/releases/release-v21.1.0.md](../docs/archive/releases/release-v21.1.0.md) | Документация |
+| [docs/archive/releases/release-v21.2.0.md](../docs/archive/releases/release-v21.2.0.md) | Документация |
+| [docs/archive/releases/release-v21.3.0.md](../docs/archive/releases/release-v21.3.0.md) | Документация |
+| [docs/archive/releases/release-v21.4.0.md](../docs/archive/releases/release-v21.4.0.md) | Документация |
+| [docs/archive/releases/release-v21.5.0.md](../docs/archive/releases/release-v21.5.0.md) | Документация |
+| [docs/archive/releases/release-v21.5.1.md](../docs/archive/releases/release-v21.5.1.md) | Документация |
 | [docs/archive/root/AUDIT_REPORT_V2_0_2_RU.md](../docs/archive/root/AUDIT_REPORT_V2_0_2_RU.md) | Документация |
 | [docs/archive/root/AUDIT_REPORT_V2_0_3_RU.md](../docs/archive/root/AUDIT_REPORT_V2_0_3_RU.md) | Документация |
 | [docs/archive/root/AUDIT_REPORT_V2_0_4_RU.md](../docs/archive/root/AUDIT_REPORT_V2_0_4_RU.md) | Документация |
@@ -1029,6 +1029,7 @@
 | [docs/archive/root/V6_PLATFORM_RELEASE_RU.md](../docs/archive/root/V6_PLATFORM_RELEASE_RU.md) | Документация |
 | [docs/current-guides.json](../docs/current-guides.json) | Документация |
 | [docs/dependabot-queue.json](../docs/dependabot-queue.json) | Документация |
+| [docs/docs_API.md](../docs/docs_API.md) | Документация |
 | [docs/en/DEPLOYMENT.md](../docs/en/DEPLOYMENT.md) | Документация |
 | [docs/en/DOCUMENTATION.md](../docs/en/DOCUMENTATION.md) | Документация |
 | [docs/en/NEW_IN_V28_36.md](../docs/en/NEW_IN_V28_36.md) | Документация |
@@ -1577,7 +1578,6 @@
 | [docs/wiki/uk/Troubleshooting.md](../docs/wiki/uk/Troubleshooting.md) | Документация |
 | [docs/wiki/uk/Updates.md](../docs/wiki/uk/Updates.md) | Документация |
 | [docs/wiki/uk/_Sidebar.md](../docs/wiki/uk/_Sidebar.md) | Документация |
-| [docs_API.md](../docs_API.md) | Корень проекта |
 | [infrastructure/deployment/build-production.sh](../infrastructure/deployment/build-production.sh) | Установка, прокси, мониторинг |
 | [infrastructure/deployment/install-docker.sh](../infrastructure/deployment/install-docker.sh) | Установка, прокси, мониторинг |
 | [infrastructure/deployment/install-status.sh](../infrastructure/deployment/install-status.sh) | Установка, прокси, мониторинг |

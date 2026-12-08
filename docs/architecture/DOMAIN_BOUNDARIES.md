@@ -43,11 +43,11 @@
 | Что | Документ |
 | --- | --- |
 | Назначение, зависимости, проверки готовности, тома | [CONTAINER_DIAGRAM.md](CONTAINER_DIAGRAM.md) |
-| Настройки и секреты | `.env.example`, [SECURITY_MODEL_RU.md](../../SECURITY_MODEL_RU.md) |
+| Настройки и секреты | `.env.example`, [SECURITY_MODEL_RU.md](../SECURITY_MODEL_RU.md) |
 | Миграции | `services/backend/alembic/`, `services/support-pro/alembic/` |
-| Копии и восстановление | `scripts/backup.sh`, `scripts/ci/restore-drill.sh`, [OPERATIONS_RUNBOOK_RU.md](../../OPERATIONS_RUNBOOK_RU.md) |
+| Копии и восстановление | `scripts/backup.sh`, `scripts/ci/restore-drill.sh`, [OPERATIONS_RUNBOOK_RU.md](../OPERATIONS_RUNBOOK_RU.md) |
 | Обновление и откат | [AUTO_UPDATE.md](../AUTO_UPDATE.md) |
-| Журналы и метрики | [OPERATIONS_RUNBOOK_RU.md](../../OPERATIONS_RUNBOOK_RU.md) |
+| Журналы и метрики | [OPERATIONS_RUNBOOK_RU.md](../OPERATIONS_RUNBOOK_RU.md) |
 
 Единой карточки на каждую службу со всеми двенадцатью пунктами нет.
 

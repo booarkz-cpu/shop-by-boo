@@ -57,7 +57,7 @@ sequenceDiagram
 - Ошибка запуска записывается в App Group (`vpn_error`), приложение показывает её клиенту.
 - Память расширения ограничена iOS (до 50 МБ): Xray запускается с одним SOCKS-входом, без геобаз.
 
-Лицензии: libXray — MIT, Xray-core — MPL-2.0, hev-socks5-tunnel — MIT ([THIRD_PARTY_NOTICES](../../THIRD_PARTY_NOTICES.md)).
+Лицензии: libXray — MIT, Xray-core — MPL-2.0, hev-socks5-tunnel — MIT ([THIRD_PARTY_NOTICES](../THIRD_PARTY_NOTICES.md)).
 
 ## Push с картинками: CorgiNotificationService
 

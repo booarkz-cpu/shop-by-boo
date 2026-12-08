@@ -248,7 +248,7 @@ jobs:
         run: python scripts/verify-admin-matrix.py --check
       - name: Documentation links and anchors
         # A link to a moved or never-created file breaks the first thing a new operator opens.
-        # Historical records (docs/archive, .github/release-v*.md) are reported, not enforced.
+        # Historical records (docs/archive, including docs/archive/releases) are reported, not enforced.
         run: python scripts/check-doc-links.py
       - name: Setup Node for release publisher checks
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7

@@ -18,6 +18,6 @@
 | `deploy`, `scripts` | Установка, backup/update/recovery, диагностика и упаковка |
 | `tests`, `.github/workflows` | Регрессии, CI, сборки и публикация |
 
-[Архитектура](docs/ru/WORKSPACE_ARCHITECTURE.md), [точная функциональная матрица](docs/ru/WORKSPACE_COVERAGE.md), [эксплуатация](OPERATIONS_RUNBOOK_RU.md).
+[Архитектура](ru/WORKSPACE_ARCHITECTURE.md), [точная функциональная матрица](ru/WORKSPACE_COVERAGE.md), [эксплуатация](OPERATIONS_RUNBOOK_RU.md).
 
-Текущие дополнения: [настройки без перезапуска](docs/ru/RUNTIME_SETTINGS_CURRENT.md), [объединение аккаунтов](docs/ru/ACCOUNT_MERGE_CURRENT.md), [ключи доступа администратора](docs/ru/ADMIN_PASSKEYS.md), [метрики, dashboard и alerts](docs/ru/OPERATIONS_MONITORING.md). Мобильный workflow использует версию текущего манифеста; без owner signing secrets APK/IPA не объявляются подписанными production assets.
+Текущие дополнения: [настройки без перезапуска](ru/RUNTIME_SETTINGS_CURRENT.md), [объединение аккаунтов](ru/ACCOUNT_MERGE_CURRENT.md), [ключи доступа администратора](ru/ADMIN_PASSKEYS.md), [метрики, dashboard и alerts](ru/OPERATIONS_MONITORING.md). Мобильный workflow использует версию текущего манифеста; без owner signing secrets APK/IPA не объявляются подписанными production assets.

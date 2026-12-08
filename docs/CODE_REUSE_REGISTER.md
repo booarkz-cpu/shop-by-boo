@@ -156,4 +156,4 @@ Anore, Cashera, ParityPay; крипта — CryptoBot и `crypto`; звёзды 
 * [REFERENCE_REPOSITORIES.md](REFERENCE_REPOSITORIES.md) — что представляют собой пять проектов
 * [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md) — аудит предыдущего этапа
 * [MASTER_ROADMAP_VPN_SHOP.md](MASTER_ROADMAP_VPN_SHOP.md) — реестр функций нашего проекта
-* [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) — сторонние компоненты
+* [../THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — сторонние компоненты

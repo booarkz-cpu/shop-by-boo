@@ -2,7 +2,7 @@
 
 Дата: 2026-11-12, выпуск v28.123.0. Метод: STRIDE по границам доверия.
 Документ опирается на проверенный код и тесты; где проверки нет, так и написано. Подробности мер — в
-[SECURITY_MODEL_RU.md](../SECURITY_MODEL_RU.md), итоги аудитов — в [SECURITY_AUDIT.md](ru/new/SECURITY_AUDIT.md),
+[SECURITY_MODEL_RU.md](SECURITY_MODEL_RU.md), итоги аудитов — в [SECURITY_AUDIT.md](ru/new/SECURITY_AUDIT.md),
 находки и их повторная проверка — в [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md).
 
 ## Что защищаем
