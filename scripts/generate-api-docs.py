@@ -85,7 +85,7 @@ def render():
 
 Сгенерирован из OpenAPI текущих исходников. Миграция: `{head}`.
 Авторизация, права, CSRF и принадлежность записей проверяются сервером; схема маршрута не заменяет права роли.
-Сценарии: [руководство](ru/WORKSPACE_USER_GUIDE.md), [рефералы](ru/REFERRALS_CURRENT.md), [HTTP API](../API_REFERENCE_RU.md).
+Сценарии: [руководство](ru/WORKSPACE_USER_GUIDE.md), [рефералы](ru/REFERRALS_CURRENT.md), [HTTP API](API_REFERENCE_RU.md).
 
 Legacy callbacks прежних агентов служат историческим операциям. Новые покупки используют YooKassa/Platega/RollyPay;
 production gate остаётся закрытым без полного application E2E. Mobile purchase verify закрыт ответом 410.

@@ -14,6 +14,7 @@
 - 45 заметок `.github/release-v20*.md`, `.github/release-v21*.md` и `.github/release-mobile-v2.14.1.md` перенесены в `docs/archive/releases/` без правки текста: это исторические записи, их старые ссылки по-прежнему не валят CI.
 - `backend/app/main.py`, `support-pro/README.txt` и `deploy/*.sh` не удалены. Это не копии кода. Старый установщик читает версию из `backend/app/main.py` и пишет секреты Support Pro в `support-pro/.env`; `deploy/*.sh` только вызывают `infrastructure/deployment/`. Удаление оборвёт обновление уже установленных серверов (`tests/test_layout_stage5.py`).
 - Проверено локально: `python3 scripts/check-doc-links.py` код 0, `python3 scripts/check-current-docs.py` код 0, `python3 scripts/audit/run_full_audit.py` код 0.
+- `scripts/generate-api-docs.py` снова указывает `[HTTP API](API_REFERENCE_RU.md)`: справочник лежит рядом с каталогом в `docs/`, а не в корне.
 
 ## 2026-12-08 — процент покрытия и граница пустого PASS
 
