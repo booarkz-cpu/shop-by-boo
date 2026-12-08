@@ -152,7 +152,8 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     for requirement in ('REQ-GOV-0001', 'REQ-GOV-0004', 'REQ-GOV-0005', 'REQ-GOV-0012',
                         'REQ-GOV-0048', 'REQ-GOV-0052', 'REQ-GOV-0054', 'REQ-GOV-0055',
                         'REQ-GOV-0060', 'REQ-GOV-0061', 'REQ-GOV-0062', 'REQ-GOV-0065',
-                        'REQ-GOV-0073', 'REQ-GOV-0075', 'REQ-GOV-0084', 'REQ-GOV-0090', 'REQ-GOV-0123',
+                        'REQ-GOV-0073', 'REQ-GOV-0075', 'REQ-GOV-0084', 'REQ-GOV-0090', 'REQ-GOV-0112',
+                        'REQ-GOV-0122', 'REQ-GOV-0123',
                         'REQ-PAY-0040', 'REQ-PAY-0041', 'REQ-DOC-0037'):
         assert status[requirement]['status'] == 'PASS'
         assert requirement in journal
@@ -160,7 +161,7 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
         assert status[requirement]['status'] == 'PARTIAL'
         assert requirement in journal
     assert 'docs/MASTER_ROADMAP.md' in status['REQ-GOV-0012']['evidence']
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 259
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 261
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():
