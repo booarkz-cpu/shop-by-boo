@@ -2,9 +2,15 @@
 
 Записи идут от новых к старым. Каждая содержит что сделано, чем проверено и что осталось.
 
+## 2026-12-08 — патч FastAPI и Next.js
+
+- FastAPI 0.165.0 → 0.165.2 в `services/backend/requirements.txt` и `services/support-pro/requirements.txt`. Ограничение Starlette `>=1.6` совместимо с закреплённой 1.10.0. Обновлены `docs/TECH_STACK.md`, `docs/EXTERNAL_DEPENDENCIES.md`, `docs/THIRD_PARTY_NOTICES.md` и `tests/test_dependency_locks.py`.
+- Next.js 16.4.6 → 16.5.1 в кабинете и Lucy Admin Web, вместе с `package-lock.json`. React 19.3.1 уже был последним. `npm install --package-lock-only` сообщил 0 уязвимостей.
+- Cryptography 51.0.1 не ставилась: предыдущие PR Dependabot с 51.0.0 были закрыты, а локально полный набор backend-тестов здесь не запускается. aiogram 3.34.0 уже совпадает с текущим выпуском PyPI.
+
 ## 2026-12-08 — документы из корня и архив заметок выпуска
 
-- 27 текущих Markdown из корня перенесены в `docs/` с починкой относительных ссылок. В корне остались `README.md`, `README.en.md`, `README.uk.md` и `CHANGELOG.md`.
+- 26 текущих Markdown из корня перенесены в `docs/` с починкой относительных ссылок. В корне остались `README.md`, `README.en.md`, `README.uk.md`, `CHANGELOG.md` и `CONTRIBUTING.md` (задача #599 оставляет руководство для участников в корне).
 - 45 заметок `.github/release-v20*.md`, `.github/release-v21*.md` и `.github/release-mobile-v2.14.1.md` перенесены в `docs/archive/releases/` без правки текста: это исторические записи, их старые ссылки по-прежнему не валят CI.
 - `backend/app/main.py`, `support-pro/README.txt` и `deploy/*.sh` не удалены. Это не копии кода. Старый установщик читает версию из `backend/app/main.py` и пишет секреты Support Pro в `support-pro/.env`; `deploy/*.sh` только вызывают `infrastructure/deployment/`. Удаление оборвёт обновление уже установленных серверов (`tests/test_layout_stage5.py`).
 - Проверено локально: `python3 scripts/check-doc-links.py` код 0, `python3 scripts/check-current-docs.py` код 0, `python3 scripts/audit/run_full_audit.py` код 0.

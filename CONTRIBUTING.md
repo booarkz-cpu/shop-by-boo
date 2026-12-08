@@ -17,11 +17,11 @@
 - База данных меняется только миграциями Alembic (`services/backend/alembic/versions/`), с тестом туда и обратно.
 - Никаких секретов в репозитории, логах и скриншотах. Демо-данные — без настоящих e-mail, телефонов, токенов и ссылок подписок.
 - Без заглушек и «пустых» переключателей: функция либо работает, либо её нет в интерфейсе.
-- iOS: режим Swift 6, строгая проверка многопоточности без замечаний ([IOS_ARCHITECTURE](ru/new/IOS_ARCHITECTURE.md)).
+- iOS: режим Swift 6, строгая проверка многопоточности без замечаний ([IOS_ARCHITECTURE](docs/ru/new/IOS_ARCHITECTURE.md)).
 
 ## Проверки перед PR
 
-Выполните из корня репозитория в Bash. Один раз создайте виртуальное окружение. Затем активируйте его и установите версию Ruff, которую использует [CI](../.github/workflows/ci.yml).
+Выполните из корня репозитория в Bash. Один раз создайте виртуальное окружение. Затем активируйте его и установите версию Ruff, которую использует [CI](.github/workflows/ci.yml).
 
 ```bash
 python3 -m venv .venv
@@ -44,7 +44,7 @@ python3 scripts/generate-project-map.py --check
 
 ## Безопасность
 
-Об уязвимостях — не в открытых issue, а по [SECURITY.md](SECURITY.md).
+Об уязвимостях — не в открытых issue, а по [SECURITY.md](docs/SECURITY.md).
 
 ## English summary
 
@@ -53,4 +53,4 @@ python3 scripts/generate-project-map.py --check
 - Never commit secrets or real customer data.
 - Run the checks above before opening a PR.
 - A new admin section needs a screenshot (`tests/test_screenshots.py`).
-- Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+- Report vulnerabilities privately as described in [SECURITY.md](docs/SECURITY.md).

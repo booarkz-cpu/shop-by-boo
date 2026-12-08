@@ -12,7 +12,7 @@
 | Установить магазин на VPS | [Требования, DNS и установка](INSTALLATION.md) · [Первая продажа](ru/LAUNCH_GUIDE.md) |
 | Настроить магазин и работать в Lucy Admin | [Админ-панель](ru/new/ADMIN_PANEL_GUIDE.md) · [Настройки по разделам](ru/modules/README.md) |
 | Войти в личный кабинет и управлять подпиской | [Руководство покупателя](ru/new/USER_CABINET_GUIDE.md) |
-| Внести изменение и проверить его перед PR | [Руководство разработчика](CONTRIBUTING.md) |
+| Внести изменение и проверить его перед PR | [Руководство разработчика](../CONTRIBUTING.md) |
 | Подключить кассу и проверить уведомления | [Платежи](wiki/ru/Payments.md) |
 | Установить панель Remnawave и связать её с магазином | [Настройка Remnawave](ru/new/REMNAWAVE_INSTALLATION_GUIDE.md) |
 | Добавить VPN-ноду и включить на ней нужные функции | [Добавление нод](ru/new/REMNAWAVE_INSTALLATION_GUIDE.md#5-добавлять-ноды) · [Плагины нод](ru/new/NODE_PLUGINS.md) |

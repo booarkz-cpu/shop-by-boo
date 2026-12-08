@@ -92,7 +92,7 @@ def test_bot_and_redis_clients_match_the_documented_backend_versions(name):
 
 def test_support_pro_python_315_runtime_dependency_contract():
     locked = pins("services/support-pro/requirements.txt")
-    assert locked["fastapi"] == "0.165.0"
+    assert locked["fastapi"] == "0.165.2"
     assert locked["sqlalchemy"] == "2.1.9"
     assert Version(locked["aiogram"]) >= Version("3.34.0")
     assert Version(locked["certifi"]) >= Version("2026.11.20")

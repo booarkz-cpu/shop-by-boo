@@ -40,6 +40,7 @@
 | [.trivyignore](../.trivyignore) | Корень проекта |
 | [.zap/rules.tsv](../.zap/rules.tsv) | Корень проекта |
 | [CHANGELOG.md](../CHANGELOG.md) | Корень проекта |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Корень проекта |
 | [LICENSE](../LICENSE) | Корень проекта |
 | [README.en.md](../README.en.md) | Корень проекта |
 | [README.md](../README.md) | Корень проекта |
@@ -711,7 +712,6 @@
 | [docs/CI_CD_RU.md](../docs/CI_CD_RU.md) | Документация |
 | [docs/CLAUDE_GITHUB_AUTOMATION.md](../docs/CLAUDE_GITHUB_AUTOMATION.md) | Документация |
 | [docs/CODE_REUSE_REGISTER.md](../docs/CODE_REUSE_REGISTER.md) | Документация |
-| [docs/CONTRIBUTING.md](../docs/CONTRIBUTING.md) | Документация |
 | [docs/CROWDSEC.md](../docs/CROWDSEC.md) | Документация |
 | [docs/DISTRIBUTION_ARCHIVE.md](../docs/DISTRIBUTION_ARCHIVE.md) | Документация |
 | [docs/DOCKER_ACCEPTANCE.md](../docs/DOCKER_ACCEPTANCE.md) | Документация |
