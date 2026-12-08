@@ -4,6 +4,14 @@
 отменённое владельцем получает статус `RETIRED_BY_OWNER` с причиной и ссылкой на решение. Проверка в CI
 (`scripts/audit/requirements_register.py --check`) не пропускает исчезнувшее или изменённое требование.
 
+## 2026-12-08 · клиент, ноды, локали и границы данных
+
+В `PASS` перешли REQ-GOV-0112 и REQ-GOV-0122. Матрица трассировки содержит все 657 требований и их исходные SHA. Реестр по-прежнему отказывается терять требование; это проверяет существующий тест удаления строки из промпта.
+
+В `PARTIAL` перешли REQ-AUTO-0003, REQ-QA-0049, REQ-QA-0050, REQ-QA-0052, REQ-QA-0055, REQ-QA-0060, REQ-QA-0062, REQ-QA-0065, REQ-QA-0066, REQ-QA-0068, REQ-SEC-0013, REQ-DOC-0005, REQ-DOC-0010, REQ-DOC-0012, REQ-PAY-0043, REQ-GOV-0032, REQ-GOV-0033, REQ-GOV-0037, REQ-GOV-0077, REQ-GOV-0105, REQ-GOV-0108 и REQ-GOV-0114. Тест [test_requirement_batch_client_ops.py](../tests/test_requirement_batch_client_ops.py) проверяет автовыбор Android, продолжение мониторинга при сбое одной ноды, блокировку экрана без остановки VPN, план удаления одного компонента, ключи локалей, занятый сервер, подпись FreeKassa и раздельные базы. Живой VDS, телефон и кассы не использовались. `docs/DISASTER_RECOVERY.md` и `docs/INCIDENT_RESPONSE.md` в дереве нет.
+
+В реестре 261 принятое требование из 657.
+
 ## 2026-12-08 · пачка несверенных правил реестра и границ платежей
 
 В `PASS` перешли REQ-GOV-0048, REQ-GOV-0060, REQ-GOV-0061, REQ-GOV-0062, REQ-GOV-0065, REQ-GOV-0075, REQ-GOV-0090, REQ-GOV-0123, REQ-PAY-0040, REQ-PAY-0041 и REQ-DOC-0037. Тест [test_requirement_batch_registry_payments.py](../tests/test_requirement_batch_registry_payments.py) сверяет 657 ID, чеклист, счётчики, ложные флаги релиза, отсутствие PAN/CVV и запрет sandbox в production.

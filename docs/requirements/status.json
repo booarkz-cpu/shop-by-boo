@@ -5264,5 +5264,223 @@
     ],
     "platforms": "all products",
     "note": "Три сводки состояния собираются из реестра и не пустые. Тест отклоняет короткий файл и слово TODO. Это не проверка каждого документа репозитория."
+  },
+  "REQ-AUTO-0003": {
+    "status": "PARTIAL",
+    "evidence": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ConfigBuilder.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ConfigBuilderTest.kt",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Android при нескольких серверах ставит балансировщик leastPing. Отдельного iOS-конфигуратора в дереве нет, на устройстве выбор не прогонялся."
+  },
+  "REQ-QA-0060": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/node_health.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Сбой перезапуска одной ноды не останавливает обработку остальных. Ошибка снимка панели прерывает весь проход. Живые ноды не проверялись."
+  },
+  "REQ-QA-0062": {
+    "status": "PARTIAL",
+    "evidence": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/AppLock.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/AppLockTest.kt",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Успех, отмена и уход с экрана меняют только блокировку интерфейса и не останавливают VPNService. На телефоне не проверялось."
+  },
+  "REQ-QA-0065": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/rw_plan.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "План удаления называет один компонент и останавливает только его контейнеры. На сервере план не выполнялся."
+  },
+  "REQ-QA-0066": {
+    "status": "PARTIAL",
+    "evidence": [
+      "packages/localization/user.json",
+      "packages/localization/admin.json",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Ключи ru/en/uk в user.json и admin.json совпадают. Вёрстка и валидация форм на экране не проверялись."
+  },
+  "REQ-QA-0068": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/rw_api.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Повторное подтверждение видит сервер, занятый другой установкой, и approve отвечает 409. Двойной щелчок в браузере не прогонялся."
+  },
+  "REQ-QA-0049": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/payments.py",
+      "tests/test_payment_contract.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Подпись уведомления FreeKassa сверяется: чужая сумма и чужой адрес отклоняются. Не каждый адаптер и не контракт Remnawave покрыты этим тестом."
+  },
+  "REQ-QA-0050": {
+    "status": "PARTIAL",
+    "evidence": [
+      ".github/workflows/ci.yml",
+      "tests/test_postgres_readiness.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Задания backend в CI поднимают PostgreSQL и запускают pytest. Этот прогон базу не поднимал; часть интеграционных тестов без неё пропускается."
+  },
+  "REQ-QA-0052": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/payments.py",
+      ".github/workflows/ci.yml",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Неверная подпись и чужой адрес FreeKassa отклоняются, CI запускает hunspell. Полный разбор всех известных регрессий этим тестом не заменяется."
+  },
+  "REQ-QA-0055": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/upgrade-postgres19.sh",
+      "tests/test_postgres19_migration.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Скрипт переноса в PostgreSQL 19 не удаляет том и при сбое восстановления пишет, что том 18 не тронут. Чистый и обновляемый VDS не поднимались."
+  },
+  "REQ-SEC-0013": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/operations_api.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Экспорт личных данных требует токен пользователя и не выбирает секрет сессии. Ссылка на вложение — путь сессии, а не подписанный URL со сроком. Импорт не проверен."
+  },
+  "REQ-DOC-0005": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/INSTALL_STEPS.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Документ задаёт шаги SSH и подъёма тестового магазина на VDS. Установка на живой VDS не выполнялась (решение владельца № 11)."
+  },
+  "REQ-DOC-0010": {
+    "status": "PARTIAL",
+    "evidence": [
+      "README.md",
+      "README.en.md",
+      "README.uk.md",
+      "LICENSE",
+      "release-manifest.template.json",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Три README и LICENSE на месте. Релиз этой очереди не публиковался: production_ready остаётся false."
+  },
+  "REQ-DOC-0012": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md",
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "docs/SECURITY_BASELINE.md",
+      "docs/SLO_BASELINE.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Перечисленные каталожные файлы, которые есть в дереве, непустые. docs/DISASTER_RECOVERY.md и docs/INCIDENT_RESPONSE.md отсутствуют; пустые файлы не создавались."
+  },
+  "REQ-PAY-0043": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/PAYMENT_PROVIDER_INVENTORY.md",
+      "scripts/audit/check_payment_provider_registry.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Инвентарь сохраняет всех провайдеров списка, в том числе без адаптера. Страна, юрлицо, комиссии и официальная документация каждой кассы не сверялись. Подпись FreeKassa проверена отдельно."
+  },
+  "REQ-GOV-0105": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/requirements/status.json",
+      "docs/requirements/register.json",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "У каждого ID есть подпись статуса, включая NOT_TESTED у записей без карточки. У NOT_TESTED нет доказательства и нет отдельного blocker."
+  },
+  "REQ-GOV-0108": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "docs/EXTERNAL_DEPENDENCIES.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Внешние блокеры перечислены. Расходы на API, SMS, почту и мониторинг отдельным списком не сведены."
+  },
+  "REQ-GOV-0114": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/IMPLEMENTATION_STATUS.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Сводка содержит PASS, PARTIAL, NOT_IMPLEMENTED, NOT_TESTED, BLOCKED_EXTERNAL и BLOCKED_SECRETS и сходится с реестром. Отдельного счётчика FAIL в модели статусов нет."
+  },
+  "REQ-GOV-0032": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "scripts/audit/check_architecture.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Клиент, магазин и Support Pro описаны как разные границы, и проверка не пускает чужой импорт. Модули магазина по-прежнему делят один процесс и одну базу."
+  },
+  "REQ-GOV-0077": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/config.py",
+      "docker-compose.yml",
+      "services/support-pro/app/db.py",
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "База магазина vpnshop и база support разделены хостом и именем. Модули магазина по-прежнему делят models.py."
+  },
+  "REQ-GOV-0033": {
+    "status": "PARTIAL",
+    "evidence": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ConfigBuilder.kt",
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Сборка туннеля Android не обращается к API магазина. Полнота бесплатного универсального клиента и iOS этим тестом не подтверждены."
+  },
+  "REQ-GOV-0037": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/PAYMENT_PROVIDER_INVENTORY.md",
+      "scripts/audit/check_payment_provider_registry.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "У каждого имени из списка есть строка статуса. Ни одна касса не в PRODUCTION_VERIFIED; имена без адаптера сохранены в таблице."
+  },
+  "REQ-GOV-0112": {
+    "status": "PASS",
+    "evidence": [
+      "docs/SOURCE_TRACEABILITY_MATRIX.md",
+      "docs/requirements/register.json",
+      "scripts/audit/source_traceability.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ]
+  },
+  "REQ-GOV-0122": {
+    "status": "PASS",
+    "evidence": [
+      "docs/REQUIREMENTS_CHANGELOG.md",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ]
   }
 }
