@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parents[2]
 CHECKS = (
     ("requirements", "scripts/audit/requirements_register.py", "--check"),
     ("source-traceability", "scripts/audit/source_traceability.py", "--check"),
+    ("architecture", "scripts/audit/check_architecture.py", "--check"),
     ("project-matrices", "scripts/audit/project_matrices.py", "--check"),
+    ("state-tracking", "scripts/audit/state_tracking.py", "--check"),
     ("admin-feature-parity", "scripts/audit/admin_feature_parity.py", "--check"),
     ("project-map", "scripts/generate-project-map.py", "--check"),
     ("screenshot-inventory", "scripts/audit/check_screenshots.py", "--check"),

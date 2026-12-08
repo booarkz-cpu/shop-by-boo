@@ -11,20 +11,20 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **238** — 36.2%.
+- Подтверждено (`PASS`): **247** — 37.6%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 238 | Проверено, доказательство указано |
-| `PARTIAL` | 250 | Сделано частично, остаток описан |
-| `NOT_IMPLEMENTED` | 16 | Функции нет |
+| `PASS` | 247 | Проверено, доказательство указано |
+| `PARTIAL` | 254 | Сделано частично, остаток описан |
+| `NOT_IMPLEMENTED` | 14 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
-| `NOT_TESTED` | 151 | Ещё не сверено с кодом |
+| `NOT_TESTED` | 140 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Правила работы и приёмка | 125 | 16 | 7 | 0 | 101 |
+| Правила работы и приёмка | 125 | 24 | 10 | 0 | 90 |
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 13 | 19 | 0 | 0 |
@@ -40,17 +40,20 @@
 | Интерфейсы | 11 | 1 | 10 | 0 | 0 |
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 |
-| Документация | 38 | 28 | 5 | 0 | 4 |
+| Документация | 38 | 29 | 5 | 0 | 4 |
 | Аудит, тесты, скриншоты | 69 | 25 | 9 | 0 | 35 |
 | Безопасность | 15 | 8 | 6 | 0 | 1 |
-| Архитектура | 20 | 12 | 7 | 0 | 0 |
+| Архитектура | 20 | 12 | 8 | 0 | 0 |
 | Производительность и стоимость | 7 | 1 | 4 | 0 | 0 |
 
 ## Правила работы и приёмка
 
-### REQ-GOV-0001 — `NOT_TESTED`
+### REQ-GOV-0001 — `PASS`
 
 - Источник: Часть I → Document Purpose (строка 17). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `scripts/audit/requirements_register.py`; `docs/requirements/register.json`; `tests/test_requirements_register.py`.
+- Примечание: Реестр хранит все 657 требований промпта с исходным текстом и строками. Скрипт отказывается переписать реестр, если требование пропало. Тест test_a_requirement_removed_from_the_prompt_is_refused удаляет одну строку промпта и ждёт отказ.
 
 > Полный мастер-промпт Claude AI. Все задачи, требования и критерии сохраняются. Разрешено добавлять и объединять дубли только без потери уникальных требований.
 
@@ -69,15 +72,21 @@
 
 > Действуй как автономная команда Principal Architect, Senior/Staff Engineers, DevOps, Security, QA, Mobile и Product Engineering. Не ограничивайся планом: анализируй, реализуй, тестируй, документируй и доказывай результат. Не заявляй о выполнении без доказательств. Не повторяй вопросы, ответы на которые уже есть в исходниках.
 
-### REQ-GOV-0004 — `NOT_TESTED`
+### REQ-GOV-0004 — `PASS`
 
 - Источник: Часть I → Products (строка 106). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `docs/PROJECT_BALANCED_DEVELOPMENT.md`; `docs/PROJECT_COMPLETION_MATRIX.md`.
+- Примечание: В правилах разработки три продукта названы равными по значимости. Матрица выполнения считает общие требования один раз и не поднимает один продукт над другими. Это правило учёта, а не утверждение, что функции трёх продуктов уже одинаково полны.
 
 > `equal_priority` = `true`
 
-### REQ-GOV-0005 — `NOT_TESTED`
+### REQ-GOV-0005 — `PASS`
 
 - Источник: Часть I → Balanced Development → Rule (строка 851). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `docs/PROJECT_BALANCED_DEVELOPMENT.md`.
+- Примечание: Тот же документ: равная продуктовая значимость, а P0–P5 — только техническая срочность, риски и зависимости. Очередь каждого продукта ведётся отдельно.
 
 > Все три продукта развиваются параллельно и имеют равную продуктовую значимость. P0–P5 обозначают только техническую срочность, риски и зависимости, не ценность продукта.
 
@@ -134,10 +143,13 @@
 
 > DISCOVER → AUDIT → BUILD CHECKLIST → VERIFY CAPABILITIES → ARCHITECT → PLAN → IMPLEMENT → TEST → SELF-CHECK → COLLECT EVIDENCE → FIX FAILURES → RE-RUN CHECKLIST → UPDATE DOCUMENTATION → CONTINUE. Не останавливаться на анализе; не повторять бесконечно неудачную команду; фиксировать внешние блокировки; продолжать независимые задачи; проверять исправления; сохранять результаты; обновлять документацию.
 
-### REQ-GOV-0012 — `NOT_TESTED`
+### REQ-GOV-0012 — `PASS`
 
 - Источник: Часть I → State Tracking → Files (строка 908). Продукт: Все три.
-- Названные файлы: `AUTOMATION_LOG.md` — есть (`docs/AUTOMATION_LOG.md`); `IMPLEMENTATION_STATUS.md` — есть (`docs/ru/new/IMPLEMENTATION_STATUS.md`); `KNOWN_LIMITATIONS.md` — есть (`docs/ru/new/KNOWN_LIMITATIONS.md`); `MASTER_ROADMAP.md` — нет; `docs/ADMIN_FEATURE_PARITY_MATRIX.md` — есть (`docs/ADMIN_FEATURE_PARITY_MATRIX.md`); `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` — есть (`docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`); `docs/AUTO_SELECTION.md` — есть (`docs/AUTO_SELECTION.md`); `docs/CODE_REUSE_REGISTER.md` — есть (`docs/CODE_REUSE_REGISTER.md`); `docs/MASQUE_IMPLEMENTATION_REPORT.md` — есть (`docs/MASQUE_IMPLEMENTATION_REPORT.md`); `docs/PAYMENT_TESTING.md` — есть (`docs/ru/new/PAYMENT_TESTING.md`); `docs/PROJECT_BALANCED_DEVELOPMENT.md` — есть (`docs/PROJECT_BALANCED_DEVELOPMENT.md`); `docs/PROJECT_COMPLETION_MATRIX.md` — есть (`docs/PROJECT_COMPLETION_MATRIX.md`); `docs/PROJECT_WORKLOAD_MATRIX.md` — есть (`docs/PROJECT_WORKLOAD_MATRIX.md`); `docs/REFERENCE_REPOSITORIES.md` — есть (`docs/REFERENCE_REPOSITORIES.md`); `docs/SCREENSHOT_COVERAGE.md` — есть (`docs/SCREENSHOT_COVERAGE.md`).
+- Платформы: all products.
+- Названные файлы: `AUTOMATION_LOG.md` — есть (`docs/AUTOMATION_LOG.md`); `IMPLEMENTATION_STATUS.md` — есть (`docs/IMPLEMENTATION_STATUS.md`); `KNOWN_LIMITATIONS.md` — есть (`docs/KNOWN_LIMITATIONS.md`); `MASTER_ROADMAP.md` — есть (`docs/MASTER_ROADMAP.md`); `docs/ADMIN_FEATURE_PARITY_MATRIX.md` — есть (`docs/ADMIN_FEATURE_PARITY_MATRIX.md`); `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md` — есть (`docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`); `docs/AUTO_SELECTION.md` — есть (`docs/AUTO_SELECTION.md`); `docs/CODE_REUSE_REGISTER.md` — есть (`docs/CODE_REUSE_REGISTER.md`); `docs/MASQUE_IMPLEMENTATION_REPORT.md` — есть (`docs/MASQUE_IMPLEMENTATION_REPORT.md`); `docs/PAYMENT_TESTING.md` — есть (`docs/ru/new/PAYMENT_TESTING.md`); `docs/PROJECT_BALANCED_DEVELOPMENT.md` — есть (`docs/PROJECT_BALANCED_DEVELOPMENT.md`); `docs/PROJECT_COMPLETION_MATRIX.md` — есть (`docs/PROJECT_COMPLETION_MATRIX.md`); `docs/PROJECT_WORKLOAD_MATRIX.md` — есть (`docs/PROJECT_WORKLOAD_MATRIX.md`); `docs/REFERENCE_REPOSITORIES.md` — есть (`docs/REFERENCE_REPOSITORIES.md`); `docs/SCREENSHOT_COVERAGE.md` — есть (`docs/SCREENSHOT_COVERAGE.md`).
+- Доказательство: `docs/IMPLEMENTATION_STATUS.md`; `docs/MASTER_ROADMAP.md`; `docs/AUTOMATION_LOG.md`; `docs/KNOWN_LIMITATIONS.md`; `docs/ADMIN_FEATURE_PARITY_MATRIX.md`; `docs/SCREENSHOT_COVERAGE.md`; `docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md`; `docs/PROJECT_BALANCED_DEVELOPMENT.md`; `docs/PROJECT_WORKLOAD_MATRIX.md`; `docs/PROJECT_COMPLETION_MATRIX.md`; `docs/MASQUE_IMPLEMENTATION_REPORT.md`; `docs/CODE_REUSE_REGISTER.md`; `docs/REFERENCE_REPOSITORIES.md`; `docs/ru/new/PAYMENT_TESTING.md`; `docs/AUTO_SELECTION.md`; `scripts/audit/state_tracking.py`.
+- Примечание: Все файлы учёта из строки 908 есть. Три сводки (статус, дорожная карта, ограничения) собираются из реестра и сверяются state_tracking.py --check внутри run_full_audit.py. Журнал этапов до 16.11.2026 остаётся в docs/ru/new и не подменяет текущие счётчики. Промежуточные PROMPT_VPN_SHOP — отдельное REQ-GOV-0013.
 
 > IMPLEMENTATION_STATUS.md; MASTER_ROADMAP.md; AUTOMATION_LOG.md; KNOWN_LIMITATIONS.md; docs/ADMIN_FEATURE_PARITY_MATRIX.md; docs/SCREENSHOT_COVERAGE.md; docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md; docs/PROJECT_BALANCED_DEVELOPMENT.md; docs/PROJECT_WORKLOAD_MATRIX.md; docs/PROJECT_COMPLETION_MATRIX.md; docs/MASQUE_IMPLEMENTATION_REPORT.md; docs/CODE_REUSE_REGISTER.md; docs/REFERENCE_REPOSITORIES.md; docs/PAYMENT_TESTING.md; docs/AUTO_SELECTION.md.
 
@@ -420,15 +432,21 @@
 
 > Неподтверждённые функции не объявлены готовыми.
 
-### REQ-GOV-0054 — `NOT_TESTED`
+### REQ-GOV-0054 — `PASS`
 
 - Источник: Часть I → Non Loss Rule (строка 1114). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `scripts/audit/requirements_register.py`; `docs/REQUIREMENTS_CHANGELOG.md`; `tests/test_requirements_register.py`.
+- Примечание: Правило сохранения требований абсолютное: скрипт не записывает реестр, если из промпта пропал уже известный ID. Журнал прямо запрещает удаление. Отмена возможна только статусом RETIRED_BY_OWNER.
 
 > `priority` = `absolute`
 
-### REQ-GOV-0055 — `NOT_TESTED`
+### REQ-GOV-0055 — `PASS`
 
 - Источник: Часть I → Non Loss Rule → Rule (строка 1118). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py`.
+- Примечание: Ранее поставленное требование нельзя убрать из реестра: тест удаляет одну фразу промпта, и пересборка завершается с кодом 1 и текстом «пропали». Это защита списка задач, а не автоматический запрет удалять исходный код.
 
 > Не удалять ни одну ранее поставленную пользователем задачу.
 
@@ -511,9 +529,11 @@
 
 > Создать общий реестр требований, где у каждой задачи есть уникальный ID, дословная/смысловая исходная формулировка, источник (сообщение/скриншот/репозиторий/раздел XML), целевой продукт, модуль, критерии приёмки, зависимости, статус, evidence и история изменения.
 
-### REQ-GOV-0069 — `NOT_TESTED`
+### REQ-GOV-0069 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Expanded State Requirements → Requirement (строка 1539). Продукт: Все три.
+- Доказательство: `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py`.
+- Примечание: PASS без пути к существующему файлу отклоняется. Скрипт не отличает документ, который и есть задача, от документа или кнопки, которые лишь упоминают функцию. Содержательность доказательства остаётся на авторе записи.
 
 > Не помечать задачу закрытой только потому, что создана документация, UI-кнопка или заглушка.
 
@@ -535,9 +555,12 @@
 
 > При объединении дублей сохранять связи всех исходных task IDs с одной канонической задачей; не терять историю и критерии.
 
-### REQ-GOV-0073 — `NOT_TESTED`
+### REQ-GOV-0073 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Expanded State Requirements → Requirement (строка 1555). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `docs/REQUIREMENTS_MASTER_REGISTER.md`; `docs/IMPLEMENTATION_STATUS.md`; `docs/PROJECT_WORKLOAD_MATRIX.md`.
+- Примечание: Реестр пишет процент PASS от 657. Сводка по разделам — в IMPLEMENTATION_STATUS.md. Каждое требование без PASS, NOT_APPLICABLE или RETIRED_BY_OWNER перечислено в матрице работ. Процент не включает «собрано» и «проверено в бою».
 
 > В отчёте показывать процент покрытия требований и отдельный список требований без подтверждённого статуса.
 
@@ -600,9 +623,11 @@
 
 > - Все отчёты пользователю — на русском.
 
-### REQ-GOV-0082 — `NOT_TESTED`
+### REQ-GOV-0082 — `PARTIAL`
 
 - Источник: Часть II → II.7. Обязательные проектные принципы (строка 1625). Продукт: Все три.
+- Доказательство: `scripts/audit/requirements_register.py`; `scripts/audit/check_release_readiness.py`; `tests/test_requirements_register.py`.
+- Примечание: PASS без файла реестр не принимает. check_release_readiness.py оставляет ready=false, пока есть незакрытое требование, и не выводит production-ready из зелёной сборки. Автоматика не оценивает, доказывает ли приложенный файл само поведение.
 
 > - Ни одного фиктивного PASS, ложного production-ready или несуществующего релиза.
 
@@ -622,9 +647,12 @@
 >    - backlog, TODO, комментариев в коде, CI и installer;
 >    - найденных во время аудита скрытых, недокументированных и частично реализованных функций.
 
-### REQ-GOV-0084 — `NOT_TESTED`
+### REQ-GOV-0084 — `PASS`
 
 - Источник: Часть IV → 23. Протокол сохранения требований и управления изменениями (строка 2116). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `docs/requirements/register.json`; `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py`.
+- Примечание: Идентификаторы REQ-<раздел>-<номер> стабильны: номер берётся из порядка промпта. Тест хранит SHA-256 прежнего среза из 653 и 654 записей, поэтому сдвиг ID ломает проверку. Новые требования дописываются следующими номерами.
 
 > 2. Для каждого требования завести стабильный ID, например `REQ-CLIENT-0001`, `REQ-SHOP-0001`, `REQ-ADMIN-0001`, `REQ-PAY-0001`, `REQ-NODE-0001`, `REQ-INFRA-0001`, `REQ-DOC-0001`.
 
@@ -673,9 +701,11 @@
 
 > 8. В конце каждого этапа сверять количество требований: найдено, импортировано, объединено без потери критериев, реализовано, протестировано, заблокировано, осталось без проверки.
 
-### REQ-GOV-0091 — `NOT_TESTED`
+### REQ-GOV-0091 — `PARTIAL`
 
 - Источник: Часть IV → 23. Протокол сохранения требований и управления изменениями (строка 2123). Продукт: Все три.
+- Доказательство: `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py`.
+- Примечание: Файл, кнопка, заглушка, mock или TODO сами по себе не проходят проверку, если у PASS нет пути к файлу. Запись PASS со ссылкой на заглушку скрипт не распознаёт, поэтому правило исполнено не полностью.
 
 > 9. Ни одна задача не считается закрытой по факту создания файла, интерфейса, API-заглушки, mock, TODO или описания в документации.
 
@@ -3682,8 +3712,8 @@
 
 - Источник: Часть IV → 31. Инфраструктура, наблюдаемость и SRE → 31.1. Health и observability (строка 2326). Продукт: Все три.
 - Платформы: services/backend/API, server.
-- Доказательство: `docs/ru/OPERATIONS_MONITORING.md`; `infrastructure/monitoring/prometheus/vpnshop-alerts.yml`.
-- Примечание: SLA и SLO не выдуманы: в документах их нет, оповещения заданы по техническим порогам. Базовые замеры нужны на рабочем VPS, которого пока нет (решение № 11); после замеров — `docs/SLO_BASELINE.md` и согласование целей с владельцем.
+- Доказательство: `docs/ru/OPERATIONS_MONITORING.md`; `infrastructure/monitoring/prometheus/vpnshop-alerts.yml`; `docs/SLO_BASELINE.md`; `docs/OWNER_DECISIONS.md`.
+- Примечание: docs/SLO_BASELINE.md записывает решение № 8 (RPO 1 час, RTO 4 часа) и технические пороги оповещений. Проценты доступности и бюджеты задержки не заданы: базовых замеров на рабочем VPS нет (решение № 11). Статус остаётся BLOCKED_EXTERNAL, пока владелец не согласует цели после этих замеров.
 
 > - Определить SLI/SLO только после измерения baseline и согласования целей; не придумывать SLA.
 
@@ -4332,12 +4362,13 @@
 
 > - `docs/OBSERVABILITY.md`
 
-### REQ-DOC-0029 — `NOT_IMPLEMENTED`
+### REQ-DOC-0029 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2448). Продукт: Все три.
 - Платформы: all products.
-- Названные файлы: `docs/SLO_BASELINE.md` — нет.
-- Примечание: docs/SLO_BASELINE.md ещё нет; пишется только по проверенному коду (REQ-DOC-0037).
+- Названные файлы: `docs/SLO_BASELINE.md` — есть (`docs/SLO_BASELINE.md`).
+- Доказательство: `docs/SLO_BASELINE.md`; `docs/OWNER_DECISIONS.md`; `services/backend/app/ops_alerts.py`; `services/backend/app/schedulers.py`; `services/backend/app/host_metrics.py`; `services/backend/app/main.py`.
+- Примечание: docs/SLO_BASELINE.md есть и сверен с кодом и решением владельца № 8: RPO 1 час, RTO 4 часа, предупреждение о сертификате за 14 дней, часы сервера магазина от 60 секунд, сверка pending за 24 часа каждые 10 минут, квантили /metrics без порога. Проценты доступности и бюджеты задержки не записаны: их не измеряли и владелец их не утверждал. Живые замеры на VPS остаются у REQ-INFRA-0026 (BLOCKED_EXTERNAL). PASS относится к документу, не к измеренному SLO.
 
 > - `docs/SLO_BASELINE.md`
 
@@ -5099,10 +5130,11 @@
 
 > - Определить владельца каждого домена, публичные контракты, события, таблицы БД и разрешённые зависимости.
 
-### REQ-ARCH-0006 — `NOT_IMPLEMENTED`
+### REQ-ARCH-0006 — `PARTIAL`
 
 - Источник: Часть IV → 24. Продуктовая архитектура и границы доменов → 24.1. Общие доменные принципы (строка 2136). Продукт: Все три.
-- Примечание: Циклические зависимости и доступ к таблицам чужой области автоматически не проверяются; все модули магазина работают с общей базой. См. docs/architecture/DOMAIN_BOUNDARIES.md.
+- Доказательство: `scripts/audit/check_architecture.py`; `tests/test_architecture_boundaries.py`; `docs/architecture/DOMAIN_BOUNDARIES.md`.
+- Примечание: scripts/audit/check_architecture.py входит в run_full_audit.py и на текущем дереве завершается с кодом 0: нет циклов импортов верхнего уровня внутри services/backend/app и services/support-pro/app, нет импорта модулей чужой службы и нет DSN чужой базы. Импорт внутри функции циклом не считается. Прямой доступ к таблицам чужой области внутри магазина не запрещён: модули работают с одной базой и общими моделями services/backend/app/models.py. До запрета по именам моделей статус остаётся PARTIAL.
 
 > - Не допускать циклических зависимостей и прямого доступа одного сервиса к внутренним таблицам другого домена.
 

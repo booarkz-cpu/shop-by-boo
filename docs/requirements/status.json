@@ -1784,9 +1784,13 @@
     "note": "Для каждой области названы код, таблицы, связи и события. Владелец области и перечень разрешённых зависимостей не определены."
   },
   "REQ-ARCH-0006": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
-    "note": "Циклические зависимости и доступ к таблицам чужой области автоматически не проверяются; все модули магазина работают с общей базой. См. docs/architecture/DOMAIN_BOUNDARIES.md."
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/check_architecture.py",
+      "tests/test_architecture_boundaries.py",
+      "docs/architecture/DOMAIN_BOUNDARIES.md"
+    ],
+    "note": "scripts/audit/check_architecture.py входит в run_full_audit.py и на текущем дереве завершается с кодом 0: нет циклов импортов верхнего уровня внутри services/backend/app и services/support-pro/app, нет импорта модулей чужой службы и нет DSN чужой базы. Импорт внутри функции циклом не считается. Прямой доступ к таблицам чужой области внутри магазина не запрещён: модули работают с одной базой и общими моделями services/backend/app/models.py. До запрета по именам моделей статус остаётся PARTIAL."
   },
   "REQ-ARCH-0007": {
     "status": "PARTIAL",
@@ -3260,10 +3264,17 @@
     "note": "Написан содержательный docs/OBSERVABILITY.md по коду main4a7cb78d и изменениям правила RPO: маршруты health/ready/metrics и ошибки авторизации, каталог и область метрик, ограничения реплик/квантилей, JSON/request_id, error log, оповещения и их гарантии/планировщик, Prometheus/Grafana, read-only диагностика и фактические пробелы. PASS относится к документу, не к живому мониторингу VPS или результату нового promtool; для инфраструктуры остаются внешние проверки. После слияния #355 нужно пересверить описание маскирования журналов."
   },
   "REQ-DOC-0029": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
+    "status": "PASS",
+    "evidence": [
+      "docs/SLO_BASELINE.md",
+      "docs/OWNER_DECISIONS.md",
+      "services/backend/app/ops_alerts.py",
+      "services/backend/app/schedulers.py",
+      "services/backend/app/host_metrics.py",
+      "services/backend/app/main.py"
+    ],
     "platforms": "all products",
-    "note": "docs/SLO_BASELINE.md ещё нет; пишется только по проверенному коду (REQ-DOC-0037)."
+    "note": "docs/SLO_BASELINE.md есть и сверен с кодом и решением владельца № 8: RPO 1 час, RTO 4 часа, предупреждение о сертификате за 14 дней, часы сервера магазина от 60 секунд, сверка pending за 24 часа каждые 10 минут, квантили /metrics без порога. Проценты доступности и бюджеты задержки не записаны: их не измеряли и владелец их не утверждал. Живые замеры на VPS остаются у REQ-INFRA-0026 (BLOCKED_EXTERNAL). PASS относится к документу, не к измеренному SLO."
   },
   "REQ-DOC-0031": {
     "status": "PASS",
@@ -3479,6 +3490,120 @@
     ],
     "platforms": "all products",
     "note": "Во время аудита формируются checklist-results.json, FULL_AUDIT_REPORT.md и отфильтрованные логи. Содержат все требования и настоящие результаты семи команд; полные продуктовые доказательства, скриншоты и все внешние связи ещё не собраны."
+  },
+  "REQ-GOV-0001": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "docs/requirements/register.json",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Реестр хранит все 657 требований промпта с исходным текстом и строками. Скрипт отказывается переписать реестр, если требование пропало. Тест test_a_requirement_removed_from_the_prompt_is_refused удаляет одну строку промпта и ждёт отказ."
+  },
+  "REQ-GOV-0004": {
+    "status": "PASS",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "docs/PROJECT_COMPLETION_MATRIX.md"
+    ],
+    "platforms": "all products",
+    "note": "В правилах разработки три продукта названы равными по значимости. Матрица выполнения считает общие требования один раз и не поднимает один продукт над другими. Это правило учёта, а не утверждение, что функции трёх продуктов уже одинаково полны."
+  },
+  "REQ-GOV-0005": {
+    "status": "PASS",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md"
+    ],
+    "platforms": "all products",
+    "note": "Тот же документ: равная продуктовая значимость, а P0–P5 — только техническая срочность, риски и зависимости. Очередь каждого продукта ведётся отдельно."
+  },
+  "REQ-GOV-0012": {
+    "status": "PASS",
+    "evidence": [
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/MASTER_ROADMAP.md",
+      "docs/AUTOMATION_LOG.md",
+      "docs/KNOWN_LIMITATIONS.md",
+      "docs/ADMIN_FEATURE_PARITY_MATRIX.md",
+      "docs/SCREENSHOT_COVERAGE.md",
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "docs/PROJECT_WORKLOAD_MATRIX.md",
+      "docs/PROJECT_COMPLETION_MATRIX.md",
+      "docs/MASQUE_IMPLEMENTATION_REPORT.md",
+      "docs/CODE_REUSE_REGISTER.md",
+      "docs/REFERENCE_REPOSITORIES.md",
+      "docs/ru/new/PAYMENT_TESTING.md",
+      "docs/AUTO_SELECTION.md",
+      "scripts/audit/state_tracking.py"
+    ],
+    "platforms": "all products",
+    "note": "Все файлы учёта из строки 908 есть. Три сводки (статус, дорожная карта, ограничения) собираются из реестра и сверяются state_tracking.py --check внутри run_full_audit.py. Журнал этапов до 16.11.2026 остаётся в docs/ru/new и не подменяет текущие счётчики. Промежуточные PROMPT_VPN_SHOP — отдельное REQ-GOV-0013."
+  },
+  "REQ-GOV-0054": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "docs/REQUIREMENTS_CHANGELOG.md",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Правило сохранения требований абсолютное: скрипт не записывает реестр, если из промпта пропал уже известный ID. Журнал прямо запрещает удаление. Отмена возможна только статусом RETIRED_BY_OWNER."
+  },
+  "REQ-GOV-0055": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Ранее поставленное требование нельзя убрать из реестра: тест удаляет одну фразу промпта, и пересборка завершается с кодом 1 и текстом «пропали». Это защита списка задач, а не автоматический запрет удалять исходный код."
+  },
+  "REQ-GOV-0084": {
+    "status": "PASS",
+    "evidence": [
+      "docs/requirements/register.json",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Идентификаторы REQ-<раздел>-<номер> стабильны: номер берётся из порядка промпта. Тест хранит SHA-256 прежнего среза из 653 и 654 записей, поэтому сдвиг ID ломает проверку. Новые требования дописываются следующими номерами."
+  },
+  "REQ-GOV-0069": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "PASS без пути к существующему файлу отклоняется. Скрипт не отличает документ, который и есть задача, от документа или кнопки, которые лишь упоминают функцию. Содержательность доказательства остаётся на авторе записи."
+  },
+  "REQ-GOV-0073": {
+    "status": "PASS",
+    "evidence": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md",
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/PROJECT_WORKLOAD_MATRIX.md"
+    ],
+    "platforms": "all products",
+    "note": "Реестр пишет процент PASS от 657. Сводка по разделам — в IMPLEMENTATION_STATUS.md. Каждое требование без PASS, NOT_APPLICABLE или RETIRED_BY_OWNER перечислено в матрице работ. Процент не включает «собрано» и «проверено в бою»."
+  },
+  "REQ-GOV-0082": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "scripts/audit/check_release_readiness.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "PASS без файла реестр не принимает. check_release_readiness.py оставляет ready=false, пока есть незакрытое требование, и не выводит production-ready из зелёной сборки. Автоматика не оценивает, доказывает ли приложенный файл само поведение."
+  },
+  "REQ-GOV-0091": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "Файл, кнопка, заглушка, mock или TODO сами по себе не проходят проверку, если у PASS нет пути к файлу. Запись PASS со ссылкой на заглушку скрипт не распознаёт, поэтому правило исполнено не полностью."
   },
   "REQ-GOV-0002": {
     "status": "PASS",
@@ -3709,10 +3834,12 @@
     "status": "BLOCKED_EXTERNAL",
     "evidence": [
       "docs/ru/OPERATIONS_MONITORING.md",
-      "infrastructure/monitoring/prometheus/vpnshop-alerts.yml"
+      "infrastructure/monitoring/prometheus/vpnshop-alerts.yml",
+      "docs/SLO_BASELINE.md",
+      "docs/OWNER_DECISIONS.md"
     ],
     "platforms": "services/backend/API, server",
-    "note": "SLA и SLO не выдуманы: в документах их нет, оповещения заданы по техническим порогам. Базовые замеры нужны на рабочем VPS, которого пока нет (решение № 11); после замеров — `docs/SLO_BASELINE.md` и согласование целей с владельцем."
+    "note": "docs/SLO_BASELINE.md записывает решение № 8 (RPO 1 час, RTO 4 часа) и технические пороги оповещений. Проценты доступности и бюджеты задержки не заданы: базовых замеров на рабочем VPS нет (решение № 11). Статус остаётся BLOCKED_EXTERNAL, пока владелец не согласует цели после этих замеров."
   },
   "REQ-INFRA-0039": {
     "status": "PARTIAL",

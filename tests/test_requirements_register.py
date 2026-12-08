@@ -144,7 +144,20 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert status['REQ-BRAND-0017']['status'] == 'PASS'
     assert 'apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts' in status['REQ-BRAND-0017']['evidence']
     assert 'REQ-BRAND-0017' in journal
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 238
+    assert status['REQ-DOC-0029']['status'] == 'PASS'
+    assert 'docs/SLO_BASELINE.md' in status['REQ-DOC-0029']['evidence']
+    assert 'REQ-DOC-0029' in journal
+    assert status['REQ-ARCH-0006']['status'] == 'PARTIAL'
+    assert 'scripts/audit/check_architecture.py' in status['REQ-ARCH-0006']['evidence']
+    for requirement in ('REQ-GOV-0001', 'REQ-GOV-0004', 'REQ-GOV-0005', 'REQ-GOV-0012',
+                        'REQ-GOV-0054', 'REQ-GOV-0055', 'REQ-GOV-0084', 'REQ-GOV-0073'):
+        assert status[requirement]['status'] == 'PASS'
+        assert requirement in journal
+    for requirement in ('REQ-GOV-0069', 'REQ-GOV-0082', 'REQ-GOV-0091'):
+        assert status[requirement]['status'] == 'PARTIAL'
+        assert requirement in journal
+    assert 'docs/MASTER_ROADMAP.md' in status['REQ-GOV-0012']['evidence']
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 247
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

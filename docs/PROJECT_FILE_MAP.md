@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2833**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2841**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -783,9 +783,11 @@
 | [docs/DISTRIBUTION_ARCHIVE.md](../docs/DISTRIBUTION_ARCHIVE.md) | Документация |
 | [docs/DOCKER_ACCEPTANCE.md](../docs/DOCKER_ACCEPTANCE.md) | Документация |
 | [docs/EXTERNAL_DEPENDENCIES.md](../docs/EXTERNAL_DEPENDENCIES.md) | Документация |
+| [docs/IMPLEMENTATION_STATUS.md](../docs/IMPLEMENTATION_STATUS.md) | Документация |
 | [docs/INDEX.md](../docs/INDEX.md) | Документация |
 | [docs/INSTALLATION.md](../docs/INSTALLATION.md) | Документация |
 | [docs/IOS_UI_VERIFICATION.md](../docs/IOS_UI_VERIFICATION.md) | Документация |
+| [docs/KNOWN_LIMITATIONS.md](../docs/KNOWN_LIMITATIONS.md) | Документация |
 | [docs/MASQUE_IMPLEMENTATION_REPORT.md](../docs/MASQUE_IMPLEMENTATION_REPORT.md) | Документация |
 | [docs/MASQUE_PANEL.md](../docs/MASQUE_PANEL.md) | Документация |
 | [docs/MASTER_EXECUTION_BLOCKERS.md](../docs/MASTER_EXECUTION_BLOCKERS.md) | Документация |
@@ -793,6 +795,7 @@
 | [docs/MASTER_EXECUTION_PLAN.md](../docs/MASTER_EXECUTION_PLAN.md) | Документация |
 | [docs/MASTER_EXECUTION_PROGRESS.md](../docs/MASTER_EXECUTION_PROGRESS.md) | Документация |
 | [docs/MASTER_EXECUTION_REPORTS.md](../docs/MASTER_EXECUTION_REPORTS.md) | Документация |
+| [docs/MASTER_ROADMAP.md](../docs/MASTER_ROADMAP.md) | Документация |
 | [docs/MASTER_ROADMAP_VPN_SHOP.md](../docs/MASTER_ROADMAP_VPN_SHOP.md) | Документация |
 | [docs/MIGRATION_MAPPING.md](../docs/MIGRATION_MAPPING.md) | Документация |
 | [docs/MOBILE_RELEASE_GUIDE.md](../docs/MOBILE_RELEASE_GUIDE.md) | Документация |
@@ -828,6 +831,7 @@
 | [docs/SECURITY_BASELINE.md](../docs/SECURITY_BASELINE.md) | Документация |
 | [docs/SECURITY_FINDINGS.md](../docs/SECURITY_FINDINGS.md) | Документация |
 | [docs/SERVER_PORTS.md](../docs/SERVER_PORTS.md) | Документация |
+| [docs/SLO_BASELINE.md](../docs/SLO_BASELINE.md) | Документация |
 | [docs/SOURCE_TRACEABILITY_MATRIX.md](../docs/SOURCE_TRACEABILITY_MATRIX.md) | Документация |
 | [docs/SPELLING_AUDIT.md](../docs/SPELLING_AUDIT.md) | Документация |
 | [docs/TECH_STACK.md](../docs/TECH_STACK.md) | Документация |
@@ -1835,6 +1839,7 @@
 | [screenshots/storefront_user/23_offer.png](../screenshots/storefront_user/23_offer.png) | Корень проекта |
 | [scripts/audit/admin_feature_parity.py](../scripts/audit/admin_feature_parity.py) | Эксплуатация и релиз |
 | [scripts/audit/check-mobile-release-links.py](../scripts/audit/check-mobile-release-links.py) | Эксплуатация и релиз |
+| [scripts/audit/check_architecture.py](../scripts/audit/check_architecture.py) | Эксплуатация и релиз |
 | [scripts/audit/check_payment_provider_registry.py](../scripts/audit/check_payment_provider_registry.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_changelog.py](../scripts/audit/check_release_changelog.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_readiness.py](../scripts/audit/check_release_readiness.py) | Эксплуатация и релиз |
@@ -1845,6 +1850,7 @@
 | [scripts/audit/requirements_register.py](../scripts/audit/requirements_register.py) | Эксплуатация и релиз |
 | [scripts/audit/run_full_audit.py](../scripts/audit/run_full_audit.py) | Эксплуатация и релиз |
 | [scripts/audit/source_traceability.py](../scripts/audit/source_traceability.py) | Эксплуатация и релиз |
+| [scripts/audit/state_tracking.py](../scripts/audit/state_tracking.py) | Эксплуатация и релиз |
 | [scripts/audit_support_pro.py](../scripts/audit_support_pro.py) | Эксплуатация и релиз |
 | [scripts/auto-update.sh](../scripts/auto-update.sh) | Эксплуатация и релиз |
 | [scripts/auto_update.py](../scripts/auto_update.py) | Эксплуатация и релиз |
@@ -2527,6 +2533,7 @@
 | [tests/test_app_growth.py](../tests/test_app_growth.py) | Проверки |
 | [tests/test_app_login.py](../tests/test_app_login.py) | Проверки |
 | [tests/test_app_versions.py](../tests/test_app_versions.py) | Проверки |
+| [tests/test_architecture_boundaries.py](../tests/test_architecture_boundaries.py) | Проверки |
 | [tests/test_architecture_docs.py](../tests/test_architecture_docs.py) | Проверки |
 | [tests/test_audit_changes.py](../tests/test_audit_changes.py) | Проверки |
 | [tests/test_audit_seal.py](../tests/test_audit_seal.py) | Проверки |
@@ -2743,6 +2750,7 @@
 | [tests/test_spelling.py](../tests/test_spelling.py) | Проверки |
 | [tests/test_stage15_install.py](../tests/test_stage15_install.py) | Проверки |
 | [tests/test_starter_plans.py](../tests/test_starter_plans.py) | Проверки |
+| [tests/test_state_tracking.py](../tests/test_state_tracking.py) | Проверки |
 | [tests/test_status_and_regional_pricing.py](../tests/test_status_and_regional_pricing.py) | Проверки |
 | [tests/test_store_assets.py](../tests/test_store_assets.py) | Проверки |
 | [tests/test_store_billing.py](../tests/test_store_billing.py) | Проверки |
