@@ -11,20 +11,20 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **247** — 37.6%.
+- Подтверждено (`PASS`): **248** — 37.7%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 247 | Проверено, доказательство указано |
-| `PARTIAL` | 254 | Сделано частично, остаток описан |
+| `PASS` | 248 | Проверено, доказательство указано |
+| `PARTIAL` | 255 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 14 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
-| `NOT_TESTED` | 140 | Ещё не сверено с кодом |
+| `NOT_TESTED` | 138 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Правила работы и приёмка | 125 | 24 | 10 | 0 | 90 |
+| Правила работы и приёмка | 125 | 25 | 11 | 0 | 88 |
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 13 | 19 | 0 | 0 |
@@ -420,15 +420,20 @@
 
 > Отчёты созданы.
 
-### REQ-GOV-0052 — `NOT_TESTED`
+### REQ-GOV-0052 — `PASS`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1106). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `docs/KNOWN_LIMITATIONS.md`; `scripts/audit/state_tracking.py`; `tests/test_state_tracking.py`; `scripts/audit/check_release_readiness.py`.
+- Примечание: Каждое требование BLOCKED_EXTERNAL и BLOCKED_SECRETS перечислено в docs/KNOWN_LIMITATIONS.md вместе с примечанием. Тест test_every_blocked_requirement_is_listed сверяет список с status.json. Флаги production_ready остаются ложными, пока очередь не пуста. Исторический список docs/ru/new/KNOWN_LIMITATIONS.md этим генератором не перепроверялся.
 
 > Внешние блокировки честно отражены.
 
-### REQ-GOV-0053 — `NOT_TESTED`
+### REQ-GOV-0053 — `PARTIAL`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1110). Продукт: Все три.
+- Доказательство: `scripts/audit/check_release_readiness.py`; `scripts/audit/requirements_register.py`; `release-manifest.template.json`.
+- Примечание: Манифест держит production_ready, full_function_transfer, production_e2e_verified и signed равными false. check_release_readiness.py не считает релиз готовым, пока есть незакрытое требование, и не принимает PASS без файла. Ссылку на файл, который не доказывает поведение, скрипт не отличает.
 
 > Неподтверждённые функции не объявлены готовыми.
 

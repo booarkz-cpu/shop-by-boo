@@ -2,6 +2,12 @@
 
 Записи идут от новых к старым. Каждая содержит что сделано, чем проверено и что осталось.
 
+## 2026-12-08 — внешние блокировки и флаги готовности
+
+- REQ-GOV-0052: `PASS`. `docs/KNOWN_LIMITATIONS.md` собирается из реестра, `tests/test_state_tracking.py` требует каждый BLOCKED-идентификатор.
+- REQ-GOV-0053: `PARTIAL`. `release-manifest.template.json` держит четыре флага готовности ложными. Скрипт не оценивает силу доказательства.
+- Счётчик PASS: 248 из 657. Этот коммит ещё не влит: он пойдёт следующим PR после #606.
+
 ## 2026-12-08 — патч FastAPI и Next.js
 
 - FastAPI 0.165.0 → 0.165.2 в `services/backend/requirements.txt` и `services/support-pro/requirements.txt`. Ограничение Starlette `>=1.6` совместимо с закреплённой 1.10.0. Обновлены `docs/TECH_STACK.md`, `docs/EXTERNAL_DEPENDENCIES.md`, `docs/THIRD_PARTY_NOTICES.md` и `tests/test_dependency_locks.py`.

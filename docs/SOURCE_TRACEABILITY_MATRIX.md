@@ -254,8 +254,8 @@
 | `REQ-GOV-0049` | Часть I → Acceptance Criteria → Criterion; L1094; `88aaddb01069` | `PASS` | Не сопоставлено | `.github/workflows/ci.yml` | `docs/RELEASE_PROCESS.md` | Не сопоставлен |
 | `REQ-GOV-0050` | Часть I → Acceptance Criteria → Criterion; L1098; `8f97d5514b53` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
 | `REQ-GOV-0051` | Часть I → Acceptance Criteria → Criterion; L1102; `de04d3638a6e` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
-| `REQ-GOV-0052` | Часть I → Acceptance Criteria → Criterion; L1106; `bafe17aa20d2` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
-| `REQ-GOV-0053` | Часть I → Acceptance Criteria → Criterion; L1110; `df61549f00d3` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
+| `REQ-GOV-0052` | Часть I → Acceptance Criteria → Criterion; L1106; `bafe17aa20d2` | `PASS` | Не сопоставлено | `scripts/audit/state_tracking.py`; `tests/test_state_tracking.py`; `scripts/audit/check_release_readiness.py` | `docs/KNOWN_LIMITATIONS.md` | Не сопоставлен |
+| `REQ-GOV-0053` | Часть I → Acceptance Criteria → Criterion; L1110; `df61549f00d3` | `PARTIAL` | Не сопоставлено | `scripts/audit/check_release_readiness.py`; `scripts/audit/requirements_register.py` | `release-manifest.template.json` | Не сопоставлен |
 | `REQ-GOV-0054` | Часть I → Non Loss Rule; L1114; `201f41d50a5b` | `PASS` | Не сопоставлено | `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py` | `docs/REQUIREMENTS_CHANGELOG.md` | Не сопоставлен |
 | `REQ-GOV-0055` | Часть I → Non Loss Rule → Rule; L1118; `d2a9ae13e23f` | `PASS` | Не сопоставлено | `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py` | Не сопоставлено | Не сопоставлен |
 | `REQ-GOV-0056` | Часть I → Non Loss Rule → Allowed; L1122; `cfe0b7eeda8d` | `NOT_TESTED` | Не сопоставлено | Не сопоставлено | Не сопоставлено | Не сопоставлен |
