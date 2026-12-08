@@ -4,6 +4,14 @@
 отменённое владельцем получает статус `RETIRED_BY_OWNER` с причиной и ссылкой на решение. Проверка в CI
 (`scripts/audit/requirements_register.py --check`) не пропускает исчезнувшее или изменённое требование.
 
+## 2026-12-08 · пачка несверенных правил реестра и границ платежей
+
+В `PASS` перешли REQ-GOV-0048, REQ-GOV-0060, REQ-GOV-0061, REQ-GOV-0062, REQ-GOV-0065, REQ-GOV-0075, REQ-GOV-0090, REQ-GOV-0123, REQ-PAY-0040, REQ-PAY-0041 и REQ-DOC-0037. Тест [test_requirement_batch_registry_payments.py](../tests/test_requirement_batch_registry_payments.py) сверяет 657 ID, чеклист, счётчики, ложные флаги релиза, отсутствие PAN/CVV и запрет sandbox в production.
+
+В `PARTIAL` перешли REQ-GOV-0056, REQ-GOV-0057, REQ-GOV-0058, REQ-GOV-0066, REQ-GOV-0070, REQ-GOV-0078, REQ-GOV-0080, REQ-GOV-0085, REQ-GOV-0086, REQ-GOV-0092, REQ-PAY-0033, REQ-PAY-0034, REQ-PAY-0035, REQ-PAY-0038, REQ-PAY-0039 и REQ-PAY-0042. Отдельных таблиц заказа и outbox нет, маскирование журнала не покрывает тело webhook целиком.
+
+В реестре 259 принятых требований из 657.
+
 ## 2026-12-08 · внешние блокировки записаны отдельно от готовности
 
 REQ-GOV-0052 перешло в `PASS`. Каждая внешняя блокировка перечислена в [известных ограничениях](KNOWN_LIMITATIONS.md). Тест сверяет идентификаторы с реестром статусов.

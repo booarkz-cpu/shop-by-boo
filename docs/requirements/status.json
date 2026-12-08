@@ -5021,5 +5021,248 @@
       "scripts/check-doc-links.py"
     ],
     "note": "На коммите 773b94940ed84e51f5cc16576f89d4524b517cae сверены 13 тем исходного требования, содержание целевых руководств, относительные ссылки, входы из исходников Wiki на трёх языках и их экспорт. Для инструкций установки и обновления дополнительно проверены имена параметров установщика и томов Compose. Опубликованная Wiki, реальные устройства, платежи и восстановление на VPS имеют отдельные критерии приёмки."
+  },
+  "REQ-GOV-0048": {
+    "status": "PASS",
+    "evidence": [
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Чеклист содержит 657 строк, по одной на требование, с колонкой доказательств из status.json. Проверка validate_acceptance_inventory отклоняет пропуск и расхождение. Это заявленные доказательства, а не новая сертификация каждой строки."
+  },
+  "REQ-GOV-0056": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "Удаление требования из промпта реестр отклоняет, поэтому критерии не теряются при пересборке. Автоматического объединения похожих задач и устранения дублей кода нет."
+  },
+  "REQ-GOV-0057": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py",
+      "scripts/audit/check_release_readiness.py"
+    ],
+    "note": "Реестр не даёт удалить задачу и не принимает PASS без файла. Запрет объявлять релиз готовым держит флаги манифеста ложными. Удаление уникальной функции в коде этим скриптом не ловится."
+  },
+  "REQ-GOV-0058": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "scripts/audit/run_full_audit.py"
+    ],
+    "note": "Чеклист есть и сверяется с реестром при каждом аудите. Отдельного обязательного шага «перед каждой миграцией открыть чеклист» в установщике нет."
+  },
+  "REQ-GOV-0060": {
+    "status": "PASS",
+    "evidence": [
+      "docs/requirements/register.json",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Реестр построен из мастер-промпта: 657 устойчивых ID, исходный текст, строки и SHA. Тест проверяет полноту и отсутствие дублей."
+  },
+  "REQ-GOV-0061": {
+    "status": "PASS",
+    "evidence": [
+      "docs/prompts/MASTER_PROMPT_V6.md",
+      "docs/requirements/register.json",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Дополнение v3.0 входит в реестр как REQ-GOV-0061. Тест сверяет, что в исходной формулировке есть version и 3.0."
+  },
+  "REQ-GOV-0062": {
+    "status": "PASS",
+    "evidence": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md",
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Каждое требование дополнения получило ID в общем реестре и строку чеклиста. Тест требует 657 уникальных ID и присутствие каждого в чеклисте."
+  },
+  "REQ-GOV-0065": {
+    "status": "PASS",
+    "evidence": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "scripts/audit/state_tracking.py",
+      "tests/test_requirement_batch_registry_payments.py",
+      "tests/test_state_tracking.py"
+    ],
+    "platforms": "all products",
+    "note": "Требования, которые нельзя проверить без секрета или внешнего ресурса, имеют статус BLOCKED_SECRETS или BLOCKED_EXTERNAL и строку в известных ограничениях. Тест сверяет каждый такой ID."
+  },
+  "REQ-GOV-0066": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/run_full_audit.py"
+    ],
+    "note": "Аудит пишет отчёт и чеклист. JUnit, coverage и снимки экранов этим запуском не собираются: run_full_audit прямо оставляет test_counts пустым."
+  },
+  "REQ-GOV-0070": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "scripts/audit/check_release_readiness.py"
+    ],
+    "note": "PASS, PARTIAL, NOT_IMPLEMENTED и BLOCKED_* различаются, и флаги production-ready отдельно от PASS. Имён IMPLEMENTED, BUILT, TESTED, VERIFIED и PRODUCTION_VERIFIED в реестре нет."
+  },
+  "REQ-GOV-0075": {
+    "status": "PASS",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Правила планирования называют три продукта равными по значимости. P0–P5 остаются технической срочностью. Это правило учёта, а не утверждение, что функции трёх продуктов уже одинаково полны."
+  },
+  "REQ-GOV-0078": {
+    "status": "PARTIAL",
+    "evidence": [
+      ".github/workflows/ci.yml",
+      "scripts/audit/run_full_audit.py"
+    ],
+    "note": "CI сам запускает тесты, сборки и аудит. Часть проверок по-прежнему требует VPS, устройство или ключ и остаётся BLOCKED_*, а не просьбой запустить их вручную без записи причины."
+  },
+  "REQ-GOV-0080": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "scripts/audit/check_release_readiness.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "PASS без файла отклоняется, тестовые двойники в каталоге tests/ не поднимают флаг production-ready. Ссылку на настоящий файл, который не доказывает поведение, скрипт не отличает."
+  },
+  "REQ-GOV-0085": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/requirements/status.json",
+      "scripts/audit/requirements_register.py"
+    ],
+    "note": "У записи есть формулировка, источник, продукт, статус и доказательства. Отдельных полей риска и технической срочности у каждого ID нет."
+  },
+  "REQ-GOV-0086": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "Похожие требования не склеиваются: у каждого свой ID. Удаление ID реестр отклоняет. Процедуры канонического ID для уже объединённых дублей нет, потому что объединения не выполнялись."
+  },
+  "REQ-GOV-0090": {
+    "status": "PASS",
+    "evidence": [
+      "docs/IMPLEMENTATION_STATUS.md",
+      "scripts/audit/state_tracking.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Сводка статуса печатает число требований в каждом статусе. Тест сверяет эти числа с status.json."
+  },
+  "REQ-GOV-0092": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/MIGRATION_MAPPING.md",
+      "docs/MONOREPO_LAYOUT.md",
+      "tests/test_layout_stage5.py"
+    ],
+    "note": "Карта переноса и проверка старых путей установщика есть. Отдельного снимка поведения перед каждой будущей миграцией базы этот коммит не создаёт."
+  },
+  "REQ-GOV-0123": {
+    "status": "PASS",
+    "evidence": [
+      "release-manifest.template.json",
+      "scripts/audit/check_release_readiness.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Четыре флага готовности в манифесте равны false. Тест это проверяет. Фраза «всё готово» этим требованием запрещена, пока реестр и тесты её не подтверждают."
+  },
+  "REQ-PAY-0033": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/sandbox_mode.py",
+      "services/backend/app/main.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "PAYMENTS_SANDBOX в production не действует: процесс не считает sandbox разрешённым, а именованный живой провайдер не подменяется sandbox. Реальные списания при наличии ключей по умолчанию не закрыты отдельным разрешением владельца: их выключает флаг payments.real.closed."
+  },
+  "REQ-PAY-0034": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/models.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "Платёж хранит order_id, сумму, валюту и ключ идемпотентности. Событие кассы — PaymentProviderEvent, возврат — RefundRequest. Отдельных таблиц Order, PaymentAttempt, ProviderTransaction, SubscriptionEntitlement и ReconciliationRecord нет."
+  },
+  "REQ-PAY-0035": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/models.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "Отдельной transactional outbox/inbox нет. Повтор платежа держится уникальным order_id и idempotency_key."
+  },
+  "REQ-PAY-0038": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/models.py",
+      "services/backend/app/schedulers.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "У кассы есть circuit_open_until и счётчик ошибок. Повтор автопродления уходит в паузу после отказа. Общего backoff и failover для всех касс этот тест не подтверждает."
+  },
+  "REQ-PAY-0039": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/schedulers.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "Пока последняя попытка автопродления не failed или canceled, новая попытка не создаётся. Неопределённый результат уходит в creation_unknown и сверку. Это проверено по коду планировщика, не живым списанием."
+  },
+  "REQ-PAY-0040": {
+    "status": "PASS",
+    "evidence": [
+      "services/backend/app/models.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "services/backend/API",
+    "note": "В таблицах платежа, события кассы, возврата и сохранённого способа нет колонок PAN, CVV или номера карты. Токен автопродления хранится в external_token_encrypted."
+  },
+  "REQ-PAY-0041": {
+    "status": "PASS",
+    "evidence": [
+      "services/backend/app/sandbox_mode.py",
+      "services/backend/app/main.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "services/backend/API",
+    "note": "Sandbox разрешён только при APP_ENV development, test или staging. В production именованный провайдер, включая YooKassa, не переписывается в sandbox."
+  },
+  "REQ-PAY-0042": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/log_redact.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "Обычный журнал маскирует token=, Bearer и токен бота. Полное тело webhook с персональными данными отдельным фильтром этого теста не покрыто."
+  },
+  "REQ-DOC-0037": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/state_tracking.py",
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/MASTER_ROADMAP.md",
+      "docs/KNOWN_LIMITATIONS.md",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Три сводки состояния собираются из реестра и не пустые. Тест отклоняет короткий файл и слово TODO. Это не проверка каждого документа репозитория."
   }
 }

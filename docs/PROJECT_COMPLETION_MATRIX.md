@@ -4,12 +4,12 @@
 
 | Статус | Корги Люси: Клиент | VPN Shop by Corgi Lucy | Lucy Admin | Общие требования | Итого |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `PASS` | 13 | 22 | 8 | 205 | 248 |
-| `PARTIAL` | 19 | 30 | 11 | 195 | 255 |
+| `PASS` | 13 | 22 | 8 | 216 | 259 |
+| `PARTIAL` | 19 | 30 | 11 | 211 | 271 |
 | `NOT_IMPLEMENTED` | 1 | 0 | 0 | 13 | 14 |
 | `BLOCKED_EXTERNAL` | 0 | 0 | 0 | 1 | 1 |
 | `BLOCKED_SECRETS` | 0 | 0 | 0 | 1 | 1 |
-| `NOT_TESTED` | 0 | 0 | 0 | 138 | 138 |
+| `NOT_TESTED` | 0 | 0 | 0 | 111 | 111 |
 | Всего | 33 | 52 | 19 | 553 | 657 |
 
 [Открытые требования](PROJECT_WORKLOAD_MATRIX.md) · [Правила планирования](PROJECT_BALANCED_DEVELOPMENT.md) · [Реестр доказательств](REQUIREMENTS_MASTER_REGISTER.md)
