@@ -3570,6 +3570,41 @@
     "platforms": "all products",
     "note": "Идентификаторы REQ-<раздел>-<номер> стабильны: номер берётся из порядка промпта. Тест хранит SHA-256 прежнего среза из 653 и 654 записей, поэтому сдвиг ID ломает проверку. Новые требования дописываются следующими номерами."
   },
+  "REQ-GOV-0069": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "PASS без пути к существующему файлу отклоняется. Скрипт не отличает документ, который и есть задача, от документа или кнопки, которые лишь упоминают функцию. Содержательность доказательства остаётся на авторе записи."
+  },
+  "REQ-GOV-0073": {
+    "status": "PASS",
+    "evidence": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md",
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/PROJECT_WORKLOAD_MATRIX.md"
+    ],
+    "platforms": "all products",
+    "note": "Реестр пишет процент PASS от 657. Сводка по разделам — в IMPLEMENTATION_STATUS.md. Каждое требование без PASS, NOT_APPLICABLE или RETIRED_BY_OWNER перечислено в матрице работ. Процент не включает «собрано» и «проверено в бою»."
+  },
+  "REQ-GOV-0082": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "scripts/audit/check_release_readiness.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "PASS без файла реестр не принимает. check_release_readiness.py оставляет ready=false, пока есть незакрытое требование, и не выводит production-ready из зелёной сборки. Автоматика не оценивает, доказывает ли приложенный файл само поведение."
+  },
+  "REQ-GOV-0091": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "Файл, кнопка, заглушка, mock или TODO сами по себе не проходят проверку, если у PASS нет пути к файлу. Запись PASS со ссылкой на заглушку скрипт не распознаёт, поэтому правило исполнено не полностью."
+  },
   "REQ-GOV-0002": {
     "status": "PASS",
     "evidence": [

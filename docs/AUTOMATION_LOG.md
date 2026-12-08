@@ -2,6 +2,12 @@
 
 Записи идут от новых к старым. Каждая содержит что сделано, чем проверено и что осталось.
 
+## 2026-12-08 — процент покрытия и граница пустого PASS
+
+- REQ-GOV-0073: `PASS`. Процент PASS пишет реестр, открытые ID — матрица работ.
+- REQ-GOV-0069, REQ-GOV-0082, REQ-GOV-0091: `PARTIAL`. Нет файла — нет PASS; `ready` остаётся ложным, пока очередь не пуста. Ссылку на заглушку скрипт не ловит.
+- Счётчик PASS: 247 из 657. NOT_TESTED: 140. PARTIAL: 254.
+
 ## 2026-12-08 — сводки состояния из реестра
 
 - Добавлен `scripts/audit/state_tracking.py`. Он пишет `docs/IMPLEMENTATION_STATUS.md`, `docs/MASTER_ROADMAP.md` и `docs/KNOWN_LIMITATIONS.md` только из `status.json` и входит в `run_full_audit.py`.
