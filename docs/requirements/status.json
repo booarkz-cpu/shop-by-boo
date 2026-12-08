@@ -3541,6 +3541,26 @@
     "platforms": "all products",
     "note": "Все файлы учёта из строки 908 есть. Три сводки (статус, дорожная карта, ограничения) собираются из реестра и сверяются state_tracking.py --check внутри run_full_audit.py. Журнал этапов до 16.11.2026 остаётся в docs/ru/new и не подменяет текущие счётчики. Промежуточные PROMPT_VPN_SHOP — отдельное REQ-GOV-0013."
   },
+  "REQ-GOV-0052": {
+    "status": "PASS",
+    "evidence": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "scripts/audit/state_tracking.py",
+      "tests/test_state_tracking.py",
+      "scripts/audit/check_release_readiness.py"
+    ],
+    "platforms": "all products",
+    "note": "Каждое требование BLOCKED_EXTERNAL и BLOCKED_SECRETS перечислено в docs/KNOWN_LIMITATIONS.md вместе с примечанием. Тест test_every_blocked_requirement_is_listed сверяет список с status.json. Флаги production_ready остаются ложными, пока очередь не пуста. Исторический список docs/ru/new/KNOWN_LIMITATIONS.md этим генератором не перепроверялся."
+  },
+  "REQ-GOV-0053": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/check_release_readiness.py",
+      "scripts/audit/requirements_register.py",
+      "release-manifest.template.json"
+    ],
+    "note": "Манифест держит production_ready, full_function_transfer, production_e2e_verified и signed равными false. check_release_readiness.py не считает релиз готовым, пока есть незакрытое требование, и не принимает PASS без файла. Ссылку на файл, который не доказывает поведение, скрипт не отличает."
+  },
   "REQ-GOV-0054": {
     "status": "PASS",
     "evidence": [
