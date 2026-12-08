@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-08T10:43:36.907Z",
+  "updatedAt": "2026-12-08T10:45:28.106Z",
   "active": {
     "number": 567,
     "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-593618b752",
@@ -11,7 +11,7 @@
     "createdAt": "2026-12-07T03:28:23Z",
     "status": "active",
     "attempts": 0,
-    "conflicts": 0,
+    "conflicts": 1,
     "note": "deferred while another pull request is open"
   },
   "deferred": [
@@ -738,6 +738,12 @@
       "action": "reopen-requested",
       "number": 567,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-08T10:45:28.106Z",
+      "action": "rebase",
+      "number": 567,
+      "reason": "merge conflict"
     }
   ]
 }
