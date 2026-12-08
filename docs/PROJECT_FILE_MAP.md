@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2833**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2836**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -828,6 +828,7 @@
 | [docs/SECURITY_BASELINE.md](../docs/SECURITY_BASELINE.md) | Документация |
 | [docs/SECURITY_FINDINGS.md](../docs/SECURITY_FINDINGS.md) | Документация |
 | [docs/SERVER_PORTS.md](../docs/SERVER_PORTS.md) | Документация |
+| [docs/SLO_BASELINE.md](../docs/SLO_BASELINE.md) | Документация |
 | [docs/SOURCE_TRACEABILITY_MATRIX.md](../docs/SOURCE_TRACEABILITY_MATRIX.md) | Документация |
 | [docs/SPELLING_AUDIT.md](../docs/SPELLING_AUDIT.md) | Документация |
 | [docs/TECH_STACK.md](../docs/TECH_STACK.md) | Документация |
@@ -1835,6 +1836,7 @@
 | [screenshots/storefront_user/23_offer.png](../screenshots/storefront_user/23_offer.png) | Корень проекта |
 | [scripts/audit/admin_feature_parity.py](../scripts/audit/admin_feature_parity.py) | Эксплуатация и релиз |
 | [scripts/audit/check-mobile-release-links.py](../scripts/audit/check-mobile-release-links.py) | Эксплуатация и релиз |
+| [scripts/audit/check_architecture.py](../scripts/audit/check_architecture.py) | Эксплуатация и релиз |
 | [scripts/audit/check_payment_provider_registry.py](../scripts/audit/check_payment_provider_registry.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_changelog.py](../scripts/audit/check_release_changelog.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_readiness.py](../scripts/audit/check_release_readiness.py) | Эксплуатация и релиз |
@@ -2527,6 +2529,7 @@
 | [tests/test_app_growth.py](../tests/test_app_growth.py) | Проверки |
 | [tests/test_app_login.py](../tests/test_app_login.py) | Проверки |
 | [tests/test_app_versions.py](../tests/test_app_versions.py) | Проверки |
+| [tests/test_architecture_boundaries.py](../tests/test_architecture_boundaries.py) | Проверки |
 | [tests/test_architecture_docs.py](../tests/test_architecture_docs.py) | Проверки |
 | [tests/test_audit_changes.py](../tests/test_audit_changes.py) | Проверки |
 | [tests/test_audit_seal.py](../tests/test_audit_seal.py) | Проверки |
