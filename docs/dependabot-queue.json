@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-08T07:57:49.774Z",
-  "active": null,
+  "updatedAt": "2026-12-08T08:26:38.523Z",
+  "active": {
+    "number": 565,
+    "ref": "dependabot/docker_compose/services/support-pro/clamav/clamav-debian-1.5.5",
+    "sha": "595f4e6b40a3eac71bc3d85a45bbb5b28a6c7ab1",
+    "title": "build(deps): bump clamav/clamav-debian from 1.5.5 to 1.5.5 in /services/support-pro",
+    "ecosystem": "docker_compose",
+    "security": false,
+    "createdAt": "2026-12-07T03:26:42Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 564,
@@ -15,19 +27,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 565,
-      "ref": "dependabot/docker_compose/services/support-pro/clamav/clamav-debian-1.5.5",
-      "sha": "595f4e6b40a3eac71bc3d85a45bbb5b28a6c7ab1",
-      "title": "build(deps): bump clamav/clamav-debian from 1.5.5 to 1.5.5 in /services/support-pro",
-      "ecosystem": "docker_compose",
-      "security": false,
-      "createdAt": "2026-12-07T03:26:42Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 566,
@@ -671,6 +670,12 @@
       "action": "keep",
       "number": 565,
       "reason": "recorded candidate retained while another pull request is open"
+    },
+    {
+      "at": "2026-12-08T08:26:38.523Z",
+      "action": "reopen-requested",
+      "number": 565,
+      "reason": "promoted"
     }
   ]
 }
