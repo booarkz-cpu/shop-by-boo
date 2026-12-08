@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-08T08:26:38.523Z",
+  "updatedAt": "2026-12-08T08:28:16.656Z",
   "active": {
     "number": 565,
     "ref": "dependabot/docker_compose/services/support-pro/clamav/clamav-debian-1.5.5",
