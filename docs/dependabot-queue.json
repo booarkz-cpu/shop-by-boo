@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-08T20:29:33.757Z",
-  "active": null,
+  "updatedAt": "2026-12-09T23:29:16.029Z",
+  "active": {
+    "number": 569,
+    "ref": "dependabot/pip/services/support-pro/cryptography-51.0.0",
+    "sha": "25b76c24e104ebb6e465ddde0b943a1b78b101a7",
+    "title": "build(deps): bump cryptography from 50.0.2 to 51.0.0 in /services/support-pro",
+    "ecosystem": "pip",
+    "security": false,
+    "createdAt": "2026-12-07T03:29:11Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 564,
@@ -56,17 +68,17 @@
       "note": "conflicts with the base"
     },
     {
-      "number": 569,
-      "ref": "dependabot/pip/services/support-pro/cryptography-51.0.0",
-      "sha": "25b76c24e104ebb6e465ddde0b943a1b78b101a7",
-      "title": "build(deps): bump cryptography from 50.0.2 to 51.0.0 in /services/support-pro",
+      "number": 568,
+      "ref": "dependabot/pip/services/support-pro/support-minor-e10365bd81",
+      "sha": "87e5c618a2b51b895214fee1a8ddefeb06986c53",
+      "title": "build(deps): bump the support-minor group in /services/support-pro with 5 updates",
       "ecosystem": "pip",
       "security": false,
-      "createdAt": "2026-12-07T03:29:11Z",
-      "status": "waiting",
+      "createdAt": "2026-12-07T03:29:06Z",
+      "status": "manual-transfer",
       "attempts": 0,
       "conflicts": 0,
-      "note": "deferred while another pull request is open"
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     },
     {
       "number": 570,
@@ -145,19 +157,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
-    },
-    {
-      "number": 568,
-      "ref": "dependabot/pip/services/support-pro/support-minor-e10365bd81",
-      "sha": "87e5c618a2b51b895214fee1a8ddefeb06986c53",
-      "title": "build(deps): bump the support-minor group in /services/support-pro with 5 updates",
-      "ecosystem": "pip",
-      "security": false,
-      "createdAt": "2026-12-07T03:29:06Z",
-      "status": "manual-transfer",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -764,6 +763,12 @@
       "number": 568,
       "sha": "87e5c618a2b51b895214fee1a8ddefeb06986c53",
       "status": "manual-transfer"
+    },
+    {
+      "at": "2026-12-09T23:29:16.029Z",
+      "action": "reopen-requested",
+      "number": 569,
+      "reason": "promoted"
     }
   ]
 }
