@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2876**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2877**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -339,6 +339,7 @@
 | [apps/user-cabinet/src/cabinet-security.tsx](../apps/user-cabinet/src/cabinet-security.tsx) | Приложения |
 | [apps/user-cabinet/src/cabinet-texts.test.tsx](../apps/user-cabinet/src/cabinet-texts.test.tsx) | Приложения |
 | [apps/user-cabinet/src/company.tsx](../apps/user-cabinet/src/company.tsx) | Приложения |
+| [apps/user-cabinet/src/connection.test.tsx](../apps/user-cabinet/src/connection.test.tsx) | Приложения |
 | [apps/user-cabinet/src/connection.tsx](../apps/user-cabinet/src/connection.tsx) | Приложения |
 | [apps/user-cabinet/src/dates.test.tsx](../apps/user-cabinet/src/dates.test.tsx) | Приложения |
 | [apps/user-cabinet/src/dates.ts](../apps/user-cabinet/src/dates.ts) | Приложения |
