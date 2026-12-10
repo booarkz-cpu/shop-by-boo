@@ -12,7 +12,7 @@ from pathlib import Path
 COUNTS = ("totalTestCount", "passedTests", "failedTests", "skippedTests", "expectedFailures")
 
 
-def _is_accessibility_runner_startup_failure(summary: object, log: str) -> bool:
+def _is_runner_startup_failure(summary: object, log: str) -> bool:
     """Recognize Xcode's synthetic runner failure before any UI test method starts."""
     if not isinstance(summary, dict):
         return False
@@ -32,6 +32,14 @@ def _is_accessibility_runner_startup_failure(summary: object, log: str) -> bool:
     if (process is None or summary.get("result") != "Failed"
             or failure.get("targetName") != "VpnShopUserUITests"):
         return False
+    killed_before_connection = (
+        "Early unexpected exit, operation never finished bootstrapping - no restart will be attempted. "
+        "(Underlying Error: Test crashed with signal kill before establishing connection.)"
+    )
+    if failure.get("failureText") == killed_before_connection:
+        diagnostic = f"{runner} ({killed_before_connection})"
+        return any(line.strip() == diagnostic for line in log.splitlines())
+
     log_process = f"VpnShopUserUITests-Runner[{process.group(1)}:"
     for domain, reason in (
         ("com.apple.dt.XCTest.XCTFuture Code=1000", "Timed out while loading Accessibility."),
@@ -59,7 +67,7 @@ def summary_allows_startup_retry(bundle: Path, log: str = "") -> bool:
                         and all(type(summary.get(name)) is int and summary[name] == 0 for name in COUNTS))
     # Xcode 26.6 can count a runner startup error as a failed test. Correlate the
     # runner in its result bundle with the diagnostic from the same process.
-    return no_test_activity or _is_accessibility_runner_startup_failure(summary, log)
+    return no_test_activity or _is_runner_startup_failure(summary, log)
 
 
 def validate(summary: object, expected: int) -> dict:
