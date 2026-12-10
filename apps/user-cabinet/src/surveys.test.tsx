@@ -124,3 +124,69 @@ it('focuses the first unanswered question and associates its validation message'
   fireEvent.click(submit);
   await waitFor(() => expect(request.mock.calls).to.have.lengthOf(1));
 });
+
+for (const leaveForm of [false, true]) {
+  it('displays the saved answers and respects focus after submission: leaveForm=' + leaveForm, async () => {
+    let finish!: (value: unknown) => void;
+    const pending = new Promise(resolve => {finish = resolve;});
+    const request = async (path:string) => path.endsWith('/submit') ? pending : {items:[row], next_after:1};
+    render(<Surveys request={request} reload={async()=>{}}/>);
+    fireEvent.click(await screen.findByLabelText('Первый'));
+    const field = screen.getByRole('textbox') as HTMLInputElement;
+    fireEvent.change(field, {target:{value:'   Ответ   '}});
+    const submit = screen.getByRole('button', {name:'Отправить ответы'});
+    const next = screen.getByRole('button', {name:'Показать ещё'});
+    submit.focus();
+    fireEvent.click(submit);
+    if (leaveForm) next.focus();
+    finish({...row, submitted:true, my_answers:[{choices:[0],text:''},{choices:[],text:'Ответ'}], my_reward:'5.00'});
+    const result = await screen.findByText('Ответ принят. Начислено 5.00 RUB.');
+    expect(field.value).to.equal('Ответ');
+    expect(document.activeElement === (leaveForm ? next : result)).to.equal(true);
+  });
+}
+
+it('recovers the original answers when a changed retry conflicts with an accepted response', async () => {
+  const saved = {...row, submitted:true, my_reward:'5.00',
+    my_answers:[{choices:[0],text:''},{choices:[],text:'Первый ответ'}]};
+  const conflict = Object.assign(new Error('Вы уже ответили на этот опрос'), {status:409});
+  const request = fn().mockResolvedValueOnce({items:[row],next_after:null})
+    .mockRejectedValueOnce(conflict).mockResolvedValueOnce(saved);
+  render(<Surveys request={request} reload={async()=>{}}/>);
+  fireEvent.click(await screen.findByLabelText('Второй'));
+  const field = screen.getByRole('textbox') as HTMLInputElement;
+  fireEvent.change(field, {target:{value:'Повторный ответ'}});
+  fireEvent.click(screen.getByRole('button', {name:'Отправить ответы'}));
+  await screen.findByText('Ответ принят. Начислено 5.00 RUB.');
+  expect(field.value).to.equal('Первый ответ');
+  expect((screen.getByLabelText('Первый') as HTMLInputElement).checked).to.equal(true);
+  expect(request.mock.calls.map(call=>[call[0],call[1]?.method||'GET'])).to.deep.equal([
+    ['/api/me/surveys?after=0','GET'],['/api/me/surveys/1/submit','POST'],['/api/me/surveys/1','GET']
+  ]);
+});
+
+for (const [lang, submitLabel, errorLabel] of [
+  ['en', 'Submit answers', 'You have already answered this survey.'],
+  ['uk', 'Надіслати відповіді', 'Ви вже відповіли на це опитування.'],
+]) {
+  it('preserves the draft when the conflict cannot be reconciled in ' + lang, async () => {
+    localStorage.setItem('rw_lang', lang);
+    try {
+      const conflict = Object.assign(new Error('Вы уже ответили на этот опрос'), {status:409});
+      const request = fn().mockRejectedValueOnce(conflict);
+      if (lang==='en') request.mockRejectedValueOnce(new Error('Нет связи'));
+      else request.mockResolvedValueOnce({...row, submitted:false});
+      render(<LangProvider><SurveyCard row={row} request={request} onDone={fn()}/></LangProvider>);
+      fireEvent.click(screen.getByLabelText('Первый'));
+      const field = screen.getByRole('textbox') as HTMLInputElement;
+      fireEvent.change(field, {target:{value:'Черновик'}});
+      fireEvent.click(screen.getByRole('button', {name:submitLabel}));
+      expect((await screen.findByRole('alert')).textContent).to.equal(errorLabel);
+      expect(request.mock.calls).to.have.lengthOf(2);
+      expect(field.value).to.equal('Черновик');
+      expect(screen.queryByRole('status')).to.be.null;
+    } finally {
+      localStorage.removeItem('rw_lang');
+    }
+  });
+}
