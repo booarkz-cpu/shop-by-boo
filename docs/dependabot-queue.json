@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-10T11:55:33.907Z",
-  "active": null,
+  "updatedAt": "2026-12-10T12:30:52.931Z",
+  "active": {
+    "number": 570,
+    "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-29c8ce28db",
+    "sha": "913dc07b70d687e0f3873a7762fdac6d748056c2",
+    "title": "build(deps): bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
+    "ecosystem": "npm_and_yarn",
+    "security": false,
+    "createdAt": "2026-12-07T03:29:33Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 564,
@@ -67,32 +79,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 569,
-      "ref": "dependabot/pip/services/support-pro/cryptography-51.0.0",
-      "sha": "25b76c24e104ebb6e465ddde0b943a1b78b101a7",
-      "title": "build(deps): bump cryptography from 50.0.2 to 51.0.0 in /services/support-pro",
-      "ecosystem": "pip",
-      "security": false,
-      "createdAt": "2026-12-07T03:29:11Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 1,
-      "note": "deferred while another pull request is open"
-    },
-    {
-      "number": 570,
-      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-29c8ce28db",
-      "sha": "913dc07b70d687e0f3873a7762fdac6d748056c2",
-      "title": "build(deps): bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
-      "ecosystem": "npm_and_yarn",
-      "security": false,
-      "createdAt": "2026-12-07T03:29:33Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 571,
@@ -806,6 +792,25 @@
       "action": "keep",
       "number": 569,
       "reason": "recorded candidate retained while another pull request is open"
+    },
+    {
+      "at": "2026-12-10T11:27:22Z",
+      "action": "superseded",
+      "number": 569,
+      "sha": "25b76c24e104ebb6e465ddde0b943a1b78b101a7",
+      "replacement": {
+        "number": 607,
+        "headSha": "037199592962a4554ef24e0ec3b26f6ec898c496",
+        "base": "main",
+        "mergeCommitSha": "109c29bf76366b6d20da87a77f1d59078a5bb058"
+      },
+      "reason": "Support Pro cryptography was upgraded from 50.0.2 to 51.0.1 in #607, superseding the 51.0.0 pin proposed by #569."
+    },
+    {
+      "at": "2026-12-10T12:30:52.931Z",
+      "action": "reopen-requested",
+      "number": 570,
+      "reason": "promoted"
     }
   ]
 }
