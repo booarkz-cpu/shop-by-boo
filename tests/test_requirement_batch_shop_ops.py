@@ -152,20 +152,41 @@ async def test_gateway_dry_run_reorders_nothing(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_health_is_not_ready_when_the_database_does_not_answer():
-    from app.main import health
+@pytest.mark.parametrize("available", [False, True])
+async def test_database_readiness_with_a_reachable_redis(monkeypatch, tmp_path, available):
+    from unittest.mock import AsyncMock
 
-    result = await health()
-    assert result["database"] is False
-    assert result["ok"] is False
-    assert "version" in result
+    from fastapi import HTTPException
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from app import main as shop
+
+    # SQLite cannot create a database in a missing directory. No machine-level service is assumed.
+    path = (tmp_path if available else tmp_path / "missing") / "health.sqlite"
+    engine = create_async_engine(f"sqlite+aiosqlite:///{path}")
+    monkeypatch.setattr(shop, "engine", engine)
+    monkeypatch.setattr(shop, "redis_client", AsyncMock())
+    try:
+        result = await shop.health()
+        assert result["database"] is available and result["redis"] is True
+        assert result["ok"] is available and result["version"]
+        if available:
+            assert (await shop.health_ready())["ok"] is True
+        else:
+            with pytest.raises(HTTPException) as failure:
+                await shop.health_ready()
+            assert failure.value.status_code == 503
+    finally:
+        await engine.dispose()
 
 
 def test_compose_healthchecks_call_the_service_not_only_the_container():
-    text = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-    assert "pg_isready -U vpnshop -d vpnshop" in text
-    assert "http://127.0.0.1:8000/health" in text
-    assert "POSTGRES_HOST: support_db" in text
+    import yaml
+
+    services = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))["services"]
+    assert "pg_isready -U vpnshop -d vpnshop" in services["db"]["healthcheck"]["test"][1]
+    assert "http://127.0.0.1:8000/health/ready" in services["backend"]["healthcheck"]["test"][-1]
+    assert services["support_pro"]["environment"]["POSTGRES_HOST"] == "support_db"
 
 
 def test_remnawave_client_uses_the_configured_panel(monkeypatch):

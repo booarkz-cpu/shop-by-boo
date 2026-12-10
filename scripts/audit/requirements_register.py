@@ -165,6 +165,27 @@ def find(name: str) -> str | None:
     return None
 
 
+def validate_canonical_documents(items: list[dict], status: dict) -> list[str]:
+    """Group explicitly reviewed references to the same document without inheriting acceptance."""
+    by_id = {item["id"]: item for item in items}
+    errors = []
+    for source_id, record in status.items():
+        target_id = record.get("canonical_id")
+        if target_id is None:
+            continue
+        source = by_id.get(source_id)
+        target = by_id.get(target_id) if isinstance(target_id, str) else None
+        if not source or not target or target_id == source_id or status.get(target_id, {}).get("canonical_id"):
+            errors.append(f"{source_id}: недопустимый canonical_id {target_id!r}")
+            continue
+        # Identical method lists under different payment providers describe different contracts.
+        # Only a single, fully qualified document path identifies a shared deliverable here.
+        if (not re.fullmatch(r"- `docs/[\w./-]+\.md`", source["text"])
+                or source["text"] != target["text"] or source["product"] != target["product"]):
+            errors.append(f"{source_id}: ссылка на {target_id} не подтверждена одним и тем же документом и продуктом")
+    return errors
+
+
 def render(items: list[dict], status: dict) -> str:
     def state(item):
         return status.get(item['id'], {}).get('status', 'NOT_TESTED')
@@ -218,6 +239,8 @@ def render(items: list[dict], status: dict) -> str:
             where = f'строка {first}' if first == last else f'строки {first}–{last}'
             out += [f"### {item['id']} — `{state(item)}`", '',
                     f"- Источник: {item['path']} ({where}). Продукт: {item['product']}."]
+            if record.get('canonical_id'):
+                out.append(f"- Общий документ: каноническое требование `{record['canonical_id']}`. Статус этой записи проверяется отдельно.")
             if record.get('platforms'):
                 out.append(f"- Платформы: {record['platforms']}.")
             if item['files']:
@@ -235,7 +258,7 @@ def main() -> int:
     check = '--check' in sys.argv
     items = parse()
     status = json.loads(STATUS.read_text(encoding='utf-8')) if STATUS.exists() else {}
-    errors = []
+    errors = validate_canonical_documents(items, status)
     ids = {item['id'] for item in items}
     for key, record in status.items():
         if key not in ids:

@@ -11,20 +11,20 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **261** — 39.7%.
+- Подтверждено (`PASS`): **271** — 41.2%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 261 | Проверено, доказательство указано |
-| `PARTIAL` | 317 | Сделано частично, остаток описан |
+| `PASS` | 271 | Проверено, доказательство указано |
+| `PARTIAL` | 311 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 14 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
-| `NOT_TESTED` | 63 | Ещё не сверено с кодом |
+| `NOT_TESTED` | 59 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Правила работы и приёмка | 125 | 35 | 46 | 0 | 43 |
+| Правила работы и приёмка | 125 | 41 | 43 | 0 | 40 |
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 13 | 19 | 0 | 0 |
@@ -40,8 +40,8 @@
 | Интерфейсы | 11 | 1 | 10 | 0 | 0 |
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 |
-| Документация | 38 | 30 | 8 | 0 | 0 |
-| Аудит, тесты, скриншоты | 69 | 25 | 24 | 0 | 20 |
+| Документация | 38 | 31 | 7 | 0 | 0 |
+| Аудит, тесты, скриншоты | 69 | 28 | 22 | 0 | 19 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 |
 | Архитектура | 20 | 12 | 8 | 0 | 0 |
 | Производительность и стоимость | 7 | 1 | 4 | 0 | 0 |
@@ -137,9 +137,11 @@
 
 > PASS только с реальным подтверждением; PARTIAL при частичной реализации; BLOCKED_EXTERNAL при внешней блокировке; NOT_TESTED если тест не выполнен; NOT_IMPLEMENTED если функции нет.
 
-### REQ-GOV-0011 — `NOT_TESTED`
+### REQ-GOV-0011 — `PASS`
 
 - Источник: Часть I → Autonomous Cycle (строка 902). Продукт: Все три.
+- Доказательство: `scripts/audit/run_full_audit.py`; `tests/test_telegram_bot.py`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Цикл этапа 3 воспроизведён от инвентаризации, проверки SHA и артефактов до разработки, регрессионных тестов и повторного полного аудита с обновлением реестра. Доступный PostgreSQL поднят после диагностики ограничения Unix-сокета. История действий и команды в промежуточном отчёте.
 
 > DISCOVER → AUDIT → BUILD CHECKLIST → VERIFY CAPABILITIES → ARCHITECT → PLAN → IMPLEMENT → TEST → SELF-CHECK → COLLECT EVIDENCE → FIX FAILURES → RE-RUN CHECKLIST → UPDATE DOCUMENTATION → CONTINUE. Не останавливаться на анализе; не повторять бесконечно неудачную команду; фиксировать внешние блокировки; продолжать независимые задачи; проверять исправления; сохранять результаты; обновлять документацию.
 
@@ -153,9 +155,11 @@
 
 > IMPLEMENTATION_STATUS.md; MASTER_ROADMAP.md; AUTOMATION_LOG.md; KNOWN_LIMITATIONS.md; docs/ADMIN_FEATURE_PARITY_MATRIX.md; docs/SCREENSHOT_COVERAGE.md; docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md; docs/PROJECT_BALANCED_DEVELOPMENT.md; docs/PROJECT_WORKLOAD_MATRIX.md; docs/PROJECT_COMPLETION_MATRIX.md; docs/MASQUE_IMPLEMENTATION_REPORT.md; docs/CODE_REUSE_REGISTER.md; docs/REFERENCE_REPOSITORIES.md; docs/PAYMENT_TESTING.md; docs/AUTO_SELECTION.md.
 
-### REQ-GOV-0013 — `NOT_TESTED`
+### REQ-GOV-0013 — `PASS`
 
 - Источник: Часть I → State Tracking → Interim (строка 912). Продукт: Все три.
+- Доказательство: `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Промежуточный документ этапа 3 за 10.12.2026 включает исходный SHA, проверенные PR и CI, команды, результаты, ограничения и точку возобновления.
 
 > PROMPT_VPN_SHOP_<DATE>_STAGE_<NUMBER>.md
 
@@ -341,11 +345,11 @@
 
 > Платёжные адаптеры имеют подтверждённые статусы.
 
-### REQ-GOV-0038 — `PARTIAL`
+### REQ-GOV-0038 — `PASS`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1050). Продукт: Все три.
-- Доказательство: `services/backend/app/remnawave.py`; `tests/test_requirement_batch_shop_ops.py`.
-- Примечание: Клиент панели берёт адрес и токен из настроек и не печатает токен в базовом URL. Живая панель этим тестом не вызывалась.
+- Доказательство: `services/backend/app/remnawave.py`; `tests/test_requirement_batch_shop_ops.py`; `tests/live/test_remnawave_live.py`; `.github/workflows/remnawave-live.yml`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Интеграция магазина с выпущенной панелью подтверждена на main 5b2d519: реальный workflow 48042619000, задание panel 147395555463, 12 passed. Проверены пользователи, сроки, устройства, узлы и отзыв подписки. Отдельные расширенные требования к админке и аварийному восстановлению имеют собственные статусы.
 
 > Remnawave интегрирован.
 
@@ -382,8 +386,8 @@
 ### REQ-GOV-0043 — `PARTIAL`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1070). Продукт: Все три.
-- Доказательство: `docker-compose.yml`; `tests/test_requirement_batch_shop_ops.py`.
-- Примечание: Compose проверяет базу через pg_isready и backend через HTTP /health. Контейнеры здесь не запускались.
+- Доказательство: `docker-compose.yml`; `tests/test_requirement_batch_shop_ops.py`; `.github/workflows/remnawave-live.yml`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: В CI на main успешно выполнена установка панели с нодой. Compose проверяет готовность БД и Redis через /health/ready. Полную установку магазина на новом VPS и обновление существующей установки в этом пакете не выполняли.
 
 > Installer и Docker работают.
 
@@ -544,11 +548,11 @@
 
 > Все проверки, доступные в предоставленной среде, выполнять полностью автономно, без участия пользователя.
 
-### REQ-GOV-0064 — `PARTIAL`
+### REQ-GOV-0064 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Autonomous Execution Strict → Rule (строка 1156). Продукт: Все три.
-- Доказательство: `.github/workflows/ci.yml`; `tests/test_requirement_batch_shop_ops.py`.
-- Примечание: Рутинный pytest и аудит запускаются кодом CI, а не просьбой к владельцу. Секреты касс и физические устройства по-прежнему нельзя получить из этой среды.
+- Доказательство: `.github/workflows/ci.yml`; `tests/test_requirement_batch_shop_ops.py`; `tests/test_telegram_bot.py`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: На этапе 3 артефакт Xcode и журналы CI получены автоматически. Тестовая БД создана исполнителем, команды и результаты приведены в отчёте. Пользователю не поручались ни запуск тестов, ни сбор логов. Недоступные внешние проверки остаются отдельными записями.
 
 > Не просить пользователя вручную запускать тесты, собирать логи или подтверждать рутинные безопасные действия, если это можно сделать доступными инструментами, CI, тестовым стендом или эмулятором.
 
@@ -607,11 +611,11 @@
 
 > Для каждой функции фиксировать, на какой платформе она работает: Web, Android, iOS, Telegram Bot, Mini App, backend/API, server/node.
 
-### REQ-GOV-0072 — `PARTIAL`
+### REQ-GOV-0072 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Expanded State Requirements → Requirement (строка 1551). Продукт: Все три.
-- Доказательство: `docs/requirements/register.json`; `scripts/audit/requirements_register.py`; `tests/test_requirement_batch_shop_ops.py`.
-- Примечание: 657 идентификаторов уникальны, у каждого сохранены строки источника. Отдельной таблицы слияния дублей в одну каноническую задачу нет.
+- Доказательство: `docs/requirements/register.json`; `scripts/audit/requirements_register.py`; `tests/test_requirement_batch_shop_ops.py`; `tests/test_requirements_register.py`; `docs/requirements/status.json`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Для девяти общих документов заведены прямые canonical_id. Оба исходных ID, строки, SHA, отдельные статусы и evidence сохранены. Генератор отказывает при цикле, неизвестной цели, разных документах или совпадающем тексте разных платёжных провайдеров. Проверено tests/test_requirements_register.py.
 
 > При объединении дублей сохранять связи всех исходных task IDs с одной канонической задачей; не терять историю и критерии.
 
@@ -733,11 +737,11 @@
 
 > 3. Каждая запись содержит: исходную формулировку; источник и точную ссылку/путь/номер строки/commit/screenshot ID; продукт; домен; компонент; платформы; acceptance criteria; зависимости; риск; приоритет технической срочности; статус; тест; evidence; дату проверки; версию; историю изменений.
 
-### REQ-GOV-0086 — `PARTIAL`
+### REQ-GOV-0086 — `PASS`
 
 - Источник: Часть IV → 23. Протокол сохранения требований и управления изменениями (строка 2118). Продукт: Все три.
-- Доказательство: `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py`.
-- Примечание: Похожие требования не склеиваются: у каждого свой ID. Удаление ID реестр отклоняет. Процедуры канонического ID для уже объединённых дублей нет, потому что объединения не выполнялись.
+- Доказательство: `scripts/audit/requirements_register.py`; `tests/test_requirements_register.py`; `docs/requirements/status.json`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Для девяти общих документов заведены прямые canonical_id. Оба исходных ID, строки, SHA, отдельные статусы и evidence сохранены. Генератор отказывает при цикле, неизвестной цели, разных документах или совпадающем тексте разных платёжных провайдеров. Проверено tests/test_requirements_register.py.
 
 > 4. При объединении дублей создать canonical ID, но сохранить все исходные IDs и все критерии. Не объединять требования, которые только похожи по названию, но различаются поведением, платформой, ограничениями или результатом.
 
@@ -825,9 +829,11 @@
 
 > 4. Платёжные интеграции разделены по статусам и проверены в sandbox; live доступность не выдумана.
 
-### REQ-GOV-0098 — `NOT_TESTED`
+### REQ-GOV-0098 — `PARTIAL`
 
 - Источник: Часть IV → 38. Расширенный критерий готовности к эксплуатации (строка 2467). Продукт: Все три.
+- Доказательство: `tests/live/test_remnawave_live.py`; `tests/test_integration_billing_vpn.py`; `tests/test_rw_drift.py`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Живая панель прошла 12 проверок. Временная база и тестовый HTTP-транспорт подтвердили повтор выдачи и продления после потери ответа без двойного эффекта. Полный сценарий потери и восстановления внешней панели и её базы на VPS не выполнялся.
 
 > 5. Remnawave sync и recovery протестированы.
 
@@ -1623,8 +1629,8 @@
 ### REQ-SHOP-0008 — `PARTIAL`
 
 - Источник: Часть I → Products → VPN Shop by Corgi Lucy → Telegram (строка 181). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `tests/test_bot_texts.py`; `tests/test_bot_banners.py`; `tests/live/test_telegram_live.py`.
-- Примечание: Команды, меню, тексты и баннеры бота покрыты тестами; есть проверка с настоящим Telegram API в CI. Сквозной прогон покупки в настоящем боте с оплатой не проводился.
+- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `tests/test_bot_texts.py`; `tests/test_bot_banners.py`; `tests/live/test_telegram_live.py`; `tests/test_telegram_bot.py`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Подтверждена связь настоящего тестового бота с API, изменение и чтение команд. Исправлен опрос очереди на SQLite, проверено разделение заданий в PostgreSQL. Сквозной путь пользователя от команды до оплаченной подписки в реальном Telegram ещё не подтверждён.
 
 > Проверить и исправить ранее сообщавшуюся проблему неработающего Telegram Bot. Проверить команды, меню, регистрацию, покупку, продление, оплату, выдачу подписки, уведомления, поддержку, Mini App, webhook, ошибки и восстановление после перезапуска.
 
@@ -4327,11 +4333,11 @@
 
 > - Ночные GitHub Actions для аудита/обновлений только при наличии реального runner; не обещать непрерывную работу без runner.
 
-### REQ-DOC-0012 — `PARTIAL`
+### REQ-DOC-0012 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2431). Продукт: Все три.
-- Доказательство: `docs/REQUIREMENTS_MASTER_REGISTER.md`; `docs/architecture/DOMAIN_BOUNDARIES.md`; `docs/SECURITY_BASELINE.md`; `docs/SLO_BASELINE.md`; `tests/test_requirement_batch_client_ops.py`.
-- Примечание: Перечисленные каталожные файлы, которые есть в дереве, непустые. docs/DISASTER_RECOVERY.md и docs/INCIDENT_RESPONSE.md отсутствуют; пустые файлы не создавались.
+- Доказательство: `docs/REQUIREMENTS_MASTER_REGISTER.md`; `docs/architecture/DOMAIN_BOUNDARIES.md`; `docs/SECURITY_BASELINE.md`; `docs/SLO_BASELINE.md`; `tests/test_requirement_batch_client_ops.py`; `docs/DISASTER_RECOVERY.md`; `docs/INCIDENT_RESPONSE.md`; `tests/test_incident_workflow.py`; `tests/test_backup_cli.py`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Все 24 пути из раздела 37 сверены с каталогом. Дополнены руководства по восстановлению и реагированию; проверены команды упаковки, этапы обработки инцидента и конфликт ревизий, включая тесты на PostgreSQL. PASS относится к каталогу.
 
 > Помимо файлов, уже перечисленных в Частях I–III, создать при необходимости:
 
@@ -4364,6 +4370,7 @@
 ### REQ-DOC-0016 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2435). Продукт: Все три.
+- Общий документ: каноническое требование `REQ-ARCH-0010`. Статус этой записи проверяется отдельно.
 - Платформы: all products.
 - Названные файлы: `docs/architecture/SYSTEM_OVERVIEW.md` — есть (`docs/architecture/SYSTEM_OVERVIEW.md`).
 - Доказательство: `docs/architecture/SYSTEM_OVERVIEW.md`.
@@ -4374,6 +4381,7 @@
 ### REQ-DOC-0017 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2436). Продукт: Все три.
+- Общий документ: каноническое требование `REQ-ARCH-0011`. Статус этой записи проверяется отдельно.
 - Платформы: all products.
 - Названные файлы: `docs/architecture/CONTEXT_MAP.md` — есть (`docs/architecture/CONTEXT_MAP.md`).
 - Доказательство: `docs/architecture/CONTEXT_MAP.md`.
@@ -4384,6 +4392,7 @@
 ### REQ-DOC-0018 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2437). Продукт: Все три.
+- Общий документ: каноническое требование `REQ-ARCH-0012`. Статус этой записи проверяется отдельно.
 - Платформы: all products.
 - Названные файлы: `docs/architecture/CONTAINER_DIAGRAM.md` — есть (`docs/architecture/CONTAINER_DIAGRAM.md`).
 - Доказательство: `docs/architecture/CONTAINER_DIAGRAM.md`.
@@ -4394,6 +4403,7 @@
 ### REQ-DOC-0019 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2438). Продукт: Все три.
+- Общий документ: каноническое требование `REQ-ARCH-0013`. Статус этой записи проверяется отдельно.
 - Платформы: all products.
 - Названные файлы: `docs/architecture/DATA_FLOW.md` — есть (`docs/architecture/DATA_FLOW.md`).
 - Доказательство: `docs/architecture/DATA_FLOW.md`.
@@ -4404,6 +4414,7 @@
 ### REQ-DOC-0020 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2439). Продукт: Все три.
+- Общий документ: каноническое требование `REQ-ARCH-0014`. Статус этой записи проверяется отдельно.
 - Платформы: all products.
 - Названные файлы: `docs/architecture/DOMAIN_BOUNDARIES.md` — есть (`docs/architecture/DOMAIN_BOUNDARIES.md`).
 - Доказательство: `docs/architecture/DOMAIN_BOUNDARIES.md`.
@@ -4414,6 +4425,7 @@
 ### REQ-DOC-0021 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2440). Продукт: Все три.
+- Общий документ: каноническое требование `REQ-ARCH-0015`. Статус этой записи проверяется отдельно.
 - Платформы: all products.
 - Названные файлы: `docs/architecture/API_CATALOG.md` — есть (`docs/architecture/API_CATALOG.md`).
 - Доказательство: `docs/architecture/API_CATALOG.md`; `docs/API_ENDPOINTS.md`.
@@ -4424,6 +4436,7 @@
 ### REQ-DOC-0022 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2441). Продукт: Все три.
+- Общий документ: каноническое требование `REQ-ARCH-0016`. Статус этой записи проверяется отдельно.
 - Платформы: all products.
 - Названные файлы: `docs/architecture/EVENT_CATALOG.md` — есть (`docs/architecture/EVENT_CATALOG.md`).
 - Доказательство: `docs/architecture/EVENT_CATALOG.md`.
@@ -4434,6 +4447,7 @@
 ### REQ-DOC-0023 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2442). Продукт: Все три.
+- Общий документ: каноническое требование `REQ-ARCH-0018`. Статус этой записи проверяется отдельно.
 - Платформы: all products.
 - Названные файлы: `docs/architecture/THREAT_MODEL.md` — есть (`docs/architecture/THREAT_MODEL.md`).
 - Доказательство: `docs/architecture/THREAT_MODEL.md`; `docs/THREAT_MODEL.md`.
@@ -4444,6 +4458,7 @@
 ### REQ-DOC-0024 — `PASS`
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2443). Продукт: Все три.
+- Общий документ: каноническое требование `REQ-ARCH-0019`. Статус этой записи проверяется отдельно.
 - Платформы: all products.
 - Названные файлы: `docs/architecture/DEPLOYMENT_TOPOLOGY.md` — есть (`docs/architecture/DEPLOYMENT_TOPOLOGY.md`).
 - Доказательство: `docs/architecture/DEPLOYMENT_TOPOLOGY.md`.
@@ -4475,7 +4490,7 @@
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2446). Продукт: Все три.
 - Платформы: all products.
-- Названные файлы: `docs/DISASTER_RECOVERY.md` — есть (`docs/ru/DISASTER_RECOVERY.md`).
+- Названные файлы: `docs/DISASTER_RECOVERY.md` — есть (`docs/DISASTER_RECOVERY.md`).
 - Доказательство: `docs/ru/DISASTER_RECOVERY.md`.
 - Примечание: Документ на русском в docs/ru/: классы данных, RPO/RTO, полное восстановление.
 
@@ -4535,7 +4550,7 @@
 
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2452). Продукт: Все три.
 - Платформы: all products.
-- Названные файлы: `docs/INCIDENT_RESPONSE.md` — есть (`docs/ru/new/INCIDENT_RESPONSE.md`).
+- Названные файлы: `docs/INCIDENT_RESPONSE.md` — есть (`docs/INCIDENT_RESPONSE.md`).
 - Доказательство: `docs/ru/new/INCIDENT_RESPONSE.md`.
 - Примечание: Признаки, порядок действий; документ на русском в docs/ru/new/.
 
@@ -4646,9 +4661,11 @@
 
 > Dockerfile; Compose; volumes; networks; ports; health checks; restart policies; dependencies; environment; secrets; database; migrations; logs; доступность сервисов.
 
-### REQ-QA-0008 — `NOT_TESTED`
+### REQ-QA-0008 — `PASS`
 
 - Источник: Часть I → Full Audit → Rule (строка 241). Продукт: Все три.
+- Доказательство: `services/backend/app/bot.py`; `tests/test_telegram_bot.py`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Исходный журнал привёл к двум отдельно воспроизводимым причинам: несовпадающей классификации сбоя XCTest и недопустимому для SQLite SQL в очереди. Исправление проверено на исходном артефакте и на SQLite/PostgreSQL с проверкой конкуренции. Успешная повторная попытка без диагностики доказательством не считалась.
 
 > Устранять первопричины, а не только симптомы.
 
@@ -4794,8 +4811,8 @@
 ### REQ-QA-0028 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Product And Service Reliability → Task (строка 1473). Продукт: Все три.
-- Доказательство: `services/backend/app/main.py`; `tests/test_requirement_batch_shop_ops.py`.
-- Примечание: Без ответа базы /health возвращает ok=false, даже если процесс жив. Контейнеры admin, cabinet и bot здесь не поднимались.
+- Доказательство: `services/backend/app/main.py`; `tests/test_requirement_batch_shop_ops.py`; `docker-compose.yml`; `docs/OBSERVABILITY.md`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Основной Compose опрашивает /health/ready. Отказ подключения к тестовой БД при доступном Redis проверен с ответом 503; доступная БД даёт готовность. Для полного критерия остаются пользовательские HTTP-сценарии остальных контейнеров.
 
 > Проверить, что сервисы backend, admin, cabinet и bot, даже если Docker показывает UP, действительно отвечают по HTTP/API и выполняют пользовательские сценарии.
 
@@ -4808,8 +4825,8 @@
 ### REQ-QA-0030 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Product And Service Reliability → Task (строка 1481). Продукт: Все три.
-- Доказательство: `services/backend/app/auth_api.py`; `tests/test_requirement_batch_shop_ops.py`.
-- Примечание: Поддельная и просроченная initData отклоняются, текст ошибки не содержит токен бота. Webhook, команды и доступность Telegram API не проверялись.
+- Доказательство: `services/backend/app/auth_api.py`; `tests/test_requirement_batch_shop_ops.py`; `tests/live/test_telegram_live.py`; `tests/test_telegram_bot.py`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: На тестовом боте Telegram в workflow 48042619000, job 147395555522, проверены getMe, polling, смена меню и чтение команд трёх языков: 1 passed. Локально прогнаны очередь и остановка сессии. Сквозная оплата через интерфейс Telegram остаётся открытой.
 
 > Проверить Telegram Bot отдельно от статуса контейнера: webhook/polling, токен в окружении без его вывода, команды, callback, платежные сценарии и доступность Telegram API.
 
@@ -4958,19 +4975,19 @@
 
 > - Unit tests для доменной логики и edge cases.
 
-### REQ-QA-0049 — `PARTIAL`
+### REQ-QA-0049 — `PASS`
 
 - Источник: Часть IV → 34. Полная стратегия тестирования → 34.1. Уровни тестов (строка 2378). Продукт: Все три.
-- Доказательство: `services/backend/app/payments.py`; `tests/test_payment_contract.py`; `tests/test_requirement_batch_client_ops.py`.
-- Примечание: Подпись уведомления FreeKassa сверяется: чужая сумма и чужой адрес отклоняются. Не каждый адаптер и не контракт Remnawave покрыты этим тестом.
+- Доказательство: `services/backend/app/payments.py`; `tests/test_payment_contract.py`; `tests/test_requirement_batch_client_ops.py`; `tests/test_incident_workflow.py`; `tests/test_provider_contract_20260928.py`; `tests/test_remnawave_contract.py`; `tests/live/test_remnawave_live.py`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Выполнены контрактные проверки HTTP API, webhook, десяти шлюзов общего реестра, адаптеров и клиента Remnawave. Внешние провайдеры в локальных тестах заменены тестовыми транспортами. Отдельный живой контракт панели на main 5b2d519 дал 12 passed. Это приёмка уровня тестирования, не аттестация каждого merchant account.
 
 > - Contract tests для API, webhook, Remnawave и payment adapters.
 
-### REQ-QA-0050 — `PARTIAL`
+### REQ-QA-0050 — `PASS`
 
 - Источник: Часть IV → 34. Полная стратегия тестирования → 34.1. Уровни тестов (строка 2379). Продукт: Все три.
-- Доказательство: `.github/workflows/ci.yml`; `tests/test_postgres_readiness.py`; `tests/test_requirement_batch_client_ops.py`.
-- Примечание: Задания backend в CI поднимают PostgreSQL и запускают pytest. Этот прогон базу не поднимал; часть интеграционных тестов без неё пропускается.
+- Доказательство: `services/backend/app/bot.py`; `tests/test_telegram_bot.py`; `tests/test_incident_workflow.py`; `tests/test_payment_contract.py`; `.github/workflows/ci.yml`; `docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md`.
+- Примечание: Временная PostgreSQL 16.2 и SQLite. Работник рассылок обработал очередь. Две независимые PostgreSQL-сессии распределили задания без ожидания и вернули отменённое задание в очередь. Административный HTTP API совместно с БД проверен на конкурентное изменение карточки. Команда и результат приведены в промежуточном отчёте.
 
 > - Integration tests для БД, очередей, фоновых задач и сервисных взаимодействий.
 

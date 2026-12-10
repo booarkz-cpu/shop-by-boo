@@ -11,10 +11,11 @@ import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import bot, error_log, runtime_settings, system_status, telegram_bot
 from app.config import settings
-from app.models import AuditLog, SystemErrorLog, TelegramBotState, User
+from app.models import AuditLog, Broadcast, SystemErrorLog, TelegramBotState, User
 from test_subscription_commerce import database  # noqa: F401
 
 ADMIN = SimpleNamespace(email="owner@corgi.test", role="admin")
@@ -212,3 +213,41 @@ def test_system_status_reads_the_bot_state(monkeypatch):
     stale.last_ok_at = datetime.utcnow()
     assert system_status.telegram_check(telegram_bot.state_view(stale))["status"] == "ok"
     assert error_log.install  # the bot process installs the error log handler (bot.main)
+
+@pytest.mark.asyncio
+async def test_worker_completes_queued_broadcasts_before_sleeping(database, monkeypatch):
+    # The fixture has no Telegram recipients. Exercise the real polling loop without sending messages.
+    first, second = Broadcast(text="one"), Broadcast(text="two")
+    database.add_all([first, second])
+    await database.commit()
+    monkeypatch.setattr(bot, "engine", database.bind)
+
+    async def end_poll(delay):
+        assert delay == 2, "worker took the error path instead of reaching an empty queue"
+        raise asyncio.CancelledError
+
+    with monkeypatch.context() as patch:
+        patch.setattr(bot, "asyncio", SimpleNamespace(sleep=end_poll))
+        with pytest.raises(asyncio.CancelledError):
+            await bot.broadcast_worker(None)
+    await database.refresh(first)
+    await database.refresh(second)
+    assert first.status == second.status == "completed"
+
+
+@pytest.mark.asyncio
+async def test_postgres_workers_skip_an_uncommitted_claim(database):
+    if database.bind.dialect.name != "postgresql":
+        pytest.skip("row-level skip-locked behavior requires PostgreSQL")
+    first, second = Broadcast(text="first"), Broadcast(text="second")
+    database.add_all([first, second])
+    await database.commit()
+    first_id, second_id = first.id, second.id
+    async with AsyncSession(database.bind) as peer:
+        assert await bot.claim_broadcast(database) == first_id
+        assert await asyncio.wait_for(bot.claim_broadcast(peer), timeout=3) == second_id
+        await peer.commit()
+        await database.rollback()
+        # The rolled-back first claim is available again. The committed second claim is not.
+        assert await bot.claim_broadcast(peer) == first_id
+        assert await bot.claim_broadcast(peer) is None

@@ -33,6 +33,8 @@ CATALOGUE = (
     "docs/architecture/DEPLOYMENT_TOPOLOGY.md",
     "docs/SECURITY_BASELINE.md",
     "docs/PRIVACY_DATA_MAP.md",
+    "docs/DISASTER_RECOVERY.md",
+    "docs/INCIDENT_RESPONSE.md",
     "docs/OBSERVABILITY.md",
     "docs/SLO_BASELINE.md",
     "docs/RELEASE_PROCESS.md",
@@ -42,7 +44,6 @@ CATALOGUE = (
     "docs/PERFORMANCE_BASELINE.md",
     "docs/SBOM_AND_LICENSES.md",
 )
-CATALOGUE_ABSENT = ("docs/DISASTER_RECOVERY.md", "docs/INCIDENT_RESPONSE.md")
 
 
 def _between(text: str, start: str, end: str) -> str:
@@ -274,11 +275,14 @@ def test_readmes_and_license_exist_and_the_release_is_not_marked_ready():
     assert manifest["signed"] is False
 
 
-def test_catalogue_documents_that_exist_are_not_empty_and_two_are_absent():
+def test_catalogue_covers_all_documents_required_by_the_master_prompt():
+    import re
+
+    prompt = (ROOT / "docs/prompts/MASTER_PROMPT_V6.md").read_text(encoding="utf-8")
+    section = _between(prompt, "## 37. Полный каталог документов и артефактов", "## 38.")
+    assert set(CATALOGUE) == set(re.findall(r"^- `(docs/[^`]+)`$", section, re.MULTILINE))
     for path in CATALOGUE:
         assert (ROOT / path).stat().st_size > 400, path
-    for path in CATALOGUE_ABSENT:
-        assert not (ROOT / path).exists(), path
 
 
 def test_shop_and_support_use_different_databases():

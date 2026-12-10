@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2844**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2847**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -713,6 +713,7 @@
 | [docs/CLAUDE_GITHUB_AUTOMATION.md](../docs/CLAUDE_GITHUB_AUTOMATION.md) | Документация |
 | [docs/CODE_REUSE_REGISTER.md](../docs/CODE_REUSE_REGISTER.md) | Документация |
 | [docs/CROWDSEC.md](../docs/CROWDSEC.md) | Документация |
+| [docs/DISASTER_RECOVERY.md](../docs/DISASTER_RECOVERY.md) | Документация |
 | [docs/DISTRIBUTION_ARCHIVE.md](../docs/DISTRIBUTION_ARCHIVE.md) | Документация |
 | [docs/DOCKER_ACCEPTANCE.md](../docs/DOCKER_ACCEPTANCE.md) | Документация |
 | [docs/DOCUMENTATION.md](../docs/DOCUMENTATION.md) | Документация |
@@ -721,6 +722,7 @@
 | [docs/EXTERNAL_DEPENDENCIES.md](../docs/EXTERNAL_DEPENDENCIES.md) | Документация |
 | [docs/FUNCTIONS.md](../docs/FUNCTIONS.md) | Документация |
 | [docs/IMPLEMENTATION_STATUS.md](../docs/IMPLEMENTATION_STATUS.md) | Документация |
+| [docs/INCIDENT_RESPONSE.md](../docs/INCIDENT_RESPONSE.md) | Документация |
 | [docs/INDEX.md](../docs/INDEX.md) | Документация |
 | [docs/INSTALL.md](../docs/INSTALL.md) | Документация |
 | [docs/INSTALLATION.md](../docs/INSTALLATION.md) | Документация |
@@ -1116,6 +1118,7 @@
 | [docs/modules/zero_downtime.md](../docs/modules/zero_downtime.md) | Документация |
 | [docs/production/PRODUCTION_LAUNCH_V16_RU.md](../docs/production/PRODUCTION_LAUNCH_V16_RU.md) | Документация |
 | [docs/prompts/MASTER_PROMPT_V6.md](../docs/prompts/MASTER_PROMPT_V6.md) | Документация |
+| [docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md](../docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md) | Документация |
 | [docs/releases/client-v1.10.2.md](../docs/releases/client-v1.10.2.md) | Документация |
 | [docs/releases/client-v1.10.3.md](../docs/releases/client-v1.10.3.md) | Документация |
 | [docs/releases/client-v1.10.4.md](../docs/releases/client-v1.10.4.md) | Документация |
