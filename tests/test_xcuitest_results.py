@@ -151,6 +151,23 @@ def test_synthetic_runner_failure_requires_a_matching_log(tmp_path, accessibilit
     assert bool(result.stdout.strip()) == allowed
 
 
+@pytest.mark.parametrize(("diagnostic", "allowed"), [
+    (AX_TIMEOUT, True),
+    (AX_FUTURE_TIMEOUT, False),
+    (AX_TIMEOUT.replace("Code=18", "Code=19"), False),
+])
+def test_ax_notification_timeout_requires_its_own_diagnostic(tmp_path, accessibility_runner_summary,
+                                                            diagnostic, allowed):
+    bundle = tmp_path / "first.xcresult"
+    accessibility_runner_summary["testFailures"][0]["failureText"] = (
+        "The test runner failed to initialize for UI testing. "
+        "(Underlying Error: Timed out waiting for AX loaded notification)"
+    )
+    Path(f"{bundle}.summary.json").write_text(json.dumps(accessibility_runner_summary), encoding="utf-8")
+    log = "VpnShopUserUITests-Runner[31426:89970] [Default] " + diagnostic
+    assert verifier.summary_allows_startup_retry(bundle, log) is allowed
+
+
 @pytest.mark.parametrize("patch", [
     {"targetName": "VpnShopUserUITests.testLogin"},
     {"testName": "testLogin"},
