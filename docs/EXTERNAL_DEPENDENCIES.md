@@ -142,8 +142,8 @@
 | Support Pro runtime | FastAPI 0.166.0, SQLAlchemy 2.1.10, aiogram 3.34.0, redis-py 8.2.0, Pydantic 2.14.4 / core 2.50.5, OpenTelemetry API 1.45.2 | Проверки Python 3.15, миграций Alembic, PostgreSQL, Redis и запуска контейнеров |
 | Node.js | 26 LTS (CI и образы) | admin, cabinet, miniapp |
 | Web runtime и тесты | Next.js 16.5.1, React 19.3.1, TypeScript 7.0.2, Playwright 1.65.1, jsdom 31.0.1 | Lucy Admin, кабинет и Telegram Mini App |
-| lucide-react в Lucy Admin Web | 1.82.0 | [Lockfile панели](../apps/lucy-admin/web/package-lock.json) |
-| lucide-react в кабинете и Telegram Mini App | 1.81.0 | [Общий lockfile кабинета и Mini App](../apps/user-cabinet/package-lock.json) |
+| lucide-react в Lucy Admin Web | 1.89.0 | [Lockfile панели](../apps/lucy-admin/web/package-lock.json) |
+| lucide-react в кабинете и Telegram Mini App | 1.89.0 | [Общий lockfile кабинета и Mini App](../apps/user-cabinet/package-lock.json) |
 | ruff | 0.17.3 | lint |
 | pytest | 9.2.0 | тесты |
 | alembic | 1.20.1 | head дистрибутива `0095_incident_workflow` |
