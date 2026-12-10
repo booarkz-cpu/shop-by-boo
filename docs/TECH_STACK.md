@@ -6,12 +6,12 @@
 
 | Компонент | Версия | Файл | Назначение |
 | --- | --- | --- | --- |
-| Python runtime | 3.15.2-slim (pinned digest) | `services/backend/Dockerfile` | production runtime; точный digest синхронизирован с Compose и установщиком |
+| Python runtime | 3.15.3-slim (pinned digest) | `services/backend/Dockerfile` | production runtime; точный digest синхронизирован с Compose и установщиком |
 | Python compatibility gate | 3.14 + 3.15 | `.github/workflows/ci.yml` | полный backend suite в двух shards на обеих версиях; 3.14 сохранён как обратный compatibility gate. Lint, audit и остальные workflow-задания идут на 3.15 |
-| FastAPI | 0.165.0 | `requirements.txt` | REST API, зависимости, OpenAPI |
+| FastAPI | 0.166.0 | `requirements.txt` | REST API, зависимости, OpenAPI |
 | Starlette | 1.10.0 | `requirements.txt` | ASGI-основа FastAPI |
-| Uvicorn | 0.54.0 (`[standard]`) | `requirements.txt` | ASGI-сервер |
-| SQLAlchemy | 2.1.9 (`[asyncio]`) | `requirements.txt` | ORM, async-сессии |
+| Uvicorn | 0.56.0 (`[standard]`) | `requirements.txt` | ASGI-сервер |
+| SQLAlchemy | 2.1.10 (`[asyncio]`) | `requirements.txt` | ORM, async-сессии |
 | asyncpg | 0.32.0 | `requirements.txt` | драйвер PostgreSQL |
 | Alembic | 1.20.1 | `requirements.txt` | миграции (88 ревизий) |
 | aiogram | 3.34.0 | `requirements.txt` | Telegram-бот |
@@ -19,16 +19,16 @@
 | httpx | 0.29.0 | `requirements.txt` | HTTP-клиент API и проверок |
 | h2 | 4.4.1 | `requirements.txt` | HTTP/2 для httpx |
 | redis | 8.2.0 | `requirements.txt` | клиент Redis |
-| pydantic-settings | 2.16.3 | `requirements.txt` | конфигурация из окружения |
+| pydantic-settings | 2.16.4 | `requirements.txt` | конфигурация из окружения |
 | PyJWT | 2.15.1 | `requirements.txt` | токены сессий и агентов |
-| cryptography | 50.0.2 | `requirements.txt` | подписи, шифрование секретов |
+| cryptography | 51.0.1 | `requirements.txt` | подписи, шифрование секретов |
 | python-multipart | 0.0.34 | `requirements.txt` | загрузка файлов |
 | paramiko | 5.1.0 | `requirements.txt` | SSH-терминал узлов |
-| boto3 | 1.44.12 | `requirements.txt` | S3-совместимое хранилище копий |
+| boto3 | 1.44.22 | `requirements.txt` | S3-совместимое хранилище копий |
 | qrcode `[pil]` | 8.2 | `requirements.txt` | QR конфигураций |
 | Pillow | 13.0.0 | `requirements.txt` | обработка изображений |
 | PyYAML | 6.0.3 | `requirements.txt` | конфиги Caddy и правила |
-| reportlab | 5.1.2 | `requirements.txt` | PDF-отчёты и чеки |
+| reportlab | 5.1.3 | `requirements.txt` | PDF-отчёты и чеки |
 | webauthn | 3.0.1 | `requirements.txt` | passkeys (WebAuthn) |
 | maxminddb | 3.3.0 | `requirements.txt` | география GeoLite2 |
 
@@ -48,7 +48,7 @@
 | Компонент | Версия | Где | Назначение |
 | --- | --- | --- | --- |
 | Node.js | 26 LTS | CI (`node-version: "26"`), образы `node:26-alpine` | сборка фронтендов |
-| Next.js | 16.4.4 | `admin`, `cabinet` | SSR-сборка, статический экспорт |
+| Next.js | 16.5.1 | `admin`, `cabinet` | SSR-сборка, статический экспорт |
 | React | 19.3.1 | `admin`, `cabinet` | интерфейс |
 | React DOM | 19.3.1 | `admin` | рендер |
 | TypeScript | 7.0.2 | `admin` | строгая типизация |
@@ -140,4 +140,4 @@
 * [PROJECT_INVENTORY.md](PROJECT_INVENTORY.md) — что физически есть в репозитории
 * [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md) — как компоненты связаны
 * [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md) — внешние репозитории и лицензии
-* [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) — сторонние компоненты
+* [../THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — сторонние компоненты

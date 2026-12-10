@@ -59,9 +59,9 @@ docker compose logs --tail=100 backend worker support_pro support_worker
 ## Документация
 
 - [главный README](../../README.md);
-- [единый указатель](../../DOCUMENTATION.md);
-- [проектная спецификация](../../PROJECT_SPEC.md);
-- [структура проекта](../../PROJECT_STRUCTURE.md);
+- [единый указатель](../DOCUMENTATION.md);
+- [проектная спецификация](../PROJECT_SPEC.md);
+- [структура проекта](../PROJECT_STRUCTURE.md);
 - [карта функционального покрытия](WORKSPACE_COVERAGE.md);
 - [мониторинг Remnawave](../NODE_MONITORING_RUNBOOK_RU.md);
-- [операционный регламент](../../OPERATIONS_RUNBOOK_RU.md).
+- [операционный регламент](../OPERATIONS_RUNBOOK_RU.md).

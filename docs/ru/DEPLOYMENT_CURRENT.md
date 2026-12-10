@@ -72,7 +72,7 @@ ssh -L 18081:127.0.0.1:18081 -L 18082:127.0.0.1:18082 root@SERVER_IP
 
 ## Дальше
 
-[Администратор](WORKSPACE_ADMIN_GUIDE.md), [настройки без перезапуска](RUNTIME_SETTINGS_CURRENT.md), [клиент](WORKSPACE_USER_GUIDE.md), [account merge](ACCOUNT_MERGE_CURRENT.md), [рефералы](REFERRALS_CURRENT.md), [backup](BACKUP_CURRENT.md), [обновление](WORKSPACE_UPGRADE.md), [эксплуатация](../../OPERATIONS_RUNBOOK_RU.md).
+[Администратор](WORKSPACE_ADMIN_GUIDE.md), [настройки без перезапуска](RUNTIME_SETTINGS_CURRENT.md), [клиент](WORKSPACE_USER_GUIDE.md), [account merge](ACCOUNT_MERGE_CURRENT.md), [рефералы](REFERRALS_CURRENT.md), [backup](BACKUP_CURRENT.md), [обновление](WORKSPACE_UPGRADE.md), [эксплуатация](../OPERATIONS_RUNBOOK_RU.md).
 
 ## Состав v29.2.0
 

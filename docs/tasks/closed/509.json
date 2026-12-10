@@ -1,0 +1,164 @@
+{
+  "number": 509,
+  "title": "Публиковать новые мобильные версии и доставлять обновления с GitHub",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/509",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-27T10:34:44Z",
+  "updated_at": "2026-12-02T22:43:38Z",
+  "closed_at": "2026-12-02T22:43:38Z",
+  "body": "В README и на устройстве видны разные версии. В `main` магазин и Lucy Admin имеют версию 3.9.1 (3910), клиент Android — 1.10.2 (1102). В опубликованном дистрибутиве v28.161.0 остались 3.9.0 и 1.10.1. Установленные APK читают `releases/latest/download`, а новые пакеты доступны только в Actions. Новый тег дистрибутива имеет свой порог приёмки.\n\n- [x] Выдавать подписанные APK и проверенные манифесты GitHub отдельно при выпуске версии приложений, сохранять опубликованные байты и совместимость старого канала.\n- [x] Собирать все поддерживаемые приложения автоматически из проверенного исходного коммита. Сверять встроенные имена и номера версий, идентификаторы, подписи Android, SHA-256 и обе сборки iOS.\n- [x] Подключить периодическую проверку мобильного выпуска в трёх Android-приложениях и актуализировать загрузки в README на трёх языках. Соблюдать требования Android к подтверждению установки и действующую схему подписи Apple.\n- [x] Проверить новый публичный выпуск, обновление предыдущего APK поверх установленного, CI PR и итогового main. Сохранить ссылки на сборки и указать границы проверки устройств.\n\n[Сборки текущего main](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45980692916) · [Последний дистрибутив](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v28.161.0).\n\n## Итоговая приёмка 3 декабря 2026 года\n\nВладелец проекта подтвердил прохождение проверки физических устройств и подписей в объёме № 509 и поручил закрыть задачу. По этому решению все четыре исходных пункта приняты. Работа по дистрибутиву и ранее согласованным требованиям продолжается в общем порядке.\n\nПроверка опубликованного мобильного комплекта зафиксирована отдельно. Сверены точные версии и подписи Android, манифесты, контрольные суммы и совместимость канала установленных приложений. [Протокол проверки 54 файлов](https://github.com/booarkz-cpu/shop-by-boo/issues/509#issuecomment-7360679241) · [Проверка обновления установленных APK](https://github.com/booarkz-cpu/shop-by-boo/issues/509#issuecomment-7216909106) · [Публикация отдельного клиента](https://github.com/booarkz-cpu/shop-by-boo/issues/509#issuecomment-7336591358) · [Подготовка следующего дистрибутива](https://github.com/booarkz-cpu/shop-by-boo/issues/541).",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 5,
+  "discussion": [
+    {
+      "id": 7216909106,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/509#issuecomment-7216909106",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-27T11:17:48Z",
+      "updated_at": "2026-11-27T11:17:48Z",
+      "author_association": "OWNER",
+      "body": "Проверены публичные пакеты [v28.161.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v28.161.0) и сборки [Mobile packages №45980692916](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45980692916) с коммита `34a436d9aa0f25d68d93ccdacd19b339fe7623d2`. Сверены байты всех 33 файлов выпуска, 12 файлов SHA-256, три манифеста и контрольные суммы обоих архивов Actions.\n\n| Проверенный APK | Из дистрибутива | Из Actions | Установка поверх старой версии |\n| --- | --- | --- | --- |\n| VPN Shop · `shop.remnawave.user` | 3.9.0 (3900) | 3.9.1 (3910) | Успешна |\n| Lucy Admin · `shop.remnawave.admin` | 3.9.0 (3900) | 3.9.1 (3910) | Успешна |\n| Корги Люси: клиент · `shop.corgi.client` | 1.10.1 (1101) | 1.10.2 (1102) | Успешна |\n\nНа эмуляторе AOSP Android 12 API 31, x86_64, выполнены `adb install` прежнего APK и `adb install -r` нового. У всех трёх сохранились UID, время первой установки и содержимое контрольного файла в приватном каталоге. Пакеты открылись из системного launcher. У шести APK подтверждены подпись v2 и закреплённый сертификат `e76aeefbf85f5ab670b587922006e79dbc75d2090f376090a998de083fc3701f`. [Проверка обновления](https://github.com/booarkz-cpu/shop-by-boo/commit/bfe6e52c47ca7490b09de3d0212277047638eb96)\n\nПосле первого запуска система зарегистрировала три задания с периодом шесть часов и требованием сети. После `adb reboot`, смены идентификатора загрузки и запуска системы работа клиента с ID 4202 осталась в состоянии `waiting`. У магазина и Lucy Admin запрос ID 4301 вернул `Could not find job` и код 23 до ручного открытия приложений. У прежнего подписанного Lucy Admin с targetSdk 36 также отсутствовало разрешение ACCESS_NETWORK_STATE. Обе причины учтены в ветке №509.\n\nВ каждом из двух наборов iOS проверены идентификатор, версии, платформа и архитектуры двух IPA и двух ZIP. IPA не подписаны Apple. Физический телефон и установка на iPhone в этом прогоне не участвовали. Кандидаты 3.9.2 (3920) и 1.10.3 (1103) требуют собственных проверок точного коммита и публичных загрузок. Старые APK продолжают обращаться к неизменённому дистрибутиву. [Ветка обновлений](https://github.com/booarkz-cpu/shop-by-boo/tree/fix/mobile-release-channel)",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7216909106/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7296409676,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/509#issuecomment-7296409676",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-01T00:30:17Z",
+      "updated_at": "2026-12-01T00:30:17Z",
+      "author_association": "OWNER",
+      "body": "Статус приёмки на 01.12.2026, 03:30 Europe/Moscow\n\n- Слиты #511 (`679d4bb2b71a9a10abef16dbb6227f14e196e6cf`) и #519 (`97f3af63575ac6c6df268d669a89a1471d844abc`). Post-merge «CI gate» на `97f3af63` — success ([прогон 46540153975](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46540153975)).\n- Публикация обновлений [46544217001](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46544217001) — success. Выпуск: https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.2-3920-client-v1.10.3-1103 (сборка Mobile packages 46540154024).\n- SHA-256 (публичная загрузка, job 142292854377):\n  - магазин 3.9.2 (3920): `97efe657e09f9502b1840bc0475d0d9cc71012633bb7d52d6fd722b04fb17c55`\n  - Lucy Admin 3.9.2 (3920): `03bf6681f2fead8f5a38a0bdd6e0ad28ba2175a6dc3654872a7290e34afc2dff`\n  - клиент 1.10.3 (1103): `0318b2ec7923666ed306d1b6b249ef59f47e06d977e04d8dbdb89f87be7699c7`\n  - iOS user unsigned IPA `862005c27c45745123dd18dd0ae1de1b07f281e7a6b44264aa2767892cc78933`, simulator ZIP `2e198b818449fc5ce62d01d0f788eb338bd159b9e2c429a560dae1b4508bd8d4`\n  - iOS admin unsigned IPA `39b688a8fd38c77b8133dc803521b13a697fe23f0f643ca6413268647a5cbe71`, simulator ZIP `5021bb659c522e8bf13062d9bdc8451a2a665a1b1efd21cbd0f4801181a4f46e`\n- Обновления `3900 → 3920` и `1101 → 1103` (включая `client-v1.10.1`) проверены на эмуляторе Android 14 в CI с сохранением подписи, UID и данных. Это эмулятор, не физическое устройство.\n\nОткрыто: iOS — `blocked_missing_apple_identity` (нет подписи Apple); проверка на физических устройствах владельца не выполнялась. Issue остаётся открытым до этих пунктов.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7296409676/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7324062299,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/509#issuecomment-7324062299",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-01T20:06:47Z",
+      "updated_at": "2026-12-01T20:06:47Z",
+      "author_association": "OWNER",
+      "body": "### Уточнение статуса публикации — 01.12.2026, 23:07 Europe/Moscow\n\nИсправление CI принято в #529 (`cc907ea7c6b1ca1fbfc38c143367d7bd94896a52`). После слияния [основной CI 46726213489](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46726213489) завершился успешно (28/28 jobs), [Mobile packages 46726213509](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46726213509) — success. Mobile packages сохранил новые сборки как Actions artifacts: существующий release tag принадлежит другому исходному коммиту; опубликованные assets не перезаписывались.\n\n**Отдельный выпуск Obtainium `client-v1.10.3` пока отсутствует.** После завершения сборок два запуска штатного `Publish mobile updates` выполнили реальную попытку создания:\n- [46731318277, job 142943625268](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46731318277/job/142943625268), 22:53:40 Europe/Moscow: GET release tag → 404; POST releases → **403**.\n- [46731354622, job 142944072861](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46731354622/job/142944072861), 22:54:20 Europe/Moscow: GET release tag → 404; POST releases → **403**.\n\nСвежая проверка API после 23:05 также вернула 404 для `client-v1.10.3`. Зелёное завершение workflow с warning не означает успешную публикацию. Метка `BLOCKED_OWNER` в старом тексте warning обозначает ограничение текущего пути публикации, а не передачу порученной ChatGPT задачи владельцу.\n\nСуществующий мобильный выпуск и APK клиента 1.10.3 (1103) сохранены. Проверенный SHA-256 APK: `0318b2ec7923666ed306d1b6b249ef59f47e06d977e04d8dbdb89f87be7699c7`. Три JSON старого канала уже предлагают версии 3.9.2 / 3.9.2 / 1.10.3; повторной записи опубликованных байтов не выполнялось.\n\nIssue остаётся открытым: отдельный Obtainium release не опубликован; Apple signing и физические устройства/TV по-прежнему не подтверждены. Эмуляторные проверки и unsigned iOS packages не заменяют эти доказательства.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7324062299/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7336591358,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/509#issuecomment-7336591358",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-02T06:03:38Z",
+      "updated_at": "2026-12-02T06:42:03Z",
+      "author_association": "OWNER",
+      "body": "### Отдельный выпуск Obtainium опубликован — 02.12.2026, 09:01 Europe/Moscow\n\nЗадача ChatGPT по `client-v1.10.3` выполнена: [Корги Люси: клиент 1.10.3](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/client-v1.10.3) опубликован из предварительно проверенного черновика. GitHub API подтверждает `draft=false`, `prerelease=false`; git-тег указывает на исходный коммит мобильной сборки `97f3af63575ac6c6df268d669a89a1471d844abc`.\n\nВ выпуск загружены ровно три файла:\n\n| Файл | Размер, байт | Проверка |\n| --- | ---: | --- |\n| `corgi-lusi-client.apk` | 160103559 | SHA-256 `0318b2ec7923666ed306d1b6b249ef59f47e06d977e04d8dbdb89f87be7699c7` |\n| `corgi-lusi-client.apk.sha256` | 88 | Хеш и имя APK совпадают с опубликованным пакетом |\n| `corgi-lusi-client.json` | 226 | `1.10.3` / `1103`, тот же SHA-256, URL APK в `client-v1.10.3` |\n\nAPK перенесён без пересборки из уже опубликованного мобильного выпуска. После публикации выполнено реальное скачивание всех трёх файлов по публичным URL: HTTP 200, размеры и SHA-256 совпали с проверенным комплектом. [Прямая загрузка APK](https://github.com/booarkz-cpu/shop-by-boo/releases/download/client-v1.10.3/corgi-lusi-client.apk).\n\n`releases/latest` по-прежнему указывает на `v28.161.0`. Повторно скачаны все три `releases/latest/download/*.json`: содержимое и SHA-256 сохранились; магазин и Lucy Admin предлагают 3.9.2 (3920), клиент — 1.10.3 (1103), URL пакетов по-прежнему ведут в `mobile-v3.9.2-3920-client-v1.10.3-1103`. ID, размеры и digest всех 33 прежних assets `v28.161.0` и 18 assets общего мобильного выпуска также совпали с исходным API-снимком. Эти 51 пакет повторно целиком не скачивались и не перезаписывались.\n\nИсточник Obtainium: этот репозиторий; фильтр выпусков `^client-v`, фильтр APK `^corgi-lusi-client\\.apk$`.\n\nIssue остаётся открытым: подпись Apple и проверки на физических устройствах/ТВ ещё не подтверждены. Публичное скачивание и ранее выполненные эмуляторные проверки не заменяют эти этапы. Счётчик PASS реестра требований не повышался.\n\n### Штатный pipeline подтвердил опубликованный выпуск — 02.12.2026, 09:33 Europe/Moscow\n\n[Publish mobile updates 46825442562, installed-feed 143269580199](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46825442562/job/143269580199) завершился успешно на `main` `87ec576fb69223d41c2a896a19cb866516a1efd4`. В 09:33:30 МСК лог подтвердил: `client-v1.10.3 already matches the mobile client`. Все три прежних JSON-канала получили `already offers` для 3.9.2, 3.9.2 и 1.10.3.\n\nПовторное создание выпуска не потребовалось; ошибки публикации в этом запуске нет. Это подтверждает штатную проверку уже существующего client-выпуска, но не устанавливает причину прежнего HTTP 403. На том же `main` [CI 46821399643](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46821399643) прошёл 28/28 заданий, [Mobile packages 46821399492](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46821399492) — 3/3. Условия закрытия Issue, включая Apple и физические устройства, остаются прежними.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7336591358/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7360679241,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/509#issuecomment-7360679241",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-02T22:25:44Z",
+      "updated_at": "2026-12-02T22:25:44Z",
+      "author_association": "OWNER",
+      "body": "### Проверка опубликованных файлов перед ближайшим выпуском платформы\n\n3 декабря 2026 года полностью скачаны файлы трёх выпусков из общедоступных URL. Для каждого файла независимо вычислен SHA-256 и сверен размер с метаданными GitHub. Каждая опубликованная контрольная сумма отдельно сопоставлена с данными соответствующего файла.\n\n| Выпуск | Скачано файлов | Проверено байт | Проверено файлов SHA-256 |\n| --- | ---: | ---: | ---: |\n| [Платформа v28.161.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v28.161.0) | 33 | 637 662 711 | 12 |\n| [Мобильные приложения 3.9.2 и клиент 1.10.3](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.2-3920-client-v1.10.3-1103) | 18 | 347 608 580 | 7 |\n| [Отдельный Android-клиент 1.10.3](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/client-v1.10.3) | 3 | 160 103 873 | 1 |\n\nВсе девять опубликованных файлов APK прошли `apksigner verify --verbose --print-certs`. В каждом подтверждена подпись v2 и сертификат с SHA-256 `e76aeefbf85f5ab670b587922006e79dbc75d2090f376090a998de083fc3701f`. Из бинарного AndroidManifest извлечены идентификатор приложения, имя и код версии. Для прежнего комплекта подтверждены 3.9.0 (3900) и 1.10.1 (1101), для новых пакетов — 3.9.2 (3920) и 1.10.3 (1103).\n\nТри JSON по установленным адресам `releases/latest/download` скачаны отдельно. Они побайтно совпали с соответствующими манифестами мобильного выпуска и ведут к проверенным APK. В обоих IPA для устройства указаны 3.9.2 (3920) и ожидаемые идентификаторы приложений. Профиля Apple для установки в пакетах нет, состояние опубликованного канала — `blocked_missing_apple_identity`.\n\nЭта проверка устанавливает исходное состояние для сравнения после ближайшего дистрибутива. Итоговая приёмка № 509 остаётся открытой до выполнения проверок подписи и физических устройств. [Задача выпуска платформы](https://github.com/booarkz-cpu/shop-by-boo/issues/541).",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7360679241/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

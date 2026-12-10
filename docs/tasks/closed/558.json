@@ -1,0 +1,86 @@
+{
+  "number": 558,
+  "title": "Принять дистрибутив Corgi Lusi v29.2.0 по пяти новым требованиям",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/558",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-03T12:57:02Z",
+  "updated_at": "2026-12-03T13:15:59Z",
+  "closed_at": "2026-12-03T13:15:59Z",
+  "body": "Базовый дистрибутив [v29.1.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.1.0) содержит 231 принятый идентификатор из 657. В [PR № 557](https://github.com/booarkz-cpu/shop-by-boo/pull/557) на `053ca006abb38f52138ca173ad690260b096ccba` штатная проверка `release_cadence.py` насчитала 236 PASS, пять новых и ни одного утраченного. Новые ID — `REQ-GOV-0006`, `REQ-ADMIN-0004`, `REQ-ADMIN-0005`, `REQ-ADMIN-0016`, `REQ-ADMIN-0017`. До слияния в `main` приняты 234. Проекту нужен новый дистрибутив с трёхъязычными README и таблицей изменений.\n\n**Что проверено на изменениях Lucy Admin.** На точном `053ca006` прошли 552 теста SQLite/PostgreSQL, сценарий оператора в Chromium 158 и проверка двух конкурирующих изменений. На PostgreSQL 19.0 отдельно выполнен `pg_dump -Fc` и восстановлены две копии через `pg_restore --single-transaction --exit-on-error`. У резервной копии 0094 после восстановления сохранилась старая карточка. У базы 0095 в полном объёме совпали две карточки, шесть записей истории, шесть записей аудита, настройки и версия схемы. Попытка отката заполненной истории была остановлена самой миграцией с сохранением данных. [Приёмка PR](https://github.com/booarkz-cpu/shop-by-boo/pull/557#pullrequestreview-6170077677) · [CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47107645052).\n\n**Для решения о выпуске**\n\n- После защищённого слияния подтвердить пять ID на точном `main`, зафиксировать кандидат и дать ссылки на README RU/EN/UK, таблицу изменений и публичную инструкцию установки.\n- Собрать из кандидата ZIP, SHA-256, манифест и SBOM, проверить штатным обновлятором, манифестом Git и контрольными суммами. Для публикации проверить требуемые CI и Docker одной ревизии, фактические мобильные файлы и подписи.\n- Штатный отчёт на `053ca006` содержит 421 незавершённое требование и четыре неподтверждённых флага (`production_ready`, `full_function_transfer`, `production_e2e_verified`, `signed`). Отдельное решение владельца в [№ 541](https://github.com/booarkz-cpu/shop-by-boo/issues/541) относится к `v29.1.0`. Для `v29.2.0` действуют условия `docs/RELEASE_READINESS.md`.\n- При реальном продвижении дистрибутива провести наблюдение по [№ 554](https://github.com/booarkz-cpu/shop-by-boo/issues/554). После публикации сверить состав, SHA-256, ZIP, SBOM и каналы обновления по фактическим общедоступным адресам.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 2,
+  "discussion": [
+    {
+      "id": 7379448977,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/558#issuecomment-7379448977",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T13:11:34Z",
+      "updated_at": "2026-12-03T13:12:20Z",
+      "author_association": "OWNER",
+      "body": "3 декабря в `main` принято [изменение жизненного цикла инцидентов](https://github.com/booarkz-cpu/shop-by-boo/commit/454c09a366a4a3c202a40f85db1b003163a4a498). Все [28 заданий PR](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47107645052) прошли. Дерево `d6e8f4329efe82d1d5c3f99bebeb70d099ce937d` совпадает у головы PR, проверочного merge-коммита и защищённого squash. Повторная штатная сверка на `main`: **231 → 236 PASS**, пять новых ID из описания задачи, утраченных ноль.\n\n### Источники и пробная упаковка v29.2.0\n\n[Проверенное дерево кандидата](https://github.com/booarkz-cpu/shop-by-boo/tree/7caffa891b2ff9596e756cea6bce70d4d0941253) собрано на этом принятом `main`. Обновлены три README, таблица изменений, сведения о схеме 0095 и инструкция отката. Все публичные точки установки продолжают вести на опубликованный v29.1.0. Для SHA `7caffa891b2ff9596e756cea6bce70d4d0941253` ZIP, checksum и manifest собраны дважды и совпали побайтово. ZIP — 41 310 485 байт, SHA-256 `1eacb3e60fe8c12abe5146cd9c9a09f0dde54d5275eed4417ada4ec8a4d75226`. Обновлятор из v29.1.0 распаковал 2 648 файлов (56 553 686 байт), содержимое каждого файла и режимы внутри ZIP сверены с Git. Прошли 523 профильных теста Python, 75 Node.js и отдельная проверка общедоступных мобильных ссылок.\n\nНа тестовом стеке изменения продукта выдержали [нагрузочный прогон](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47107645009/job/144257590487): 11 665 HTTP-запросов, 0 ошибок, общий p95 41,88 мс, оформление покупки p95 334,11 мс. Файлы `sbom.cdx.json` и `sbom.cdx.json.sha256` в [CI продукта](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47107645052) относятся к его проверочному merge-коммиту `c2b79de9`. Реальный SHA-256 JSON `c57b7570336c1818ff272ae8bd6f64fd2ab89b75fdea90d738064f28b46843d1`, валидатор CycloneDX 1.7 проверил 730 компонентов. Для кандидатного комплекта требуется собственный SBOM, созданный на его точной ревизии, и контрольные суммы окончательного комплекта.\n\nСтрогий барьер выпуска v29.2.0 корректно возвращает отказ при 421 незавершённом требовании и четырёх флагах `false`. Работа продолжается в [ветке кандидата](https://github.com/booarkz-cpu/shop-by-boo/tree/work/release-v29.2.0-candidate).",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7379448977/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7379542904,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/558#issuecomment-7379542904",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T13:15:24Z",
+      "updated_at": "2026-12-03T13:15:24Z",
+      "author_association": "OWNER",
+      "body": "**Решение владельца от 3 декабря 2026 года, 16:14 МСК. Приёмка дистрибутива v29.2.0 одобрена.** После подтверждения пяти новых PASS на `main` и предъявления [точного проверенного кандидата](https://github.com/booarkz-cpu/shop-by-boo/issues/558#issuecomment-7379448977) владелец сообщил: «Issue все проверенным все одобряю, продолжи работу над проектом в полном объёме. Issue можно закрыть». Закрываю задачу приёмки по этому решению и продолжаю штатный выпуск v29.2.0 после v29.1.0. Основа — `454c09a366a4a3c202a40f85db1b003163a4a498`, кандидат упаковки `7caffa891b2ff9596e756cea6bce70d4d0941253`. Также принята задача #555, чей тест проверяется в #559.\n\nДанное решение относится к выпуску v29.2.0. На принятой продуктовой базе 236/657 PASS, открыты 421 и четыре флага манифеста остаются `false`. Точный состав окончательного дерева, включая изменение #559 и средства приемочной сборки, закрепляется проверкой издателя. Для публикации сохраняются штатные проверки на одном коммите, упаковка, SBOM, проверка подписи фактических APK, продвижение и проверка скачиваемых файлов. Тег и статус публичного выпуска будут зафиксированы здесь после выполнения.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7379542904/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

@@ -57,6 +57,33 @@ def test_a_pass_without_evidence_or_with_a_missing_file_is_refused(tmp_path):
     assert 'нужно примечание' in run(root, '--check').stderr
 
 
+def test_only_explicit_mappings_for_the_same_document_are_accepted(tmp_path):
+    root = copy(tmp_path)
+    path = root / 'docs/requirements/status.json'
+    def check_mapping(source, target):
+        path.write_text(json.dumps({source: {'status': 'NOT_TESTED', 'canonical_id': target}}))
+        return run(root)
+
+    # Both original source positions and independent statuses stay in the rendered register.
+    assert check_mapping('REQ-DOC-0016', 'REQ-ARCH-0010').returncode == 0
+    register = (root / 'docs/REQUIREMENTS_MASTER_REGISTER.md').read_text()
+    assert '### REQ-DOC-0016 — `NOT_TESTED`' in register
+    assert 'каноническое требование `REQ-ARCH-0010`' in register
+    assert len(json.loads((root / 'docs/requirements/register.json').read_text())) == 657
+    for source, target in (
+        ('REQ-DOC-0016', 'REQ-DOC-0016'), ('REQ-DOC-0016', 'REQ-ARCH-9999'),
+        ('REQ-DOC-0016', 'REQ-ARCH-0011'), ('REQ-PAY-0007', 'REQ-PAY-0014'),
+    ):
+        result = check_mapping(source, target)
+        assert result.returncode == 1 and source in result.stderr
+        assert (root / 'docs/REQUIREMENTS_MASTER_REGISTER.md').read_text() == register
+    path.write_text(json.dumps({
+        'REQ-DOC-0016': {'status': 'NOT_TESTED', 'canonical_id': 'REQ-ARCH-0010'},
+        'REQ-ARCH-0010': {'status': 'NOT_TESTED', 'canonical_id': 'REQ-DOC-0016'},
+    }))
+    assert run(root).returncode == 1
+
+
 def test_the_payment_inventory_matches_the_code_and_names_what_is_missing():
     script = ROOT / 'scripts/audit/check_payment_provider_registry.py'
     result = subprocess.run([sys.executable, str(script), '--check'], text=True, capture_output=True)
@@ -144,7 +171,29 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert status['REQ-BRAND-0017']['status'] == 'PASS'
     assert 'apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts' in status['REQ-BRAND-0017']['evidence']
     assert 'REQ-BRAND-0017' in journal
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 238
+    assert status['REQ-DOC-0029']['status'] == 'PASS'
+    assert 'docs/SLO_BASELINE.md' in status['REQ-DOC-0029']['evidence']
+    assert 'REQ-DOC-0029' in journal
+    assert status['REQ-ARCH-0006']['status'] == 'PARTIAL'
+    assert 'scripts/audit/check_architecture.py' in status['REQ-ARCH-0006']['evidence']
+    for requirement in ('REQ-GOV-0001', 'REQ-GOV-0004', 'REQ-GOV-0005', 'REQ-GOV-0012',
+                        'REQ-GOV-0048', 'REQ-GOV-0052', 'REQ-GOV-0054', 'REQ-GOV-0055',
+                        'REQ-GOV-0060', 'REQ-GOV-0061', 'REQ-GOV-0062', 'REQ-GOV-0065',
+                        'REQ-GOV-0073', 'REQ-GOV-0075', 'REQ-GOV-0084', 'REQ-GOV-0090', 'REQ-GOV-0112',
+                        'REQ-GOV-0122', 'REQ-GOV-0123',
+                        'REQ-PAY-0040', 'REQ-PAY-0041', 'REQ-DOC-0037'):
+        assert status[requirement]['status'] == 'PASS'
+        assert requirement in journal
+    for requirement in ('REQ-GOV-0053', 'REQ-GOV-0069', 'REQ-GOV-0082', 'REQ-GOV-0091'):
+        assert status[requirement]['status'] == 'PARTIAL'
+        assert requirement in journal
+    assert 'docs/MASTER_ROADMAP.md' in status['REQ-GOV-0012']['evidence']
+    new_batch = (
+        'REQ-GOV-0011', 'REQ-GOV-0013', 'REQ-GOV-0038', 'REQ-GOV-0064', 'REQ-GOV-0072',
+        'REQ-GOV-0086', 'REQ-DOC-0012', 'REQ-QA-0008', 'REQ-QA-0049', 'REQ-QA-0050',
+    )
+    assert all(status[key]['status'] == 'PASS' and key in journal for key in new_batch)
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 271
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

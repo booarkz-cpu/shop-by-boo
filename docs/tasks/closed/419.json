@@ -1,0 +1,944 @@
+{
+  "number": 419,
+  "title": "CI: reconcile single-active-PR policy with weekly Dependabot updates",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-23T04:35:48Z",
+  "updated_at": "2026-11-26T05:30:29Z",
+  "closed_at": "2026-11-26T05:30:17Z",
+  "body": "## Reproduced\n\n`.github/workflows/ci.yml` enforces `At most one active pull request` across **all** open PRs. Dependabot creates concurrent weekly PRs for pip/npm/Gradle/Docker/Compose/GitHub Actions, each ecosystem having its own `open-pull-requests-limit`; a per-ecosystem limit of 1 does not enforce a global limit.\n\n2026-11-23 PRs #407–#418 were opened concurrently. Draft #421 adds a compatibility guard for Compose BOM (#420) and has a passing code subset, but lint fails solely because 13 PRs are open. Maven Central also returned HTTP 429 for the Android dependency resolution; the failed Android job was retried separately.\n\n## Dependency queue — preserve changes and review independently\n\n- #407 setup-java 6.1.0→6.3.0\n- #408 checkout 5.1.0→7.0.1 (also Android embedded VPN failure)\n- #409 setup-go 7.0.0→7.1.0\n- #410 upload-artifact 4.6.2→7.0.2\n- #411 Support Pro nginx digest update\n- #412 Android admin AGP/Gradle/Compose BOM (Compose incompatible with SDK 37.0)\n- #413 Android client AGP/Gradle/Compose BOM (same incompatibility)\n- #414 Android user AGP/Gradle/Compose BOM (same incompatibility)\n- #415 user cabinet npm group\n- #416 admin web npm group\n- #417 Support Pro pip group\n- #418 backend pip group\n- #421 draft: prevent incompatible Compose BOM proposals until Android SDK/CI toolchain is upgraded\n\n## Required resolution\n\nPreserve the owner’s one-active-PR policy; implement serialized dependency-update intake with explicit tracking of the above queue and an auditable way to defer/reopen superseded PRs. Do not waive lint or bypass branch protection. Keep platform-specific checks and lockfile integrity. Validate multiple ecosystems updating on the same Monday, security-update priority, and rollback. #412–#414 cannot be merged without #420 remediation.\n\n## Acceptance\n\n- One active merge candidate at a time; no PR-count lint failures due solely to Dependabot scheduling.\n- Each dependency change reviewed and fully tested before merge.\n- No silently discarded security updates; deferred updates tracked to completion.\n- No production deployment or new requirement PASS claimed by this coordination change.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 35,
+  "discussion": [
+    {
+      "id": 7093395361,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7093395361",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T06:30:08Z",
+      "updated_at": "2026-11-23T06:30:08Z",
+      "author_association": "OWNER",
+      "body": "2026-11-23 queue update: #421 merged (Compose BOM guard, 24/24 CI). #425 is the sole open PR, upgrading three Android apps to compileSdk API 37.1 and CI SDK provisioning; CI still running, Android screenshots failed because Maven Central returned HTTP 429 on Kotlin 2.4.21 (not yet an SDK incompatibility). Newly generated Dependabot #422–#424 and #426–#428 were closed without merge to preserve single-PR owner policy; all six must be processed again after #425. #429 and #430 attempted PostgreSQL 18.7→19.0 image major upgrade and were closed without merge. Permanent PG19 major-version ignore staged on `fix/dependabot-block-postgres19` commit `7448522034ba5b8bf724c4db8b39bab3aedc56d2`; must merge after #425 and green CI. Track closed updates until reintroduced, do not mark as delivered. No production changes.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7093395361/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7096072127,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7096072127",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T08:58:48Z",
+      "updated_at": "2026-11-23T08:58:48Z",
+      "author_association": "OWNER",
+      "body": "2026-11-23 follow-up: #425 merged to main as c61015d38688056f03e1a8ad0c2fba4983c2f985 after all required PR checks. #431 PostgreSQL major-update ignore merged to main as bd1448805357706995a14e6d1170ddc449abaf20 after successful post-merge CI of #425 and all 24 PR checks. New Dependabot PRs #432 admin web, #433 Android admin, #434 Support Pro, #435 cabinet, #436 Android user, #437 Android client appeared concurrently; all six closed without merge to restore owner-mandated single-open-PR gate while post-merge CI for #431 is still running. These dependency updates remain outstanding, must be reintroduced and validated sequentially; closing is not delivery. No new requirement PASS claimed.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7096072127/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7097322124,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7097322124",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T09:58:03Z",
+      "updated_at": "2026-11-23T09:58:03Z",
+      "author_association": "OWNER",
+      "body": "2026-11-23 12:57 MSK: post-merge CI for main bd1448805357706995a14e6d1170ddc449abaf20 has recovered: workflow 45141899761 attempt 2 completed SUCCESS; commit check-runs show 58 success, 0 failures, 0 pending (remaining completed checks skipped/neutral). Original Python 3.14 SQLite account-sync timeout passed on retry; root cause remains unproven, monitor recurrence. Zero open PRs; dependency intake can resume sequentially. Deferred #432–#437 are still NOT merged; retain them in queue and verify each version against current main before introducing one candidate.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7097322124/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7098103209,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7098103209",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T10:31:38Z",
+      "updated_at": "2026-11-23T10:31:38Z",
+      "author_association": "OWNER",
+      "body": "2026-11-23: Started serialized dependency intake: opened #438 from original Dependabot #432 commit f2d5b5c7c0247d4d84a5065cc34c4e371bbf3f92. Only admin web postcss 8.5.32→8.5.33 and tailwind-merge 3.7.0→3.7.1, with npm lockfile. Exactly one open PR (#438). Full CI pending; no merge or PASS increment until green. Earlier CI-gate failure on the reused commit predates creation of #438 and should be distinguished from the new PR check suite.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7098103209/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7098838040,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7098838040",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T10:59:18Z",
+      "updated_at": "2026-11-23T10:59:18Z",
+      "author_association": "OWNER",
+      "body": "2026-11-23: Serialized dependency PR #438 (reintroducing deferred #432) passed exact-head CI workflow 45156841143: 22/22 jobs completed, 0 failures; GitHub mergeable clean, no reviews. Squash merged to main at 67d1c0196172d2ceb6122b5e2a385d80991d7749. Changes: admin web postcss 8.5.32→8.5.33, tailwind-merge 3.7.0→3.7.1 and matching lockfile. Main post-merge workflows now queued (CI 45160994483, Docker, mobile, autonomous audit, Remnawave, load/security); no next PR until required main CI succeeds. Zero open PR. No new requirement PASS or release claimed.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7098838040/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7100638724,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7100638724",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T12:11:44Z",
+      "updated_at": "2026-11-23T12:11:44Z",
+      "author_association": "OWNER",
+      "body": "2026-11-23: main 67d1c0196172d2ceb6122b5e2a385d80991d7749 passed post-merge CI 45160994483 (22/22 jobs success) plus Docker, Mobile packages, Remnawave live contract, Load/security and Autonomous audit. Opened the sole active PR #439 at head 2a80b1535ee720f7183b25322c9eb8ae26a91c1e, serial reintroduction of closed Dependabot #435 using original exact blobs for apps/user-cabinet/package.json and package-lock.json. Await exact-head CI before merging; no new PASS or release claimed.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7100638724/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7101793473,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7101793473",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T12:54:39Z",
+      "updated_at": "2026-11-23T12:54:39Z",
+      "author_association": "OWNER",
+      "body": "2026-11-23: PR #439 (serial reintroduction of closed Dependabot #435, apps/user-cabinet package.json + lockfile) passed exact-head Corgi Lusi CI 45171975146: 22/22 jobs success, Mobile packages 45171975170 success, Autonomous audit 45171975148 success; no reviews; mergeable clean. Squash merged exact head 2a80b1535ee720f7183b25322c9eb8ae26a91c1e to main at cad8f6f8e309f97c649962c745b0dea203e26c38. No open PR; wait for post-merge main CI before next dependency intake. No new requirement PASS or release claimed.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7101793473/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7103604368,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7103604368",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T14:10:58Z",
+      "updated_at": "2026-11-23T14:10:58Z",
+      "author_association": "OWNER",
+      "body": "2026-11-23: Main post-merge CI 45178724773 passed 22/22; Remnawave live contract 45178724610 attempt 1 failed node-modules on GitHub TLSV1_ALERT_INTERNAL_ERROR -> HTTP 502, attempt 2 rerun succeeded all 6/6 jobs (network transient likely, root cause not proven). Opened sole active PR #440 head 3c474fca778f5e13ad156ca95c4dc824737dd9f7: serial exact-blob reintroduction of #434 Support Pro requirements updates annotated-doc, argon2-cffi-bindings, PyOTP, python-multipart. Await exact-head CI, verify annotated-doc 0.0.7 Python 3.10 compatibility. No new PASS or release.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7103604368/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7104475290,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7104475290",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T14:44:57Z",
+      "updated_at": "2026-11-23T14:44:57Z",
+      "author_association": "OWNER",
+      "body": "2026-11-23: PR #440 exact head 3c474fca778f5e13ad156ca95c4dc824737dd9f7 passed all 23 checks (Corgi Lusi CI 45191428135 success, mergeable clean), squash merged to main at 441e1bf387bbc27bef9344d58aba556328c0814d. No open PR. Post-merge workflows started: CI 45197469106, Docker 45197468955, Mobile packages 45197469009, Remnawave live contract 45197468894, Load/security 45197468811, Autonomous audit 45197468857. Await their results before next serial dependency PR. Latest published release verified via API: v28.161.0. No requirement PASS increment.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7104475290/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7129997550,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7129997550",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T11:21:44Z",
+      "updated_at": "2026-11-24T11:21:44Z",
+      "author_association": "OWNER",
+      "body": "2026-11-24 static review of main: scripts/dependabot-queue.cjs remember() spreads the previous record before recordOf(pull), whose defaults reset attempts, conflicts and note. A pending-check observation or deferral can therefore erase retry history. Proposed acceptance: preserve counters for the same candidate, refresh metadata, explicitly define reset on changed SHA, and add multi-cycle regression tests (failure → pending → failure; conflict → deferral → reopen). No fix or runtime test claimed yet. Schedule after sole active PR #453 passes CI and merges.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7129997550/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7130784774,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7130784774",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T11:58:09Z",
+      "updated_at": "2026-11-24T11:58:09Z",
+      "author_association": "OWNER",
+      "body": "PR #454 implements same-SHA retry/conflict preservation and changed-SHA reset, with multi-cycle regression tests. Exact head 330cc9068f4f0956c163d375be78acf5d65b8802: CI run 45387854559 Release publisher invariants (includes tests/dependabot-queue.test.cjs) succeeded in all four Python 3.14/3.15 backend shards; autonomous audit 45387854354 succeeded. Full CI still running; keep issue open until merge and remaining acceptance.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7130784774/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7131293860,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7131293860",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T12:20:07Z",
+      "updated_at": "2026-11-24T12:20:07Z",
+      "author_association": "OWNER",
+      "body": "PR #454 squash merged into main at 86df238f3ebc93f2f9d0b7c3a80b9d39764b751f. Exact-head CI 45387854559 and audit 45387854354 both SUCCESS. Retry-history regression fix accepted; issue remains open pending broader queue acceptance and post-merge verification.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7131293860/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7160162297,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7160162297",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T10:46:48Z",
+      "updated_at": "2026-11-25T10:46:48Z",
+      "author_association": "OWNER",
+      "body": "Static audit of scripts/dependabot-queue.cjs (blob 356dfdcd9967e542af239b1f8ad46c5dc713ec30): (1) others-open branch sorts raw PRs using byPriority which expects normalized security/createdAt, so ordering there is not reliable (final deferred sort is normalized); (2) counters reset on changed head SHA, potentially permitting repeated rebase cycles; (3) after deferring a failed/dirty winner, the next ranked candidate is selected without evaluating its checks in that invocation. These are candidate regression scenarios, not confirmed production incidents. Add deterministic tests for same/new SHA, repeated failures and consecutive dirty candidates before changing policy. No second PR while #462 is open.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7160162297/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7160540499,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7160540499",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:03:58Z",
+      "updated_at": "2026-11-25T11:03:58Z",
+      "author_association": "OWNER",
+      "body": "Progress: PR #463 implements normalized security/creation-time deferral ordering and adds regression coverage for reversed input, security labels/GHSA and equal timestamps. Head a62c104b8fc825f387bd2655074da06dd551c25c. Autonomous audit 45600386659 SUCCESS; CI 45600386690 still running (3 success, 2 running, 21 queued at observation). No merge or requirement PASS claimed. Existing tests explicitly reset retry/conflict counters on new SHA; changing that policy needs separate evidence.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7160540499/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7160578002,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7160578002",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:05:41Z",
+      "updated_at": "2026-11-25T11:05:41Z",
+      "author_association": "OWNER",
+      "body": "Acceptance audit 2026-11-25: fetched all original PRs #407–#418 and #421. #407–#418 are closed/unmerged; #421 merged. Persisted queue blob 65a89b8268546dcde0c3038856be82ba8d6f3aa7 has active=null, deferred=[]. This does not prove lost updates: replacement/superseding PRs and current manifests must be reconciled individually before closing #419. PR #463 CI still running. Keep issue open.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7160578002/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7160693868,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7160693868",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:10:32Z",
+      "updated_at": "2026-11-25T11:10:32Z",
+      "author_association": "OWNER",
+      "body": "Exact upstream tag reconciliation against main .github/workflows/ci.yml: #410 upload-artifact v7.0.2 matches pinned cf430e030ddbb5b0abf93d22962f4752f3646cd9. #407 setup-java v6.3.0 d1374f8ac74474200d16ef8ecee22c7ae7a51880 differs from b843ebf9b913146b38da2eaa7aeddf76074ae1ad; #408 checkout v7.0.1 3d3c42e5aac5ba805825da76410c181273ba90b1 differs from fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09; #409 setup-go v7.1.0 d8cbb8045d7f43706b9177cceb36c1f91a6644d5 differs from b7ad1dad31e06c5925ef5d2fc7ad053ef454303e. Scope: main CI file only; no compatibility or full-repository acceptance claimed.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7160693868/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7160926667,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7160926667",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:20:56Z",
+      "updated_at": "2026-11-25T11:20:56Z",
+      "author_association": "OWNER",
+      "body": "Android reconciliation: original #412–#414 target AGP 9.5.2, Gradle 9.9.2, Compose BOM 2026.11.01. Main manifests for vpn-client and vpn-shop match all three; lucy-admin has AGP 9.5.1 and Gradle 9.9.1, BOM matches. #411 Support Pro compose retains original nginx digest 985220252f3863977e468f611ef118ebd01421289dd86ee1ae99cb068c3bce2b. These are manifest observations, not full acceptance; keep issue open pending compatibility and remaining reconciliation.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7160926667/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7160993951,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7160993951",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:23:57Z",
+      "updated_at": "2026-11-25T11:23:57Z",
+      "author_association": "OWNER",
+      "body": "Completed initial manifest reconciliation of #415–#418: cabinet #415 and admin web #416 package.json target versions match; Support Pro #417 requirements.txt all four targets match. Backend #418 retains all six old pins: fastapi 0.162.5, sqlalchemy 2.1.8, pydantic-settings 2.16.2, python-multipart 0.0.33, boto3 1.44.2, maxminddb 3.2.0. Plan separate compatibility-tested serial update after #463. Lockfiles, full repository scope and test acceptance still pending. Do not close #419 yet.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7160993951/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7161003157,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7161003157",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:24:22Z",
+      "updated_at": "2026-11-25T11:24:22Z",
+      "author_association": "OWNER",
+      "body": "Lockfile reconciliation: main apps/user-cabinet/package-lock.json resolves @testing-library/user-event 14.6.13 and @vitest/spy 5.1.1; apps/lucy-admin/web/package-lock.json resolves postcss 8.5.33 and tailwind-merge 3.7.1. All four match original #415/#416 target versions and manifests. This confirms version reconciliation, not independent historical test acceptance.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7161003157/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7161420302,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7161420302",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:43:39Z",
+      "updated_at": "2026-11-25T11:43:39Z",
+      "author_association": "OWNER",
+      "body": "Acceptance checkpoint for #463: exact head a62c104b8fc825f387bd2655074da06dd551c25c passed CI 45600386690 (27/27) and autonomous audit 45600386659. Author-side review recorded at 11:43 UTC, independent approval outstanding. Next backend dependency candidate reconciled against main requirements blob 365cacd3651e44100eb9c8906aa952f34012492b: exactly six version replacements; no compatibility or installation claim yet. Keep #419 open pending remaining acceptance.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7161420302/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7161442988,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7161442988",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:44:43Z",
+      "updated_at": "2026-11-25T11:44:43Z",
+      "author_association": "OWNER",
+      "body": "Follow-up static audit: scripts/dependabot-queue.cjs detects conflict only via winner.pull.mergeable_state === 'dirty'; .github/workflows/dependabot-queue.yml obtains open PRs through pulls.list and only calls pulls.get for recorded closed candidates. Verify list response contract and add explicit detail hydration for open Dependabot candidates if needed, handling null/unknown and API failures without falsely declaring clean state. Add regression coverage for missing/unknown mergeability and dirty candidate. This is a static integration risk, not a reproduced production incident. Keep separate from #463 under single-PR policy.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7161442988/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7161466592,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7161466592",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:45:47Z",
+      "updated_at": "2026-11-25T11:45:47Z",
+      "author_association": "OWNER",
+      "body": "Retry accounting follow-up: checksFailed accepts any completed non-success/skipped/neutral check; planner increments attempts before execution, while workflow rerun action only calls reRunWorkflowFailedJobs if a failed Corgi Lusi CI run exists. If no matching run exists, action silently does nothing. Repeated observations can therefore consume retry budget without a confirmed rerun. Add regression for absent matching run and repeated same failed run/attempt; distinguish requested vs accepted retry and reconcile API errors. Static finding; production reproduction pending.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7161466592/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7161683085,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7161683085",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:55:21Z",
+      "updated_at": "2026-11-25T11:55:21Z",
+      "author_association": "OWNER",
+      "body": "Owner-requested closure audit: not ready for completed closure. Primary manifest reconciliation #407–418: six match, one partial, five not matching; #415/#416 lockfiles verified. #463 security ordering fix remains closed (merged=true). Conflict hydration and retry accounting integration risks remain unverified. Keep open pending dependency completion and full acceptance.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7161683085/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7161819701,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7161819701",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T12:01:35Z",
+      "updated_at": "2026-11-25T12:01:35Z",
+      "author_association": "OWNER",
+      "body": "Prepared minimal conflict hydration candidate against workflow blob bfeb3e604190d1b55574ab94b86774a3829abd77: fetch pulls.get for each open Dependabot PR; postpone reconciliation before state persistence/actions if PR is no longer open, head differs, mergeability is null or state unknown; otherwise copy mergeable_state and fetch checks for the same SHA. API exceptions fail before queue mutation. Candidate not committed or tested; post-merge gate remains unverified.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7161819701/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7161981073,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7161981073",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T12:08:51Z",
+      "updated_at": "2026-11-25T12:08:51Z",
+      "author_association": "OWNER",
+      "body": "Prepared candidate for conflict-state hydration: fetch pulls.get for each open Dependabot PR, verify state=open and matching head SHA, reject null/unknown mergeability before plan/store/actions. Trade-off: unknown state can delay queue until next run; regression must verify no state mutation and eventual recovery. Candidate not committed or tested; post-merge CI for #463 still unavailable through current connector.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7161981073/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7163209693,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7163209693",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T13:02:35Z",
+      "updated_at": "2026-11-25T13:02:35Z",
+      "author_association": "OWNER",
+      "body": "Проверка конфликтов очереди принята в PR #464. Exact head `632372d5526644ccba2f40861257c723e14f2403`: Corgi Lusi CI [45614630140](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45614630140) завершён success 27/27; Autonomous audit 45614629943 и Dependabot queue 45614630002 — success. После авторской инженерной проверки и отсутствия review threads выполнено штатное squash-слияние с expected head; новый `main` — `7dcdcf3631345387800c56f21666370bf0044012`. Post-merge push-workflow запущены: CI 45619459472, Mobile packages 45619459805, Autonomous audit 45619461805, Remnawave 45619459466, Docker 45619459534, Load/security 45619459638, Dependabot queue 45619459513 (последний уже success). До полного post-merge успеха следующий PR и закрытие #419 запрещены. Счётчик подтверждённых PASS не повышался; отдельный риск retry accounting и оставшиеся обновления #407–418 продолжают учитываться.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7163209693/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7163217147,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7163217147",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T13:02:54Z",
+      "updated_at": "2026-11-25T14:55:24Z",
+      "author_association": "OWNER",
+      "body": "В [#464](https://github.com/booarkz-cpu/shop-by-boo/pull/464) объединена проверка состояния конфликтов по текущему HEAD. [27/27 до слияния](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45614630140), [инженерная самопроверка](https://github.com/booarkz-cpu/shop-by-boo/pull/464#pullrequestreview-6057725624). На `main` [7dcdcf36](https://github.com/booarkz-cpu/shop-by-boo/commit/7dcdcf3631345387800c56f21666370bf0044012) подтверждены 45 успешных заданий семи push-workflow. В [основном CI, попытка 2](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45619459472/attempts/2), XCUITest выполнил 4 теста без пропусков после таймаута запуска симулятора в первой попытке.\n\nУчёт повторных запусков объединён обычным squash в [#465](https://github.com/booarkz-cpu/shop-by-boo/pull/465). Перед слиянием на [cda13ff3](https://github.com/booarkz-cpu/shop-by-boo/commit/cda13ff3fce13c233602d30cb403cb98c6a33c42) было 29/29 проверок, включая [основной CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45628132962). [Самопроверка](https://github.com/booarkz-cpu/shop-by-boo/pull/465#pullrequestreview-6058876499). На новом [main 2f0bc8cb](https://github.com/booarkz-cpu/shop-by-boo/commit/2f0bc8cb7c60116957f02e08b06f451efd2a16bb) успешны все 45 заданий семи push-workflow, в том числе [27/27 CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45632736069) и [3/3 Mobile packages](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45632736522/attempts/2). Точечный повтор потребовался после HTTP 500 при чтении статуса CI. У [рабочей очереди](https://github.com/booarkz-cpu/shop-by-boo/blob/09a36f9bf452c72e9ff1ef0feb70865a46a262ed/docs/dependabot-queue.json) schema 2, активных и отложенных записей по нулю.\n\nПервый набор исторических обновлений проходит в единственном [PR #466](https://github.com/booarkz-cpu/shop-by-boo/pull/466). На [48864ebd](https://github.com/booarkz-cpu/shop-by-boo/commit/48864ebd89aa9050496ac3f2cc5e2e022deb409f) проверены 67 закреплений в 19 workflow и лицензии трёх действий по их исходникам. Прошли 49 Node-тестов, 36 проверок Python и локальный аудит. [Самопроверка](https://github.com/booarkz-cpu/shop-by-boo/pull/466#pullrequestreview-6059952303) и [текущий CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45638946880).\n\n**Сверка первоначальных #407–418 на 25.11.2026**\n\nВсе 12 PR закрыты без слияния своих веток. Для #410, #413–417 целевые версии уже присутствуют в `main`. Для остальных опубликованы проверяемые изменения:\n\n| Исходный PR | Кандидат | Что проверено локально |\n|---|---|---|\n| #407–409 | [0b6230dd](https://github.com/booarkz-cpu/shop-by-boo/commit/0b6230ddd583d2098b2ff510fac2a9ddf619a269) | 67 закреплений checkout, setup-java, setup-go в 19 workflow, 35 проверок |\n| #411 | [cbed7bce](https://github.com/booarkz-cpu/shop-by-boo/commit/cbed7bce85ff72d4d62625cf901cfb3148ecc141) | актуальный официальный `stable-alpine` соответствует 1.30.8 и индексу `8eb2b554…`. Старый `caf4e1e0…` относится к 1.30.7. Нативная сборка 1.30.8 из upstream проверила конфигурацию, HTTP 200 для ACME и 503 на корне до настройки HTTPS. Конфигурация контейнера отрендерена, 32 теста прошли. Запуск самого образа на amd64/arm64 предусмотрен в CI ветки |\n| #412 | [9d9b635a](https://github.com/booarkz-cpu/shop-by-boo/commit/9d9b635a466bec62ee727c4f32e838aebdea0573) | версии Lucy Admin и SHA-256 Gradle ZIP у трёх приложений, 12 проверок |\n| #418 | [4f338985](https://github.com/booarkz-cpu/shop-by-boo/commit/4f338985fd624fd2079516ffacdd23af248ec9bd) | официальный stable boto3 1.44.11, остальные пять целевых обновлений, бинарные зависимости и тесты PostgreSQL 19 на Python 3.14/3.15. [Подробные результаты](https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7163656010) |\n\nОкончательная приёмка включает успешные проверки и слияние каждого оставшегося обновления, подтверждение CI нового `main` и сверку очереди после последнего изменения. Issue остаётся открытым.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7163217147/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7166023401,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7166023401",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T14:55:18Z",
+      "updated_at": "2026-11-25T14:55:18Z",
+      "author_association": "OWNER",
+      "body": "Кандидат #407–#409 переведён в единственный активный [PR #466](https://github.com/booarkz-cpu/shop-by-boo/pull/466).\n\n- base: `main=2f0bc8cb7c60116957f02e08b06f451efd2a16bb`;\n- exact head: `48864ebd89aa9050496ac3f2cc5e2e022deb409f`;\n- diff: 20 файлов, +80/−69, 67 использований Actions в 19 workflow;\n- закрепления: checkout v7.0.1 → `3d3c42e5…`, setup-java v6.3.0 → `d1374f8a…`, setup-go v7.1.0 → `d8cbb804…`;\n- теги, `action.yml` и MIT LICENSE сверены по официальным upstream; для setup-java сохранён новый opt-in `problem-matcher: true`;\n- статическая сверка exact HEAD: 49 checkout, 10 setup-java и 8 setup-go используют новые SHA; старых трёх SHA во всех 21 workflow нет; у всех 10 setup-java включён problem matcher;\n- перед открытием PR post-merge gate base завершён 7/7 workflow и 45/45 jobs success: [CI 27/27](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45632736069), [Mobile packages 3/3](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45632736522).\n\nCI PR точного HEAD запущен; mergeability=true, mergeable_state=blocked до завершения обязательных checks. Новых PASS не присвоено, #419 остаётся открытым до приёмки остальных кандидатов.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7166023401/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7168647253,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7168647253",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T16:51:53Z",
+      "updated_at": "2026-11-25T16:51:53Z",
+      "author_association": "OWNER",
+      "body": "## Приёмка единственного активного PR #466 — exact HEAD\n\n- base: `main=2f0bc8cb7c60116957f02e08b06f451efd2a16bb`;\n- exact head: `f3f9c4dfe4fe19c0820441b198c1fb7925fbdc62`;\n- diff: 28 файлов, +160/−99, 4 коммита; mergeable=true, mergeable_state=clean;\n- обязательный `CI gate` завершён success: [run 45652303866, job 139360342287](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45652303866/job/139360342287);\n- все 9 workflow exact HEAD завершены success: Corgi Lusi CI, Autonomous audit, Remnawave live contract, Load/security, Android embedded VPN, Android client, Mobile screenshots, Mobile packages и Dependabot queue;\n- совокупно 43 check-runs success и 4 ожидаемых skipped; failed/in_progress/queued check-runs нет;\n- Android Maestro после исправления выполнил 4/4 сценария за один прогон; Android VPN/emulator, UI, screenshots, iOS UI/tunnel, Python 3.14/3.15, wheel amd64/arm64, контейнеры, security и Remnawave проверки успешны;\n- инженерная самопроверка текущей головы: [review 6061237824](https://github.com/booarkz-cpu/shop-by-boo/pull/466#pullrequestreview-6061237824); открытых review threads нет;\n- локальная повторная проверка exact HEAD: 49/49 Node-тестов, 29/29 Python-проверок, `bash -n scripts/mobile/maestro-screens.sh` и `git diff --check` — success.\n\nRuleset `Rules` активен для default branch, требует PR и успешный `CI gate`, допускает squash; независимые approvals не требуются. PR готов к штатному squash-пути без обхода защит. Слияние и post-merge приёмка в этой записи ещё не заявляются. Новых PASS нет: реестр остаётся 217/657, #419 остаётся открытым для остальных сохранённых кандидатов.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7168647253/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7168871887,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7168871887",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T17:00:55Z",
+      "updated_at": "2026-11-25T17:00:55Z",
+      "author_association": "OWNER",
+      "body": "На [main `aa90c899`](https://github.com/booarkz-cpu/shop-by-boo/commit/aa90c899148b3131167f42e1754932d408a4f4fa) повторно сверены патчи всех двенадцати закрытых PR #407–#418. [#466](https://github.com/booarkz-cpu/shop-by-boo/pull/466) объединён штатным squash. На его точном HEAD прошли все девять workflow, включая [27/27 основного CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45652303866). Сверка текущих версий дала восемь совпадений, одно частичное и три расхождения.\n\n| Исходные PR | Состояние версии в main |\n| --- | --- |\n| #407, #408, #409 | Все 67 ссылок checkout, setup-java и setup-go используют нужные SHA. |\n| #413, #414, #415, #416, #417 | Совпадают версии двух Android-приложений, зависимостей кабинета и Lucy Admin Web с lockfile, четырёх пакетов Support Pro. |\n| #412 | В Lucy Admin совпадает Compose BOM. AGP 9.5.1 и Gradle 9.9.1 остаются ниже цели. |\n| #410 | Исправляю прежнюю оценку. Единственный файл исходного патча, `.github/workflows/load-security.yml`, всё ещё использует v4. Остальные 15 шагов используют v7.0.2. [Изменение и регрессия](https://github.com/booarkz-cpu/shop-by-boo/commit/a75f29a863230a8c400130d5ff8695b930abe848) закрепляют во всех 16 шагах коммит `cf430e030ddbb5b0abf93d22962f4752f3646cd9`. Тест воспроизвёл расхождение. После исправления прошли 27 проверок Python, 11 тестов очереди Node и автономный аудит. |\n| #411, #418 | В main сохраняются прежний digest nginx и шесть прежних версий backend. Существуют отдельные проверяемые ветки. |\n\nНа [кандидате backend](https://github.com/booarkz-cpu/shop-by-boo/commit/4f338985fd624fd2079516ffacdd23af248ec9bd) проверен весь набор установленных пакетов на Python 3.14.10 и 3.15.2. На каждой версии отдельно поднята чистая база PostgreSQL 19.0, применены миграции до `0094_store_subscriptions`, прошли 149 тестов API, авторизации, платежной логики, VPN и SMTP. В каждом прогоне 12 PostgreSQL-специфичных случаев пропущены на SQLite-варианте набора. С внешними платёжными системами тесты не взаимодействовали.\n\nIssue остаётся открытым до переноса оставшихся обновлений в main и получения результатов их CI. [CI после #466](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45658460523).",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7168871887/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7170107049,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7170107049",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T17:51:54Z",
+      "updated_at": "2026-11-25T17:51:54Z",
+      "author_association": "OWNER",
+      "body": "По первоначальному обновлению #412 проверил опубликованную ветку [`deps/android-admin-baseline` на 9d9b635a](https://github.com/booarkz-cpu/shop-by-boo/commit/9d9b635a466bec62ee727c4f32e838aebdea0573). Из официальных источников получены Gradle 9.9.2, AGP 9.5.2 и Android SDK Platform 37.1. SHA-256 дистрибутива Gradle совпал с закреплением всех трёх wrapper, `971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b`. Сборка на Temurin 21.0.13.1 и Build Tools Google завершилась успешно.\n\n- `:app:assembleDebug`: локальный APK администратора `shop.remnawave.admin.preview`, версия `3.9.0-preview` (3900), minSdk 26 и targetSdk 36. Проверка apksigner v2 успешна. SHA-256 `e0d3a0ec13616a9362f37571015ce0c04fe72eb2d1f69a1de2c5dc39aab0fb2a`.\n- `:app:assembleDebugAndroidTest`: APK с четырьмя инструментальными тестами собран, SHA-256 `8f34f12aa95dae9e270a15e0c95b624033be73fa0c785cef7f7722d0b43f878c`.\n- `:app:testDebugUnitTest` завершилась как `NO-SOURCE`. Инструментальные тесты на этой ветке предстоит выполнить в эмуляторе CI. Эти хеши относятся к отдельной локальной debug-подписи.\n\nДля приёмки остаются PR на актуальный main, запуск инструментальных тестов и обязательный CI до и после слияния.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7170107049/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7171026638,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7171026638",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T18:31:35Z",
+      "updated_at": "2026-11-25T23:32:42Z",
+      "author_association": "OWNER",
+      "body": "Дополнена проверка сохранности отложенных обновлений. Воспроизведены три дефекта входной точки Actions: после отказа `pulls.update` с HTTP 422 один PR мог занимать очередь при каждом запуске, до ответа API публиковался комментарий об открытии, а новый PR между чтением очереди и изменением GitHub не учитывался. Три регрессионных сценария падали на `9bb3242`.\n\nИсправление в [коммите 20e1ac8e](https://github.com/booarkz-cpu/shop-by-boo/commit/20e1ac8e165d067412c5e1c9420490e7e785ac3e). Workflow перепроверяет открытые PR перед PATCH, после потерянного ответа читает состояние, а подтверждённый отказ оставляет номер, SHA, приоритет и срок следующей попытки. Через сутки обновление снова участвует в обычной очереди. Счётчик повторных запусков CI и политика нового HEAD сохраняются. При неопределённом результате кандидат остаётся записанным. Прошли 53 теста Node, 27 тестов Python и автономный аудит. На GitHub эту ветку ещё предстоит принять по обычному процессу.\n\nВ [#468](https://github.com/booarkz-cpu/shop-by-boo/pull/468) отдельно выполняется исходное обновление #410. После #467 по прямым запускам на `main` подтверждены семь workflows и все 45 заданий. Issue остаётся открытым.\n\nПодтверждён прежний post-merge gate #463 на точном `64f61935adcb7617982b5e4e34cb9922f97e034b`. Все семь push-workflow и 45/45 заданий завершены успешно на первой попытке. [Основной CI, 27/27](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45608295537).\n\n## Проверка общего лимита открытых PR\n\nНа исходных данных #407–#418 воспроизведена ещё одна причина отказа. Проверка числа PR в основном CI читала список один раз и сразу отклоняла пакет из 12 обновлений. Следующее чтение уже могло показать единственный #418 после обработки очередью. Кандидат [8f6d50d5](https://github.com/booarkz-cpu/shop-by-boo/commit/8f6d50d57ade0faed3ab587d0a8179c6cfd15f27) в ветке `fix/dependabot-reopen-recovery-v2` перечитывает полный список во время обработки пачки. Лимит включает черновики. Два PR вне очереди немедленно блокируют проверку. Сохраняющаяся очередь блокирует её спустя пять минут. Ошибка чтения GitHub также прерывает проверку.\n\nЗапущен сам шаг workflow на сохранённых данных двенадцати исходных PR. Расходящаяся пачка прошла после трёх чтений, приход обычного PR #421 — после двух. При неизменном списке шаг завершился ошибкой после 300 секунд смоделированного ожидания. Варианты не выполняли записей в GitHub. Протокол SHA-256 `22d1deb892b2b2050d351519cef9b113bf8a0e8846ca2bcc93dc01a6e840d1f5`. На том же дереве прошли 56/56 Node-тестов и 29/29 профильных Python-тестов на каждой из версий 3.14 и 3.15. Слот PR сейчас занимает [#472](https://github.com/booarkz-cpu/shop-by-boo/pull/472). Приёмка исходных #412 и #418 остаётся открытой.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7171026638/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7173336014,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7173336014",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T20:12:29Z",
+      "updated_at": "2026-11-25T22:44:49Z",
+      "author_association": "OWNER",
+      "body": "На [main efe1f96e](https://github.com/booarkz-cpu/shop-by-boo/commit/efe1f96ec5103cebf034f51b00aade2b8304c319) принято обновление #410 через [#468](https://github.com/booarkz-cpu/shop-by-boo/pull/468). Все 45 заданий семи push-workflow прошли, включая 27/27 [основного CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45680936957). Из исходной очереди #407–#418 в этом main подтверждены девять обновлений. Остались три кандидата и отдельное исправление очереди.\n\n| Кандидат | Свежая проверка |\n| --- | --- |\n| [#411, nginx Support Pro](https://github.com/booarkz-cpu/shop-by-boo/commit/fc06938f6563895909aa228f67de500be17ca152) | После совмещения с main прошли 47 Python-тестов, 12 Node-тестов и аудит. Реестр Docker подтвердил одинаковый индекс `sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3` для stable-alpine и 1.30.8-alpine, с образами amd64 и arm64. Нативный nginx вернул 200 для ACME и 503 для корня до настройки TLS. |\n| [#412, Android Admin](https://github.com/booarkz-cpu/shop-by-boo/commit/9d9b635a466bec62ee727c4f32e838aebdea0573) | В совмещённом с main дереве прошли 11 проверок Gradle. Требуется прогон инструментальных тестов на эмуляторе в CI. |\n| [#418, Backend](https://github.com/booarkz-cpu/shop-by-boo/commit/4f338985fd624fd2079516ffacdd23af248ec9bd) | Для всех шести предложенных версий PyPI подтвердил наличие доступных файлов и актуальность стабильной версии. |\n| [Повторное открытие Dependabot](https://github.com/booarkz-cpu/shop-by-boo/commit/20e1ac8e165d067412c5e1c9420490e7e785ac3e) | На дереве с текущим main прошли 53 Node-теста и 28 Python-тестов. |\n\nПосле очереди платёжного PR отдельные изменения проходят через единственный активный PR. Для закрытия #419 требуются приёмка этих изменений в main и успешный CI.\n\nПосле [#469](https://github.com/booarkz-cpu/shop-by-boo/pull/469) ветка nginx совмещена с новым main без переписывания истории. Проверенное дерево — `86d5160a778906fbc3df72d421fbbc736ff0efd0`, [голова ветки 643a115e](https://github.com/booarkz-cpu/shop-by-boo/commit/643a115e29fc2f0e409a915bf30885919e38c37e). В сравнении с main три файла. На этом дереве прошли 47 Python-тестов, 49 Node-тестов и общий аудит. Для каждой платформы загружены и сверены все восемь слоёв официального OCI-образа. На нативном amd64 и эмулированном arm64 запущен nginx из соответствующего образа с конфигурацией проекта. Получены HTTP 200 с точным содержимым ACME-файла и HTTP 503 для корня. В обоих окружениях подтверждены UID/GID 101, read-only корень, нулевой CapEff и NoNewPrivs=1. Приёмку arm64 на нативном runner проводит CI кандидата.\n\nПосле #469 новый [main efb652c6](https://github.com/booarkz-cpu/shop-by-boo/commit/efb652c63fa1ab4fd70c5521eb6ce36b44a482dd) прошёл все 45 заданий семи push-workflow, включая [27/27 основного CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45693162010). Открыт [PR #470](https://github.com/booarkz-cpu/shop-by-boo/pull/470) для nginx. Проверки выполняются на `643a115e29fc2f0e409a915bf30885919e38c37e`.\n\nОстальные кандидаты совмещены с тем же main с сохранением истории.\n\n- [Android Admin, 48003301](https://github.com/booarkz-cpu/shop-by-boo/commit/48003301959abadc273e6543f193acf2f9dfd98d). На новом дереве прошли 57 тестов Python и 7 тестов Node, 15 условных пропусков. Для каждого из трёх приложений SHA-256 Gradle 9.9.2 и самого JAR wrapper сверены с официальными файлами Gradle. Для двух ранее собранных APK повторно рассчитаны исходные хеши, а по Git проверено полное совпадение исходников и сборочных файлов Android Admin с исходной сборкой. Эмулятор четырёх инструментальных сценариев ждёт CI своего PR.\n- [Backend, 2532e1c5](https://github.com/booarkz-cpu/shop-by-boo/commit/2532e1c53673dc61a942959c8e96b28b04421525). Все прямые зависимости совпали с requirements. На CPython 3.14.10 и 3.15.2 отдельно поднята PostgreSQL 19.0, пройдены миграции до `0094_store_subscriptions` и проверено совпадение модели со схемой. На каждой версии 186 тестов прошли, 16 условно пропущены. В наборе платежи, callback, защита от повторов, профиль, настройки, резервные копии и геофильтр. Первый параллельный запуск исчерпал место для WAL. Приведённые результаты получены при полном последовательном повторе на новых кластерах.\n- [Очередь, c0c300e8](https://github.com/booarkz-cpu/shop-by-boo/commit/c0c300e84265c6217932ef91ac72a62f54def24f). На новом дереве прошли 53 теста Node и 28 тестов Python, включая повторное открытие, HTTP 422, гонку с новым PR и сохранение отложенного кандидата. Закрытие #419 ожидает приёмки оставшихся кандидатов в main.\n\nПосле штатного [слияния #470](https://github.com/booarkz-cpu/shop-by-boo/pull/470) на [main a6bc2b78](https://github.com/booarkz-cpu/shop-by-boo/commit/a6bc2b78edf9712ba9db6c9c947fc9164d2f94ce) присутствуют версии десяти из двенадцати исходных обновлений, включая nginx #411. Обе нативные платформы проверили рабочий nginx в CI PR. Для #412 исходники [48003301](https://github.com/booarkz-cpu/shop-by-boo/commit/48003301959abadc273e6543f193acf2f9dfd98d) извлечены в новый пустой каталог и заново собраны Gradle 9.9.2 с `--offline --no-build-cache --rerun-tasks`. Все 74 действия выполнены. Оба APK побайтно совпали с предыдущей сборкой и прошли apksigner v2. APK приложения — 14 668 622 байта, SHA-256 `e0d3a0ec13616a9362f37571015ce0c04fe72eb2d1f69a1de2c5dc39aab0fb2a`. APK инструментальных тестов — 1 125 764 байта, SHA-256 `8f34f12aa95dae9e270a15e0c95b624033be73fa0c785cef7f7722d0b43f878c`. Проверены целевой пакет, AndroidJUnitRunner, minSdk 26 и targetSdk 36. Задача JVM unit вернула NO-SOURCE. Выполнение тестов на эмуляторе остаётся отдельной проверкой будущего PR.\n\nДля [backend 2532e1c5](https://github.com/booarkz-cpu/shop-by-boo/commit/2532e1c53673dc61a942959c8e96b28b04421525) с PyPI скачаны все runtime и test wheels без исходных архивов. Для CPython 3.14 и 3.15 отдельно на linux/amd64 и linux/arm64 получилось по 80 файлов. Для каждой из шести обновляемых прямых зависимостей проверены точная версия и SHA-256 скачанного файла по данным PyPI во всех четырёх вариантах.\n\nДля [очереди c0c300e8](https://github.com/booarkz-cpu/shop-by-boo/commit/c0c300e84265c6217932ef91ac72a62f54def24f) воспроизведены три состояния понедельника 23 ноября по GitHub PR, коммитам и событиям меток. В 03:37 UTC все 12 обновлений пяти экосистем были открыты. В 24 перестановках входного порядка выбрана #418, в описании которой присутствует GHSA, и сохранены 11 остальных SHA. При открытом обычном #421 сохранены все 12. После закрытия #421 на сохранённом состоянии планировщик вновь выбрал #418. Проверка работала на временной копии состояния. Фактические повторные открытия и слияния запланированных зависимостей подтверждаются отдельно по GitHub.\n\n## Проверка группового обновления backend на PostgreSQL и Redis\n\nНа [2532e1c5](https://github.com/booarkz-cpu/shop-by-boo/commit/2532e1c53673dc61a942959c8e96b28b04421525) по метаданным PyPI сверены SHA-256 **142 различных файлов wheel** для 80 версий пакетов из четырёх сочетаний CPython и архитектуры. Все сверенные файлы соответствуют опубликованным хешам.\n\nНа **CPython 3.14.10 и 3.15.2** приложения проверены с отдельными локальными PostgreSQL 19.0 и Redis 8.10.3. Сервер Redis извлечён из закреплённого OCI-образа, проверены индекс `71885d8cc6e42f2bc0aa2eb853bfc4be200b5108a46ac50e117ae1df0531fb80`, linux/amd64-манифест `41ed50f5c0d9cf8b2151ad63df24ba96d018ccc84804d0688e9b9f1ed3d9f558` и SHA-256 исполняемого файла `89829c1dd42670a3e5566254b75bab64e471fddb9f2fd8343b0c8f7862f538f6`. Прошли по 22 теста без пропусков. На каждый интерпретатор пришлось 240 доставок подтверждения по 40 заказам; PostgreSQL содержал ровно 40 записей о зачислении, тестовая панель зарегистрировала ровно по одному продлению. Пройдены также маршруты оформления, подтверждения, возврата и отмены. Для YooKassa и Remnawave использованы тестовые реализации. SHA-256 журналов `fc4d4511b1863baa232d6c82e92c32f8b806e20bf60824740964055fb6556560` и `47ca48096f7db42d39fb99d6d53f1b9b5a786dc09af009704a7aefaa7698a06c`. В объединённом прогоне у обоих интерпретаторов зарегистрирован RuntimeWarning `Connection._cancel was never awaited`. Он сохранён в диагностике.\n\nДля двух наборов платёжных тестов источник предупреждения установлен трассировкой самого соединения: задача рекламной конверсии `ad_postbacks.send_event` брала сессию из глобального пула во время нагрузочного теста, и на момент очистки его event loop уже завершился. В [b7bc35c7](https://github.com/booarkz-cpu/shop-by-boo/commit/b7bc35c7d0e762250bfc1fe007fcc3181fc0b4c7) нагрузочный и сквозной тесты привязали фабрику сессий к собственным временным схемам и ожидают фоновые задачи перед отключением БД. На точной опубликованной голове в каждой из двух версий Python заново прошли 22/22. Для всех 40 фоновых покупок и одного сквозного заказа инструментально подтверждено чтение из своей схемы, обращений к глобальному пулу и предупреждений `Connection._cancel` в этих сериях — ноль. SHA-256 полных журналов `f14e88bec08d7276a226afad5043483f5d305ab5a63bfbcaf9455eeef3c7329c` и `b8d13fe79516b231f868f2b208f92f4b33d6a136ac1708e190445730265a2fa8`. Более широкий набор на той же голове дал по 186 пройденных и 16 пропущенных тестов. В нём отдельно проверяется использование общего пула другими тестовыми сценариями.\n\nНа широкой серии трассировка выявила второй путь к глобальной БД: тест настроек воркера запускал реальный планировщик push-кампаний. В [5a340f6e](https://github.com/booarkz-cpu/shop-by-boo/commit/5a340f6eedee161cc43ae70de10fcffeab087662) общий контекст привязывает фоновые операции из платёжных тестов к их собственной БД и дожидается выполнения, а тест обновления настроек также изолирует вспомогательные циклы воркера. На этой опубликованной голове в CPython 3.14.10 и 3.15.2 **по 186 пройденных и 16 пропущенных** в широкой выборке и **по 22/22** с PostgreSQL 19.0 и Redis 8.10.3. Предупреждений `Connection._cancel` в обеих сериях — ноль. По трассировке на каждой версии Python все 40 покупок под нагрузкой и один сквозной заказ открыли сессию в собственной тестовой схеме. SHA-256 расширенных журналов `0994e885aea2d80c5b285a429fde563fa9550aa086bc21c213b0adcc89c6db04` и `787896af5f07a09ec505332a9dd15ba882ed5b52bc0333eea7bdea0a9be05e68`. Контрольные суммы серий с Redis `343228d503facc4695457fef6dc374cf7d6489ac99631e14a4e58aa63e790fb4` и `43ed189d03d5e23b6b7f69a736094820c969c8cdaf3711dad818e93f24aafe1e`. Требования и lockfiles после исходной проверки 142 wheels не изменялись.\n\nПо каждому из 16 пропусков в широкой серии сверены пары тестовых случаев в JUnit XML. Это варианты SQLite для операций PostgreSQL: 12 проверок регистрации событий, 2 проверки журнала и upsert, 1 проверка блокировки строки и 1 проверка DDL. Во всех 16 парах одноимённый вариант PostgreSQL действительно прошёл на **обеих** версиях Python. SHA-256 исходных XML `98fb8ed91d05cbf7a11356be81a2e230eb05b8fdc7594bc57d53212b3e403df0` и `8f5fae0f7d0570864dacefba801dc569934d21a399da655abd5c315332e0bb32`.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7173336014/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7183541726,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7183541726",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-26T05:30:06Z",
+      "updated_at": "2026-11-26T05:30:06Z",
+      "author_association": "OWNER",
+      "body": "На [main `925e6180`](https://github.com/booarkz-cpu/shop-by-boo/commit/925e6180d183670c007ea807f6808740a636a81a) сверены патчи всех двенадцати исходных PR с итоговыми файлами, lock-файлами и закреплёнными образами. После слияния [#475](https://github.com/booarkz-cpu/shop-by-boo/pull/475) успешно завершились все **9 workflow события push и 47 из 47 заданий** этого коммита. В [основном CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45759099927) прошли 27/27, включая обе версии Python, PostgreSQL, Android UI и iOS UI. Успешны также [сборка встроенного VPN](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45759099789), [мобильные пакеты](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45759099802) и [приём Dependabot](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45759099935).\n\n| Исходное обновление | Что вошло в main | Принятые PR |\n| --- | --- | --- |\n| #407, #408, #409 | Полные SHA для setup-java 6.3.0, checkout 7.0.1, setup-go 7.1.0 | #466 |\n| #410 | upload-artifact 7.0.2 | #468 |\n| #411 | Support Pro nginx 1.30.8, digest `sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3`, amd64 и arm64 | #470 |\n| #412 | Lucy Admin Android, AGP 9.5.3, Gradle 9.9.2 с SHA-256 и Compose BOM 2026.11.01 | #421, #425, #442, #475 |\n| #413, #414 | Corgi Lucy Client и VPN Shop Android, AGP 9.5.2, Gradle 9.9.2, та же Compose BOM и SDK 37.1 | #421, #425, #441, #442, #444, #445, #475 |\n| #415 | Кабинет, `@testing-library/user-event` 14.6.13, `@vitest/spy` 5.1.1 | #439 |\n| #416 | Lucy Admin Web, PostCSS 8.5.33 и tailwind-merge 3.7.1 | #438 |\n| #417 | Support Pro, annotated-doc 0.0.7, argon2-cffi-bindings 26.2.0, PyOTP 2.12.1, python-multipart 0.0.34 | #440 |\n| #418 | Backend, FastAPI 0.165.0, SQLAlchemy 2.1.9, pydantic-settings 2.16.3, python-multipart 0.0.34, boto3 1.44.11, maxminddb 3.3.0 | #474 |\n\nПовторный локальный прогон на точном коде main использовал исходные номера, авторов, ref, SHA, время, пометки и признак GHSA из тела PR #418. Во всех 24 порядках #418 получал первый слот, остальные 11 сохранялись. При ручном #421 откладывались все 12, затем первым возобновлялся #418. После последовательной отметки каждого обновления в модели все 12 выходили из очереди ровно по одному разу. SHA-256 протокола `64792548b3aa2507510d98d026892f1067bde49ce82b1413e4cc64d4b6417134`. Реальный [журнал очереди](https://github.com/booarkz-cpu/shop-by-boo/blob/ada41d8c9d84b72178ca8e4c4437dcd36c476301/docs/dependabot-queue.json) сохранил отказ повторного открытия, последующее восстановление и слияние #445. Сейчас active пуст и deferred пуст. Проверка обратимого отката опубликована [ранее в задаче](https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7173336014).\n\nДля будущих версий Pydantic в Support Pro отдельно подготовлено [исправление устаревших исключений Dependabot](https://github.com/booarkz-cpu/shop-by-boo/commit/acdae5b6110c237134f1a80baf8767add909a0b7). Текущие двенадцать обновлений сверены на main. Новых PASS за координационную задачу — 0.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7183541726/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7183547646,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/419#issuecomment-7183547646",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-26T05:30:29Z",
+      "updated_at": "2026-11-26T05:30:29Z",
+      "author_association": "OWNER",
+      "body": "## Итоговая приёмка — completed\n\nВсе оставшиеся критерии этой задачи выполнены без ослабления правила одного активного PR.\n\n### Сериализация и сохранение очереди\n\n- [PR #473](https://github.com/booarkz-cpu/shop-by-boo/pull/473), exact HEAD `7525d3f3c60380beddfb5e4f300fa63d4414fc5e`, squash `243d3bcb1c8cde3e5ae659a77c3e9e895dffe12c`: очередь сохраняет отложенные PR, причины/срок/приоритет, обрабатывает потерянный ответ повторного открытия и ждёт сериализацию Dependabot перед проверкой количества PR.\n- Изменения #407–#418 не были молча отброшены: они прошли последовательную приёмку в #470–#475; последние незакрытые позиции были завершены отдельно:\n  - [PR #474](https://github.com/booarkz-cpu/shop-by-boo/pull/474), HEAD `43dcb5abc3eefa2e722fbbb4b69252af8ed66ebb`, squash `14a494276be180178d90014912d587d5ec3329db`: backend dependency group с Python 3.14/3.15, wheels amd64/arm64 и исправлением выявленной SQLite test-fixture гонки.\n  - [PR #475](https://github.com/booarkz-cpu/shop-by-boo/pull/475), HEAD `9798cc7b3581bd2d91d72a16e2df67a1f33fd76b`, squash `925e6180d183670c007ea807f6808740a636a81a`: Lucy Admin AGP 9.5.3, Gradle 9.9.2 и проверки wrapper/distribution всех трёх Android-проектов.\n\n### Exact post-merge evidence\n\nТекущий защищённый `main`: [`925e6180d183670c007ea807f6808740a636a81a`](https://github.com/booarkz-cpu/shop-by-boo/commit/925e6180d183670c007ea807f6808740a636a81a), подписан GitHub, дерево `81d3de2ac3ee3c1b91b448af60b7e37ba3457a18`.\n\nЗапрос `GET /repos/booarkz-cpu/shop-by-boo/actions/runs?event=push&head_sha=925e6180d183670c007ea807f6808740a636a81a` вернул девять точных workflow. Все **47/47 jobs успешны**, 0 skipped/failure:\n\n- [Corgi Lusi CI 45759099927](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45759099927): 27/27;\n- [Mobile packages 45759099802](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45759099802): 3/3;\n- [Docker 45759099781](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45759099781): 6/6;\n- [Remnawave live contract 45759099770](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45759099770): 6/6;\n- Android client `45759099900`, embedded VPN `45759099789`, load/security `45759099801`, audit `45759099993`, Dependabot queue `45759099935`: по 1/1.\n\nОткрытых PR нет. Критерии issue выполнены, поэтому задача закрывается с `state_reason=completed`.\n\nЭто координационная задача CI: production не изменялся, новый релиз не выпускался, новых требований PASS не начисляется. Реестр остаётся **217/657 PASS**.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7183547646/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

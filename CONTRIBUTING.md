@@ -44,7 +44,7 @@ python3 scripts/generate-project-map.py --check
 
 ## Безопасность
 
-Об уязвимостях — не в открытых issue, а по [SECURITY.md](SECURITY.md).
+Об уязвимостях — не в открытых issue, а по [SECURITY.md](docs/SECURITY.md).
 
 ## English summary
 
@@ -53,4 +53,4 @@ python3 scripts/generate-project-map.py --check
 - Never commit secrets or real customer data.
 - Run the checks above before opening a PR.
 - A new admin section needs a screenshot (`tests/test_screenshots.py`).
-- Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+- Report vulnerabilities privately as described in [SECURITY.md](docs/SECURITY.md).

@@ -1,0 +1,944 @@
+{
+  "number": 392,
+  "title": "Runtime baseline: Python 3.15 and PostgreSQL 19 compatibility/migration",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-20T03:51:50Z",
+  "updated_at": "2026-11-26T01:49:06Z",
+  "closed_at": "2026-11-26T01:49:06Z",
+  "body": "## Контекст и подтверждённое состояние\n\nИнвентаризация выполнена на точном `main=e97f218d60126baf8652530aed9ee58b44801c46` 20 ноября 2026 года.\n\n| Компонент | Фактический baseline проекта | Актуальный официальный stable | Лицензия | Статус |\n|---|---|---|---|---|\n| Python / backend / Support Pro / CI | `python:3.14-slim`, setup-python `3.14` | CPython `3.15.2` (25.10.2026), official image `3.15.2-slim` | PSF License Agreement | требуется отдельная совместимость |\n| PostgreSQL | `postgres:18.6-alpine`, client 18, тома `*postgres18_data` | PostgreSQL `19.0` (19.11.2026), official image `19.0-alpine`; поддерживаемая ветка 18 уже `18.7` | PostgreSQL License | требуется major migration |\n| Node.js | `node:26-alpine` | `26.13.1 LTS` | MIT | линия актуальна; проверить точный digest/patch |\n| Redis Open Source | `redis:8.10-alpine` | `8.10` stable | AGPLv3 / RSALv2 / SSPLv1 upstream licensing | линия актуальна; проверить точный digest/patch и notices |\n| nginx | `nginx:1.30.7-alpine` | `1.30.7` stable (18.11.2026) | BSD-2-Clause | актуально |\n| Caddy | `caddy:2.11-alpine` + digest | `2.11.9` | Apache-2.0 | проверить, что digest действительно 2.11.9 |\n\nОфициальные источники:\n- https://www.python.org/downloads/\n- https://hub.docker.com/_/python\n- https://www.postgresql.org/about/news/postgresql-19-released-3449/\n- https://hub.docker.com/_/postgres\n- https://nodejs.org/en/download/\n- https://redis.io/downloads/\n- https://nginx.org/en/download.html\n- https://github.com/caddyserver/caddy/releases/tag/v2.11.9\n\n## Фактическая связность проекта\n\nPostgreSQL major закреплён не только в Compose:\n- `services/backend/Dockerfile`: `PG_CLIENT_MAJOR=18`;\n- `docker-compose.yml`, Support Pro, test/integration compose;\n- тома `postgres18_data`, `support_postgres18_data`, `pgdata18`;\n- `scripts/upgrade-postgres.sh` умеет только 16 → 18;\n- backup/restore, disaster recovery, release docs и `tests/test_postgres18.py`;\n- CI миграций и runtime health.\n\nPython 3.14 закреплён в backend/Support Pro Dockerfiles, Compose build args, многочисленных setup-python jobs и resolver workflow. Все C-extension wheels и зависимости должны быть проверены на 3.15, включая `asyncpg`, `cryptography`, `Pillow`, `PyYAML`, `reportlab`, `uvloop/httptools` через `uvicorn[standard]`.\n\n## Требуемая реализация\n\nИзменения разделить минимум на два самостоятельных непустых PR.\n\n### A. Python 3.15\n\n1. Проверить наличие совместимых wheels на linux/amd64 и linux/arm64 для всех runtime/test зависимостей.\n2. Добавить временную CI-матрицу 3.14 + 3.15; не удалять 3.14 до полного PASS.\n3. Обновить official-image tag и immutable digest только по результату resolver workflow.\n4. Синхронизировать Dockerfiles, Compose, workflows, compatibility matrix, notices и документацию.\n5. Проверить migrations, backend, worker, bot, mail receiver, Support Pro, scripts и packaging.\n6. Проверить поведенческие изменения Python 3.15 и не подавлять deprecation/runtime warnings без анализа.\n\n### B. PostgreSQL 19\n\n1. Сначала обновить 18.6 → 18.7 как поддерживаемый patch baseline, если major migration ещё не готов.\n2. Реализовать идемпотентную 18 → 19 миграцию через offline `pg_dump -Fc` / restore в новые тома, со сверкой строк, `ANALYZE`, rollback dump и без удаления старых томов.\n3. Обновить server/client major, Compose и Support Pro, test/integration configs, backup/restore, disaster recovery и документацию.\n4. Проверить все Alembic heads/migrations на чистой БД и на восстановленной копии 18.\n5. Добавить regression tests для повторного запуска, непустой целевой БД, недостатка места, сбоя restore и возврата к сохранённому 18 baseline.\n6. Не проводить миграцию живого VPS или удаление томов ради теста.\n\n## Приёмка\n\n- [ ] Официальные tags/digests и лицензии зафиксированы в матрице.\n- [ ] Все используемые образы закреплены по digest; mutable tags не считаются доказательством.\n- [ ] Полный backend/test/security/container CI успешен на точном PR head.\n- [ ] Docker Compose profiles, health checks и non-root/read-only режимы проверены.\n- [ ] Backup → restore → row-count/health проверены на временных тестовых данных.\n- [ ] Для PostgreSQL 19 доказан upgrade path и rollback; старые тома не удаляются автоматически.\n- [ ] Post-merge CI нового точного `main` успешен.\n- [ ] PASS не присваивается до завершения всех применимых проверок.\n\n## Текущий gate\n\nНа момент создания задачи полный Corgi Lusi CI текущего `main` остаётся `failure` после двух попыток из-за внешнего Maven-доступа. Поздние workflow с conclusion `success` не собирали Android/iOS: их build/publish/deploy jobs были `skipped`. До восстановления post-merge gate не открывать реализационный PR и не выполнять merge/release.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 35,
+  "discussion": [
+    {
+      "id": 7031611948,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7031611948",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T05:45:52Z",
+      "updated_at": "2026-11-20T05:45:52Z",
+      "author_association": "OWNER",
+      "body": "Инвентаризация Support Pro на точном `main=e97f218d60126baf8652530aed9ee58b44801c46` уточняет исходный baseline задачи.\n\n### Коррекция факта\n\n`services/support-pro/app/Dockerfile` уже использует `python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928` (blob `c690915de37b32ea44f72eba01e9a36d7035a39b`), то есть утверждение в исходном описании, что Support Pro закреплён на Python 3.14, для этой головы неверно. Python 3.14 остаётся применимым к другим поверхностям проекта, но Support Pro надо проверять как уже переведённый на 3.15.\n\n### Точные факты Support Pro\n\n- runtime: Python 3.15 slim, immutable digest, non-root UID 10001;\n- PostgreSQL: `postgres:18.6-alpine` + digest, отдельный том `pgdata18`;\n- Redis: `redis:8.10-alpine` + digest;\n- nginx: `nginx:stable-alpine` + digest;\n- requirements: FastAPI 0.162.5, SQLAlchemy 2.1.8, aiogram 3.32.0, Pydantic 2.14.3, Alembic 1.20.1, redis-py 8.1.0, Uvicorn 0.54.0;\n- dev: pytest 9.2.0.\n\nПо официальному PyPI на 20.11.2026 новые стабильные patch/minor уже опубликованы для FastAPI 0.165.0, SQLAlchemy 2.1.9, aiogram 3.33.0 и Pydantic 2.14.4; Alembic 1.20.1, redis-py 8.1.0, Uvicorn 0.54.0 и pytest 9.2.0 остаются актуальными. Для обновляемой четвёрки требуется отдельный resolver/test PR: нельзя считать совместимость доказанной только по номеру версии.\n\nЭто уточнение не меняет readiness gate и не даёт PASS: полный CI текущего main всё ещё failure.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7031611948/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7044912153,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7044912153",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T16:33:27Z",
+      "updated_at": "2026-11-20T16:33:27Z",
+      "author_association": "OWNER",
+      "body": "На `main=93d6334e1552f1a107b7d15ba5e9ccece7eb45e4` проверены два условия для миграции.\n\n**PostgreSQL 18.7.** Официальный индекс `postgres:18.7-alpine` имеет digest `sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff`. Платформенные манифесты amd64 и arm64/v8 — `68e33adb18d9962952f00d5e3b8644305e10e375f98dd652bf6ee6a1836314ba` и `c69207a837b37339d626d730b7fe0cdd5445733fa1a9f61a65c0297a525e761f`. PostgreSQL указывает для 18.X совместимый формат хранения. В примечаниях 18.7 отдельно указаны потенциально повреждённые индексы и C-расширения для составных типов. При проверке нужны перечень установленных расширений, сверка используемых индексов с перечнем из release notes и реальное восстановление резервной копии. [Docker Official Images](https://github.com/docker-library/repo-info/blob/fdd1186149f5d4bee2d37e4aaab74565d861d695/repos/postgres/remote/18.7-alpine.md) · [PostgreSQL 18.7](https://www.postgresql.org/docs/18/release-18-7.html)\n\n**Python 3.15.** В `services/backend/requirements.txt` закреплён `PyYAML==6.0.3`. У этого релиза в опубликованном наборе PyPI есть Linux wheels для CPython 3.14. Файлов cp315, abi3 или py3-none-any в нём нет. Установка всего backend с требованием только опубликованных wheel на 3.15 упирается как минимум в этот pin. Сборка wheel из проверенного sdist на двух архитектурах и проверка импорта с C-расширением остаются отдельными тестами. Для asyncpg 0.32.0 и Pillow 13.0.0 опубликованы manylinux cp315 для x86-64 и ARM64, для cryptography 50.0.2 — совместимые cp311-abi3 для обеих архитектур. [PyYAML files](https://pypi.org/project/PyYAML/6.0.3/#files) · [asyncpg](https://pypi.org/project/asyncpg/0.32.0/#files) · [Pillow](https://pypi.org/project/pillow/13.0.0/#files) · [cryptography](https://pypi.org/project/cryptography/50.0.2/#files)\n\nДоказательства здесь относятся к опубликованным файлам. Фактический запуск будущего образа, полный resolver и upgrade 18→19 ещё предстоят.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7044912153/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7060505102,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7060505102",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-21T09:20:28Z",
+      "updated_at": "2026-11-21T09:20:28Z",
+      "author_association": "OWNER",
+      "body": "Промежуточный этап B выполнен и проверен.\n\n- PR #400 (PostgreSQL 18.6 → 18.7 patch baseline) слит обычным squash: main `913b4c321091348e11767ba6f8bbdabad2d79f72`.\n- Exact-head PR checks: CI 44885566593, screenshots 44885566665, audit 44885566639, resolver 44885566625, load/security 44885566540 — success; reviews/threads отсутствовали.\n- Post-merge exact-main gate: CI 44887029941, mobile packages 44887029948, audit 44887029977, Remnawave contract 44887029961, Docker 44887029983, load/security 44887029943 — success.\n- Закреплён `postgres:18.7-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff`; runtime resolver подтвердил PostgreSQL 18.7.\n\nIssue остаётся открытым: major 18→19, новые тома, offline dump/restore, rollback и тесты отказов ещё не реализованы. Старые тома и живой VPS не изменялись; production backup/restore не заявлялся.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7060505102/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7130064738,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7130064738",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T11:24:50Z",
+      "updated_at": "2026-11-24T11:24:50Z",
+      "author_association": "OWNER",
+      "body": "2026-11-24 static baseline reconciliation: main docker-compose.yml blob 4f5572f86e1a59b259b18334009cb80de46d86da pins PostgreSQL 19.0 and new shop/Support Pro volumes, retains 18 volumes; backend Dockerfile blob 1f084c3470405267d4298eec02423463c6984b25 uses PG_CLIENT_MAJOR=19. scripts/upgrade-postgres19.sh implements offline dump/restore, retained backup, row-count comparison, ANALYZE and destination relation guard. Remaining acceptance: verify actual recovery (rollback mode currently checks PG_VERSION only), marker/destination consistency, retry after post-restore failure, shared filesystem capacity and exact-head CI evidence. Static review only; no production migration, runtime recovery or new PASS claimed. Keep issue open.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7130064738/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7131611524,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7131611524",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T12:33:46Z",
+      "updated_at": "2026-11-24T12:33:46Z",
+      "author_association": "OWNER",
+      "body": "PR #455 exact head ca9e0538e938ee652d973f84f03ce1ab5baa0a2e: CI 45394206163 container job step 'Move PostgreSQL 16 data to PostgreSQL 18' SUCCESS, including 16→18→19 synthetic migration, row counts/sum, repeated invocation, invalid marker rejection, simulated shared capacity rejection before stopping stack, and source PG18 readback. Autonomous audit 45394206546 SUCCESS. Full CI pending. This is isolated CI evidence, not production recovery or backup restore verification.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7131611524/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7132147680,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7132147680",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T12:57:24Z",
+      "updated_at": "2026-11-24T12:57:24Z",
+      "author_association": "OWNER",
+      "body": "Exact head 8e694677f561931f6966bdb3fec1d72ddfd29b30, CI 45397432710 job 138456816025: migration step SUCCESS including independent PG19 restore from retained PG18 dump, 1500 orders / 1125750.00 sum / 42 users. Build/start and privilege/authentication steps SUCCESS. Container scan and full CI pending. Audit 45397432585 SUCCESS. Keep issue open: multiarch wheels, immutable image inventory, full exact-head and post-merge gates still require evidence.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7132147680/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7132256385,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7132256385",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T13:02:05Z",
+      "updated_at": "2026-11-24T13:02:05Z",
+      "author_association": "OWNER",
+      "body": "CI 45397432710 exact head 8e694677f561931f6966bdb3fec1d72ddfd29b30: complete Containers job 138456816025 SUCCESS, including container scan and restore drill. Remaining full CI pending. Static CI service image inventory still contains mutable tags; do not close #392 yet.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7132256385/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7132528244,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7132528244",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T13:13:39Z",
+      "updated_at": "2026-11-24T13:13:39Z",
+      "author_association": "OWNER",
+      "body": "PR #455 squash merged at c680ce7f526d238ec7785620e075c03370dba20e. Exact PR head 8e694677f561931f6966bdb3fec1d72ddfd29b30: CI 45397432710 and audit 45397432585 SUCCESS. PostgreSQL migration marker, shared capacity and independent backup restore regression checks accepted. Issue remains open pending exact-main CI, immutable image inventory and multiarch Python compatibility.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7132528244/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7132816026,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7132816026",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T13:25:46Z",
+      "updated_at": "2026-11-24T13:25:46Z",
+      "author_association": "OWNER",
+      "body": "Prepared exact CI pinning scope: two PostgreSQL service images, one Redis service image and invalid-marker disposable container. Reuse immutable digests from main docker-compose.yml; preserve upstream tag lookup for drift detection. Post-merge verification is currently blocked by connector scope (PR-triggered workflow runs only; combined statuses empty). No new PR or PASS until gate evidence.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7132816026/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7135734343,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7135734343",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T15:15:57Z",
+      "updated_at": "2026-11-24T15:15:57Z",
+      "author_association": "OWNER",
+      "body": "Post-merge gate verified on c680ce7f526d238ec7785620e075c03370dba20e: CI 45401230234, audit 45401230123, Docker 45401230430, mobile 45401230365, Remnawave 45401230194, load/security 45401230128, Dependabot 45401230224 (attempt 2) all SUCCESS. Immutable CI image pinning committed on fix/ci-database-image-pins at 1a7f5b7b66f788729a09d5ad3c17ca93fa37a1e9. No requirement status changes pending exact-head CI.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7135734343/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7137626300,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7137626300",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-24T16:24:49Z",
+      "updated_at": "2026-11-24T16:24:49Z",
+      "author_association": "OWNER",
+      "body": "PR #456 squash merged at 20a35ed8eba56aca33871cf003ed184ee86574c6. Exact-head CI 45423493214 and audit 45423493134 SUCCESS. Four database execution references pinned to Compose digests; upstream drift inspection retained. Awaiting exact-main push checks; multiarchitecture wheel acceptance remains outstanding.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7137626300/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7152745308,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7152745308",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T04:19:54Z",
+      "updated_at": "2026-11-25T04:19:54Z",
+      "author_association": "OWNER",
+      "body": "PR #457 merged at 87d786c643133fcffc59283153ae594d5199c74b. Exact-head CI 45472888563, audit 45472888265, load/security 45472888373 SUCCESS. Wheel download jobs 138725293358 (x86_64) and 138725293534 (aarch64) both successfully resolved backend and Support Pro runtime/test dependencies after PyYAML 6.0.4 update. Native ARM64 runtime and post-merge checks remain outstanding; no PASS changes.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7152745308/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7154098792,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7154098792",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T05:44:47Z",
+      "updated_at": "2026-11-25T05:44:47Z",
+      "author_association": "OWNER",
+      "body": "Post-merge verification of #457 on exact main 87d786c643133fcffc59283153ae594d5199c74b: all seven workflows SUCCESS (CI 45546034149, mobile 45546034202, Docker 45546034232, audit 45546034200, load/security 45546034275, Remnawave 45546034196, Dependabot 45546034132). Wheel logs confirm four successful downloads across backend/support and x86_64/aarch64. Native ARM64 installation and functional smoke tests now proposed in #458; acceptance remains open.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7154098792/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7154294469,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7154294469",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T05:57:09Z",
+      "updated_at": "2026-11-25T05:57:09Z",
+      "author_association": "OWNER",
+      "body": "PR #458 exact head bc3ca31c7412b18f96d066ae6b9168b9f01e30b7: native ARM64 dependency smoke job 139007054067 SUCCESS, including binary-only installation, pip check and functional smoke tests for backend and Support Pro. Autonomous audit 45555686161 SUCCESS. Full CI 45555686211 still running; no merge or requirement promotion yet.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7154294469/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7154580821,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7154580821",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T06:14:05Z",
+      "updated_at": "2026-11-25T06:14:05Z",
+      "author_association": "OWNER",
+      "body": "PR #458 merged by squash after exact-head bc3ca31c7412b18f96d066ae6b9168b9f01e30b7 CI 45555686211 (25/25 SUCCESS) and audit 45555686161 SUCCESS. Main merge SHA 4e5172ae117d1d053a5367939df26b114380ae86. Native ARM64 dependency smoke is now integrated. Post-merge gate and multiarchitecture container validation remain pending; no requirement promotion.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7154580821/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7155657927,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7155657927",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T07:15:19Z",
+      "updated_at": "2026-11-25T07:15:19Z",
+      "author_association": "OWNER",
+      "body": "Post-merge main 4e5172ae117d1d053a5367939df26b114380ae86: all seven push workflows SUCCESS (45559076172, 45559076111, 45559076191, 45559076018, 45559076027, 45559076067, 45559076093). PR #459 opened for native AMD64/ARM64 container smoke; head d0b323e5d02ca2995b6302c3d82ab4969c414629. No PASS promotion pending acceptance.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7155657927/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7155971677,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7155971677",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T07:32:23Z",
+      "updated_at": "2026-11-25T07:32:23Z",
+      "author_association": "OWNER",
+      "body": "PR #459 exact head d0b323e5d02ca2995b6302c3d82ab4969c414629: native container jobs x86_64 139043085982 and aarch64 139043086289 SUCCESS. Backend, bot, Support Pro build and smoke checks passed on both architectures. Audit 45566684876 SUCCESS. Full CI 45566684797 still running; no merge or PASS promotion yet.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7155971677/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7156227258,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7156227258",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T07:45:57Z",
+      "updated_at": "2026-11-25T07:45:57Z",
+      "author_association": "OWNER",
+      "body": "PR #459 merged after exact-head CI 45566684797 and audit 45566684876 SUCCESS. Main SHA a95595f01cfe834b4cc84150c8122266bbd3ebf2. Native container checks passed on both architectures; post-merge acceptance pending.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7156227258/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7156913476,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7156913476",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T08:20:53Z",
+      "updated_at": "2026-11-25T08:20:53Z",
+      "author_association": "OWNER",
+      "body": "PR #460 exact head 3a6baa21ee208bebd27737392fb1956b4960884b: mandatory binary dependency resolution succeeded on x86_64 job 139068760228 and aarch64 job 139068760324. Audit 45574440070 SUCCESS. Full CI 45574439935 pending; no merge or PASS promotion.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7156913476/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7157181885,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7157181885",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T08:33:31Z",
+      "updated_at": "2026-11-25T08:33:31Z",
+      "author_association": "OWNER",
+      "body": "PR #460 merged after exact-head CI 45574439935 and audit 45574440070 SUCCESS. Main SHA 1d9b8ffc0746e494326d3aa54807362d777b5be5. Mandatory wheel resolution gate integrated; post-merge acceptance pending.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7157181885/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7157717868,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7157717868",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T08:58:54Z",
+      "updated_at": "2026-11-25T08:58:54Z",
+      "author_association": "OWNER",
+      "body": "Post-merge main 1d9b8ffc0746e494326d3aa54807362d777b5be5: all seven push workflows SUCCESS (45577331569, 45577331576, 45577331649, 45577331614, 45577331616, 45577331622, 45577331697). PR #461 corrects stale PostgreSQL client comment. Issue acceptance remains open; no PASS promotion.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7157717868/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7158213692,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7158213692",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T09:21:08Z",
+      "updated_at": "2026-11-25T09:21:08Z",
+      "author_association": "OWNER",
+      "body": "PR #461 merged after exact-head CI, load/security and autonomous audit SUCCESS. Main SHA d817f266f09a2959163dd8623db9f296f42b00cf. Documentation correction only; post-merge acceptance pending.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7158213692/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7158679396,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7158679396",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T09:41:51Z",
+      "updated_at": "2026-11-25T09:41:51Z",
+      "author_association": "OWNER",
+      "body": "Post-merge CI 45584565945 on main d817f266f09a2959163dd8623db9f296f42b00cf: job 139102762692 failed at psiphond on the runner. Log: fatal: unable to access Psiphon-Labs/psiphon-tunnel-core; Failed to connect to github.com port 443 after 135794 ms. Network connection failure observed; underlying cause not established. Keep mandatory gate, retry failed jobs after run completes. Independent Support Pro restore PR deferred.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7158679396/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7159018005,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7159018005",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T09:56:55Z",
+      "updated_at": "2026-11-25T09:56:55Z",
+      "author_association": "OWNER",
+      "body": "Post-merge CI 45584565945 attempt 1 completed FAILURE. Rerun failed jobs accepted by GitHub. No checks disabled, no new implementation PR until post-merge gate is restored.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7159018005/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7159298643,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7159298643",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T10:09:15Z",
+      "updated_at": "2026-11-25T10:09:15Z",
+      "author_association": "OWNER",
+      "body": "Промежуточное подтверждение post-merge CI после #461 (25.11.2026): повторная попытка run 45584565945, job 139122215650 — MASQUE, ports (iptables/nftables), psiphond on the runner, Alembic heads и Alembic upgrade завершены success. Backend Tests ещё in_progress; итоговый CI gate и Mobile packages publish не подтверждены. Первоначальная ошибка HTTPS GitHub при получении Psiphon не повторилась; первопричина сетевой недоступности не установлена. Issue остаётся открытым, PASS не повышаются. https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45584565945/job/139122215650",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7159298643/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7161430310,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7161430310",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:44:08Z",
+      "updated_at": "2026-11-25T11:44:08Z",
+      "author_association": "OWNER",
+      "body": "Acceptance evidence reconciliation: #461 post-merge main d817f266f09a2959163dd8623db9f296f42b00cf: CI 45584565945 attempt 2 27/27, mobile 45584566223 3/3, audit 45584566102, queue 45584565978, load/security 45584565982, Remnawave 45584565932 6/6, Docker 45584565994 6/6; total 45/45. #462 pre-merge CI 45593352831 27/27 and audit 45593352876 success, independently restores both PostgreSQL 19 backups. #462 merged main 1c72185c5964ce4b5852343a5704a5334d622fbc; post-merge workflow evidence for that SHA remains unconfirmed. No production migration or full issue acceptance claimed.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7161430310/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7161682436,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7161682436",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T11:55:19Z",
+      "updated_at": "2026-11-25T11:55:19Z",
+      "author_association": "OWNER",
+      "body": "Owner-requested closure audit: not ready for completed closure. #461 post-merge 45/45 and #462 pre-merge 27/27 are recorded above; #462 exact-main post-merge evidence, complete upstream tag/digest/license matrix, amd64/arm64 wheel verification and full Compose/rollback acceptance remain to be demonstrated. Keep open until all applicable acceptance criteria are evidenced.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7161682436/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7162510343,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7162510343",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T12:32:19Z",
+      "updated_at": "2026-11-25T12:59:48Z",
+      "author_association": "OWNER",
+      "body": "Проверил post-merge CI непосредственно по `event=push` и точному SHA. После #462 на `1c72185c5964ce4b5852343a5704a5334d622fbc` успешно завершились все 7 workflow и 45/45 заданий, включая [основной CI, 27/27](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45598495744). На следующем `main` после #463 также [45/45, основной CI 27/27](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45608295537).\n\nДля зависимостей backend и Support Pro на этом `main` сверены команды и успешные шаги `pip download --only-binary=:all:` для runtime и test/dev requirements на [x86_64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45608295537/job/139184832166) и [aarch64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45608295537/job/139184832339). На [нативном ARM64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45608295537/job/139184832403) прошли установка, pip check и функциональные проверки C-расширений. Контейнеры backend, bot и Support Pro запускались с read-only rootfs на [amd64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45608295537/job/139184832086) и [arm64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45608295537/job/139184832117). [Миграция, проверка старого тома и независимое восстановление обеих копий](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45608295537/job/139184832031) прошли в изолированных контейнерах.\n\nПроверил целостность официальных OCI-индексов для закреплённых образов Python, PostgreSQL, Redis, Support Pro nginx, Node.js и Caddy. У каждого есть Linux amd64 и arm64. Для PostgreSQL действующий индекс `19.0-alpine` совпадает с закреплением `cac45fb4…`; движущиеся теги остальных пяти указывают на более новые индексы. Плановые обновления требуют собственных испытаний. Приёмка всех Compose-профилей, миграций на восстановленных прикладных данных и полной лицензионной матрицы остаётся открытой.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7162510343/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7163656010,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7163656010",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T13:21:20Z",
+      "updated_at": "2026-11-25T14:35:44Z",
+      "author_association": "OWNER",
+      "body": "Проверка миграции и отката 25.11.2026. Кандидат зависимостей Backend [4f338985](https://github.com/booarkz-cpu/shop-by-boo/commit/4f338985fd624fd2079516ffacdd23af248ec9bd) проверен на локальных одноразовых экземплярах PostgreSQL 18.7 и 19.0 из подписанного репозитория PGDG. Каждый экземпляр имел отдельный каталог и слушал только loopback.\n\n| База | Ревизия в 18.7 | Порядок проверки в 19.0 | Контроль данных |\n|---|---|---|---|\n| Backend | `0093_ssh_key_rotation` | восстановление, `0094_store_subscriptions`, откат до 0093, повторный upgrade | 125 записей, `e2705b2ef626ecaaee50a5169771c7f1` |\n| Support Pro | `0008` | восстановление, `0009`, откат до 0008, повторный upgrade | 75 записей, `ca1c3143ce93f35c9787fd5bc0152b33` |\n\nДля каждой базы прошёл также upgrade с пустой PostgreSQL 19.0. Оба дампа восстановлены транзакционно с остановкой при ошибке. После каждого upgrade/downgrade и в исходных базах 18.7 совпали число строк и хеш содержимого. SHA-256 дампов Backend `ab2f0338aafcd04ae0a5fc13252e025a6563847ad9348bf313e518a50bb27bce` и Support Pro `d555d2889d938173cedd232479c073febd29394973feaf097bb56c9e96bc9603`.\n\nНа PostgreSQL 19.0 выборка из девяти файлов тестов Backend по авторизации, платежам, миграциям и резервированию дала **104 passed, 12 skipped** на Python 3.14.10 и **104 passed, 12 skipped** на 3.15.2. Пропуски не включены в число успешно выполненных тестов.\n\nПодготовлена [проверка конфигураций Compose](https://github.com/booarkz-cpu/shop-by-boo/commit/2f8fa9a55bb95e6f25d24f7b3778bcb306c02e23) на базе `7dcdcf36`. Docker Compose локально отрендерил все 11 комбинаций. Магазин и integration дали 15/16/16/17 сервисов, тестовый магазин — 7, автономный Support Pro — 8/9. Отдельно проверено, что потеря обязательного профиля mail приводит к ошибке. По этой ветке локально прошли 422 теста и автономный аудит. До слияния ещё нужны CI этой ветки, запуск применимых профилей с health checks и сверка оставшейся матрицы upstream/лицензий. Issue открыт.\n\nНа [057655c8](https://github.com/booarkz-cpu/shop-by-boo/commit/057655c8812f5b93d8733eafc436cfe657e217fe) добавлен регрессионный тест реальной PostgreSQL для отката Support Pro. В PostgreSQL 19.0 переход `0008 → 0009` сохранил исходное значение и расширил колонку до `text`. Синтетическое значение с префиксом `sp1:` заблокировало возврат к `0008`, тип колонки, полное значение и ревизия `0009` сохранились. Для совместимого значения откат завершился с типом `varchar(64)`. Восемь миграционных тестов выполнены, включая SQLite и PostgreSQL. Дополнительно 41 проверка релиза, документации и workflow прошла. В теге v28.161.0 Support Pro действительно имел head `0008`, в рабочем исходном дереве — `0009`.\n\nПроверены бинарные дистрибутивы для [кандидата Backend](https://github.com/booarkz-cpu/shop-by-boo/commit/4f338985fd624fd2079516ffacdd23af248ec9bd) и Support Pro на Python 3.14 и 3.15 для x86_64 и aarch64. В каждой из четырёх платформенных комбинаций скачаны 80 wheels для Backend и 61 для Support Pro вместе с тестовыми зависимостями. Во всех 564 записях восьми выборок SHA-256 и имя совпали с незамещённым файлом PyPI (yanked=false). Среди 154 уникальных файлов ELF-заголовки нативных библиотек соответствовали заявленной архитектуре. SHA-256 полного отчёта `8c2e67eb34e1a1202bbcf18fba0f1b5fcc5c35b1c9050fd9f8783facbfb0d52b`. Кросс-проверка подтверждает доступность и содержимое wheels. Выполнение этого набора на нативном ARM64 должно пройти в CI самого кандидата.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7163656010/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7168283838,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7168283838",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T16:37:44Z",
+      "updated_at": "2026-11-25T16:37:44Z",
+      "author_association": "OWNER",
+      "body": "Приёмка #392 дополнена двумя воспроизводимыми изменениями.\n\n**Контейнер backend и профиль mail.** [Коммит 2fa75870](https://github.com/booarkz-cpu/shop-by-boo/commit/2fa75870e4021f32ce68a30a7f4a6bfc43523914) сохраняет запуск HTTP по умолчанию и передаёт явно заданную команду Compose после успешной миграции. Старый entrypoint вместо SMTP запускал HTTP, а также игнорировал команду интеграционного worker. Два регрессионных случая до изменения падали. На Python 3.15.2 и изолированном нативном PostgreSQL 19.0 прошли 96 проверок без пропусков. В отдельной чистой БД настоящий entrypoint применил Alembic до `0094_store_subscriptions`, поднял SMTP, вернул `250` на EHLO и `221` на QUIT, обновил heartbeat. Письмо не отправлялось. Compose v2.26.1 разобрал все 11 комбинаций конфигураций этой ветки. В CI добавлены проверки SMTP, standby HTTP, UID 10001, health и read-only rootfs запущенных контейнеров.\n\n**Безопасность интеграционного стенда.** Прежний `scripts/integration-test.sh` наследовал имя Compose-проекта, а обработчик завершения удалял его тома. [Коммит 89f2a10d](https://github.com/booarkz-cpu/shop-by-boo/commit/89f2a10de186beff84938f82bed8f148ff729d6d) выделяет отдельную рабочую копию, настройки без внешних учётных данных, случайное имя проекта, loopback-порт и отдельную БД для pytest. Подтверждены нормальное завершение, частичный запуск, отказ для чужого тома и сетевого Docker endpoint на подставном CLI. Настоящий Compose отдельно проверил модель с 10 изолированными томами и двумя сетями. На изолированном PG19 для затронутых проверок прошли 78 тестов, один пропущен. Изолированный Docker-прогон предусмотрен при открытии PR. До попадания изменений в main не запускайте прежний интеграционный скрипт в каталоге действующей установки.\n\nВетки пока проходят по очереди одного PR. Тома действующей установки и внешние сервисы не затрагивались. Оба коммита ожидают полного CI и post-merge приёмки, issue остаётся открытой.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7168283838/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7169057182,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7169057182",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T17:08:09Z",
+      "updated_at": "2026-11-25T17:08:09Z",
+      "author_association": "OWNER",
+      "body": "Дополнительная проверка восстановления для #392. В прежних учениях обе базы содержали одинаковые заказы, поэтому подмена одного сохранённого дампа другим могла пройти проверки количества строк и суммы. Для отката запускался только старый том магазина.\n\n[Ветка приёмки PostgreSQL](https://github.com/booarkz-cpu/shop-by-boo/commit/c55c3bdaaddf60ff64e4f5fb13d8dd22eab0d03c) теперь наполняет базы магазина и Support Pro различимыми данными. После миграции, восстановления каждого архива и запуска копии каждого тома сверяются версия PostgreSQL, имя базы и SHA-256 всех полей 1500 заказов и 42 идентификаторов пользователей. В сценарии Docker исходные тома подключаются к копированию только для чтения.\n\nПроверка выполнена на настоящих PGDG PostgreSQL 18.7 и 19.0 (linux/amd64) в отдельных временных каталогах. Обе исходные базы считались на 18.7, оба архива восстановились транзакционно на 19.0 и затем в двух независимых чистых кластерах. На 18.7 отдельно запущены две копии холодной исходной базы. Изменение одного описания без изменения числа заказов и суммы, а также подстановка дампа магазина в базу Support Pro были отвергнуты. SHA-256 содержимого всех файлов остановленного исходного кластера совпал до и после проверки. Это отдельные нативные учения. Запуск обновлённого контейнерного сценария ожидает CI ветки.\n\nНа текущем [main](https://github.com/booarkz-cpu/shop-by-boo/commit/aa90c899148b3131167f42e1754932d408a4f4fa) уже прошли [контейнеры x86_64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45658460523/job/139361453816), [контейнеры aarch64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45658460523/job/139361453871), [нативный ARM64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45658460523/job/139361454098) и [non-root/Redis](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45658460523/job/139361454179). Исправление изоляции volumes и сетей ожидает отдельной приёмки в [`0cfca2c6`](https://github.com/booarkz-cpu/shop-by-boo/commit/0cfca2c6c908ca6a696a8ac6803a70c2f70b7648). Issue остаётся открытым.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7169057182/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7170056125,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7170056125",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T17:49:42Z",
+      "updated_at": "2026-11-25T18:47:28Z",
+      "author_association": "OWNER",
+      "body": "Проверка профиля `antivirus` обнаружила блокировку нативной установки Support Pro на Linux arm64. И старый индекс `clamav/clamav:stable@sha256:6d87c712…`, и текущий тег содержат только linux/amd64. В [fda0837d](https://github.com/booarkz-cpu/shop-by-boo/commit/fda0837daea3f6afc7bd72f6c79f871cbf7a4db9) закреплён многоплатформенный Debian-образ самого проекта, `clamav/clamav-debian:1.5.5@sha256:85f35b3eee903dbd96c5ca250c5aa13d230d97987c0f876f7d46f001f9414239`. Содержимое индекса совпало для тегов 1.5.5 и stable. Проверены SHA-256 дочерних манифестов и конфигураций amd64 и arm64. [Публикация образов ClamAV](https://github.com/Cisco-Talos/clamav-docker).\n\nНа amd64 сверены все семь слоёв, из их файловой системы запущен непривилегированный clamd 1.5.5. Получен PONG. Штатный клиент загрузки Support Pro принял чистый файл и отклонил файл с локальной безвредной сигнатурой. Файл с базой сигнатур и порт использовались только в тестовом окружении. В workflow для обеих нативных архитектур добавлен тот же тест с реальным образом. Локально прошли 38 тестов workflow и миграции, 14 тестов Support Pro, 11 комбинаций Compose и аудит. Compose 2.26.1 и 5.8.0 выбрали один и тот же digest для сервиса.\n\nВетка `test/postgres19-compose-profiles` ожидает отдельного PR по правилу одного активного PR. Для приёмки остаются нативный запуск Docker на ARM64, проверки всего HEAD и post-merge на main.\n\nДополнительная проверка Linux ARM64. Проверены SHA-256 всех семи слоёв и конфигурации ARM64 того же официального Debian-образа. Непривилегированный `clamd` 1.5.5, запущенный посредством `qemu-aarch64` из проверенного подписанного архива Debian, ответил `PONG` на loopback. Вызов реальной функции Support Pro `scan_file` принял чистый файл и отклонил частную контрольную сигнатуру. Это запуск ARM64 ELF под эмуляцией на x86_64. Проверка с нативного arm64 runner остаётся критерием приёмки ветки.\n\nСнят отдельный вопрос приёмки после #462. Для точного push SHA `1c72185c5964ce4b5852343a5704a5334d622fbc` сверены все семь workflow и 45/45 успешных заданий первой попытки. [Основной CI, 27/27](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45598495744).",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7170056125/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7173166901,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7173166901",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T20:05:01Z",
+      "updated_at": "2026-11-25T23:55:42Z",
+      "author_association": "OWNER",
+      "body": "В [53387e03](https://github.com/booarkz-cpu/shop-by-boo/commit/53387e03d74c10dc184035152059fafa4ea8991c) исправлен сценарий, при котором скрипт PostgreSQL 18 → 19 обращался к первому тому до проверки второго сопоставления. При повторе исходного или целевого тома две базы могли использовать одно имя. Многострочная спецификация могла быть прочитана частично. Обновлены оба скрипта, инструкция и регрессионные тесты.\n\nДо исправления упали 11 сценариев миграции и 2 сценария предварительной проверки. После исправления все 45 тестов миграции, preflight и release tooling прошли. Проверены две базы, штатная конфигурация с одним сервисом, совпадающие имена и обработка ошибок до первого обращения к тому. Обе команды прошли `bash -n`. Настоящий Docker Compose 2.26.1 сформировал 11 конфигураций магазина, интеграционного окружения и Support Pro. Аудит обработал 657 требований.\n\nИзменение находится в текущей ветке приёмки #392. Для закрытия ещё требуются интеграция через PR, проверки образов и профилей на нативных runners, учения восстановления и успешный CI получившегося main.\n\nОтдельно на чистых локальных экземплярах PostgreSQL 18.7 и 19.0 выполнены реальные `pg_dump -Fc`, `pg_restore --single-transaction` и запуск обеих копий для отката. Для каждой из двух баз проверены все поля 1 500 заказов и 42 идентификатора пользователей. Обе базы также восстановлены на независимых экземплярах PostgreSQL 19. Проверка отклонила переставленный архив и изменённую строку с прежними суммами. SHA-256 остановленного исходного каталога до и после — `e0e723e4694c05112b0ecf07766d094bf1e583cb65f69c69b0292828b844cd20`. SHA-256 архивов — `6d453e78ccf5afe41228b1f77ea690973103a8a6e79d1f12ad79d44bd6b506a2` для магазина и `f797d2055889c0ed0f28e2aa2b61dc72dbd7635459811545b3e209ad9ac8c2c5` для Support Pro. Выполнение через Docker Compose на runners этой ветки ещё предстоит.\n\nВ [274b1dac](https://github.com/booarkz-cpu/shop-by-boo/commit/274b1dac4f9363b5192c99fcdb29bfcefe2b9f40) уточнены и проверены параметры автономной установки Support Pro. В ней служба `db` использует `pgdata18 → pgdata19`, а в интегрированном магазине эти имена другие. Выполнена сверка с нормализованной моделью Compose. Расширенный комплект дал 46 успешных тестов и проверку ссылок в 655 действующих Markdown-документах.\n\nСовместил рабочую ветку с main после #469. В [1631ba19](https://github.com/booarkz-cpu/shop-by-boo/commit/1631ba196621bb99b382cfbdd946b3f66ea88a08) разрешены два конфликта. В CI сохранены и проверка всех профилей, и отдельный запуск `scripts/integration-test.sh` из #467. Карта проекта заново сформирована из индекса Git (2 760 файлов). На объединённом дереве Compose проверил уже 15 вариантов, включая сочетания нового профиля `integration-tests` с почтой и резервным backend. 87 тестов прошли, четыре условных сценария пропущены. Аудит 657 требований и проверка ссылок в 655 действующих документах успешны.\n\nНа [6fd0aa3a](https://github.com/booarkz-cpu/shop-by-boo/commit/6fd0aa3a37ec10478761dba31dd22a54528b50a8) отдельно проверены настоящие схемы обоих приложений. На временной PostgreSQL 18.7 магазин доведён до `0093_ssh_key_rotation`, Support Pro — до `0008`. В таблицы приложений внесены контрольные записи с Unicode. Для каждой БД сделан отдельный архив `pg_dump -Fc` и выполнен транзакционный `pg_restore --exit-on-error` на PostgreSQL 19.0. Затем на восстановленной копии и на отдельной пустой БД выполнен `alembic upgrade head`. Итог магазина — `0094_store_subscriptions`, поддержки — `0009`. Повторное применение сохранило каталог и данные обеих восстановленных БД. Прямые зависимости обоих сервисов сверены с requirements.\n\nКаталог Support Pro совпал по всем 532 записям. В магазине сверены 3 526 записей. В каталоге четыре предиката CHECK имели отличающееся текстовое представление приведения типов. Для каждого прочитано установленное выражение PostgreSQL и подтверждены convalidated/conenforced. На обеих базах проверены разрешённые миграциями значения, неверные, верхний регистр, пробелы и NULL. Направление проводки — 10 случаев, выплата — 16, возврат — 28, заявка на вывод — 22. Все 76 результатов на каждой базе совпали с правилами. Контрольные суммы архивов этого прогона — `0e67786e88cbe7775b0102b518c8aa5e32132d1d10e334c693efbd826aed40e0` и `29136090f87833d1e2aabd5d3ba4764ef4e5b95f9aec2c376a194048737e345e`.\n\nВ README автономного Support Pro исправлена указанная ранее текущая версия v28.54.0 и различены ревизии опубликованного v28.161.0 и рабочей ветки. Добавлена проверка по Alembic и манифесту, расширена инструкция восстановления. Прошли 66 профильных тестов, проверка 655 актуальных документов и аудит всех требований. Остаются единый реализационный PR для этой ветки, проверки контейнеров на нативных платформах и успешный CI на новом main.\n\n[Матрица версий и лицензий](https://github.com/booarkz-cpu/shop-by-boo/blob/d61679d0416197c796fff48efd3c4c84991bd30c/docs/EXTERNAL_DEPENDENCIES.md) опубликована в [d61679d0](https://github.com/booarkz-cpu/shop-by-boo/commit/d61679d0416197c796fff48efd3c4c84991bd30c). Из 15 файлов ветки получены 17 точных OCI-индексов. Повторно проверены байты всех 17 индексов, 34 дочерних манифестов и 34 конфигураций linux/amd64 и linux/arm64. Версии сверены с OCI Env/labels или релизным тегом и бинарной проверкой, где она проводилась. Выявлены Node.js 26.13.0, Redis 8.10.3, Caddy 2.11.9, Valkey 9.1.3 и прежний автономный nginx 1.30.5. Матрица отличает его от веб-образа 1.30.7 и обновления до 1.30.8 в #470. Ссылки ведут на лицензии исходных версий, байты текстов сверены с Git blob SHA. Лицензии ОС и транзитивных пакетов учитываются отдельно. Проверены 17 строк по JSON-протоколу, 655 документов и реестр. Для закрытия остаются PR и CI этой ветки.\n\nНа обновлённом кандидате [da779a9f](https://github.com/booarkz-cpu/shop-by-boo/commit/da779a9f5bd8b78edee1c1342b66293fc119bedb) дополнительно устранены ссылки на изменяемые образы. Сборка Caddy, тест правил Prometheus, существующая пассивная проверка локального стенда и службы PostgreSQL/Redis сценария скриншотов используют OCI-индексы. Официальные манифесты и конфигурации linux/amd64 и linux/arm64 сверены по байтам. Оба бинарника promtool 3.5.0 из закреплённого образа проверили 11 правил и успешно выполнили сценарии оповещений, arm64 запущен под QEMU.\n\n[Исправление установщика](https://github.com/booarkz-cpu/shop-by-boo/commit/3b9bfb194d2422043b4457172d405128ed8f07e3) использует шесть ссылок из Compose конкретного релиза. Получение неверного digest или неоднозначного значения прекращает работу до записи .env и .env.images. Проверены повторный запуск, права 0600 и сохранность исходных настроек. Прошли 96 локальных регрессионных тестов, все 15 вариантов Compose и проверка 655 актуальных документов. Два нативных CI-раннера получили отдельную проверку с настоящим Docker. Полные проверки кандидата и его будущего main остаются критериями закрытия issue.\n\nВесь набор Support Pro на конечном [da779a9f](https://github.com/booarkz-cpu/shop-by-boo/commit/da779a9f5bd8b78edee1c1342b66293fc119bedb) прошёл на CPython 3.15.2 с SQLite и изолированной PostgreSQL 19.0. Результат — 125 passed, 0 skipped. На том же коммите повторены `pg_dump -Fc`, транзакционный `pg_restore`, Alembic и проверка схем из 18.7 в 19.0. Архив магазина — 512 489 байт, SHA-256 `6aec7b45715a42817b6df217f27899a7b8176782e8d8714c9d11570fc5117f01`. Архив Support Pro — 86 945 байт, SHA-256 `0d737c0dbc0680d463761be7e55516da91f1ad7329b9755b0e083b9c77869e3c`. Повторный запуск сохранил данные и схему. Также прошли Ruff 0.17.3 и аудит реестра 657 требований.\n\n## После слияния #471\n\nВетка переноса обновлена на [fbfeaee5](https://github.com/booarkz-cpu/shop-by-boo/commit/fbfeaee52ee16069d457b357f745c57da442e38a). Единственный конфликт возник в создаваемой автоматически карте файлов. Она пересобрана штатным генератором. На опубликованной [голове 5da5807b](https://github.com/booarkz-cpu/shop-by-boo/commit/5da5807bebef9fb3fbde8dbc847c8dbd67749f1c) повторно прошли **178/178** профильных тестов с PostgreSQL 19.0 и **125/125** тестов Support Pro. Проверены 15 конфигураций Compose, Ruff 0.17.3, 656 документов и полный аудит 657 требований.\n\nПовторён перенос настоящих схем и контрольных записей PostgreSQL 18.7 → 19.0. Магазин обновился с `0093_ssh_key_rotation` до `0094_store_subscriptions`, поддержка — с `0008` до `0009`. Повторное применение миграций сохранило каталог и данные. Для новой пары архивов SHA-256 магазина `51de12de90d80b305fa1885f5cd5db5572aeb9944fa7eb4d840262e98a11469f` (512 489 байт), поддержки `bd473268f16518db88d4250482fde4010b7b8f46c56f6d0b454f74b6a3158c22` (86 945 байт). Для четырёх ограничений магазина сравнение на 76 входах в каждой схеме подтвердило эквивалентность. Все 532 записи каталога поддержки совпали. Приёмка по-прежнему включает CI головы PR и нового main.\n\n## Итоговый кандидат 8750ee25\n\nПрямой Compose, 16 вариантов мастера и cloud-init автомасштабирования используют один закреплённый образ Remnawave Node 3.4.6. На точном [коммите](https://github.com/booarkz-cpu/shop-by-boo/commit/8750ee251e03a1777215018d2a7e82b28fc9e8ba) на двух изолированных PostgreSQL 19.0 прошли **327/327 на CPython 3.14.10 и 327/327 на 3.15.2**, полная серия Support Pro — **125/125**. На каждой версии 778 предупреждений об устаревающих API в выборке установки и нод. При проверках предупреждения выводились штатно. Проверены 15 конфигураций Compose магазина и поддержки. Дампы схем 18.7 → 19.0 дали SHA-256 `3672dad956a087b053b9a1c7a26342702ed13060645eb47378999f64237bcc50` (магазин) и `fc55641a45cc10dba7133e91407a83a1a032761469b95e6554adef1733e955f7` (поддержка).\n\nВ GitHub [amd64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45723145642/job/139586200440) и [arm64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45723145642/job/139586200302) подтвердили шесть ссылок на образы и проверку загрузок файлов реальным ClamAV. [Проверка восстановления и отката](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45723145642/job/139586200417) сопоставила по 1 500 заказов и 42 пользователя в каждой из двух баз на 19, затем в холодных копиях на 18 и после повторного восстановления на 19. [Установка Remnawave](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45723145743/job/139586199975) и [контракт панели](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45723145743/job/139586199988) прошли с реальными контейнерами. [Полный CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45723145642) и последующие проверки точного main входят в приёмку.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7173166901/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7178163510,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7178163510",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-25T23:52:53Z",
+      "updated_at": "2026-11-25T23:52:53Z",
+      "author_association": "OWNER",
+      "body": "Дополнительная P0-проверка образов выявила, что в текущем PR оставался Node.js 26.13.0, хотя официальный 26.13.1 LTS от 11.11.2026 является security release. Исправление опубликовано в [0fced3de](https://github.com/booarkz-cpu/shop-by-boo/commit/0fced3ded859fabc71cbee97a83a4c5e6154d378).\n\n- три web Dockerfile и три `NODE_BASE_IMAGE` в Compose используют точный официальный multi-platform OCI index `node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5`;\n- таблица версии и MIT-лицензии синхронизирована;\n- регрессионный тест связывает Dockerfile, Compose и документацию; изменённый Python-файл компилируется, локально подтверждены три вхождения pin и строка документации;\n- [полный CI exact HEAD](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45724519740) запущен. До его завершения и post-merge это не считается PASS.\n\nИсточники: [Node.js 26.13.1](https://nodejs.org/en/blog/release/v26.13.1/) · [Docker Official Image](https://hub.docker.com/layers/library/node/26.13-alpine3.24/images/sha256-5b1cae3b6a917e4c6ee860d8eb5bd77655e75f13964c061f8755ccbc29e64312).",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7178163510/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7180163919,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/392#issuecomment-7180163919",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-26T01:49:02Z",
+      "updated_at": "2026-11-26T01:49:02Z",
+      "author_association": "OWNER",
+      "body": "## Итоговая приёмка на защищённом main\n\nPR [#472](https://github.com/booarkz-cpu/shop-by-boo/pull/472) штатно слит squash-коммитом [`9953b31a381b56e6550f3a6451b7aa61cc1d178e`](https://github.com/booarkz-cpu/shop-by-boo/commit/9953b31a381b56e6550f3a6451b7aa61cc1d178e). Его Git-дерево `65c9435288ff6c51d4bdbb33ee015d120b1b8f00` совпадает с принятой головой PR `0fced3ded859fabc71cbee97a83a4c5e6154d378`.\n\n### Критерии\n\n- [x] Официальные tags/digests и лицензии зафиксированы в матрице, включая Python 3.14/3.15, PostgreSQL 18.7/19.0, Redis, Node.js 26.13.1, Caddy, Prometheus и ClamAV.\n- [x] Все используемые release/runtime/CI образы закреплены immutable OCI index. Нативные [amd64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45728727395/job/139605087377) и [arm64](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45728727395/job/139605087100) jobs проверили конфигурации образов и настоящий ClamAV.\n- [x] Полный PR CI прошёл на exact HEAD: [Corgi Lusi CI 45724519740](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45724519740), 27/27 jobs.\n- [x] Все Compose-профили, health, UID 10001/non-root, read-only rootfs и Redis auth проверены: [job 139605087663](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45728727395/job/139605087663).\n- [x] Backup → restore → повторный restore → row/hash/health выполнены для магазина и Support Pro. В каждой базе проверены 1 500 заказов и 42 пользователя; подмена архивов и изменение содержимого обнаруживаются.\n- [x] Путь PostgreSQL 18.7 → 19.0 и rollback доказан; исходные тома подключаются read-only, создаются отдельные копии, автоматического удаления старых томов нет.\n- [x] Alembic проверен на чистых и восстановленных базах; Support Pro прошёл 125 тестов, изолированная integration-конфигурация — 23 проверки.\n- [x] Post-merge CI точного main получен через `event=push&head_sha=9953b31a381b56e6550f3a6451b7aa61cc1d178e`: семь workflow, **45/45 jobs success**.\n\nPost-merge:\n- [CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45728727395) — 27/27;\n- [Mobile packages](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45728727446) — 3/3;\n- [Docker](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45728727389) — 6/6;\n- [Remnawave live contract](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45728727383) — 6/6;\n- [audit](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45728727485), [load/security](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45728727382), [Dependabot queue](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/45728727390) — по 1/1.\n\nXCUITest сначала встретил известный runner-only `XCTFuture Code=1000` до первого теста, штатный узкий retry перезапустил чистый симулятор и подтвердил **4 passed, 0 failed, 0 skipped**. Артефакт `xcuitest-results-45728727395-1`, ID 15076919049, 18 756 байт.\n\nЖивой VPS и production-тома не затрагивались. Issue закрывается как выполненная; это не изменяет базовый реестр 217/657 без отдельной десятипунктной трассировки PASS.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7180163919/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

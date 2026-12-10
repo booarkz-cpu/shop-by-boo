@@ -1,0 +1,60 @@
+{
+  "number": 393,
+  "title": "Web apps: update Playwright, jsdom and lucide with three-surface regressions",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/393",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-20T04:51:31Z",
+  "updated_at": "2026-11-21T06:52:38Z",
+  "closed_at": "2026-11-21T06:52:38Z",
+  "body": "## Контекст\n\nИнвентаризация выполнена 20 ноября 2026 года на точном `main=e97f218d60126baf8652530aed9ee58b44801c46`. Сопоставлены `package.json` и фактические версии из lockfile для Lucy Admin web, пользовательского кабинета и Telegram Mini App.\n\n## Матрица\n\n| Компонент | Фактически установлено | Официальный npm stable | Лицензия | Действие |\n|---|---:|---:|---|---|\n| Next.js | 16.4.6 | 16.4.6 | MIT | актуально |\n| React / React DOM | 19.3.1 | 19.3.1 | MIT | актуально |\n| TypeScript | 7.0.2 | 7.0.2 | Apache-2.0 | актуально |\n| Tailwind CSS | lock 4.3.5 | 4.3.5 | MIT | актуально; диапазон manifest уже разрешает версию |\n| @playwright/test | 1.65.0 | 1.65.1 | Apache-2.0 | patch update |\n| jsdom | 31.0.0 | 31.0.1 | MIT | patch update |\n| lucide-react | 1.72.0 | 1.76.0 | ISC | minor update, визуальная регрессия обязательна |\n| @testing-library/react | 16.3.3 | 16.3.3 | MIT | актуально |\n\nОфициальные источники:\n- https://www.npmjs.com/package/next\n- https://www.npmjs.com/package/react\n- https://www.npmjs.com/package/typescript\n- https://www.npmjs.com/package/tailwindcss\n- https://www.npmjs.com/package/@playwright/test\n- https://www.npmjs.com/package/jsdom\n- https://www.npmjs.com/package/lucide-react\n- https://www.npmjs.com/package/@testing-library/react\n\nВерсии необходимо повторно проверить непосредственно перед реализацией: lucide публикуется часто; prerelease/canary/alpha не выбирать.\n\n## Границы приложений\n\n- Lucy Admin: собственный Next.js graph в `apps/lucy-admin/web`.\n- Кабинет: собственный Next.js graph в `apps/user-cabinet`.\n- Telegram Mini App не имеет отдельного runtime dependency graph: `apps/telegram-mini-app` делегирует build/typecheck кабинету с `NEXT_PUBLIC_SURFACE=miniapp`.\n- Telegram integration не использует npm-пакет SDK. `apps/user-cabinet/src/telegram.ts` — тонкая defensive wrapper над загружаемым Telegram `window.Telegram.WebApp`; все методы feature-checked через `isVersionAtLeast` и optional calls. Не добавлять стороннюю SDK-зависимость без реальной необходимости.\n\n## Реализация\n\n1. Обновить Playwright, jsdom и lucide-react до последних стабильных совместимых версий на момент PR.\n2. Обновить только соответствующие manifests/lockfiles; не создавать отдельный dependency graph Mini App.\n3. Для Playwright синхронизировать browser binaries/cache и проверить Chromium E2E.\n4. Для lucide проверить отсутствующие/переименованные exports и все icon imports.\n5. Проверить CSP static export после `csp-externalize.mjs`, отсутствие inline script/style ослаблений.\n6. Проверить Node 26 LTS и npm clean install через lockfile.\n\n## Приёмка\n\n- [ ] `npm ci`, typecheck и production static export успешны для Admin и Cabinet.\n- [ ] Mini App build выполнен из Cabinet с `NEXT_PUBLIC_SURFACE=miniapp`.\n- [ ] Playwright E2E проходит на точной версии browser binaries.\n- [ ] Кабинетские jsdom/component tests проходят.\n- [ ] Визуально/скриншотами проверены desktop/mobile Admin, Cabinet и Mini App, включая navigation icons, empty/error/loading states.\n- [ ] Telegram WebApp wrapper проверен с версиями до/после feature gates 6.1, 6.2, 7.7 и 7.10; ordinary browser остаётся безопасным no-op.\n- [ ] Лицензии/third-party notices синхронизированы, если это требуется реестром.\n- [ ] Полный CI PR и post-merge CI успешны на точных heads.\n- [ ] Реальный Telegram-клиент не заявляется проверенным без внешнего доказательства.\n\n## Gate\n\nТекущий post-merge Corgi Lusi CI остаётся красным из-за внешнего Maven-сбоя. До восстановления gate не открывать реализационный PR, не выполнять merge/release и не присваивать PASS.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 1,
+  "discussion": [
+    {
+      "id": 7038460789,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/393#issuecomment-7038460789",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T11:32:11Z",
+      "updated_at": "2026-11-20T11:32:11Z",
+      "author_association": "OWNER",
+      "body": "20 ноября upstream опубликовал `lucide-react 1.77.0`. Этот номер теперь кандидат для Lucy Admin Web и кабинета, из которого собирается Mini App. В проверенном lockfile обеих поверхностей пока 1.72.0. Playwright остаётся на целевом 1.65.1, jsdom — на 31.0.1. При обновлении нужно проверить используемые именованные экспорты и Chromium-снимки на тех же версиях browser binaries, что в lockfile.\n\n[GitHub release 1.77.0](https://github.com/lucide-icons/lucide/releases/tag/1.77.0) · [Пакет lucide-react в npm](https://www.npmjs.com/package/lucide-react?activeTab=code)",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7038460789/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

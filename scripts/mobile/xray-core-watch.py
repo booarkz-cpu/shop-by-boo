@@ -22,7 +22,7 @@ from check_release_changelog import COLUMNS, current_mobile_tag, gradle_version,
 AAR = ROOT / "scripts/mobile/build-xray-aar.sh"
 GRADLE = ROOT / "apps/vpn-client/android/app/build.gradle.kts"
 NOTES = ROOT / "docs/ru/new/ANDROID_CLIENT_APP.md"
-NOTICES = ROOT / "THIRD_PARTY_NOTICES.md"
+NOTICES = ROOT / "docs/THIRD_PARTY_NOTICES.md"
 SHOP = ROOT / "apps/vpn-shop/android/app/build.gradle.kts"
 ADMIN = ROOT / "apps/lucy-admin/android/app/build.gradle.kts"
 IOS = (
@@ -59,7 +59,7 @@ def set_commit(script: str, commit: str) -> str:
 def update_notice(notices: str, old: str, tag: str, commit: str) -> str:
     matches = list(NOTICE_PIN.finditer(notices))
     if len(matches) != 1 or matches[0].group(3) != old:
-        raise ValueError("THIRD_PARTY_NOTICES.md must name the current AndroidLibXrayLite commit exactly once")
+        raise ValueError("docs/THIRD_PARTY_NOTICES.md must name the current AndroidLibXrayLite commit exactly once")
     match = matches[0]
     new = f"{match[1]}`{tag}`{match[2]}`{commit}`"
     return notices[:match.start()] + new + notices[match.end():]
@@ -108,7 +108,7 @@ def family_update(old_client: tuple[str, int], new_client: tuple[str, int]) -> d
         p = ROOT / filename
         page = table_version(p.read_text(), family_label, old[0], new[0])
         files[p] = table_version(page, client_label, old_client[0], new_client[0])
-    overview = ROOT / "MOBILE.md"
+    overview = ROOT / "docs/MOBILE.md"
     page = overview.read_text()
     for label, before, after in (("VPN Shop", old, new), ("Lucy Admin", old, new), ("Корги Люси: клиент", old_client, new_client)):
         page = table_version(page, label, f"{before[0]} | {before[1]}", f"{after[0]} | {after[1]}")

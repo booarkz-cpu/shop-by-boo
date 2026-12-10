@@ -8,7 +8,7 @@ Current stable core: API, admin, cabinet/Mini App, bot, Support Pro and mobile s
 
 Real payments are open from the first start; an administrator can stop them with an emergency switch. A full end-to-end check on a separate APP_ENV=staging server (E2E v2) is optional. Full roadmap transfer and owner-signed APK/IPA are not complete. Stable is the release channel of the current core.
 
-[Current operator documentation (Russian)](../../DOCUMENTATION.md), [live settings](../ru/RUNTIME_SETTINGS_CURRENT.md), [SSH/Termius deployment](../ru/DEPLOYMENT_CURRENT.md), [update](../ru/WORKSPACE_UPGRADE.md), [backup](../ru/BACKUP_CURRENT.md), [referrals](../ru/REFERRALS_CURRENT.md), [mobile](../../MOBILE.md), [API](../API_ENDPOINTS.md), [license](../../LICENSE).
+[Current operator documentation (Russian)](../DOCUMENTATION.md), [live settings](../ru/RUNTIME_SETTINGS_CURRENT.md), [SSH/Termius deployment](../ru/DEPLOYMENT_CURRENT.md), [update](../ru/WORKSPACE_UPGRADE.md), [backup](../ru/BACKUP_CURRENT.md), [referrals](../ru/REFERRALS_CURRENT.md), [mobile](../MOBILE.md), [API](../API_ENDPOINTS.md), [license](../../LICENSE).
 
 To test locally: clone tag `v29.2.0` and run `bash scripts/test-up.sh`. Loopback ports: API 18080, admin 18081, cabinet 18082, Mini App 18083. The sandbox subscription does not provide a VPN tunnel.
 

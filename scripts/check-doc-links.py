@@ -9,7 +9,7 @@ reported but do not fail the run — rewriting a released note would falsify the
 
 * ``docs/archive`` — snapshots copied with flattened file names, so their relative links point at paths
   that never existed in that layout;
-* ``.github/release-v*.md`` — release notes of the v20/v21 line, whose referenced guides were moved
+* ``docs/archive/releases`` — release notes of the v20/v21 line, whose referenced guides were moved
   when the documentation was reorganised. The current release notes live in ``docs/ru/RELEASE_*.md``
   and are checked like every other live document.
 """

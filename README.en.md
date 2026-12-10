@@ -107,6 +107,8 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github
 | ![Customer account with a subscription overview](screenshots/storefront_user/03_overview.png) | ![Admin dashboard with shop metrics](screenshots/admin_panel/02_dashboard.png) |
 | Subscription, devices and payments | Sales, customers and support |
 
+[iPhone connection guide](docs/screenshots/cabinet/ios-connection.png) · [Language selection in Lucy Admin](docs/screenshots/admin/language-menu.png) · [Sign-in field help](docs/screenshots/admin/login-field-help.png).
+
 The web screens show demonstration data. [Full gallery with Russian captions](screenshots/README.md) · [Android client screens](screenshots/client).
 
 ## How the shop works
@@ -128,9 +130,9 @@ The runtime/API version is `21.5.1`. Distribution v29.1.0 uses shop migration `0
 | --- | --- |
 | Understand the deployment | [Architecture](docs/architecture/README.md) · [Docker services, networks and volumes](docs/architecture/CONTAINER_DIAGRAM.md) (Russian) |
 | Set up customer services | [Telegram and Mini App](docs/wiki/en/Telegram.md) · [Admin panel](docs/wiki/en/Admin.md) |
-| Diagnose an incident or review access | [Troubleshooting](docs/wiki/en/Troubleshooting.md) · [Security](docs/wiki/en/Security.md) · [Report a vulnerability](SECURITY.md) |
+| Diagnose an incident or review access | [Troubleshooting](docs/wiki/en/Troubleshooting.md) · [Security](docs/wiki/en/Security.md) · [Report a vulnerability](docs/SECURITY.md) |
 | Find an operator guide or check readiness | [English guides](docs/en/guides/README.md) · [Readiness criteria in Russian](docs/ru/MATRIX_COMPLETION_21_5_1.md) |
 
-The [Corgi Lusi VPN Shop Source License 2.9](LICENSE) covers use and distribution. [Third-party notices](THIRD_PARTY_NOTICES.md).
+The [Corgi Lusi VPN Shop Source License 2.9](LICENSE) covers use and distribution. [Third-party notices](docs/THIRD_PARTY_NOTICES.md).
 
 The code and documentation are published for study and demonstration. Operators are responsible for server security, customer data and compliance with local law.

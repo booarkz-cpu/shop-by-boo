@@ -1,0 +1,60 @@
+{
+  "number": 543,
+  "title": "Восстановить обработку очереди Dependabot после изменения политики GitHub Actions",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/543",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-02T23:38:57Z",
+  "updated_at": "2026-12-03T05:10:47Z",
+  "closed_at": "2026-12-03T05:10:47Z",
+  "body": "2 декабря 2026 года GitHub начал применять политику, ограничивающую `pull_request_target` в публичных репозиториях. Три последних события очереди для #542 завершились до старта первого задания. В аннотации GitHub прямо указал на политику событий. [Запуск с ошибкой](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46992629783) · [Документация GitHub](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target).\n\nВ основной ветке обработка того же реестра по `push` прошла успешно. Основной набор CI и нативные сборки выполняются отдельно. [Успешная сверка очереди в main](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46985862109).\n\n- [x] Установить причину по аннотации GitHub и проверить действующий путь через `push`.\n- [x] Подготовить изменение для обработки открытия, обновления, повторного открытия и закрытия PR из веток этого репозитория. Аудит PR получает право чтения. Задание очереди использует код из `main` и читает фактическое состояние PR через GitHub API. Запуск из `main`, расписание и ручная сверка сохранены.\n- [x] Статическая проверка обоих workflow прошла в actionlint 1.7.7. Прошли 33 теста конфигураций и все 88 тестов Node.js на исходной базе. Регрессионный тест воспроизвёл прежнюю конфигурацию до исправления.\n- [x] Принять исправление обычным защищённым PR и проверить на GitHub первый запуск, вызванный очередным событием PR. Записать ссылку на выполненное задание и результат сверки.\n\nСвязано с подготовкой выпуска #541.\n\nИсправление опубликовано в [ветке `fix/dependabot-queue-events`](https://github.com/booarkz-cpu/shop-by-boo/commit/85e85c6ac32b8cf18211eb54f947936292b01931). Приёмка на GitHub продолжается по действующей очереди. Следующий основной PR после #542 — мониторинг #544.\n\n### Приёмка 3 декабря 2026 года\n\n[PR #546](https://github.com/booarkz-cpu/shop-by-boo/pull/546) принят в основную ветку коммитом `d0b7b64c35aada86a1a8880f680d309582de870b`. Открытие [PR #548](https://github.com/booarkz-cpu/shop-by-boo/pull/548) запустило [аудит PR](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47040244590) на `5e4f9f72`. Через три секунды GitHub зарегистрировал событие `workflow_run` для очереди на принятой ревизии `main`. [Задание очереди](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47040250670/job/144026495154) выполнило все пять шагов. Сверка через GitHub API сохранила состояние в [коммите очереди](https://github.com/booarkz-cpu/shop-by-boo/commit/346add3e4c607a8731b30acf49f67688dd50fd53). Журнал сообщил `Actions: none`, что соответствует одному открытому обычному PR. Результат задания — `success`.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 1,
+  "discussion": [
+    {
+      "id": 7362579852,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/543#issuecomment-7362579852",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-02T23:54:58Z",
+      "updated_at": "2026-12-02T23:54:58Z",
+      "author_association": "OWNER",
+      "body": "Исправление очереди `85e85c6a` проверено вместе с текущими изменениями мониторинга `41ea6901` и повторной загрузки выпусков `24174f9b` поверх `main bcee591b`. Для воспроизведения взять вершину мониторинга, слить ветку издателей, пересобрать `docs/PROJECT_FILE_MAP.md` штатным генератором и затем слить ветку очереди. Итоговое дерево Git `26cd200a7aef839a296092379190674d75858330`.\n\n- Оба изменённых workflow прошли actionlint 1.7.7. Его официальный Linux-архив сверен с опубликованной SHA-256.\n- Успешны 107 тестов Node.js и 535 тестов Python, включая 18 вложенных проверок. Проверены карта проекта, ссылки и реестр из 657 требований.\n- Издатель дистрибутива запущен с пятью контрольными файлами коммита `bcee591b` и настоящим GitHub API с доступом на чтение. Три запроса GET подтвердили существующий `v28.161.0` из `a3d4b19b`, после чего издатель корректно пропустил повторную публикацию. Поиском релизов также подтверждены оба мобильных канала.\n\nПроверка GitHub-события по новой схеме предстоит после вливания workflow в основную ветку. [Текущий PR мониторинга](https://github.com/booarkz-cpu/shop-by-boo/pull/544) · [Очередь выпуска](https://github.com/booarkz-cpu/shop-by-boo/issues/541).",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7362579852/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

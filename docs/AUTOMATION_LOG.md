@@ -2,6 +2,57 @@
 
 Записи идут от новых к старым. Каждая содержит что сделано, чем проверено и что осталось.
 
+## 2026-12-08 — пачка из 27 несверенных требований
+
+- 11 требований перешли в PASS, 16 в PARTIAL. Счётчик PASS: 259 из 657. NOT_TESTED: 111.
+- Тест `tests/test_requirement_batch_registry_payments.py` проверяет реестр, чеклист, флаги релиза, sandbox вне production, отсутствие PAN/CVV и запрет второй попытки автопродления, пока первая не закрыта.
+- Живые списания не выполнялись. Отдельных таблиц Order и outbox по-прежнему нет.
+
+## 2026-12-08 — cryptography 51 после зелёного backend CI #606
+
+- cryptography 50.0.2 → 51.0.1 в магазине и Support Pro. Полный `python3 -m pytest tests` на 51.0.1 запускается локально после установки пакета. Android, Docker digest и Actions в этом изменении не трогаются.
+- Слитые ветки, уже содержащиеся в `main`, удаляются отдельно, если push разрешён. Неслитые ветки не удаляются.
+
+## 2026-12-08 — внешние блокировки и флаги готовности
+
+- REQ-GOV-0052: `PASS`. `docs/KNOWN_LIMITATIONS.md` собирается из реестра, `tests/test_state_tracking.py` требует каждый BLOCKED-идентификатор.
+- REQ-GOV-0053: `PARTIAL`. `release-manifest.template.json` держит четыре флага готовности ложными. Скрипт не оценивает силу доказательства.
+- Счётчик PASS: 248 из 657. Этот коммит ещё не влит: он пойдёт следующим PR после #606.
+
+## 2026-12-08 — патч FastAPI и Next.js
+
+- FastAPI 0.165.0 → 0.165.2 в `services/backend/requirements.txt` и `services/support-pro/requirements.txt`. Ограничение Starlette `>=1.6` совместимо с закреплённой 1.10.0. Обновлены `docs/TECH_STACK.md`, `docs/EXTERNAL_DEPENDENCIES.md`, `docs/THIRD_PARTY_NOTICES.md` и `tests/test_dependency_locks.py`.
+- Next.js 16.4.6 → 16.5.1 в кабинете и Lucy Admin Web, вместе с `package-lock.json`. React 19.3.1 уже был последним. `npm install --package-lock-only` сообщил 0 уязвимостей.
+- Cryptography 51.0.1 не ставилась: предыдущие PR Dependabot с 51.0.0 были закрыты, а локально полный набор backend-тестов здесь не запускается. aiogram 3.34.0 уже совпадает с текущим выпуском PyPI.
+
+## 2026-12-08 — документы из корня и архив заметок выпуска
+
+- 26 текущих Markdown из корня перенесены в `docs/` с починкой относительных ссылок. В корне остались `README.md`, `README.en.md`, `README.uk.md`, `CHANGELOG.md` и `CONTRIBUTING.md` (задача #599 оставляет руководство для участников в корне).
+- 45 заметок `.github/release-v20*.md`, `.github/release-v21*.md` и `.github/release-mobile-v2.14.1.md` перенесены в `docs/archive/releases/` без правки текста: это исторические записи, их старые ссылки по-прежнему не валят CI.
+- `backend/app/main.py`, `support-pro/README.txt` и `deploy/*.sh` не удалены. Это не копии кода. Старый установщик читает версию из `backend/app/main.py` и пишет секреты Support Pro в `support-pro/.env`; `deploy/*.sh` только вызывают `infrastructure/deployment/`. Удаление оборвёт обновление уже установленных серверов (`tests/test_layout_stage5.py`).
+- Проверено локально: `python3 scripts/check-doc-links.py` код 0, `python3 scripts/check-current-docs.py` код 0, `python3 scripts/audit/run_full_audit.py` код 0.
+- `scripts/generate-api-docs.py` снова указывает `[HTTP API](API_REFERENCE_RU.md)`: справочник лежит рядом с каталогом в `docs/`, а не в корне.
+- Массовая замена путей не меняет `docs/archive/`: 164 файла архива побайтно совпадают с `main`. Тесты `test_v311.py` и `test_v312.py` снова ищут в исторических текстах `INSTALL_STEPS.md`, а не `docs/INSTALL_STEPS.md`.
+
+## 2026-12-08 — процент покрытия и граница пустого PASS
+
+- REQ-GOV-0073: `PASS`. Процент PASS пишет реестр, открытые ID — матрица работ.
+- REQ-GOV-0069, REQ-GOV-0082, REQ-GOV-0091: `PARTIAL`. Нет файла — нет PASS; `ready` остаётся ложным, пока очередь не пуста. Ссылку на заглушку скрипт не ловит.
+- Счётчик PASS: 247 из 657. NOT_TESTED: 140. PARTIAL: 254.
+
+## 2026-12-08 — сводки состояния из реестра
+
+- Добавлен `scripts/audit/state_tracking.py`. Он пишет `docs/IMPLEMENTATION_STATUS.md`, `docs/MASTER_ROADMAP.md` и `docs/KNOWN_LIMITATIONS.md` только из `status.json` и входит в `run_full_audit.py`.
+- REQ-GOV-0001, REQ-GOV-0004, REQ-GOV-0005, REQ-GOV-0012, REQ-GOV-0054, REQ-GOV-0055, REQ-GOV-0084: `PASS`. Счётчик PASS: 246 из 657. NOT_TESTED: 144. Журнал этапов в `docs/ru/new/IMPLEMENTATION_STATUS.md` не переписывался: его счётчики от 16.11.2026.
+- Локально `python3 scripts/audit/run_full_audit.py` завершился с кодом 0; `python3 -m pytest tests/test_state_tracking.py tests/test_requirements_register.py tests/test_architecture_boundaries.py tests/test_full_audit.py` — 37 passed. Полный CI головы с этим коммитом ещё впереди.
+
+## 2026-12-08 — PR № 563: карта файлов, честный SLO и частичная граница служб
+
+- CI головы `b4abdcd7` падал до pytest: `scripts/generate-project-map.py --check` сообщал, что карта устарела. Autonomous audit падал по той же причине. Новые файлы `docs/SLO_BASELINE.md` и `scripts/audit/check_architecture.py` не были в `docs/PROJECT_FILE_MAP.md`.
+- Черновик SLO назначал 99,9 %, p95 500 мс, p99 1,5 с, RTO 1 час и расхождение часов 5 секунд. В решении владельца № 8 RTO — 4 часа, в `ops_alerts.py` часы — 60 секунд, процента доступности в коде нет. REQ-INFRA-0026 запрещает придумывать SLA. Документ переписан по коду и решению № 8; таблица измерений пустая.
+- REQ-DOC-0029: `PASS`. REQ-ARCH-0006: `PARTIAL` (проверка служб зелёная, общая база магазина не разделена). REQ-INFRA-0026: по-прежнему `BLOCKED_EXTERNAL`. Счётчик PASS: 239 из 657.
+- Локально: `python3 scripts/audit/run_full_audit.py` — код 0; `python3 scripts/check-doc-links.py` — код 0; `python3 -m pytest tests/test_architecture_boundaries.py tests/test_architecture_docs.py tests/test_requirements_register.py tests/test_project_matrices.py tests/test_full_audit.py`. Полный CI этой головы ещё не прогнан.
+
 ## 2026-12-03 — приёмка мобильных обновлений
 
 Клиент 1.10.3 (1103) опубликован 2 декабря. Три файла доступны в отдельном выпуске для Obtainium. Штатный издатель подтвердил соответствие APK мобильному комплекту. 3 декабря владелец подтвердил проверку физических устройств и подписей, после чего задача № 509 закрыта как выполненная. [Выпуск клиента](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/client-v1.10.3) · [Проверка канала](https://github.com/booarkz-cpu/shop-by-boo/issues/509#issuecomment-7336591358) · [Итоговая приёмка](https://github.com/booarkz-cpu/shop-by-boo/issues/509).

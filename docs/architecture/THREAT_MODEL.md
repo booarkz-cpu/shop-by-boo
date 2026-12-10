@@ -7,5 +7,5 @@
 Связанные документы:
 
 - [SECURITY_FINDINGS.md](../SECURITY_FINDINGS.md) — находки и их повторная проверка;
-- [SECURITY_MODEL_RU.md](../../SECURITY_MODEL_RU.md) — меры защиты подробно;
+- [SECURITY_MODEL_RU.md](../SECURITY_MODEL_RU.md) — меры защиты подробно;
 - [AUDIT_LOG_INTEGRITY.md](../AUDIT_LOG_INTEGRITY.md) — защита журнала действий.

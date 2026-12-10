@@ -2,7 +2,7 @@
 
 * LICENSE and mobile/LICENSE are the same text (the apps' sources carry the licence too);
 * every project the code names as its source — «after owner/repo», «(owner/repo, MIT)», «MIT, (c) …» — is listed in
-  THIRD_PARTY_NOTICES.md, so a new borrowing cannot slip in without its notice;
+  docs/THIRD_PARTY_NOTICES.md, so a new borrowing cannot slip in without its notice;
 * README and the notices name the same edition of the licence as LICENSE."""
 import re
 from pathlib import Path
@@ -28,22 +28,22 @@ def test_licence_copies_are_identical_and_edition_is_consistent():
     licence = (ROOT / "LICENSE").read_text()
     assert licence == (ROOT / "mobile/LICENSE").read_text()
     edition = re.search(r"Source License (\d+\.\d+)", licence).group(1)
-    for doc in ("README.md", "THIRD_PARTY_NOTICES.md"):
+    for doc in ("README.md", "docs/THIRD_PARTY_NOTICES.md"):
         assert f"Source License {edition}" in (ROOT / doc).read_text(), doc
     assert "только идеи" in licence and "Commons Clause" in licence and "AGPL-3.0" in licence
 
 
 def test_every_borrowed_project_has_a_notice():
-    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text().lower()
+    notices = (ROOT / "docs/THIRD_PARTY_NOTICES.md").read_text().lower()
     found = borrowed()
     assert found, "the scan finds the known borrowings"
     missing = sorted(name for name in found if name.split("/")[-1] not in notices)
-    assert not missing, f"no THIRD_PARTY_NOTICES.md entry for: {missing}"
+    assert not missing, f"no docs/THIRD_PARTY_NOTICES.md entry for: {missing}"
 
 
 def test_android_xray_provenance_is_consistent():
     build = (ROOT / "scripts/mobile/build-xray-aar.sh").read_text()
-    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text()
+    notices = (ROOT / "docs/THIRD_PARTY_NOTICES.md").read_text()
     client_doc = (ROOT / "docs/ru/new/ANDROID_CLIENT_APP.md").read_text()
 
     core = re.search(r'XRAY_AAR_COMMIT:-([0-9a-f]{40})', build)
@@ -61,7 +61,7 @@ def test_android_xray_provenance_is_consistent():
 
 def test_ios_framework_source_revisions_match_notices_and_matrix():
     build = (ROOT / "scripts/ios/build-tunnel-frameworks.sh").read_text()
-    docs = [(ROOT / path).read_text() for path in ("THIRD_PARTY_NOTICES.md", "docs/ru/new/VPN_ENGINE.md")]
+    docs = [(ROOT / path).read_text() for path in ("docs/THIRD_PARTY_NOTICES.md", "docs/ru/new/VPN_ENGINE.md")]
     for pin in ("LIBXRAY_COMMIT", "HEV_COMMIT"):
         match = re.search(rf"{pin}:-([0-9a-f]{{40}})", build)
         assert match, f"{pin} must default to a full upstream commit"

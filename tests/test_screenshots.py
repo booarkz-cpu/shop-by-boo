@@ -127,3 +127,32 @@ def test_inventory_counts_identical_tracked_frames_once_and_ignores_local_captur
     subprocess.run(["git", "add", "screenshots/new-client/home.png"], cwd=tmp_path, check=True)
     with pytest.raises(ValueError, match="Unclassified screenshot: screenshots/new-client/home.png"):
         render(tmp_path)
+
+
+@pytest.mark.parametrize("change", ["hash", "dimensions", "missing", "duplicate", "untracked"])
+def test_documented_capture_requires_matching_evidence(tmp_path, monkeypatch, change):
+    render = runpy.run_path(str(ROOT / "scripts/audit/check_screenshots.py"))["render"]
+    group = tmp_path / "docs/screenshots/admin"
+    group.mkdir(parents=True)
+    name = "login-field-help.png"
+    shutil.copyfile(ROOT / "docs/screenshots/admin" / name, group / name)
+    receipt = group.parent / "README.md"
+    original = (ROOT / "docs/screenshots/README.md").read_text()
+    row = next(line for line in original.splitlines() if line.startswith("| [admin/" + name))
+    receipt.write_text(row + "\n")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "docs/screenshots"], cwd=tmp_path, check=True)
+    monkeypatch.setitem(render.__globals__, "GROUPS", (
+        ("Admin", "docs/screenshots/admin/*.png", "docs/screenshots/README.md"),
+    ))
+    assert "390×844" in render(tmp_path)
+    broken = {
+        "hash": re.sub(r"`[a-f0-9]{64}`", "`" + "0" * 64 + "`", row),
+        "dimensions": row.replace("390 × 844", "844 × 390"),
+        "missing": "",
+        "duplicate": row + "\n" + row,
+        "untracked": row + "\n" + row.replace(name, "absent.png"),
+    }
+    receipt.write_text(broken[change] + "\n")
+    with pytest.raises(ValueError, match="capture metadata"):
+        render(tmp_path)
