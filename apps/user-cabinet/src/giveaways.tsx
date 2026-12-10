@@ -6,10 +6,10 @@ const labels:Record<string,string> = {open:'Участие открыто',sched
 export function Giveaways({request,reload}:{request:RequestFn;reload:()=>Promise<void>}) {
  const [rows,setRows]=useState<any[]>([]),[next,setNext]=useState<number|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
  const serial=useRef(0);
- async function load(after=0) {const n=++serial.current;setLoading(true);setError('');try {const d=await request('/api/me/giveaways?after='+after);if(n===serial.current){setRows(prev=>after?[...prev,...d.items]:d.items);setNext(d.next_after)}} catch(e:any){if(n===serial.current)setError(e.message)} finally {if(n===serial.current)setLoading(false)}}
+ async function load(after=0) {const n=++serial.current;setLoading(true);setError('');try {const d=await request('/api/me/giveaways?after='+after);if(n===serial.current){setRows(prev=>after?[...prev,...d.items]:d.items);setNext(d.next_after)}} catch(e){if(n===serial.current)setError(e instanceof Error && e.message ? e.message : 'Не удалось загрузить раздел')} finally {if(n===serial.current)setLoading(false)}}
  useEffect(()=>{load();return()=>{serial.current++}},[request]);
  return <section className="stack"><h2 className="section-title">Конкурсы и призы</h2><p>Участие бесплатно, один раз на аккаунт. Награда зачисляется на внутренний баланс магазина. Для участия подтвердите email.</p>
- {error&&<p role="alert" className="workspace-alert">{error}</p>}{!loading&&!rows.length&&<p>Опубликованных акций пока нет.</p>}
+ {error&&<p role="alert" className="workspace-alert">{error}</p>}{!loading&&!error&&!rows.length&&<p>Опубликованных акций пока нет.</p>}
  {rows.map(row=><GiveawayCard key={row.id} row={row} request={request} onDone={async updated=>{setRows(prev=>prev.map(r=>r.id===updated.id?updated:r));await reload().catch(()=>{})}}/>)}
  {loading&&<p role="status">Загрузка…</p>}<button className="btn-ghost" disabled={loading} onClick={()=>load()}>Обновить результаты</button>{next!=null&&<button className="btn-ghost" disabled={loading} onClick={()=>load(next)}>Показать ещё</button>}</section>
 }

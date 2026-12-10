@@ -24,3 +24,18 @@ it('keeps previous campaigns when loading a next page',async()=>{
  const request=fn().mockResolvedValueOnce({items:[row],next_after:1}).mockResolvedValueOnce({items:[{...row,id:2,title:'Next'}],next_after:null});
  render(<Giveaways request={request} reload={fn()}/>);await screen.findByText('Prize wheel');fireEvent.click(screen.getByText('Показать ещё'));await screen.findByText('Next');expect(screen.getByText('Prize wheel')).to.be.ok;
 });
+
+it('announces an empty campaign list only after a successful refresh', async () => {
+  let attempts = 0;
+  const request = async () => {
+    if (++attempts === 1) throw Error('Нет связи');
+    return {items: [], next_after: null};
+  };
+  render(<Giveaways request={request} reload={async () => {}}/>);
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Опубликованных акций пока нет.')).to.be.null;
+  fireEvent.click(screen.getByRole('button', {name:'Обновить результаты'}));
+  await screen.findByText('Опубликованных акций пока нет.');
+  expect(screen.queryByRole('alert')).to.be.null;
+  expect(attempts).to.equal(2);
+});
