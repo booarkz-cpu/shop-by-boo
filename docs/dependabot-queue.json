@@ -1,19 +1,7 @@
 {
   "schema": 2,
   "updatedAt": "2026-12-10T23:30:36.364Z",
-  "active": {
-    "number": 575,
-    "ref": "dependabot/gradle/apps/vpn-client/android/android-client-minor-abee22dd5c",
-    "sha": "1af171f1b2e754c5aca3857c9e572c6626617896",
-    "title": "build(deps): bump the android-client-minor group in /apps/vpn-client/android with 4 updates",
-    "ecosystem": "gradle",
-    "security": false,
-    "createdAt": "2026-12-07T03:34:46Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "active": null,
   "deferred": [
     {
       "number": 564,
@@ -114,6 +102,19 @@
       "ecosystem": "gradle",
       "security": false,
       "createdAt": "2026-12-07T03:33:57Z",
+      "status": "manual-transfer",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+    },
+    {
+      "number": 575,
+      "ref": "dependabot/gradle/apps/vpn-client/android/android-client-minor-abee22dd5c",
+      "sha": "1af171f1b2e754c5aca3857c9e572c6626617896",
+      "title": "build(deps): bump the android-client-minor group in /apps/vpn-client/android with 4 updates",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-07T03:34:46Z",
       "status": "manual-transfer",
       "attempts": 0,
       "conflicts": 0,
@@ -903,6 +904,13 @@
       "action": "reopen-requested",
       "number": 575,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-10T23:30:36.364Z",
+      "action": "reopen-refused",
+      "number": 575,
+      "sha": "1af171f1b2e754c5aca3857c9e572c6626617896",
+      "status": "manual-transfer"
     }
   ]
 }
