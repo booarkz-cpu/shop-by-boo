@@ -97,3 +97,26 @@ for (const [language, button, message] of [
     }
   });
 }
+
+it('keeps a confirmed entry when an older refresh finishes afterwards', async () => {
+  let finishRefresh!: (value: unknown) => void;
+  const olderSnapshot = new Promise(resolve => {finishRefresh = resolve;});
+  const awarded = {...row, entry_count:1, my_entry:{outcome:'won', reward_amount:'5'}};
+  const page = (items: unknown[]) => ({items, next_after:null});
+  const request = fn()
+    .mockResolvedValueOnce(page([row]))
+    .mockReturnValueOnce(olderSnapshot)
+    .mockResolvedValueOnce(awarded)
+    .mockResolvedValueOnce(page([{...awarded, title:'Updated campaign'}]));
+  render(<Giveaways request={request} reload={async()=>{}}/>);
+  const enter = await screen.findByRole('button', {name:'Получить результат колеса'});
+  fireEvent.click(screen.getByRole('button', {name:'Обновить результаты'}));
+  fireEvent.click(enter);
+  await screen.findByText('Вы выиграли · начислено 5 RUB');
+  finishRefresh(page([row, {...row, id:2, title:'Second campaign', phase:'closed'}]));
+  await screen.findByText('Second campaign');
+  expect(screen.queryByText('Вы выиграли · начислено 5 RUB')).to.be.ok;
+  expect(screen.queryByRole('button', {name:'Получить результат колеса'})).to.be.null;
+  fireEvent.click(screen.getByRole('button', {name:'Обновить результаты'}));
+  await screen.findByText('Updated campaign');
+});
