@@ -3,6 +3,7 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn, restoreAllMocks} from "@vitest/spy";
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {FeedbackPrompt} from "./feedback";
 import {Workspace} from "./workspace";
 afterEach(()=>{cleanup();restoreAllMocks()});
 const base={reload:async()=>{},plans:[{id:3,name:"Месяц",price:100}],provider:"yookassa",providers:["yookassa","rollypay","platega"],currency:"RUB",api:""};
@@ -43,4 +44,34 @@ it("opens a support conversation and retries the same follow-up safely",async()=
  const input=screen.getByLabelText("Ответ в обращение #4");fireEvent.change(input,{target:{value:"Нужна ещё помощь"}});fireEvent.click(screen.getByRole("button",{name:"Отправить сообщение"}));await screen.findByText("Связь потеряна");
  expect((input as HTMLTextAreaElement).value).to.equal("Нужна ещё помощь");await waitFor(()=>expect((screen.getByRole("button",{name:"Отправить сообщение"}) as HTMLButtonElement).disabled).to.equal(false));fireEvent.click(screen.getByRole("button",{name:"Отправить сообщение"}));await screen.findByText("Ожидает ответа поддержки");
  const calls=request.mock.calls.filter(([p,o])=>p.endsWith("messages")&&o?.method==="POST");expect(calls).to.have.lengthOf(2);expect((calls[0][1]!.headers as any)["Idempotency-Key"]).to.equal((calls[1][1]!.headers as any)["Idempotency-Key"]);expect(JSON.parse(String(calls[1][1]!.body))).to.deep.equal({message:"Нужна ещё помощь",attachment_ids:[]});expect((screen.getByLabelText("Ответ в обращение #4") as HTMLTextAreaElement).value).to.equal("");
+});
+
+it("keeps a failed rating editable and prevents extra submissions through the refresh", async () => {
+  const snapshot = {tickets: [{id: 42, subject: "Support"}], nps: true};
+  let posts = 0;
+  let finishRefresh!: () => void;
+  const refresh = new Promise<typeof snapshot>(resolve => { finishRefresh = () => resolve(snapshot); });
+  const request = async (_path: string, opts?: RequestInit) => {
+    if (opts?.method !== "POST") return posts ? refresh : snapshot;
+    posts++;
+    if (posts === 1) throw new Error("Temporary error");
+    return {};
+  };
+  render(<FeedbackPrompt request={request}/>);
+  const score = await screen.findByRole("button", {name: "Оценка 5 из 5"});
+  const comment = screen.getByRole("textbox") as HTMLTextAreaElement;
+  fireEvent.change(comment, {target: {value: "Keep on retry"}});
+  fireEvent.click(score);
+  await screen.findByText("Temporary error");
+  expect(comment.value).to.equal("Keep on retry");
+  fireEvent.click(score);
+  await screen.findByText("Спасибо за оценку!");
+  const other = screen.getByRole("button", {name: "Оценка 0 из 10"}) as HTMLButtonElement;
+  try {
+    fireEvent.click(other);
+    expect(posts).to.equal(2);
+    expect(other.disabled).to.equal(true);
+    expect(comment.disabled).to.equal(true);
+  } finally { finishRefresh(); }
+  await waitFor(() => expect(other.disabled).to.equal(false));
 });
