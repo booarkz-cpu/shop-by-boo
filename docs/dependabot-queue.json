@@ -1,10 +1,10 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-10T18:31:23.678Z",
+  "updatedAt": "2026-12-10T18:37:00.106Z",
   "active": {
     "number": 573,
     "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-d7b9b8311a",
-    "sha": "dbfce36991b103966ccb59c058ba6ef376f0fc5c",
+    "sha": "9b3f961f1fab4bbc1ae73a99f2d444ab0f1eb1d1",
     "title": "build(deps): bump the android-user-minor group in /apps/vpn-shop/android with 5 updates",
     "ecosystem": "gradle",
     "security": false,
@@ -12,14 +12,7 @@
     "status": "active",
     "attempts": 0,
     "conflicts": 0,
-    "note": "deferred while another pull request is open",
-    "retry": {
-      "runId": 47743179215,
-      "runNumber": 2089,
-      "runAttempt": 1,
-      "phase": "accepted",
-      "requestedAt": "2026-12-10T18:31:23.678Z"
-    }
+    "note": ""
   },
   "deferred": [
     {
