@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-10T09:52:23.307Z",
-  "active": null,
+  "updatedAt": "2026-12-10T10:24:31.664Z",
+  "active": {
+    "number": 569,
+    "ref": "dependabot/pip/services/support-pro/cryptography-51.0.0",
+    "sha": "25b76c24e104ebb6e465ddde0b943a1b78b101a7",
+    "title": "build(deps): bump cryptography from 50.0.2 to 51.0.0 in /services/support-pro",
+    "ecosystem": "pip",
+    "security": false,
+    "createdAt": "2026-12-07T03:29:11Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 564,
@@ -67,19 +79,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 569,
-      "ref": "dependabot/pip/services/support-pro/cryptography-51.0.0",
-      "sha": "25b76c24e104ebb6e465ddde0b943a1b78b101a7",
-      "title": "build(deps): bump cryptography from 50.0.2 to 51.0.0 in /services/support-pro",
-      "ecosystem": "pip",
-      "security": false,
-      "createdAt": "2026-12-07T03:29:11Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 570,
@@ -776,6 +775,12 @@
       "action": "keep",
       "number": 569,
       "reason": "recorded candidate retained while another pull request is open"
+    },
+    {
+      "at": "2026-12-10T10:24:31.664Z",
+      "action": "reopen-requested",
+      "number": 569,
+      "reason": "promoted"
     }
   ]
 }
