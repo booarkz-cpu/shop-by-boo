@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2877**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2878**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2532,6 +2532,7 @@
 | [tests/live/test_remnawave_live.py](../tests/live/test_remnawave_live.py) | Проверки |
 | [tests/live/test_telegram_live.py](../tests/live/test_telegram_live.py) | Проверки |
 | [tests/live/test_tinyauth_live.py](../tests/live/test_tinyauth_live.py) | Проверки |
+| [tests/load/bench_survey_page.py](../tests/load/bench_survey_page.py) | Проверки |
 | [tests/load/live.js](../tests/load/live.js) | Проверки |
 | [tests/load/shop.js](../tests/load/shop.js) | Проверки |
 | [tests/main_source.py](../tests/main_source.py) | Проверки |
