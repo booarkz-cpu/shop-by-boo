@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {serverDate} from "./dates";
 import {translate,useLang} from "./i18n";
 type RequestFn = (path:string, options?:RequestInit)=>Promise<any>;
@@ -48,7 +48,7 @@ export function GiveawayCard({row,request,onDone}:{key?:number;row:any;request:R
  const [busy,setBusy]=useState(false),[error,setError]=useState('');const locked=useRef(false);
  const resultRef=useRef<HTMLParagraphElement>(null);
  const returnFocus=useRef(false);
- useEffect(()=>{
+ useLayoutEffect(()=>{
    if(!row.my_entry || !returnFocus.current)return;
    returnFocus.current=false;
    if(document.activeElement===document.body)resultRef.current?.focus();
