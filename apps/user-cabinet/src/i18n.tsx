@@ -3,6 +3,13 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Оцените ответ по обращению #{id}": "Rate the reply to ticket #{id}",
+  "Оценка {score} из {max}": "Rating {score} out of {max}",
+  "Порекомендуете нас другу?": "Would you recommend us to a friend?",
+  "0 — точно нет, 10 — обязательно.": "0 means definitely not, 10 means definitely yes.",
+  "Комментарий (необязательно)": "Comment (optional)",
+  "Спасибо за оценку!": "Thank you for your rating!",
+  "Не получилось сохранить оценку": "Could not save your rating",
   "Шаги подключения": "Connection steps",
   "Платформа": "Platform",
   "Установите приложение": "Install the app",
@@ -135,6 +142,13 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Оцените ответ по обращению #{id}": "Оцініть відповідь на звернення №{id}",
+  "Оценка {score} из {max}": "Оцінка {score} з {max}",
+  "Порекомендуете нас другу?": "Чи порекомендуєте ви нас другу?",
+  "0 — точно нет, 10 — обязательно.": "0 — точно ні, 10 — обов’язково.",
+  "Комментарий (необязательно)": "Коментар (необов’язково)",
+  "Спасибо за оценку!": "Дякуємо за оцінку!",
+  "Не получилось сохранить оценку": "Не вдалося зберегти оцінку",
   "Шаги подключения": "Кроки підключення",
   "Платформа": "Платформа",
   "Установите приложение": "Установіть застосунок",
