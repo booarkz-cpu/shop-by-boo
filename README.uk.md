@@ -107,6 +107,8 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github
 | ![Особистий кабінет з оглядом підписки](screenshots/storefront_user/03_overview.png) | ![Головна сторінка адмінпанелі з показниками магазину](screenshots/admin_panel/02_dashboard.png) |
 | Підписка, пристрої та платежі | Продажі, клієнти та звернення |
 
+[Підключення з iPhone](docs/screenshots/cabinet/ios-connection.png) · [Вибір мови в Lucy Admin](docs/screenshots/admin/language-menu.png) · [Підказка під час входу](docs/screenshots/admin/login-field-help.png).
+
 Вебінтерфейси показано на демонстраційних даних. [Галерея з підписами російською](screenshots/README.md) · [Екрани Android-клієнта](screenshots/client).
 
 ## Як влаштовано магазин

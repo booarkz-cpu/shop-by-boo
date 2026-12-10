@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2847**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2852**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -111,6 +111,7 @@
 | [apps/lucy-admin/web/e2e/control-center.spec.ts](../apps/lucy-admin/web/e2e/control-center.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/csv-export.spec.ts](../apps/lucy-admin/web/e2e/csv-export.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/customer-operations.spec.ts](../apps/lucy-admin/web/e2e/customer-operations.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/documentation-capture.ts](../apps/lucy-admin/web/e2e/documentation-capture.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/documents-banner.spec.ts](../apps/lucy-admin/web/e2e/documents-banner.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/domains-portal.spec.ts](../apps/lucy-admin/web/e2e/domains-portal.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/ecosystem-updates.spec.ts](../apps/lucy-admin/web/e2e/ecosystem-updates.spec.ts) | Приложения |
@@ -1509,6 +1510,10 @@
 | [docs/ru/steps/04-payments.md](../docs/ru/steps/04-payments.md) | Документация |
 | [docs/ru/steps/05-operations.md](../docs/ru/steps/05-operations.md) | Документация |
 | [docs/ru/steps/README.md](../docs/ru/steps/README.md) | Документация |
+| [docs/screenshots/README.md](../docs/screenshots/README.md) | Документация |
+| [docs/screenshots/admin/language-menu.png](../docs/screenshots/admin/language-menu.png) | Документация |
+| [docs/screenshots/admin/login-field-help.png](../docs/screenshots/admin/login-field-help.png) | Документация |
+| [docs/screenshots/cabinet/ios-connection.png](../docs/screenshots/cabinet/ios-connection.png) | Документация |
 | [docs/templates/RELEASE_CHANGELOG_TEMPLATE.md](../docs/templates/RELEASE_CHANGELOG_TEMPLATE.md) | Документация |
 | [docs/uk/DEPLOYMENT.md](../docs/uk/DEPLOYMENT.md) | Документация |
 | [docs/uk/DOCUMENTATION.md](../docs/uk/DOCUMENTATION.md) | Документация |
