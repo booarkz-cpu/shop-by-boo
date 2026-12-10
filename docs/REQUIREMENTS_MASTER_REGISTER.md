@@ -16,11 +16,11 @@
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
 | `PASS` | 271 | Проверено, доказательство указано |
-| `PARTIAL` | 312 | Сделано частично, остаток описан |
+| `PARTIAL` | 313 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 13 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
-| `NOT_TESTED` | 59 | Ещё не сверено с кодом |
+| `NOT_TESTED` | 58 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -41,7 +41,7 @@
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 |
 | Документация | 38 | 31 | 7 | 0 | 0 |
-| Аудит, тесты, скриншоты | 69 | 28 | 22 | 0 | 19 |
+| Аудит, тесты, скриншоты | 69 | 28 | 23 | 0 | 18 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 |
 | Архитектура | 20 | 12 | 8 | 0 | 0 |
 | Производительность и стоимость | 7 | 1 | 5 | 0 | 0 |
@@ -4912,9 +4912,11 @@
 
 > Android lifecycle; разрешения; VPNService; сеть Wi-Fi/mobile switching; reconnect; sleep/wake; low battery; PIN; biometric unavailable; biometric cancelled; lock/unlock; обновление подписки; импорт повреждённого профиля; несколько профилей; split tunneling; app crash recovery.
 
-### REQ-QA-0041 — `NOT_TESTED`
+### REQ-QA-0041 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Expanded Test Matrix → Ui (строка 1528). Продукт: Все три.
+- Доказательство: `apps/user-cabinet/src/giveaways.test.tsx`; `apps/user-cabinet/src/surveys.test.tsx`; `docs/ACCESSIBILITY_AUDIT.md`.
+- Примечание: Для кабинета проверены состояния списка и карточки розыгрыша, пагинация, локализованные результаты и фокус при валидации опроса. Остаются полная матрица маршрутов и ролей всех трёх продуктов, браузеры и устройства.
 
 > Каждый экран desktop/mobile; все кнопки; формы; empty state; loading; error; success; permissions; RBAC; pagination; filters; dialogs; keyboard; safe areas; accessibility.
 

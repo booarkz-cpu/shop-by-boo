@@ -27,6 +27,18 @@
   "en": "Use your compatible VPN client and import the subscription URL.",
   "uk": "Використайте сумісний VPN-клієнт і імпортуйте посилання підписки."
  },
+ "{amount} {currency} · вероятность {odds}%": {
+  "en": "{amount} {currency} · chance {odds}%",
+  "uk": "{amount} {currency} · імовірність {odds}%"
+ },
+ "{count}/{max} участников": {
+  "en": "Participants: {count}/{max}",
+  "uk": "Учасників: {count}/{max}"
+ },
+ "Аккаунт недоступен": {
+  "en": "This account is unavailable.",
+  "uk": "Цей обліковий запис недоступний."
+ },
  "Активирована": {
   "en": "Redeemed",
   "uk": ""
@@ -51,9 +63,25 @@
   "en": "Active sessions",
   "uk": ""
  },
+ "Акция ещё не началась, завершена или достигла лимита": {
+  "en": "This promotion has not started yet, has ended, or has reached its entry limit.",
+  "uk": "Акція ще не почалася, уже завершилася або досягла ліміту учасників."
+ },
+ "Акция закрыта": {
+  "en": "Promotion closed",
+  "uk": "Акцію закрито"
+ },
+ "Акция не найдена": {
+  "en": "Promotion not found.",
+  "uk": "Акцію не знайдено."
+ },
  "Баланс кошелька": {
   "en": "Wallet balance",
   "uk": "Баланс гаманця"
+ },
+ "Без награды": {
+  "en": "No prize",
+  "uk": "Без винагороди"
  },
  "Безлимит": {
   "en": "Unlimited",
@@ -70,6 +98,14 @@
  "Бесплатно": {
   "en": "Free",
   "uk": "Безкоштовно"
+ },
+ "Бюджет акции исчерпан": {
+  "en": "The promotion’s reward budget has been used up.",
+  "uk": "Бюджет винагород цієї акції вичерпано."
+ },
+ "Валюта награды недоступна": {
+  "en": "The reward currency is unavailable.",
+  "uk": "Валюта винагороди недоступна."
  },
  "Ваш код приглашения": {
   "en": "Your referral code",
@@ -118,6 +154,14 @@
  "Вы": {
   "en": "You",
   "uk": ""
+ },
+ "Вы выиграли": {
+  "en": "You won",
+  "uk": "Ви виграли"
+ },
+ "Вы участвуете": {
+  "en": "You have entered",
+  "uk": "Ви берете участь"
  },
  "Выберите сервер и включите соединение. Обновляйте подписку в клиенте после продления.": {
   "en": "Choose a server and connect. Refresh the subscription in your app after renewal.",
@@ -171,6 +215,14 @@
   "en": "For an account without a password, leave this empty and use a recent sign-in.",
   "uk": ""
  },
+ "Для участия нужна действующая подписка": {
+  "en": "You need an active subscription to enter.",
+  "uk": "Для участі потрібна чинна підписка."
+ },
+ "До {date}": {
+  "en": "Ends {date}",
+  "uk": "До {date}"
+ },
  "Добавьте подписку": {
   "en": "Add your subscription",
   "uk": "Додайте підписку"
@@ -178,6 +230,10 @@
  "Добро пожаловать": {
   "en": "Welcome",
   "uk": "Ласкаво просимо"
+ },
+ "Доступ ограничен": {
+  "en": "Access is restricted.",
+  "uk": "Доступ обмежено."
  },
  "Доступен": {
   "en": "Open",
@@ -283,9 +339,17 @@
   "en": "Card code",
   "uk": ""
  },
+ "Колесо призов": {
+  "en": "Prize wheel",
+  "uk": "Колесо призів"
+ },
  "Комментарий (необязательно)": {
   "en": "Comment (optional)",
   "uk": "Коментар (необов’язково)"
+ },
+ "Конкурсы и призы": {
+  "en": "Contests and prizes",
+  "uk": "Конкурси та призи"
  },
  "Конструктор тарифов": {
   "en": "Plan builder",
@@ -315,6 +379,10 @@
   "en": "Buy as a gift",
   "uk": ""
  },
+ "Лимит участников": {
+  "en": "Entry limit reached",
+  "uk": "Досягнуто ліміту учасників"
+ },
  "Личный кабинет": {
   "en": "Account",
   "uk": "Особистий кабінет"
@@ -322,6 +390,10 @@
  "Магазин VPN": {
   "en": "VPN shop",
   "uk": "Магазин VPN"
+ },
+ "Магазин на обслуживании": {
+  "en": "The store is undergoing maintenance.",
+  "uk": "У магазині тривають технічні роботи."
  },
  "Мои выплаты": {
   "en": "My withdrawals",
@@ -339,9 +411,17 @@
   "en": "My subscription",
   "uk": ""
  },
+ "Награда уже зафиксирована; требуется сверка": {
+  "en": "The reward has already been recorded and needs to be checked.",
+  "uk": "Винагороду вже зареєстровано, потрібна звірка."
+ },
  "Награда: {amount} {currency} на баланс магазина.": {
   "en": "Reward: {amount} {currency} in store credit.",
   "uk": "Винагорода: {amount} {currency} на баланс магазину."
+ },
+ "Награду определяет сервер. Повтор запроса возвращает тот же результат.": {
+  "en": "The server determines the reward. Retrying returns the same result.",
+  "uk": "Винагороду визначає сервер. Повторний запит повертає той самий результат."
  },
  "Найти": {
   "en": "Search",
@@ -419,6 +499,10 @@
   "en": "Reload data",
   "uk": ""
  },
+ "Обновить результаты": {
+  "en": "Refresh results",
+  "uk": "Оновити результати"
+ },
  "Обращения клиентов": {
   "en": "Customer requests",
   "uk": ""
@@ -474,6 +558,10 @@
  "Опросы": {
   "en": "Surveys",
   "uk": "Опитування"
+ },
+ "Опубликованных акций пока нет.": {
+  "en": "There are no published promotions yet.",
+  "uk": "Опублікованих акцій поки немає."
  },
  "Опубликованных опросов пока нет.": {
   "en": "There are no published surveys yet.",
@@ -543,6 +631,10 @@
   "en": "Send message",
   "uk": ""
  },
+ "Отправка…": {
+  "en": "Submitting…",
+  "uk": "Надсилання…"
+ },
  "Офлайн": {
   "en": "Offline",
   "uk": "Офлайн"
@@ -582,6 +674,10 @@
  "Платёжные агенты": {
   "en": "Payment agents",
   "uk": ""
+ },
+ "Победителей: не более {count}. Награда каждому: {amount} {currency}. После окончания оператор проведёт один розыгрыш среди доступных аккаунтов.": {
+  "en": "Up to {count} winners. Each receives {amount} {currency}. After entries close, the operator holds one draw among eligible accounts.",
+  "uk": "Переможців: до {count}. Винагорода кожному: {amount} {currency}. Після завершення оператор проведе один розіграш серед учасників, які відповідають умовам."
  },
  "Повторить загрузку": {
   "en": "Retry",
@@ -634,6 +730,10 @@
  "Показать план переноса": {
   "en": "Show transfer plan",
   "uk": ""
+ },
+ "Получить результат колеса": {
+  "en": "Spin the prize wheel",
+  "uk": "Крутити колесо призів"
  },
  "Пользователи VPN": {
   "en": "VPN users",
@@ -731,6 +831,10 @@
   "en": "Resolved",
   "uk": ""
  },
+ "Розыгрыш завершён": {
+  "en": "Draw complete",
+  "uk": "Розіграш завершено"
+ },
  "Роли и администраторы": {
   "en": "Roles and administrators",
   "uk": ""
@@ -783,6 +887,10 @@
   "en": "Copy the link or scan the QR code, then import the profile from the clipboard.",
   "uk": "Скопіюйте посилання або відскануйте QR-код, а потім імпортуйте профіль із буфера обміну."
  },
+ "Скоро": {
+  "en": "Coming soon",
+  "uk": "Незабаром"
+ },
  "Скоро начнётся": {
   "en": "Starts soon",
   "uk": "Скоро почнеться"
@@ -790,6 +898,10 @@
  "Сменить язык": {
   "en": "Change language",
   "uk": "Змінити мову"
+ },
+ "Сначала подтвердите email": {
+  "en": "Verify your email before entering.",
+  "uk": "Підтвердьте електронну адресу, щоб взяти участь."
  },
  "Сначала создайте код в аккаунте, данные которого нужно перенести. Затем войдите в основной аккаунт, вставьте код и проверьте план переноса. Запись выполняется только после подтверждения обеих сторон.": {
   "en": "First create a code in the account whose data you want to transfer. Then sign in to the primary account, paste the code, and review the transfer plan. Nothing is written until both sides are confirmed.",
@@ -967,6 +1079,26 @@
   "en": "Devices",
   "uk": "Пристрої"
  },
+ "Участвовать бесплатно": {
+  "en": "Enter for free",
+  "uk": "Взяти участь безкоштовно"
+ },
+ "Участие бесплатно, один раз на аккаунт. Награда зачисляется на внутренний баланс магазина. Для участия подтвердите email.": {
+  "en": "Entry is free and limited to once per account. Rewards are credited to your store balance. Verify your email to enter.",
+  "uk": "Участь безкоштовна, один раз на обліковий запис. Винагороду зараховують на баланс магазину. Для участі підтвердьте електронну пошту."
+ },
+ "Участие завершено": {
+  "en": "Entries closed",
+  "uk": "Участь завершено"
+ },
+ "Участие недоступно": {
+  "en": "Ineligible",
+  "uk": "Участь недоступна"
+ },
+ "Участие открыто": {
+  "en": "Open for entries",
+  "uk": "Участь відкрита"
+ },
  "Функции и модули": {
   "en": "Features and modules",
   "uk": ""
@@ -1014,6 +1146,14 @@
  "или": {
   "en": "or",
   "uk": "або"
+ },
+ "начислено {amount} {currency}": {
+  "en": "credited {amount} {currency}",
+  "uk": "нараховано {amount} {currency}"
+ },
+ "нужна действующая подписка": {
+  "en": "active subscription required",
+  "uk": "потрібна чинна підписка"
  },
  "ответов": {
   "en": "responses",
