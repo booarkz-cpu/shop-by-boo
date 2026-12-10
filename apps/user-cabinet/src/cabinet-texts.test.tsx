@@ -4,7 +4,8 @@ import {createRoot} from "react-dom/client";
 import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {spyOn, restoreAllMocks} from "@vitest/spy";
-import {DomLocalizer, LangProvider, setOverrides, translate} from "./i18n";
+import {DomLocalizer, LangProvider, setOverrides, translate, useLang} from "./i18n";
+import {Connection} from "./connection";
 
 afterEach(() => { setOverrides({}); restoreAllMocks(); localStorage.clear(); });
 
@@ -42,4 +43,39 @@ it("loads the owner's texts once and shows them on the page; without them the pa
   });
   expect(host.querySelector("h1")?.textContent).to.equal("Личный кабинет");
   await act(async () => { second.unmount(); });
+});
+
+it("updates the connection steps and subscription QR description when the language changes", async () => {
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  localStorage.setItem("rw_lang", "en");
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  function Guide() {
+    const {lang, setLang} = useLang();
+    return <DomLocalizer>
+      <button id="switch-locale" onClick={() => setLang(lang === "en" ? "uk" : "ru")}>Switch</button>
+      <Connection subUrl="https://example.test/subscription" api="" copied={false} onCopy={() => {}}
+        platform="ios" platformKeys={["ios"]} labels={{ios: "iOS"}} onPlatform={() => {}}
+        guideText="Установите совместимый VPN-клиент из App Store, импортируйте ссылку подписки и подключитесь."
+        goPlans={() => {}} />
+    </DomLocalizer>;
+  }
+  try {
+    await act(async () => { root.render(<LangProvider><Guide /></LangProvider>); });
+    for (const [steps, first, qr, fallback] of [
+      ["Connection steps", "Install the app", "Your subscription QR code", "Install a compatible"],
+      ["Кроки підключення", "Установіть застосунок", "QR-код вашої підписки", "Встановіть сумісний"],
+      ["Шаги подключения", "Установите приложение", "QR-код вашей подписки", "Установите совместимый"],
+    ]) {
+      expect(host.querySelector("ol")?.getAttribute("aria-label")).to.equal(steps);
+      expect(host.querySelector("li strong")?.textContent).to.equal(first);
+      expect(host.querySelector("img")?.alt).to.equal(qr);
+      expect(host.querySelector(".platform-guide")?.textContent).to.include(fallback);
+      if (steps !== "Шаги подключения") {
+        await act(async () => { host.querySelector<HTMLButtonElement>("#switch-locale")!.click(); });
+      }
+    }
+  } finally {
+    await act(async () => { root.unmount(); });
+  }
 });
