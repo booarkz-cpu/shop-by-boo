@@ -151,6 +151,30 @@ def test_synthetic_runner_failure_requires_a_matching_log(tmp_path, accessibilit
     assert bool(result.stdout.strip()) == allowed
 
 
+@pytest.mark.parametrize(("log", "allowed"), [
+    ("\t" + RUNNER_KILLED, True),
+    (RUNNER_KILLED.replace("27690", "27691"), False),
+    (RUNNER_KILLED.replace("signal kill", "signal segv"), False),
+    (RUNNER_KILLED.replace("before establishing", "after establishing"), False),
+    ("Failed to launch", False),
+    (RUNNER_KILLED + "\nTest Case '-[UITests testLogin]' started.", False),
+])
+def test_preconnection_runner_kill_requires_matching_summary_and_log(tmp_path, accessibility_runner_summary,
+                                                                    log, allowed):
+    runner = "VpnShopUserUITests-Runner (27690) encountered an error"
+    accessibility_runner_summary["testFailures"][0].update(
+        testName=runner, testIdentifierString=runner,
+        failureText=RUNNER_KILLED.removeprefix(runner + " (").removesuffix(")"),
+    )
+    bundle = tmp_path / "first.xcresult"
+    Path(f"{bundle}.summary.json").write_text(json.dumps(accessibility_runner_summary))
+    log_path = tmp_path / "xcuitest.log"
+    log_path.write_text(log)
+    result = subprocess.run([sys.executable, str(ROOT / "scripts/ci/xcuitest_retry.py"),
+                             str(log_path), str(bundle)], capture_output=True, text=True)
+    assert (result.returncode == 0) == allowed
+
+
 @pytest.mark.parametrize(("diagnostic", "allowed"), [
     (AX_TIMEOUT, True),
     (AX_FUTURE_TIMEOUT, False),
