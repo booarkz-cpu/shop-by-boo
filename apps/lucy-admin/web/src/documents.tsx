@@ -12,6 +12,23 @@ const LANGS: [Lang, string][] = [["ru", "Русский"], ["en", "English"], ["
 const HINT = "## Заголовок — отдельной строкой; «- » в начале строки — пункт списка; **жирный текст**; пустая строка — новый абзац.";
 const blank = (): Translation => ({title: "", body: "", items: []});
 
+// A reload may finish after a tab change or another edit. Apply server metadata
+// while keeping changes made since the draft that this request was based on.
+function refreshedDraft(server: Page, local: Page | null, base?: Page): Page {
+  if (!local || local.kind !== server.kind || !base || local === base) return server;
+  if (local.kind !== base.kind) return local;
+  const merged = {...server, enabled: local.enabled === base.enabled ? server.enabled : local.enabled};
+  for (const [lang] of LANGS) {
+    const current = local[lang], original = base[lang], incoming = server[lang];
+    merged[lang] = {
+      title: current.title === original.title ? incoming.title : current.title,
+      body: current.body === original.body ? incoming.body : current.body,
+      items: current.items === original.items ? incoming.items : current.items,
+    };
+  }
+  return merged;
+}
+
 /** «Бот и кабинет → Документы»: FAQ, rules, privacy policy and public offer for the Mini App, cabinet and bot. */
 export function Documents({request, toast, assetBase = ""}: {request: Request; toast: (m: string) => void; assetBase?: string}) {
   const [pages, setPages] = useState<Page[]>([]);
@@ -25,15 +42,24 @@ export function Documents({request, toast, assetBase = ""}: {request: Request; t
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function load(keep?: string) {
+  const latestLoad = useRef(0);
+  async function load(base?: Page) {
+    const requestId = ++latestLoad.current;
     setError("");
     try {
       const r = await request("/api/admin/info-pages");
+      if (requestId !== latestLoad.current) return;
       const rows: Page[] = r.pages.map((p: any) => ({...p, ru: {...blank(), ...p.ru}, en: {...blank(), ...p.en}, uk: {...blank(), ...p.uk}}));
       setPages(rows); setCanEdit(!!r.can_edit); setCanEditBanners(!!r.can_edit_banners);
-      const open = keep || current.current;
-      setDraft(rows.find((p) => p.kind === open) || rows[0] || null);
-    } catch (e: any) { setError(e.message); }
+      const selected = rows.find((p) => p.kind === current.current) || rows[0];
+      if (selected) {
+        current.current = selected.kind;
+        setKind(selected.kind);
+      }
+      setDraft(local => selected ? refreshedDraft(selected, local, base) : null);
+    } catch (e: any) {
+      if (requestId === latestLoad.current) setError(e.message);
+    }
   }
   useEffect(() => { load(); }, []);
 
@@ -53,7 +79,7 @@ export function Documents({request, toast, assetBase = ""}: {request: Request; t
       const body = {enabled: draft.enabled, ru: draft.ru, en: draft.en, uk: draft.uk};
       await request(`/api/admin/info-pages/${draft.kind}`, {method: "PUT", body: JSON.stringify(body)});
       toast("Документ сохранён — клиенты уже видят новую версию");
-      await load(draft.kind);
+      await load(draft);
     } catch (e: any) { setError(e.message); } finally { setBusy(false); }
   }
 
@@ -72,7 +98,7 @@ export function Documents({request, toast, assetBase = ""}: {request: Request; t
         await request(`/api/admin/bot/banners/${draft.kind}/visibility`, {method: "PUT", body: JSON.stringify({hidden: action === "hide"})});
       }
       toast(action === "upload" ? "Баннер документа загружен" : action === "reset" ? "Возвращён стандартный баннер" : action === "hide" ? "Баннер скрыт" : "Баннер показывается");
-      await load(draft.kind);
+      await load(pages.find(p => p.kind === draft.kind));
     } catch (e: any) { setError(e.message); } finally { setBusy(false); }
   }
 
@@ -124,7 +150,7 @@ export function Documents({request, toast, assetBase = ""}: {request: Request; t
         </div>)}
         {canEdit && t.items.length < 60 && <button onClick={() => edit({items: [...t.items, {question: "", answer: ""}]})}>Добавить вопрос</button>}
       </>}
-      {canEdit && <div className="btn-row"><button className="primary" disabled={busy} onClick={save}>{busy ? "Сохранение…" : "Сохранить"}</button><button disabled={busy} onClick={() => load(draft.kind)}>Отменить изменения</button></div>}
+      {canEdit && <div className="btn-row"><button className="primary" disabled={busy} onClick={save}>{busy ? "Сохранение…" : "Сохранить"}</button><button disabled={busy} onClick={() => load(draft)}>Отменить изменения</button></div>}
     </div>
   </div>;
 }
