@@ -95,3 +95,32 @@ it('shows the accepted reward and private text-response summary in Ukrainian', (
     localStorage.removeItem('rw_lang');
   }
 });
+
+it('focuses the first unanswered question and associates its validation message', async () => {
+  const request = fn(async () => ({...row, submitted:true}));
+  const questions = [...row.questions, {kind:'multiple', text:'Укажите варианты', options:['Да','Нет']}];
+  render(<SurveyCard row={{...row, questions}} request={request} onDone={async () => {}}/>);
+  const submit = screen.getByRole('button', {name:'Отправить ответы'});
+  const radio = screen.getByRole('radio', {name:'Первый'});
+  const text = screen.getByRole('textbox');
+  const checkbox = screen.getByRole('checkbox', {name:'Да'});
+  for (const control of [radio, text, checkbox]) {
+    submit.focus();
+    fireEvent.click(submit);
+    expect(document.activeElement).to.equal(control);
+    const alert = screen.getByRole('alert');
+    expect(control.closest('fieldset')?.getAttribute('aria-describedby')).to.equal(alert.id);
+    expect(control.closest('fieldset')?.getAttribute('aria-invalid')).to.equal('true');
+    expect(request.mock.calls).to.have.lengthOf(0);
+    if (control === text) {
+      fireEvent.change(text, {target:{value:'   '}});
+      expect(screen.getByRole('alert')).to.be.ok;
+      fireEvent.change(text, {target:{value:'Готово'}});
+    } else {
+      fireEvent.click(control);
+    }
+    expect(screen.queryByRole('alert')).to.be.null;
+  }
+  fireEvent.click(submit);
+  await waitFor(() => expect(request.mock.calls).to.have.lengthOf(1));
+});
