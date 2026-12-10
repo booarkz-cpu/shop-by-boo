@@ -1,0 +1,112 @@
+{
+  "number": 554,
+  "title": "Сохранять доступность обновлений установленных APK при смене последнего дистрибутива",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/554",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-03T10:24:59Z",
+  "updated_at": "2026-12-03T13:16:02Z",
+  "closed_at": "2026-12-03T13:16:02Z",
+  "body": "3 декабря 2026 года в 13:22:29 МСК GitHub назначил `v29.1.0` последним стабильным дистрибутивом. В 13:23:13 МСК анонимная проверка двух адресов, которые уже встроены в установленные приложения, вернула HTTP 404. JSON клиента отвечал HTTP 200. Отдельный мобильный канал в этот момент был доступен.\n\n- Магазин — `releases/latest/download/corgi-lusi-android.json`.\n- Lucy Admin — `releases/latest/download/corgi-lusi-android-admin.json`.\n- Клиент — `releases/latest/download/corgi-lusi-client.json`.\n\n[Издатель дистрибутива](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47085048838) переключает `latest` до того, как [задание прикрепления мобильных файлов](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47085434164) загрузит магазин и панель. Приёмка исправления: при следующем штатном выпуске все три старых адреса непрерывно отдают валидные манифесты, а перечисленные в них APK доступны и соответствуют SHA-256. Проверить оба порядка завершения задач, повторный запуск и сохранение более нового выпуска при запоздалом событии. Связано с приёмкой [№ 541](https://github.com/booarkz-cpu/shop-by-boo/issues/541).",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 3,
+  "discussion": [
+    {
+      "id": 7375569701,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/554#issuecomment-7375569701",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T10:39:40Z",
+      "updated_at": "2026-12-03T10:39:40Z",
+      "author_association": "OWNER",
+      "body": "В `v29.1.0` JSON магазина появился через 13 мин 17 с после смены `latest`, JSON Lucy Admin — через 13 мин 29 с. Штатное [прикрепление пакетов](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47085434164) завершилось в 13:36:03 МСК. Повторная [публикация указателей](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47085468992/job/144188106910) прошла. Все три адреса старых приложений вновь отвечают HTTP 200, версии и SHA-256 совпадают с постоянным мобильным каналом.\n\nДля следующих выпусков подготовлено [исправление на основе релизного коммита](https://github.com/booarkz-cpu/shop-by-boo/commit/7af4636b2b2e5ee5bad5f29674d30080c698b64d). Кандидат публикуется по своему тегу. Назначение `latest` выполняется после публичной проверки трёх мобильных манифестов, APK, контрольных сумм и закреплённого сертификата. Учтены оба порядка завершения сборок и повторная обработка событий. На дереве `71dca4f8` прошли 125 тестов Node.js и 71 тест Python, четыре workflow проверены actionlint. На трёх архивных подписанных APK проверены подпись, идентификатор приложения и версия. Следующие этапы — проверка через PR и наблюдение за штатным переключением на новом выпуске.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7375569701/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7379070619,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/554#issuecomment-7379070619",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T12:56:22Z",
+      "updated_at": "2026-12-03T12:56:22Z",
+      "author_association": "OWNER",
+      "body": "Исправление принято в основную ветку в [PR № 556](https://github.com/booarkz-cpu/shop-by-boo/pull/556), коммит `ea9a03fc56bed4e193cb0660a50233ad03b77432`. [Основной CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47099558594) и [проверка продвижения дистрибутива](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47104016985) прошли.\n\n3 декабря 2026 года, 15:52:26–15:52:51 МСК, анонимные GET к трём адресам `/releases/latest/download/*.json` вернули HTTP 200 через `v29.1.0`. По полю `apk` каждого ответа скачан весь файл и независимо рассчитан SHA-256.\n\n| APK | Версия | Байт | SHA-256 |\n| --- | --- | ---: | --- |\n| Магазин | 3.9.4 (3940) | 165584398 | `ea9ff95f7cb3249c9e3bf49c2a2b79fe23b4257cebefdd39f2f49cc8798c55ab` |\n| Lucy Admin | 3.9.4 (3940) | 10673033 | `5c5366a55eb735c64bf473420b3c2b334b31c4471febf9f6b369145662419993` |\n| Клиент | 1.10.4 (1104) | 164195559 | `9c5d23fea2f60c25cfcff167e92992306197946af343c1292eb4bf0d2455dddf` |\n\nВсе три контрольные суммы совпали с манифестами. Для завершения задачи остаётся проверить эти адреса до, во время и после следующей реальной смены `latest`.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7379070619/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7379542520,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/554#issuecomment-7379542520",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T13:15:23Z",
+      "updated_at": "2026-12-03T13:15:23Z",
+      "author_association": "OWNER",
+      "body": "3 декабря 2026 года владелец подтвердил приёмку всех открытых задач и разрешил их закрыть. Исправление принято в [№ 556](https://github.com/booarkz-cpu/shop-by-boo/pull/556), для трёх установочных каналов подтверждены HTTP 200 и SHA-256 полных APK на v29.1.0. [Публичная проверка](https://github.com/booarkz-cpu/shop-by-boo/issues/554#issuecomment-7379070619). При выпуске [v29.2.0](https://github.com/booarkz-cpu/shop-by-boo/issues/558) будет выполнено отдельное наблюдение за реальным переключением `latest` с помощью [подготовленного наблюдателя](https://github.com/booarkz-cpu/shop-by-boo/commit/a2f8fa05716e8d4abf2be3a9c30179f4a1d01215). Запись об одобрении и фактический журнал переключения будут доступны в этой задаче.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7379542520/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

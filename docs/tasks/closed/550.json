@@ -1,0 +1,60 @@
+{
+  "number": 550,
+  "title": "Localize the built-in VPN home banner in the Android customer app",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/550",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-03T06:17:50Z",
+  "updated_at": "2026-12-03T08:34:28Z",
+  "closed_at": "2026-12-03T08:34:28Z",
+  "body": "## Android customer app\n\nWith English selected on the VPN home screen, the status reads “VPN is off” and the heading reads “Corgi VPN”. The default illustration still says “Защита в одно касание” and “Подключение без лишних шагов”. This affects the built-in VPN banner displayed to customers under REQ-UI-0004. [Release acceptance](https://github.com/booarkz-cpu/shop-by-boo/issues/541#issuecomment-7368863708)\n\n## Reproduction\n\nThe Android screenshots job launched `shop.remnawave.user.preview` with demo mode enabled, the `vpn` tab and `corgi_lang=en`. In the resulting `android-vpn-en.png` the interface and the image use different languages. The runner checked out `6d4718fa` and built VPN Shop 3.9.2-preview (3920). The image SHA-256 is `af078097045846041049ddf01676afb36c55600eeab81d407e4258fb23a15b12`. [Runner capture](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47040735018/artifacts/15688741095) · [Capture command](https://github.com/booarkz-cpu/shop-by-boo/blob/c16227b89ff5fecda1af412fda2834f02f24489d/.github/workflows/mobile-screenshots.yml#L72)\n\nAn earlier capture kept in the repository also shows both Russian phrases above the English “VPN is off” and “Connect” controls. [Persistent screenshot](https://github.com/booarkz-cpu/shop-by-boo/blob/c16227b89ff5fecda1af412fda2834f02f24489d/screenshots/mobile/android-vpn-en.png).\n\nThe banner renderer includes both Russian phrases in the artwork. Android resolves the default banner to the bundled file `banners/app-vpn.jpg` using the asset name alone. [Banner source](https://github.com/booarkz-cpu/shop-by-boo/blob/c16227b89ff5fecda1af412fda2834f02f24489d/scripts/bot-banners/render.py#L112) · [Android asset selection](https://github.com/booarkz-cpu/shop-by-boo/blob/c16227b89ff5fecda1af412fda2834f02f24489d/apps/vpn-shop/android/app/src/main/java/shop/remnawave/user/ui/Components.kt#L75)\n\n## Acceptance\n\n- [x] The customer VPN screen presents the default banner in the language selected in the app, or uses language-neutral artwork with localized text. Verify the supported English, Russian and Ukrainian variants.\n- [x] Switching languages while the app is running replaces the previous banner. The built-in image still works offline and a custom shop banner still opens its configured link.\n- [x] Record real Android emulator screenshots for the three languages, with the tested build and paths, and add a regression check for the observed English case.\n\nAccepted in [PR #551](https://github.com/booarkz-cpu/shop-by-boo/pull/551) on `main` at `b801cd6a`. All 28 CI jobs passed. The tested and merged Git trees match. [Screenshots, checksums and emulator test](https://github.com/booarkz-cpu/shop-by-boo/issues/550#issuecomment-7372365265).\n",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 1,
+  "discussion": [
+    {
+      "id": 7372365265,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/550#issuecomment-7372365265",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T08:30:30Z",
+      "updated_at": "2026-12-03T08:30:30Z",
+      "author_association": "OWNER",
+      "body": "Verified on the Android emulator on 3 December 2026, 08:08–08:09 UTC. The installed app was `shop.remnawave.user.preview` 3.9.4-preview (3940), on the VPN tab in demo mode. The checkout `aa8a7bfd` has the same tree (`ddb81976`) as the PR head `59475551`. All three 1080 × 2400 screen captures were opened and checked against their recorded SHA-256 and accessibility text. [Original PNGs and capture manifest](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47063049154/artifacts/15697877801)\n\n| App language | Banner title and caption visible in the capture | File | SHA-256 |\n| --- | --- | --- | --- |\n| Русский | Защита в одно касание. Подключение без лишних шагов | `android-vpn.png` | `c8b5df048bb8eefd41faa660d560549fe0ecc83b32a74901feea2a3805bed2ae` |\n| English | One-tap protection. Connect without extra steps | `android-vpn-en.png` | `162e8908ebe30f591df75eaee2fbf7b8c7245480ac381244cab9409f1b36da37` |\n| Українська | Захист одним дотиком. Підключення без зайвих кроків | `android-vpn-uk.png` | `6fe2f6246b34a1a6d8ec8f14584bed6222e1ac104208dbd80b43ac1b4b31a2bb` |\n\nThe instrumented Android tests passed. They switched the language in the running app from Russian to English to Ukrainian, compared the displayed image against the bundled artwork in each language, and checked the custom shop image and its configured tap action. [Android UI test run](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47063049109/job/144103034643) · [Regression tests](https://github.com/booarkz-cpu/shop-by-boo/blob/59475551243d3069b6b11ca4b3ca84345d628e7f/apps/vpn-shop/android/app/src/androidTest/java/shop/remnawave/user/AppScreensTest.kt#L57)",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7372365265/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

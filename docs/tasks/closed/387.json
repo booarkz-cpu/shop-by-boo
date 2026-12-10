@@ -1,0 +1,33 @@
+{
+  "number": 387,
+  "title": "Xray core watch: не утверждать успешный VPN/CI до фактических проверок",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/387",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-19T14:34:03Z",
+  "updated_at": "2026-11-19T16:47:24Z",
+  "closed_at": "2026-11-19T16:47:24Z",
+  "body": "## Выявлено при аудите 2026-11-19\n\n`scripts/mobile/xray-core-watch.py`, функция `note()`, автоматически записывает в `docs/ru/new/ANDROID_CLIENT_APP.md` фразу «проверено сборкой AAR, unit-тестами и настоящим VPN на эмуляторе» **до запуска** CI: генерация документации происходит в `--write`, затем workflow создаёт PR и лишь после этого вызывает `gh workflow run ci.yml` / `android-client.yml`.\n\nТаким образом, текст преждевременно заявляет результаты проверок, которые могут не состояться или упасть. Требование владельца: PASS и подтверждения только по фактическим доказательствам.\n\n## Необходимое исправление\n\n1. В генерируемом тексте заменить утверждение о пройденных тестах на нейтральное «требует подтверждения сборкой AAR, unit-тестами и VPN/TUN на эмуляторе в CI».\n2. Добавить регрессионный тест `note()` и проверки, что до завершения CI нет ложного утверждения об успешном тестировании.\n3. Убедиться, что workflow и PR не публикуют утверждения о пройденных тестах до результатов CI; в документации фиксировать точные run IDs только после завершения.\n4. После подтверждённого post-merge CI `main` (`03440ec7df08a33c7be081b9e3cf069bee0bdb68`) подготовить отдельный непустой PR, провести полный CI и squash merge.\n\n## Контекст\n\nТекущий закреплённый AndroidLibXrayLite: `b5a377087e74eaa34e86718710b04c50f4b767f5`. Эта задача не является новым PASS и не требует преждевременного выпуска.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 0,
+  "discussion": []
+}

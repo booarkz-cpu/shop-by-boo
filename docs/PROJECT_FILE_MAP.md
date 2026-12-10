@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2847**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2876**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -111,6 +111,7 @@
 | [apps/lucy-admin/web/e2e/control-center.spec.ts](../apps/lucy-admin/web/e2e/control-center.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/csv-export.spec.ts](../apps/lucy-admin/web/e2e/csv-export.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/customer-operations.spec.ts](../apps/lucy-admin/web/e2e/customer-operations.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/documentation-capture.ts](../apps/lucy-admin/web/e2e/documentation-capture.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/documents-banner.spec.ts](../apps/lucy-admin/web/e2e/documents-banner.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/domains-portal.spec.ts](../apps/lucy-admin/web/e2e/domains-portal.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/ecosystem-updates.spec.ts](../apps/lucy-admin/web/e2e/ecosystem-updates.spec.ts) | Приложения |
@@ -1509,6 +1510,34 @@
 | [docs/ru/steps/04-payments.md](../docs/ru/steps/04-payments.md) | Документация |
 | [docs/ru/steps/05-operations.md](../docs/ru/steps/05-operations.md) | Документация |
 | [docs/ru/steps/README.md](../docs/ru/steps/README.md) | Документация |
+| [docs/screenshots/README.md](../docs/screenshots/README.md) | Документация |
+| [docs/screenshots/admin/language-menu.png](../docs/screenshots/admin/language-menu.png) | Документация |
+| [docs/screenshots/admin/login-field-help.png](../docs/screenshots/admin/login-field-help.png) | Документация |
+| [docs/screenshots/cabinet/ios-connection.png](../docs/screenshots/cabinet/ios-connection.png) | Документация |
+| [docs/tasks/closed/276.json](../docs/tasks/closed/276.json) | Документация |
+| [docs/tasks/closed/284.json](../docs/tasks/closed/284.json) | Документация |
+| [docs/tasks/closed/387.json](../docs/tasks/closed/387.json) | Документация |
+| [docs/tasks/closed/390.json](../docs/tasks/closed/390.json) | Документация |
+| [docs/tasks/closed/391.json](../docs/tasks/closed/391.json) | Документация |
+| [docs/tasks/closed/392.json](../docs/tasks/closed/392.json) | Документация |
+| [docs/tasks/closed/393.json](../docs/tasks/closed/393.json) | Документация |
+| [docs/tasks/closed/394.json](../docs/tasks/closed/394.json) | Документация |
+| [docs/tasks/closed/419.json](../docs/tasks/closed/419.json) | Документация |
+| [docs/tasks/closed/420.json](../docs/tasks/closed/420.json) | Документация |
+| [docs/tasks/closed/448.json](../docs/tasks/closed/448.json) | Документация |
+| [docs/tasks/closed/506.json](../docs/tasks/closed/506.json) | Документация |
+| [docs/tasks/closed/509.json](../docs/tasks/closed/509.json) | Документация |
+| [docs/tasks/closed/537.json](../docs/tasks/closed/537.json) | Документация |
+| [docs/tasks/closed/541.json](../docs/tasks/closed/541.json) | Документация |
+| [docs/tasks/closed/543.json](../docs/tasks/closed/543.json) | Документация |
+| [docs/tasks/closed/550.json](../docs/tasks/closed/550.json) | Документация |
+| [docs/tasks/closed/554.json](../docs/tasks/closed/554.json) | Документация |
+| [docs/tasks/closed/555.json](../docs/tasks/closed/555.json) | Документация |
+| [docs/tasks/closed/558.json](../docs/tasks/closed/558.json) | Документация |
+| [docs/tasks/closed/599.json](../docs/tasks/closed/599.json) | Документация |
+| [docs/tasks/closed/602.json](../docs/tasks/closed/602.json) | Документация |
+| [docs/tasks/closed/603.json](../docs/tasks/closed/603.json) | Документация |
+| [docs/tasks/closed/README.md](../docs/tasks/closed/README.md) | Документация |
 | [docs/templates/RELEASE_CHANGELOG_TEMPLATE.md](../docs/templates/RELEASE_CHANGELOG_TEMPLATE.md) | Документация |
 | [docs/uk/DEPLOYMENT.md](../docs/uk/DEPLOYMENT.md) | Документация |
 | [docs/uk/DOCUMENTATION.md](../docs/uk/DOCUMENTATION.md) | Документация |

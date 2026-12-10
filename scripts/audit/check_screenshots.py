@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "docs/SCREENSHOT_COVERAGE.md"
 GROUPS = (
+    ("Lucy Admin Web · проверенные настройки", "docs/screenshots/admin/*.png", "apps/lucy-admin/web/e2e/preferences-help.spec.ts"),
+    ("Кабинет · инструкции для устройств", "docs/screenshots/cabinet/*.png", "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"),
     ("Lucy Admin Web", "screenshots/admin_panel/**/*.png", "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"),
     ("Кабинет", "screenshots/storefront_user/*.png", "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"),
     ("VPN Shop Android", "screenshots/mobile/android-*.png", ".github/workflows/mobile-screenshots.yml"),
@@ -51,7 +53,7 @@ def png_dimensions(raw: bytes, name: str) -> tuple[int, int]:
 
 
 def render(root=ROOT):
-    tracked = set(subprocess.check_output(["git", "ls-files", "-z", "--", "screenshots", "mobile/store/screenshots", "docs/img"],
+    tracked = set(subprocess.check_output(["git", "ls-files", "-z", "--", "screenshots", "mobile/store/screenshots", "docs/img", "docs/screenshots"],
                                           cwd=root).decode().split("\0"))
     rows = []
     seen = defaultdict(list)
@@ -75,7 +77,7 @@ def render(root=ROOT):
         rows.append(f"| {product} | {len(files)} | {dimensions} | [{source}](../{source}) |")
 
     expected = {name for name in tracked if name.lower().endswith(".png") and
-                name.startswith(("screenshots/", "mobile/store/screenshots/", "docs/img/miniapp-", "docs/img/bot-"))}
+                name.startswith(("docs/screenshots/", "screenshots/", "mobile/store/screenshots/", "docs/img/miniapp-", "docs/img/bot-"))}
     missing = sorted(expected - paths)
     if missing:
         raise ValueError("Unclassified screenshot: " + ", ".join(missing))

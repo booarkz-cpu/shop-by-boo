@@ -107,6 +107,8 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github
 | ![Customer account with a subscription overview](screenshots/storefront_user/03_overview.png) | ![Admin dashboard with shop metrics](screenshots/admin_panel/02_dashboard.png) |
 | Subscription, devices and payments | Sales, customers and support |
 
+[iPhone connection guide](docs/screenshots/cabinet/ios-connection.png) · [Language selection in Lucy Admin](docs/screenshots/admin/language-menu.png) · [Sign-in field help](docs/screenshots/admin/login-field-help.png).
+
 The web screens show demonstration data. [Full gallery with Russian captions](screenshots/README.md) · [Android client screens](screenshots/client).
 
 ## How the shop works

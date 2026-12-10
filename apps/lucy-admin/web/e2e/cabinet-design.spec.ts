@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {captureDocumentation} from "./documentation-capture";
 
 async function signIn(page: Page) {
   await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
@@ -31,6 +32,20 @@ test('mobile cabinet has a bottom tab bar, a drawer and no horizontal scroll', a
   await expect(page.getByRole('list', {name: 'Шаги подключения'}).getByRole('listitem')).toHaveCount(3);
   await page.getByRole('tab', {name: 'iOS'}).click();
   await expect(page.getByRole('tab', {name: 'iOS'})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.platform-guide')).toContainText('установите Streisand');
+  await expect(page.locator('.toast')).toHaveCount(0);
+  await captureDocumentation(page, 'cabinet/ios-connection.png');
+  for (const [locale, text] of [
+    ['en', 'install Streisand'],
+    ['uk', 'установіть Streisand'],
+    ['ru', 'установите Streisand'],
+  ]) {
+    await page.locator('.lang-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.getByRole('tab', {name: 'iOS'})).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.platform-guide')).toContainText(text);
+  }
+
   await tabs.getByRole('button', {name: /Ещё/}).click();
   await expect(page.locator('.user-sidebar')).toHaveClass(/drawer-open/);
   await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Платежи/}).click();

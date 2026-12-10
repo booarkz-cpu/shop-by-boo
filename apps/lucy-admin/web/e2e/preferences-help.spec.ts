@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { captureDocumentation } from "./documentation-capture";
 
 async function login(page: Page) {
   await page.goto("/");
@@ -41,6 +42,7 @@ test("theme and language menus support keyboard focus and persist preferences", 
   await expect(
     page.getByRole("menuitemradio", { name: "English", exact: true }),
   ).toHaveAttribute("aria-checked", "true");
+  await captureDocumentation(page, "admin/language-menu.png");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(language).toBeFocused();
@@ -73,6 +75,7 @@ test("field help opens with focus and touch, stays in viewport and follows langu
   await email.focus();
   await expect(page.getByRole("tooltip")).toBeVisible();
   await expect(page.getByRole("tooltip")).toContainText("email администратора");
+  await captureDocumentation(page, "admin/login-field-help.png");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("tooltip")).toHaveCount(0);
   await page

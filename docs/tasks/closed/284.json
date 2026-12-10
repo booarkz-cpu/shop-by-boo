@@ -1,0 +1,33 @@
+{
+  "number": 284,
+  "title": "Ядро Xray: AndroidLibXrayLite v26.11.9",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/284",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-11T10:55:13Z",
+  "updated_at": "2026-11-11T12:58:50Z",
+  "closed_at": "2026-11-11T12:58:49Z",
+  "body": "«Xray core watch» (N11) нашёл новый выпуск AndroidLibXrayLite `v26.11.9` (коммит `b5a377087e74eaa34e86718710b04c50f4b767f5`), но не смог создать ветку `auto/xray-core-v26.11.9`: правила веток разрешают это только доверенным приложениям. Откройте PR вручную: `python3 scripts/mobile/xray-core-watch.py --tag v26.11.9 --commit b5a377087e74eaa34e86718710b04c50f4b767f5 --write` — или разрешите GitHub Actions создавать ветки `auto/*` в правилах репозитория.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "github-actions[bot]",
+    "id": 41898282,
+    "html_url": "https://github.com/apps/github-actions",
+    "type": "Bot"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 0,
+  "discussion": []
+}

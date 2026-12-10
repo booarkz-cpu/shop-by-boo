@@ -1,0 +1,164 @@
+{
+  "number": 555,
+  "title": "Устранить гонку watchdog в Remnawave live contract после v29.1.0",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/555",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-03T10:38:54Z",
+  "updated_at": "2026-12-03T13:46:17Z",
+  "closed_at": "2026-12-03T13:16:00Z",
+  "body": "## Наблюдаемый сбой\n\nPost-merge прогон `Remnawave live contract` на точном коммите выпуска `4f240ccf6ff2588788bc489f6556e41ed8262c95` завершился ошибкой: https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47080129088, job `node-modules` `144161582079`.\n\nФункциональная проверка watchdog до этого прошла: контейнер был восстановлен. Сбой возник в следующем контрольном шаге: тест остановил только `corgi-watchdog.timer`, но уже запущенный `corgi-watchdog.service` успел снова поднять `remnawave-selfsteal` между `docker stop` и утверждением об отсутствии контейнера.\n\n## Ожидаемое исправление\n\nВ `tests/live/test_node_modules_live.py` перед контрольным `docker stop` останавливать и таймер, и уже запущенный сервис (`corgi-watchdog.timer` + `corgi-watchdog.service`), проверить их неактивность, затем подтвердить ручной запуск `/usr/local/sbin/corgi-watchdog.sh` и повторное появление контейнера.\n\n## Приёмка\n\n- точечный regression test/обновлённый live test;\n- зелёный `Remnawave live contract` на точном head PR;\n- защищённый squash после зелёного `CI gate`;\n- зелёный post-merge Remnawave run.\n\nЭто отдельная регрессия тестовой синхронизации, не доказательство отказа установленного watchdog и не криптографическое утверждение о файлах выпуска. На момент регистрации уже открыт единственный PR #553; новый PR не создавать параллельно.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 5,
+  "discussion": [
+    {
+      "id": 7375649441,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/555#issuecomment-7375649441",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T10:42:37Z",
+      "updated_at": "2026-12-03T10:42:37Z",
+      "author_association": "OWNER",
+      "body": "Уже подготовлена [ветка исправления](https://github.com/booarkz-cpu/shop-by-boo/tree/fix/await-node-watchdog) от `4f240ccf`. Проверенный вариант останавливает таймер и синхронно дожидается завершения установленной службы `Type=oneshot` перед `docker stop`. Для проверки восстановления запускается та же служба systemd. Ошибки команд теперь передаются в CI. Проверены порядок параллельных действий и обработка ненулевого статуса. На исходном коммите [повтор упавшего задания](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47080129088) прошёл. Первая попытка подтверждает сбой проверки, точная причина данного одиночного падения по тому журналу остаётся неустановленной. Приёмку изменения на GitHub Actions предстоит выполнить в очереди после текущего PR.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7375649441/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7379208270,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/555#issuecomment-7379208270",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T13:01:51Z",
+      "updated_at": "2026-12-03T13:01:51Z",
+      "author_association": "OWNER",
+      "body": "В [459581e4](https://github.com/booarkz-cpu/shop-by-boo/commit/459581e43b690195d91ce6d889f3b5492bfd7578) подготовлен исправленный вариант. Он останавливает таймер и службу по очереди и проверяет `ActiveState=inactive` у каждого. После остановки контейнера тест запускает установленный `/usr/local/sbin/corgi-watchdog.sh` напрямую и проверяет, что контейнер снова появился.\n\nНа исходной реализации удалось воспроизвести нарушение порядка. На исправлении прошли шесть управляемых сценариев с настоящим скриптом watchdog и тестовыми Docker/systemd, пять тестов репозитория и Ruff. Изменён только `tests/live/test_node_modules_live.py`. Дальнейшая приёмка требует реального `Remnawave live contract` на точном коммите PR и после слияния в `main`.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7379208270/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7379543330,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/555#issuecomment-7379543330",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T13:15:25Z",
+      "updated_at": "2026-12-03T13:15:25Z",
+      "author_association": "OWNER",
+      "body": "3 декабря 2026 года владелец подтвердил приёмку всех открытых задач и разрешил их закрыть. Исправление #555 принято владельцем. В [PR № 559](https://github.com/booarkz-cpu/shop-by-boo/pull/559) тест ожидает остановки таймера и службы, проверяет оба `inactive`, затем проверяет восстановление контейнера прямым запуском штатного watchdog. [Протокол локальной проверки](https://github.com/booarkz-cpu/shop-by-boo/issues/555#issuecomment-7379208270). Полный [Remnawave live contract на голове PR](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47112755789) выполняется. Ссылки на результат, защищённое слияние и проверку в `main` будут добавлены после завершения.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7379543330/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7380359029,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/555#issuecomment-7380359029",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T13:46:13Z",
+      "updated_at": "2026-12-03T13:46:13Z",
+      "author_association": "OWNER",
+      "body": "Приёмка исправления #555 завершена 3 декабря 2026 года. [PR № 559](https://github.com/booarkz-cpu/shop-by-boo/pull/559) вошёл в `main` через защищённый squash в 16:41 МСК. [Коммит 22142325](https://github.com/booarkz-cpu/shop-by-boo/commit/2214232526791c8a91dec08617fb053e8af62b67).\n\n- На голове PR `810b5e6d` прошли все 28 заданий основного CI и все шесть заданий Remnawave. После тайм-аута реестра npm три задания повторили на том же коммите. [Основной CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47112755926/attempts/2) · [Remnawave до слияния](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47112755789).\n- На принятом коммите `22142325` все шесть заданий Remnawave прошли с первой попытки. После остановки таймера, службы и контейнера тест вызвал установленный watchdog. Журнал подтвердил запуск `remnawave-selfsteal`, а тест обнаружил работающий контейнер. Время теста — 99,43 секунды. [Прогон в main](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47118439824) · [Журнал проверки узла](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47118439824/job/144295676343).",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7380359029/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7380360681,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/555#issuecomment-7380360681",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-03T13:46:17Z",
+      "updated_at": "2026-12-03T13:46:17Z",
+      "author_association": "OWNER",
+      "body": "Post-merge приёмка завершена на точном `main` `2214232526791c8a91dec08617fb053e8af62b67`.\n\n- PR #559: head `810b5e6d775f8f3f35a9d717fb8ec34a4cff9589`; профильный Remnawave live contract `47112755789` — success.\n- Общий CI PR `47112755926`: первая попытка встретила внешний `npm EIDLETIMEOUT` к `registry.npmjs.org`; точечный rerun failed jobs, attempt 2, завершён success, `CI gate` `144294942998` — success, итог 35/35.\n- Защищённый squash: `2214232526791c8a91dec08617fb053e8af62b67`.\n- Post-merge Remnawave live contract `47118439824` — success.\n\nГонка проверки watchdog подтверждённо устранена. Это доказательство тестовой синхронизации и восстановления контейнера, а не утверждение о внешнем VPS сверх области live-contract.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7380360681/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}
