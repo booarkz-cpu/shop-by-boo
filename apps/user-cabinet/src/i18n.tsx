@@ -3,6 +3,13 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Вы уже ответили на этот опрос": "You have already answered this survey.",
+  "Опрос ещё не начался, завершён или достиг лимита": "This survey has not started yet, has ended, or has reached its response limit.",
+  "Опрос не найден": "Survey not found.",
+  "Введите текст ответа": "Enter your answer.",
+  "Некорректные варианты ответа": "The selected answers are invalid.",
+  "Выберите один вариант": "Select one option.",
+  "Награда уже зафиксирована; требуется сверка истории": "The reward has already been recorded and its history needs to be checked.",
   "Акция не найдена": "Promotion not found.",
   "Аккаунт недоступен": "This account is unavailable.",
   "Доступ ограничен": "Access is restricted.",
@@ -198,6 +205,13 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Вы уже ответили на этот опрос": "Ви вже відповіли на це опитування.",
+  "Опрос ещё не начался, завершён или достиг лимита": "Опитування ще не почалося, уже завершилося або досягло ліміту відповідей.",
+  "Опрос не найден": "Опитування не знайдено.",
+  "Введите текст ответа": "Введіть текст відповіді.",
+  "Некорректные варианты ответа": "Вибрано неприпустимі варіанти відповіді.",
+  "Выберите один вариант": "Виберіть один варіант.",
+  "Награда уже зафиксирована; требуется сверка истории": "Винагороду вже зареєстровано, потрібно звірити історію нарахувань.",
   "Акция не найдена": "Акцію не знайдено.",
   "Аккаунт недоступен": "Цей обліковий запис недоступний.",
   "Доступ ограничен": "Доступ обмежено.",

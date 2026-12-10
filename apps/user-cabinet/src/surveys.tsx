@@ -1,4 +1,4 @@
-import React,{useEffect,useId,useRef,useState} from 'react';
+import React,{useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {serverDate} from "./dates";
 import {translate,useLang} from "./i18n";
 type RequestFn=(path:string,options?:RequestInit)=>Promise<any>;
@@ -39,6 +39,15 @@ export function SurveyCard({row,request,onDone}:{key?:string|number;row:any;requ
  const {lang}=useLang();
  const label=(source:string)=>translate(lang,source);
  const [answers,setAnswers]=useState<any[]>(()=>row.my_answers||row.questions.map(()=>({choices:[],text:''}))),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const visibleAnswers=row.submitted ? row.my_answers ?? answers : answers;
+ const resultRef=useRef<HTMLParagraphElement>(null);
+ const submittedForm=useRef<HTMLFormElement|null>(null);
+ useLayoutEffect(()=>{
+   if(!row.submitted || !submittedForm.current)return;
+   const form=submittedForm.current;
+   submittedForm.current=null;
+   if(document.activeElement===document.body || form.contains(document.activeElement))resultRef.current?.focus();
+ },[row.submitted]);
  const questionId=useId();
  const [invalidQuestion,setInvalidQuestion]=useState<number|null>(null);
  function isUnanswered(i:number){
@@ -59,13 +68,33 @@ export function SurveyCard({row,request,onDone}:{key?:string|number;row:any;requ
    return;
   }
   setInvalidQuestion(null);
-  locked.current=true;setBusy(true);try{const updated=await request(`/api/me/surveys/${row.id}/submit`,{method:'POST',body:JSON.stringify({answers})});await onDone(updated)}catch(e:any){setError(e.message)}finally{locked.current=false;setBusy(false)}}
+  submittedForm.current=e.currentTarget.contains(document.activeElement) ? e.currentTarget : null;
+  locked.current=true;
+  setBusy(true);
+  try{
+   const surveyPath=`/api/me/surveys/${row.id}`;
+   const updated=await request(surveyPath+'/submit',{method:'POST',body:JSON.stringify({answers})}).catch(async cause=>{
+    if(cause?.status!==409)throw cause;
+    // A previous POST may have succeeded before its response reached the customer.
+    const saved=await request(surveyPath).catch(()=>null);
+    if(saved?.id===row.id && saved.submitted===true && Array.isArray(saved.my_answers))return saved;
+    throw cause;
+   });
+   await onDone(updated);
+  }catch(e:any){
+   submittedForm.current=null;
+   setError(e.message);
+  }finally{
+   locked.current=false;
+   setBusy(false);
+  }
+ }
  return <article className="form-card stack"><h3>{row.title}</h3><p style={{whiteSpace:'pre-wrap'}}>{row.description}</p><p>{label(labels[row.phase]||row.phase)} · {label('до')} {serverDate(row.ends_at).toLocaleString(lang)} · {label('ответов')} {row.response_count}/{row.max_responses}</p>
  {Number(row.reward_amount)>0&&<p>{label('Награда: {amount} {currency} на баланс магазина.').replace('{amount}',String(row.reward_amount)).replace('{currency}',row.currency)}</p>}
  {(row.require_verified_email||row.require_subscription)&&<p className="section-sub">{label('Условия')}: {[row.require_verified_email ? label('подтверждённый email'):'',row.require_subscription ? label('действующая подписка'):''].filter(Boolean).join(', ')}.</p>}
- {row.submitted&&<p role="status">{label('Ответ принят.')}{Number(row.my_reward)>0&&" "+label('Начислено {amount} {currency}.').replace('{amount}',String(row.my_reward)).replace('{currency}',row.currency)}</p>}{invalid!==null&&<p role="alert" id={`${questionId}-error`} className="workspace-alert">{label('Ответьте на каждый вопрос')}</p>}{error&&<p role="alert" className="workspace-alert">{label(error)}</p>}
+ {row.submitted&&<p role="status" tabIndex={-1} ref={resultRef}>{label('Ответ принят.')}{Number(row.my_reward)>0&&" "+label('Начислено {amount} {currency}.').replace('{amount}',String(row.my_reward)).replace('{currency}',row.currency)}</p>}{invalid!==null&&<p role="alert" id={`${questionId}-error`} className="workspace-alert">{label('Ответьте на каждый вопрос')}</p>}{error&&<p role="alert" className="workspace-alert">{label(error)}</p>}
  <form className="stack" noValidate onSubmit={submit}>{row.questions.map((q:any,i:number)=><fieldset className="stack" key={i} aria-invalid={invalid===i||undefined} aria-describedby={invalid===i?`${questionId}-error`:undefined} disabled={!canAnswer||busy}><legend id={`${questionId}-${i}`}>{i+1}. {q.text}</legend>
- {q.kind==='text'?<label className="field"><span id={`${questionId}-${i}-label`}>{label('Ваш ответ')}</span><input aria-labelledby={`${questionId}-${i} ${questionId}-${i}-label`} value={answers[i]?.text||''} required maxLength={1000} onChange={e=>setAnswers(prev=>prev.map((a,j)=>j===i?{choices:[],text:e.target.value}:a))}/></label>:q.options.map((option:string,j:number)=><label key={j}><input type={q.kind==='multiple'?'checkbox':'radio'} name={`survey-${row.id}-question-${i}`} checked={answers[i]?.choices.includes(j)||false} onChange={()=>choice(i,j,q.kind==='multiple')}/> {option}</label>)}
+ {q.kind==='text'?<label className="field"><span id={`${questionId}-${i}-label`}>{label('Ваш ответ')}</span><input aria-labelledby={`${questionId}-${i} ${questionId}-${i}-label`} value={visibleAnswers[i]?.text||''} required maxLength={1000} onChange={e=>setAnswers(prev=>prev.map((a,j)=>j===i?{choices:[],text:e.target.value}:a))}/></label>:q.options.map((option:string,j:number)=><label key={j}><input type={q.kind==='multiple'?'checkbox':'radio'} name={`survey-${row.id}-question-${i}`} checked={visibleAnswers[i]?.choices.includes(j)||false} onChange={()=>choice(i,j,q.kind==='multiple')}/> {option}</label>)}
  </fieldset>)}{canAnswer&&<button className="btn-primary" disabled={busy}>{label('Отправить ответы')}</button>}</form>
  {row.statistics&&<section aria-label={label('Результаты опроса')}><h4>{label('Результаты')}</h4>{row.questions.map((q:any,i:number)=><div key={i}><strong>{q.text}</strong>{q.kind==='text'?<p>{label('Текстовых ответов: {count}. Тексты доступны только оператору.').replace('{count}',String(row.statistics[String(i)]?.answered||0))}</p>:q.options.map((option:string,j:number)=>{const count=row.statistics[String(i)]?.[String(j)]||0;return <p key={j}>{option}: {count} ({row.response_count?Math.round(100*count/row.response_count):0}%)</p>})}</div>)}</section>}
  </article>
