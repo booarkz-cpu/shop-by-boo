@@ -185,5 +185,5 @@ Commons Clause **отзывает право продажи**: нельзя пр
 [CODE_REUSE_REGISTER.md](CODE_REUSE_REGISTER.md).
 
 * Лицензия проекта: [../LICENSE](../LICENSE)
-* Сторонние компоненты: [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)
+* Сторонние компоненты: [../THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 * Архитектура и границы: [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md)

@@ -51,7 +51,7 @@ def test_postgres_19_image_is_pinned_and_18_stays_available_for_rollback():
         assert POSTGRES_TAG in text, path
     assert "POSTGRES_IMAGE" in (ROOT / "scripts/pin-images.sh").read_text()
     docs = (ROOT / "docs/EXTERNAL_DEPENDENCIES.md").read_text()
-    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text()
+    notices = (ROOT / "docs/THIRD_PARTY_NOTICES.md").read_text()
     assert POSTGRES_DIGEST in docs
     assert POSTGRES_DIGEST in docs and "PostgreSQL License" in notices
     assert "ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff" in (ROOT / "scripts/upgrade-postgres19.sh").read_text()

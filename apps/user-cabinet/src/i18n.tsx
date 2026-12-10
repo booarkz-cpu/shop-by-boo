@@ -3,6 +3,44 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Опросы": "Surveys",
+  "Ответы отправляются один раз. Условия участия и награда указаны в карточке.": "You can submit your answers once. Each survey lists its eligibility requirements and reward.",
+  "Опубликованных опросов пока нет.": "There are no published surveys yet.",
+  "Доступен": "Open",
+  "Скоро начнётся": "Starts soon",
+  "Завершён": "Closed",
+  "до": "until",
+  "ответов": "responses",
+  "Награда: {amount} {currency} на баланс магазина.": "Reward: {amount} {currency} in store credit.",
+  "Условия": "Requirements",
+  "подтверждённый email": "verified email",
+  "действующая подписка": "active subscription",
+  "Ответ принят.": "Response received.",
+  "Начислено {amount} {currency}.": "Credited {amount} {currency}.",
+  "Ваш ответ": "Your answer",
+  "Отправить ответы": "Submit answers",
+  "Ответьте на каждый вопрос": "Answer every question",
+  "Результаты опроса": "Survey results",
+  "Результаты": "Results",
+  "Текстовых ответов: {count}. Тексты доступны только оператору.": "Text responses: {count}. Only the operator can read them.",
+  "Показать ещё": "Show more",
+  "Оцените ответ по обращению #{id}": "Rate the reply to ticket #{id}",
+  "Оценка {score} из {max}": "Rating {score} out of {max}",
+  "Порекомендуете нас другу?": "Would you recommend us to a friend?",
+  "0 — точно нет, 10 — обязательно.": "0 means definitely not, 10 means definitely yes.",
+  "Комментарий (необязательно)": "Comment (optional)",
+  "Спасибо за оценку!": "Thank you for your rating!",
+  "Не получилось сохранить оценку": "Could not save your rating",
+  "Шаги подключения": "Connection steps",
+  "Платформа": "Platform",
+  "Установите приложение": "Install the app",
+  "Добавьте подписку": "Add your subscription",
+  "Подключитесь": "Connect",
+  "Скопируйте ссылку или отсканируйте QR-код, затем импортируйте профиль из буфера обмена.": "Copy the link or scan the QR code, then import the profile from the clipboard.",
+  "Выберите сервер и включите соединение. Обновляйте подписку в клиенте после продления.": "Choose a server and connect. Refresh the subscription in your app after renewal.",
+  "Ссылка личная: не публикуйте её — по ней подключаются ваши устройства.": "Keep this link private. Your devices use it to connect.",
+  "QR-код вашей подписки": "Your subscription QR code",
+  "Сканируйте в VPN-клиенте": "Scan with your VPN app",
   "Сменить язык": "Change language",
   "Коротко о тарифах": "Plans at a glance",
   "устройство": "device",
@@ -125,6 +163,46 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Опросы": "Опитування",
+  "Ответы отправляются один раз. Условия участия и награда указаны в карточке.": "Відповіді можна надіслати один раз. Умови участі та винагороду зазначено в картці опитування.",
+  "Опубликованных опросов пока нет.": "Опублікованих опитувань поки немає.",
+  "Доступен": "Доступне",
+  "Скоро начнётся": "Скоро почнеться",
+  "Завершён": "Завершено",
+  "до": "до",
+  "ответов": "відповідей",
+  "Награда: {amount} {currency} на баланс магазина.": "Винагорода: {amount} {currency} на баланс магазину.",
+  "Условия": "Умови",
+  "подтверждённый email": "підтверджена електронна пошта",
+  "действующая подписка": "чинна підписка",
+  "Ответ принят.": "Відповідь прийнято.",
+  "Начислено {amount} {currency}.": "Нараховано {amount} {currency}.",
+  "Ваш ответ": "Ваша відповідь",
+  "Отправить ответы": "Надіслати відповіді",
+  "Ответьте на каждый вопрос": "Дайте відповідь на кожне запитання",
+  "Результаты опроса": "Результати опитування",
+  "Результаты": "Результати",
+  "Текстовых ответов: {count}. Тексты доступны только оператору.": "Текстових відповідей: {count}. Їх може прочитати лише оператор.",
+  "Повторить загрузку": "Повторити завантаження",
+  "Показать ещё": "Показати ще",
+  "Не удалось загрузить раздел": "Не вдалося завантажити розділ",
+  "Оцените ответ по обращению #{id}": "Оцініть відповідь на звернення №{id}",
+  "Оценка {score} из {max}": "Оцінка {score} з {max}",
+  "Порекомендуете нас другу?": "Чи порекомендуєте ви нас другу?",
+  "0 — точно нет, 10 — обязательно.": "0 — точно ні, 10 — обов’язково.",
+  "Комментарий (необязательно)": "Коментар (необов’язково)",
+  "Спасибо за оценку!": "Дякуємо за оцінку!",
+  "Не получилось сохранить оценку": "Не вдалося зберегти оцінку",
+  "Шаги подключения": "Кроки підключення",
+  "Платформа": "Платформа",
+  "Установите приложение": "Установіть застосунок",
+  "Добавьте подписку": "Додайте підписку",
+  "Подключитесь": "Підключіться",
+  "Скопируйте ссылку или отсканируйте QR-код, затем импортируйте профиль из буфера обмена.": "Скопіюйте посилання або відскануйте QR-код, а потім імпортуйте профіль із буфера обміну.",
+  "Выберите сервер и включите соединение. Обновляйте подписку в клиенте после продления.": "Виберіть сервер і підключіться. Після продовження оновіть підписку в застосунку.",
+  "Ссылка личная: не публикуйте её — по ней подключаются ваши устройства.": "Зберігайте це посилання в таємниці. Ваші пристрої використовують його для підключення.",
+  "QR-код вашей подписки": "QR-код вашої підписки",
+  "Сканируйте в VPN-клиенте": "Відскануйте у VPN-клієнті",
   "Сменить язык": "Змінити мову",
   "Коротко о тарифах": "Коротко про тарифи",
   "устройство": "пристрій",
@@ -462,14 +540,16 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       const next = translate(lang, source);
       if (node.nodeValue !== next) node.nodeValue = next;
     }
-    root.querySelectorAll<HTMLElement>("[aria-label]").forEach((el) => {
-      const label = el.getAttribute("aria-label") || "";
-      const stored = el.dataset.i18nAria;
-      const source = sourceOf(label, stored, lang);
-      el.dataset.i18nAria = source;
-      const next = translate(lang, source);
-      if (label !== next) el.setAttribute("aria-label", next);
-    });
+    for (const [attribute, sourceKey] of [["aria-label", "i18nAria"], ["alt", "i18nAlt"]] as const) {
+      root.querySelectorAll<HTMLElement>(`[${attribute}]`).forEach((el) => {
+        const label = el.getAttribute(attribute) ?? "";
+        if (!label) return;
+        const source = sourceOf(label, el.dataset[sourceKey], lang);
+        el.dataset[sourceKey] = source;
+        const next = translate(lang, source);
+        if (label !== next) el.setAttribute(attribute, next);
+      });
+    }
     root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea").forEach((el) => {
       const source = sourceOf(el.placeholder || "", el.dataset.i18nPlaceholder, lang);
       el.dataset.i18nPlaceholder = source;

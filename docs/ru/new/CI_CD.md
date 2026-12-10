@@ -43,7 +43,7 @@
 2. Перегенерировать каталоги: `scripts/generate-api-docs.py`, `generate-admin-matrix.py`, `generate-db-schema.py`, `generate-project-map.py`. CI проверяет их актуальность.
 3. Влить PR с зелёным CI. Выпуск и вложения появятся сами примерно через 40–60 минут.
 
-Общее описание для разработчиков — [CI_CD_RU.md](../../../CI_CD_RU.md).
+Общее описание для разработчиков — [CI_CD_RU.md](../../CI_CD_RU.md).
 
 ## Встроенный VPN Android на эмуляторе (с v28.86.0)
 

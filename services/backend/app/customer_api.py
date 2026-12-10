@@ -3,6 +3,7 @@
 Names that belong to main are read through ``shop.<name>`` at call time, so tests and
 operators that patch ``app.main`` keep affecting this code exactly as before."""
 from .sub_proxy import client_url
+from .sub_portal import language
 from . import main as shop
 
 # ---------- Customer account: subscription, wallet, gifts, referral, auto-renew ----------
@@ -290,8 +291,7 @@ async def subscription_file(request:shop.Request,db:shop.AsyncSession=shop.Depen
 async def connection_info(request:shop.Request,db:shop.AsyncSession=shop.Depends(shop.get_db)):
     user=await shop.user_from_token(request,db); sub=(await db.execute(shop.select(shop.Subscription).where(shop.Subscription.user_id==user.id,shop.Subscription.is_primary.is_(True)))).scalar_one_or_none()
     guides={}
-    accept=(request.headers.get("accept-language") or "").lower()
-    guide_lang="en" if accept.startswith("en") else "ru"
+    guide_lang = language(request, {})
     defaults={
         "ru":{
             "android":"Android: установите v2RayTun / Happ / Streisand, вставьте ссылку подписки и подключитесь.",
@@ -300,6 +300,14 @@ async def connection_info(request:shop.Request,db:shop.AsyncSession=shop.Depends
             "windows":"Windows: установите Hiddify / v2rayN, импортируйте ссылку подписки и запустите соединение.",
             "macos":"macOS: установите Hiddify / Streisand, импортируйте ссылку подписки и подключитесь.",
             "linux":"Linux: используйте Hiddify / Nekoray, импортируйте URI подписки и активируйте профиль.",
+        },
+        "uk": {
+            "android": "Android: установіть v2RayTun, Happ або Streisand, додайте посилання на підписку й підключіться.",
+            "ios": "iOS: установіть Streisand або Happ з App Store, імпортуйте посилання на підписку й увімкніть VPN.",
+            "tv": "TV: відкрийте VPN-клієнт на телевізорі та додайте підписку за посиланням або за QR-кодом із телефона.",
+            "windows": "Windows: установіть Hiddify або v2rayN, імпортуйте посилання на підписку й підключіться.",
+            "macos": "macOS: установіть Hiddify або Streisand, імпортуйте посилання на підписку й підключіться.",
+            "linux": "Linux: відкрийте Hiddify або Nekoray, імпортуйте посилання на підписку й активуйте профіль.",
         },
         "en":{
             "android":"Android: install v2RayTun, Happ or Streisand, import the subscription link and connect.",

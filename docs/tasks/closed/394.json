@@ -1,0 +1,60 @@
+{
+  "number": 394,
+  "title": "Support Pro: обновить FastAPI, SQLAlchemy, aiogram и Pydantic с Python 3.15 regression",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/394",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-20T05:46:15Z",
+  "updated_at": "2026-11-21T05:03:13Z",
+  "closed_at": "2026-11-21T05:03:12Z",
+  "body": "## Контекст и доказанное состояние\n\nИнвентаризация выполнена 20 ноября 2026 года на точном `main=e97f218d60126baf8652530aed9ee58b44801c46`.\n\nФактические файлы:\n- `services/support-pro/requirements.txt`, blob `eaa1c78327f73d0bafa4e33a6b3b7efcd598af47`;\n- `services/support-pro/requirements-dev.txt`, blob `6fdc1affc6cc0b4e7a6b060637dbdf336929be76`;\n- `services/support-pro/app/Dockerfile`, blob `c690915de37b32ea44f72eba01e9a36d7035a39b`.\n\nSupport Pro уже работает от `python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928` и запускается non-root пользователем UID 10001.\n\n## Матрица прямых критичных зависимостей\n\n| Зависимость | В репозитории | Официальный stable 20.11.2026 | Лицензия | Действие |\n|---|---:|---:|---|---|\n| FastAPI | 0.162.5 | 0.165.0 | MIT | обновить с проверкой Starlette/Pydantic contract |\n| SQLAlchemy | 2.1.8 | 2.1.9 | MIT | patch update + migrations/async regression |\n| aiogram | 3.32.0 | 3.33.0 | MIT | проверить Telegram Bot API, handlers/webhooks/FSM |\n| Pydantic | 2.14.3 | 2.14.4 | MIT | patch update + schemas/serialization regression |\n| Alembic | 1.20.1 | 1.20.1 | MIT | актуально |\n| redis-py | 8.1.0 | 8.1.0 | MIT | актуально |\n| Uvicorn | 0.54.0 | 0.54.0 | BSD-3-Clause | актуально |\n| pytest | 9.2.0 | 9.2.0 | MIT | актуально |\n\nОфициальные источники:\n- https://pypi.org/project/fastapi/\n- https://pypi.org/project/SQLAlchemy/\n- https://pypi.org/project/aiogram/\n- https://pypi.org/project/pydantic/\n- https://pypi.org/project/alembic/\n- https://pypi.org/project/redis/\n- https://pypi.org/project/uvicorn/\n- https://pypi.org/project/pytest/\n\n## Требуемая реализация\n\n1. Обновить ровно четыре устаревших прямых pins и пересчитать все транзитивные pins воспроизводимым resolver workflow, без ручного угадывания версий.\n2. Проверить совместимые колёса/сборку на Python 3.15 для linux/amd64 и linux/arm64.\n3. Проанализировать changelog/API изменения FastAPI/Starlette/Pydantic, SQLAlchemy async, aiogram/Bot API до изменения кода.\n4. Исправить только реальные несовместимости в Support Pro; не добавлять неиспользуемые зависимости.\n5. Выполнить unit/integration tests, Alembic upgrade на чистой БД и актуальной копии схемы, PostgreSQL/Redis contracts, Telegram bot/webhook/FSM, HTTP/API/auth/upload flows и container health/non-root checks.\n6. Обновить compatibility matrix, notices/лицензии и накопительную таблицу изменений релиза.\n7. Не засчитывать live Telegram/VPS/merchant проверку без реальных credentials и доказательства; не проводить реальные платежи/удаления ради теста.\n\n## Приёмка\n\n- [ ] resolver lock/pins согласованы и воспроизводимы;\n- [ ] четыре целевых версии подтверждены официальными upstream;\n- [ ] нет новых dependency conflicts/security regressions;\n- [ ] полный применимый CI успешен на точном PR head;\n- [ ] post-merge CI точного нового main успешен;\n- [ ] PASS присваивается только после всех применимых проверок.\n\n## Gate\n\nСейчас полный CI `main=e97f218d...` (run 44632427413, attempt 2) завершён `failure` в Android dependency resolution. Реализационный PR не открывать и не сливать до восстановления post-merge gate; повторный заведомо падающий audit без изменения причины не запускать.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 1,
+  "discussion": [
+    {
+      "id": 7038465661,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/394#issuecomment-7038465661",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T11:32:26Z",
+      "updated_at": "2026-11-20T11:32:26Z",
+      "author_association": "OWNER",
+      "body": "Проверил ограничения разрешения зависимостей на официальных release-тегах. В `services/support-pro/requirements.txt` жёстко закреплён `pydantic_core==2.50.4`, а `pydantic==2.14.4` требует **точно `pydantic-core==2.50.5`**. Если поменять только четыре верхнеуровневые версии, pip получит противоречивые требования. В одном изменении с Pydantic требуется поднять этот пятый pin. Aiogram 3.33.0 допускает Python >=3.11,<3.16 и Pydantic >=2.8,<2.15. На PyPI есть обычные CPython 3.15 manylinux wheels Pydantic Core 2.50.5 и SQLAlchemy 2.1.9 для x86_64 и aarch64. Файлы wheels в каталоге подтверждают публикацию. Проверки всего resolver, импортов, схем, async SQL, Alembic и API бота на двух архитектурах остаются отдельным этапом.\n\n[Pydantic](https://github.com/pydantic/pydantic/blob/v2.14.4/pyproject.toml) · [aiogram](https://github.com/aiogram/aiogram/blob/v3.33.0/pyproject.toml) · [pydantic-core wheels](https://pypi.org/project/pydantic_core/2.50.5/#files) · [SQLAlchemy wheels](https://pypi.org/project/SQLAlchemy/2.1.9/#files)",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7038465661/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

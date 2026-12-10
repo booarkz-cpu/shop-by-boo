@@ -1,0 +1,73 @@
+{
+  "number": 603,
+  "title": "CI: Remnawave live contract падает на main (прогон 47827941675)",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/603",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-08T06:09:39Z",
+  "updated_at": "2026-12-10T09:50:05Z",
+  "closed_at": "2026-12-10T09:50:05Z",
+  "body": "**Родительская задача:** #576\n\n## Проблема\n\nПроверка **Remnawave live contract** падает на `main`: прогон [47827941675](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47827941675).\n\nСвязанная история: закрытый Issue #555 «Устранить гонку watchdog в Remnawave live contract после v29.1.0» — проверить, не регрессия ли это.\n\n## Порядок действий\n\n- [ ] Изучить логи прогона 47827941675, определить первопричину (а не симптом).\n- [ ] Исправить; если падение вызвано отсутствием внешнего ресурса/секретов — зафиксировать честно как `BLOCKED_EXTERNAL`/`BLOCKED_SECRETS`, не отключая и не ослабляя проверку.\n- [ ] Проверить, что workflow на `main` зелёный.\n\n## Критерии закрытия\n\n- [ ] Remnawave live contract на `main` — PASS (или документированный BLOCKED с точной причиной).\n",
+  "labels": [
+    {
+      "name": "bug",
+      "description": "Something isn't working",
+      "color": "d73a4a",
+      "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/labels/bug"
+    },
+    {
+      "name": "ci-cd",
+      "description": "CI/CD и GitHub Actions",
+      "color": "1d76db",
+      "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/labels/ci-cd"
+    }
+  ],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 1,
+  "discussion": [
+    {
+      "id": 7581977775,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/603#issuecomment-7581977775",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-10T09:49:56Z",
+      "updated_at": "2026-12-10T09:49:56Z",
+      "author_association": "OWNER",
+      "body": "Проверил исходный сбой и текущий `main`. В [первом прогоне, задание telegram](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/47827941675/job/146658999176) тест завершился HTTP 502 после `TelegramError: ConnectTimeout`. Задание `panel` в том же прогоне прошло. В журнале также есть отдельная ошибка фонового обработчика на SQLite (`near \"FOR\"`), её устранение этой проверкой не подтверждено.\n\nНа `5b2d519` [все шесть заданий прошли](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/48042619000), включая `telegram` и реальный `panel` (12 тестов прошли). Критерий этой задачи выполнен.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7581977775/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

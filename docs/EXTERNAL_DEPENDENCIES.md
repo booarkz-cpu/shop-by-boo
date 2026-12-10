@@ -57,9 +57,11 @@
 
 Снимок проверен 26 ноября 2026 года по 15 файлам конфигурации, Dockerfile и скриптам переноса. Для каждого из 17 закреплений проверены SHA-256 самого OCI-индекса и дочерних манифестов и конфигураций linux/amd64 и linux/arm64. В таблице указан индекс, используемый при сборке или запуске; связность таблицы и трёх Dockerfile проверяет `tests/test_v32_operations.py`.
 
+10 декабря 2026 года обновлены строки CPython и ClamAV. Для обоих образов сверены байты OCI-индекса, дочерние манифесты и конфигурации linux/amd64 и linux/arm64. В конфигурациях CPython для обеих архитектур указана версия 3.15.3.
+
 | Использование | Программа и версия | SHA-256 OCI-индекса | Лицензия программы |
 | --- | --- | --- | --- |
-| Backend, bot, Support Pro | CPython 3.15.2 | `65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928` | [PSF License Version 2](https://github.com/python/cpython/blob/v3.15.2/LICENSE) |
+| Backend, bot, Support Pro | CPython 3.15.3 | `41ffdbb4535cfbbf0217721cee1e491b961b3e72f2bd53b5504317a11f3ad381` | [PSF License Version 2](https://github.com/python/cpython/blob/v3.15.3/LICENSE) |
 | Магазин и Support Pro | PostgreSQL 19.0 | `cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f` | [PostgreSQL License](https://github.com/postgres/postgres/blob/REL_19_0/COPYRIGHT) |
 | Перенос и откат обеих баз | PostgreSQL 18.7 | `ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff` | [PostgreSQL License](https://github.com/postgres/postgres/blob/REL_18_7/COPYRIGHT) |
 | Чтение старых томов при переносе | PostgreSQL 16.15 | `721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea` | [PostgreSQL License](https://github.com/postgres/postgres/blob/REL_16_15/COPYRIGHT) |
@@ -69,7 +71,7 @@
 | Обслуживание трёх веб-приложений | nginx 1.30.7 | `3bc3836dc0be3b811f238210360bf8e7ca8a2d0effdae46160bf1f3578710051` | [BSD-2-Clause](https://github.com/nginx/nginx/blob/release-1.30.7/LICENSE) |
 | Автономный Support Pro, снимок до #470 | nginx 1.30.5 | `985220252f3863977e468f611ef118ebd01421289dd86ee1ae99cb068c3bce2b` | [BSD-2-Clause](https://github.com/nginx/nginx/blob/release-1.30.5/LICENSE) |
 | Входной прокси | Caddy 2.11.9 | `78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9` | [Apache-2.0](https://github.com/caddyserver/caddy/blob/v2.11.9/LICENSE) |
-| Профиль antivirus Support Pro | ClamAV 1.5.5 | `85f35b3eee903dbd96c5ca250c5aa13d230d97987c0f876f7d46f001f9414239` | [GNU GPLv2](https://github.com/Cisco-Talos/clamav/blob/clamav-1.5.5/COPYING.txt) |
+| Профиль antivirus Support Pro | ClamAV 1.5.5 | `486d0e5f2f54efe773304043ea26b74b1e4d64d7d22c54b32e596ad3634c58fd` | [GNU GPLv2](https://github.com/Cisco-Talos/clamav/blob/clamav-1.5.5/COPYING.txt) |
 | Хранилище плана Remnawave | Valkey 9.1.3 | `bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b` | [BSD-3-Clause](https://github.com/valkey-io/valkey/blob/9.1.3/COPYING) |
 | Панель Remnawave | Remnawave Panel 3.4.11 | `a5b9f81fe2cfacec1c41bd2bb43fa1a5980228b81aa2e744be4adffa3a00135b` | [GNU AGPLv3](https://github.com/remnawave/backend/blob/3.4.11/LICENCE) |
 | Узел Remnawave | Remnawave Node 3.4.6 | `3d5fde656a36920f53c5c080f2dc821df8318f453803b07c4e5242752a549d69` | [GNU AGPLv3](https://github.com/remnawave/node/blob/3.4.6/LICENCE) |
@@ -136,17 +138,19 @@
 
 | Инструмент | Версия в проекте | Где используется |
 | --- | --- | --- |
-| Python | backend production — 3.15.2-slim с digest; backend CI — 3.14 + 3.15; Support Pro production — 3.15; lint, audit, Docker, docs и живые проверки — 3.15 | production переключён после полного matrix gate; 3.14 сохранён только в матрице backend-тестов для обратной совместимости и отката |
-| Support Pro runtime | FastAPI 0.165.0, SQLAlchemy 2.1.9, aiogram 3.34.0, redis-py 8.2.0, Pydantic 2.14.4 / core 2.50.5, OpenTelemetry API 1.45.2 | Проверки Python 3.15, миграций Alembic, PostgreSQL, Redis и запуска контейнеров |
+| Python | backend production — 3.15.3-slim с digest; backend CI — 3.14 + 3.15; Support Pro production — 3.15; lint, audit, Docker, docs и живые проверки — 3.15 | production переключён после полного matrix gate; 3.14 сохранён только в матрице backend-тестов для обратной совместимости и отката |
+| Support Pro runtime | FastAPI 0.166.0, SQLAlchemy 2.1.10, aiogram 3.34.0, redis-py 8.2.0, Pydantic 2.14.4 / core 2.50.5, OpenTelemetry API 1.45.2 | Проверки Python 3.15, миграций Alembic, PostgreSQL, Redis и запуска контейнеров |
 | Node.js | 26 LTS (CI и образы) | admin, cabinet, miniapp |
-| Web runtime и тесты | Next.js 16.4.6, React 19.3.1, TypeScript 7.0.2, Playwright 1.65.1, jsdom 31.0.1 | Lucy Admin, кабинет и Telegram Mini App |
-| lucide-react в Lucy Admin Web | 1.82.0 | [Lockfile панели](../apps/lucy-admin/web/package-lock.json) |
-| lucide-react в кабинете и Telegram Mini App | 1.81.0 | [Общий lockfile кабинета и Mini App](../apps/user-cabinet/package-lock.json) |
+| Web runtime и тесты | Next.js 16.5.1, React 19.3.1, TypeScript 7.0.2, Playwright 1.65.1, jsdom 31.0.1 | Lucy Admin, кабинет и Telegram Mini App |
+| lucide-react в Lucy Admin Web | 1.89.0 | [Lockfile панели](../apps/lucy-admin/web/package-lock.json) |
+| lucide-react в кабинете и Telegram Mini App | 1.89.0 | [Общий lockfile кабинета и Mini App](../apps/user-cabinet/package-lock.json) |
 | ruff | 0.17.3 | lint |
-| pytest | 9.1.1 | тесты |
+| pytest | 9.2.0 | тесты |
 | alembic | 1.20.1 | head дистрибутива `0095_incident_workflow` |
 | Gradle / Android SDK | `mobile/android-*` | сборка APK/AAB |
 | Xcode | `mobile/ios-*` | сборка IPA |
+
+Ограничения совместимости проверены 10 декабря 2026 года по метаданным установленных пакетов. Для обработки фильтров Telegram `aiogram==3.34.0` требует `magic-filter>=1.0.12,<1.1`. Для резервных копий клиент S3 `botocore` требует `python-dateutil>=2.1,<3.0.0`. Новые основные версии этих двух библиотек выходят за разрешённые диапазоны. Обновляйте их вместе с зависимыми клиентами и повторяйте проверки бота и восстановления.
 
 ## 5. Что нельзя проверить без доступа
 

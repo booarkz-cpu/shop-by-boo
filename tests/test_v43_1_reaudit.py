@@ -49,6 +49,11 @@ async def test_connection_info_answers_once_without_caching(database):
     body = json.loads(response.body)
     assert response.headers["Cache-Control"] == "private, no-store"
     assert body["subscription_url"] == "https://sub.corgi.test/abc" and body["platforms"]["ios"].startswith("iOS: install")
+    for locale, expected in [(b"uk-UA", "установіть Streisand"), (b"ru", "установите Streisand")]:
+        translated = Request({**request.scope, "headers": [(b"accept-language", locale)]})
+        guides = json.loads((await shop.connection_info(translated, database)).body)["platforms"]
+        assert set(guides) == set(body["platforms"])
+        assert expected in guides["ios"]
     sub.subscription_url = "https://x\r\nSet-Cookie: a=b"
     await database.commit()
     assert json.loads((await shop.connection_info(request, database)).body)["subscription_url"] is None, "a broken link is never handed out"

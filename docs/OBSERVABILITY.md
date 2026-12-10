@@ -36,11 +36,13 @@
 | `GET /health/ready` | Использует ту же проверку; при `ok=false` отвечает HTTP 503 | Готовность касс, выдачи и VPN этим не доказана |
 | `GET /api/admin/ops/readiness` | Проверяет настройку компонентов запуска, тарифов, резервирования, получателей | Требует административного права `ops.diagnostics`; это отдельная проверка, а не замена healthcheck |
 
-В основном Compose healthcheck backend обращается к `/health` и проверяет только
-успех HTTP-запроса. Поэтому статус Docker «healthy» сам по себе не доказывает
-`ok=true`. Активная проверка reverse proxy использует `/health/live`
-([Caddyfile](../infrastructure/reverse-proxy/Caddyfile)). Для внешней проверки
-зависимостей следует использовать `/health/ready` и разбирать сигналы `/metrics`.
+В основном Compose healthcheck backend обращается к `/health/ready`.
+Потеря соединения с PostgreSQL или Redis даёт HTTP 503. После числа неудачных
+попыток, заданного в Compose, Docker помечает контейнер как unhealthy.
+Проверка reverse proxy использует `/health/live`. Для подробностей по зависимостям
+откройте `/health` и сопоставьте ответ с метриками `/metrics`.
+[Настройка reverse proxy](../infrastructure/reverse-proxy/Caddyfile)
+
 Проверка готовности запуска использует собственные условия, в том числе давность
 копии за сутки; её зелёный результат отдельно не доказывает соблюдение RPO 1 час.
 

@@ -415,15 +415,21 @@ function App() {
       }
     } catch { /* storage may be unavailable in some webviews */ }
     await Promise.all([loadConstructors(), loadServers(true), (async()=>{try{setTraffic(await req("/api/me/traffic"))}catch{setTraffic(null)}})(), (async()=>{try{setDevices(await req("/api/me/devices"))}catch{setDevices([])}})(), (async()=>{try{setRouting(await req("/api/me/routing/recommendation"))}catch{setRouting(null)}})()]);
-    try {
-      const info = await req("/api/me/connection-info");
+  }
+
+  useEffect(() => {
+    if (!authed || !dash) return;
+    let active = true;
+    req("/api/me/connection-info", {headers: {"Accept-Language": lang}}).then(info => {
+      if (!active) return;
       setConnection(info);
       const keys = Object.keys(info?.platforms || {});
-      if (keys.length) setPlatform(keys.includes("android") ? "android" : keys[0]);
-    } catch {
-      setConnection(null);
-    }
-  }
+      if (keys.length) setPlatform(current => keys.includes(current) ? current : keys[0]);
+    }).catch(() => {
+      if (active) setConnection(null);
+    });
+    return () => { active = false; };
+  }, [authed, dash, lang]);
 
   // Payment, renewal or an admin change made in the bot, an app or another tab shows up here too.
   const reloadSession = useRef<() => void>(() => {});

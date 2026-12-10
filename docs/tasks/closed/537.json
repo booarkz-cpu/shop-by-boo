@@ -1,0 +1,60 @@
+{
+  "number": 537,
+  "title": "CI: сохранить бюджет boot после медленного CoreSimulator inventory",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/537",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-02T12:56:45Z",
+  "updated_at": "2026-12-02T16:41:41Z",
+  "closed_at": "2026-12-02T16:41:41Z",
+  "body": "## Воспроизведение\n\nНа двух последовательных heads обязательный job `iOS • tunnel and rich push extensions` нестабилен до компиляции приложения и VPN runtime:\n\n- PR #535, run [46870871110](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46870871110), job [143424377708](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46870871110/job/143424377708): первый `xcrun simctl list devices available -j` не завершился за общий `PREWARM_TIMEOUT=60` (60,082 с). Точечный повтор [143442810386](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46870871110/job/143442810386) прошёл весь simulator VPN сценарий.\n- PR #536, run [46884241605](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46884241605), job [143471057765](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46884241605/job/143471057765): inventory завершился успешно за 56,677 с, runtime cache — за 0,567 с, после чего на `xcrun simctl boot` осталось только 2,754 с. Boot закономерно получил `TimeoutExpired`; компиляция и VPN runtime не запускались. Artifact диагностики: `15606005614`, 4 340 байт, SHA-256 `93b6a2f1beaae09693be858e06983579024bb14d8e7744378fb02ef5a8ed7910`.\n\n## Причина\n\n`tests/ios/tunnel_runtime.py::prewarm_simulator` делит один абсолютный 60-секундный deadline между независимыми этапами inventory, dyld runtime cache и boot. Медленный, но успешный inventory может исчерпать почти весь бюджет и оставить boot заведомо недостаточное время. Изменения CSV в #536 этот код не затрагивают.\n\n## Критерии приёмки\n\n- У inventory, runtime cache и boot остаются строгие, но достаточные ограниченные бюджеты; медленный успешный inventory не сокращает boot до нескольких секунд.\n- Регрессия детерминированно моделирует медленный inventory и доказывает сохранение бюджета boot.\n- Нет бесконечных повторов, широкого `continue-on-error`, ослабления iOS assertions или CI gate.\n- Диагностика по этапам и artifact `if: always()` сохраняются.\n- Ошибки компиляции, simulator VPN runtime и продукта по-прежнему завершают job красным.\n- Полный PR CI, включая iOS и post-merge `CI gate`, успешен на точных heads.\n- Симулятор не объявляется проверкой физического iOS-устройства; O11/O12 остаются внешними.\n\nСчётчик требований это исправление CI не повышает.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 1,
+  "discussion": [
+    {
+      "id": 7352321816,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/537#issuecomment-7352321816",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-02T16:41:31Z",
+      "updated_at": "2026-12-02T16:41:31Z",
+      "author_association": "OWNER",
+      "body": "Исправление принято и подтверждено на точных heads.\n\nРеализация:\n- PR #538 слит обычным exact-head squash как `0a0f1f83b05f7f88d62cb40c56d380326df85c69`.\n- CoreSimulator inventory получил отдельный ограниченный бюджет 120 секунд; cache + единственный boot сохраняют отдельный общий бюджет 60 секунд.\n- Регрессия ожидания Telegram readiness устранена без ослабления assertions.\n\nПроверки PR:\n- Corgi Lusi CI [46917065109](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46917065109): 28/28 jobs success.\n- Обязательный CI gate: job [143608024793](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46917065109/job/143608024793), success.\n- Локально на точном интегрированном дереве: 63 passed, 2 skipped, 48 warnings, 18 subtests passed; пять CONTRIBUTING gates — PASS.\n\nPost-merge на `main@0a0f1f83b05f7f88d62cb40c56d380326df85c69`:\n- Corgi Lusi CI [46922825975](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46922825975): 28/28 jobs success; CI gate [143625784572](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46922825975/job/143625784572) success.\n- Mobile packages [46922825851](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46922825851): success с первой попытки.\n- Corgi Lusi Docker [46922825859](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46922825859): success.\n- Remnawave live contract [46922825912](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46922825912): success.\n- Load and security baseline [46922825842](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46922825842): success.\n- Autonomous audit [46922825861](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46922825861): success.\n- Dependabot queue [46922825852](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46922825852): success.\n- Зависимые workflows: Build mobile apps [46925814152](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46925814152), Production Deploy [46925814591](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46925814591), Publish mobile updates [46924195130](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46924195130), Publish GitHub release [46924194327](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/46924194327) — success.\n- Итоговый снимок: 13 workflows (11 success, 2 skipped); 58 check runs (50 success, 8 skipped, 0 pending/failure).\n\nPost-merge iOS job повторно прошёл полный prewarm, Xcode build, Swift VPN probe, diagnostics и binary hashes. Это доказательство на GitHub macOS runner/симуляторе, а не проверка физического iOS-устройства: O11/O12 остаются внешними. Счётчик требований не повышался.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7352321816/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

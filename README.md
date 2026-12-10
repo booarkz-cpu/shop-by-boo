@@ -107,6 +107,8 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github
 | ![Личный кабинет с обзором подписки](screenshots/storefront_user/03_overview.png) | ![Главная страница админки с показателями магазина](screenshots/admin_panel/02_dashboard.png) |
 | Подписка, устройства и платежи | Продажи, клиенты и обращения |
 
+[Подключение с iPhone](docs/screenshots/cabinet/ios-connection.png) · [Выбор языка в Lucy Admin](docs/screenshots/admin/language-menu.png) · [Подсказка при входе](docs/screenshots/admin/login-field-help.png).
+
 Снимки веб-интерфейсов сделаны на демонстрационных данных. [Галерея с подписями](screenshots/README.md) · [Экраны Android-клиента](screenshots/client).
 
 ## Устройство магазина
@@ -128,9 +130,9 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github
 | --- | --- |
 | Разобраться в системе | [Архитектура](docs/architecture/README.md) · [Службы Docker, сети и тома](docs/architecture/CONTAINER_DIAGRAM.md) |
 | Настроить обслуживание клиентов | [Telegram и Mini App](docs/wiki/ru/Telegram.md) · [Админ-панель](docs/wiki/ru/Admin.md) |
-| Найти причину сбоя или проверить защиту | [Диагностика](docs/wiki/ru/Troubleshooting.md) · [Безопасность](docs/wiki/ru/Security.md) · [Сообщить об уязвимости](SECURITY.md) |
-| Проверить готовность и найти инструкцию | [Критерии готовности](docs/ru/MATRIX_COMPLETION_21_5_1.md) · [Каталог документации](DOCUMENTATION.md) |
+| Найти причину сбоя или проверить защиту | [Диагностика](docs/wiki/ru/Troubleshooting.md) · [Безопасность](docs/wiki/ru/Security.md) · [Сообщить об уязвимости](docs/SECURITY.md) |
+| Проверить готовность и найти инструкцию | [Критерии готовности](docs/ru/MATRIX_COMPLETION_21_5_1.md) · [Каталог документации](docs/DOCUMENTATION.md) |
 
-Условия использования и распространения определяет [Corgi Lusi VPN Shop Source License 2.9](LICENSE). [Сторонние компоненты и лицензии](THIRD_PARTY_NOTICES.md).
+Условия использования и распространения определяет [Corgi Lusi VPN Shop Source License 2.9](LICENSE). [Сторонние компоненты и лицензии](docs/THIRD_PARTY_NOTICES.md).
 
 Код и документация опубликованы для изучения и демонстрации. За безопасность сервера, данные клиентов и соблюдение местных законов отвечает оператор.

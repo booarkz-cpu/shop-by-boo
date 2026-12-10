@@ -43,4 +43,4 @@
 | Сборка движка и приложения | CI: «Android • embedded VPN engine», «iOS • tunnel and rich push extensions» | PASS (CI) |
 | Туннель на настоящем устройстве с настоящей нодой | — | BLOCKED_EXTERNAL: нужны устройство, подпись Apple с правом Network Extension и нода |
 
-Сборка движков: `scripts/mobile/build-xray-aar.sh` (Android), `scripts/ios/build-tunnel-frameworks.sh` (iOS). Лицензии — [THIRD_PARTY_NOTICES](../../../THIRD_PARTY_NOTICES.md).
+Сборка движков: `scripts/mobile/build-xray-aar.sh` (Android), `scripts/ios/build-tunnel-frameworks.sh` (iOS). Лицензии — [THIRD_PARTY_NOTICES](../../THIRD_PARTY_NOTICES.md).

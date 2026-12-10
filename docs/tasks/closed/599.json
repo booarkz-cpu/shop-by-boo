@@ -1,0 +1,46 @@
+{
+  "number": 599,
+  "title": "Уборка: корневые .md в docs/ и архив .github/release-*.md",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/599",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-08T06:09:37Z",
+  "updated_at": "2026-12-08T08:26:22Z",
+  "closed_at": "2026-12-08T08:26:22Z",
+  "body": "**Родительская задача:** #576 · **Фаза 3. Генеральная уборка**\n\n## Задача\n\n- Перенести корневые `.md`-файлы (кроме `README.md`, `README.en.md`, `README.uk.md`, `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md` и других обязательных корневых) в `docs/`.\n- Перенести архивные `.github/release-*.md` в архив внутри `docs/` (например, `docs/archive/releases/`).\n\n## Порядок действий\n\n- [ ] Составить список корневых `.md` и `.github/release-*.md`.\n- [ ] Перед переносом проверить все упоминания (`rg`): workflows, скрипты релизов, README, документация, тесты `check_doc_links.py`.\n- [ ] Перенести файлы, обновить ссылки, перегенерировать `docs/PROJECT_FILE_MAP.md`.\n\n## Критерии закрытия\n\n- [ ] Корень и `.github/` чистые; битых ссылок нет (`scripts/audit/check_doc_links.py` — PASS).\n- [ ] Тесты и workflows зелёные; изменения влиты через единственный активный PR.\n",
+  "labels": [
+    {
+      "name": "cleanup",
+      "description": "Уборка репозитория: дубли, legacy, мёртвые ветки",
+      "color": "fbca04",
+      "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/labels/cleanup"
+    },
+    {
+      "name": "docs",
+      "description": "Документация",
+      "color": "0075ca",
+      "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/labels/docs"
+    }
+  ],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 0,
+  "discussion": []
+}

@@ -1298,7 +1298,7 @@
     "status": "PASS",
     "evidence": [
       "docs/THREAT_MODEL.md",
-      "SECURITY_MODEL_RU.md"
+      "docs/SECURITY_MODEL_RU.md"
     ]
   },
   "REQ-SEC-0006": {
@@ -1784,9 +1784,13 @@
     "note": "Для каждой области названы код, таблицы, связи и события. Владелец области и перечень разрешённых зависимостей не определены."
   },
   "REQ-ARCH-0006": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
-    "note": "Циклические зависимости и доступ к таблицам чужой области автоматически не проверяются; все модули магазина работают с общей базой. См. docs/architecture/DOMAIN_BOUNDARIES.md."
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/check_architecture.py",
+      "tests/test_architecture_boundaries.py",
+      "docs/architecture/DOMAIN_BOUNDARIES.md"
+    ],
+    "note": "scripts/audit/check_architecture.py входит в run_full_audit.py и на текущем дереве завершается с кодом 0: нет циклов импортов верхнего уровня внутри services/backend/app и services/support-pro/app, нет импорта модулей чужой службы и нет DSN чужой базы. Импорт внутри функции циклом не считается. Прямой доступ к таблицам чужой области внутри магазина не запрещён: модули работают с одной базой и общими моделями services/backend/app/models.py. До запрета по именам моделей статус остаётся PARTIAL."
   },
   "REQ-ARCH-0007": {
     "status": "PARTIAL",
@@ -2165,9 +2169,11 @@
       "tests/test_bot_api_rules.py",
       "tests/test_bot_texts.py",
       "tests/test_bot_banners.py",
-      "tests/live/test_telegram_live.py"
+      "tests/live/test_telegram_live.py",
+      "tests/test_telegram_bot.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
     ],
-    "note": "Команды, меню, тексты и баннеры бота покрыты тестами; есть проверка с настоящим Telegram API в CI. Сквозной прогон покупки в настоящем боте с оплатой не проводился."
+    "note": "Подтверждена связь настоящего тестового бота с API, изменение и чтение команд. Исправлен опрос очереди на SQLite, проверено разделение заданий в PostgreSQL. Сквозной путь пользователя от команды до оплаченной подписки в реальном Telegram ещё не подтверждён."
   },
   "REQ-SHOP-0009": {
     "status": "PARTIAL",
@@ -2523,9 +2529,9 @@
     "status": "PASS",
     "evidence": [
       "docs/ru/new/UI_UX_GUIDE.md",
-      "THIRD_PARTY_NOTICES.md"
+      "docs/THIRD_PARTY_NOTICES.md"
     ],
-    "note": "Интерфейс написан с нуля в репозитории; кода и материалов Support Pro сторонних авторов в нём нет — состав стороннего кода перечислен в THIRD_PARTY_NOTICES.md."
+    "note": "Интерфейс написан с нуля в репозитории; кода и материалов Support Pro сторонних авторов в нём нет — состав стороннего кода перечислен в docs/THIRD_PARTY_NOTICES.md."
   },
   "REQ-UI-0003": {
     "status": "PARTIAL",
@@ -2680,14 +2686,18 @@
     "status": "PASS",
     "evidence": [
       "docs/EXTERNAL_DEPENDENCIES.md",
-      "THIRD_PARTY_NOTICES.md"
+      "docs/THIRD_PARTY_NOTICES.md"
     ],
     "note": "Платных сервисов и регулярных расходов работа не добавляла: все внешние зависимости перечислены, обязательных платных среди них нет."
   },
   "REQ-PERF-0007": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
-    "note": "Сравнительных замеров «до и после» нет: оптимизаций производительности на этом этапе не делалось, стенда для замеров нет."
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/PERFORMANCE_BASELINE.md",
+      "tests/load/bench_survey_page.py",
+      "tests/test_surveys.py"
+    ],
+    "note": "Для загрузки опросов в кабинете на одном тестовом PostgreSQL 19.0 сверены SQL-запросы, ответы, медиана и p95 до и после изменения. Остальные оптимизации продуктов требуют собственных сравнительных замеров."
   },
   "REQ-INFRA-0004": {
     "status": "PARTIAL",
@@ -3013,12 +3023,12 @@
   "REQ-MIG-0024": {
     "status": "PARTIAL",
     "evidence": [
-      "THIRD_PARTY_NOTICES.md",
+      "docs/THIRD_PARTY_NOTICES.md",
       "docs/REFERENCE_REPOSITORIES.md",
       "docs/OWNER_DECISIONS.md"
     ],
     "platforms": "all products",
-    "note": "Чужой код не копируется (решение № 13: только идеи); уведомления о сторонних зависимостях в THIRD_PARTY_NOTICES.md. Сверка старых репозиториев владельца ещё не проведена."
+    "note": "Чужой код не копируется (решение № 13: только идеи); уведомления о сторонних зависимостях в docs/THIRD_PARTY_NOTICES.md. Сверка старых репозиториев владельца ещё не проведена."
   },
   "REQ-MIG-0001": {
     "status": "PASS",
@@ -3110,7 +3120,8 @@
       "docs/architecture/SYSTEM_OVERVIEW.md"
     ],
     "platforms": "all products",
-    "note": "Обзор системы."
+    "note": "Обзор системы.",
+    "canonical_id": "REQ-ARCH-0010"
   },
   "REQ-DOC-0017": {
     "status": "PASS",
@@ -3118,7 +3129,8 @@
       "docs/architecture/CONTEXT_MAP.md"
     ],
     "platforms": "all products",
-    "note": "Карта контекстов."
+    "note": "Карта контекстов.",
+    "canonical_id": "REQ-ARCH-0011"
   },
   "REQ-DOC-0018": {
     "status": "PASS",
@@ -3126,7 +3138,8 @@
       "docs/architecture/CONTAINER_DIAGRAM.md"
     ],
     "platforms": "all products",
-    "note": "Диаграмма контейнеров."
+    "note": "Диаграмма контейнеров.",
+    "canonical_id": "REQ-ARCH-0012"
   },
   "REQ-DOC-0019": {
     "status": "PASS",
@@ -3134,7 +3147,8 @@
       "docs/architecture/DATA_FLOW.md"
     ],
     "platforms": "all products",
-    "note": "Потоки данных."
+    "note": "Потоки данных.",
+    "canonical_id": "REQ-ARCH-0013"
   },
   "REQ-DOC-0020": {
     "status": "PASS",
@@ -3142,7 +3156,8 @@
       "docs/architecture/DOMAIN_BOUNDARIES.md"
     ],
     "platforms": "all products",
-    "note": "Границы доменов."
+    "note": "Границы доменов.",
+    "canonical_id": "REQ-ARCH-0014"
   },
   "REQ-DOC-0021": {
     "status": "PASS",
@@ -3151,7 +3166,8 @@
       "docs/API_ENDPOINTS.md"
     ],
     "platforms": "all products",
-    "note": "Каталог API генерируется scripts/generate-architecture-docs.py из API_ENDPOINTS.md."
+    "note": "Каталог API генерируется scripts/generate-architecture-docs.py из API_ENDPOINTS.md.",
+    "canonical_id": "REQ-ARCH-0015"
   },
   "REQ-DOC-0022": {
     "status": "PASS",
@@ -3159,7 +3175,8 @@
       "docs/architecture/EVENT_CATALOG.md"
     ],
     "platforms": "all products",
-    "note": "Каталог событий."
+    "note": "Каталог событий.",
+    "canonical_id": "REQ-ARCH-0016"
   },
   "REQ-DOC-0023": {
     "status": "PASS",
@@ -3168,7 +3185,8 @@
       "docs/THREAT_MODEL.md"
     ],
     "platforms": "all products",
-    "note": "Модель угроз ведётся одним документом docs/THREAT_MODEL.md, в architecture/ — ссылка."
+    "note": "Модель угроз ведётся одним документом docs/THREAT_MODEL.md, в architecture/ — ссылка.",
+    "canonical_id": "REQ-ARCH-0018"
   },
   "REQ-DOC-0024": {
     "status": "PASS",
@@ -3176,7 +3194,8 @@
       "docs/architecture/DEPLOYMENT_TOPOLOGY.md"
     ],
     "platforms": "all products",
-    "note": "Топология развёртывания."
+    "note": "Топология развёртывания.",
+    "canonical_id": "REQ-ARCH-0019"
   },
   "REQ-DOC-0027": {
     "status": "PASS",
@@ -3207,7 +3226,7 @@
     "status": "PARTIAL",
     "evidence": [
       "docs/SBOM_AND_LICENSES.md",
-      "THIRD_PARTY_NOTICES.md",
+      "docs/THIRD_PARTY_NOTICES.md",
       "scripts/ci/check-licenses.py",
       ".github/workflows/ci.yml",
       ".github/workflows/publish-release.yml",
@@ -3260,10 +3279,17 @@
     "note": "Написан содержательный docs/OBSERVABILITY.md по коду main4a7cb78d и изменениям правила RPO: маршруты health/ready/metrics и ошибки авторизации, каталог и область метрик, ограничения реплик/квантилей, JSON/request_id, error log, оповещения и их гарантии/планировщик, Prometheus/Grafana, read-only диагностика и фактические пробелы. PASS относится к документу, не к живому мониторингу VPS или результату нового promtool; для инфраструктуры остаются внешние проверки. После слияния #355 нужно пересверить описание маскирования журналов."
   },
   "REQ-DOC-0029": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
+    "status": "PASS",
+    "evidence": [
+      "docs/SLO_BASELINE.md",
+      "docs/OWNER_DECISIONS.md",
+      "services/backend/app/ops_alerts.py",
+      "services/backend/app/schedulers.py",
+      "services/backend/app/host_metrics.py",
+      "services/backend/app/main.py"
+    ],
     "platforms": "all products",
-    "note": "docs/SLO_BASELINE.md ещё нет; пишется только по проверенному коду (REQ-DOC-0037)."
+    "note": "docs/SLO_BASELINE.md есть и сверен с кодом и решением владельца № 8: RPO 1 час, RTO 4 часа, предупреждение о сертификате за 14 дней, часы сервера магазина от 60 секунд, сверка pending за 24 часа каждые 10 минут, квантили /metrics без порога. Проценты доступности и бюджеты задержки не записаны: их не измеряли и владелец их не утверждал. Живые замеры на VPS остаются у REQ-INFRA-0026 (BLOCKED_EXTERNAL). PASS относится к документу, не к измеренному SLO."
   },
   "REQ-DOC-0031": {
     "status": "PASS",
@@ -3479,6 +3505,140 @@
     ],
     "platforms": "all products",
     "note": "Во время аудита формируются checklist-results.json, FULL_AUDIT_REPORT.md и отфильтрованные логи. Содержат все требования и настоящие результаты семи команд; полные продуктовые доказательства, скриншоты и все внешние связи ещё не собраны."
+  },
+  "REQ-GOV-0001": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "docs/requirements/register.json",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Реестр хранит все 657 требований промпта с исходным текстом и строками. Скрипт отказывается переписать реестр, если требование пропало. Тест test_a_requirement_removed_from_the_prompt_is_refused удаляет одну строку промпта и ждёт отказ."
+  },
+  "REQ-GOV-0004": {
+    "status": "PASS",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "docs/PROJECT_COMPLETION_MATRIX.md"
+    ],
+    "platforms": "all products",
+    "note": "В правилах разработки три продукта названы равными по значимости. Матрица выполнения считает общие требования один раз и не поднимает один продукт над другими. Это правило учёта, а не утверждение, что функции трёх продуктов уже одинаково полны."
+  },
+  "REQ-GOV-0005": {
+    "status": "PASS",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md"
+    ],
+    "platforms": "all products",
+    "note": "Тот же документ: равная продуктовая значимость, а P0–P5 — только техническая срочность, риски и зависимости. Очередь каждого продукта ведётся отдельно."
+  },
+  "REQ-GOV-0012": {
+    "status": "PASS",
+    "evidence": [
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/MASTER_ROADMAP.md",
+      "docs/AUTOMATION_LOG.md",
+      "docs/KNOWN_LIMITATIONS.md",
+      "docs/ADMIN_FEATURE_PARITY_MATRIX.md",
+      "docs/SCREENSHOT_COVERAGE.md",
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "docs/PROJECT_WORKLOAD_MATRIX.md",
+      "docs/PROJECT_COMPLETION_MATRIX.md",
+      "docs/MASQUE_IMPLEMENTATION_REPORT.md",
+      "docs/CODE_REUSE_REGISTER.md",
+      "docs/REFERENCE_REPOSITORIES.md",
+      "docs/ru/new/PAYMENT_TESTING.md",
+      "docs/AUTO_SELECTION.md",
+      "scripts/audit/state_tracking.py"
+    ],
+    "platforms": "all products",
+    "note": "Все файлы учёта из строки 908 есть. Три сводки (статус, дорожная карта, ограничения) собираются из реестра и сверяются state_tracking.py --check внутри run_full_audit.py. Журнал этапов до 16.11.2026 остаётся в docs/ru/new и не подменяет текущие счётчики. Промежуточные PROMPT_VPN_SHOP — отдельное REQ-GOV-0013."
+  },
+  "REQ-GOV-0052": {
+    "status": "PASS",
+    "evidence": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "scripts/audit/state_tracking.py",
+      "tests/test_state_tracking.py",
+      "scripts/audit/check_release_readiness.py"
+    ],
+    "platforms": "all products",
+    "note": "Каждое требование BLOCKED_EXTERNAL и BLOCKED_SECRETS перечислено в docs/KNOWN_LIMITATIONS.md вместе с примечанием. Тест test_every_blocked_requirement_is_listed сверяет список с status.json. Флаги production_ready остаются ложными, пока очередь не пуста. Исторический список docs/ru/new/KNOWN_LIMITATIONS.md этим генератором не перепроверялся."
+  },
+  "REQ-GOV-0053": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/check_release_readiness.py",
+      "scripts/audit/requirements_register.py",
+      "release-manifest.template.json"
+    ],
+    "note": "Манифест держит production_ready, full_function_transfer, production_e2e_verified и signed равными false. check_release_readiness.py не считает релиз готовым, пока есть незакрытое требование, и не принимает PASS без файла. Ссылку на файл, который не доказывает поведение, скрипт не отличает."
+  },
+  "REQ-GOV-0054": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "docs/REQUIREMENTS_CHANGELOG.md",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Правило сохранения требований абсолютное: скрипт не записывает реестр, если из промпта пропал уже известный ID. Журнал прямо запрещает удаление. Отмена возможна только статусом RETIRED_BY_OWNER."
+  },
+  "REQ-GOV-0055": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Ранее поставленное требование нельзя убрать из реестра: тест удаляет одну фразу промпта, и пересборка завершается с кодом 1 и текстом «пропали». Это защита списка задач, а не автоматический запрет удалять исходный код."
+  },
+  "REQ-GOV-0084": {
+    "status": "PASS",
+    "evidence": [
+      "docs/requirements/register.json",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "platforms": "all products",
+    "note": "Идентификаторы REQ-<раздел>-<номер> стабильны: номер берётся из порядка промпта. Тест хранит SHA-256 прежнего среза из 653 и 654 записей, поэтому сдвиг ID ломает проверку. Новые требования дописываются следующими номерами."
+  },
+  "REQ-GOV-0069": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "PASS без пути к существующему файлу отклоняется. Скрипт не отличает документ, который и есть задача, от документа или кнопки, которые лишь упоминают функцию. Содержательность доказательства остаётся на авторе записи."
+  },
+  "REQ-GOV-0073": {
+    "status": "PASS",
+    "evidence": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md",
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/PROJECT_WORKLOAD_MATRIX.md"
+    ],
+    "platforms": "all products",
+    "note": "Реестр пишет процент PASS от 657. Сводка по разделам — в IMPLEMENTATION_STATUS.md. Каждое требование без PASS, NOT_APPLICABLE или RETIRED_BY_OWNER перечислено в матрице работ. Процент не включает «собрано» и «проверено в бою»."
+  },
+  "REQ-GOV-0082": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "scripts/audit/check_release_readiness.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "PASS без файла реестр не принимает. check_release_readiness.py оставляет ready=false, пока есть незакрытое требование, и не выводит production-ready из зелёной сборки. Автоматика не оценивает, доказывает ли приложенный файл само поведение."
+  },
+  "REQ-GOV-0091": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "Файл, кнопка, заглушка, mock или TODO сами по себе не проходят проверку, если у PASS нет пути к файлу. Запись PASS со ссылкой на заглушку скрипт не распознаёт, поэтому правило исполнено не полностью."
   },
   "REQ-GOV-0002": {
     "status": "PASS",
@@ -3709,10 +3869,12 @@
     "status": "BLOCKED_EXTERNAL",
     "evidence": [
       "docs/ru/OPERATIONS_MONITORING.md",
-      "infrastructure/monitoring/prometheus/vpnshop-alerts.yml"
+      "infrastructure/monitoring/prometheus/vpnshop-alerts.yml",
+      "docs/SLO_BASELINE.md",
+      "docs/OWNER_DECISIONS.md"
     ],
     "platforms": "services/backend/API, server",
-    "note": "SLA и SLO не выдуманы: в документах их нет, оповещения заданы по техническим порогам. Базовые замеры нужны на рабочем VPS, которого пока нет (решение № 11); после замеров — `docs/SLO_BASELINE.md` и согласование целей с владельцем."
+    "note": "docs/SLO_BASELINE.md записывает решение № 8 (RPO 1 час, RTO 4 часа) и технические пороги оповещений. Проценты доступности и бюджеты задержки не заданы: базовых замеров на рабочем VPS нет (решение № 11). Статус остаётся BLOCKED_EXTERNAL, пока владелец не согласует цели после этих замеров."
   },
   "REQ-INFRA-0039": {
     "status": "PARTIAL",
@@ -3790,7 +3952,7 @@
       "docs/REFERENCE_REPOSITORIES.md",
       "docs/CODE_REUSE_REGISTER.md",
       "docs/OWNER_DECISIONS.md",
-      "THIRD_PARTY_NOTICES.md"
+      "docs/THIRD_PARTY_NOTICES.md"
     ],
     "platforms": "all products"
   },
@@ -4708,7 +4870,7 @@
       "scripts/audit/run_full_audit.py",
       "scripts/mobile/xray-core-watch.py",
       "docs/AUTONOMOUS_AUDIT.md",
-      "CI_CD_RU.md"
+      "docs/CI_CD_RU.md"
     ],
     "note": "26.11.2026. Проверены два запуска события schedule в main на назначенных GitHub-hosted Ubuntu 24.04. Аудит из PR #377 на 2cdf72092d174849b4d9fc9ae1dcd48739b5a304, run 45807443215, job 139866286052 сохранил отчёт по 657 ID и семь успешных проверок. Наблюдатель Xray с изменениями из PR #396 на 26dc21f2dac8882e33685fc0f3ff471888ce16e9, run 45819915923, job 139909208792 получил up-to-date для v26.11.26. В руководстве сопоставлены плановое время, начало работы runner и фактический результат. Область подтверждения — процессы репозитория на main."
   },
@@ -4874,5 +5036,729 @@
       "scripts/check-doc-links.py"
     ],
     "note": "На коммите 773b94940ed84e51f5cc16576f89d4524b517cae сверены 13 тем исходного требования, содержание целевых руководств, относительные ссылки, входы из исходников Wiki на трёх языках и их экспорт. Для инструкций установки и обновления дополнительно проверены имена параметров установщика и томов Compose. Опубликованная Wiki, реальные устройства, платежи и восстановление на VPS имеют отдельные критерии приёмки."
+  },
+  "REQ-GOV-0048": {
+    "status": "PASS",
+    "evidence": [
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Чеклист содержит 657 строк, по одной на требование, с колонкой доказательств из status.json. Проверка validate_acceptance_inventory отклоняет пропуск и расхождение. Это заявленные доказательства, а не новая сертификация каждой строки."
+  },
+  "REQ-GOV-0056": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "Удаление требования из промпта реестр отклоняет, поэтому критерии не теряются при пересборке. Автоматического объединения похожих задач и устранения дублей кода нет."
+  },
+  "REQ-GOV-0057": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py",
+      "scripts/audit/check_release_readiness.py"
+    ],
+    "note": "Реестр не даёт удалить задачу и не принимает PASS без файла. Запрет объявлять релиз готовым держит флаги манифеста ложными. Удаление уникальной функции в коде этим скриптом не ловится."
+  },
+  "REQ-GOV-0058": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "scripts/audit/run_full_audit.py"
+    ],
+    "note": "Чеклист есть и сверяется с реестром при каждом аудите. Отдельного обязательного шага «перед каждой миграцией открыть чеклист» в установщике нет."
+  },
+  "REQ-GOV-0060": {
+    "status": "PASS",
+    "evidence": [
+      "docs/requirements/register.json",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Реестр построен из мастер-промпта: 657 устойчивых ID, исходный текст, строки и SHA. Тест проверяет полноту и отсутствие дублей."
+  },
+  "REQ-GOV-0061": {
+    "status": "PASS",
+    "evidence": [
+      "docs/prompts/MASTER_PROMPT_V6.md",
+      "docs/requirements/register.json",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Дополнение v3.0 входит в реестр как REQ-GOV-0061. Тест сверяет, что в исходной формулировке есть version и 3.0."
+  },
+  "REQ-GOV-0062": {
+    "status": "PASS",
+    "evidence": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md",
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Каждое требование дополнения получило ID в общем реестре и строку чеклиста. Тест требует 657 уникальных ID и присутствие каждого в чеклисте."
+  },
+  "REQ-GOV-0065": {
+    "status": "PASS",
+    "evidence": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "scripts/audit/state_tracking.py",
+      "tests/test_requirement_batch_registry_payments.py",
+      "tests/test_state_tracking.py"
+    ],
+    "platforms": "all products",
+    "note": "Требования, которые нельзя проверить без секрета или внешнего ресурса, имеют статус BLOCKED_SECRETS или BLOCKED_EXTERNAL и строку в известных ограничениях. Тест сверяет каждый такой ID."
+  },
+  "REQ-GOV-0066": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/run_full_audit.py"
+    ],
+    "note": "Аудит пишет отчёт и чеклист. JUnit, coverage и снимки экранов этим запуском не собираются: run_full_audit прямо оставляет test_counts пустым."
+  },
+  "REQ-GOV-0070": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "scripts/audit/check_release_readiness.py"
+    ],
+    "note": "PASS, PARTIAL, NOT_IMPLEMENTED и BLOCKED_* различаются, и флаги production-ready отдельно от PASS. Имён IMPLEMENTED, BUILT, TESTED, VERIFIED и PRODUCTION_VERIFIED в реестре нет."
+  },
+  "REQ-GOV-0075": {
+    "status": "PASS",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Правила планирования называют три продукта равными по значимости. P0–P5 остаются технической срочностью. Это правило учёта, а не утверждение, что функции трёх продуктов уже одинаково полны."
+  },
+  "REQ-GOV-0078": {
+    "status": "PARTIAL",
+    "evidence": [
+      ".github/workflows/ci.yml",
+      "scripts/audit/run_full_audit.py"
+    ],
+    "note": "CI сам запускает тесты, сборки и аудит. Часть проверок по-прежнему требует VPS, устройство или ключ и остаётся BLOCKED_*, а не просьбой запустить их вручную без записи причины."
+  },
+  "REQ-GOV-0080": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "scripts/audit/check_release_readiness.py",
+      "tests/test_requirements_register.py"
+    ],
+    "note": "PASS без файла отклоняется, тестовые двойники в каталоге tests/ не поднимают флаг production-ready. Ссылку на настоящий файл, который не доказывает поведение, скрипт не отличает."
+  },
+  "REQ-GOV-0085": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/requirements/status.json",
+      "scripts/audit/requirements_register.py"
+    ],
+    "note": "У записи есть формулировка, источник, продукт, статус и доказательства. Отдельных полей риска и технической срочности у каждого ID нет."
+  },
+  "REQ-GOV-0086": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py",
+      "docs/requirements/status.json",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Для девяти общих документов заведены прямые canonical_id. Оба исходных ID, строки, SHA, отдельные статусы и evidence сохранены. Генератор отказывает при цикле, неизвестной цели, разных документах или совпадающем тексте разных платёжных провайдеров. Проверено tests/test_requirements_register.py."
+  },
+  "REQ-GOV-0090": {
+    "status": "PASS",
+    "evidence": [
+      "docs/IMPLEMENTATION_STATUS.md",
+      "scripts/audit/state_tracking.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Сводка статуса печатает число требований в каждом статусе. Тест сверяет эти числа с status.json."
+  },
+  "REQ-GOV-0092": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/MIGRATION_MAPPING.md",
+      "docs/MONOREPO_LAYOUT.md",
+      "tests/test_layout_stage5.py"
+    ],
+    "note": "Карта переноса и проверка старых путей установщика есть. Отдельного снимка поведения перед каждой будущей миграцией базы этот коммит не создаёт."
+  },
+  "REQ-GOV-0123": {
+    "status": "PASS",
+    "evidence": [
+      "release-manifest.template.json",
+      "scripts/audit/check_release_readiness.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Четыре флага готовности в манифесте равны false. Тест это проверяет. Фраза «всё готово» этим требованием запрещена, пока реестр и тесты её не подтверждают."
+  },
+  "REQ-PAY-0033": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/sandbox_mode.py",
+      "services/backend/app/main.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "PAYMENTS_SANDBOX в production не действует: процесс не считает sandbox разрешённым, а именованный живой провайдер не подменяется sandbox. Реальные списания при наличии ключей по умолчанию не закрыты отдельным разрешением владельца: их выключает флаг payments.real.closed."
+  },
+  "REQ-PAY-0034": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/models.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "Платёж хранит order_id, сумму, валюту и ключ идемпотентности. Событие кассы — PaymentProviderEvent, возврат — RefundRequest. Отдельных таблиц Order, PaymentAttempt, ProviderTransaction, SubscriptionEntitlement и ReconciliationRecord нет."
+  },
+  "REQ-PAY-0035": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/models.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "Отдельной transactional outbox/inbox нет. Повтор платежа держится уникальным order_id и idempotency_key."
+  },
+  "REQ-PAY-0038": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/models.py",
+      "services/backend/app/schedulers.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "У кассы есть circuit_open_until и счётчик ошибок. Повтор автопродления уходит в паузу после отказа. Общего backoff и failover для всех касс этот тест не подтверждает."
+  },
+  "REQ-PAY-0039": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/schedulers.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "Пока последняя попытка автопродления не failed или canceled, новая попытка не создаётся. Неопределённый результат уходит в creation_unknown и сверку. Это проверено по коду планировщика, не живым списанием."
+  },
+  "REQ-PAY-0040": {
+    "status": "PASS",
+    "evidence": [
+      "services/backend/app/models.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "services/backend/API",
+    "note": "В таблицах платежа, события кассы, возврата и сохранённого способа нет колонок PAN, CVV или номера карты. Токен автопродления хранится в external_token_encrypted."
+  },
+  "REQ-PAY-0041": {
+    "status": "PASS",
+    "evidence": [
+      "services/backend/app/sandbox_mode.py",
+      "services/backend/app/main.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "services/backend/API",
+    "note": "Sandbox разрешён только при APP_ENV development, test или staging. В production именованный провайдер, включая YooKassa, не переписывается в sandbox."
+  },
+  "REQ-PAY-0042": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/log_redact.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "note": "Обычный журнал маскирует token=, Bearer и токен бота. Полное тело webhook с персональными данными отдельным фильтром этого теста не покрыто."
+  },
+  "REQ-DOC-0037": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/state_tracking.py",
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/MASTER_ROADMAP.md",
+      "docs/KNOWN_LIMITATIONS.md",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "platforms": "all products",
+    "note": "Три сводки состояния собираются из реестра и не пустые. Тест отклоняет короткий файл и слово TODO. Это не проверка каждого документа репозитория."
+  },
+  "REQ-AUTO-0003": {
+    "status": "PARTIAL",
+    "evidence": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ConfigBuilder.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ConfigBuilderTest.kt",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Android при нескольких серверах ставит балансировщик leastPing. Отдельного iOS-конфигуратора в дереве нет, на устройстве выбор не прогонялся."
+  },
+  "REQ-QA-0060": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/node_health.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Сбой перезапуска одной ноды не останавливает обработку остальных. Ошибка снимка панели прерывает весь проход. Живые ноды не проверялись."
+  },
+  "REQ-QA-0062": {
+    "status": "PARTIAL",
+    "evidence": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/AppLock.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/AppLockTest.kt",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Успех, отмена и уход с экрана меняют только блокировку интерфейса и не останавливают VPNService. На телефоне не проверялось."
+  },
+  "REQ-QA-0065": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/rw_plan.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "План удаления называет один компонент и останавливает только его контейнеры. На сервере план не выполнялся."
+  },
+  "REQ-QA-0066": {
+    "status": "PARTIAL",
+    "evidence": [
+      "packages/localization/user.json",
+      "packages/localization/admin.json",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Ключи ru/en/uk в user.json и admin.json совпадают. Вёрстка и валидация форм на экране не проверялись."
+  },
+  "REQ-QA-0068": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/rw_api.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Повторное подтверждение видит сервер, занятый другой установкой, и approve отвечает 409. Двойной щелчок в браузере не прогонялся."
+  },
+  "REQ-QA-0049": {
+    "status": "PASS",
+    "evidence": [
+      "services/backend/app/payments.py",
+      "tests/test_payment_contract.py",
+      "tests/test_requirement_batch_client_ops.py",
+      "tests/test_incident_workflow.py",
+      "tests/test_provider_contract_20260928.py",
+      "tests/test_remnawave_contract.py",
+      "tests/live/test_remnawave_live.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Выполнены контрактные проверки HTTP API, webhook, десяти шлюзов общего реестра, адаптеров и клиента Remnawave. Внешние провайдеры в локальных тестах заменены тестовыми транспортами. Отдельный живой контракт панели на main 5b2d519 дал 12 passed. Это приёмка уровня тестирования, не аттестация каждого merchant account."
+  },
+  "REQ-QA-0050": {
+    "status": "PASS",
+    "evidence": [
+      "services/backend/app/bot.py",
+      "tests/test_telegram_bot.py",
+      "tests/test_incident_workflow.py",
+      "tests/test_payment_contract.py",
+      ".github/workflows/ci.yml",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Временная PostgreSQL 16.2 и SQLite. Работник рассылок обработал очередь. Две независимые PostgreSQL-сессии распределили задания без ожидания и вернули отменённое задание в очередь. Административный HTTP API совместно с БД проверен на конкурентное изменение карточки. Команда и результат приведены в промежуточном отчёте."
+  },
+  "REQ-QA-0052": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/payments.py",
+      ".github/workflows/ci.yml",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Неверная подпись и чужой адрес FreeKassa отклоняются, CI запускает hunspell. Полный разбор всех известных регрессий этим тестом не заменяется."
+  },
+  "REQ-QA-0055": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/upgrade-postgres19.sh",
+      "tests/test_postgres19_migration.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Скрипт переноса в PostgreSQL 19 не удаляет том и при сбое восстановления пишет, что том 18 не тронут. Чистый и обновляемый VDS не поднимались."
+  },
+  "REQ-SEC-0013": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/operations_api.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Экспорт личных данных требует токен пользователя и не выбирает секрет сессии. Ссылка на вложение — путь сессии, а не подписанный URL со сроком. Импорт не проверен."
+  },
+  "REQ-DOC-0005": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/INSTALL_STEPS.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Документ задаёт шаги SSH и подъёма тестового магазина на VDS. Установка на живой VDS не выполнялась (решение владельца № 11)."
+  },
+  "REQ-DOC-0010": {
+    "status": "PARTIAL",
+    "evidence": [
+      "README.md",
+      "README.en.md",
+      "README.uk.md",
+      "LICENSE",
+      "release-manifest.template.json",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Три README и LICENSE на месте. Релиз этой очереди не публиковался: production_ready остаётся false."
+  },
+  "REQ-DOC-0012": {
+    "status": "PASS",
+    "evidence": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md",
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "docs/SECURITY_BASELINE.md",
+      "docs/SLO_BASELINE.md",
+      "tests/test_requirement_batch_client_ops.py",
+      "docs/DISASTER_RECOVERY.md",
+      "docs/INCIDENT_RESPONSE.md",
+      "tests/test_incident_workflow.py",
+      "tests/test_backup_cli.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Все 24 пути из раздела 37 сверены с каталогом. Дополнены руководства по восстановлению и реагированию; проверены команды упаковки, этапы обработки инцидента и конфликт ревизий, включая тесты на PostgreSQL. PASS относится к каталогу."
+  },
+  "REQ-PAY-0043": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/PAYMENT_PROVIDER_INVENTORY.md",
+      "scripts/audit/check_payment_provider_registry.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Инвентарь сохраняет всех провайдеров списка, в том числе без адаптера. Страна, юрлицо, комиссии и официальная документация каждой кассы не сверялись. Подпись FreeKassa проверена отдельно."
+  },
+  "REQ-GOV-0105": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/requirements/status.json",
+      "docs/requirements/register.json",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "У каждого ID есть подпись статуса, включая NOT_TESTED у записей без карточки. У NOT_TESTED нет доказательства и нет отдельного blocker."
+  },
+  "REQ-GOV-0108": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "docs/EXTERNAL_DEPENDENCIES.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Внешние блокеры перечислены. Расходы на API, SMS, почту и мониторинг отдельным списком не сведены."
+  },
+  "REQ-GOV-0114": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/IMPLEMENTATION_STATUS.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Сводка содержит PASS, PARTIAL, NOT_IMPLEMENTED, NOT_TESTED, BLOCKED_EXTERNAL и BLOCKED_SECRETS и сходится с реестром. Отдельного счётчика FAIL в модели статусов нет."
+  },
+  "REQ-GOV-0032": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "scripts/audit/check_architecture.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Клиент, магазин и Support Pro описаны как разные границы, и проверка не пускает чужой импорт. Модули магазина по-прежнему делят один процесс и одну базу."
+  },
+  "REQ-GOV-0077": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/config.py",
+      "docker-compose.yml",
+      "services/support-pro/app/db.py",
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "База магазина vpnshop и база support разделены хостом и именем. Модули магазина по-прежнему делят models.py."
+  },
+  "REQ-GOV-0033": {
+    "status": "PARTIAL",
+    "evidence": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ConfigBuilder.kt",
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "Сборка туннеля Android не обращается к API магазина. Полнота бесплатного универсального клиента и iOS этим тестом не подтверждены."
+  },
+  "REQ-GOV-0037": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/PAYMENT_PROVIDER_INVENTORY.md",
+      "scripts/audit/check_payment_provider_registry.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "note": "У каждого имени из списка есть строка статуса. Ни одна касса не в PRODUCTION_VERIFIED; имена без адаптера сохранены в таблице."
+  },
+  "REQ-GOV-0112": {
+    "status": "PASS",
+    "evidence": [
+      "docs/SOURCE_TRACEABILITY_MATRIX.md",
+      "docs/requirements/register.json",
+      "scripts/audit/source_traceability.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ]
+  },
+  "REQ-GOV-0122": {
+    "status": "PASS",
+    "evidence": [
+      "docs/REQUIREMENTS_CHANGELOG.md",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ]
+  },
+  "REQ-GOV-0034": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/lucy_plans.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Lucy Mini — 1 устройство и пробные 3 дня, Lucy Max — 2, Lucy Ultra — 4; Ultra дороже за устройство магазин не принимает. Живые продажи не проводились."
+  },
+  "REQ-GOV-0035": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/security.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Роль admin включает ноды, возвраты, восстановление копий и пользователей. Роль viewer этого не может. Совместимость Web/Android/iOS админки этим тестом не доказана."
+  },
+  "REQ-GOV-0038": {
+    "status": "PASS",
+    "evidence": [
+      "services/backend/app/remnawave.py",
+      "tests/test_requirement_batch_shop_ops.py",
+      "tests/live/test_remnawave_live.py",
+      ".github/workflows/remnawave-live.yml",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Интеграция магазина с выпущенной панелью подтверждена на main 5b2d519: реальный workflow 48042619000, задание panel 147395555463, 12 passed. Проверены пользователи, сроки, устройства, узлы и отзыв подписки. Отдельные расширенные требования к админке и аварийному восстановлению имеют собственные статусы."
+  },
+  "REQ-GOV-0039": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/MASQUE_PANEL.md",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Документ прямо говорит, что панель Remnawave не знает MASQUE и магазин ведёт его сам. Сверка с исходниками Xray-core в этом тесте не делалась."
+  },
+  "REQ-GOV-0041": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Четыре алгоритма пула собирают шаблон с запасным тегом proxy, не direct. На живых нодах пул не проверялся."
+  },
+  "REQ-GOV-0043": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docker-compose.yml",
+      "tests/test_requirement_batch_shop_ops.py",
+      ".github/workflows/remnawave-live.yml",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "В CI на main успешно выполнена установка панели с нодой. Compose проверяет готовность БД и Redis через /health/ready. Полную установку магазина на новом VPS и обновление существующей установки в этом пакете не выполняли."
+  },
+  "REQ-GOV-0045": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/auth_api.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "initData Mini App сверяется HMAC и отвергает подмену и просрочку. Команды бота и живой Telegram API в этом тесте не вызывались."
+  },
+  "REQ-GOV-0063": {
+    "status": "PARTIAL",
+    "evidence": [
+      ".github/workflows/ci.yml",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "CI сам запускает pytest на pull_request. Этот прогон тоже выполнил тесты без ручного шага владельца. Не все проверки репозитория сюда входят."
+  },
+  "REQ-GOV-0064": {
+    "status": "PASS",
+    "evidence": [
+      ".github/workflows/ci.yml",
+      "tests/test_requirement_batch_shop_ops.py",
+      "tests/test_telegram_bot.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "На этапе 3 артефакт Xcode и журналы CI получены автоматически. Тестовая БД создана исполнителем, команды и результаты приведены в отчёте. Пользователю не поручались ни запуск тестов, ни сбор логов. Недоступные внешние проверки остаются отдельными записями."
+  },
+  "REQ-GOV-0068": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "docs/requirements/register.json",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "У каждого требования есть устойчивый ID, дословный текст, источник и продукт. Отдельных полей критериев и зависимостей в записи реестра нет: они остаются в исходном тексте."
+  },
+  "REQ-GOV-0071": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Поле платформы необязательно: реестр без него строится. Платформа указана не у каждой функции."
+  },
+  "REQ-GOV-0072": {
+    "status": "PASS",
+    "evidence": [
+      "docs/requirements/register.json",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirement_batch_shop_ops.py",
+      "tests/test_requirements_register.py",
+      "docs/requirements/status.json",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Для девяти общих документов заведены прямые canonical_id. Оба исходных ID, строки, SHA, отдельные статусы и evidence сохранены. Генератор отказывает при цикле, неизвестной цели, разных документах или совпадающем тексте разных платёжных провайдеров. Проверено tests/test_requirements_register.py."
+  },
+  "REQ-GOV-0097": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/PAYMENT_PROVIDER_INVENTORY.md",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Инвентарь делит кассы по статусу и прямо говорит, что ни одна не дошла до PRODUCTION_VERIFIED. Sandbox с ключами владельца не прогонялся."
+  },
+  "REQ-GOV-0102": {
+    "status": "PARTIAL",
+    "evidence": [
+      ".github/workflows/ci.yml",
+      "release-manifest.template.json",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "CI запускает тесты, а манифест держит production_ready и signed ложными. Полный набор релизных артефактов этого коммита не публиковался."
+  },
+  "REQ-GOV-0107": {
+    "status": "PARTIAL",
+    "evidence": [
+      "scripts/audit/check_screenshots.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Проверка отвергает байты, которые не являются PNG. Обход всех экранов на фиктивные кнопки в этом тесте не делался."
+  },
+  "REQ-GOV-0111": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Документ равного развития называет три продукта и их разные проверки. Это не финальный отчёт релиза."
+  },
+  "REQ-GOV-0120": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "docs/IMPLEMENTATION_STATUS.md",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Блокеры названы с ID. Полный список несверенных требований остаётся в реестре, а не в одном финальном отчёте."
+  },
+  "REQ-GOV-0121": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "REQ-INFRA-0026 и REQ-PAY-0025 перечислены как внешние блокировки. Не каждый секрет и не каждое устройство расписаны отдельной строкой."
+  },
+  "REQ-QA-0028": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/main.py",
+      "tests/test_requirement_batch_shop_ops.py",
+      "docker-compose.yml",
+      "docs/OBSERVABILITY.md",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Основной Compose опрашивает /health/ready. Отказ подключения к тестовой БД при доступном Redis проверен с ответом 503; доступная БД даёт готовность. Для полного критерия остаются пользовательские HTTP-сценарии остальных контейнеров."
+  },
+  "REQ-QA-0030": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/auth_api.py",
+      "tests/test_requirement_batch_shop_ops.py",
+      "tests/live/test_telegram_live.py",
+      "tests/test_telegram_bot.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "На тестовом боте Telegram в workflow 48042619000, job 147395555522, проверены getMe, polling, смена меню и чтение команд трёх языков: 1 passed. Локально прогнаны очередь и остановка сессии. Сквозная оплата через интерфейс Telegram остаётся открытой."
+  },
+  "REQ-QA-0036": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/payments.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Подпись RollyPay отвергает чужое тело и просроченную метку. Не у каждой кассы в этом тесте прогнаны дубль, таймаут и возврат."
+  },
+  "REQ-QA-0038": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/rw_plan.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Диагностика планирует только preflight с report_only и не останавливает контейнеры. Не каждая ошибка диска, SSH и ACME прогнана."
+  },
+  "REQ-QA-0046": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docker-compose.yml",
+      "services/backend/app/main.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Healthcheck backend бьёт в /health, а не только смотрит состояние контейнера. Пользовательские сценарии в поднятом Compose не выполнялись."
+  },
+  "REQ-QA-0056": {
+    "status": "PARTIAL",
+    "evidence": [
+      "services/backend/app/gateway_ops.py",
+      "tests/test_requirement_batch_shop_ops.py"
+    ],
+    "note": "Сухой пересчёт очереди касс не пишет приоритеты и не делает commit. Отдельного chaos-модуля в services нет. Боевой контур не задевался."
+  },
+  "REQ-GOV-0013": {
+    "status": "PASS",
+    "evidence": [
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Промежуточный документ этапа 3 за 10.12.2026 включает исходный SHA, проверенные PR и CI, команды, результаты, ограничения и точку возобновления."
+  },
+  "REQ-QA-0008": {
+    "status": "PASS",
+    "evidence": [
+      "services/backend/app/bot.py",
+      "tests/test_telegram_bot.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Исходный журнал привёл к двум отдельно воспроизводимым причинам: несовпадающей классификации сбоя XCTest и недопустимому для SQLite SQL в очереди. Исправление проверено на исходном артефакте и на SQLite/PostgreSQL с проверкой конкуренции. Успешная повторная попытка без диагностики доказательством не считалась."
+  },
+  "REQ-GOV-0011": {
+    "status": "PASS",
+    "evidence": [
+      "scripts/audit/run_full_audit.py",
+      "tests/test_telegram_bot.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Цикл этапа 3 воспроизведён от инвентаризации, проверки SHA и артефактов до разработки, регрессионных тестов и повторного полного аудита с обновлением реестра. Доступный PostgreSQL поднят после диагностики ограничения Unix-сокета. История действий и команды в промежуточном отчёте."
+  },
+  "REQ-GOV-0098": {
+    "status": "PARTIAL",
+    "evidence": [
+      "tests/live/test_remnawave_live.py",
+      "tests/test_integration_billing_vpn.py",
+      "tests/test_rw_drift.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "note": "Живая панель прошла 12 проверок. Временная база и тестовый HTTP-транспорт подтвердили повтор выдачи и продления после потери ответа без двойного эффекта. Полный сценарий потери и восстановления внешней панели и её базы на VPS не выполнялся."
   }
 }

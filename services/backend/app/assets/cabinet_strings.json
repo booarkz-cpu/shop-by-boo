@@ -1,4 +1,8 @@
 {
+ "0 — точно нет, 10 — обязательно.": {
+  "en": "0 means definitely not, 10 means definitely yes.",
+  "uk": "0 — точно ні, 10 — обов’язково."
+ },
  "1. Создать код в исходном аккаунте": {
   "en": "1. Create a code in the source account",
   "uk": ""
@@ -6,6 +10,10 @@
  "2. Проверить код в основном аккаунте": {
   "en": "2. Review the code in the primary account",
   "uk": ""
+ },
+ "QR-код вашей подписки": {
+  "en": "Your subscription QR code",
+  "uk": "QR-код вашої підписки"
  },
  "Remnawave недоступен": {
   "en": "Remnawave is unavailable",
@@ -71,6 +79,10 @@
   "en": "Your account",
   "uk": ""
  },
+ "Ваш ответ": {
+  "en": "Your answer",
+  "uk": "Ваша відповідь"
+ },
  "Ваш ответ снова откроет обращение. Переписка сохранится.": {
   "en": "Your reply will reopen the ticket. The conversation is saved.",
   "uk": ""
@@ -106,6 +118,10 @@
  "Вы": {
   "en": "You",
   "uk": ""
+ },
+ "Выберите сервер и включите соединение. Обновляйте подписку в клиенте после продления.": {
+  "en": "Choose a server and connect. Refresh the subscription in your app after renewal.",
+  "uk": "Виберіть сервер і підключіться. Після продовження оновіть підписку в застосунку."
  },
  "Выберите тариф": {
   "en": "Choose a plan",
@@ -155,9 +171,17 @@
   "en": "For an account without a password, leave this empty and use a recent sign-in.",
   "uk": ""
  },
+ "Добавьте подписку": {
+  "en": "Add your subscription",
+  "uk": "Додайте підписку"
+ },
  "Добро пожаловать": {
   "en": "Welcome",
   "uk": "Ласкаво просимо"
+ },
+ "Доступен": {
+  "en": "Open",
+  "uk": "Доступне"
  },
  "За устройство дешевле, чем Lucy Max.": {
   "en": "Costs less per device than Lucy Max.",
@@ -166,6 +190,10 @@
  "За устройство за срок": {
   "en": "Per device for the term",
   "uk": "За пристрій за строк"
+ },
+ "Завершён": {
+  "en": "Closed",
+  "uk": "Завершено"
  },
  "Загрузить следующие сообщения": {
   "en": "Load next messages",
@@ -255,6 +283,10 @@
   "en": "Card code",
   "uk": ""
  },
+ "Комментарий (необязательно)": {
+  "en": "Comment (optional)",
+  "uk": "Коментар (необов’язково)"
+ },
  "Конструктор тарифов": {
   "en": "Plan builder",
   "uk": "Конструктор тарифів"
@@ -307,6 +339,10 @@
   "en": "My subscription",
   "uk": ""
  },
+ "Награда: {amount} {currency} на баланс магазина.": {
+  "en": "Reward: {amount} {currency} in store credit.",
+  "uk": "Винагорода: {amount} {currency} на баланс магазину."
+ },
  "Найти": {
   "en": "Search",
   "uk": ""
@@ -327,9 +363,17 @@
   "en": "Rewards",
   "uk": ""
  },
+ "Начислено {amount} {currency}.": {
+  "en": "Credited {amount} {currency}.",
+  "uk": "Нараховано {amount} {currency}."
+ },
+ "Не получилось сохранить оценку": {
+  "en": "Could not save your rating",
+  "uk": "Не вдалося зберегти оцінку"
+ },
  "Не удалось загрузить раздел": {
   "en": "Unable to load this section",
-  "uk": ""
+  "uk": "Не вдалося завантажити розділ"
  },
  "Не удалось объединить аккаунты": {
   "en": "Could not merge the accounts",
@@ -427,6 +471,14 @@
   "en": "Paid from balance",
   "uk": "Сплачено з балансу"
  },
+ "Опросы": {
+  "en": "Surveys",
+  "uk": "Опитування"
+ },
+ "Опубликованных опросов пока нет.": {
+  "en": "There are no published surveys yet.",
+  "uk": "Опублікованих опитувань поки немає."
+ },
  "Основной аккаунт": {
   "en": "Primary account",
   "uk": ""
@@ -438,6 +490,18 @@
  "Ответ получен": {
   "en": "Reply received",
   "uk": ""
+ },
+ "Ответ принят.": {
+  "en": "Response received.",
+  "uk": "Відповідь прийнято."
+ },
+ "Ответы отправляются один раз. Условия участия и награда указаны в карточке.": {
+  "en": "You can submit your answers once. Each survey lists its eligibility requirements and reward.",
+  "uk": "Відповіді можна надіслати один раз. Умови участі та винагороду зазначено в картці опитування."
+ },
+ "Ответьте на каждый вопрос": {
+  "en": "Answer every question",
+  "uk": "Дайте відповідь на кожне запитання"
  },
  "Отключён": {
   "en": "Disabled",
@@ -471,6 +535,10 @@
   "en": "Send reply",
   "uk": ""
  },
+ "Отправить ответы": {
+  "en": "Submit answers",
+  "uk": "Надіслати відповіді"
+ },
  "Отправить сообщение": {
   "en": "Send message",
   "uk": ""
@@ -478,6 +546,14 @@
  "Офлайн": {
   "en": "Offline",
   "uk": "Офлайн"
+ },
+ "Оцените ответ по обращению #{id}": {
+  "en": "Rate the reply to ticket #{id}",
+  "uk": "Оцініть відповідь на звернення №{id}"
+ },
+ "Оценка {score} из {max}": {
+  "en": "Rating {score} out of {max}",
+  "uk": "Оцінка {score} з {max}"
  },
  "Ошибка": {
   "en": "Error",
@@ -495,6 +571,10 @@
   "en": "View free trial",
   "uk": "Перейти до пробного періоду"
  },
+ "Платформа": {
+  "en": "Platform",
+  "uk": "Платформа"
+ },
  "Платёж создан": {
   "en": "Payment created",
   "uk": "Платіж створено"
@@ -505,7 +585,7 @@
  },
  "Повторить загрузку": {
   "en": "Retry",
-  "uk": ""
+  "uk": "Повторити завантаження"
  },
  "Подарить подписку": {
   "en": "Give a subscription",
@@ -531,6 +611,10 @@
   "en": "Connect your phone and laptop with one subscription.",
   "uk": "Підключіть телефон і ноутбук за однією підпискою."
  },
+ "Подключитесь": {
+  "en": "Connect",
+  "uk": "Підключіться"
+ },
  "Подписка": {
   "en": "Subscription",
   "uk": "Підписка"
@@ -542,6 +626,10 @@
  "Показать": {
   "en": "Show",
   "uk": ""
+ },
+ "Показать ещё": {
+  "en": "Show more",
+  "uk": "Показати ще"
  },
  "Показать план переноса": {
   "en": "Show transfer plan",
@@ -558,6 +646,10 @@
  "Пополнить": {
   "en": "Top up",
   "uk": ""
+ },
+ "Порекомендуете нас другу?": {
+  "en": "Would you recommend us to a friend?",
+  "uk": "Чи порекомендуєте ви нас другу?"
  },
  "Последний ответ поддержки": {
   "en": "Latest support reply",
@@ -611,6 +703,14 @@
   "en": "Backups",
   "uk": ""
  },
+ "Результаты": {
+  "en": "Results",
+  "uk": "Результати"
+ },
+ "Результаты опроса": {
+  "en": "Survey results",
+  "uk": "Результати опитування"
+ },
  "Реквизиты": {
   "en": "Payment details",
   "uk": ""
@@ -651,6 +751,10 @@
   "en": "Service temporarily unavailable",
   "uk": ""
  },
+ "Сканируйте в VPN-клиенте": {
+  "en": "Scan with your VPN app",
+  "uk": "Відскануйте у VPN-клієнті"
+ },
  "Скачать": {
   "en": "Download",
   "uk": "Завантажити"
@@ -674,6 +778,14 @@
  "Скопировать ссылку приглашения": {
   "en": "Copy referral link",
   "uk": ""
+ },
+ "Скопируйте ссылку или отсканируйте QR-код, затем импортируйте профиль из буфера обмена.": {
+  "en": "Copy the link or scan the QR code, then import the profile from the clipboard.",
+  "uk": "Скопіюйте посилання або відскануйте QR-код, а потім імпортуйте профіль із буфера обміну."
+ },
+ "Скоро начнётся": {
+  "en": "Starts soon",
+  "uk": "Скоро почнеться"
  },
  "Сменить язык": {
   "en": "Change language",
@@ -719,6 +831,10 @@
   "en": "Save",
   "uk": "Зберегти"
  },
+ "Спасибо за оценку!": {
+  "en": "Thank you for your rating!",
+  "uk": "Дякуємо за оцінку!"
+ },
  "Способ оплаты": {
   "en": "Payment method",
   "uk": ""
@@ -742,6 +858,10 @@
  "Срок, дни": {
   "en": "Duration, days",
   "uk": "Строк, дні"
+ },
+ "Ссылка личная: не публикуйте её — по ней подключаются ваши устройства.": {
+  "en": "Keep this link private. Your devices use it to connect.",
+  "uk": "Зберігайте це посилання в таємниці. Ваші пристрої використовують його для підключення."
  },
  "Ссылка подписки": {
   "en": "Subscription link",
@@ -774,6 +894,10 @@
  "Тарифы": {
   "en": "Plans",
   "uk": "Тарифи"
+ },
+ "Текстовых ответов: {count}. Тексты доступны только оператору.": {
+  "en": "Text responses: {count}. Only the operator can read them.",
+  "uk": "Текстових відповідей: {count}. Їх може прочитати лише оператор."
  },
  "Текущий пароль исходного аккаунта": {
   "en": "Current source-account password",
@@ -811,6 +935,10 @@
   "en": "Manage your subscription, plans and connection",
   "uk": "Керуйте підпискою, тарифами та підключенням"
  },
+ "Условия": {
+  "en": "Requirements",
+  "uk": "Умови"
+ },
  "Установите клиент для Linux, импортируйте ссылку подписки через конфиг или URI.": {
   "en": "Install a Linux VPN client and import the subscription URL via config or URI.",
   "uk": "Встановіть клієнт для Linux, імпортуйте посилання підписки через конфіг або URI."
@@ -822,6 +950,10 @@
  "Установите клиент для macOS, импортируйте ссылку подписки и подключитесь.": {
   "en": "Install a macOS VPN client, import the subscription URL, then connect.",
   "uk": "Встановіть клієнт для macOS, імпортуйте посилання підписки та підключіться."
+ },
+ "Установите приложение": {
+  "en": "Install the app",
+  "uk": "Установіть застосунок"
  },
  "Установите совместимый VPN-клиент из App Store, импортируйте ссылку подписки и подключитесь.": {
   "en": "Install a compatible VPN client from the App Store, import the subscription URL, then connect.",
@@ -847,6 +979,10 @@
   "en": "Prices are shown before promo codes.",
   "uk": "Ціни вказано до застосування промокоду."
  },
+ "Шаги подключения": {
+  "en": "Connection steps",
+  "uk": "Кроки підключення"
+ },
  "Электронная почта": {
   "en": "Email",
   "uk": "Електронна пошта"
@@ -859,6 +995,10 @@
   "en": "Language",
   "uk": "Мова"
  },
+ "действующая подписка": {
+  "en": "active subscription",
+  "uk": "чинна підписка"
+ },
  "дней": {
   "en": "days",
   "uk": "днів"
@@ -867,9 +1007,21 @@
   "en": "free days",
   "uk": "днів безкоштовно"
  },
+ "до": {
+  "en": "until",
+  "uk": "до"
+ },
  "или": {
   "en": "or",
   "uk": "або"
+ },
+ "ответов": {
+  "en": "responses",
+  "uk": "відповідей"
+ },
+ "подтверждённый email": {
+  "en": "verified email",
+  "uk": "підтверджена електронна пошта"
  },
  "устройств": {
   "en": "devices",

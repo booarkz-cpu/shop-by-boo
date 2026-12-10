@@ -1,8 +1,8 @@
 # Актуальная документация
 
-Дистрибутив v29.2.0 использует runtime/API 21.5.1 и миграцию 0095_incident_workflow. [Заметки выпуска](ru/RELEASE_V29_2_0.md). [Главный указатель](../DOCUMENTATION.md) содержит текущие инструкции по всем функциям. [Установка](../INSTALL.md), [шаги SSH/Termius](../INSTALL_STEPS.md), [функции](../FUNCTIONS.md), [live-настройки](ru/RUNTIME_SETTINGS_CURRENT.md), [объединение аккаунтов](ru/ACCOUNT_MERGE_CURRENT.md), [границы готовности](ru/FINAL_RELEASE_READINESS.md).
+Дистрибутив v29.2.0 использует runtime/API 21.5.1 и миграцию 0095_incident_workflow. [Заметки выпуска](ru/RELEASE_V29_2_0.md). [Главный указатель](DOCUMENTATION.md) содержит текущие инструкции по всем функциям. [Установка](INSTALL.md), [шаги SSH/Termius](INSTALL_STEPS.md), [функции](FUNCTIONS.md), [live-настройки](ru/RUNTIME_SETTINGS_CURRENT.md), [объединение аккаунтов](ru/ACCOUNT_MERGE_CURRENT.md), [границы готовности](ru/FINAL_RELEASE_READINESS.md).
 
-[Матрица покрытия](ru/WORKSPACE_COVERAGE.md), [критерии завершения](ru/MATRIX_COMPLETION_21_5_1.md), [API](API_ENDPOINTS.md), [обновление](ru/WORKSPACE_UPGRADE.md), [мобильные приложения](../MOBILE.md), [лицензия](../LICENSE).
+[Матрица покрытия](ru/WORKSPACE_COVERAGE.md), [критерии завершения](ru/MATRIX_COMPLETION_21_5_1.md), [API](API_ENDPOINTS.md), [обновление](ru/WORKSPACE_UPGRADE.md), [мобильные приложения](MOBILE.md), [лицензия](../LICENSE).
 
 ## Руководства по задачам
 

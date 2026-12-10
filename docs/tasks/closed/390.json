@@ -1,0 +1,216 @@
+{
+  "number": 390,
+  "title": "Android-ядро: синхронизировать notices и закрепить gomobile для v26.11.9",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/390",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-20T00:51:41Z",
+  "updated_at": "2026-11-20T16:00:02Z",
+  "closed_at": "2026-11-20T16:00:02Z",
+  "body": "## Выявлено при инвентаризации 20 ноября 2026\n\nТекущий `main=e97f218d60126baf8652530aed9ee58b44801c46` уже собирает AndroidLibXrayLite из официального стабильного выпуска `v26.11.9`:\n\n- annotated tag object `85e223f990c358ef3142389a8f105992d714d1bb` указывает на commit `b5a377087e74eaa34e86718710b04c50f4b767f5`;\n- commit обновляет Xray-core до `v26.11.9`, commit `676eaf66f8f05d4d558ee7a74b4736623d3feeb9`;\n- upstream `LICENSE` на этом commit — LGPL-3.0;\n- `scripts/mobile/build-xray-aar.sh` закреплён на `b5a377087e74eaa34e86718710b04c50f4b767f5`.\n\nОбнаружены два неустранённых расхождения:\n\n1. `THIRD_PARTY_NOTICES.md` всё ещё называет старую ревизию AndroidLibXrayLite `76a6e2172210613fcb4aa32b6de55bcd9452ce43`.\n2. Сборка выполняет `go install golang.org/x/mobile/cmd/gomobile@latest` и `gobind@latest`, поэтому одинаковый commit ядра не гарантирует воспроизводимый toolchain.\n\n`tests/test_license_notices.py` проверяет наличие названия стороннего проекта, но не равенство ревизии notices фактическому `COMMIT` сборочного скрипта. Поиск репозитория показал: старый commit остался только в `THIRD_PARTY_NOTICES.md`; новый присутствует в сборочном скрипте и `docs/ru/new/ANDROID_CLIENT_APP.md`.\n\n## Требуемое исправление\n\n- синхронизировать `THIRD_PARTY_NOTICES.md` с точным upstream tag/commit и сохранить LGPL-3.0/MPL-2.0 обязанности;\n- закрепить совместимый commit/version `golang.org/x/mobile` для `gomobile` и `gobind` вместо `@latest`;\n- добавить регрессию, сравнивающую commit AndroidLibXrayLite в build script, документации и notices;\n- добавить регрессию, запрещающую плавающий `@latest` в воспроизводимой сборке AAR;\n- выполнить сборку AAR, JVM/unit, Android UI и VPN/TUN CI на точной голове PR;\n- физическое устройство не считать проверенным без отдельного доказательства.\n\n## Gate\n\nPost-merge CI текущего `main` пока заблокирован внешней недоступностью Maven-зависимостей в embedded VPN job. До успешного gate не открывать/не сливать реализацию этой задачи и не присваивать новый PASS.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 7,
+  "discussion": [
+    {
+      "id": 7027721579,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/390#issuecomment-7027721579",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T01:42:01Z",
+      "updated_at": "2026-11-20T01:42:01Z",
+      "author_association": "OWNER",
+      "body": "Дополнительная проверка upstream на точных commit:\n\n- `go.mod` AndroidLibXrayLite `b5a377087e74eaa34e86718710b04c50f4b767f5` закрепляет `golang.org/x/mobile v0.0.0-20261011034528-197770444867`. Эту же ревизию следует использовать для `gomobile` и `gobind` вместо `@latest`.\n- Сравнение старой ревизии `76a6e2172210613fcb4aa32b6de55bcd9452ce43` с текущей `b5a377087e74eaa34e86718710b04c50f4b767f5`: ahead 3, behind 0; изменены только `go.mod` и `go.sum`.\n- Исходники публичной gomobile-обвязки (`libv2ray_android.go`, `libv2ray_main.go`, `libv2ray_utils.go`, `libv2ray_certSha256.go`) не менялись. Поэтому на уровне исходного API обвязки изменение отсутствует; фактическую ABI APK/AAR всё равно должен подтвердить CI и проверка `libgojni.so`.\n- Прямые изменения: Xray-core `1b1647cd9ddf` → `676eaf66f8f0`; `golang.org/x/mobile` остаётся той же ревизией `197770444867`. Обновился ряд транзитивных зависимостей, поэтому lock/build evidence обязателен.\n\nЭто уточняет целевую ревизию toolchain; PASS не присваивается до успешной сборки AAR, JVM/UI и VPN/TUN на точной голове.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7027721579/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7031553768,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/390#issuecomment-7031553768",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T05:41:59Z",
+      "updated_at": "2026-11-20T05:41:59Z",
+      "author_association": "OWNER",
+      "body": "Дополнительная проверка CI 20.11.2026: изучен фактический job log Android • embedded VPN engine (job 135970792768, run 44632427413, attempt 2, main e97f218d60126baf8652530aed9ee58b44801c46). Gradle завершился BUILD FAILED и сообщил `Could not find` для Kotlin stdlib/common 2.4.21, kotlinx-coroutines-android 1.11.0, kotlin-stdlib-jdk7 1.9.0, error_prone_annotations 2.26.0, okio 3.4.0 и других транзитивных артефактов; указаны Google Maven и Maven Central. В логе не обнаружены явные HTTP 429/502, timeout или `Could not GET/HEAD`, поэтому классификация «внешняя недоступность Maven» пока гипотеза, а не доказанный сетевой отказ: необходимо проверить доступность конкретных POM/версий, repository configuration, dependency resolution и наличие артефактов. Успех других Android jobs не доказывает исправность embedded job. До воспроизводимой успешной AAR/Gradle и VPN/TUN проверки PASS не присваивать, readiness gate не обходить. Третий retry без изменения причины не инициирован.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7031553768/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7031571355,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/390#issuecomment-7031571355",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T05:43:08Z",
+      "updated_at": "2026-11-20T05:43:08Z",
+      "author_association": "OWNER",
+      "body": "Дополнение к расследованию CI (20.11.2026): проверены точные `apps/vpn-shop/android/settings.gradle.kts` и `apps/vpn-client/android/settings.gradle.kts` на main `e97f218d60126baf8652530aed9ee58b44801c46`: оба используют `google()` + `mavenCentral()` в dependencyResolutionManagement, `RepositoriesMode.FAIL_ON_PROJECT_REPOS`; подмены адресов в этих файлах нет. Из job log 135970792768 (run 44632427413 attempt 2): setup-java Gradle cache restored, xray-aar cache restored; Gradle 9.9.1 завершил `:app:processDebugNavigationResources FAILED`, `Could not resolve all files for configuration ':app:debugRuntimeClasspath'`, `BUILD FAILED in 14s`. В `apps/vpn-shop/android/app/build.gradle.kts` есть прямая зависимость `org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0`; транзитивные ошибки затрагивают также `org.jetbrains.kotlin:kotlin-stdlib-common:2.4.21`, `okio:3.4.0`, ErrorProne и другие. Следующая проверка должна раздельно установить: (1) существуют ли эти exact POM и metadata в upstream; (2) нет ли отрицательных cached metadata или offline/resolution overrides в CI/gradle.properties; (3) успешна ли чистая dependency resolution на том же SHA. Не заменять зависимости на произвольные версии, не считать Maven outage доказанным без сетевого лога, не выдавать cache hit AAR за успешную новую сборку.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7031571355/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7031578899,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/390#issuecomment-7031578899",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T05:43:39Z",
+      "updated_at": "2026-11-20T05:43:39Z",
+      "author_association": "OWNER",
+      "body": "CI workflow audit на main e97f218d (файл `.github/workflows/ci.yml`, job `android-engine`): `actions/cache` восстанавливает `apps/vpn-shop/android/app/libs/libv2ray.aar` по ключу `xray-aar-${{ hashFiles('scripts/mobile/build-xray-aar.sh') }}`, а шаг `Build libv2ray.aar` выполняется ТОЛЬКО при `steps.xray.outputs.cache-hit != 'true'`. В run 44632427413 attempt 2 cache hit был подтверждён; следовательно, новая сборка AAR в этом запуске НЕ выполнялась, и сбой произошёл позднее при `bash gradlew assembleDebug --no-daemon` (`:app:processDebugNavigationResources`, debugRuntimeClasspath). CI также использует `actions/setup-java` с `cache: gradle`, тогда как UI job на том же SHA проходит. Для корректной диагностики нужно отдельно зафиксировать AAR cache-hit, диагностировать dependency resolution с очищенным/изолированным Gradle metadata cache и доступность точных POM, не удаляя чужие кэши и не отключая безопасность. Отдельный технический долг: ключ AAR по одному hash сборочного скрипта не учитывает upstream tag metadata и внешние версии Go/NDK, а `go-version: stable` и `gomobile@latest` не обеспечивают воспроизводимую новую сборку. Никакой PASS по новой AAR-сборке из cache-hit не следует.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7031578899/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7031589487,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/390#issuecomment-7031589487",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T05:44:22Z",
+      "updated_at": "2026-11-20T05:44:22Z",
+      "author_association": "OWNER",
+      "body": "Ещё один подтверждённый результат аудита на main e97f218d (20.11.2026). `scripts/ci/gradle-warm.sh` запускает только `bash gradlew --version --no-daemon -q` (до шести попыток с паузой); он гарантирует доступность Gradle distribution, но НЕ разрешает ни одной runtime-зависимости приложения. В `apps/vpn-shop/android/gradle.properties` и `apps/vpn-client/android/gradle.properties` нет `org.gradle.offline=true`; оба `settings.gradle.kts` содержат google() и mavenCentral(). Корневой `apps/vpn-shop/android/build.gradle.kts` закрепляет AGP 9.5.1 и Kotlin/Compose plugin 2.4.21. Предлагаемая безопасная диагностическая последовательность после открытия gate: на той же версии Java 21/Gradle 9.9.1 выполнить отдельный `:app:dependencies --configuration debugRuntimeClasspath --refresh-dependencies --info` с ограниченным выводом и диагностикой HTTP/metadata; затем собрать `assembleDebug` с AAR и проверить `libgojni.so`. Не путать `gradle-warm.sh` PASS с dependency resolution PASS; отсутствие offline в двух gradle.properties не исключает environment/CLI overrides. В этой проверке код и CI не изменялись.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7031589487/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7031821009,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/390#issuecomment-7031821009",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T05:59:46Z",
+      "updated_at": "2026-11-20T05:59:46Z",
+      "author_association": "OWNER",
+      "body": "20.11.2026 — сверка с официальным upstream: latest release `2dust/AndroidLibXrayLite` — `v26.11.9`, tag commit `b5a3770` (10.11.2026); Xray-core upstream release `v26.11.9` commit `676eaf6`. Исходный `scripts/mobile/build-xray-aar.sh` на main `e97f218d` уже закрепляет полный AndroidLibXrayLite commit `b5a377087e74eaa34e86718710b04c50f4b767f5`, но устанавливает `gomobile@latest` и `gobind@latest`. В официальном upstream `go.mod` указано `golang.org/x/mobile v0.0.0-20261011034528-197770444867`. Поэтому необходимое точечное исправление: заменить ОБА `@latest` на этот псевдотег (с предварительной проверкой наличия обоих пакетов на данной ревизии), сохранить точный commit AndroidLibXrayLite, синхронизировать notices, тестировать отсутствие floating pins и новую AAR-сборку без cache-hit. Upstream README использует `-androidapi 24`, проект — 26; это отдельное решение о minSdk/API, не следует автоматически понижать. Официальные ссылки: https://github.com/2dust/AndroidLibXrayLite/releases/tag/v26.11.9 ; https://github.com/2dust/AndroidLibXrayLite/blob/main/go.mod ; https://github.com/XTLS/Xray-core/releases/tag/v26.11.9 . Не утверждается, что AAR собран или VPN/TUN проверен на устройстве; CI gate main пока не подтверждён зелёным.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7031821009/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7031982607,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/390#issuecomment-7031982607",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-20T06:09:56Z",
+      "updated_at": "2026-11-20T06:09:56Z",
+      "author_association": "OWNER",
+      "body": "Дополнительный подтверждённый дефект цепочки обновления ядра (main `e97f218d`, 20.11.2026): `scripts/mobile/build-xray-aar.sh` записывает AAR только в `apps/vpn-shop/android/app/libs/libv2ray.aar` (`OUT=.../vpn-shop/...`), а `apps/vpn-client/android/app/build.gradle.kts` подключает AAR только если существует **свой** `apps/vpn-client/android/app/libs/libv2ray.aar`. При этом `scripts/mobile/xray-core-watch.py` повышает `versionCode/versionName` именно `apps/vpn-client/android/app/build.gradle.kts` при изменении pin в скрипте сборки магазина. Это не доказательство того, что новый AAR реально попадает в APK клиента; возможен релиз с повышенной версией клиента и прежним/отсутствующим движком. Текущие версии: client `1.10.1` (versionCode 1101), shop `3.9.0` (versionCode 3900). Необходимые критерии исправления: явно определить единый source-of-truth AAR и доставку в оба app/libs либо независимые проверяемые сборки; в CI собрать ОБА APK с новым AAR, проверить `libgojni.so` в каждом, commit provenance/SHA, а также e2e TUN на эмуляторе для клиента; `xray-core-watch.py` должен повышать версию только реально обновлённого приложения и тестировать эту связку. Не считать старый зелёный shop embedded-engine job подтверждением client engine. PR/merge пока не создавались из-за красного post-merge CI gate.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7031982607/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

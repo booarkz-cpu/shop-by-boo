@@ -3,6 +3,7 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn} from "@vitest/spy";
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {LangProvider} from './i18n';
 import {SurveyCard,Surveys} from './surveys';
 afterEach(cleanup);
 const row={id:1,title:'Опрос',description:'',phase:'open',ends_at:'2030-01-01T00:00:00Z',response_count:0,max_responses:10,reward_amount:'5',currency:'RUB',questions:[{text:'Выберите',kind:'single',options:['Первый','Второй']},{text:'Комментарий',kind:'text',options:[]}],submitted:false,statistics:null};
@@ -10,7 +11,7 @@ it('requires all answers and sends a single canonical payload',async()=>{
  const request=fn(async(_path:string,_opts?:RequestInit)=>({...row,submitted:true})),done=fn(async()=>{});
  render(<SurveyCard row={row} request={request} onDone={done}/>);
  fireEvent.click(screen.getByLabelText('Первый'));
- fireEvent.change(screen.getByLabelText('Ответ на вопрос 2'),{target:{value:'Мой ответ'}});
+ fireEvent.change(screen.getByRole('textbox',{name:'2. Комментарий Ваш ответ'}),{target:{value:'Мой ответ'}});
  fireEvent.click(screen.getByRole('button',{name:'Отправить ответы'}));fireEvent.click(screen.getByRole('button',{name:'Отправить ответы'}));
  await waitFor(()=>expect(done.mock.calls).to.have.lengthOf(1));expect(request.mock.calls).to.have.lengthOf(1);
  expect(JSON.parse(String(request.mock.calls[0][1]?.body))).to.deep.equal({answers:[{choices:[0],text:''},{choices:[],text:'Мой ответ'}]});
@@ -18,13 +19,108 @@ it('requires all answers and sends a single canonical payload',async()=>{
 it('preserves answers when the response is lost',async()=>{
  const request=fn(async()=>{throw Error('Повторите отправку')}),done=fn(async()=>{});
  render(<SurveyCard row={row} request={request} onDone={done}/>);fireEvent.click(screen.getByLabelText('Второй'));
- fireEvent.change(screen.getByLabelText('Ответ на вопрос 2'),{target:{value:'Сохранить'}});fireEvent.click(screen.getByRole('button',{name:'Отправить ответы'}));
+ fireEvent.change(screen.getByRole('textbox',{name:'2. Комментарий Ваш ответ'}),{target:{value:'Сохранить'}});fireEvent.click(screen.getByRole('button',{name:'Отправить ответы'}));
  await waitFor(()=>expect(screen.getByRole('alert').textContent).to.equal('Повторите отправку'));
- expect((screen.getByLabelText('Ответ на вопрос 2') as HTMLInputElement).value).to.equal('Сохранить');
+ expect((screen.getByRole('textbox',{name:'2. Комментарий Ваш ответ'}) as HTMLInputElement).value).to.equal('Сохранить');
  expect(screen.queryByLabelText('Результаты опроса')).to.be.null;
 });
 it('loads the next page without replacing existing surveys',async()=>{
  const request=fn(async(path:string)=>path.endsWith('after=0')?{items:[row],next_after:1}:{items:[{...row,id:2,title:'Другой опрос'}],next_after:null});
  render(<Surveys request={request} reload={async()=>{}}/>);
  fireEvent.click(await screen.findByRole('button',{name:'Показать ещё'}));await screen.findByText('Другой опрос');expect(screen.getByText('Опрос')).to.be.ok;
+});
+
+it('retries the first page after a failed request without announcing an empty list', async () => {
+  let attempts = 0;
+  const request = fn(async () => {
+    if (++attempts === 1) throw Error('Нет связи');
+    return {items: [row], next_after: null};
+  });
+  render(<Surveys request={request} reload={async () => {}}/>);
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Опубликованных опросов пока нет.')).to.be.null;
+  fireEvent.click(screen.getByRole('button', {name: 'Повторить загрузку'}));
+  await screen.findByRole('heading', {name: 'Опрос'});
+  expect(request.mock.calls).to.have.lengthOf(2);
+  expect(screen.queryByRole('alert')).to.be.null;
+});
+
+it('retries the failed cursor and preserves the first page', async () => {
+  const paths: string[] = [];
+  const request = async (path: string) => {
+    paths.push(path);
+    if (paths.length === 2) throw Error('Нет связи');
+    return path.endsWith('after=0') ? {items: [row], next_after: 7} :
+      {items: [{...row, id: 8, title: 'Второй опрос'}], next_after: null};
+  };
+  render(<Surveys request={request} reload={async () => {}}/>);
+  fireEvent.click(await screen.findByRole('button', {name: 'Показать ещё'}));
+  await screen.findByRole('alert');
+  expect(screen.getByRole('heading', {name: 'Опрос'})).to.be.ok;
+  fireEvent.click(screen.getByRole('button', {name: 'Повторить загрузку'}));
+  await screen.findByRole('heading', {name: 'Второй опрос'});
+  expect(screen.getAllByRole('heading', {name: 'Опрос'})).to.have.lengthOf(1);
+  expect(paths).to.deep.equal(['/api/me/surveys?after=0', '/api/me/surveys?after=7', '/api/me/surveys?after=7']);
+});
+
+for (const [locale, title, answer, submit, reward] of [
+  ['en', 'Surveys', 'Your answer', 'Submit answers', 'Reward: 5 RUB in store credit.'],
+  ['uk', 'Опитування', 'Ваша відповідь', 'Надіслати відповіді', 'Винагорода: 5 RUB на баланс магазину.'],
+]) {
+  it('localizes survey controls after an asynchronous load in ' + locale, async () => {
+    localStorage.setItem('rw_lang', locale);
+    try {
+      const request = async () => ({items: [row], next_after: null});
+      render(<LangProvider><Surveys request={request} reload={async () => {}}/></LangProvider>);
+      expect(await screen.findByRole('button', {name: submit})).to.be.ok;
+      expect(screen.getByRole('heading', {name: title})).to.be.ok;
+      expect(screen.getByRole('textbox', {name: '2. Комментарий ' + answer})).to.be.ok;
+      expect(screen.getByText(reward)).to.be.ok;
+    } finally {
+      localStorage.removeItem('rw_lang');
+    }
+  });
+}
+
+it('shows the accepted reward and private text-response summary in Ukrainian', () => {
+  localStorage.setItem('rw_lang', 'uk');
+  try {
+    const submitted = {...row, submitted: true, my_reward: '5', statistics: {'1': {answered: 2}}};
+    render(<LangProvider><SurveyCard row={submitted} request={async () => ({})} onDone={async () => {}}/></LangProvider>);
+    expect(screen.getByRole('status').textContent).to.equal('Відповідь прийнято. Нараховано 5 RUB.');
+    expect(screen.getByRole('region', {name: 'Результати опитування'})).to.be.ok;
+    expect(screen.getByText('Текстових відповідей: 2. Їх може прочитати лише оператор.')).to.be.ok;
+    expect(screen.queryByRole('button', {name: 'Надіслати відповіді'})).to.be.null;
+  } finally {
+    localStorage.removeItem('rw_lang');
+  }
+});
+
+it('focuses the first unanswered question and associates its validation message', async () => {
+  const request = fn(async () => ({...row, submitted:true}));
+  const questions = [...row.questions, {kind:'multiple', text:'Укажите варианты', options:['Да','Нет']}];
+  render(<SurveyCard row={{...row, questions}} request={request} onDone={async () => {}}/>);
+  const submit = screen.getByRole('button', {name:'Отправить ответы'});
+  const radio = screen.getByRole('radio', {name:'Первый'});
+  const text = screen.getByRole('textbox');
+  const checkbox = screen.getByRole('checkbox', {name:'Да'});
+  for (const control of [radio, text, checkbox]) {
+    submit.focus();
+    fireEvent.click(submit);
+    expect(document.activeElement).to.equal(control);
+    const alert = screen.getByRole('alert');
+    expect(control.closest('fieldset')?.getAttribute('aria-describedby')).to.equal(alert.id);
+    expect(control.closest('fieldset')?.getAttribute('aria-invalid')).to.equal('true');
+    expect(request.mock.calls).to.have.lengthOf(0);
+    if (control === text) {
+      fireEvent.change(text, {target:{value:'   '}});
+      expect(screen.getByRole('alert')).to.be.ok;
+      fireEvent.change(text, {target:{value:'Готово'}});
+    } else {
+      fireEvent.click(control);
+    }
+    expect(screen.queryByRole('alert')).to.be.null;
+  }
+  fireEvent.click(submit);
+  await waitFor(() => expect(request.mock.calls).to.have.lengthOf(1));
 });

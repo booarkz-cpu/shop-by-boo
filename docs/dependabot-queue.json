@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-02T07:09:57Z",
+  "updatedAt": "2026-12-10T11:27:22Z",
   "active": null,
   "deferred": [],
   "history": [
@@ -351,6 +351,19 @@
         "mergeCommitSha": "55a49021aaba29fa704b7b4da609ccf4eaf8b4b9"
       },
       "reason": "Unique updates accepted through merged PR #532; source and replacement identities reviewed"
+    },
+    {
+      "at": "2026-12-10T11:27:22Z",
+      "action": "superseded",
+      "number": 569,
+      "sha": "25b76c24e104ebb6e465ddde0b943a1b78b101a7",
+      "replacement": {
+        "number": 607,
+        "headSha": "037199592962a4554ef24e0ec3b26f6ec898c496",
+        "base": "main",
+        "mergeCommitSha": "109c29bf76366b6d20da87a77f1d59078a5bb058"
+      },
+      "reason": "Support Pro cryptography was upgraded from 50.0.2 to 51.0.1 in #607, superseding the 51.0.0 pin proposed by #569."
     }
   ]
 }

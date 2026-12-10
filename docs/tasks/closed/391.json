@@ -1,0 +1,60 @@
+{
+  "number": 391,
+  "title": "iOS: update libXray v26.11.9 and hev-socks5-tunnel 2.20.0 pins",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/391",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-20T02:53:05Z",
+  "updated_at": "2026-11-21T03:41:02Z",
+  "closed_at": "2026-11-21T03:41:02Z",
+  "body": "## Контекст\n\nИнвентаризация iOS VPN-движка на точной голове `main` `e97f218d60126baf8652530aed9ee58b44801c46` выявила устаревшие и частично несогласованные pins в `scripts/ios/build-tunnel-frameworks.sh`.\n\n| Компонент | Текущий pin | Последний стабильный upstream | Разница |\n|---|---|---|---|\n| XTLS/libXray | `756ef80f41903eaf7bbeeb38a0a1f802ec204464` | tag `v26.11.9` → annotated tag `71d9d443aa88ff939ab6ce22b82aa4b2adcc4d9f` → commit `5a0f7d8d1c28b34afb5727b04b26a10f6dbac7e3` | 5 commits |\n| heiher/hev-socks5-tunnel | `55cc2efc280f3a72ffc60ce856772b57f5122e9c` | tag `2.20.0` → commit `75dbc1e9ace6c70d3d1b94df7c283efe1de7effc` | 33 commits |\n\nДополнительно текущий libXray pin на 2 commits отстаёт от commit `7fe8528063e54343af8ba9a37431afc56000de21`, на который указывает заявленный в notices tag `v26.10.31`. Значит, название версии и фактически собираемый source pin сейчас не полностью совпадают.\n\n## Проверенные upstream-факты\n\n- libXray `v26.11.9` — стабильный release; лицензия MIT. Встроенный Xray-core остаётся MPL-2.0.\n- В диапазоне текущий libXray pin → `v26.11.9` изменены Xray-core и транзитивные Go-зависимости, build scripts и desktop wrapper; публичные файлы Go API libXray не менялись.\n- hev-socks5-tunnel `2.20.0` — стабильный release; лицензия MIT.\n- `src/hev-main.h` на старом и новом commits идентичен: используемые Swift функции\n  `hev_socks5_tunnel_main_from_str` и `hev_socks5_tunnel_quit` сохраняют сигнатуры.\n- Удалён только симлинк `include/hev-socks5-tunnel.h`; проект копирует `src/hev-main.h`, поэтому текущий способ упаковки заголовка остаётся применим.\n- В hev есть существенные runtime-изменения: исправления ограничения iOS sessions/jetsam, TCP/UDP allocation, external TUN fd lifecycle, event I/O и mapdns. Поэтому одной проверки сигнатур недостаточно.\n- В upstream Makefile менялась линковка и third-party submodules; статический XCFramework должен быть реально пересобран для iphoneos arm64 и iphonesimulator arm64/x86_64.\n\nИсточники:\n- https://github.com/XTLS/libXray/releases/tag/v26.11.9\n- https://github.com/XTLS/libXray/commit/5a0f7d8d1c28b34afb5727b04b26a10f6dbac7e3\n- https://github.com/heiher/hev-socks5-tunnel/releases/tag/2.20.0\n- https://github.com/heiher/hev-socks5-tunnel/commit/75dbc1e9ace6c70d3d1b94df7c283efe1de7effc\n\n## Требуемое изменение\n\n1. Обновить оба точных pins в `scripts/ios/build-tunnel-frameworks.sh`.\n2. Синхронизировать `THIRD_PARTY_NOTICES.md`, матрицу совместимости и `Frameworks/SOURCES.txt` (последний — только из реально собранных framework).\n3. Зафиксировать tag, commit, лицензию, Go/Xcode/iOS minimum, архитектуры и фактические third-party submodule commits.\n4. Не полагаться только на номер версии: проверить commit ancestry, release status и source provenance.\n5. Если upstream build требует адаптации, сохранить iOS 15.0 и device/simulator ABI либо документировать и обосновать изменение.\n\n## Критерии приёмки\n\n- [ ] LibXray.xcframework собран из commit `5a0f7d8d1c28b34afb5727b04b26a10f6dbac7e3`.\n- [ ] HevSocks5Tunnel.xcframework собран из commit `75dbc1e9ace6c70d3d1b94df7c283efe1de7effc` с рекурсивно закреплёнными submodules.\n- [ ] Присутствуют iphoneos arm64 и iphonesimulator arm64/x86_64 slices; deployment target согласован с iOS 15.0.\n- [ ] Проверены экспорт `LibXrayInvoke`, `hev_socks5_tunnel_main_from_str`, `hev_socks5_tunnel_quit` и линковка extension.\n- [ ] Выполнены iOS build/tests, packet-tunnel start/stop/reload, TCP/UDP/DNS/TUN regression и проверка отсутствия утечки/двойного закрытия внешнего TUN fd.\n- [ ] Реальная проверка на физическом iOS-устройстве отмечена как внешняя, пока нет доказательства; симулятор не выдаётся за device VPN.\n- [ ] Полный CI PR и post-merge CI успешны на точных heads.\n- [ ] PASS в реестре присваивается только после этих доказательств.\n\n## Gate\n\nНа момент инвентаризации `main` остаётся красным из-за внешней недоступности Maven Central в Android job. Не открывать PR и не выполнять merge/release до восстановления readiness gate; не повторять заведомо падающий аудит без изменения причины.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 1,
+  "discussion": [
+    {
+      "id": 7056766587,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/391#issuecomment-7056766587",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-21T03:41:01Z",
+      "updated_at": "2026-11-21T03:41:01Z",
+      "author_association": "OWNER",
+      "body": "Реализация завершена и проверена в PR #397, squash-commit `c0fe586d2da8ed0b9bacd3f725c4626df68e0321`.\n\nДоказательства:\n- exact-head PR CI: Corgi Lusi CI [44839467805](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/44839467805), Mobile packages [44839467784](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/44839467784), Mobile screenshots [44839467826](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/44839467826), Autonomous audit [44839467812](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/44839467812) — success;\n- post-merge `main=c0fe586d…`: полный CI [44846527288](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/44846527288) и Mobile packages [44846527233](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/44846527233) — success; всего 51 check-run: 43 success и 8 ожидаемых skipped, незавершённых/неуспешных нет;\n- iOS simulator runtime проверил два нативных цикла TCP и UDP/DNS через external fd с корректной остановкой и владением fd;\n- предыдущий опубликованный v28.161.0 не изменён, 33/33 артефакта uploaded, ненулевые и с digest.\n\nОграничение сохранено честно: подписанный Packet Tunnel на физическом iPhone остаётся внешним device-acceptance доказательством O11 и не заявлен как выполненный.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7056766587/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

@@ -107,6 +107,8 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github
 | ![Особистий кабінет з оглядом підписки](screenshots/storefront_user/03_overview.png) | ![Головна сторінка адмінпанелі з показниками магазину](screenshots/admin_panel/02_dashboard.png) |
 | Підписка, пристрої та платежі | Продажі, клієнти та звернення |
 
+[Підключення з iPhone](docs/screenshots/cabinet/ios-connection.png) · [Вибір мови в Lucy Admin](docs/screenshots/admin/language-menu.png) · [Підказка під час входу](docs/screenshots/admin/login-field-help.png).
+
 Вебінтерфейси показано на демонстраційних даних. [Галерея з підписами російською](screenshots/README.md) · [Екрани Android-клієнта](screenshots/client).
 
 ## Як влаштовано магазин
@@ -128,9 +130,9 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github
 | --- | --- |
 | Розібратися в системі | [Архітектура](docs/architecture/README.md) · [Служби Docker, мережі й томи](docs/architecture/CONTAINER_DIAGRAM.md) (російською) |
 | Налаштувати обслуговування клієнтів | [Telegram і Mini App](docs/wiki/uk/Telegram.md) · [Адмінпанель](docs/wiki/uk/Admin.md) |
-| Знайти причину збою чи перевірити захист | [Діагностика](docs/wiki/uk/Troubleshooting.md) · [Безпека](docs/wiki/uk/Security.md) · [Повідомити про вразливість](SECURITY.md) |
+| Знайти причину збою чи перевірити захист | [Діагностика](docs/wiki/uk/Troubleshooting.md) · [Безпека](docs/wiki/uk/Security.md) · [Повідомити про вразливість](docs/SECURITY.md) |
 | Знайти інструкцію чи перевірити готовність | [Посібники українською](docs/uk/guides/README.md) · [Критерії готовності російською](docs/ru/MATRIX_COMPLETION_21_5_1.md) |
 
-Умови використання й поширення визначає [Corgi Lusi VPN Shop Source License 2.9](LICENSE). [Сторонні компоненти та ліцензії](THIRD_PARTY_NOTICES.md).
+Умови використання й поширення визначає [Corgi Lusi VPN Shop Source License 2.9](LICENSE). [Сторонні компоненти та ліцензії](docs/THIRD_PARTY_NOTICES.md).
 
 Код і документацію опубліковано для вивчення й демонстрації. Оператор відповідає за безпеку сервера, дані клієнтів і дотримання місцевого законодавства.
