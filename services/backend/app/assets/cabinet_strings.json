@@ -79,6 +79,10 @@
   "en": "Your account",
   "uk": ""
  },
+ "Ваш ответ": {
+  "en": "Your answer",
+  "uk": "Ваша відповідь"
+ },
  "Ваш ответ снова откроет обращение. Переписка сохранится.": {
   "en": "Your reply will reopen the ticket. The conversation is saved.",
   "uk": ""
@@ -175,6 +179,10 @@
   "en": "Welcome",
   "uk": "Ласкаво просимо"
  },
+ "Доступен": {
+  "en": "Open",
+  "uk": "Доступне"
+ },
  "За устройство дешевле, чем Lucy Max.": {
   "en": "Costs less per device than Lucy Max.",
   "uk": "За пристрій дешевше, ніж Lucy Max."
@@ -182,6 +190,10 @@
  "За устройство за срок": {
   "en": "Per device for the term",
   "uk": "За пристрій за строк"
+ },
+ "Завершён": {
+  "en": "Closed",
+  "uk": "Завершено"
  },
  "Загрузить следующие сообщения": {
   "en": "Load next messages",
@@ -327,6 +339,10 @@
   "en": "My subscription",
   "uk": ""
  },
+ "Награда: {amount} {currency} на баланс магазина.": {
+  "en": "Reward: {amount} {currency} in store credit.",
+  "uk": "Винагорода: {amount} {currency} на баланс магазину."
+ },
  "Найти": {
   "en": "Search",
   "uk": ""
@@ -347,13 +363,17 @@
   "en": "Rewards",
   "uk": ""
  },
+ "Начислено {amount} {currency}.": {
+  "en": "Credited {amount} {currency}.",
+  "uk": "Нараховано {amount} {currency}."
+ },
  "Не получилось сохранить оценку": {
   "en": "Could not save your rating",
   "uk": "Не вдалося зберегти оцінку"
  },
  "Не удалось загрузить раздел": {
   "en": "Unable to load this section",
-  "uk": ""
+  "uk": "Не вдалося завантажити розділ"
  },
  "Не удалось объединить аккаунты": {
   "en": "Could not merge the accounts",
@@ -451,6 +471,14 @@
   "en": "Paid from balance",
   "uk": "Сплачено з балансу"
  },
+ "Опросы": {
+  "en": "Surveys",
+  "uk": "Опитування"
+ },
+ "Опубликованных опросов пока нет.": {
+  "en": "There are no published surveys yet.",
+  "uk": "Опублікованих опитувань поки немає."
+ },
  "Основной аккаунт": {
   "en": "Primary account",
   "uk": ""
@@ -462,6 +490,18 @@
  "Ответ получен": {
   "en": "Reply received",
   "uk": ""
+ },
+ "Ответ принят.": {
+  "en": "Response received.",
+  "uk": "Відповідь прийнято."
+ },
+ "Ответы отправляются один раз. Условия участия и награда указаны в карточке.": {
+  "en": "You can submit your answers once. Each survey lists its eligibility requirements and reward.",
+  "uk": "Відповіді можна надіслати один раз. Умови участі та винагороду зазначено в картці опитування."
+ },
+ "Ответьте на каждый вопрос": {
+  "en": "Answer every question",
+  "uk": "Дайте відповідь на кожне запитання"
  },
  "Отключён": {
   "en": "Disabled",
@@ -494,6 +534,10 @@
  "Отправить ответ": {
   "en": "Send reply",
   "uk": ""
+ },
+ "Отправить ответы": {
+  "en": "Submit answers",
+  "uk": "Надіслати відповіді"
  },
  "Отправить сообщение": {
   "en": "Send message",
@@ -541,7 +585,7 @@
  },
  "Повторить загрузку": {
   "en": "Retry",
-  "uk": ""
+  "uk": "Повторити завантаження"
  },
  "Подарить подписку": {
   "en": "Give a subscription",
@@ -582,6 +626,10 @@
  "Показать": {
   "en": "Show",
   "uk": ""
+ },
+ "Показать ещё": {
+  "en": "Show more",
+  "uk": "Показати ще"
  },
  "Показать план переноса": {
   "en": "Show transfer plan",
@@ -655,6 +703,14 @@
   "en": "Backups",
   "uk": ""
  },
+ "Результаты": {
+  "en": "Results",
+  "uk": "Результати"
+ },
+ "Результаты опроса": {
+  "en": "Survey results",
+  "uk": "Результати опитування"
+ },
  "Реквизиты": {
   "en": "Payment details",
   "uk": ""
@@ -726,6 +782,10 @@
  "Скопируйте ссылку или отсканируйте QR-код, затем импортируйте профиль из буфера обмена.": {
   "en": "Copy the link or scan the QR code, then import the profile from the clipboard.",
   "uk": "Скопіюйте посилання або відскануйте QR-код, а потім імпортуйте профіль із буфера обміну."
+ },
+ "Скоро начнётся": {
+  "en": "Starts soon",
+  "uk": "Скоро почнеться"
  },
  "Сменить язык": {
   "en": "Change language",
@@ -835,6 +895,10 @@
   "en": "Plans",
   "uk": "Тарифи"
  },
+ "Текстовых ответов: {count}. Тексты доступны только оператору.": {
+  "en": "Text responses: {count}. Only the operator can read them.",
+  "uk": "Текстових відповідей: {count}. Їх може прочитати лише оператор."
+ },
  "Текущий пароль исходного аккаунта": {
   "en": "Current source-account password",
   "uk": ""
@@ -870,6 +934,10 @@
  "Управляйте подпиской, тарифами и подключением": {
   "en": "Manage your subscription, plans and connection",
   "uk": "Керуйте підпискою, тарифами та підключенням"
+ },
+ "Условия": {
+  "en": "Requirements",
+  "uk": "Умови"
  },
  "Установите клиент для Linux, импортируйте ссылку подписки через конфиг или URI.": {
   "en": "Install a Linux VPN client and import the subscription URL via config or URI.",
@@ -927,6 +995,10 @@
   "en": "Language",
   "uk": "Мова"
  },
+ "действующая подписка": {
+  "en": "active subscription",
+  "uk": "чинна підписка"
+ },
  "дней": {
   "en": "days",
   "uk": "днів"
@@ -935,9 +1007,21 @@
   "en": "free days",
   "uk": "днів безкоштовно"
  },
+ "до": {
+  "en": "until",
+  "uk": "до"
+ },
  "или": {
   "en": "or",
   "uk": "або"
+ },
+ "ответов": {
+  "en": "responses",
+  "uk": "відповідей"
+ },
+ "подтверждённый email": {
+  "en": "verified email",
+  "uk": "підтверджена електронна пошта"
  },
  "устройств": {
   "en": "devices",
