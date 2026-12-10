@@ -5,6 +5,7 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {spyOn, restoreAllMocks} from "@vitest/spy";
 import {DomLocalizer, LangProvider, setOverrides, translate, useLang} from "./i18n";
+import {FeedbackPrompt} from "./feedback";
 import {Connection} from "./connection";
 
 afterEach(() => { setOverrides({}); restoreAllMocks(); localStorage.clear(); });
@@ -78,4 +79,33 @@ it("updates the connection steps and subscription QR description when the langua
   } finally {
     await act(async () => { root.unmount(); });
   }
+});
+
+it("localizes asynchronously loaded support ratings, their accessible names and receipt", async () => {
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  let submitted: unknown;
+  const request = async (_path: string, options?: RequestInit) => {
+    if (options?.method === "POST") submitted = JSON.parse(String(options.body));
+    return submitted ? {tickets: [], nps: false} : {tickets: [{id: 42, subject: "My ticket"}], nps: true};
+  };
+  function Survey() {
+    const {setLang} = useLang();
+    return <DomLocalizer><button id="uk" onClick={() => setLang("uk")}>UK</button>
+      <FeedbackPrompt request={request}/></DomLocalizer>;
+  }
+  localStorage.setItem("rw_lang", "en");
+  try {
+    await act(async () => { root.render(<LangProvider><Survey /></LangProvider>); });
+    expect(host.querySelector("h3")?.textContent).to.equal("Rate the reply to ticket #42");
+    expect(host.querySelectorAll('[aria-label="Rating 5 out of 5"]')).to.have.length(1);
+    expect(host.querySelector("label")?.textContent).to.equal("Comment (optional)");
+    await act(async () => { host.querySelector<HTMLButtonElement>("#uk")!.click(); });
+    expect(host.querySelector("h3")?.textContent).to.equal("Оцініть відповідь на звернення №42");
+    expect(host.textContent).to.include("Чи порекомендуєте ви нас другу?");
+    await act(async () => { host.querySelector<HTMLButtonElement>('[aria-label="Оцінка 0 з 10"]')!.click(); });
+    expect(submitted).to.deep.equal({score: 0, comment: ""});
+    expect(host.querySelector('[role="status"]')?.textContent).to.equal("Дякуємо за оцінку!");
+  } finally { await act(async () => { root.unmount(); }); }
 });
