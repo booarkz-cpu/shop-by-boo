@@ -10,7 +10,7 @@ it('requires all answers and sends a single canonical payload',async()=>{
  const request=fn(async(_path:string,_opts?:RequestInit)=>({...row,submitted:true})),done=fn(async()=>{});
  render(<SurveyCard row={row} request={request} onDone={done}/>);
  fireEvent.click(screen.getByLabelText('Первый'));
- fireEvent.change(screen.getByLabelText('Ответ на вопрос 2'),{target:{value:'Мой ответ'}});
+ fireEvent.change(screen.getByRole('textbox',{name:'2. Комментарий Ваш ответ'}),{target:{value:'Мой ответ'}});
  fireEvent.click(screen.getByRole('button',{name:'Отправить ответы'}));fireEvent.click(screen.getByRole('button',{name:'Отправить ответы'}));
  await waitFor(()=>expect(done.mock.calls).to.have.lengthOf(1));expect(request.mock.calls).to.have.lengthOf(1);
  expect(JSON.parse(String(request.mock.calls[0][1]?.body))).to.deep.equal({answers:[{choices:[0],text:''},{choices:[],text:'Мой ответ'}]});
@@ -18,13 +18,46 @@ it('requires all answers and sends a single canonical payload',async()=>{
 it('preserves answers when the response is lost',async()=>{
  const request=fn(async()=>{throw Error('Повторите отправку')}),done=fn(async()=>{});
  render(<SurveyCard row={row} request={request} onDone={done}/>);fireEvent.click(screen.getByLabelText('Второй'));
- fireEvent.change(screen.getByLabelText('Ответ на вопрос 2'),{target:{value:'Сохранить'}});fireEvent.click(screen.getByRole('button',{name:'Отправить ответы'}));
+ fireEvent.change(screen.getByRole('textbox',{name:'2. Комментарий Ваш ответ'}),{target:{value:'Сохранить'}});fireEvent.click(screen.getByRole('button',{name:'Отправить ответы'}));
  await waitFor(()=>expect(screen.getByRole('alert').textContent).to.equal('Повторите отправку'));
- expect((screen.getByLabelText('Ответ на вопрос 2') as HTMLInputElement).value).to.equal('Сохранить');
+ expect((screen.getByRole('textbox',{name:'2. Комментарий Ваш ответ'}) as HTMLInputElement).value).to.equal('Сохранить');
  expect(screen.queryByLabelText('Результаты опроса')).to.be.null;
 });
 it('loads the next page without replacing existing surveys',async()=>{
  const request=fn(async(path:string)=>path.endsWith('after=0')?{items:[row],next_after:1}:{items:[{...row,id:2,title:'Другой опрос'}],next_after:null});
  render(<Surveys request={request} reload={async()=>{}}/>);
  fireEvent.click(await screen.findByRole('button',{name:'Показать ещё'}));await screen.findByText('Другой опрос');expect(screen.getByText('Опрос')).to.be.ok;
+});
+
+it('retries the first page after a failed request without announcing an empty list', async () => {
+  let attempts = 0;
+  const request = fn(async () => {
+    if (++attempts === 1) throw Error('Нет связи');
+    return {items: [row], next_after: null};
+  });
+  render(<Surveys request={request} reload={async () => {}}/>);
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Опубликованных опросов пока нет.')).to.be.null;
+  fireEvent.click(screen.getByRole('button', {name: 'Повторить загрузку'}));
+  await screen.findByRole('heading', {name: 'Опрос'});
+  expect(request.mock.calls).to.have.lengthOf(2);
+  expect(screen.queryByRole('alert')).to.be.null;
+});
+
+it('retries the failed cursor and preserves the first page', async () => {
+  const paths: string[] = [];
+  const request = async (path: string) => {
+    paths.push(path);
+    if (paths.length === 2) throw Error('Нет связи');
+    return path.endsWith('after=0') ? {items: [row], next_after: 7} :
+      {items: [{...row, id: 8, title: 'Второй опрос'}], next_after: null};
+  };
+  render(<Surveys request={request} reload={async () => {}}/>);
+  fireEvent.click(await screen.findByRole('button', {name: 'Показать ещё'}));
+  await screen.findByRole('alert');
+  expect(screen.getByRole('heading', {name: 'Опрос'})).to.be.ok;
+  fireEvent.click(screen.getByRole('button', {name: 'Повторить загрузку'}));
+  await screen.findByRole('heading', {name: 'Второй опрос'});
+  expect(screen.getAllByRole('heading', {name: 'Опрос'})).to.have.lengthOf(1);
+  expect(paths).to.deep.equal(['/api/me/surveys?after=0', '/api/me/surveys?after=7', '/api/me/surveys?after=7']);
 });

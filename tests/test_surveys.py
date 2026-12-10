@@ -122,3 +122,40 @@ async def test_postgres_simultaneous_same_user_votes(database):
     await database.refresh(await database.get(User,1))
     assert (await database.get(User,1)).wallet_balance==1005
     assert await database.scalar(select(func.count()).select_from(SurveyResponse))==1
+
+@pytest.mark.asyncio
+async def test_customer_pages_fetch_only_own_answers_in_one_query(database):
+    from sqlalchemy import event
+
+    fields = payload().model_dump()
+    rows = [Survey(**fields, state='published', currency='RUB') for _ in range(51)]
+    draft = Survey(**fields, state='draft', currency='RUB')
+    database.add_all([draft, *rows])
+    await database.flush()
+    for survey, user_id, answer in ((rows[0], 1, 'mine'), (rows[0], 2, 'private'), (rows[1], 2, 'private')):
+        database.add(SurveyResponse(survey_id=survey.id, user_id=user_id, answers=[{'text': answer}],
+                                    fingerprint=answer, reward_amount=0, currency='RUB'))
+    await database.commit()
+    queries = []
+    def record(conn, cursor, statement, params, context, many):
+        if 'FROM surveys' in statement or 'FROM survey_responses' in statement:
+            queries.append(statement)
+
+    engine = database.bind.sync_engine
+    event.listen(engine, 'before_cursor_execute', record)
+    try:
+        response = Response()
+        first = await polls.customer_list(request(), response, 0, database)
+        assert response.headers['Cache-Control'] == 'private, no-store'
+        assert [item['id'] for item in first['items']] == [r.id for r in rows[:50]]
+        assert first['items'][0]['my_answers'] == [{'text': 'mine'}]
+        assert all(not item['submitted'] and item['my_answers'] is None for item in first['items'][1:])
+        assert first['next_after'] == rows[49].id
+        second = await polls.customer_list(request(), response, first['next_after'], database)
+        assert [item['id'] for item in second['items']] == [rows[-1].id]
+        assert second['next_after'] is None
+        empty = await polls.customer_list(request(), response, rows[-1].id, database)
+        assert empty == {'items': [], 'next_after': None}
+        assert len(queries) == 3
+    finally:
+        event.remove(engine, 'before_cursor_execute', record)
