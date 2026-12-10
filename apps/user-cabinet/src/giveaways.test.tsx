@@ -3,13 +3,14 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn} from "@vitest/spy";
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {LangProvider} from './i18n';
 import {GiveawayCard,Giveaways} from './giveaways';
 afterEach(cleanup);
 const row={id:1,title:'Prize wheel',description:'Free',kind:'wheel',phase:'open',entry_count:0,max_entries:10,winners_count:1,ends_at:'2027-01-01T00:00:00Z',prizes:[{amount:'0',weight:3},{amount:'5',weight:1}],currency:'RUB',my_entry:null};
 it('shows odds and sends no client-controlled prize',async()=>{
  const request=fn().mockResolvedValue({...row,my_entry:{outcome:'won',reward_amount:'5'}}),done=fn();
  render(<GiveawayCard row={row} request={request} onDone={done}/>);
- expect(screen.getByText(/75.00%/)).to.be.ok;fireEvent.click(screen.getByText('Получить результат колеса'));
+ expect(screen.getByText(/75,00%/)).to.be.ok;fireEvent.click(screen.getByText('Получить результат колеса'));
  await waitFor(()=>expect(done.mock.calls).to.have.lengthOf(1));expect(request.mock.calls).to.deep.include(['/api/me/giveaways/1/enter',{method:'POST'}]);
 });
 it('does not offer a second entry and shows a saved reward',()=>{
@@ -24,3 +25,40 @@ it('keeps previous campaigns when loading a next page',async()=>{
  const request=fn().mockResolvedValueOnce({items:[row],next_after:1}).mockResolvedValueOnce({items:[{...row,id:2,title:'Next'}],next_after:null});
  render(<Giveaways request={request} reload={fn()}/>);await screen.findByText('Prize wheel');fireEvent.click(screen.getByText('Показать ещё'));await screen.findByText('Next');expect(screen.getByText('Prize wheel')).to.be.ok;
 });
+
+it('announces an empty campaign list only after a successful refresh', async () => {
+  let attempts = 0;
+  const request = async () => {
+    if (++attempts === 1) throw Error('Нет связи');
+    return {items: [], next_after: null};
+  };
+  render(<Giveaways request={request} reload={async () => {}}/>);
+  await screen.findByRole('alert');
+  expect(screen.queryByText('Опубликованных акций пока нет.')).to.be.null;
+  fireEvent.click(screen.getByRole('button', {name:'Обновить результаты'}));
+  await screen.findByText('Опубликованных акций пока нет.');
+  expect(screen.queryByRole('alert')).to.be.null;
+  expect(attempts).to.equal(2);
+});
+
+for (const [language, enter, winner, odds] of [
+  ['en', 'Spin the prize wheel', 'You won · credited 5 RUB', '0 RUB · chance 75.00%'],
+  ['uk', 'Крутити колесо призів', 'Ви виграли · нараховано 5 RUB', '0 RUB · імовірність 75,00%'],
+]) {
+  it('localizes a loaded wheel and its confirmed reward in ' + language, async () => {
+    localStorage.setItem('rw_lang', language);
+    try {
+      const request = async (path: string) => path.endsWith('/enter')
+        ? {...row, my_entry:{outcome:'won', reward_amount:'5'}}
+        : {items:[row], next_after:null};
+      render(<LangProvider><Giveaways request={request} reload={async()=>{}}/></LangProvider>);
+      const button = await screen.findByRole('button', {name:enter});
+      expect(screen.getByText(odds)).to.be.ok;
+      fireEvent.click(button);
+      await screen.findByText(winner);
+      expect(screen.queryByRole('button', {name:enter})).to.be.null;
+    } finally {
+      localStorage.removeItem('rw_lang');
+    }
+  });
+}
