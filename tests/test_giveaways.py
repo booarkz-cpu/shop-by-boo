@@ -190,3 +190,44 @@ async def test_postgres_draw_race_and_migration_guard(database):
             def guarded(connection):
                 with Operations.context(MigrationContext.configure(connection)):migration.downgrade()
             await conn.run_sync(guarded)
+
+
+@pytest.mark.asyncio
+async def test_customer_pages_fetch_only_personal_entries_in_one_query(database):
+    from sqlalchemy import event
+
+    now = datetime.utcnow()
+    fields = dict(title='Wheel', kind='wheel', starts_at=now - timedelta(hours=1),
+                  ends_at=now + timedelta(days=1), max_entries=10, winners_count=1,
+                  prizes=[{'amount': '5.00', 'weight': 1}, {'amount': '0.00', 'weight': 1}],
+                  currency='RUB', budget_limit=50)
+    rows = [Giveaway(**fields, state='published') for _ in range(51)]
+    database.add_all([Giveaway(**fields, state='draft'), *rows])
+    await database.flush()
+    for row, user_id, index in ((rows[0], 1, 0), (rows[0], 2, 1), (rows[1], 2, 0)):
+        database.add(GiveawayEntry(giveaway_id=row.id, user_id=user_id, outcome='won' if index == 0 else 'lost',
+                                   reward_amount=fields['prizes'][index]['amount'], prize_index=index))
+    await database.commit()
+
+    statements = []
+    def record(conn, cursor, statement, params, context, many):
+        if 'FROM giveaways' in statement or 'FROM giveaway_entries' in statement:
+            statements.append(statement)
+    engine = database.bind.sync_engine
+    event.listen(engine, 'before_cursor_execute', record)
+    try:
+        response = Response()
+        first = await prizes.customer_list(request(), response, 0, database)
+        assert response.headers['Cache-Control'] == 'private, no-store'
+        assert [item['id'] for item in first['items']] == [row.id for row in rows[:50]]
+        assert first['items'][0]['my_entry']['reward_amount'] == '5.00'
+        assert all(item['my_entry'] is None for item in first['items'][1:])
+        assert first['next_after'] == rows[49].id
+        second = await prizes.customer_list(request(), response, first['next_after'], database)
+        assert [item['id'] for item in second['items']] == [rows[-1].id]
+        assert second['next_after'] is None
+        empty = await prizes.customer_list(request(), response, rows[-1].id, database)
+        assert empty == {'items': [], 'next_after': None}
+        assert len(statements) == 3
+    finally:
+        event.remove(engine, 'before_cursor_execute', record)

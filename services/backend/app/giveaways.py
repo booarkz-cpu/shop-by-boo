@@ -253,14 +253,14 @@ async def customer_list(request: Request, response: Response, after: int = Query
                         db: AsyncSession = Depends(get_db)):
     from .main import user_from_token
     user = await user_from_token(request, db)
-    rows = (await db.scalars(select(Giveaway).where(Giveaway.state != 'draft', Giveaway.id > after)
-                            .order_by(Giveaway.id).limit(51))).all()
-    own = (await db.scalars(select(GiveawayEntry).where(GiveawayEntry.user_id == user.id,
-                           GiveawayEntry.giveaway_id.in_([r.id for r in rows])))).all()
-    by_id = {e.giveaway_id: e for e in own}
+    page = select(Giveaway, GiveawayEntry).outerjoin(
+        GiveawayEntry,
+        (GiveawayEntry.giveaway_id == Giveaway.id) & (GiveawayEntry.user_id == user.id),
+    ).where(Giveaway.state != 'draft', Giveaway.id > after).order_by(Giveaway.id).limit(51)
+    rows = (await db.execute(page)).all()
     response.headers['Cache-Control'] = 'private, no-store'
-    return {'items': [public(row, by_id.get(row.id)) for row in rows[:50]],
-            'next_after': rows[49].id if len(rows) > 50 else None}
+    return {'items': [public(campaign, entry) for campaign, entry in rows[:50]],
+            'next_after': rows[49][0].id if len(rows) > 50 else None}
 
 
 @router.post('/api/me/giveaways/{giveaway_id}/enter')
