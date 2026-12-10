@@ -6,7 +6,7 @@ from html import escape
 from aiogram import Bot,Dispatcher,Router
 from aiogram.filters import CommandStart, Command
 from aiogram.types import CallbackQuery,Message,InlineKeyboardMarkup,InlineKeyboardButton,PreCheckoutQuery,WebAppInfo
-from sqlalchemy import select, text as sql_text
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from .sub_proxy import client_url
 from .config import settings
@@ -114,18 +114,33 @@ async def _mark_broadcast_failed(broadcast_id: int) -> None:
             await db.commit()
 
 
+async def claim_broadcast(db: AsyncSession) -> int | None:
+    candidate = (select(Broadcast.id)
+                 .where(Broadcast.status == "queued")
+                 .order_by(Broadcast.id)
+                 .limit(1)
+                 .with_for_update(skip_locked=True)
+                 .scalar_subquery())
+    claim = (update(Broadcast)
+             .where(Broadcast.id == candidate, Broadcast.status == "queued")
+             .values(status="sending")
+             .returning(Broadcast.id)
+             .execution_options(synchronize_session=False))
+    return await db.scalar(claim)
+
+
 async def broadcast_worker(bot: Bot):
     import httpx
     while True:
         claimed = None
         try:
             async with AsyncSession(engine, expire_on_commit=False) as db:
-                row = (await db.execute(sql_text("UPDATE broadcasts SET status='sending' WHERE id=(SELECT id FROM broadcasts WHERE status='queued' ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING id"))).first()
+                broadcast_id = await claim_broadcast(db)
                 await db.commit()
-                if not row:
+                if broadcast_id is None:
                     await asyncio.sleep(2)
                     continue
-                claimed = int(row[0])
+                claimed = broadcast_id
                 item = await db.get(Broadcast, claimed)
                 if not item:
                     claimed = None

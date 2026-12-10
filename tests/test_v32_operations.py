@@ -29,7 +29,7 @@ def test_build_stage_images_are_pinnable():
     compose=read(ROOT/'docker-compose.yml')
     for x in ['PYTHON_BASE_IMAGE','NODE_BASE_IMAGE','NGINX_BASE_IMAGE']:
         assert x in compose
-    python_image = 'python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928'
+    python_image = 'python:3.15-slim@sha256:41ffdbb4535cfbbf0217721cee1e491b961b3e72f2bd53b5504317a11f3ad381'
     backend = read(ROOT/'services/backend/Dockerfile')
     bot = read(ROOT/'services/backend/Dockerfile.bot')
     assert 'ARG PYTHON_BASE_IMAGE' in backend

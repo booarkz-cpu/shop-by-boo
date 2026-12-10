@@ -84,7 +84,7 @@ services:
       db: {condition: service_healthy}
     entrypoint: ["/bin/sh", "/backup.sh"]
   clamav:
-    image: clamav/clamav-debian:1.5.5@sha256:85f35b3eee903dbd96c5ca250c5aa13d230d97987c0f876f7d46f001f9414239
+    image: clamav/clamav-debian:1.5.5@sha256:486d0e5f2f54efe773304043ea26b74b1e4d64d7d22c54b32e596ad3634c58fd
     profiles: [antivirus]
     restart: unless-stopped
     volumes: [clamdata:/var/lib/clamav]
