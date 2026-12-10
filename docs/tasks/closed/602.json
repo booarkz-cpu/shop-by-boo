@@ -1,0 +1,46 @@
+{
+  "number": 602,
+  "title": "CI: починить и влить PR #563",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/602",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-08T06:09:38Z",
+  "updated_at": "2026-12-08T07:02:37Z",
+  "closed_at": "2026-12-08T07:02:37Z",
+  "body": "**Родительская задача:** #576 · **Фаза 2. PR #563**\n\n## Задача\n\nПочинить и влить [PR #563](https://github.com/booarkz-cpu/shop-by-boo/pull/563) «Автопроверка архитектуры (REQ-ARCH-0006) и SLO-базис (REQ-DOC-0029)» (ветка `work/pass-no-stand-batch1`).\n\nИзвестное: на коммите `776e441` CI ещё шёл (15 проверок зелёные, 13 в процессе); на предыдущем `b4abdcd` CI был красным из-за «Project map is stale». На ветке PR уже переведены в `PASS` REQ-DOC-0029 и несколько пунктов GOV.\n\n## Порядок действий\n\n- [ ] Разобрать падения Autonomous audit и Corgi Lusi CI (`gh run view --log-failed`).\n- [ ] Исправить причины, добиться 100% зелёного CI на точной голове PR.\n- [ ] Смерджить в `main` (без force push, без обхода branch protection), удалить ветку `work/pass-no-stand-batch1`.\n- [ ] Проверить, что `main` после мерджа зелёный.\n\n## Критерии закрытия\n\n- [ ] PR #563 смерджен, ветка удалена, открытых PR = 0 (или только один следующий активный PR).\n",
+  "labels": [
+    {
+      "name": "bug",
+      "description": "Something isn't working",
+      "color": "d73a4a",
+      "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/labels/bug"
+    },
+    {
+      "name": "ci-cd",
+      "description": "CI/CD и GitHub Actions",
+      "color": "1d76db",
+      "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/labels/ci-cd"
+    }
+  ],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 0,
+  "discussion": []
+}

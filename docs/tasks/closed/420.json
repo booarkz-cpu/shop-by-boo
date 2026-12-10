@@ -1,0 +1,86 @@
+{
+  "number": 420,
+  "title": "Android Dependabot #412–#414: Compose 1.13.0 requires compileSdk >=37.1 across three apps",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/420",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-23T04:36:45Z",
+  "updated_at": "2026-11-23T17:32:03Z",
+  "closed_at": "2026-11-23T17:32:03Z",
+  "body": "## Confirmed common root cause (2026-11-23)\n\nAll three Android Dependabot PRs update Compose BOM from `2026.09.00` to `2026.11.01`, which pulls Compose `1.13.0`. All three apps currently use `compileSdk = 37` (android-37.0). Gradle fails `:app:checkDebugAarMetadata` because `androidx.compose.animation:animation-android:1.13.0` and `androidx.compose.foundation:foundation-layout-android:1.13.0` require **compileSdk 37.1 or newer**.\n\nVerified CI logs:\n- #412 admin: job 137468592121 (`Android • android-admin PKCE build`)\n- #413 client: job 137468622043 (`Android client • tests, builds, VPN on an emulator`)\n- #414 user: jobs 137469249183 and 137469249271\n\nThe PRs also update AGP 9.5.1 → 9.5.2 and Gradle 9.9.1 → 9.9.2. Do not assume those updates caused the AAR error. Separately, all Dependabot PRs currently fail the single-active-PR owner policy; tracked by #419.\n\n## Remediation options\n\n1. Prefer coordinated compile SDK upgrade to >=37.1 only after verifying Android SDK packages exist on all CI runners, AGP compatibility, and app builds. Do not change targetSdk or minSdk as a side effect.\n2. If the SDK toolchain is not ready, retain Compose BOM `2026.09.00` in all three apps and update other compatible dependencies separately. Dependabot groups may need adjustment so incompatible BOM upgrades do not recur automatically.\n\n## Acceptance\n\n- All three apps build and pass AAR metadata checks.\n- Android client embedded VPN and emulator tests, user/admin PKCE builds, UI, screenshots, Maestro, and dependency audit pass.\n- No waiver of metadata checks or branch protection; no production deployment.\n- Keep one active merge candidate per owner policy (#419).",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 2,
+  "discussion": [
+    {
+      "id": 7093412037,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/420#issuecomment-7093412037",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T06:31:08Z",
+      "updated_at": "2026-11-23T06:31:08Z",
+      "author_association": "OWNER",
+      "body": "Android SDK 37.1 implementation is in PR #425 (`c29d5552adfb03959e910da2d14af4a843a3f04f`): compileSdk 37.1 on user/client/admin, six Android GitHub Actions workflows install `platforms;android-37.1`, targetSdk remains 36. Verified successful checks so far: Android user PKCE build, Android client builds/tests/emulator, Android VPN emulator, UI tests and Maestro. Android screenshots failed on Maven Central HTTP 429 resolving Kotlin 2.4.21; no SDK-specific error in that job. Other CI jobs still pending. Dependabot #426–#428 closed without merge until SDK upgrade is validated; Compose BOM 2026.11 remains ignored until separately tested. Do not mark #420 complete or increment PASS until all required CI checks pass and #425 merges.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7093412037/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7108797227,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/420#issuecomment-7108797227",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-11-23T17:31:59Z",
+      "updated_at": "2026-11-23T17:31:59Z",
+      "author_association": "OWNER",
+      "body": "Resolved by #442 (squash commit `f3d7a01c05b1b99a1d5d395276d2610e5a18e3ca`), following #441 Gradle 9.9.2. All three Android apps already had `compileSdk` API 37.1 (`minorApiLevel = 1`); #442 aligned Compose BOM to `2026.11.01` without changing target/min SDK, AGP or Kotlin. Six PR workflows passed: Corgi Lusi CI (including CI gate), Android client app, embedded VPN, Mobile packages, Mobile screenshots, Autonomous audit. This resolves the Compose SDK/AAR compatibility issue. Remaining Dependabot intake policy is tracked separately in #419.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7108797227/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

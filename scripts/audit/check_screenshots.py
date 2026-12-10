@@ -1,6 +1,7 @@
 """Regenerate the inventory of version-controlled interface captures and store artwork."""
 import argparse
 import hashlib
+import re
 import struct
 import subprocess
 import zlib
@@ -10,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "docs/SCREENSHOT_COVERAGE.md"
 GROUPS = (
+    ("Lucy Admin Web · проверенные настройки", "docs/screenshots/admin/*.png", "apps/lucy-admin/web/e2e/preferences-help.spec.ts"),
+    ("Кабинет · инструкции для устройств", "docs/screenshots/cabinet/*.png", "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"),
     ("Lucy Admin Web", "screenshots/admin_panel/**/*.png", "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"),
     ("Кабинет", "screenshots/storefront_user/*.png", "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"),
     ("VPN Shop Android", "screenshots/mobile/android-*.png", ".github/workflows/mobile-screenshots.yml"),
@@ -50,12 +53,37 @@ def png_dimensions(raw: bytes, name: str) -> tuple[int, int]:
     raise ValueError(f"Invalid PNG: {name}")
 
 
+def check_capture_metadata(readme: Path, captures: dict) -> None:
+    """Compare the published evidence rows with the tracked PNG bytes and dimensions."""
+    documented = set()
+    for line in readme.read_text(encoding="utf-8").splitlines():
+        if not line.lstrip().startswith("| ["):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        link = re.fullmatch(r"\[[^\]]+\]\(([^)]+)\)", cells[0])
+        if len(cells) != 4 or link is None:
+            raise ValueError(f"Invalid capture metadata row in {readme}")
+        name = link.group(1)
+        if name in documented or name not in captures:
+            raise ValueError(f"Unexpected or duplicate capture metadata: {name}")
+        documented.add(name)
+        (width, height), digest = captures[name]
+        dimensions = re.search(r"(\d+)\s*×\s*(\d+)\s*$", cells[1])
+        if (dimensions is None or tuple(map(int, dimensions.groups())) != (width, height)
+                or cells[3] != f"`{digest}`" or not cells[2]):
+            raise ValueError(f"Mismatched capture metadata: {name}")
+    missing = captures.keys() - documented
+    if missing:
+        raise ValueError("Missing capture metadata: " + ", ".join(sorted(missing)))
+
+
 def render(root=ROOT):
-    tracked = set(subprocess.check_output(["git", "ls-files", "-z", "--", "screenshots", "mobile/store/screenshots", "docs/img"],
+    tracked = set(subprocess.check_output(["git", "ls-files", "-z", "--", "screenshots", "mobile/store/screenshots", "docs/img", "docs/screenshots"],
                                           cwd=root).decode().split("\0"))
     rows = []
     seen = defaultdict(list)
     paths = set()
+    captures = {}
     for product, pattern, source in GROUPS:
         files = sorted(file for file in root.glob(pattern) if file.relative_to(root).as_posix() in tracked)
         if product.startswith("VPN Shop"):
@@ -69,16 +97,23 @@ def render(root=ROOT):
                 raise ValueError(f"Capture classified twice: {name}")
             paths.add(name)
             raw = file.read_bytes()
-            sizes[png_dimensions(raw, name)] += 1
-            seen[hashlib.sha256(raw).hexdigest()].append(name)
+            size = png_dimensions(raw, name)
+            digest = hashlib.sha256(raw).hexdigest()
+            sizes[size] += 1
+            seen[digest].append(name)
+            if name.startswith("docs/screenshots/"):
+                captures[name.removeprefix("docs/screenshots/")] = (size, digest)
         dimensions = ", ".join(f"{w}×{h} ({n})" for (w, h), n in sorted(sizes.items(), key=lambda x: (-x[1], x[0])))
         rows.append(f"| {product} | {len(files)} | {dimensions} | [{source}](../{source}) |")
 
     expected = {name for name in tracked if name.lower().endswith(".png") and
-                name.startswith(("screenshots/", "mobile/store/screenshots/", "docs/img/miniapp-", "docs/img/bot-"))}
+                name.startswith(("docs/screenshots/", "screenshots/", "mobile/store/screenshots/", "docs/img/miniapp-", "docs/img/bot-"))}
     missing = sorted(expected - paths)
     if missing:
         raise ValueError("Unclassified screenshot: " + ", ".join(missing))
+
+    if captures or "docs/screenshots/README.md" in tracked:
+        check_capture_metadata(root / "docs/screenshots/README.md", captures)
 
     lines = ["# Покрытие экранов изображениями", "",
              f"В проверяемых каталогах {len(paths)} PNG-файлов и {len(seen)} различных значений SHA-256. "

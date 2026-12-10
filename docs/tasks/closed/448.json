@@ -1,0 +1,33 @@
+{
+  "number": 448,
+  "title": "CI: Maven Central HTTP 429 fails the Android engine job",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/448",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-11-23T22:44:27Z",
+  "updated_at": "2026-11-24T00:34:39Z",
+  "closed_at": "2026-11-24T00:34:39Z",
+  "body": "## Reproduced\n\n`Android • embedded VPN engine` fails while resolving Gradle dependencies because Maven Central returns HTTP 429.\n\n- PR #395, run `44689923751`: 136 `Resource missing` lines, including Maven Central URLs for `kotlin-stdlib` 2.4.21, `guava` 33.4.0-jre, `asm` 9.9 and `javax.inject` 1. The same four URLs answered 200 from the agent machine afterwards.\n- PR #447, run `45277450363`, job `138052810736`, head `0cf5c450`: six attempts from 22:14:09Z to 22:17:56Z. The log contains `Failed to get resource: GET. [HTTP 429: https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.4.21/...]`. iOS tunnel on that run succeeded.\n\n`scripts/ci/gradle-warm.sh` already retries and then deletes the module cache, so each attempt downloads again and can hit the same limit. The engine job also uses an empty `GRADLE_USER_HOME`, so a previous successful resolution is not reused.\n\n## Acceptance\n\n- No new secrets.\n- Checks are not weakened: a dependency that is absent after the retries still fails the job.\n- Google's repository and a Maven Central mirror are consulted before `mavenCentral()` where that order is correct.\n- The Android engine job keeps a Gradle dependency cache (`actions/setup-java` `cache: gradle` or `gradle/actions/setup-gradle`).\n- Network failures, including HTTP 429, are retried with backoff and do not wipe artifacts that already downloaded.\n\nThis is a broken-CI item. It does not change the requirements PASS count.",
+  "labels": [],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "cursor[bot]",
+    "id": 206951365,
+    "html_url": "https://github.com/apps/cursor",
+    "type": "Bot"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 0,
+  "discussion": []
+}

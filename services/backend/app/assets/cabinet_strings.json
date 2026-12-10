@@ -7,6 +7,10 @@
   "en": "2. Review the code in the primary account",
   "uk": ""
  },
+ "QR-код вашей подписки": {
+  "en": "Your subscription QR code",
+  "uk": "QR-код вашої підписки"
+ },
  "Remnawave недоступен": {
   "en": "Remnawave is unavailable",
   "uk": "Remnawave недоступний"
@@ -107,6 +111,10 @@
   "en": "You",
   "uk": ""
  },
+ "Выберите сервер и включите соединение. Обновляйте подписку в клиенте после продления.": {
+  "en": "Choose a server and connect. Refresh the subscription in your app after renewal.",
+  "uk": "Виберіть сервер і підключіться. Після продовження оновіть підписку в застосунку."
+ },
  "Выберите тариф": {
   "en": "Choose a plan",
   "uk": "Виберіть тариф"
@@ -154,6 +162,10 @@
  "Для аккаунта без пароля оставьте поле пустым и используйте свежий вход.": {
   "en": "For an account without a password, leave this empty and use a recent sign-in.",
   "uk": ""
+ },
+ "Добавьте подписку": {
+  "en": "Add your subscription",
+  "uk": "Додайте підписку"
  },
  "Добро пожаловать": {
   "en": "Welcome",
@@ -495,6 +507,10 @@
   "en": "View free trial",
   "uk": "Перейти до пробного періоду"
  },
+ "Платформа": {
+  "en": "Platform",
+  "uk": "Платформа"
+ },
  "Платёж создан": {
   "en": "Payment created",
   "uk": "Платіж створено"
@@ -530,6 +546,10 @@
  "Подключите телефон и ноутбук по одной подписке.": {
   "en": "Connect your phone and laptop with one subscription.",
   "uk": "Підключіть телефон і ноутбук за однією підпискою."
+ },
+ "Подключитесь": {
+  "en": "Connect",
+  "uk": "Підключіться"
  },
  "Подписка": {
   "en": "Subscription",
@@ -651,6 +671,10 @@
   "en": "Service temporarily unavailable",
   "uk": ""
  },
+ "Сканируйте в VPN-клиенте": {
+  "en": "Scan with your VPN app",
+  "uk": "Відскануйте у VPN-клієнті"
+ },
  "Скачать": {
   "en": "Download",
   "uk": "Завантажити"
@@ -674,6 +698,10 @@
  "Скопировать ссылку приглашения": {
   "en": "Copy referral link",
   "uk": ""
+ },
+ "Скопируйте ссылку или отсканируйте QR-код, затем импортируйте профиль из буфера обмена.": {
+  "en": "Copy the link or scan the QR code, then import the profile from the clipboard.",
+  "uk": "Скопіюйте посилання або відскануйте QR-код, а потім імпортуйте профіль із буфера обміну."
  },
  "Сменить язык": {
   "en": "Change language",
@@ -742,6 +770,10 @@
  "Срок, дни": {
   "en": "Duration, days",
   "uk": "Строк, дні"
+ },
+ "Ссылка личная: не публикуйте её — по ней подключаются ваши устройства.": {
+  "en": "Keep this link private. Your devices use it to connect.",
+  "uk": "Зберігайте це посилання в таємниці. Ваші пристрої використовують його для підключення."
  },
  "Ссылка подписки": {
   "en": "Subscription link",
@@ -823,6 +855,10 @@
   "en": "Install a macOS VPN client, import the subscription URL, then connect.",
   "uk": "Встановіть клієнт для macOS, імпортуйте посилання підписки та підключіться."
  },
+ "Установите приложение": {
+  "en": "Install the app",
+  "uk": "Установіть застосунок"
+ },
  "Установите совместимый VPN-клиент из App Store, импортируйте ссылку подписки и подключитесь.": {
   "en": "Install a compatible VPN client from the App Store, import the subscription URL, then connect.",
   "uk": "Встановіть сумісний VPN-клієнт з App Store, імпортуйте посилання підписки та підключіться."
@@ -846,6 +882,10 @@
  "Цены указаны до применения промокода.": {
   "en": "Prices are shown before promo codes.",
   "uk": "Ціни вказано до застосування промокоду."
+ },
+ "Шаги подключения": {
+  "en": "Connection steps",
+  "uk": "Кроки підключення"
  },
  "Электронная почта": {
   "en": "Email",

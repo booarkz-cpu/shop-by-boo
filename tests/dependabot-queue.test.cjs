@@ -767,7 +767,7 @@ test('a changed queued head is rejected before reopen and cannot turn an uncerta
   assert.equal(after.state().deferred.some(row => row.status === 'manual-transfer'), false);
 });
 
-test('the committed snapshot retires every proven transfer after #532', () => {
+test('the committed snapshot records reviewed replacements, including the Support Pro upgrade', () => {
   const state = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/dependabot-queue.json'), 'utf8'));
   assert.equal(state.schema, 2);
   assert.equal(state.active, null);
@@ -780,6 +780,7 @@ test('the committed snapshot retires every proven transfer after #532', () => {
     [516, 531, '87ec576fb69223d41c2a896a19cb866516a1efd4'],
     [518, 518, 'e4726273f9fb0169cbe0d20a48871a334dc9acfb'],
     [517, 532, '55a49021aaba29fa704b7b4da609ccf4eaf8b4b9'],
+    [569, 607, '109c29bf76366b6d20da87a77f1d59078a5bb058'],
   ]);
   for (const proof of proofs) {
     assert.match(proof.sha, /^[a-f0-9]{40}$/);

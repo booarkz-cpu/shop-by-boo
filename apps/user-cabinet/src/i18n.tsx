@@ -3,6 +3,16 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Шаги подключения": "Connection steps",
+  "Платформа": "Platform",
+  "Установите приложение": "Install the app",
+  "Добавьте подписку": "Add your subscription",
+  "Подключитесь": "Connect",
+  "Скопируйте ссылку или отсканируйте QR-код, затем импортируйте профиль из буфера обмена.": "Copy the link or scan the QR code, then import the profile from the clipboard.",
+  "Выберите сервер и включите соединение. Обновляйте подписку в клиенте после продления.": "Choose a server and connect. Refresh the subscription in your app after renewal.",
+  "Ссылка личная: не публикуйте её — по ней подключаются ваши устройства.": "Keep this link private. Your devices use it to connect.",
+  "QR-код вашей подписки": "Your subscription QR code",
+  "Сканируйте в VPN-клиенте": "Scan with your VPN app",
   "Сменить язык": "Change language",
   "Коротко о тарифах": "Plans at a glance",
   "устройство": "device",
@@ -125,6 +135,16 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Шаги подключения": "Кроки підключення",
+  "Платформа": "Платформа",
+  "Установите приложение": "Установіть застосунок",
+  "Добавьте подписку": "Додайте підписку",
+  "Подключитесь": "Підключіться",
+  "Скопируйте ссылку или отсканируйте QR-код, затем импортируйте профиль из буфера обмена.": "Скопіюйте посилання або відскануйте QR-код, а потім імпортуйте профіль із буфера обміну.",
+  "Выберите сервер и включите соединение. Обновляйте подписку в клиенте после продления.": "Виберіть сервер і підключіться. Після продовження оновіть підписку в застосунку.",
+  "Ссылка личная: не публикуйте её — по ней подключаются ваши устройства.": "Зберігайте це посилання в таємниці. Ваші пристрої використовують його для підключення.",
+  "QR-код вашей подписки": "QR-код вашої підписки",
+  "Сканируйте в VPN-клиенте": "Відскануйте у VPN-клієнті",
   "Сменить язык": "Змінити мову",
   "Коротко о тарифах": "Коротко про тарифи",
   "устройство": "пристрій",
@@ -462,14 +482,16 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       const next = translate(lang, source);
       if (node.nodeValue !== next) node.nodeValue = next;
     }
-    root.querySelectorAll<HTMLElement>("[aria-label]").forEach((el) => {
-      const label = el.getAttribute("aria-label") || "";
-      const stored = el.dataset.i18nAria;
-      const source = sourceOf(label, stored, lang);
-      el.dataset.i18nAria = source;
-      const next = translate(lang, source);
-      if (label !== next) el.setAttribute("aria-label", next);
-    });
+    for (const [attribute, sourceKey] of [["aria-label", "i18nAria"], ["alt", "i18nAlt"]] as const) {
+      root.querySelectorAll<HTMLElement>(`[${attribute}]`).forEach((el) => {
+        const label = el.getAttribute(attribute) ?? "";
+        if (!label) return;
+        const source = sourceOf(label, el.dataset[sourceKey], lang);
+        el.dataset[sourceKey] = source;
+        const next = translate(lang, source);
+        if (label !== next) el.setAttribute(attribute, next);
+      });
+    }
     root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea").forEach((el) => {
       const source = sourceOf(el.placeholder || "", el.dataset.i18nPlaceholder, lang);
       el.dataset.i18nPlaceholder = source;

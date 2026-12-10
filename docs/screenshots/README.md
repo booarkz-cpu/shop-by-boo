@@ -1,0 +1,28 @@
+# Проверенные экраны кабинета и Lucy Admin
+
+Съёмка 10 декабря 2026 года. Версия приложения 21.5.1, [исходный коммит](https://github.com/booarkz-cpu/shop-by-boo/commit/018b687f16740337943bf81f65cd913bbef71a3a). Playwright 1.65.1, Chromium 158.0.8127.0, Node.js 26.15.0 и Python 3.15.2. Браузер подключался к тестовой базе SQLite с демонстрационными учётными записями. На экране подключения показан веб-кабинет на ширине телефона.
+
+| Снимок | Поверхность, маршрут и размер | Действие и результат | SHA-256 |
+|---|---|---|---|
+| [cabinet/ios-connection.png](cabinet/ios-connection.png) | Кабинет · /cabinet/ · 390 × 844 | Тестовый пользователь открыл «Подключение» и выбрал iOS. Показаны три шага, инструкция для iOS на русском. Этот же тест переключает язык на английский, украинский и обратно и сверяет текст для iOS. | `2ec4f88ca10a82550c5d5f7c75b4206a23e370cbc28a5c98bdfc03b027b715c1` |
+| [admin/language-menu.png](admin/language-menu.png) | Lucy Admin · / · 1280 × 720 | Администратор выбрал светлую тему и английский язык. Меню открыто повторно. English отмечен как текущий язык. | `15fcf17fe7d68fe52f0e2fd36236242f1bebe0d0d6fc3d64fb04c5610b2088a9` |
+| [admin/login-field-help.png](admin/login-field-help.png) | Lucy Admin · / · 390 × 844 | Фокус на поле Email показывает подсказку на русском. Тот же сценарий проверяет закрытие и повторный вызов касанием. | `cb761cdc37fce4bf4aa63431c3d009f51ec88706fde2f0169efa2ad1b4a37b88` |
+
+## Воспроизведение
+
+Из корня репозитория подготовьте Python-окружение backend и соберите интерфейсы. Тестовый сервер Playwright создаст отдельную временную базу и удалит её по завершении. Для системного Chromium укажите путь в `E2E_CHROMIUM_PATH`. По умолчанию используется Chromium из Playwright.
+
+```bash
+python -m pip install -r services/backend/requirements.txt -r services/backend/requirements-test.txt
+npm ci --prefix apps/lucy-admin/web
+npm ci --prefix apps/user-cabinet
+npm run build --prefix apps/lucy-admin/web
+NEXT_BASE_PATH=/cabinet npm run build --prefix apps/user-cabinet
+export DOCUMENTATION_SCREENSHOTS="$PWD/docs/screenshots"
+export PASSKEY_TEST_PYTHON="$(command -v python)"
+cd apps/lucy-admin/web
+npx playwright install chromium
+npx playwright test cabinet-design.spec.ts preferences-help.spec.ts --grep "mobile cabinet|theme and language menus|field help opens" --reporter=line
+```
+
+Локальный прогон завершился с кодом 0: три сценария прошли. Снимки сохранены в момент, когда браузер проверил ожидаемое состояние.
