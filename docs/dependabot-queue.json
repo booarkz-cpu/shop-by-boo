@@ -1,18 +1,18 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-10T13:32:08.848Z",
+  "updatedAt": "2026-12-10T13:34:20.231Z",
   "active": {
     "number": 570,
     "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-29c8ce28db",
-    "sha": "913dc07b70d687e0f3873a7762fdac6d748056c2",
+    "sha": "c807d7eb437623b30adab04a5d65bd6d95b35b32",
     "title": "build(deps): bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
     "ecosystem": "npm_and_yarn",
     "security": false,
     "createdAt": "2026-12-07T03:29:33Z",
     "status": "active",
     "attempts": 0,
-    "conflicts": 1,
-    "note": "deferred while another pull request is open"
+    "conflicts": 0,
+    "note": ""
   },
   "deferred": [
     {
