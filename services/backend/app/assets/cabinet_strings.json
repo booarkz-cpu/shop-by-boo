@@ -123,6 +123,10 @@
   "en": "Your reply will reopen the ticket. The conversation is saved.",
   "uk": ""
  },
+ "Введите текст ответа": {
+  "en": "Enter your answer.",
+  "uk": "Введіть текст відповіді."
+ },
  "Войти": {
   "en": "Sign in",
   "uk": "Увійти"
@@ -159,9 +163,17 @@
   "en": "You won",
   "uk": "Ви виграли"
  },
+ "Вы уже ответили на этот опрос": {
+  "en": "You have already answered this survey.",
+  "uk": "Ви вже відповіли на це опитування."
+ },
  "Вы участвуете": {
   "en": "You have entered",
   "uk": "Ви берете участь"
+ },
+ "Выберите один вариант": {
+  "en": "Select one option.",
+  "uk": "Виберіть один варіант."
  },
  "Выберите сервер и включите соединение. Обновляйте подписку в клиенте после продления.": {
   "en": "Choose a server and connect. Refresh the subscription in your app after renewal.",
@@ -415,6 +427,10 @@
   "en": "The reward has already been recorded and needs to be checked.",
   "uk": "Винагороду вже зареєстровано, потрібна звірка."
  },
+ "Награда уже зафиксирована; требуется сверка истории": {
+  "en": "The reward has already been recorded and its history needs to be checked.",
+  "uk": "Винагороду вже зареєстровано, потрібно звірити історію нарахувань."
+ },
  "Награда: {amount} {currency} на баланс магазина.": {
   "en": "Reward: {amount} {currency} in store credit.",
   "uk": "Винагорода: {amount} {currency} на баланс магазину."
@@ -474,6 +490,10 @@
  "Неизвестно": {
   "en": "Unknown",
   "uk": "Невідомо"
+ },
+ "Некорректные варианты ответа": {
+  "en": "The selected answers are invalid.",
+  "uk": "Вибрано неприпустимі варіанти відповіді."
  },
  "Нет аккаунта? Зарегистрироваться": {
   "en": "No account? Sign up",
@@ -554,6 +574,14 @@
  "Оплачено с баланса": {
   "en": "Paid from balance",
   "uk": "Сплачено з балансу"
+ },
+ "Опрос ещё не начался, завершён или достиг лимита": {
+  "en": "This survey has not started yet, has ended, or has reached its response limit.",
+  "uk": "Опитування ще не почалося, уже завершилося або досягло ліміту відповідей."
+ },
+ "Опрос не найден": {
+  "en": "Survey not found.",
+  "uk": "Опитування не знайдено."
  },
  "Опросы": {
   "en": "Surveys",
