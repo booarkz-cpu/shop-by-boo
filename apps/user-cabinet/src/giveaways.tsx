@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {serverDate} from "./dates";
 import {translate,useLang} from "./i18n";
 type RequestFn = (path:string, options?:RequestInit)=>Promise<any>;
@@ -8,12 +8,37 @@ export function Giveaways({request,reload}:{request:RequestFn;reload:()=>Promise
  const {lang}=useLang();
  const label=(source:string)=>translate(lang,source);
  const [rows,setRows]=useState<any[]>([]),[next,setNext]=useState<number|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
- const serial=useRef(0);
- async function load(after=0) {const n=++serial.current;setLoading(true);setError('');try {const d=await request('/api/me/giveaways?after='+after);if(n===serial.current){setRows(prev=>after?[...prev,...d.items]:d.items);setNext(d.next_after)}} catch(e){if(n===serial.current)setError(e instanceof Error && e.message ? e.message : 'Не удалось загрузить раздел')} finally {if(n===serial.current)setLoading(false)}}
- useEffect(()=>{load();return()=>{serial.current++}},[request]);
+ const pendingPage=useRef<Map<number,any>|null>(null);
+ async function load(after=0) {
+   const confirmed=new Map<number,any>();
+   pendingPage.current=confirmed;
+   setLoading(true);
+   setError('');
+   try {
+     const page=await request('/api/me/giveaways?after='+after);
+     if(pendingPage.current!==confirmed)return;
+     // An entry can be confirmed while a previously requested page is still in flight.
+     const items=page.items.map((row:any)=>row.my_entry ? row : confirmed.get(row.id) ?? row);
+     setRows(prev=>after?[...prev,...items]:items);
+     setNext(page.next_after);
+   }catch(e){
+     if(pendingPage.current===confirmed)setError(e instanceof Error && e.message ? e.message : 'Не удалось загрузить раздел');
+   }finally{
+     if(pendingPage.current===confirmed){
+       pendingPage.current=null;
+       setLoading(false);
+     }
+   }
+ }
+ useEffect(()=>{load();return()=>{pendingPage.current=null}},[request]);
+ async function onEntry(updated:any){
+   pendingPage.current?.set(updated.id,updated);
+   setRows(prev=>prev.map(row=>row.id===updated.id?updated:row));
+   await reload().catch(()=>{});
+ }
  return <section className="stack"><h2 className="section-title">{label('Конкурсы и призы')}</h2><p>{label('Участие бесплатно, один раз на аккаунт. Награда зачисляется на внутренний баланс магазина. Для участия подтвердите email.')}</p>
  {error&&<p role="alert" className="workspace-alert">{label(error)}</p>}{!loading&&!error&&!rows.length&&<p>{label('Опубликованных акций пока нет.')}</p>}
- {rows.map(row=><GiveawayCard key={row.id} row={row} request={request} onDone={async updated=>{setRows(prev=>prev.map(r=>r.id===updated.id?updated:r));await reload().catch(()=>{})}}/>)}
+ {rows.map(row=><GiveawayCard key={row.id} row={row} request={request} onDone={onEntry}/>)}
  {loading&&<p role="status">{label('Загрузка…')}</p>}<button className="btn-ghost" disabled={loading} onClick={()=>load()}>{label('Обновить результаты')}</button>{next!=null&&<button className="btn-ghost" disabled={loading} onClick={()=>load(next)}>{label('Показать ещё')}</button>}</section>
 }
 
@@ -23,7 +48,7 @@ export function GiveawayCard({row,request,onDone}:{key?:number;row:any;request:R
  const [busy,setBusy]=useState(false),[error,setError]=useState('');const locked=useRef(false);
  const resultRef=useRef<HTMLParagraphElement>(null);
  const returnFocus=useRef(false);
- useEffect(()=>{
+ useLayoutEffect(()=>{
    if(!row.my_entry || !returnFocus.current)return;
    returnFocus.current=false;
    if(document.activeElement===document.body)resultRef.current?.focus();
