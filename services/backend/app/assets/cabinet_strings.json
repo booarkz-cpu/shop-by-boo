@@ -35,6 +35,10 @@
   "en": "Participants: {count}/{max}",
   "uk": "Учасників: {count}/{max}"
  },
+ "Аккаунт недоступен": {
+  "en": "This account is unavailable.",
+  "uk": "Цей обліковий запис недоступний."
+ },
  "Активирована": {
   "en": "Redeemed",
   "uk": ""
@@ -59,9 +63,17 @@
   "en": "Active sessions",
   "uk": ""
  },
+ "Акция ещё не началась, завершена или достигла лимита": {
+  "en": "This promotion has not started yet, has ended, or has reached its entry limit.",
+  "uk": "Акція ще не почалася, уже завершилася або досягла ліміту учасників."
+ },
  "Акция закрыта": {
   "en": "Promotion closed",
   "uk": "Акцію закрито"
+ },
+ "Акция не найдена": {
+  "en": "Promotion not found.",
+  "uk": "Акцію не знайдено."
  },
  "Баланс кошелька": {
   "en": "Wallet balance",
@@ -86,6 +98,14 @@
  "Бесплатно": {
   "en": "Free",
   "uk": "Безкоштовно"
+ },
+ "Бюджет акции исчерпан": {
+  "en": "The promotion’s reward budget has been used up.",
+  "uk": "Бюджет винагород цієї акції вичерпано."
+ },
+ "Валюта награды недоступна": {
+  "en": "The reward currency is unavailable.",
+  "uk": "Валюта винагороди недоступна."
  },
  "Ваш код приглашения": {
   "en": "Your referral code",
@@ -195,6 +215,10 @@
   "en": "For an account without a password, leave this empty and use a recent sign-in.",
   "uk": ""
  },
+ "Для участия нужна действующая подписка": {
+  "en": "You need an active subscription to enter.",
+  "uk": "Для участі потрібна чинна підписка."
+ },
  "До {date}": {
   "en": "Ends {date}",
   "uk": "До {date}"
@@ -206,6 +230,10 @@
  "Добро пожаловать": {
   "en": "Welcome",
   "uk": "Ласкаво просимо"
+ },
+ "Доступ ограничен": {
+  "en": "Access is restricted.",
+  "uk": "Доступ обмежено."
  },
  "Доступен": {
   "en": "Open",
@@ -363,6 +391,10 @@
   "en": "VPN shop",
   "uk": "Магазин VPN"
  },
+ "Магазин на обслуживании": {
+  "en": "The store is undergoing maintenance.",
+  "uk": "У магазині тривають технічні роботи."
+ },
  "Мои выплаты": {
   "en": "My withdrawals",
   "uk": ""
@@ -378,6 +410,10 @@
  "Моя подписка": {
   "en": "My subscription",
   "uk": ""
+ },
+ "Награда уже зафиксирована; требуется сверка": {
+  "en": "The reward has already been recorded and needs to be checked.",
+  "uk": "Винагороду вже зареєстровано, потрібна звірка."
  },
  "Награда: {amount} {currency} на баланс магазина.": {
   "en": "Reward: {amount} {currency} in store credit.",
@@ -862,6 +898,10 @@
  "Сменить язык": {
   "en": "Change language",
   "uk": "Змінити мову"
+ },
+ "Сначала подтвердите email": {
+  "en": "Verify your email before entering.",
+  "uk": "Підтвердьте електронну адресу, щоб взяти участь."
  },
  "Сначала создайте код в аккаунте, данные которого нужно перенести. Затем войдите в основной аккаунт, вставьте код и проверьте план переноса. Запись выполняется только после подтверждения обеих сторон.": {
   "en": "First create a code in the account whose data you want to transfer. Then sign in to the primary account, paste the code, and review the transfer plan. Nothing is written until both sides are confirmed.",

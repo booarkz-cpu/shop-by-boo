@@ -3,6 +3,16 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Акция не найдена": "Promotion not found.",
+  "Аккаунт недоступен": "This account is unavailable.",
+  "Доступ ограничен": "Access is restricted.",
+  "Магазин на обслуживании": "The store is undergoing maintenance.",
+  "Акция ещё не началась, завершена или достигла лимита": "This promotion has not started yet, has ended, or has reached its entry limit.",
+  "Сначала подтвердите email": "Verify your email before entering.",
+  "Для участия нужна действующая подписка": "You need an active subscription to enter.",
+  "Валюта награды недоступна": "The reward currency is unavailable.",
+  "Награда уже зафиксирована; требуется сверка": "The reward has already been recorded and needs to be checked.",
+  "Бюджет акции исчерпан": "The promotion’s reward budget has been used up.",
   "Конкурсы и призы": "Contests and prizes",
   "Участие бесплатно, один раз на аккаунт. Награда зачисляется на внутренний баланс магазина. Для участия подтвердите email.": "Entry is free and limited to once per account. Rewards are credited to your store balance. Verify your email to enter.",
   "Опубликованных акций пока нет.": "There are no published promotions yet.",
@@ -188,6 +198,16 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Акция не найдена": "Акцію не знайдено.",
+  "Аккаунт недоступен": "Цей обліковий запис недоступний.",
+  "Доступ ограничен": "Доступ обмежено.",
+  "Магазин на обслуживании": "У магазині тривають технічні роботи.",
+  "Акция ещё не началась, завершена или достигла лимита": "Акція ще не почалася, уже завершилася або досягла ліміту учасників.",
+  "Сначала подтвердите email": "Підтвердьте електронну адресу, щоб взяти участь.",
+  "Для участия нужна действующая подписка": "Для участі потрібна чинна підписка.",
+  "Валюта награды недоступна": "Валюта винагороди недоступна.",
+  "Награда уже зафиксирована; требуется сверка": "Винагороду вже зареєстровано, потрібна звірка.",
+  "Бюджет акции исчерпан": "Бюджет винагород цієї акції вичерпано.",
   "Конкурсы и призы": "Конкурси та призи",
   "Участие бесплатно, один раз на аккаунт. Награда зачисляется на внутренний баланс магазина. Для участия подтвердите email.": "Участь безкоштовна, один раз на обліковий запис. Винагороду зараховують на баланс магазину. Для участі підтвердьте електронну пошту.",
   "Опубликованных акций пока нет.": "Опублікованих акцій поки немає.",

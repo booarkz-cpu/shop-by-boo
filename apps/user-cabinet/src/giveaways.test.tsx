@@ -79,3 +79,21 @@ for (const moveFocus of [false, true]) {
     expect(document.activeElement === (moveFocus ? refresh : result)).to.equal(true);
   });
 }
+
+for (const [language, button, message] of [
+  ['en', 'Spin the prize wheel', 'Verify your email before entering.'],
+  ['uk', 'Крутити колесо призів', 'Підтвердьте електронну адресу, щоб взяти участь.'],
+]) {
+  it('explains an email verification refusal in ' + language, async () => {
+    localStorage.setItem('rw_lang', language);
+    try {
+      const request = async () => {throw new Error('Сначала подтвердите email');};
+      render(<LangProvider><GiveawayCard row={row} request={request} onDone={fn()}/></LangProvider>);
+      fireEvent.click(screen.getByRole('button', {name:button}));
+      expect((await screen.findByRole('alert')).textContent).to.equal(message);
+      expect(screen.queryByRole('status')).to.be.null;
+    } finally {
+      localStorage.removeItem('rw_lang');
+    }
+  });
+}
