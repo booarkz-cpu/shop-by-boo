@@ -78,7 +78,7 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.ui:ui")
@@ -87,7 +87,7 @@ dependencies {
     // Icons of the layout buttons and tabs (services/backend/app/mobile_layout.py ICONS).
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.biometric:biometric:1.4.0")
     // FCM without the google-services plugin: FirebaseApp is initialised from BuildConfig.
     implementation("com.google.firebase:firebase-messaging:26.0.2")
     // Passkeys: Credential Manager (Play services provider for Android 9-13, platform on 14+).
