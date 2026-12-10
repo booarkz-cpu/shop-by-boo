@@ -1,19 +1,7 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-10T15:31:54.175Z",
-  "active": {
-    "number": 572,
-    "ref": "dependabot/pip/services/backend/cryptography-51.0.0",
-    "sha": "35824b15aaebc81fae740b0d062477d4144f1c6d",
-    "title": "build(deps): bump cryptography from 50.0.2 to 51.0.0 in /services/backend",
-    "ecosystem": "pip",
-    "security": false,
-    "createdAt": "2026-12-07T03:30:56Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 1,
-    "note": "deferred while another pull request is open"
-  },
+  "updatedAt": "2026-12-10T15:35:15.060Z",
+  "active": null,
   "deferred": [
     {
       "number": 564,
@@ -92,6 +80,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+    },
+    {
+      "number": 572,
+      "ref": "dependabot/pip/services/backend/cryptography-51.0.0",
+      "sha": "35824b15aaebc81fae740b0d062477d4144f1c6d",
+      "title": "build(deps): bump cryptography from 50.0.2 to 51.0.0 in /services/backend",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-12-07T03:30:56Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 1,
+      "note": "deferred while another pull request is open"
     },
     {
       "number": 573,
@@ -841,6 +842,12 @@
       "action": "rebase",
       "number": 572,
       "reason": "merge conflict"
+    },
+    {
+      "at": "2026-12-10T15:35:15.060Z",
+      "action": "keep",
+      "number": 572,
+      "reason": "recorded candidate retained while another pull request is open"
     }
   ]
 }
