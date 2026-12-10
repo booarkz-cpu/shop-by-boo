@@ -62,3 +62,20 @@ for (const [language, enter, winner, odds] of [
     }
   });
 }
+
+for (const moveFocus of [false, true]) {
+  it(moveFocus ? 'preserves focus moved away while entry is pending' : 'focuses the result when the entry button disappears', async () => {
+    let finish!: (value: unknown) => void;
+    const pending = new Promise(resolve => {finish = resolve;});
+    const request = async (path: string) => path.endsWith('/enter') ? pending : {items: [row], next_after: null};
+    render(<Giveaways request={request} reload={async () => {}}/>);
+    const enter = await screen.findByRole('button', {name: 'Получить результат колеса'});
+    const refresh = screen.getByRole('button', {name: 'Обновить результаты'});
+    enter.focus();
+    fireEvent.click(enter);
+    if (moveFocus) refresh.focus();
+    finish({...row, my_entry: {outcome: 'won', reward_amount: '5'}});
+    const result = await screen.findByText('Вы выиграли · начислено 5 RUB');
+    expect(document.activeElement === (moveFocus ? refresh : result)).to.equal(true);
+  });
+}

@@ -21,10 +21,33 @@ export function GiveawayCard({row,request,onDone}:{key?:number;row:any;request:R
  const {lang}=useLang();
  const label=(source:string)=>translate(lang,source);
  const [busy,setBusy]=useState(false),[error,setError]=useState('');const locked=useRef(false);
- async function enter(){if(locked.current)return;locked.current=true;setBusy(true);setError('');try{const updated=await request(`/api/me/giveaways/${row.id}/enter`,{method:'POST'});await onDone(updated)}catch(e:any){setError(e.message)}finally{locked.current=false;setBusy(false)}}
+ const resultRef=useRef<HTMLParagraphElement>(null);
+ const returnFocus=useRef(false);
+ useEffect(()=>{
+   if(!row.my_entry || !returnFocus.current)return;
+   returnFocus.current=false;
+   if(document.activeElement===document.body)resultRef.current?.focus();
+ },[row.my_entry]);
+ async function enter(event:React.MouseEvent<HTMLButtonElement>){
+   if(locked.current)return;
+   locked.current=true;
+   returnFocus.current=document.activeElement===event.currentTarget;
+   setBusy(true);
+   setError('');
+   try{
+     const updated=await request(`/api/me/giveaways/${row.id}/enter`,{method:'POST'});
+     await onDone(updated);
+   }catch(e:any){
+     returnFocus.current=false;
+     setError(e.message);
+   }finally{
+     locked.current=false;
+     setBusy(false);
+   }
+ }
  const weights=row.prizes.reduce((total:number,p:any)=>total+p.weight,0);
  return <article className="form-card stack"><h3>{row.title}</h3><p style={{whiteSpace:'pre-wrap'}}>{row.description}</p><p>{label(labels[row.phase]||row.phase)} · {label('{count}/{max} участников').replace('{count}',String(row.entry_count)).replace('{max}',String(row.max_entries))}</p><p>{label('До {date}').replace('{date}',serverDate(row.ends_at).toLocaleString(lang))}{row.require_subscription?' · '+label('нужна действующая подписка'):''}</p>
  {row.kind==='contest'?<p>{label('Победителей: не более {count}. Награда каждому: {amount} {currency}. После окончания оператор проведёт один розыгрыш среди доступных аккаунтов.').replace('{count}',String(row.winners_count)).replace('{amount}',String(row.prizes[0].amount)).replace('{currency}',row.currency)}</p>:<><h4>{label('Колесо призов')}</h4>{row.prizes.map((p:any,i:number)=><p key={i}>{label('{amount} {currency} · вероятность {odds}%').replace('{amount}',String(p.amount)).replace('{currency}',row.currency).replace('{odds}',(100*p.weight/weights).toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2}))}</p>)}<p>{label('Награду определяет сервер. Повтор запроса возвращает тот же результат.')}</p></>}
- {row.my_entry&&<p role="status">{label(labels[row.my_entry.outcome]||row.my_entry.outcome)}{Number(row.my_entry.reward_amount)>0?(' · '+label('начислено {amount} {currency}').replace('{amount}',String(row.my_entry.reward_amount)).replace('{currency}',row.currency)):''}</p>}
+ {row.my_entry&&<p role="status" tabIndex={-1} ref={resultRef}>{label(labels[row.my_entry.outcome]||row.my_entry.outcome)}{Number(row.my_entry.reward_amount)>0?(' · '+label('начислено {amount} {currency}').replace('{amount}',String(row.my_entry.reward_amount)).replace('{currency}',row.currency)):''}</p>}
  {error&&<p role="alert" className="workspace-alert">{label(error)}</p>}{!row.my_entry&&row.phase==='open'&&<button className="btn-primary" disabled={busy} onClick={enter}>{label(busy?'Отправка…':row.kind==='wheel'?'Получить результат колеса':'Участвовать бесплатно')}</button>}</article>
 }
