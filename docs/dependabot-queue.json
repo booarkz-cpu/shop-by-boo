@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-10T18:30:25.933Z",
+  "updatedAt": "2026-12-10T18:31:23.678Z",
   "active": {
     "number": 573,
     "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-d7b9b8311a",
@@ -12,7 +12,14 @@
     "status": "active",
     "attempts": 0,
     "conflicts": 0,
-    "note": "deferred while another pull request is open"
+    "note": "deferred while another pull request is open",
+    "retry": {
+      "runId": 47743179215,
+      "runNumber": 2089,
+      "runAttempt": 1,
+      "phase": "requested",
+      "requestedAt": "2026-12-10T18:31:23.678Z"
+    }
   },
   "deferred": [
     {
@@ -866,6 +873,13 @@
       "action": "reopen-requested",
       "number": 573,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-10T18:31:23.678Z",
+      "action": "retry-requested",
+      "number": 573,
+      "runId": 47743179215,
+      "runAttempt": 1
     }
   ]
 }
