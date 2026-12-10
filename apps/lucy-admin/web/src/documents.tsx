@@ -64,6 +64,7 @@ export function Documents({request, toast, assetBase = ""}: {request: Request; t
   useEffect(() => { load(); }, []);
 
   function pick(next: string) {
+    if (next === current.current) return;
     current.current = next; setKind(next); setLang("ru");
     const found = pages.find((p) => p.kind === next);
     if (found) setDraft(found);  // before the first load the list is empty: load() opens this document when it arrives

@@ -121,3 +121,16 @@ test('a later edit survives the save response and can be discarded explicitly', 
   await page.getByRole('button', {name: 'Отменить изменения'}).click();
   await expect(text).toHaveValue('Сохранённая версия правил');
 });
+
+test('reselecting the open document keeps the active language and unsaved draft', async ({page}) => {
+  await openDocuments(page);
+  const rules = page.getByRole('tab', {name: /Правила/});
+  await rules.click();
+  const english = page.getByRole('tab', {name: /English/});
+  await english.click();
+  const text = page.getByLabel('Текст', {exact: true});
+  await text.fill('Pending English revision');
+  await rules.click();
+  await expect(english).toHaveAttribute('aria-selected', 'true');
+  await expect(text).toHaveValue('Pending English revision');
+});
