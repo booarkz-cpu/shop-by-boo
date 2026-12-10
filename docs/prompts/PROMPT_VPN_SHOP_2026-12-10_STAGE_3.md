@@ -52,3 +52,12 @@ python -m pytest -q -rs --disable-warnings tests/test_telegram_bot.py tests/test
 ## Перед следующим слиянием
 
 Проверьте CI #611 на текущем SHA, состояние повторного запуска main и попытку выпуска мобильных пакетов. Сверьте изменения очереди и каталога с новой базой после слияния. По REQ-INFRA-0026 нужны измерения и согласованные цели для рабочего VPS. По REQ-PAY-0025 нужен тестовый магазин CloudPayments. Эти ограничения и непроверенные интеграции остаются в реестре до появления самостоятельных доказательств.
+
+## Дополнительная проверка зависимостей #601
+
+Для магазина обновлены FastAPI 0.166.0, Uvicorn 0.56.0, SQLAlchemy 2.1.10, pydantic-settings 2.16.4, boto3 1.44.22 и ReportLab 5.1.3. Общие версии синхронизированы с Support Pro. В тестовой среде и обоих заданиях CI для SBOM закреплён CycloneDX Python Library 11.14.0.
+
+- В отдельной среде Python 3.15.2 установлены три манифеста: `services/backend/requirements.txt`, `services/backend/requirements-test.txt` и `services/support-pro/requirements-dev.txt`. Команда `uv pip check` завершилась с кодом 0. Сканирование всех 107 установленных пакетов через `pip-audit` дало 0 известных уязвимостей, все пакеты проверены. Отдельная среда Python 3.14.10 также прошла проверку совместимости.
+- Полный набор Support Pro с локальным PostgreSQL 16.2 (`AUDIT_TEST_SUPPORT_DATABASE_URL`), Python 3.15.2, из `services/support-pro`: `PYTHONPATH=. python -m pytest -q tests` — 129 passed, код 0.
+- Backend, Python 3.15.2 с SQLite и PostgreSQL 16.2: `python -m pytest -q tests/test_dependency_locks.py tests/test_sbom_release.py tests/test_telegram_bot.py tests/test_requirement_batch_shop_ops.py tests/test_backup_s3_prefix.py tests/test_app_versions.py tests/test_requirement_batch_registry_payments.py` — 64 passed, 1 skipped, код 0. Полный PostgreSQL 19 и контейнерные сборки проверяет GitHub Actions для соответствующего PR.
+- Общий локальный прогон до обновления Python-зависимостей остановился после 416 пройденных проверок и четырёх сбоев. Два сбоя вызваны настройкой SOCKS-прокси процесса. Ещё два возникли при смене владельца временного каталога: в локальном пространстве имён доступен только один UID/GID. Для полной приёмки нужны итоговые результаты штатной Linux-матрицы. Команды рабочего установщика и системные разрешения сохранены.
