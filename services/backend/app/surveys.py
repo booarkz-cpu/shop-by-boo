@@ -4,7 +4,7 @@ from datetime import datetime,timezone,timedelta
 from decimal import Decimal
 from fastapi import APIRouter,Depends,HTTPException,Request,Response,Query
 from pydantic import BaseModel,Field,ConfigDict,field_validator,model_validator
-from sqlalchemy import select,update
+from sqlalchemy import and_,select,update
 from sqlalchemy.ext.asyncio import AsyncSession
 from .config import settings
 from .db import get_db
@@ -173,10 +173,13 @@ async def responses(survey_id:int,after:int=Query(default=0,ge=0),db:AsyncSessio
 async def customer_list(request:Request,response:Response,after:int=Query(default=0,ge=0),db:AsyncSession=Depends(get_db)):
     from .main import user_from_token
     user=await user_from_token(request,db);response.headers['Cache-Control']='private, no-store'
-    rows=(await db.scalars(select(Survey).where(Survey.state!='draft',Survey.id>after).order_by(Survey.id).limit(51))).all()
-    own=(await db.scalars(select(SurveyResponse).where(SurveyResponse.user_id==user.id,SurveyResponse.survey_id.in_([r.id for r in rows])))).all()
-    by_id={r.survey_id:r for r in own}
-    return {'items':[public(row,by_id.get(row.id)) for row in rows[:50]],'next_after':rows[49].id if len(rows)>50 else None}
+    page = select(Survey, SurveyResponse).outerjoin(
+        SurveyResponse, and_(SurveyResponse.survey_id == Survey.id, SurveyResponse.user_id == user.id)
+    ).where(Survey.state != 'draft', Survey.id > after).order_by(Survey.id).limit(51)
+    rows = (await db.execute(page)).all()
+    return {'items': [public(survey, own) for survey, own in rows[:50]],
+            'next_after': rows[49][0].id if len(rows) > 50 else None}
+
 
 @router.get('/api/me/surveys/{survey_id}')
 async def customer_detail(survey_id:int,request:Request,response:Response,db:AsyncSession=Depends(get_db)):
