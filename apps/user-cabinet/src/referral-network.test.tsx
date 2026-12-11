@@ -19,8 +19,8 @@ it("shows root without inventing invitees",()=>{
 });
 
 for (const [locale, heading, graph, member, level, summary, limit] of [
-  ["en", "Your referral network", "Anonymous referral network graph", "Member 1", "Level 1", "Members are anonymous. Invitations shown:", "The graph shows the first 100 nodes"],
-  ["uk", "Ваша реферальна мережа", "Знеособлений граф реферальної мережі", "Учасник 1", "Рівень 1", "Учасників знеособлено. Кількість показаних запрошень:", "На графі показано перші 100 вузлів"],
+  ["en", "Your referral network", "Anonymous referral network graph", "Member 1", "Level 1", "Members are anonymous. Invitations shown:", "The display limit has been reached"],
+  ["uk", "Ваша реферальна мережа", "Знеособлений граф реферальної мережі", "Учасник 1", "Рівень 1", "Учасників знеособлено. Кількість показаних запрошень:", "Досягнуто межі відображення"],
 ]) {
   it("labels the referral graph and its limits in " + locale, () => {
     localStorage.setItem("rw_lang", locale);

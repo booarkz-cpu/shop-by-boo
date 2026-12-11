@@ -16,5 +16,5 @@ export function ReferralNetwork({data}:{data:{nodes:Node[];truncated:boolean;lev
  <div style={{overflowX:"auto",maxHeight:500,overflowY:"auto"}}><svg width="800" height={height} role="img" aria-label={label("Обезличенный граф реферальной сети")}>
  {data.nodes.filter(n=>n.parent).map(n=>{const p=positions.get(n.parent!)!,c=positions.get(n.id)!;return <line key={n.id} x1={p.x} y1={p.y} x2={c.x} y2={c.y} stroke="#888"/>})}
  {data.nodes.map((n,i)=>{const p=positions.get(n.id)!;return <g key={n.id}><circle cx={p.x} cy={p.y} r="7" fill="#7169e8"/><text x={p.x+11} y={p.y+4} fontSize="11" fill="currentColor">{n.level===0?label("Вы"):`${label("Участник")} ${i}`}</text></g>})}
- </svg></div>{data.truncated&&<p>{label("Показаны первые 100 узлов и до пяти уровней; сеть продолжается за пределами графа.")}</p>}</section>
+ </svg></div>{data.truncated&&<p>{label("Достигнут предел отображения: сеть продолжается за пределами графа.")}</p>}</section>
 }
