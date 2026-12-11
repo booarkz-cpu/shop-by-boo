@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2880**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2881**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -138,6 +138,7 @@
 | [apps/lucy-admin/web/e2e/rw-installer.spec.ts](../apps/lucy-admin/web/e2e/rw-installer.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/selfsteal.spec.ts](../apps/lucy-admin/web/e2e/selfsteal.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/server-ports.spec.ts](../apps/lucy-admin/web/e2e/server-ports.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/support-attachments.spec.ts](../apps/lucy-admin/web/e2e/support-attachments.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/system-status.spec.ts](../apps/lucy-admin/web/e2e/system-status.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/telegram-bot.spec.ts](../apps/lucy-admin/web/e2e/telegram-bot.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/torrent-ban.spec.ts](../apps/lucy-admin/web/e2e/torrent-ban.spec.ts) | Приложения |
