@@ -24,7 +24,7 @@ def test_recovery_guide_identifies_each_active_database_volume(service, data_lab
 
 @pytest.mark.parametrize(("page", "locale"), [("README.md", "ru"), ("README.en.md", "en"), ("README.uk.md", "uk")])
 def test_readme_has_operator_guides_for_its_language(page, locale):
-    links = set(re.findall(r"\]\(([^)\s]+)\)", (ROOT / page).read_text()))
+    links = {target.partition("#")[0] for target in re.findall(r"\]\(([^)\s]+)\)", (ROOT / page).read_text())}
     topics = ("Admin", "Backup", "Installation", "Mobile", "Payments", "Remnawave", "Security", "Troubleshooting", "Updates")
     expected = {f"docs/wiki/{locale}/{topic}.md" for topic in topics}
     expected.update({"docs/architecture/README.md", "docs/architecture/CONTAINER_DIAGRAM.md", "docs/ru/new/TERMUX_GUIDE.md"})
