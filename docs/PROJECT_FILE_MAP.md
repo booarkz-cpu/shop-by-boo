@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2890**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2892**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1883,6 +1883,7 @@
 | [scripts/audit/admin_feature_parity.py](../scripts/audit/admin_feature_parity.py) | Эксплуатация и релиз |
 | [scripts/audit/check-mobile-release-links.py](../scripts/audit/check-mobile-release-links.py) | Эксплуатация и релиз |
 | [scripts/audit/check_architecture.py](../scripts/audit/check_architecture.py) | Эксплуатация и релиз |
+| [scripts/audit/check_closed_issue_archive.py](../scripts/audit/check_closed_issue_archive.py) | Эксплуатация и релиз |
 | [scripts/audit/check_payment_provider_registry.py](../scripts/audit/check_payment_provider_registry.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_changelog.py](../scripts/audit/check_release_changelog.py) | Эксплуатация и релиз |
 | [scripts/audit/check_release_readiness.py](../scripts/audit/check_release_readiness.py) | Эксплуатация и релиз |
@@ -2621,6 +2622,7 @@
 | [tests/test_ci_shards.py](../tests/test_ci_shards.py) | Проверки |
 | [tests/test_client_api_contract.py](../tests/test_client_api_contract.py) | Проверки |
 | [tests/test_client_banners.py](../tests/test_client_banners.py) | Проверки |
+| [tests/test_closed_issue_archive.py](../tests/test_closed_issue_archive.py) | Проверки |
 | [tests/test_cloudflare_cdn.py](../tests/test_cloudflare_cdn.py) | Проверки |
 | [tests/test_cloudpayments_refund_recurring.py](../tests/test_cloudpayments_refund_recurring.py) | Проверки |
 | [tests/test_code_entry_rate_limits.py](../tests/test_code_entry_rate_limits.py) | Проверки |

@@ -16,11 +16,11 @@
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
 | `PASS` | 272 | Проверено, доказательство указано |
-| `PARTIAL` | 316 | Сделано частично, остаток описан |
+| `PARTIAL` | 319 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 13 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
-| `NOT_TESTED` | 54 | Ещё не сверено с кодом |
+| `NOT_TESTED` | 51 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -41,7 +41,7 @@
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 |
 | Документация | 38 | 31 | 7 | 0 | 0 |
-| Аудит, тесты, скриншоты | 69 | 28 | 27 | 0 | 14 |
+| Аудит, тесты, скриншоты | 69 | 28 | 30 | 0 | 11 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 |
 | Архитектура | 20 | 12 | 8 | 0 | 0 |
 | Производительность и стоимость | 7 | 1 | 5 | 0 | 0 |
@@ -4678,21 +4678,30 @@
 
 > Фактическая визуальная проверка всех продуктов, экранов, модулей и подразделов.
 
-### REQ-QA-0010 — `NOT_TESTED`
+### REQ-QA-0010 — `PARTIAL`
 
 - Источник: Часть I → Screenshot Coverage → Coverage → VPN Shop (строка 795). Продукт: Все три.
+- Платформы: Веб-кабинет VPN Shop, настольный и мобильный браузер.
+- Доказательство: `screenshots/storefront_user/03_overview.png`; `screenshots/storefront_user/04_plans.png`; `screenshots/storefront_user/05_checkout_success.png`; `screenshots/storefront_user/17_notifications.png`; `docs/screenshots/README.md`; `apps/lucy-admin/web/scripts/screenshots-catalog.mjs`.
+- Примечание: Просмотрены главная, тарифы, история после покупки в песочнице, уведомления, мобильная ошибка чеков и восстановление. Кадр после покупки показывает запись в истории. Остаются отдельные кадры подтверждения заказа и оплаты, а также сверка остальных состояний на целевых поверхностях.
 
 > Главная; тарифы; покупка; оплата; подписка; история платежей; профиль; уведомления; ошибки; мобильная версия.
 
-### REQ-QA-0011 — `NOT_TESTED`
+### REQ-QA-0011 — `PARTIAL`
 
 - Источник: Часть I → Screenshot Coverage → Coverage → User Cabinet (строка 799). Продукт: Все три.
+- Платформы: Веб-кабинет.
+- Доказательство: `screenshots/storefront_user/01_login.png`; `screenshots/storefront_user/02_register.png`; `screenshots/storefront_user/07_connection.png`; `screenshots/storefront_user/09_support.png`; `screenshots/storefront_user/10_devices.png`; `screenshots/storefront_user/13_subscription.png`; `screenshots/storefront_user/14_payments.png`; `screenshots/storefront_user/18_security.png`; `docs/screenshots/README.md`.
+- Примечание: В галерее проверены формы входа и регистрации, подключение, поддержка, устройства, подписка, платежи и настройки безопасности. Требуются кадры редактирования профиля и отдельного процесса продления, включая результат.
 
 > Регистрация; авторизация; профиль; подписка; устройства; конфигурация; продление; платежи; поддержка; настройки.
 
-### REQ-QA-0012 — `NOT_TESTED`
+### REQ-QA-0012 — `PARTIAL`
 
 - Источник: Часть I → Screenshot Coverage → Coverage → Telegram Mini App (строка 803). Продукт: Все три.
+- Платформы: Telegram Mini App, браузерный стенд.
+- Доказательство: `docs/img/miniapp-overview.png`; `docs/img/miniapp-plans.png`; `docs/img/miniapp-wallet.png`; `docs/img/miniapp-support.png`; `scripts/screenshots/miniapp.mjs`.
+- Примечание: Просмотрены все восемь кадров Mini App. Видны нижняя навигация, главная с подпиской, тарифы, кошелёк, серверы, поддержка, рефералы и документы. Нужны кадры шагов покупки и оплаты, загрузки и отказа. Работа в клиенте Telegram требует отдельной проверки.
 
 > Все основные экраны; навигация; покупка; подписка; платежи; ошибки; загрузка.
 
