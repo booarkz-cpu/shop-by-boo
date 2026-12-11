@@ -5870,6 +5870,35 @@
     ],
     "note": "Для обращений проверены доступное имя кнопки удаления, ограничение числа файлов, повтор загрузки после HTTP 503 и сохранение черновика. Для настроек есть снимки выбора языка и подсказки входа. Для остальных разделов нужны проверки действий и состояний на целевом выпуске."
   },
+  "REQ-QA-0015": {
+    "status": "PARTIAL",
+    "platforms": "Lucy Admin Android и iOS, демонстрационные данные",
+    "evidence": [
+      ".github/workflows/mobile-screenshots.yml",
+      "screenshots/mobile/android-admin-overview.png",
+      "screenshots/mobile/ios-admin-overview.png",
+      "screenshots/mobile/android-admin-ops.png",
+      "screenshots/mobile/ios-admin-ops.png",
+      "screenshots/mobile/android-admin-payments.png",
+      "screenshots/mobile/ios-admin-payments.png"
+    ],
+    "note": "На обеих платформах просмотрены по семь кадров. Видны навигация, сводка, готовность к запуску, очередь касс, состояние нод, операционный центр, поддержка и переход к веб-панели. Число клиентов в сводке не подтверждает экран управления пользователями. Требуются кадры пользователей, обновления, безопасности и результатов операций."
+  },
+  "REQ-QA-0016": {
+    "status": "PARTIAL",
+    "platforms": "Corgi Lusi VPN Client Android",
+    "evidence": [
+      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt",
+      "screenshots/client/home.png",
+      "screenshots/client/servers.png",
+      "screenshots/client/settings.png",
+      "screenshots/client/apps.png",
+      "screenshots/client/routing.png",
+      "screenshots/client/netlog.png",
+      "screenshots/client/stats.png"
+    ],
+    "note": "Просмотрены десять файлов Android с девятью различными SHA-256. Видны отключённый клиент, список серверов, настройки, выбор приложений, правила маршрутизации, сетевой журнал и статистика. Главная и home-v150 совпадают побайтно. Для полного критерия остаются iOS, onboarding, импорт и подписки, успешное подключение, PIN, биометрия и ошибки."
+  },
   "REQ-QA-0020": {
     "status": "PARTIAL",
     "platforms": "Lucy Admin Web и веб-кабинет",
