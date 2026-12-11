@@ -9,7 +9,7 @@ def test_detects_edited_text_and_new_issues_without_echoing_bodies(tmp_path):
     comment = {"id": 100, "body": "Original discussion"}
     (tmp_path / "45.json").write_text(json.dumps({**issue, "discussion": [comment]}))
     readme = tmp_path / "README.md"
-    readme.write_text("[Issue](45.json)\n## Применимость к следующему выпуску\n| #45 | Проверить на стенде |\n")
+    readme.write_text("| [#45](https://github.com/booarkz-cpu/shop-by-boo/issues/45) | Closed | [45.json](45.json) |\n## Применимость к следующему выпуску\n| #45 | Проверить на стенде |\n")
     rows = {"issues": [issue, {"number": 46, "pull_request": {}}], "issues/45/comments": [comment]}
 
     def pages(resource, query=""):
@@ -18,7 +18,7 @@ def test_detects_edited_text_and_new_issues_without_echoing_bodies(tmp_path):
     assert compare(tmp_path, pages) == (1, 1, [])
     rows["issues"] = [{**issue, "body": "- [ ] Changed criterion"}, {**issue, "number": 47}]
     rows["issues/45/comments"] = [{**comment, "body": "Edited text"}]
-    readme.write_text("[Issue](45.json)\n## Применимость к следующему выпуску\n| #450 | Проверить на стенде |\n")
+    readme.write_text("| [#45](https://github.com/booarkz-cpu/shop-by-boo/issues/45) | Closed | [45.json](45.json) |\n## Применимость к следующему выпуску\n| #450 | Проверить на стенде |\n")
     _, _, errors = compare(tmp_path, pages)
     assert errors == ["#45: changed body", "#45: missing release applicability row",
                       "#45: discussion differs", "#47: missing snapshot"]
@@ -38,3 +38,20 @@ def test_discussion_pagination_keeps_the_last_comment(monkeypatch):
     monkeypatch.setattr("urllib.request.urlopen", respond)
     assert list(github_pages("issues/45/comments")) == list(range(101))
     assert [url.split("?")[1] for url in calls] == ["per_page=100&page=1", "per_page=100&page=2"]
+
+
+def test_index_links_must_point_to_their_own_snapshot(tmp_path):
+    issues = []
+    for number in (45, 46):
+        issue = {"number": number, "state": "closed", "state_reason": "completed", "title": "Closed",
+                 "closed_at": "2026-12-01T10:00:00Z", "comments": 0, "body": ""}
+        issues.append(issue)
+        (tmp_path / f"{number}.json").write_text(json.dumps({**issue, "discussion": []}))
+    rows = [
+        f"| [#{n}](https://github.com/booarkz-cpu/shop-by-boo/issues/{n}) | Closed | [{n}.json]({other}.json) |"
+        for n, other in ((45, 46), (46, 45))
+    ]
+    rows += ["## Применимость к следующему выпуску", "| #45, #46 | Проверить |"]
+    (tmp_path / "README.md").write_text("\n".join(rows))
+    _, _, errors = compare(tmp_path, lambda resource, query="": iter(issues))
+    assert errors == ["#45: missing index link", "#46: missing index link"]

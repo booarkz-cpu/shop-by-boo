@@ -32,6 +32,8 @@ def compare(archive, pages=github_pages):
     comment_count = 0
     readme = (archive / "README.md").read_text(encoding="utf-8")
     index, section, applicability = readme.partition("## Применимость к следующему выпуску")
+    index_rows = [line.strip().strip("|").split("|") for line in index.splitlines() if line.startswith("|")]
+    index_links = {(cells[0].strip(), cells[-1].strip()) for cells in index_rows}
     for number in sorted(issues.keys() | snapshots.keys()):
         if number not in issues:
             errors.append(f"#{number}: archived issue is no longer listed as closed")
@@ -43,7 +45,9 @@ def compare(archive, pages=github_pages):
         for field in ISSUE_FIELDS:
             if field not in snapshot or snapshot[field] != issue[field]:
                 errors.append(f"#{number}: changed {field}")
-        if f"]({number}.json)" not in index:
+        issue_link = f"[#{number}](https://github.com/{REPO}/issues/{number})"
+        snapshot_link = f"[{number}.json]({number}.json)"
+        if (issue_link, snapshot_link) not in index_links:
             errors.append(f"#{number}: missing index link")
         if not section or not re.search(rf"^\| [^|\n]*#{number}\b[^|\n]*\|[^\S\n]*[^|\s]", applicability, re.M):
             errors.append(f"#{number}: missing release applicability row")
