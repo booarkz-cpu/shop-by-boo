@@ -22,7 +22,10 @@ protected=$(open_pr_branches)
 count=0
 while read -r ref sha; do
   branch="${ref#refs/remotes/$remote/}"
-  case "$branch" in HEAD|main) continue ;; esac
+  case "$branch" in
+    HEAD|main) continue ;;
+    automation/dependabot-queue) echo "keep     $branch (Dependabot queue)"; continue ;;
+  esac
   if grep -Fxq -- "$branch" <<< "$protected"; then
     echo "keep     $branch (open PR)"
     continue

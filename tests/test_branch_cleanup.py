@@ -19,7 +19,7 @@ def checkout(tmp_path):
     git("config", "user.name", "Fixture")
     git("remote", "add", "origin", str(remote))
     git("commit", "-qm", "base", "--allow-empty")
-    for branch in ("merged", "active", "destination"):
+    for branch in ("merged", "active", "destination", "automation/dependabot-queue"):
         git("branch", branch)
     git("switch", "-qc", "pending")
     git("commit", "-qm", "pending change", "--allow-empty")
