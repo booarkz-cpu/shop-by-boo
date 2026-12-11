@@ -92,7 +92,24 @@ cd /opt/vpn-shop && bash scripts/doctor.sh
 cd /opt/vpn-shop && sudo bash scripts/backup.sh
 ```
 
-Сохраните `.vpb` и его `.sha256` вне сервера, а пароль — отдельно. Запишите тег и полный коммит установки либо SHA-256 установочного архива. Затем запустите обновление до выбранного опубликованного тега.
+На Android откройте вторую сессию Termux. В ней выполните `pkg install openssh coreutils`. Для установки и обновления команды вводятся на VPS через SSH. Для копирования архива команды ниже выполняются на телефоне. Замените IP адресом VPS, а `shop-TIMESTAMP-RANDOM.vpb` — точным именем файла из вывода `backup.sh`. Пример использует стандартный каталог копий на сервере.
+
+```bash
+server=203.0.113.10
+bundle=shop-TIMESTAMP-RANDOM.vpb
+(
+  set -eu
+  umask 077
+  destination=$(mktemp -d "$HOME/shop-backup.XXXXXXXX")
+  cd "$destination"
+  scp "root@$server:/var/backups/vpn-shop/$bundle" .
+  scp "root@$server:/var/backups/vpn-shop/$bundle.sha256" .
+  LC_ALL=C sha256sum -c -- "$bundle.sha256"
+  printf '%s\n' "$destination/$bundle"
+)
+```
+
+Проверка выводит имя архива с отметкой `OK`, затем полный путь к копии в домашнем каталоге Termux. Если команда завершилась ошибкой, сохраните исходные файлы на VPS, проверьте имя и повторите копирование. Храните пароль отдельно. Запишите тег и полный коммит установки либо SHA-256 установочного архива. Затем на VPS запустите обновление до выбранного опубликованного тега.
 
 ```bash
 cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github.sh
