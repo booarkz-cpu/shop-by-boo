@@ -86,3 +86,33 @@ async def test_drafts_recovery_is_actor_scoped_and_excludes_sent_files(database)
     assert await files.admin_drafts(1,database,SimpleNamespace(email='two@example.test'))==[]
     with pytest.raises(HTTPException) as error:await files.customer_drafts(2,request(),database)
     assert error.value.status_code==404
+
+
+@pytest.mark.asyncio
+async def test_conversation_and_draft_lists_only_read_attachment_metadata(database):
+    from sqlalchemy import event
+
+    database.add(SupportTicket(id=1, user_id=1, subject='Files', message='Question'))
+    await database.commit()
+    async def upload(name):
+        return await files.customer_upload(1, payload(name=name), request(name), database)
+    first, second, draft = [await upload(name) for name in ('one.txt', 'two.txt', 'draft.txt')]
+    reply = SupportMessageIn(message='Two files', attachment_ids=[first['id'], second['id']])
+    await customer_support_reply(1, reply, request('reply'), database)
+    statements = []
+
+    def capture(conn, cursor, statement, parameters, context, executemany):
+        if 'FROM support_attachments' in statement:
+            statements.append(statement)
+
+    engine = database.bind.sync_engine
+    event.listen(engine, 'before_cursor_execute', capture)
+    try:
+        thread = await customer_support_messages(1, request(), 0, database)
+        assert thread['messages'][-1]['attachments'] == [first, second]
+        assert await files.customer_drafts(1, request(), database) == [draft]
+    finally:
+        event.remove(engine, 'before_cursor_execute', capture)
+    assert len(statements) == 2
+    for statement in statements:
+        assert 'support_attachments.data' not in statement

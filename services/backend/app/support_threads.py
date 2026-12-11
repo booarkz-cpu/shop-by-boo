@@ -60,10 +60,15 @@ async def read_thread(db, ticket, after=0):
         SupportMessage.ticket_id == ticket.id, SupportMessage.id > after
     ).order_by(SupportMessage.id).limit(101))).scalars().all()
     visible = rows[:100]
-    messages = [{"id": x.id, "role": x.role, "body": x.body, "created_at": x.created_at} for x in visible]
-    from .support_attachments import metadata
-    files=(await db.execute(select(SupportAttachment).where(SupportAttachment.message_id.in_([x.id for x in visible])))).scalars().all() if visible else []
-    for message in messages:message["attachments"]=[metadata(item) for item in files if item.message_id==message["id"]]
+    messages = [{"id": x.id, "role": x.role, "body": x.body, "created_at": x.created_at, "attachments": []} for x in visible]
+    from .support_attachments import METADATA_COLUMNS, metadata
+    if visible:
+        by_message = {message["id"]: message for message in messages}
+        files = await db.execute(select(SupportAttachment.message_id, *METADATA_COLUMNS).where(
+            SupportAttachment.message_id.in_(by_message)
+        ).order_by(SupportAttachment.id))
+        for item in files:
+            by_message[item.message_id]["attachments"].append(metadata(item))
     if after == 0:
         messages.insert(0, {"id": 0, "role": "customer", "body": ticket.message, "created_at": ticket.created_at})
         # A legacy imported ticket can have no message rows until its next reply.
