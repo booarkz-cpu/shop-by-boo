@@ -93,12 +93,13 @@ def test_recovery_entrypoints_match_the_cli_bundle(filename):
     assert ".vpb" in guide and "BACKUP_CURRENT.md" in guide
 
 
+@pytest.mark.parametrize("guide_path", ["docs/ru/BACKUP_CURRENT.md", "docs/wiki/en/Backup.md", "docs/wiki/uk/Backup.md"])
 @pytest.mark.parametrize("record_type", ["wrong_digest", "other_backup", "correct"])
-def test_backup_guide_checks_the_selected_archive_before_decryption(tmp_path, record_type):
+def test_backup_guide_checks_the_selected_archive_before_decryption(tmp_path, record_type, guide_path):
     import hashlib
     import subprocess
 
-    guide = (ROOT / "docs/ru/BACKUP_CURRENT.md").read_text(encoding="utf-8")
+    guide = (ROOT / guide_path).read_text(encoding="utf-8")
     example, = [block for block in re.findall(r"```bash\n(.*?)\n```", guide, re.S)
                 if "backup_bundle.py decrypt" in block]
     bundle = tmp_path / "shop-TIMESTAMP-RANDOM.vpb"
@@ -120,14 +121,15 @@ def test_backup_guide_checks_the_selected_archive_before_decryption(tmp_path, re
     assert (f"cd {installation}" in result.stderr) == (record_type == "correct")
 
 
+@pytest.mark.parametrize("guide_path", ["docs/ru/BACKUP_CURRENT.md", "docs/wiki/en/Backup.md", "docs/wiki/uk/Backup.md"])
 @pytest.mark.parametrize("fault", ["none", "with_support", "damaged", "missing", "unlisted", "incomplete_support"])
-def test_documented_backup_manifest_check(tmp_path, fault):
+def test_documented_backup_manifest_check(tmp_path, fault, guide_path):
     import hashlib
     import io
     import subprocess
     import tarfile
 
-    guide = (ROOT / "docs/ru/BACKUP_CURRENT.md").read_text(encoding="utf-8")
+    guide = (ROOT / guide_path).read_text(encoding="utf-8")
     example, = re.findall(r"```bash\n(archive=/var/tmp/shop-recovery\.[^\n]+/recovery\.tar\n.*?)\n```", guide, re.S)
     contents = {name: name.encode() for name in ("shop.dump", "media.tar.gz", "app-packages.tar.gz", "environment.tar.gz")}
     if fault in ("with_support", "incomplete_support"):
@@ -153,7 +155,7 @@ def test_documented_backup_manifest_check(tmp_path, fault):
     valid = fault in ("none", "with_support")
     assert (result.returncode == 0) == valid, result.stderr
     if valid:
-        assert "runtime/API" in result.stdout and "test-release" in result.stdout
+        assert "runtime/api" in result.stdout.lower() and "test-release" in result.stdout
 
 
 @pytest.mark.parametrize('filename',GUIDES)
