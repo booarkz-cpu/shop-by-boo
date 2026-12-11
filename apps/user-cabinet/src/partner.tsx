@@ -7,17 +7,43 @@ export function PartnerPortal({request}:{request:(p:string,o?:RequestInit)=>Prom
   const label = (source: string) => translate(lang, source);
   const [data,setData]=useState<any>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const [amount,setAmount]=useState(''),[destination,setDestination]=useState('');
+  const submitting = useRef(false);
+  const region = useRef<HTMLElement>(null);
   const retry=useRef<{body:string;key:string}|null>(null);
-  async function load(){try{setData(await request('/api/me/partner'));setMessage('')}catch(e:any){setMessage(e.status===404?'Партнёрский кабинет не подключён. Обратитесь к оператору магазина.':e.message || 'Не удалось загрузить партнёрский кабинет.')}}
+  const [loadError, setLoadError] = useState("");
+  const [canReload, setCanReload] = useState(false);
+  async function load() {
+    setLoadError("");
+    setCanReload(false);
+    try {
+      setData(await request("/api/me/partner"));
+    } catch (error: any) {
+      setData(null);
+      setLoadError(error?.status === 404
+        ? "Партнёрский кабинет не подключён. Обратитесь к оператору магазина."
+        : "Не удалось загрузить партнёрский кабинет.");
+      setCanReload(error?.status !== 404);
+    }
+  }
   useEffect(()=>{load()},[request]);
-  async function withdraw(e:React.FormEvent){e.preventDefault();setBusy(true);try{
+  async function withdraw(e:React.FormEvent){
+    e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    setBusy(true);try{
     const body=JSON.stringify({amount,destination});if(retry.current?.body!==body)retry.current={body,key:crypto.randomUUID()};
     await request('/api/me/partner/withdrawals',{method:'POST',body,headers:{'Idempotency-Key':retry.current!.key}});
-    retry.current=null;setAmount('');setDestination('');await load();setMessage('Заявка сохранена; сумма зарезервирована. Выплату проведёт оператор.');
-  }catch(e:any){setMessage(e.message)}finally{setBusy(false)}}
-  return <section className="stack"><h2 className="section-title">{label("Партнёрский кабинет")}</h2>
-    {!data && !message && <p role="status">{label("Загрузка…")}</p>}
+    retry.current=null;setAmount('');setDestination('');setData(null);setMessage('Заявка сохранена; сумма зарезервирована. Выплату проведёт оператор.');await load();
+  }catch(e:any){setMessage(e.message)}finally{submitting.current=false;setBusy(false)}}
+  function reloadFromButton(event: React.MouseEvent<HTMLButtonElement>) {
+    if (document.activeElement === event.currentTarget) region.current?.focus();
+    void load();
+  }
+  return <section className="stack" ref={region} tabIndex={-1} aria-label={label("Партнёрский кабинет")}><h2 className="section-title">{label("Партнёрский кабинет")}</h2>
+    {!data && !loadError && <p role="status">{label("Загрузка…")}</p>}
     {message && <p role="status">{label(message)}</p>}
+    {loadError && <p role={canReload ? "alert" : "status"}>{label(loadError)}</p>}
+    {canReload && <button type="button" className="btn-ghost" onClick={reloadFromButton}>{label("Повторить загрузку")}</button>}
     {data&&<><h3>{data.name}</h3><p>Комиссия {data.commission_percent}% · Доступно {data.balance} {data.currency} · {data.enabled?'Активен':'Отключён'}</p>
       <label className="field">Партнёрская ссылка<input readOnly value={data.link}/></label>
       <p>Начисления появляются после выдачи подписки. Условия фиксируются при заказе; возврат отменяет комиссию. Покупки партнёра самому себе не учитываются.</p>

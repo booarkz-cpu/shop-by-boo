@@ -93,6 +93,40 @@ test('a customer without partner access sees one heading and the explanation', a
   await captureDocumentation(page, 'cabinet/partner-unavailable.png');
 });
 
+test('partner can recover the balance with the keyboard after a confirmed withdrawal', async ({page}) => {
+  let reads = 0;
+  let submissions = 0;
+  await page.route('**/api/me/partner', route => {
+    reads++;
+    if (reads === 2) return route.fulfill({status: 503, json: {detail: 'Temporary outage'}});
+    return route.fulfill({json: {
+      name: 'Демо', balance: reads === 1 ? '100.00' : '75.00', currency: 'RUB',
+      commission_percent: 5, enabled: true, link: 'https://example.test/partner', commissions: [], withdrawals: [],
+    }});
+  });
+  await page.route('**/api/me/partner/withdrawals', route => {
+    expect(route.request().method()).toBe('POST');
+    submissions++;
+    return route.fulfill({status: 201, json: {id: 1}});
+  });
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Партнёрский кабинет/}).click();
+  const region = page.getByRole('region', {name: 'Партнёрский кабинет', exact: true});
+  await region.getByLabel('Сумма', {exact: true}).fill('25');
+  await region.getByLabel('Реквизиты').fill('Демо');
+  await region.getByRole('button', {name: 'Запросить выплату'}).click();
+  await expect(region.getByRole('alert')).toHaveText('Не удалось загрузить партнёрский кабинет.');
+  await expect(region.getByRole('status')).toContainText('Заявка сохранена');
+  await expect(region.getByText(/100\.00 RUB/)).toHaveCount(0);
+  await expect(region.getByRole('button', {name: 'Запросить выплату'})).toHaveCount(0);
+  await captureDocumentation(page, 'cabinet/partner-balance-retry.png', region);
+  await region.getByRole('button', {name: 'Повторить загрузку'}).press('Enter');
+  await expect(region.getByText(/75\.00 RUB/)).toBeVisible();
+  await expect(region).toBeFocused();
+  expect(submissions).toBe(1);
+  expect(reads).toBe(3);
+});
+
 test('profile can be renamed from the security section', async ({page}) => {
   await signIn(page);
   await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Безопасность/}).click();

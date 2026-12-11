@@ -363,6 +363,10 @@
   "en": "Security and 2FA",
   "uk": ""
  },
+ "Заявка сохранена; сумма зарезервирована. Выплату проведёт оператор.": {
+  "en": "Request saved. The amount is reserved. The operator will process the payout.",
+  "uk": "Заявку збережено. Суму зарезервовано. Виплату проведе оператор."
+ },
  "Изменения сохранены": {
   "en": "Changes saved",
   "uk": ""
