@@ -83,6 +83,16 @@ test('mobile payments retain history and retry a failed receipt lookup', async (
   await captureDocumentation(page, 'cabinet/receipts-recovered.png', payments);
 });
 
+test('a customer without partner access sees one heading and the explanation', async ({page}) => {
+  await page.route('**/api/me/partner', route => route.fulfill({status: 404, json: {detail: 'Not found'}}));
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Партнёрский кабинет/}).click();
+  await expect(page.getByRole('heading', {name: 'Партнёрский кабинет', exact: true})).toHaveCount(1);
+  await expect(page.getByRole('status').filter({hasText: 'Обратитесь к оператору магазина.'})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Запросить выплату'})).toHaveCount(0);
+  await captureDocumentation(page, 'cabinet/partner-unavailable.png');
+});
+
 test('profile can be renamed from the security section', async ({page}) => {
   await signIn(page);
   await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Безопасность/}).click();

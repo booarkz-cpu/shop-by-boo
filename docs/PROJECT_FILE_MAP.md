@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2888**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2890**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -367,6 +367,7 @@
 | [apps/user-cabinet/src/my-data.test.tsx](../apps/user-cabinet/src/my-data.test.tsx) | Приложения |
 | [apps/user-cabinet/src/my-data.tsx](../apps/user-cabinet/src/my-data.tsx) | Приложения |
 | [apps/user-cabinet/src/overview.tsx](../apps/user-cabinet/src/overview.tsx) | Приложения |
+| [apps/user-cabinet/src/partner.test.tsx](../apps/user-cabinet/src/partner.test.tsx) | Приложения |
 | [apps/user-cabinet/src/partner.tsx](../apps/user-cabinet/src/partner.tsx) | Приложения |
 | [apps/user-cabinet/src/passkeys.tsx](../apps/user-cabinet/src/passkeys.tsx) | Приложения |
 | [apps/user-cabinet/src/personal-offers.tsx](../apps/user-cabinet/src/personal-offers.tsx) | Приложения |
@@ -1519,6 +1520,7 @@
 | [docs/screenshots/admin/language-menu.png](../docs/screenshots/admin/language-menu.png) | Документация |
 | [docs/screenshots/admin/login-field-help.png](../docs/screenshots/admin/login-field-help.png) | Документация |
 | [docs/screenshots/cabinet/ios-connection.png](../docs/screenshots/cabinet/ios-connection.png) | Документация |
+| [docs/screenshots/cabinet/partner-unavailable.png](../docs/screenshots/cabinet/partner-unavailable.png) | Документация |
 | [docs/screenshots/cabinet/receipts-recovered.png](../docs/screenshots/cabinet/receipts-recovered.png) | Документация |
 | [docs/screenshots/cabinet/receipts-retry.png](../docs/screenshots/cabinet/receipts-retry.png) | Документация |
 | [docs/screenshots/support/attachment-keyboard.png](../docs/screenshots/support/attachment-keyboard.png) | Документация |

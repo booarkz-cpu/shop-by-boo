@@ -3,6 +3,9 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Партнёрский кабинет": "Partner dashboard",
+  "Партнёрский кабинет не подключён. Обратитесь к оператору магазина.": "Your partner dashboard is not enabled. Contact the shop operator.",
+  "Не удалось загрузить партнёрский кабинет.": "Could not load the partner dashboard.",
   "Загрузка чеков…": "Loading receipts…",
   "Чеков пока нет.": "No receipts yet.",
   "Не удалось загрузить чеки.": "Could not load receipts.",
@@ -276,6 +279,9 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Партнёрский кабинет": "Партнерський кабінет",
+  "Партнёрский кабинет не подключён. Обратитесь к оператору магазина.": "Партнерський кабінет не підключено. Зверніться до оператора магазину.",
+  "Не удалось загрузить партнёрский кабинет.": "Не вдалося завантажити партнерський кабінет.",
   "Загрузка чеков…": "Завантаження чеків…",
   "Чеков пока нет.": "Чеків поки немає.",
   "Не удалось загрузить чеки.": "Не вдалося завантажити чеки.",

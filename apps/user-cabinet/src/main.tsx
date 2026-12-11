@@ -1004,7 +1004,7 @@ function App() {
                   </>
                 )}
 
-                {activeItem?.kind === "partner" && <><h2 className="section-title">{activeItem.title}</h2><PartnerPortal request={req}/></>}
+                {activeItem?.kind === "partner" && <PartnerPortal request={req}/>}
 
                 {["wallet","payments","gifts","referral","subscription","security","notifications","support"].includes(activeItem?.kind||"") && <>
                   <h2 className="section-title">{activeItem.title}</h2>
