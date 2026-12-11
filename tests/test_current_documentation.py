@@ -6,6 +6,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDES = json.loads((ROOT/'docs/current-guides.json').read_text())['guides']
+RECOVERY_GUIDES = ["docs/ru/BACKUP_CURRENT.md", "docs/wiki/en/Backup.md", "docs/wiki/uk/Backup.md"]
 
 
 @pytest.mark.parametrize(('service', 'data_label'), [('db', 'Клиенты, подписки'), ('support_db', 'Обращения и переписка')])
@@ -93,7 +94,7 @@ def test_recovery_entrypoints_match_the_cli_bundle(filename):
     assert ".vpb" in guide and "BACKUP_CURRENT.md" in guide
 
 
-@pytest.mark.parametrize("guide_path", ["docs/ru/BACKUP_CURRENT.md", "docs/wiki/en/Backup.md", "docs/wiki/uk/Backup.md"])
+@pytest.mark.parametrize("guide_path", RECOVERY_GUIDES)
 @pytest.mark.parametrize("record_type", ["wrong_digest", "other_backup", "correct"])
 def test_backup_guide_checks_the_selected_archive_before_decryption(tmp_path, record_type, guide_path):
     import hashlib
@@ -121,7 +122,51 @@ def test_backup_guide_checks_the_selected_archive_before_decryption(tmp_path, re
     assert (f"cd {installation}" in result.stderr) == (record_type == "correct")
 
 
-@pytest.mark.parametrize("guide_path", ["docs/ru/BACKUP_CURRENT.md", "docs/wiki/en/Backup.md", "docs/wiki/uk/Backup.md"])
+@pytest.mark.parametrize("guide_path", RECOVERY_GUIDES)
+@pytest.mark.parametrize("correct_password", [True, False])
+def test_documented_decryption_keeps_only_authenticated_private_output(tmp_path, guide_path, correct_password):
+    import hashlib
+    import io
+    import os
+    import subprocess
+    import sys
+    import tarfile
+    from test_backup_bundle import SECRET, encrypted
+
+    guide = (ROOT / guide_path).read_text()
+    example, = [block for block in re.findall(r"```bash\n(.*?)\n```", guide, re.S)
+                if "backup_bundle.py decrypt" in block]
+    stream = io.BytesIO()
+    with tarfile.open(fileobj=stream, mode="w") as archive:
+        archive.addfile(tarfile.TarInfo("shop.dump"))
+    bundle = tmp_path / "shop-TIMESTAMP-RANDOM.vpb"
+    bundle.write_bytes(encrypted(stream.getvalue()))
+    digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
+    bundle.with_suffix(".vpb.sha256").write_text(f"{digest}  {bundle.name}\n")
+
+    # Run the repository's decryption CLI with the exact input and output streams supplied by the guide.
+    invocation = ("docker compose run --rm --no-deps -T -e BACKUP_BUNDLE_PASSWORD "
+                  "--entrypoint python backend /project/scripts/backup_bundle.py decrypt")
+    assert example.count(invocation) == 1
+    example = example.replace(invocation, '"$PYTHON_FOR_TEST" "$DECRYPT_SCRIPT" decrypt')
+    for location in ("/var/backups/vpn-shop", "/opt/vpn-shop", "/var/tmp"):
+        example = example.replace(location, str(tmp_path))
+    password = SECRET.decode() if correct_password else "incorrect-test-password"
+    env = {**os.environ, "PYTHON_FOR_TEST": sys.executable, "DECRYPT_SCRIPT": str(ROOT / "scripts/backup_bundle.py")}
+    result = subprocess.run(["bash", "-c", example], input=password + "\n", env=env, text=True, capture_output=True)
+    assert password not in result.stdout + result.stderr
+    folders = list(tmp_path.glob("shop-recovery.*"))
+    if not correct_password:
+        assert result.returncode != 0 and not folders
+        return
+    assert result.returncode == 0, result.stderr
+    folder, = folders
+    recovered = folder / "recovery.tar"
+    assert str(recovered) in result.stdout and recovered.read_bytes() == stream.getvalue()
+    assert folder.stat().st_mode & 0o077 == recovered.stat().st_mode & 0o077 == 0
+
+
+@pytest.mark.parametrize("guide_path", RECOVERY_GUIDES)
 @pytest.mark.parametrize("fault", ["none", "with_support", "damaged", "missing", "unlisted", "incomplete_support"])
 def test_documented_backup_manifest_check(tmp_path, fault, guide_path):
     import hashlib
