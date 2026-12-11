@@ -1761,7 +1761,7 @@
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2216). Продукт: Магазин.
 - Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `docs/architecture/EVENT_CATALOG.md`.
-- Примечание: Бот забирает обновления сам (long polling), входящего webhook Telegram нет, поэтому секрет webhook не применяется. Обработка пределов Telegram API покрыта частично.
+- Примечание: Бот получает обновления через long polling. Для повторов отправки рассылки после HTTP 429 проверены задержки 2 и 90 секунд, некорректное значение, успешный ответ и исчерпание трёх попыток. Для полной приёмки нужны доказательства обработки update ID, перестановки событий и сетевых тайм-аутов.
 
 > - Проверить webhook secret token, обработку update ID, повторов, out-of-order events, timeout и Telegram API rate limits.
 

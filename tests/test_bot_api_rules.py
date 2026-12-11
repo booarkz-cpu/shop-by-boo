@@ -38,15 +38,18 @@ async def test_promo_rejects_malformed_codes():
 
 
 @pytest.mark.asyncio
-async def test_flood_control_waits_retry_after_and_retries(monkeypatch):
+@pytest.mark.parametrize(("retry_after", "expected"), [(2, 2), (90, 90), ("NaN", 1), ("invalid", 1)])
+@pytest.mark.parametrize("final_status", [200, 429])
+async def test_flood_control_waits_retry_after_and_retries(monkeypatch, retry_after, expected, final_status):
     replies = [httpx.Response(429, json={"ok": False, "parameters": {"retry_after": 1}}),
-               httpx.Response(429, json={"ok": False, "parameters": {"retry_after": 2}}),
-               httpx.Response(200, json={"ok": True})]
+               httpx.Response(429, json={"ok": False, "parameters": {"retry_after": retry_after}}),
+               httpx.Response(final_status, json={"ok": final_status == 200})]
     waits = []
 
     async def sleep(seconds):
         waits.append(seconds)
     monkeypatch.setattr(bot.asyncio, "sleep", sleep)
-    client = httpx.AsyncClient(transport=httpx.MockTransport(lambda request: replies.pop(0)))
-    response = await bot._telegram_post(client, "sendMessage", {"chat_id": 1, "text": "x"})
-    assert response.status_code == 200 and waits == [1.0, 2.0]
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda request: replies.pop(0))) as client:
+        response = await bot._telegram_post(client, "sendMessage", {"chat_id": 1, "text": "x"})
+    assert response.status_code == final_status and waits == [1, expected]
+    assert not replies

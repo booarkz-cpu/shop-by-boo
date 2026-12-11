@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import math
 import re
 from datetime import datetime
 from html import escape
@@ -96,12 +97,11 @@ async def _telegram_post(client, method: str, payload: dict):
         response = await client.post(url, json=payload)
         if response.status_code != 429 or attempt == 2:
             return response
-        wait = 1.0
         try:
             wait = float(response.json().get("parameters", {}).get("retry_after", 1))
-        except Exception:
+        except (AttributeError, TypeError, ValueError, OverflowError):
             wait = 1.0
-        await asyncio.sleep(min(max(wait, 0.5), 30))
+        await asyncio.sleep(max(wait, 0.5) if math.isfinite(wait) else 1.0)
     return response
 
 
