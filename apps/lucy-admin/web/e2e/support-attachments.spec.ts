@@ -85,7 +85,8 @@ test('retrying a later support page preserves messages and the unsent reply', as
   await more.click();
   const retry = page.getByRole('button', {name: 'Повторить загрузку'});
   await page.setViewportSize({width: 390, height: 844});
-  await retry.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.locator('.customer-desk').evaluate(desk => desk.scrollIntoView({block: 'start', behavior: 'instant'}));
   await expect(retry).toBeVisible();
   await captureDocumentation(page, 'support/retry-page-mobile.png');
   await retry.click();
