@@ -28,6 +28,81 @@ The script briefly stops running services that write data while it captures the 
 3. Restore the environment files before starting the databases. Check `shop.dump` and, if the backup contains Support Pro, `support.dump` with `pg_restore --list`. Restore each to its matching database with `pg_restore --exit-on-error`. Restore media, app packages and support uploads to their respective volumes.
 4. Compare subscription and payment records with their values at backup time. Check admin sign-in, attachments and `bash scripts/doctor.sh` before switching traffic.
 
+### Check the bundle before restoring
+
+Use the hosting console or SSH to sign in as root on the isolated recovery host. Install the same distribution as the original server and prepare its Compose configuration and backend image. Put the encrypted bundle and its checksum file in `/var/backups/vpn-shop`. Make sure `/var/tmp` has space for the decrypted archive. In the following command, replace `shop-TIMESTAMP-RANDOM.vpb` with the exact bundle filename.
+
+```bash
+(
+  set -eu
+  umask 077
+  cd /var/backups/vpn-shop
+  bundle=shop-TIMESTAMP-RANDOM.vpb
+  actual=$(sha256sum -- "$bundle")
+  if ! printf '%s\n' "$actual" | cmp -s - "$bundle.sha256"; then
+    printf 'The bundle name or SHA-256 differs from %s.sha256\n' "$bundle" >&2
+    exit 1
+  fi
+  archive="$PWD/$bundle"
+  cd /opt/vpn-shop
+  read -rsp 'Backup password: ' BACKUP_BUNDLE_PASSWORD
+  printf '\n'
+  export BACKUP_BUNDLE_PASSWORD
+  work=$(mktemp -d /var/tmp/shop-recovery.XXXXXXXX)
+  if docker compose run --rm --no-deps -T -e BACKUP_BUNDLE_PASSWORD --entrypoint python backend /project/scripts/backup_bundle.py decrypt < "$archive" > "$work/recovery.tar" &&
+      tar -tf "$work/recovery.tar"; then
+    printf 'Archive for recovery: %s/recovery.tar\n' "$work"
+  else
+    rm -f "$work/recovery.tar"
+    rmdir "$work"
+    exit 1
+  fi
+)
+```
+
+Copy the path printed on the last line into the first line below. This step reads the archive in place. It checks every file against the format 1 manifest, including both Support Pro files when present. A valid shop-only backup also passes.
+
+```bash
+archive=/var/tmp/shop-recovery.XXXXXXXX/recovery.tar
+python3 - "$archive" <<'PY'
+import hashlib
+import json
+import sys
+import tarfile
+
+with tarfile.open(sys.argv[1], "r:") as bundle:
+    members = {}
+    for member in bundle:
+        name = member.name[2:] if member.name.startswith("./") else member.name
+        if member.isdir() and name in ("", "."):
+            continue
+        if not member.isfile() or not name or name in (".", "..") or "/" in name or name in members:
+            sys.exit(f"Unexpected archive entry: {member.name}")
+        members[name] = member
+    if "backup-manifest.json" not in members:
+        sys.exit("Missing backup-manifest.json")
+    with bundle.extractfile(members.pop("backup-manifest.json")) as stream:
+        manifest = json.load(stream)
+    required = {"shop.dump", "media.tar.gz", "app-packages.tar.gz", "environment.tar.gz"}
+    support = {"support.dump", "support-uploads.tar.gz"}
+    if support.intersection(members):
+        required.update(support)
+    expected = manifest.get("files")
+    if manifest.get("format") != 1 or not isinstance(expected, dict) or set(expected) != set(members) or not required.issubset(members):
+        sys.exit("Archive contents differ from the format 1 manifest")
+    for name, member in members.items():
+        digest = hashlib.sha256()
+        with bundle.extractfile(member) as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        if digest.hexdigest() != expected[name]:
+            sys.exit(f"SHA-256 mismatch: {name}")
+    print("Verified files:", len(members), "Runtime/API version:", manifest["source_version"])
+PY
+```
+
+Continue with the database and volume restore only after the verifier prints the file count and runtime/API version and exits successfully. Keep the decrypted archive in its private directory. It contains credentials and customer records. If a check fails, keep the original VPS and volumes intact and try another verified copy.
+
 [Recovery commands (Russian)](https://github.com/booarkz-cpu/shop-by-boo/blob/main/docs/ru/BACKUP_CURRENT.md) · [Recovery after losing a server (Russian)](https://github.com/booarkz-cpu/shop-by-boo/blob/main/docs/ru/DISASTER_RECOVERY.md).
 
 ## Roll back an update
