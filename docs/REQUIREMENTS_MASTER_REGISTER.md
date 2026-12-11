@@ -1760,16 +1760,16 @@
 ### REQ-SHOP-0025 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2216). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `docs/architecture/EVENT_CATALOG.md`.
-- Примечание: Бот забирает обновления сам (long polling), входящего webhook Telegram нет, поэтому секрет webhook не применяется. Обработка пределов Telegram API покрыта частично.
+- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `tests/test_telegram_bot.py`; `docs/architecture/EVENT_CATALOG.md`.
+- Примечание: Бот получает обновления через long polling. После HTTP 429 проверены задержки 2 и 90 секунд, некорректное значение и лимит в три попытки. При тайм-ауте чтения рассылка учитывает ошибку доставки, не дублирует отправку адресату и переходит к следующему. Для полной приёмки нужны доказательства обработки update ID, перестановки событий и тайм-аутов входящих обновлений.
 
 > - Проверить webhook secret token, обработку update ID, повторов, out-of-order events, timeout и Telegram API rate limits.
 
 ### REQ-SHOP-0026 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2217). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `services/backend/app/status_page.py`; `tests/test_status_and_regional_pricing.py`.
-- Примечание: Повторная доставка кнопки подписки на оповещения о сбоях одновременно с запросом из кабинета проверена на SQLite и PostgreSQL. Оба нажатия подтверждаются, подписка создаётся один раз, повторное отключение безопасно. Для остальных команд и кнопок нужна отдельная проверка.
+- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `services/backend/app/status_page.py`; `tests/test_status_and_regional_pricing.py`; `services/backend/app/feedback.py`; `tests/test_feedback_digest_cohorts.py`.
+- Примечание: На SQLite и PostgreSQL проверены повторная подписка на оповещения одновременно из бота и кабинета, а также одновременная и последовательная доставка неизменённой оценки поддержки или NPS. Оценка записывается один раз, повторы получают подтверждение без второго сообщения и оповещения. Пользователь может изменить балл или комментарий. Остальные команды и доставка старого ответа после более позднего изменения требуют отдельной проверки.
 
 > - Поддерживать идемпотентную обработку команд и callback queries.
 
@@ -1806,8 +1806,8 @@
 ### REQ-SHOP-0031 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2222). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot_texts.py`; `apps/user-cabinet/src/i18n.tsx`; `tests/test_bot_texts.py`; `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`.
-- Примечание: Бот, кабинет и приложения имеют русский, английский и украинский языки. Проверки, что переведена каждая строка каждого интерфейса, нет.
+- Доказательство: `services/backend/app/bot_texts.py`; `apps/user-cabinet/src/i18n.tsx`; `tests/test_bot_texts.py`; `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `apps/user-cabinet/src/subscription-commerce.test.tsx`; `apps/user-cabinet/src/subscription-profiles.test.tsx`.
+- Примечание: На русском, английском и украинском проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки оплаты из кошелька. На изолированном VPS для 13c4c965919b7d8533da4e4e3374751e26ce1aad прошли 124 из 124 тестов кабинета, проверка типов и сборки кабинета и Mini App. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram.
 
 > - Все тексты и кнопки локализовать RU/EN/UK.
 

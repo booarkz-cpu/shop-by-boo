@@ -2323,9 +2323,10 @@
     "evidence": [
       "services/backend/app/bot.py",
       "tests/test_bot_api_rules.py",
+      "tests/test_telegram_bot.py",
       "docs/architecture/EVENT_CATALOG.md"
     ],
-    "note": "Бот забирает обновления сам (long polling), входящего webhook Telegram нет, поэтому секрет webhook не применяется. Обработка пределов Telegram API покрыта частично."
+    "note": "Бот получает обновления через long polling. После HTTP 429 проверены задержки 2 и 90 секунд, некорректное значение и лимит в три попытки. При тайм-ауте чтения рассылка учитывает ошибку доставки, не дублирует отправку адресату и переходит к следующему. Для полной приёмки нужны доказательства обработки update ID, перестановки событий и тайм-аутов входящих обновлений."
   },
   "REQ-SHOP-0026": {
     "status": "PARTIAL",
@@ -2333,9 +2334,11 @@
       "services/backend/app/bot.py",
       "tests/test_bot_api_rules.py",
       "services/backend/app/status_page.py",
-      "tests/test_status_and_regional_pricing.py"
+      "tests/test_status_and_regional_pricing.py",
+      "services/backend/app/feedback.py",
+      "tests/test_feedback_digest_cohorts.py"
     ],
-    "note": "Повторная доставка кнопки подписки на оповещения о сбоях одновременно с запросом из кабинета проверена на SQLite и PostgreSQL. Оба нажатия подтверждаются, подписка создаётся один раз, повторное отключение безопасно. Для остальных команд и кнопок нужна отдельная проверка."
+    "note": "На SQLite и PostgreSQL проверены повторная подписка на оповещения одновременно из бота и кабинета, а также одновременная и последовательная доставка неизменённой оценки поддержки или NPS. Оценка записывается один раз, повторы получают подтверждение без второго сообщения и оповещения. Пользователь может изменить балл или комментарий. Остальные команды и доставка старого ответа после более позднего изменения требуют отдельной проверки."
   },
   "REQ-SHOP-0027": {
     "status": "PASS",
@@ -2377,9 +2380,11 @@
       "apps/user-cabinet/src/i18n.tsx",
       "tests/test_bot_texts.py",
       "tests/test_critical_startup_and_i18n.py",
-      "packages/localization/user.json"
+      "packages/localization/user.json",
+      "apps/user-cabinet/src/subscription-commerce.test.tsx",
+      "apps/user-cabinet/src/subscription-profiles.test.tsx"
     ],
-    "note": "Бот, кабинет и приложения имеют русский, английский и украинский языки. Проверки, что переведена каждая строка каждого интерфейса, нет."
+    "note": "На русском, английском и украинском проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки оплаты из кошелька. На изолированном VPS для 13c4c965919b7d8533da4e4e3374751e26ce1aad прошли 124 из 124 тестов кабинета, проверка типов и сборки кабинета и Mini App. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram."
   },
   "REQ-SHOP-0032": {
     "status": "PARTIAL",

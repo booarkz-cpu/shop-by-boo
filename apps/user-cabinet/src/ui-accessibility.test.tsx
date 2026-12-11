@@ -67,7 +67,7 @@ it('compares the configured trial and current sale terms, including regional and
   view.rerender(<Plans {...checkout} plans={[plans[0], {...plans[1], device_limit: null, final_price: 0}]} promo="OWNER" />);
   expect(screen.getByText("Цены указаны до применения промокода.")).to.be.ok;
   expect(table.queryByRole("rowheader", {name: "Тест владельца"})).to.equal(null);
-  expect(cells("Четыре экрана")).to.deep.equal(["45", "—", "150", "0 EUR", "—"]);
+  expect(cells("Четыре экрана")).to.deep.equal(["45", "Лимит устройств по настройке сервиса", "150", "0 EUR", "—"]);
   view.rerender(<Plans {...checkout} plans={[plans[0]]} />);
   expect(screen.queryByText("Сравнить тарифы")).to.equal(null);
 });

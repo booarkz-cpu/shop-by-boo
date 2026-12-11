@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2885**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2888**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -382,6 +382,7 @@
 | [apps/user-cabinet/src/style.css](../apps/user-cabinet/src/style.css) | Приложения |
 | [apps/user-cabinet/src/subscription-commerce.test.tsx](../apps/user-cabinet/src/subscription-commerce.test.tsx) | Приложения |
 | [apps/user-cabinet/src/subscription-commerce.tsx](../apps/user-cabinet/src/subscription-commerce.tsx) | Приложения |
+| [apps/user-cabinet/src/subscription-limits.ts](../apps/user-cabinet/src/subscription-limits.ts) | Приложения |
 | [apps/user-cabinet/src/subscription-profiles.test.tsx](../apps/user-cabinet/src/subscription-profiles.test.tsx) | Приложения |
 | [apps/user-cabinet/src/subscription-profiles.tsx](../apps/user-cabinet/src/subscription-profiles.tsx) | Приложения |
 | [apps/user-cabinet/src/support-attachments.test.tsx](../apps/user-cabinet/src/support-attachments.test.tsx) | Приложения |
@@ -1518,6 +1519,8 @@
 | [docs/screenshots/admin/language-menu.png](../docs/screenshots/admin/language-menu.png) | Документация |
 | [docs/screenshots/admin/login-field-help.png](../docs/screenshots/admin/login-field-help.png) | Документация |
 | [docs/screenshots/cabinet/ios-connection.png](../docs/screenshots/cabinet/ios-connection.png) | Документация |
+| [docs/screenshots/cabinet/receipts-recovered.png](../docs/screenshots/cabinet/receipts-recovered.png) | Документация |
+| [docs/screenshots/cabinet/receipts-retry.png](../docs/screenshots/cabinet/receipts-retry.png) | Документация |
 | [docs/screenshots/support/attachment-keyboard.png](../docs/screenshots/support/attachment-keyboard.png) | Документация |
 | [docs/screenshots/support/retry-page-mobile.png](../docs/screenshots/support/retry-page-mobile.png) | Документация |
 | [docs/tasks/closed/276.json](../docs/tasks/closed/276.json) | Документация |

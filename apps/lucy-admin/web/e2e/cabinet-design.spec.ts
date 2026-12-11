@@ -72,11 +72,14 @@ test('mobile payments retain history and retry a failed receipt lookup', async (
   const retry = page.getByRole('button', {name: 'Повторить загрузку', exact: true});
   await retry.focus();
   await expect(retry).toBeFocused();
+  const payments = page.locator('.workspace-section').filter({has: history});
+  await captureDocumentation(page, 'cabinet/receipts-retry.png', payments);
   await retry.press('Enter');
   await expect(page.getByText('Тестовая подписка', {exact: true})).toBeVisible();
   await expect(history).toBeVisible();
   await expect(retry).toHaveCount(0);
   expect(reads).toBe(2);
+  await captureDocumentation(page, 'cabinet/receipts-recovered.png', payments);
 });
 
 test('profile can be renamed from the security section', async ({page}) => {
