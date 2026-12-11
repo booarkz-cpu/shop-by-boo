@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2888**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2889**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -367,6 +367,7 @@
 | [apps/user-cabinet/src/my-data.test.tsx](../apps/user-cabinet/src/my-data.test.tsx) | Приложения |
 | [apps/user-cabinet/src/my-data.tsx](../apps/user-cabinet/src/my-data.tsx) | Приложения |
 | [apps/user-cabinet/src/overview.tsx](../apps/user-cabinet/src/overview.tsx) | Приложения |
+| [apps/user-cabinet/src/partner.test.tsx](../apps/user-cabinet/src/partner.test.tsx) | Приложения |
 | [apps/user-cabinet/src/partner.tsx](../apps/user-cabinet/src/partner.tsx) | Приложения |
 | [apps/user-cabinet/src/passkeys.tsx](../apps/user-cabinet/src/passkeys.tsx) | Приложения |
 | [apps/user-cabinet/src/personal-offers.tsx](../apps/user-cabinet/src/personal-offers.tsx) | Приложения |
