@@ -1,18 +1,23 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {serverDate} from "./dates";
+import {translate, useLang} from "./i18n";
 
 export function PartnerPortal({request}:{request:(p:string,o?:RequestInit)=>Promise<any>}) {
+  const {lang} = useLang();
+  const label = (source: string) => translate(lang, source);
   const [data,setData]=useState<any>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const [amount,setAmount]=useState(''),[destination,setDestination]=useState('');
   const retry=useRef<{body:string;key:string}|null>(null);
-  async function load(){try{setData(await request('/api/me/partner'));setMessage('')}catch(e:any){setMessage(e.status===404?'Партнёрский кабинет не подключён. Обратитесь к оператору магазина.':e.message)}}
+  async function load(){try{setData(await request('/api/me/partner'));setMessage('')}catch(e:any){setMessage(e.status===404?'Партнёрский кабинет не подключён. Обратитесь к оператору магазина.':e.message || 'Не удалось загрузить партнёрский кабинет.')}}
   useEffect(()=>{load()},[request]);
   async function withdraw(e:React.FormEvent){e.preventDefault();setBusy(true);try{
     const body=JSON.stringify({amount,destination});if(retry.current?.body!==body)retry.current={body,key:crypto.randomUUID()};
     await request('/api/me/partner/withdrawals',{method:'POST',body,headers:{'Idempotency-Key':retry.current!.key}});
     retry.current=null;setAmount('');setDestination('');await load();setMessage('Заявка сохранена; сумма зарезервирована. Выплату проведёт оператор.');
   }catch(e:any){setMessage(e.message)}finally{setBusy(false)}}
-  return <section className="stack"><h2>Партнёрский кабинет</h2>{message&&<p role="status">{message}</p>}
+  return <section className="stack"><h2 className="section-title">{label("Партнёрский кабинет")}</h2>
+    {!data && !message && <p role="status">{label("Загрузка…")}</p>}
+    {message && <p role="status">{label(message)}</p>}
     {data&&<><h3>{data.name}</h3><p>Комиссия {data.commission_percent}% · Доступно {data.balance} {data.currency} · {data.enabled?'Активен':'Отключён'}</p>
       <label className="field">Партнёрская ссылка<input readOnly value={data.link}/></label>
       <p>Начисления появляются после выдачи подписки. Условия фиксируются при заказе; возврат отменяет комиссию. Покупки партнёра самому себе не учитываются.</p>
