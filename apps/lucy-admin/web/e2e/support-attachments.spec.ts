@@ -2,7 +2,7 @@ import {expect, test} from '@playwright/test';
 import {captureDocumentation} from './documentation-capture';
 
 test('admin can send a recovered draft only after removing excess files', async ({page}) => {
-  const ticket = {id: 42, subject: 'Проверка вложений', user_id: 1, status: 'open'};
+  const ticket = {id: 42, subject: 'Решено', user_id: 1, status: 'open'};
   const files = Array.from({length: 4}, (_, i) => ({id: i + 1, name: String(i + 1) + '.txt', size: 12}));
   const replies: unknown[] = [];
   const tickets = '**/api/admin/support/tickets';
@@ -31,6 +31,10 @@ test('admin can send a recovered draft only after removing excess files', async 
   await expect(page.getByRole('button', {name: 'Убрать из сообщения 3.txt', exact: true})).toBeVisible();
   await page.getByRole('button', {name: 'Выбрать язык', exact: true}).click();
   await page.getByRole('menuitemradio', {name: 'English', exact: true}).click();
+  await expect(page.getByRole('heading', {name: '#42 · Решено'})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Draft reply with AI'})).toBeVisible();
+  await expect(page.getByText('Merge or split ticket', {exact: true})).toBeVisible();
+  await expect(page.getByRole('textbox', {name: 'Reply', exact: true})).toHaveValue('Проверено');
   const remove = page.getByRole('button', {name: 'Remove from message 3.txt', exact: true});
   await remove.focus();
   await expect(remove).toBeFocused();
