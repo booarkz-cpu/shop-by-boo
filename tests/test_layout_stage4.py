@@ -22,14 +22,14 @@ def tree(tmp_path: Path) -> Path:
 
 def test_old_script_paths_run_the_moved_scripts_with_their_arguments(tmp_path):
     app = tree(tmp_path)
+    arguments = ["--flag", "two words", "", "*.sh"]
     for name in SHIMS:
-        (app / "infrastructure" / "deployment" / name).write_text(f'#!/bin/sh\necho "{name} got:$*"\n')
-        run = subprocess.run(["bash", f"deploy/{name}", "--flag", "two words"], cwd=app, capture_output=True, text=True)
-        assert run.returncode == 0, run.stderr
-        assert run.stdout.strip() == f"{name} got:--flag two words"
-        # called by absolute path from another directory, as an older scripts/update.sh or a cron line does
-        run = subprocess.run(["bash", str(app / "deploy" / name)], cwd=tmp_path, capture_output=True, text=True)
-        assert run.stdout.strip() == f"{name} got:"
+        target = app / "infrastructure" / "deployment" / name
+        target.write_text('#!/bin/sh\nprintf "%s\\0" "$0" "$@"\n')
+        for cwd, entry in [(app, f"deploy/{name}"), (tmp_path, str(app / "deploy" / name))]:
+            run = subprocess.run(["bash", entry, *arguments], cwd=cwd, capture_output=True)
+            assert run.returncode == 0, run.stderr
+            assert run.stdout.split(b"\0") == [os.fsencode(target), *map(os.fsencode, arguments), b""]
 
 
 def test_a_failing_moved_script_fails_the_old_path_too(tmp_path):
