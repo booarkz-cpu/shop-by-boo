@@ -3,6 +3,7 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn} from "@vitest/spy";
 import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {LangProvider} from './i18n';
 import {SubscriptionCommerce} from './subscription-commerce';
 afterEach(()=>cleanup());
 it('retains the quote and payment key after an uncertain purchase response',async()=>{
@@ -45,5 +46,32 @@ for (const stale of ['success','failure']) {
   expect(screen.queryByRole('alert')).to.be.null;
   expect(screen.getByText(/Баланс: 80 RUB/)).to.be.ok;
   expect(reads).to.equal(3);
+ });
+}
+
+for (const copy of [
+ {lang:'en',terms:'New terms',calculate:'Calculate additional charge',confirm:'Confirm wallet payment',due:'Amount due:',days:'2 days',status:'Refunded',error:'Insufficient wallet funds'},
+ {lang:'uk',terms:'Нові умови',calculate:'Розрахувати доплату',confirm:'Підтвердити оплату з гаманця',due:'До сплати:',days:'2 дні',status:'Повернено',error:'Недостатньо коштів у гаманці'},
+]) {
+ it('shows the quote, order history and wallet error in '+copy.lang,async()=>{
+  localStorage.setItem('rw_lang',copy.lang);
+  try {
+   const current={traffic_gb:1,devices:null,expires_at:'2026-12-01T00:00:00Z'};
+   const request=async(path:string)=>{
+    if(path.endsWith('/commerce'))return {subscription_id:7,current,balance:50,currency:'EUR',plans:[{id:2,name:'Mini',price:5,duration_days:2}],packages:[]};
+    if(path.endsWith('/operations'))return [{id:1,payment_id:3,amount:5,currency:'EUR',status:'refunded',created_at:current.expires_at,after:current}];
+    if(path.endsWith('/quote'))return {id:'q',amount:5,currency:'EUR',expires_at:current.expires_at,before:current,after:{...current,devices:4}};
+    throw Error('Недостаточно средств в кошельке');
+   };
+   render(<LangProvider><SubscriptionCommerce request={request} reload={async()=>{}}/></LangProvider>);
+   const select=await screen.findByLabelText(copy.terms);
+   expect(screen.getByText('Mini · 5 EUR / '+copy.days)).to.be.ok;
+   expect(screen.getByText(new RegExp(copy.status))).to.be.ok;
+   fireEvent.change(select,{target:{value:'subscription_change:2'}});
+   fireEvent.click(screen.getByRole('button',{name:copy.calculate}));
+   await screen.findByText(copy.due+' 5 EUR');
+   fireEvent.click(screen.getByRole('button',{name:copy.confirm}));
+   expect((await screen.findByRole('alert')).textContent).to.equal(copy.error);
+  } finally {localStorage.removeItem('rw_lang')}
  });
 }
