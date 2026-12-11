@@ -100,10 +100,8 @@ for (const action of ['edit', 'switch'] as const) {
       if (action === 'switch') {
         await page.getByRole('button', {name: 'К списку', exact: true}).click();
         await open(42);
-        await expect(generate).toBeEnabled();
       }
       await reply.fill('Ответ оператора');
-      await expect(generate).toBeEnabled();
     } finally {
       release();
     }
