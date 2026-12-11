@@ -2327,9 +2327,11 @@
     "status": "PARTIAL",
     "evidence": [
       "services/backend/app/bot.py",
-      "tests/test_bot_api_rules.py"
+      "tests/test_bot_api_rules.py",
+      "services/backend/app/status_page.py",
+      "tests/test_status_and_regional_pricing.py"
     ],
-    "note": "Покупка и выдача идемпотентны на стороне API. Отдельного теста повторной доставки одной команды или нажатия нет."
+    "note": "Повторная доставка кнопки подписки на оповещения о сбоях одновременно с запросом из кабинета проверена на SQLite и PostgreSQL. Оба нажатия подтверждаются, подписка создаётся один раз, повторное отключение безопасно. Для остальных команд и кнопок нужна отдельная проверка."
   },
   "REQ-SHOP-0027": {
     "status": "PASS",
