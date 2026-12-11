@@ -78,6 +78,7 @@ test('mobile payments retain history and retry a failed receipt lookup', async (
   await expect(page.getByText('Тестовая подписка', {exact: true})).toBeVisible();
   await expect(history).toBeVisible();
   await expect(retry).toHaveCount(0);
+  await expect(page.getByRole('region', {name: 'Чеки', exact: true})).toBeFocused();
   expect(reads).toBe(2);
   await captureDocumentation(page, 'cabinet/receipts-recovered.png', payments);
 });

@@ -62,10 +62,15 @@ for (const [locale, error, retry, loading] of [
       );
       render(<LangProvider><MyReceipts request={request}/></LangProvider>);
       expect((await screen.findByRole("alert")).textContent).to.equal(error);
-      fireEvent.click(screen.getByRole("button", {name: retry}));
+      const button = screen.getByRole("button", {name: retry});
+      button.focus();
+      fireEvent.click(button);
+      const region = screen.getByRole("region");
+      expect(document.activeElement).to.equal(region);
       expect(screen.getByRole("status").textContent).to.equal(loading);
       await act(async () => finish([row]));
       expect(screen.getByText("VPN")).to.be.ok;
+      expect(document.activeElement).to.equal(region);
       expect(screen.queryByRole("alert")).to.be.null;
       expect(request.mock.calls).to.deep.equal([["/api/me/receipts"], ["/api/me/receipts"]]);
     } finally {
@@ -82,4 +87,32 @@ it("ignores an obsolete receipt response after the request changes", async () =>
   await waitFor(() => expect(container.textContent).to.equal(""));
   await act(async () => fail(Error("obsolete")));
   expect(container.textContent).to.equal("");
+});
+
+it("lets the customer leave during a retry and announces an empty result", async () => {
+  let finish!: (rows: never[]) => void;
+  const request = fn().mockRejectedValueOnce(Error("offline")).mockImplementationOnce(
+    () => new Promise<never[]>(resolve => { finish = resolve; })
+  );
+  render(<><MyReceipts request={request}/><button>Далее</button></>);
+  const retry = await screen.findByRole("button", {name: "Повторить загрузку"});
+  retry.focus();
+  fireEvent.click(retry);
+  const next = screen.getByRole("button", {name: "Далее"});
+  next.focus();
+  await act(async () => finish([]));
+  expect(screen.getByRole("status").textContent).to.equal("Чеков пока нет.");
+  expect(document.activeElement).to.equal(next);
+});
+
+it("keeps the retry action reachable when another attempt fails", async () => {
+  const request = fn().mockRejectedValue(Error("offline"));
+  render(<MyReceipts request={request}/>);
+  const retry = await screen.findByRole("button", {name: "Повторить загрузку"});
+  retry.focus();
+  fireEvent.click(retry);
+  await screen.findByRole("alert");
+  const region = screen.getByRole("region", {name: "Чеки"});
+  expect(document.activeElement).to.equal(region);
+  expect(region.contains(screen.getByRole("button", {name: "Повторить загрузку"}))).to.be.true;
 });
