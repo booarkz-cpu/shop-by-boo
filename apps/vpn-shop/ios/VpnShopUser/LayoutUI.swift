@@ -350,7 +350,7 @@ final class BannerLoader: ObservableObject {
 
 struct SectionBannerView: View {
     let base: String
-    let banner: LayoutBanner
+    let banner: LayoutBanner?
     let theme: LayoutTheme
     let onLink: (String) -> Void
     @StateObject private var loader = BannerLoader()
