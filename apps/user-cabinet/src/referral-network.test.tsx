@@ -3,7 +3,8 @@ import {render,screen,cleanup} from "@testing-library/react";
 import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {ReferralNetwork} from "./referral-network";
-afterEach(cleanup);
+import {LangProvider} from "./i18n";
+afterEach(() => { cleanup(); localStorage.removeItem("rw_lang"); });
 it("shows anonymous network and explicit truncation",()=>{
  render(<ReferralNetwork data={{nodes:[{id:"root",parent:null,level:0},{id:"child",parent:"root",level:1}],level_counts:[{level:1,count:1}],truncated:true}}/>);
  expect(screen.getByRole("img",{name:"Обезличенный граф реферальной сети"})).to.be.ok;
@@ -16,3 +17,24 @@ it("shows root without inventing invitees",()=>{
  expect(screen.queryByText(/^Участник \d+$/)).to.be.null;
  expect(screen.queryByText(/сеть продолжается/)).to.be.null;
 });
+
+for (const [locale, heading, graph, member, level, summary, limit] of [
+  ["en", "Your referral network", "Anonymous referral network graph", "Member 1", "Level 1", "Members are anonymous. Invitations shown:", "The graph shows the first 100 nodes"],
+  ["uk", "Ваша реферальна мережа", "Знеособлений граф реферальної мережі", "Учасник 1", "Рівень 1", "Учасників знеособлено. Кількість показаних запрошень:", "На графі показано перші 100 вузлів"],
+]) {
+  it("labels the referral graph and its limits in " + locale, () => {
+    localStorage.setItem("rw_lang", locale);
+    const data = {nodes: [{id: "root", parent: null, level: 0}, {id: "child", parent: "root", level: 1}],
+      level_counts: [{level: 1, count: 1}], truncated: true};
+    const view = render(<LangProvider><ReferralNetwork data={data}/></LangProvider>);
+    expect(screen.getByRole("heading", {name: heading})).to.be.ok;
+    expect(screen.getByRole("img", {name: graph})).to.be.ok;
+    expect(screen.getByText(member)).to.be.ok;
+    expect(screen.getByText(level)).to.be.ok;
+    expect(screen.getByText(summary + " 1")).to.be.ok;
+    expect(screen.getByText(new RegExp(limit))).to.be.ok;
+    view.rerender(<LangProvider><ReferralNetwork data={{nodes: [], level_counts: [], truncated: false}}/></LangProvider>);
+    expect(screen.getByText(summary + " 0")).to.be.ok;
+    expect(screen.queryByText(new RegExp(limit))).to.be.null;
+  });
+}

@@ -135,6 +135,10 @@
   "en": "Your reply will reopen the ticket. The conversation is saved.",
   "uk": "Ваша відповідь знову відкриє звернення. Листування збережеться."
  },
+ "Ваша реферальная сеть": {
+  "en": "Your referral network",
+  "uk": "Ваша реферальна мережа"
+ },
  "Введите текст ответа": {
   "en": "Enter your answer.",
   "uk": "Введіть текст відповіді."
@@ -691,6 +695,10 @@
   "en": "An active subscription with an end date is required",
   "uk": "Потрібна активна підписка з датою завершення"
  },
+ "Обезличенный граф реферальной сети": {
+  "en": "Anonymous referral network graph",
+  "uk": "Знеособлений граф реферальної мережі"
+ },
  "Обзор": {
   "en": "Overview",
   "uk": "Огляд"
@@ -1014,6 +1022,10 @@
  "Подтвердить с кошелька": {
   "en": "Confirm wallet payment",
   "uk": "Підтвердити оплату з гаманця"
+ },
+ "Показаны первые 100 узлов и до пяти уровней; сеть продолжается за пределами графа.": {
+  "en": "The graph shows the first 100 nodes and up to five levels. The network continues beyond the graph.",
+  "uk": "На графі показано перші 100 вузлів і до п’яти рівнів. Мережа продовжується за його межами."
  },
  "Показать": {
   "en": "Show",
@@ -1427,6 +1439,10 @@
   "en": "Manage your subscription, plans and connection",
   "uk": "Керуйте підпискою, тарифами та підключенням"
  },
+ "Уровень": {
+  "en": "Level",
+  "uk": "Рівень"
+ },
  "Условия": {
   "en": "Requirements",
   "uk": "Умови"
@@ -1482,6 +1498,14 @@
  "Участие открыто": {
   "en": "Open for entries",
   "uk": "Участь відкрита"
+ },
+ "Участник": {
+  "en": "Member",
+  "uk": "Учасник"
+ },
+ "Участники обезличены. Число показанных приглашений:": {
+  "en": "Members are anonymous. Invitations shown:",
+  "uk": "Учасників знеособлено. Кількість показаних запрошень:"
  },
  "Файл должен быть не более 2 МБ": {
   "en": "Files must be 2 MB or smaller.",

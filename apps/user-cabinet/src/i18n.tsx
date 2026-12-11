@@ -3,6 +3,12 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Ваша реферальная сеть": "Your referral network",
+  "Участники обезличены. Число показанных приглашений:": "Members are anonymous. Invitations shown:",
+  "Уровень": "Level",
+  "Обезличенный граф реферальной сети": "Anonymous referral network graph",
+  "Участник": "Member",
+  "Показаны первые 100 узлов и до пяти уровней; сеть продолжается за пределами графа.": "The graph shows the first 100 nodes and up to five levels. The network continues beyond the graph.",
   "Комиссия": "Commission",
   "Доступно": "Available",
   "Активен": "Active",
@@ -298,6 +304,12 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Ваша реферальная сеть": "Ваша реферальна мережа",
+  "Участники обезличены. Число показанных приглашений:": "Учасників знеособлено. Кількість показаних запрошень:",
+  "Уровень": "Рівень",
+  "Обезличенный граф реферальной сети": "Знеособлений граф реферальної мережі",
+  "Участник": "Учасник",
+  "Показаны первые 100 узлов и до пяти уровней; сеть продолжается за пределами графа.": "На графі показано перші 100 вузлів і до п’яти рівнів. Мережа продовжується за його межами.",
   "Комиссия": "Комісія",
   "Доступно": "Доступно",
   "Активен": "Активний",
