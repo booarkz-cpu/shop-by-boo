@@ -2,7 +2,7 @@ import React from 'react';
 import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn} from "@vitest/spy";
-import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {SubscriptionCommerce} from './subscription-commerce';
 afterEach(()=>cleanup());
 it('retains the quote and payment key after an uncertain purchase response',async()=>{
@@ -18,3 +18,32 @@ it('retains the quote and payment key after an uncertain purchase response',asyn
  fireEvent.click(screen.getByRole('button',{name:'Подтвердить с кошелька'}));await screen.findByText('Ответ потерян');await waitFor(()=>expect((screen.getByRole('button',{name:'Подтвердить с кошелька'}) as HTMLButtonElement).disabled).to.equal(false));fireEvent.click(screen.getByRole('button',{name:'Подтвердить с кошелька'}));await screen.findByText('Заказ принят. Его статус показан ниже.');
  const calls=request.mock.calls.filter(([p])=>p.endsWith('/purchase'));expect(calls).to.have.lengthOf(2);expect(calls[0][1]!.headers).to.deep.equal(calls[1][1]!.headers);expect(JSON.parse(String(calls[1][1]!.body))).to.deep.equal({quote_id:'fixed-quote'});
 });
+
+for (const stale of ['success','failure']) {
+ it('keeps the refreshed subscription catalog after a late '+stale,async()=>{
+  let resolve!: (value:unknown)=>void;
+  let reject!: (error:Error)=>void;
+  const first=new Promise((yes,no)=>{resolve=yes;reject=no});
+  const catalog={current:{traffic_gb:1,devices:2},plans:[],packages:[],currency:'RUB'};
+  let reads=0;
+  const request=async(path:string)=>{
+   if(path.endsWith('/operations'))return [];
+   if(++reads===1)return first;
+   if(reads===2)throw Error('Temporary outage');
+   return {...catalog,balance:'80'};
+  };
+  render(<SubscriptionCommerce request={request} reload={async()=>{}}/>);
+  const refresh=screen.getByRole('button',{name:'Обновить статус заказов'});
+  fireEvent.click(refresh);
+  await screen.findByText('Temporary outage');
+  fireEvent.click(refresh);
+  await screen.findByText(/Баланс: 80 RUB/);
+  await act(async()=>{
+   if(stale==='success')resolve({...catalog,balance:'10'});
+   else reject(Error('Late outage'));
+  });
+  expect(screen.queryByRole('alert')).to.be.null;
+  expect(screen.getByText(/Баланс: 80 RUB/)).to.be.ok;
+  expect(reads).to.equal(3);
+ });
+}
