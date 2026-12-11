@@ -1,17 +1,50 @@
 """v28.52: support ratings per operator and NPS waves, the weekly digest with its one piece of advice, and the cohort
 table of first payments."""
+import asyncio
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import HTTPException
+from sqlalchemy import select
 
 from app import cohorts, feedback as fb, weekly_digest as wd
-from app.models import AuditLog, Payment, PaymentProviderHealth, Subscription, SupportTicket, User
+from app.models import AuditLog, FeedbackRating, Payment, PaymentProviderHealth, Subscription, SupportTicket, User
 from test_subscription_commerce import database  # noqa: F401
 
 ADMIN = SimpleNamespace(email="owner@example.com")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("data,edited", [("csat:10:2", "csat:10:5"), ("nps:2026Q4:3", "nps:2026Q4:9")])
+async def test_repeated_feedback_buttons_do_not_duplicate_ratings_or_notifications(database, monkeypatch, data, edited):  # noqa: F811
+    from app import bot
+
+    user = await database.get(User, 1)
+    user.telegram_id = 501
+    database.add(SupportTicket(id=10, user_id=1, subject="Подключение", message="?", status="resolved"))
+    await database.commit()
+    monkeypatch.setattr(bot, "engine", database.bind)
+    alert = AsyncMock()
+    monkeypatch.setattr("app.ops_alerts.send", alert)
+    reply = AsyncMock()
+    query = SimpleNamespace(data=data, from_user=SimpleNamespace(id=501, language_code="ru"),
+                            answer=AsyncMock(), message=SimpleNamespace(answer=reply))
+    results = await asyncio.gather(bot.feedback_answer(query), bot.feedback_answer(query), return_exceptions=True)
+    assert results == [None, None]
+    await bot.feedback_answer(query)
+    assert query.answer.await_count == 3
+    assert reply.await_count == 1
+    assert alert.await_count == int(data.startswith("csat:"))
+    scores = select(FeedbackRating.score).where(FeedbackRating.user_id == 1)
+    assert (await database.scalars(scores)).all() == [int(data.rsplit(":", 1)[1])]
+
+    query.data = edited
+    await bot.feedback_answer(query)
+    assert reply.await_count == 2
+    assert (await database.scalars(scores)).all() == [int(edited.rsplit(":", 1)[1])]
 
 
 async def _pay(db, n, user_id, amount, paid_at, provider="yookassa"):
@@ -53,9 +86,15 @@ async def test_csat_asked_once_rated_by_operator_and_low_score_alert(database): 
 
     async def alert(text):
         alerts.append(text)
-    await fb.record(db, 1, "csat", 2, ticket_id=10, comment="долго", alert=alert)
+    rating = await fb.record(db, 1, "csat", 2, ticket_id=10, comment="долго", alert=alert)
+    assert rating.keys() == {"ok", "id"}
+    assert await fb.record(db, 1, "csat", 2, ticket_id=10, comment="долго", alert=alert) == rating
+    assert len(alerts) == 1
+    await fb.record(db, 1, "csat", 2, ticket_id=10, comment="ответил другой оператор", alert=alert)
+    assert len(alerts) == 2 and "ответил другой оператор" in alerts[-1]
     await fb.record(db, 1, "csat", 5, ticket_id=10, alert=alert)  # a second tap changes the score
-    assert len(alerts) == 1 and "anna@example.com" in alerts[0]
+    assert len(alerts) == 2 and "anna@example.com" in alerts[0]
+    assert (await db.get(FeedbackRating, rating["id"])).comment == "ответил другой оператор"
     with pytest.raises(HTTPException):
         await fb.record(db, 2, "csat", 5, ticket_id=10)  # not the customer's ticket
     r = await fb.report(db, 90)

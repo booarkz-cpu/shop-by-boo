@@ -552,14 +552,14 @@ async def feedback_answer(query: CallbackQuery):
             return
         try:
             if kind == "csat":
-                await record(db, user.id, "csat", int(score), ticket_id=int(ref))
+                result = await record(db, user.id, "csat", int(score), ticket_id=int(ref), include_change=True)
             else:
-                await record(db, user.id, "nps", int(score), wave=ref)
+                result = await record(db, user.id, "nps", int(score), wave=ref, include_change=True)
         except (HTTPException, ValueError):
             await query.answer(_tr(_qlang(query), "feedback_failed"))
             return
     await query.answer(_tr(_qlang(query), "feedback_thanks"))
-    if query.message:
+    if query.message and result["changed"]:
         low = (kind == "csat" and int(score) <= 3) or (kind == "nps" and int(score) <= 6)
         await query.message.answer(_tr(_qlang(query), "feedback_low" if low else "feedback_high"))
 
