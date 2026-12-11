@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     app_secret_previous: str = Field(default="", alias="APP_SECRET_PREVIOUS")
     app_env: str = Field(default="production", alias="APP_ENV")
     default_language: str = Field(default="ru", alias="DEFAULT_LANGUAGE")
+    shop_service_descriptions: dict[str, str] = Field(default_factory=dict, alias="SHOP_SERVICE_DESCRIPTIONS")
+    shop_maintenance_messages: dict[str, str] = Field(default_factory=dict, alias="SHOP_MAINTENANCE_MESSAGES")
     tz: str = Field(default="Europe/Moscow", alias="TZ")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
 

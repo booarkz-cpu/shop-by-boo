@@ -88,3 +88,39 @@ def test_maintenance_answer_carries_the_brand_text():
     from app.main import _maintenance_response
     body = json.loads(_maintenance_response().body)
     assert body["detail"] == "Service is in maintenance mode" and body["message"] == brand_copy.MAINTENANCE
+
+
+def test_example_env_contains_customer_copy_in_all_cabinet_languages():
+    import json
+    from dotenv import dotenv_values
+
+    sample = dotenv_values(ROOT / ".env.example")
+    for key in ("SHOP_SERVICE_DESCRIPTIONS", "SHOP_MAINTENANCE_MESSAGES"):
+        translations = json.loads(sample[key])
+        assert set(translations) == {"ru", "en", "uk"}
+        assert all(text.strip() for text in translations.values())
+
+
+@pytest.mark.asyncio
+async def test_dotenv_overrides_public_description_and_maintenance_by_language(database, tmp_path, monkeypatch):
+    import json
+    from app import main
+    from app.config import Settings
+
+    env = tmp_path / ".env"
+    env.write_text(
+        """SHOP_SERVICE_DESCRIPTIONS='{"ru":"Описание магазина","en":"Shop description","uk":"  "}'\n"""
+        """SHOP_MAINTENANCE_MESSAGES='{"ru":"Люси скоро вернётся","en":"Lusi will be back","fr":"unused"}'\n""",
+        encoding="utf-8",
+    )
+    for key in ("SHOP_SERVICE_DESCRIPTIONS", "SHOP_MAINTENANCE_MESSAGES"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr(main, "settings", Settings(_env_file=env))
+    expected = {"ru": "Люси скоро вернётся", "en": "Lusi will be back", "uk": brand_copy.MAINTENANCE["uk"]}
+    config = await main.public_config(database)
+    assert config["brand"]["short"] == {"ru": "Описание магазина", "en": "Shop description", "uk": brand_copy.SHORT["uk"]}
+    assert config["brand"]["maintenance"] == expected
+    response = main._maintenance_response()
+    assert response.status_code == 503 and response.headers["retry-after"] == "60"
+    assert json.loads(response.body)["message"] == expected
+    assert brand_copy.PUBLIC["short"]["en"] != "Shop description"
