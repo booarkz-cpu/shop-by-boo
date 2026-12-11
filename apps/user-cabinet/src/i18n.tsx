@@ -3,6 +3,7 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Заявка сохранена; сумма зарезервирована. Выплату проведёт оператор.": "Request saved. The amount is reserved. The operator will process the payout.",
   "Партнёрский кабинет": "Partner dashboard",
   "Партнёрский кабинет не подключён. Обратитесь к оператору магазина.": "Your partner dashboard is not enabled. Contact the shop operator.",
   "Не удалось загрузить партнёрский кабинет.": "Could not load the partner dashboard.",
@@ -279,6 +280,7 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Заявка сохранена; сумма зарезервирована. Выплату проведёт оператор.": "Заявку збережено. Суму зарезервовано. Виплату проведе оператор.",
   "Партнёрский кабинет": "Партнерський кабінет",
   "Партнёрский кабинет не подключён. Обратитесь к оператору магазина.": "Партнерський кабінет не підключено. Зверніться до оператора магазину.",
   "Не удалось загрузить партнёрский кабинет.": "Не вдалося завантажити партнерський кабінет.",
