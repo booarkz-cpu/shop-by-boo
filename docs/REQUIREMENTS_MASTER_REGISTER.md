@@ -16,11 +16,11 @@
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
 | `PASS` | 274 | Проверено, доказательство указано |
-| `PARTIAL` | 317 | Сделано частично, остаток описан |
+| `PARTIAL` | 319 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 13 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
-| `NOT_TESTED` | 51 | Ещё не сверено с кодом |
+| `NOT_TESTED` | 49 | Ещё не сверено с кодом |
 
 | Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -41,7 +41,7 @@
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 |
 | Документация | 38 | 31 | 7 | 0 | 0 |
-| Аудит, тесты, скриншоты | 69 | 28 | 30 | 0 | 11 |
+| Аудит, тесты, скриншоты | 69 | 28 | 32 | 0 | 9 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 |
 | Архитектура | 20 | 12 | 8 | 0 | 0 |
 | Производительность и стоимость | 7 | 1 | 5 | 0 | 0 |
@@ -4720,15 +4720,21 @@
 
 > Dashboard; Users; Roles; Tariffs; Subscriptions; Payments; Payment Providers; Remnawave; VPN Nodes; Node Provisioning; MASQUE; Monitoring; Docker; Installer; Backup; Security; Logs; Automation; GitHub; Documentation и все дополнительные модули.
 
-### REQ-QA-0015 — `NOT_TESTED`
+### REQ-QA-0015 — `PARTIAL`
 
 - Источник: Часть I → Screenshot Coverage → Coverage → Lucy Admin Android/iOS (строка 815). Продукт: Все три.
+- Платформы: Lucy Admin Android и iOS, демонстрационные данные.
+- Доказательство: `.github/workflows/mobile-screenshots.yml`; `screenshots/mobile/android-admin-overview.png`; `screenshots/mobile/ios-admin-overview.png`; `screenshots/mobile/android-admin-ops.png`; `screenshots/mobile/ios-admin-ops.png`; `screenshots/mobile/android-admin-payments.png`; `screenshots/mobile/ios-admin-payments.png`.
+- Примечание: На обеих платформах просмотрены по семь кадров. Видны навигация, сводка, готовность к запуску, очередь касс, состояние нод, операционный центр, поддержка и переход к веб-панели. Число клиентов в сводке не подтверждает экран управления пользователями. Требуются кадры пользователей, обновления, безопасности и результатов операций.
 
 > Основные экраны; меню; пользователи; ноды; платежи; обновления; безопасность; диагностика; операции.
 
-### REQ-QA-0016 — `NOT_TESTED`
+### REQ-QA-0016 — `PARTIAL`
 
 - Источник: Часть I → Screenshot Coverage → Coverage → VPN Client Android/iOS (строка 819). Продукт: Все три.
+- Платформы: Corgi Lusi VPN Client Android.
+- Доказательство: `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt`; `screenshots/client/home.png`; `screenshots/client/servers.png`; `screenshots/client/settings.png`; `screenshots/client/apps.png`; `screenshots/client/routing.png`; `screenshots/client/netlog.png`; `screenshots/client/stats.png`.
+- Примечание: Просмотрены десять файлов Android с девятью различными SHA-256. Видны отключённый клиент, список серверов, настройки, выбор приложений, правила маршрутизации, сетевой журнал и статистика. Главная и home-v150 совпадают побайтно. Для полного критерия остаются iOS, onboarding, импорт и подписки, успешное подключение, PIN, биометрия и ошибки.
 
 > Onboarding; импорт; подписки; серверы; подключение; настройки; PIN; биометрия; диагностика; Split Tunneling; Smart Routing; статистика; ошибки.
 
