@@ -516,6 +516,26 @@ Object.assign(EN, {
   "Не удалось объединить аккаунты": "Could not merge the accounts"
 });
 
+Object.assign(EN, {
+  "Переписка по обращению {id}": "Conversation for ticket {id}",
+  "Ответ в обращение #{id}": "Reply to ticket #{id}",
+  "Обращение объединено с #{id}. Вернитесь к списку и откройте итоговое обращение.": "This ticket was merged into #{id}. Return to the list and open that ticket."
+});
+
+Object.assign(UK, {
+  "Переписка по обращению {id}": "Листування за зверненням {id}",
+  "Ответ в обращение #{id}": "Відповідь на звернення №{id}",
+  "Обращение объединено с #{id}. Вернитесь к списку и откройте итоговое обращение.": "Це звернення об’єднано зі зверненням №{id}. Поверніться до списку та відкрийте його.",
+  "Загрузка переписки…": "Завантаження листування…",
+  "Ожидает ответа поддержки": "Очікує відповіді підтримки",
+  "Ответ получен": "Відповідь отримано",
+  "Вы": "Ви",
+  "Загрузить следующие сообщения": "Завантажити наступні повідомлення",
+  "Сообщение отправлено": "Повідомлення надіслано",
+  "Отправить сообщение": "Надіслати повідомлення",
+  "Ваш ответ снова откроет обращение. Переписка сохранится.": "Ваша відповідь знову відкриє звернення. Листування збережеться."
+});
+
 const TABLES: Record<Exclude<Lang, "ru">, Record<string, string>> = {en: EN, uk: UK};
 
 // BACKLOG A4 (v28.88.0): the owner's versions of the texts, from «Личный кабинет → Тексты кабинета» in the admin panel.
@@ -617,6 +637,7 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       current = walker.nextNode();
     }
     for (const node of nodes) {
+      if (node.parentElement?.closest("[translate]")?.getAttribute("translate") === "no") continue;
       const value = node.nodeValue ?? "";
       const extra = node as Text & {__i18nSource?: string};
       const source = sourceOf(value, extra.__i18nSource, lang);
