@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2883**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2884**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -347,6 +347,7 @@
 | [apps/user-cabinet/src/documents.test.tsx](../apps/user-cabinet/src/documents.test.tsx) | Приложения |
 | [apps/user-cabinet/src/feedback.tsx](../apps/user-cabinet/src/feedback.tsx) | Приложения |
 | [apps/user-cabinet/src/filter.tsx](../apps/user-cabinet/src/filter.tsx) | Приложения |
+| [apps/user-cabinet/src/freeze.test.tsx](../apps/user-cabinet/src/freeze.test.tsx) | Приложения |
 | [apps/user-cabinet/src/freeze.tsx](../apps/user-cabinet/src/freeze.tsx) | Приложения |
 | [apps/user-cabinet/src/giveaways.test.tsx](../apps/user-cabinet/src/giveaways.test.tsx) | Приложения |
 | [apps/user-cabinet/src/giveaways.tsx](../apps/user-cabinet/src/giveaways.tsx) | Приложения |
