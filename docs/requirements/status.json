@@ -5771,5 +5771,45 @@
       "docs/ACCESSIBILITY_AUDIT.md"
     ],
     "note": "Для кабинета проверены состояния списка и карточки розыгрыша, пагинация, локализованные результаты и фокус при валидации опроса. Остаются полная матрица маршрутов и ролей всех трёх продуктов, браузеры и устройства."
+  },
+  "REQ-QA-0009": {
+    "status": "PARTIAL",
+    "platforms": "Lucy Admin Web и веб-кабинет",
+    "evidence": [
+      "docs/screenshots/README.md",
+      "apps/lucy-admin/web/e2e/support-attachments.spec.ts",
+      "scripts/audit/check_screenshots.py"
+    ],
+    "note": "На тестовом VPS просмотрены реальные снимки: удаление вложения с клавиатуры на английском и повтор загрузки переписки на русском. Для кабинета в галерее есть мобильный экран подключения. Все продукты, модули и подразделы ещё предстоит визуально сверить."
+  },
+  "REQ-QA-0014": {
+    "status": "PARTIAL",
+    "platforms": "Lucy Admin Web",
+    "evidence": [
+      "docs/screenshots/README.md",
+      "apps/lucy-admin/web/e2e/support-attachments.spec.ts",
+      "scripts/audit/check_screenshots.py"
+    ],
+    "note": "Для обращений проверены доступное имя кнопки удаления, ограничение числа файлов, повтор загрузки после HTTP 503 и сохранение черновика. Для настроек есть снимки выбора языка и подсказки входа. Для остальных разделов нужны проверки действий и состояний на целевом выпуске."
+  },
+  "REQ-QA-0020": {
+    "status": "PARTIAL",
+    "platforms": "Lucy Admin Web и веб-кабинет",
+    "evidence": [
+      "docs/screenshots/README.md",
+      "apps/lucy-admin/web/e2e/support-attachments.spec.ts",
+      "scripts/audit/check_screenshots.py"
+    ],
+    "note": "В галерее есть кадры работающего приложения на 1280 × 720 и 390 × 844 с версией, коммитом и воспроизводимыми сценариями. Проверены блокировка отправки и сообщение об ошибке. Ещё нужны состояния загрузки и успеха и платформы из полного перечня."
+  },
+  "REQ-QA-0022": {
+    "status": "PARTIAL",
+    "platforms": "Lucy Admin Web и веб-кабинет",
+    "evidence": [
+      "docs/screenshots/README.md",
+      "apps/lucy-admin/web/e2e/support-attachments.spec.ts",
+      "scripts/audit/check_screenshots.py"
+    ],
+    "note": "Для пяти кадров кабинета и веб-панели опубликованы маршрут, размер, дата, версия и SHA, проверяемое действие, наблюдаемый результат и контрольная сумма. Полнота этих данных для остального каталога изображений ещё не подтверждена."
   }
 }
