@@ -8,6 +8,15 @@
 | [admin/language-menu.png](admin/language-menu.png) | Lucy Admin · / · 1280 × 720 | Администратор выбрал светлую тему и английский язык. Меню открыто повторно. English отмечен как текущий язык. | `15fcf17fe7d68fe52f0e2fd36236242f1bebe0d0d6fc3d64fb04c5610b2088a9` |
 | [admin/login-field-help.png](admin/login-field-help.png) | Lucy Admin · / · 390 × 844 | Фокус на поле Email показывает подсказку на русском. Тот же сценарий проверяет закрытие и повторный вызов касанием. | `cb761cdc37fce4bf4aa63431c3d009f51ec88706fde2f0169efa2ad1b4a37b88` |
 
+## Обращения клиентов в Lucy Admin Web
+
+Съёмка 11 декабря 2026 года, версия 21.5.1, [исходный коммит](https://github.com/booarkz-cpu/shop-by-boo/commit/a35877cd8ca4868027f07865eec8bad7ad735220). На изолированном тестовом VPS использовались Python 3.12.3, Node.js 24.19.0, Playwright 1.65.1 и Chrome for Testing 159.0.8154.6. Для входа использована тестовая база SQLite. Обращения, вложения и ответ HTTP 503 заданы в браузерном сценарии. Все четыре теста модуля прошли за 15,2 с, код завершения 0.
+
+| Снимок | Поверхность, маршрут и размер | Действие и результат | SHA-256 |
+|---|---|---|---|
+| [support/attachment-keyboard.png](support/attachment-keyboard.png) | Lucy Admin Web · / · 1280 × 720 | После переключения на English фокус находится на кнопке удаления 3.txt. Отправка четырёх вложений заблокирована. Далее Enter удаляет третье вложение, и тест проверяет отправку оставшихся трёх. | `e43df25cfee6d8628350d499288c2a8142441c23a28a47feca918468148d94df` |
+| [support/retry-page-mobile.png](support/retry-page-mobile.png) | Lucy Admin Web · / · 390 × 844 | При ошибке загрузки третьей страницы видны «Повторить загрузку» и ранее полученная история. После нажатия тест сверяет порядок всех трёх сообщений и сохранность текста «Черновик ответа». | `801fce9438c92d8da95a3401c3c96bb674410a129ce53a2d2703e5e0b754516e` |
+
 ## Воспроизведение
 
 Из корня репозитория подготовьте Python-окружение backend и соберите интерфейсы. Тестовый сервер Playwright создаст отдельную временную базу и удалит её по завершении. Для системного Chromium укажите путь в `E2E_CHROMIUM_PATH`. По умолчанию используется Chromium из Playwright.
@@ -23,6 +32,7 @@ export PASSKEY_TEST_PYTHON="$(command -v python)"
 cd apps/lucy-admin/web
 npx playwright install chromium
 npx playwright test cabinet-design.spec.ts preferences-help.spec.ts --grep "mobile cabinet|theme and language menus|field help opens" --reporter=line
+npx playwright test support-attachments.spec.ts --reporter=line
 ```
 
-Локальный прогон завершился с кодом 0: три сценария прошли. Снимки сохранены в момент, когда браузер проверил ожидаемое состояние.
+В прогоне 10 декабря три сценария кабинета и настроек прошли с кодом 0. Снимки сохранены в момент, когда браузер проверил ожидаемое состояние.

@@ -1,14 +1,15 @@
 import {expect, test} from '@playwright/test';
+import {captureDocumentation} from './documentation-capture';
 
 test('admin can send a recovered draft only after removing excess files', async ({page}) => {
-  const ticket = {id: 42, subject: 'Проверка вложений', user_id: 1, status: 'open'};
+  const ticket = {id: 42, subject: 'Решено', user_id: 1, status: 'open'};
   const files = Array.from({length: 4}, (_, i) => ({id: i + 1, name: String(i + 1) + '.txt', size: 12}));
   const replies: unknown[] = [];
   const tickets = '**/api/admin/support/tickets';
   await page.route(tickets, route => route.fulfill({json: [ticket]}));
   await page.route(tickets + '/42/messages', route => route.fulfill({json: {messages: [], next_cursor: null, status: 'open'}}));
   await page.route(tickets + '/42/attachments/drafts', route => route.fulfill({json: files}));
-  await page.route('**/api/admin/support/attachments/1', route => route.fulfill({json: {ok: true}}));
+  await page.route('**/api/admin/support/attachments/3', route => route.fulfill({json: {ok: true}}));
   await page.route(tickets + '/42/reply', route => {
     replies.push(route.request().postDataJSON());
     return route.fulfill({json: {ok: true}});
@@ -27,10 +28,22 @@ test('admin can send a recovered draft only after removing excess files', async 
   const submit = page.getByRole('button', {name: 'Отправить ответ'});
   await expect(submit).toBeDisabled();
   await reply.evaluate(input => input.closest('form')!.requestSubmit());
-  await page.getByRole('button', {name: 'Убрать из сообщения'}).first().click();
-  await expect(submit).toBeEnabled();
-  await submit.click();
-  await expect.poll(() => replies).toEqual([{reply: 'Проверено', attachment_ids: [2, 3, 4]}]);
+  await expect(page.getByRole('button', {name: 'Убрать из сообщения 3.txt', exact: true})).toBeVisible();
+  await page.getByRole('button', {name: 'Выбрать язык', exact: true}).click();
+  await page.getByRole('menuitemradio', {name: 'English', exact: true}).click();
+  await expect(page.getByRole('heading', {name: '#42 · Решено'})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Draft reply with AI'})).toBeVisible();
+  await expect(page.getByText('Merge or split ticket', {exact: true})).toBeVisible();
+  await expect(page.getByRole('textbox', {name: 'Reply', exact: true})).toHaveValue('Проверено');
+  const remove = page.getByRole('button', {name: 'Remove from message 3.txt', exact: true});
+  await remove.focus();
+  await expect(remove).toBeFocused();
+  await captureDocumentation(page, 'support/attachment-keyboard.png');
+  await page.keyboard.press('Enter');
+  const send = page.getByRole('button', {name: 'Send reply', exact: true});
+  await expect(send).toBeEnabled();
+  await send.click();
+  await expect.poll(() => replies).toEqual([{reply: 'Проверено', attachment_ids: [1, 2, 4]}]);
 });
 
 test('retrying a later support page preserves messages and the unsent reply', async ({page}) => {
@@ -62,7 +75,12 @@ test('retrying a later support page preserves messages and the unsent reply', as
   await more.click();
   await expect(page.getByText('Страница 2', {exact: true}).first()).toBeVisible();
   await more.click();
-  await page.getByRole('button', {name: 'Повторить загрузку'}).click();
+  const retry = page.getByRole('button', {name: 'Повторить загрузку'});
+  await page.setViewportSize({width: 390, height: 844});
+  await retry.scrollIntoViewIfNeeded();
+  await expect(retry).toBeVisible();
+  await captureDocumentation(page, 'support/retry-page-mobile.png');
+  await retry.click();
   await expect(page.locator('.support-message p')).toHaveText(['Страница 1', 'Страница 2', 'Страница 3']);
   await expect(reply).toHaveValue('Черновик ответа');
   expect(cursors).toEqual([null, '1', '2', '2']);

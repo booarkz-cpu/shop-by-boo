@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "docs/SCREENSHOT_COVERAGE.md"
 GROUPS = (
     ("Lucy Admin Web · проверенные настройки", "docs/screenshots/admin/*.png", "apps/lucy-admin/web/e2e/preferences-help.spec.ts"),
+    ("Lucy Admin Web · обращения клиентов", "docs/screenshots/support/*.png", "apps/lucy-admin/web/e2e/support-attachments.spec.ts"),
     ("Кабинет · инструкции для устройств", "docs/screenshots/cabinet/*.png", "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"),
     ("Lucy Admin Web", "screenshots/admin_panel/**/*.png", "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"),
     ("Кабинет", "screenshots/storefront_user/*.png", "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"),
