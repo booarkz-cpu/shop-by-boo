@@ -127,6 +127,30 @@ test('partner can recover the balance with the keyboard after a confirmed withdr
   expect(reads).toBe(3);
 });
 
+test('partner history follows the selected language and preserves issued references', async ({page}) => {
+  await page.route('**/api/me/partner', route => route.fulfill({json: {
+    name: 'Сумма', balance: '75.00', currency: 'RUB', commission_percent: 5, enabled: true,
+    link: 'https://example.test/partner',
+    commissions: [{id: 1, amount: '5.00', currency: 'RUB', percent: 5, created_at: '2026-12-01T10:00:00Z', status: 'reversed'}],
+    withdrawals: [{id: 2, amount: '25.00', currency: 'RUB', status: 'paid', reference: 'Реквизиты'}],
+  }}));
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Партнёрский кабинет/}).click();
+  for (const [locale, title, reversed, paid] of [
+    ['ru', 'Партнёрский кабинет', 'Отменено возвратом', 'Выплачена'],
+    ['en', 'Partner dashboard', 'Reversed by refund', 'Paid'],
+    ['uk', 'Партнерський кабінет', 'Скасовано через повернення коштів', 'Виплачено'],
+  ]) {
+    if (locale !== 'ru') await page.locator('.lang-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    const region = page.getByRole('region', {name: title, exact: true});
+    await expect(region.getByRole('heading', {name: 'Сумма', exact: true})).toBeVisible();
+    await expect(region.getByRole('cell', {name: reversed, exact: true})).toBeVisible();
+    await expect(region.getByRole('cell', {name: paid, exact: true})).toBeVisible();
+    await expect(region.getByRole('cell', {name: 'Реквизиты', exact: true})).toBeVisible();
+  }
+});
+
 test('profile can be renamed from the security section', async ({page}) => {
   await signIn(page);
   await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Безопасность/}).click();
