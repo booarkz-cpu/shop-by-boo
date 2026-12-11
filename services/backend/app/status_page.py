@@ -252,24 +252,33 @@ async def my_subscription(request: Request, db: AsyncSession = Depends(get_db)):
     return {"subscribed": bool(on), "page": f"{settings.webhook_base_url.rstrip('/')}/status" if settings.webhook_base_url else "/status"}
 
 
+async def set_subscription(db: AsyncSession, user_id: int, subscribed: bool):
+    from .models import StatusSubscriber
+    if subscribed:
+        if db.get_bind().dialect.name == "sqlite":
+            from sqlalchemy.dialects.sqlite import insert
+        else:
+            from sqlalchemy.dialects.postgresql import insert
+        statement = insert(StatusSubscriber).values(user_id=user_id)
+        await db.execute(statement.on_conflict_do_nothing(index_elements=[StatusSubscriber.user_id]))
+    else:
+        await db.execute(delete(StatusSubscriber).where(StatusSubscriber.user_id == user_id))
+    await db.commit()
+
+
 @router.post("/api/me/status/subscription")
 async def subscribe(request: Request, db: AsyncSession = Depends(get_db)):
     from . import main as shop
-    from .models import StatusSubscriber
     user = await shop.user_from_token(request, db)
-    if not await db.scalar(select(StatusSubscriber.id).where(StatusSubscriber.user_id == user.id)):
-        db.add(StatusSubscriber(user_id=user.id))
-        await db.commit()
+    await set_subscription(db, user.id, True)
     return {"subscribed": True}
 
 
 @router.delete("/api/me/status/subscription")
 async def unsubscribe(request: Request, db: AsyncSession = Depends(get_db)):
     from . import main as shop
-    from .models import StatusSubscriber
     user = await shop.user_from_token(request, db)
-    await db.execute(delete(StatusSubscriber).where(StatusSubscriber.user_id == user.id))
-    await db.commit()
+    await set_subscription(db, user.id, False)
     return {"subscribed": False}
 
 

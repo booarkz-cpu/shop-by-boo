@@ -92,7 +92,24 @@ Sign in to Lucy Admin at the printed address and enable two-factor authenticatio
 cd /opt/vpn-shop && sudo bash scripts/backup.sh
 ```
 
-Store the `.vpb` bundle and its `.sha256` file off the server. Keep the password separately. Record the installed tag and full commit, or the installation archive’s SHA-256. Then run the updater with the published tag you want to install.
+On Android, open a second Termux session and run `pkg install openssh coreutils`. Installation and updates run on the VPS over SSH. Run the commands below on the phone to copy the backup. Replace the example IP with your VPS address and `shop-TIMESTAMP-RANDOM.vpb` with the exact filename printed by `backup.sh`. This example uses the default backup directory on the server.
+
+```bash
+server=203.0.113.10
+bundle=shop-TIMESTAMP-RANDOM.vpb
+(
+  set -eu
+  umask 077
+  destination=$(mktemp -d "$HOME/shop-backup.XXXXXXXX")
+  cd "$destination"
+  scp "root@$server:/var/backups/vpn-shop/$bundle" .
+  scp "root@$server:/var/backups/vpn-shop/$bundle.sha256" .
+  LC_ALL=C sha256sum -c -- "$bundle.sha256"
+  printf '%s\n' "$destination/$bundle"
+)
+```
+
+The checksum command prints the archive name followed by `OK`. The last line shows the full path in the Termux home directory. If any command fails, keep the originals on the VPS, check the filename and repeat the transfer. Store the password separately. Record the installed tag and full commit, or the installation archive’s SHA-256. Then run the updater on the VPS with the published tag you want to install.
 
 ```bash
 cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github.sh

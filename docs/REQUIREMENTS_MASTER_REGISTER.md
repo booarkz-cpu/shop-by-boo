@@ -1745,7 +1745,7 @@
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.2. Подписки и entitlement (строка 2211). Продукт: Магазин.
 - Доказательство: `services/backend/app/lucy_plans.py`; `services/backend/app/remnawave.py`; `tests/test_remnawave_contract.py`; `tests/test_cabinet_stage8.py`; `services/backend/app/subscription_commerce.py`; `tests/test_subscription_commerce.py`; `scripts/ci/remnawave-live.sh`.
-- Примечание: На SHA 31af8b2fb10a27b004787aadbf856bbfbdd8a1c4 сценарий test_live_plan_device_limit_matches_cabinet_after_purchase_and_refund прошёл на временной панели Remnawave 3.4.11 для sqlite-four-devices и sqlite-panel-default. После смены тарифа кабинет и панель показали соответственно 4 или null (настройка панели), после тестового возврата оба показали исходные 2 устройства. Дополнительный трафик сохраняет политику устройств. В задании panel прошли 14 тестов за 21,65 с, код 0. Протокол: https://github.com/booarkz-cpu/shop-by-boo/actions/runs/48736329269/job/149817558279
+- Примечание: На стенде Remnawave 3.4.11 магазин оформил покупку и возврат тестовых тарифов через штатную выдачу. Чтение из панели и из каталога кабинета подтвердило оба перехода: 2 → 4 → 2 и 2 → настройка панели по умолчанию → 2. Проверен коммит 31af8b2fb10a27b004787aadbf856bbfbdd8a1c4, задание panel 149817558279: 14 тестов прошли. При пополнении трафика магазин сохраняет политику устройств.
 
 > - Изменение числа устройств должно отражаться в Remnawave и пользовательском кабинете согласованно.
 
@@ -1768,8 +1768,8 @@
 ### REQ-SHOP-0026 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2217). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`.
-- Примечание: Покупка и выдача идемпотентны на стороне API. Отдельного теста повторной доставки одной команды или нажатия нет.
+- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `services/backend/app/status_page.py`; `tests/test_status_and_regional_pricing.py`.
+- Примечание: Повторная доставка кнопки подписки на оповещения о сбоях одновременно с запросом из кабинета проверена на SQLite и PostgreSQL. Оба нажатия подтверждаются, подписка создаётся один раз, повторное отключение безопасно. Для остальных команд и кнопок нужна отдельная проверка.
 
 > - Поддерживать идемпотентную обработку команд и callback queries.
 
