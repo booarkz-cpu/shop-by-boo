@@ -2,7 +2,8 @@ import React from "react";
 import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn, restoreAllMocks} from "@vitest/spy";
-import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
+import {LangProvider} from "./i18n";
 import {FeedbackPrompt} from "./feedback";
 import {Workspace} from "./workspace";
 afterEach(()=>{cleanup();restoreAllMocks()});
@@ -75,3 +76,32 @@ it("keeps a failed rating editable and prevents extra submissions through the re
   } finally { finishRefresh(); }
   await waitFor(() => expect(other.disabled).to.equal(false));
 });
+
+for (const [locale, ticketTitle, npsTitle, scale, five] of [
+  ["ru", "Оцените ответ по обращению #", "Порекомендуете нас другу?", "0 — точно нет, 10 — обязательно.", "Оценка 5 из 5"],
+  ["en", "Rate the reply to ticket #", "Would you recommend us to a friend?", "0 means definitely not, 10 means definitely yes.", "Rating 5 out of 5"],
+  ["uk", "Оцініть відповідь на звернення №", "Чи порекомендуєте ви нас другу?", "0 — точно ні, 10 — обов’язково.", "Оцінка 5 з 5"],
+]) {
+  it("distinguishes two support rating scales and the recommendation scale in " + locale, async () => {
+    localStorage.setItem("rw_lang", locale);
+    try {
+      const snapshot = {tickets: [{id: 42, subject: "Email"}, {id: 47, subject: "VPN"}], nps: true};
+      const request = fn(async (_path: string, opts?: RequestInit) => opts?.method === "POST" ? {} : snapshot);
+      render(<LangProvider><FeedbackPrompt request={request}/></LangProvider>);
+      const first = await screen.findByRole("group", {name: ticketTitle + "42", description: "Email"});
+      const second = screen.getByRole("group", {name: ticketTitle + "47", description: "VPN"});
+      const nps = screen.getByRole("group", {name: npsTitle, description: scale});
+      expect(within(first).getAllByRole("button")).to.have.lengthOf(5);
+      expect(within(second).getAllByRole("button")).to.have.lengthOf(5);
+      expect(within(nps).getAllByRole("button")).to.have.lengthOf(11);
+      fireEvent.click(within(second).getByRole("button", {name: five}));
+      await screen.findByRole("status");
+      const posts = request.mock.calls.filter(([, opts]) => opts?.method === "POST");
+      expect(posts).to.have.lengthOf(1);
+      expect(posts[0][0]).to.equal("/api/me/feedback/csat");
+      expect(JSON.parse(String(posts[0][1]?.body))).to.deep.equal({ticket_id: 47, score: 5, comment: ""});
+    } finally {
+      localStorage.removeItem("rw_lang");
+    }
+  });
+}
