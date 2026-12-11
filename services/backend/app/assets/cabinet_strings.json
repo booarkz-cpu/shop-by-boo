@@ -11,6 +11,10 @@
   "en": "2. Review the code in the primary account",
   "uk": ""
  },
+ "Idempotency-Key обязателен": {
+  "en": "The order request is missing its retry key",
+  "uk": "У запиті замовлення відсутній ключ повторної спроби"
+ },
  "QR-код вашей подписки": {
   "en": "Your subscription QR code",
   "uk": "QR-код вашої підписки"
@@ -79,6 +83,10 @@
   "en": "Wallet balance",
   "uk": "Баланс гаманця"
  },
+ "Баланс:": {
+  "en": "Balance:",
+  "uk": "Баланс:"
+ },
  "Без награды": {
   "en": "No prize",
   "uk": "Без винагороди"
@@ -131,6 +139,14 @@
   "en": "Attachments · PNG, JPEG, PDF, TXT · up to 2 MB",
   "uk": "Вкладення · PNG, JPEG, PDF, TXT · до 2 МБ"
  },
+ "Возврат проверяется": {
+  "en": "Refund under review",
+  "uk": "Повернення перевіряється"
+ },
+ "Возвращено": {
+  "en": "Refunded",
+  "uk": "Повернено"
+ },
  "Войти": {
   "en": "Sign in",
   "uk": "Увійти"
@@ -179,9 +195,17 @@
   "en": "You have entered",
   "uk": "Ви берете участь"
  },
+ "Выберите изменение": {
+  "en": "Choose a change",
+  "uk": "Виберіть зміну"
+ },
  "Выберите один вариант": {
   "en": "Select one option.",
   "uk": "Виберіть один варіант."
+ },
+ "Выберите опции конструктора": {
+  "en": "Select the custom plan options",
+  "uk": "Виберіть параметри конструктора"
  },
  "Выберите сервер и включите соединение. Обновляйте подписку в клиенте после продления.": {
   "en": "Choose a server and connect. Refresh the subscription in your app after renewal.",
@@ -199,6 +223,14 @@
   "en": "Choose a plan and payment method",
   "uk": "Виберіть тариф і спосіб оплати"
  },
+ "Выбрана": {
+  "en": "Selected",
+  "uk": "Вибрано"
+ },
+ "Выбрать подписку": {
+  "en": "Select subscription",
+  "uk": "Вибрати підписку"
+ },
  "Выдан": {
   "en": "Access granted",
   "uk": ""
@@ -211,6 +243,14 @@
   "en": "Sign out everywhere",
   "uk": ""
  },
+ "Выполнено": {
+  "en": "Completed",
+  "uk": "Виконано"
+ },
+ "ГБ": {
+  "en": "GB",
+  "uk": "ГБ"
+ },
  "ГБ трафика": {
   "en": "GB of traffic",
   "uk": "ГБ трафіку"
@@ -222,6 +262,10 @@
  "Готов к передаче": {
   "en": "Ready to share",
   "uk": ""
+ },
+ "Действует до {date}": {
+  "en": "Valid until {date}",
+  "uk": "Діє до {date}"
  },
  "Для Android и iOS есть отдельные приложения магазина.": {
   "en": "Separate shop apps are available for Android and iOS.",
@@ -291,6 +335,14 @@
   "en": "Loading…",
   "uk": "Завантаження…"
  },
+ "Заказ принят. Его статус показан ниже.": {
+  "en": "Order accepted. Its status is shown below.",
+  "uk": "Замовлення прийнято. Його статус показано нижче."
+ },
+ "Заказ №{id}": {
+  "en": "Order #{id}",
+  "uk": "Замовлення №{id}"
+ },
  "Закрыть переписку": {
   "en": "Close conversation",
   "uk": ""
@@ -323,6 +375,10 @@
   "en": "Expires",
   "uk": "Спливає"
  },
+ "Истекла": {
+  "en": "Expired",
+  "uk": "Термін минув"
+ },
  "История входов": {
   "en": "Sign-in history",
   "uk": ""
@@ -334,6 +390,10 @@
  "Исходный аккаунт": {
   "en": "Source account",
   "uk": ""
+ },
+ "К оплате:": {
+  "en": "Amount due:",
+  "uk": "До сплати:"
  },
  "К сообщению можно прикрепить до трёх файлов": {
   "en": "You can attach up to three files to a message.",
@@ -347,6 +407,10 @@
   "en": "KB",
   "uk": "КБ"
  },
+ "Каждая подписка имеет свой срок, лимиты и ссылку подключения. Выбранная используется в подключении, устройствах и автопродлении. Для отдельной покупки откройте «Тарифы» и выберите «Новая подписка».": {
+  "en": "Each subscription has its own end date, limits and connection link. The selected subscription is used for connections, devices and auto-renewal. To buy a separate subscription, open Plans and choose New subscription.",
+  "uk": "Кожна підписка має власну дату завершення, ліміти й посилання для підключення. Обрана підписка використовується для підключення, пристроїв та автоматичного продовження. Щоб придбати окрему підписку, відкрийте тарифи й виберіть нову підписку."
+ },
  "Клиент": {
   "en": "Customer",
   "uk": ""
@@ -358,6 +422,10 @@
  "Клиенты не найдены": {
   "en": "No customers found",
   "uk": ""
+ },
+ "Ключ уже использован другим заказом": {
+  "en": "The retry key was used for another order",
+  "uk": "Ключ повторної спроби вже використано для іншого замовлення"
  },
  "Ключи доступа": {
   "en": "Passkeys",
@@ -415,6 +483,10 @@
   "en": "Buy as a gift",
   "uk": ""
  },
+ "Лимит устройств по настройке сервиса": {
+  "en": "Device limit set by the service",
+  "uk": "Ліміт пристроїв визначає сервіс"
+ },
  "Лимит участников": {
   "en": "Entry limit reached",
   "uk": "Досягнуто ліміту учасників"
@@ -443,6 +515,10 @@
   "en": "My gifts",
   "uk": ""
  },
+ "Мои подписки": {
+  "en": "My subscriptions",
+  "uk": "Мої підписки"
+ },
  "Моя подписка": {
   "en": "My subscription",
   "uk": ""
@@ -462,6 +538,10 @@
  "Награду определяет сервер. Повтор запроса возвращает тот же результат.": {
   "en": "The server determines the reward. Retrying returns the same result.",
   "uk": "Винагороду визначає сервер. Повторний запит повертає той самий результат."
+ },
+ "Название подписки №{id}": {
+  "en": "Name of subscription #{id}",
+  "uk": "Назва підписки №{id}"
  },
  "Найти": {
   "en": "Search",
@@ -503,6 +583,10 @@
   "en": "Could not merge the accounts",
   "uk": ""
  },
+ "Не удалось проверить использованный трафик": {
+  "en": "Could not check data usage",
+  "uk": "Не вдалося перевірити використаний трафік"
+ },
  "Не удалось проверить объединение": {
   "en": "Could not validate the merge",
   "uk": ""
@@ -518,6 +602,10 @@
  "Неактивна": {
   "en": "Inactive",
   "uk": "Неактивна"
+ },
+ "Недостаточно средств в кошельке": {
+  "en": "Insufficient wallet funds",
+  "uk": "Недостатньо коштів у гаманці"
  },
  "Неизвестно": {
   "en": "Unknown",
@@ -543,6 +631,18 @@
   "en": "New support request",
   "uk": ""
  },
+ "Новые условия": {
+  "en": "New terms",
+  "uk": "Нові умови"
+ },
+ "Новый лимит меньше уже использованного трафика": {
+  "en": "The new allowance is lower than the data already used",
+  "uk": "Новий ліміт менший за вже використаний трафік"
+ },
+ "Нужна действующая подписка с конечным сроком": {
+  "en": "An active subscription with an end date is required",
+  "uk": "Потрібна активна підписка з датою завершення"
+ },
  "Обзор": {
   "en": "Overview",
   "uk": "Огляд"
@@ -554,6 +654,10 @@
  "Обновить результаты": {
   "en": "Refresh results",
   "uk": "Оновити результати"
+ },
+ "Обновить статус заказов": {
+  "en": "Refresh order status",
+  "uk": "Оновити статус замовлень"
  },
  "Обращение объединено с #{id}. Вернитесь к списку и откройте итоговое обращение.": {
   "en": "This ticket was merged into #{id}. Return to the list and open that ticket.",
@@ -591,6 +695,14 @@
   "en": "Awaiting access",
   "uk": ""
  },
+ "Ожидает обработки": {
+  "en": "Queued",
+  "uk": "Очікує на обробку"
+ },
+ "Ожидает оплаты или выдачи": {
+  "en": "Awaiting payment or activation",
+  "uk": "Очікує на оплату або активацію"
+ },
  "Ожидает ответа поддержки": {
   "en": "Waiting for support",
   "uk": "Очікує відповіді підтримки"
@@ -602,6 +714,14 @@
  "Операции кошелька": {
   "en": "Wallet transactions",
   "uk": ""
+ },
+ "Операция отклонена системой защиты": {
+  "en": "The security check declined this order",
+  "uk": "Система захисту відхилила замовлення"
+ },
+ "Оплата с кошелька. Срок подписки сохраняется. При смене тарифа оплачивается разница за оставшиеся дни; снижение стоимости не зачисляет деньги на баланс.": {
+  "en": "Pay from your wallet. Your subscription end date stays the same. You pay the difference for the remaining days. Switching to a cheaper plan does not add money to your wallet.",
+  "uk": "Оплата з гаманця. Дата завершення підписки залишається тією самою. Ви сплачуєте різницю за решту днів. Перехід на дешевший тариф не поповнює баланс."
  },
  "Оплатить": {
   "en": "Pay",
@@ -727,6 +847,18 @@
   "en": "Access delivery failed",
   "uk": ""
  },
+ "Пакет трафика недоступен": {
+  "en": "This data package is unavailable",
+  "uk": "Цей пакет трафіку недоступний"
+ },
+ "Панель вернула некорректный трафик": {
+  "en": "The panel reported invalid data usage",
+  "uk": "Панель надала некоректні дані про використаний трафік"
+ },
+ "Панель не вернула использованный трафик": {
+  "en": "The panel did not report data usage",
+  "uk": "Панель не надала даних про використаний трафік"
+ },
  "Пароль": {
   "en": "Password",
   "uk": "Пароль"
@@ -754,6 +886,10 @@
  "Победителей: не более {count}. Награда каждому: {amount} {currency}. После окончания оператор проведёт один розыгрыш среди доступных аккаунтов.": {
   "en": "Up to {count} winners. Each receives {amount} {currency}. After entries close, the operator holds one draw among eligible accounts.",
   "uk": "Переможців: до {count}. Винагорода кожному: {amount} {currency}. Після завершення оператор проведе один розіграш серед учасників, які відповідають умовам."
+ },
+ "Повтор обработки ожидается": {
+  "en": "Awaiting another processing attempt",
+  "uk": "Очікується повторна обробка"
  },
  "Повторить загрузку": {
   "en": "Retry",
@@ -795,6 +931,18 @@
   "en": "Your subscription and balances",
   "uk": "Підписка та баланси вашого акаунта"
  },
+ "Подписка не найдена": {
+  "en": "Subscription not found",
+  "uk": "Підписку не знайдено"
+ },
+ "Подписка уже истекла": {
+  "en": "Your subscription has expired",
+  "uk": "Термін підписки минув"
+ },
+ "Подтвердить с кошелька": {
+  "en": "Confirm wallet payment",
+  "uk": "Підтвердити оплату з гаманця"
+ },
  "Показать": {
   "en": "Show",
   "uk": ""
@@ -835,6 +983,10 @@
   "en": "Apps",
   "uk": "Застосунки"
  },
+ "Применяется": {
+  "en": "Applying",
+  "uk": "Застосовується"
+ },
  "Пробный период": {
   "en": "Trial",
   "uk": "Пробний період"
@@ -859,6 +1011,10 @@
   "en": "Try the connection before buying a subscription.",
   "uk": "Перевірте підключення перед покупкою підписки."
  },
+ "Продажи временно отключены": {
+  "en": "Purchases are temporarily unavailable",
+  "uk": "Покупки тимчасово недоступні"
+ },
  "Промокод": {
   "en": "Promo code",
   "uk": "Промокод"
@@ -870,6 +1026,22 @@
  "Разделы кабинета": {
   "en": "Account sections",
   "uk": "Розділи кабінету"
+ },
+ "Рассчитать доплату": {
+  "en": "Calculate additional charge",
+  "uk": "Розрахувати доплату"
+ },
+ "Расчёт действителен до {time}. При потере ответа повторите этот заказ.": {
+  "en": "This quote is valid until {time}. If you lose the response, retry this order.",
+  "uk": "Розрахунок дійсний до {time}. Якщо відповідь втрачено, повторіть це замовлення."
+ },
+ "Расчёт истёк; запросите новый": {
+  "en": "This quote expired. Request a new one.",
+  "uk": "Термін розрахунку минув. Запитайте новий."
+ },
+ "Расчёт не найден": {
+  "en": "Quote not found",
+  "uk": "Розрахунок не знайдено"
  },
  "Регистрация": {
   "en": "Sign up",
@@ -971,13 +1143,25 @@
   "en": "Starts soon",
   "uk": "Скоро почнеться"
  },
+ "Смена тарифа и дополнительный трафик": {
+  "en": "Change plan or add data",
+  "uk": "Зміна тарифу й додатковий трафік"
+ },
  "Сменить язык": {
   "en": "Change language",
   "uk": "Змінити мову"
  },
+ "Сначала отключите лишние устройства": {
+  "en": "Disconnect extra devices first",
+  "uk": "Спочатку відключіть зайві пристрої"
+ },
  "Сначала подтвердите email": {
   "en": "Verify your email before entering.",
   "uk": "Підтвердьте електронну адресу, щоб взяти участь."
+ },
+ "Сначала пополните кошелёк.": {
+  "en": "Top up your wallet first.",
+  "uk": "Спочатку поповніть гаманець."
  },
  "Сначала создайте код в аккаунте, данные которого нужно перенести. Затем войдите в основной аккаунт, вставьте код и проверьте план переноса. Запись выполняется только после подтверждения обеих сторон.": {
   "en": "First create a code in the account whose data you want to transfer. Then sign in to the primary account, paste the code, and review the transfer plan. Nothing is written until both sides are confirmed.",
@@ -1019,6 +1203,10 @@
   "en": "Save",
   "uk": "Зберегти"
  },
+ "Сохранить название": {
+  "en": "Save name",
+  "uk": "Зберегти назву"
+ },
  "Спасибо за оценку!": {
   "en": "Thank you for your rating!",
   "uk": "Дякуємо за оцінку!"
@@ -1042,6 +1230,10 @@
  "Срок": {
   "en": "Duration",
   "uk": "Термін"
+ },
+ "Срок не назначен": {
+  "en": "No end date set",
+  "uk": "Дату завершення не встановлено"
  },
  "Срок, дни": {
   "en": "Duration, days",
@@ -1079,6 +1271,14 @@
   "en": "Plan",
   "uk": "Тариф"
  },
+ "Тариф недоступен": {
+  "en": "This plan is unavailable",
+  "uk": "Цей тариф недоступний"
+ },
+ "Тариф №{id}": {
+  "en": "Plan #{id}",
+  "uk": "Тариф №{id}"
+ },
  "Тарифы": {
   "en": "Plans",
   "uk": "Тарифи"
@@ -1111,6 +1311,10 @@
   "en": "Traffic, GB",
   "uk": "Трафік, ГБ"
  },
+ "У подписки безлимитный трафик": {
+  "en": "Your subscription already includes unlimited data",
+  "uk": "Ваша підписка вже має необмежений трафік"
+ },
  "Убрать из сообщения": {
   "en": "Remove from message",
   "uk": "Прибрати з повідомлення"
@@ -1127,6 +1331,10 @@
   "en": "Already have an account? Sign in",
   "uk": "Вже є акаунт? Увійти"
  },
+ "Укажите название": {
+  "en": "Enter a name",
+  "uk": "Вкажіть назву"
+ },
  "Управляйте подпиской, тарифами и подключением": {
   "en": "Manage your subscription, plans and connection",
   "uk": "Керуйте підпискою, тарифами та підключенням"
@@ -1134,6 +1342,10 @@
  "Условия": {
   "en": "Requirements",
   "uk": "Умови"
+ },
+ "Условия подписки изменились; запросите новый расчёт": {
+  "en": "Your subscription terms changed. Request a new quote.",
+  "uk": "Умови підписки змінилися. Запитайте новий розрахунок."
  },
  "Установите клиент для Linux, импортируйте ссылку подписки через конфиг или URI.": {
   "en": "Install a Linux VPN client and import the subscription URL via config or URI.",
@@ -1210,6 +1422,10 @@
  "Электронная почта": {
   "en": "Email",
   "uk": "Електронна пошта"
+ },
+ "Эти условия уже применены": {
+  "en": "These terms already apply",
+  "uk": "Ці умови вже діють"
  },
  "Я проверил план и подтверждаю необратимый перенос данных в текущий аккаунт.": {
   "en": "I reviewed the plan and confirm the irreversible transfer into the current account.",
