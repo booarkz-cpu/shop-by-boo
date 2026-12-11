@@ -4,6 +4,7 @@ export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
   "Загрузка чеков…": "Loading receipts…",
+  "Чеков пока нет.": "No receipts yet.",
   "Не удалось загрузить чеки.": "Could not load receipts.",
   "Чеки": "Receipts",
   "возврат": "refund",
@@ -276,6 +277,7 @@ export const EN: Record<string, string> = {
 
 export const UK: Record<string, string> = {
   "Загрузка чеков…": "Завантаження чеків…",
+  "Чеков пока нет.": "Чеків поки немає.",
   "Не удалось загрузить чеки.": "Не вдалося завантажити чеки.",
   "Чеки": "Чеки",
   "возврат": "повернення",
