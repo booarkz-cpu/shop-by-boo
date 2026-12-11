@@ -97,7 +97,7 @@ def nps_rows(wave: str) -> list[list[tuple[str, str]]]:
 
 
 async def record(db: AsyncSession, user_id: int, kind: str, score: int, *, ticket_id: int | None = None, wave: str | None = None,
-                 comment: str = "", alert=None) -> dict:
+                 comment: str = "", alert=None, include_change: bool = False) -> dict:
     """Store one rating (a repeat only updates the comment or the score of the same ticket or wave)."""
     from .models import FeedbackRating, SupportTicket
     if kind == "csat":
@@ -106,23 +106,35 @@ async def record(db: AsyncSession, user_id: int, kind: str, score: int, *, ticke
         ticket = await db.get(SupportTicket, ticket_id) if ticket_id else None
         if not ticket or ticket.user_id != user_id:
             raise HTTPException(404, "Обращение не найдено")
-        row = await db.scalar(select(FeedbackRating).where(FeedbackRating.kind == "csat", FeedbackRating.ticket_id == ticket_id))
+        key = {"kind": kind, "ticket_id": ticket_id}
         operator = await operator_of(db, ticket_id)
     else:
         if not 0 <= score <= 10:
             raise HTTPException(400, "Оценка — от 0 до 10")
         cfg = await load(db)
         wave = wave or period(datetime.utcnow(), int(cfg["nps_interval_days"]))
-        row = await db.scalar(select(FeedbackRating).where(FeedbackRating.kind == "nps", FeedbackRating.user_id == user_id, FeedbackRating.period == wave))
+        key = {"kind": kind, "user_id": user_id, "period": wave}
         operator = None
-    if row:
-        row.score = score
-        row.comment = (comment or row.comment or "")[:1000] or None
+
+    if db.get_bind().dialect.name == "sqlite":
+        from sqlalchemy.dialects.sqlite import insert
     else:
-        row = FeedbackRating(user_id=user_id, kind=kind, ticket_id=ticket_id, period=wave, operator=operator, score=score, comment=comment[:1000] or None)
-        db.add(row)
+        from sqlalchemy.dialects.postgresql import insert
+    comment = comment[:1000]
+    changes = {"score": score}
+    different = FeedbackRating.score != score
+    if comment:
+        changes["comment"] = comment
+        different = different | FeedbackRating.comment.is_distinct_from(comment)
+    statement = insert(FeedbackRating).values(
+        user_id=user_id, kind=kind, ticket_id=ticket_id, period=wave, operator=operator, score=score, comment=comment or None,
+    )
+    statement = statement.on_conflict_do_update(index_elements=list(key), set_=changes, where=different)
+    row = await db.scalar(statement.returning(FeedbackRating), execution_options={"populate_existing": True})
+    changed = row is not None
+    rating_id = row.id if row is not None else await db.scalar(select(FeedbackRating.id).filter_by(**key))
     await db.commit()
-    if kind == "csat" and score <= 2:
+    if changed and kind == "csat" and score <= 2:
         if alert is None:
             from .ops_alerts import send as alert
         try:
@@ -130,7 +142,10 @@ async def record(db: AsyncSession, user_id: int, kind: str, score: int, *, ticke
                         + (f"\nКомментарий: {comment[:300]}" if comment else ""))
         except Exception as exc:  # noqa: BLE001
             logger.debug("low rating alert skipped: %s", exc)
-    return {"ok": True, "id": row.id}
+    result = {"ok": True, "id": rating_id}
+    if include_change:
+        result["changed"] = changed
+    return result
 
 
 async def ask_pass(db: AsyncSession, now: datetime | None = None, send=None) -> dict:

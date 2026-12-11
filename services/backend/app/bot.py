@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import math
 import re
 from datetime import datetime
 from html import escape
@@ -96,12 +97,11 @@ async def _telegram_post(client, method: str, payload: dict):
         response = await client.post(url, json=payload)
         if response.status_code != 429 or attempt == 2:
             return response
-        wait = 1.0
         try:
             wait = float(response.json().get("parameters", {}).get("retry_after", 1))
-        except Exception:
+        except (AttributeError, TypeError, ValueError, OverflowError):
             wait = 1.0
-        await asyncio.sleep(min(max(wait, 0.5), 30))
+        await asyncio.sleep(max(wait, 0.5) if math.isfinite(wait) else 1.0)
     return response
 
 
@@ -170,8 +170,9 @@ async def broadcast_worker(bot: Bot):
                                 sent += 1
                             else:
                                 failed += 1
-                        except Exception:
-                            logger.exception("broadcast delivery failed for id %s", claimed)
+                        except Exception as exc:
+                            # Transport errors may contain the authenticated Bot API URL.
+                            logger.warning("broadcast delivery failed for id %s (%s)", claimed, type(exc).__name__)
                             failed += 1
                         item.sent_count = sent
                         item.failed_count = failed
@@ -552,14 +553,14 @@ async def feedback_answer(query: CallbackQuery):
             return
         try:
             if kind == "csat":
-                await record(db, user.id, "csat", int(score), ticket_id=int(ref))
+                result = await record(db, user.id, "csat", int(score), ticket_id=int(ref), include_change=True)
             else:
-                await record(db, user.id, "nps", int(score), wave=ref)
+                result = await record(db, user.id, "nps", int(score), wave=ref, include_change=True)
         except (HTTPException, ValueError):
             await query.answer(_tr(_qlang(query), "feedback_failed"))
             return
     await query.answer(_tr(_qlang(query), "feedback_thanks"))
-    if query.message:
+    if query.message and result["changed"]:
         low = (kind == "csat" and int(score) <= 3) or (kind == "nps" and int(score) <= 6)
         await query.message.answer(_tr(_qlang(query), "feedback_low" if low else "feedback_high"))
 
