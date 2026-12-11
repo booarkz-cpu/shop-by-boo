@@ -17,6 +17,17 @@
 | [support/attachment-keyboard.png](support/attachment-keyboard.png) | Lucy Admin Web · / · 1280 × 720 | После переключения на English фокус находится на кнопке удаления 3.txt. Отправка четырёх вложений заблокирована. Далее Enter удаляет третье вложение, и тест проверяет отправку оставшихся трёх. | `e43df25cfee6d8628350d499288c2a8142441c23a28a47feca918468148d94df` |
 | [support/retry-page-mobile.png](support/retry-page-mobile.png) | Lucy Admin Web · / · окно 390 × 844, раздел обращений 362 × 1196 | При ошибке загрузки третьей страницы видны «Повторить загрузку» и два загруженных сообщения с датами в русском формате. Под перепиской виден введённый черновик. После нажатия тест сверяет порядок всех трёх сообщений и сохранность текста «Черновик ответа». | `c336f39268aadc44130ee758156702a030cf61456e1d4819120f8780270cc1e1` |
 
+## Повторная загрузка чеков в мобильном кабинете
+
+11 декабря 2026 года кабинет версии 21.5.1 собран на [коммите f7b6cae](https://github.com/booarkz-cpu/shop-by-boo/commit/f7b6cae3475197a0c084f9ade5a0567c1aae6426). Окно браузера 390 × 844. На обоих кадрах целиком виден раздел истории платежей. Первый запрос списка чеков получил тестовый ответ HTTP 503. После нажатия Enter на кнопке повтора второй запрос вернул один демонстрационный чек. Данные заданы в браузерном сценарии, денежные операции в нём отсутствуют.
+
+| Снимок | Поверхность, маршрут и размер | Действие и результат | SHA-256 |
+|---|---|---|---|
+| [cabinet/receipts-retry.png](cabinet/receipts-retry.png) | Кабинет · /cabinet/ · 358 × 310 | При ошибке загрузки чеков видны кнопка повтора и история платежей. Тест проверяет фокус на кнопке. | `32220227dd081528c0e1daf47a0c57eb2d5598eba591ce0765f00d82a41b3a10` |
+| [cabinet/receipts-recovered.png](cabinet/receipts-recovered.png) | Кабинет · /cabinet/ · 358 × 328 | После повтора появился чек на 149 рублей. Кнопка повтора исчезла, история платежей осталась доступной. | `d1bc3afc80de59c3558c3205045e546e97549785e278ac8677ea824ac135f0b6` |
+
+На тестовом VPS два запуска в Chrome for Testing 159.0.8154.6 и Playwright 1.65.1 прошли за 8,1 и 7,1 секунды. Для каждого состояния PNG совпали побайтно между запусками.
+
 ## Воспроизведение
 
 Из корня репозитория подготовьте Python-окружение backend и соберите интерфейсы. Тестовый сервер Playwright создаст отдельную временную базу и удалит её по завершении. Для системного Chromium укажите путь в `E2E_CHROMIUM_PATH`. По умолчанию используется Chromium из Playwright.
@@ -32,6 +43,7 @@ export PASSKEY_TEST_PYTHON="$(command -v python)"
 cd apps/lucy-admin/web
 npx playwright install chromium
 npx playwright test cabinet-design.spec.ts preferences-help.spec.ts --grep "mobile cabinet|theme and language menus|field help opens" --reporter=line
+npx playwright test cabinet-design.spec.ts --grep "mobile payments" --reporter=line
 npx playwright test support-attachments.spec.ts --reporter=line
 ```
 
