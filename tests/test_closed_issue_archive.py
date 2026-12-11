@@ -1,12 +1,17 @@
 import json
 
+import pytest
+
 from scripts.audit.check_closed_issue_archive import compare
 
 
 def test_detects_edited_text_and_new_issues_without_echoing_bodies(tmp_path):
     issue = {"number": 45, "state": "closed", "state_reason": "completed", "title": "Closed",
              "closed_at": "2026-12-01T10:00:00Z", "comments": 1, "body": "- [x] Acceptance"}
-    comment = {"id": 100, "body": "Original discussion"}
+    issue.update(created_at="2026-11-30T12:00:00Z", user={"id": 20}, html_url="https://github.com/booarkz-cpu/shop-by-boo/issues/45")
+    comment = {"id": 100, "body": "Original discussion", "user": {"id": 21},
+               "html_url": issue["html_url"] + "#issuecomment-100", "created_at": issue["created_at"],
+               "updated_at": issue["closed_at"]}
     (tmp_path / "45.json").write_text(json.dumps({**issue, "discussion": [comment]}))
     readme = tmp_path / "README.md"
     readme.write_text("| [#45](https://github.com/booarkz-cpu/shop-by-boo/issues/45) | Closed | [45.json](45.json) |\n## Применимость к следующему выпуску\n| #45 | Проверить на стенде |\n")
@@ -45,6 +50,8 @@ def test_index_links_must_point_to_their_own_snapshot(tmp_path):
     for number in (45, 46):
         issue = {"number": number, "state": "closed", "state_reason": "completed", "title": "Closed",
                  "closed_at": "2026-12-01T10:00:00Z", "comments": 0, "body": ""}
+        issue.update(created_at=issue["closed_at"], user=None,
+                     html_url=f"https://github.com/booarkz-cpu/shop-by-boo/issues/{number}")
         issues.append(issue)
         (tmp_path / f"{number}.json").write_text(json.dumps({**issue, "discussion": []}))
     rows = [
@@ -55,3 +62,26 @@ def test_index_links_must_point_to_their_own_snapshot(tmp_path):
     (tmp_path / "README.md").write_text("\n".join(rows))
     _, _, errors = compare(tmp_path, lambda resource, query="": iter(issues))
     assert errors == ["#45: missing index link", "#46: missing index link"]
+
+
+@pytest.mark.parametrize("patch", [
+    {"user": {"id": 22}}, {"created_at": "later"}, {"updated_at": "later"},
+    {"html_url": "https://example.test/other"},
+])
+def test_discussion_preserves_attribution_and_timestamps(tmp_path, patch):
+    url = "https://github.com/booarkz-cpu/shop-by-boo/issues/45"
+    issue = dict(number=45, title="Example", body="", state="closed", state_reason="completed",
+                 created_at="2026-11-30T09:00:00Z", closed_at="2026-12-01T10:00:00Z",
+                 comments=1, html_url=url, user={"id": 20, "login": "new-login"})
+    comment = dict(id=100, body="Unchanged", html_url=url + "#issuecomment-100",
+                   created_at=issue["created_at"], updated_at=issue["closed_at"], user=None)
+    snapshot = {**issue, "user": {"id": 20, "login": "old-login"}, "discussion": [comment]}
+    (tmp_path / "45.json").write_text(json.dumps(snapshot))
+    (tmp_path / "README.md").write_text(
+        f"| [#45]({url}) | [45.json](45.json) |\n## Применимость к следующему выпуску\n| #45 | Проверить |")
+    rows = {"issues": [issue], "issues/45/comments": [comment]}
+    def pages(resource, query=""):
+        return iter(rows[resource])
+    assert compare(tmp_path, pages) == (1, 1, [])
+    rows["issues/45/comments"] = [{**comment, **patch}]
+    assert compare(tmp_path, pages) == (1, 1, ["#45: discussion differs"])
