@@ -7,6 +7,7 @@ import json
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
+import httpx
 import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -233,6 +234,43 @@ async def test_worker_completes_queued_broadcasts_before_sleeping(database, monk
     await database.refresh(first)
     await database.refresh(second)
     assert first.status == second.status == "completed"
+
+
+@pytest.mark.asyncio
+async def test_worker_continues_after_delivery_timeout(database, monkeypatch, caplog):
+    item = Broadcast(text="news")
+    database.add(item)
+    for user_id in (1, 2):
+        user = await database.get(User, user_id)
+        user.telegram_id = 1000 + user_id
+    await database.commit()
+    monkeypatch.setattr(bot, "engine", database.bind)
+    monkeypatch.setattr(settings, "bot_token", TOKEN_A)
+    deliveries = []
+
+    def deliver(request):
+        chat_id = json.loads(request.content)["chat_id"]
+        deliveries.append(chat_id)
+        if chat_id == 1001:
+            raise httpx.ReadTimeout(f"timed out calling {request.url}", request=request)
+        return httpx.Response(200, json={"ok": True})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(deliver))
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: client)
+
+    async def end_on_empty_queue(delay):
+        if delay == 2:
+            raise asyncio.CancelledError
+        assert delay == 0.04
+
+    monkeypatch.setattr(bot, "asyncio", SimpleNamespace(sleep=end_on_empty_queue))
+    with pytest.raises(asyncio.CancelledError):
+        await bot.broadcast_worker(None)
+    await database.refresh(item)
+    assert deliveries == [1001, 1002]
+    assert (item.status, item.sent_count, item.failed_count) == ("completed", 1, 1)
+    assert "ReadTimeout" in caplog.text
+    assert TOKEN_A not in caplog.text
 
 
 @pytest.mark.asyncio
