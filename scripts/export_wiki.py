@@ -61,6 +61,10 @@ def export(destination: Path, root: Path = ROOT) -> int:
                 pages[source] = f"{code}-{source.stem.replace(' ', '-')}"
         homes.append(f"- [{language}]({REPOSITORY}/wiki/{code}-Home)")
         sidebars.append(folder / "_Sidebar.md")
+    names = sorted({page.name for page in pages})
+    missing = [f"{code}/{name}" for code in LANGUAGES for name in names if wiki / code / name not in pages]
+    if missing:
+        raise ValueError("Missing Wiki translations: " + ", ".join(missing))
     if len({slug.casefold() for slug in pages.values()}) != len(pages):
         raise ValueError("Two source pages would share a GitHub Wiki URL")
 

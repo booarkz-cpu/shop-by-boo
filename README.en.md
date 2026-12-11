@@ -115,6 +115,17 @@ The web screens show demonstration data. [Full gallery with Russian captions](sc
 
 In a standard deployment, Caddy routes HTTPS requests to the API and web apps. The shop stores orders and subscriptions in PostgreSQL, uses Redis for caching and locks and calls the Remnawave API to grant or renew access.
 
+## Operating the shop
+
+| Situation | First check |
+| --- | --- |
+| You want to test checkout | Place a test order on a separate test system and check its status in the customer account. [Testing without money](docs/wiki/en/Payments.md#testing-without-money) |
+| A customer paid but has no access | Open the order in Lucy Admin and compare the payment status with the subscription fulfillment status. Then check the shop’s connection to the panel. [Subscription troubleshooting](docs/wiki/en/Troubleshooting.md#a-subscription-is-not-created) · [Remnawave](docs/wiki/en/Remnawave.md) |
+| Customers report problems with one server | Find the node in Lucy Admin and check its status and time offline. Include the node name and the time of the incident when contacting support. [Node monitoring guide](docs/wiki/en/Remnawave.md#check-a-node) |
+| An admin action returns `403` | Check whether the operator’s role grants the required permission. If the sign-in looks unfamiliar, review the security history. [Access permissions](docs/wiki/en/Admin.md#how-access-works) · [Security](docs/wiki/en/Security.md) |
+| The cabinet or admin panel will not open | Run `bash scripts/doctor.sh` from the installation directory. Look up the service that failed its check. [Troubleshooting services](docs/wiki/en/Troubleshooting.md#services) |
+| You need a guide for another task | Open the [English Wiki](docs/wiki/en/Home.md) and choose a topic. |
+
 ## Versions and documentation
 
 | Product | Previous v29.1.0 | Published v29.2.0 |
