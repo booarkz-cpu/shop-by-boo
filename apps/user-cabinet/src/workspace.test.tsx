@@ -105,3 +105,19 @@ for (const [locale, ticketTitle, npsTitle, scale, five] of [
     }
   });
 }
+
+it("offers tariffs to a customer without a subscription",async()=>{
+ const request=async()=>({});
+ render(<Workspace {...base} kind="subscription" request={request}/>);
+ await screen.findByText("Выберите тариф, чтобы подключить VPN.");
+});
+
+for(const [limit,expected] of [[null,"Лимит устройств по настройке сервиса"],[4,"4 устройства"]] as const){
+ it("shows the renewal device policy: "+expected,async()=>{
+  const request=async(path:string)=>path.endsWith("auto-renew")
+   ? {renewal_terms:{amount:50,currency:"RUB",days:30,devices:limit,traffic_gb:1}}
+   : {subscription:{status:"expired"}};
+  render(<Workspace {...base} kind="subscription" request={request}/>);
+  await screen.findByText(new RegExp("Следующее продление:.*"+expected));
+ });
+}
