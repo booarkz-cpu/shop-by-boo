@@ -45,7 +45,7 @@ it('shows the server reason when deletion is refused and keeps the account', asy
   fireEvent.click(screen.getByRole('button', {name: 'Удалить учётную запись'}));
   fireEvent.change(screen.getByLabelText('Впишите УДАЛИТЬ'), {target: {value: 'УДАЛИТЬ'}});
   fireEvent.click(screen.getByRole('button', {name: 'Удалить навсегда'}));
-  await waitFor(() => expect(screen.getByRole('alert').textContent).to.equal('Active subscription must expire before account deletion'));
+  await waitFor(() => expect(screen.getByRole('alert').textContent).to.equal('Удалить учётную запись можно после окончания действующей подписки'));
   expect(onDeleted.mock.calls).to.be.empty;
   fireEvent.click(screen.getByRole('button', {name: 'Отмена'}));
   expect(screen.queryByLabelText('Впишите УДАЛИТЬ')).to.be.null;
@@ -95,5 +95,23 @@ for (const [lang, heading, download, saved, open, instruction, token, submit, wa
     fireEvent.click(screen.getByRole("button", {name: submit}));
     await waitFor(() => expect(onDeleted.mock.calls.length).to.equal(1));
     expect(request.mock.calls[1]).to.deep.equal(["/api/me/privacy/account", {method: "DELETE"}]);
+  });
+}
+
+for (const [lang, token, open, submit, reason, expected] of [
+  ["en", "DELETE", "Delete account", "Delete permanently", "Сначала завершите перенос истории поддержки", "Finish transferring your support history first"],
+  ["uk", "ВИДАЛИТИ", "Видалити обліковий запис", "Видалити назавжди", "Сначала завершите партнёрские расчёты и выплаты", "Спочатку завершіть партнерські розрахунки та виплати"],
+  ["en", "DELETE", "Delete account", "Delete permanently", "Operator-specific refusal", "Operator-specific refusal"],
+]) {
+  it("preserves the account and explains the refusal: " + expected, async () => {
+    localStorage.setItem("rw_lang", lang);
+    const onDeleted = fn();
+    const request = fn(async () => { throw Error(reason); });
+    render(<LangProvider><MyData request={request} onDeleted={onDeleted}/></LangProvider>);
+    fireEvent.click(screen.getByRole("button", {name: open}));
+    fireEvent.change(screen.getByRole("textbox"), {target: {value: token}});
+    fireEvent.click(screen.getByRole("button", {name: submit}));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).to.equal(expected));
+    expect(onDeleted.mock.calls).to.be.empty;
   });
 }
