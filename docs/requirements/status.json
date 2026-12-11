@@ -5796,6 +5796,47 @@
     ],
     "note": "На тестовом VPS просмотрены реальные снимки: удаление вложения с клавиатуры на английском и повтор загрузки переписки на русском. Для кабинета в галерее есть мобильный экран подключения. Все продукты, модули и подразделы ещё предстоит визуально сверить."
   },
+  "REQ-QA-0010": {
+    "status": "PARTIAL",
+    "platforms": "Веб-кабинет VPN Shop, настольный и мобильный браузер",
+    "evidence": [
+      "screenshots/storefront_user/03_overview.png",
+      "screenshots/storefront_user/04_plans.png",
+      "screenshots/storefront_user/05_checkout_success.png",
+      "screenshots/storefront_user/17_notifications.png",
+      "docs/screenshots/README.md",
+      "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"
+    ],
+    "note": "Просмотрены главная, тарифы, история после покупки в песочнице, уведомления, мобильная ошибка чеков и восстановление. Кадр после покупки показывает запись в истории. Остаются отдельные кадры подтверждения заказа и оплаты, а также сверка остальных состояний на целевых поверхностях."
+  },
+  "REQ-QA-0011": {
+    "status": "PARTIAL",
+    "platforms": "Веб-кабинет",
+    "evidence": [
+      "screenshots/storefront_user/01_login.png",
+      "screenshots/storefront_user/02_register.png",
+      "screenshots/storefront_user/07_connection.png",
+      "screenshots/storefront_user/09_support.png",
+      "screenshots/storefront_user/10_devices.png",
+      "screenshots/storefront_user/13_subscription.png",
+      "screenshots/storefront_user/14_payments.png",
+      "screenshots/storefront_user/18_security.png",
+      "docs/screenshots/README.md"
+    ],
+    "note": "В галерее проверены формы входа и регистрации, подключение, поддержка, устройства, подписка, платежи и настройки безопасности. Требуются кадры редактирования профиля и отдельного процесса продления, включая результат."
+  },
+  "REQ-QA-0012": {
+    "status": "PARTIAL",
+    "platforms": "Telegram Mini App, браузерный стенд",
+    "evidence": [
+      "docs/img/miniapp-overview.png",
+      "docs/img/miniapp-plans.png",
+      "docs/img/miniapp-wallet.png",
+      "docs/img/miniapp-support.png",
+      "scripts/screenshots/miniapp.mjs"
+    ],
+    "note": "Просмотрены все восемь кадров Mini App. Видны нижняя навигация, главная с подпиской, тарифы, кошелёк, серверы, поддержка, рефералы и документы. Нужны кадры шагов покупки и оплаты, загрузки и отказа. Работа в клиенте Telegram требует отдельной проверки."
+  },
   "REQ-QA-0014": {
     "status": "PARTIAL",
     "platforms": "Lucy Admin Web",
