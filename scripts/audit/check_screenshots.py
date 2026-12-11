@@ -13,7 +13,7 @@ TARGET = ROOT / "docs/SCREENSHOT_COVERAGE.md"
 GROUPS = (
     ("Lucy Admin Web · проверенные настройки", "docs/screenshots/admin/*.png", "apps/lucy-admin/web/e2e/preferences-help.spec.ts"),
     ("Lucy Admin Web · обращения клиентов", "docs/screenshots/support/*.png", "apps/lucy-admin/web/e2e/support-attachments.spec.ts"),
-    ("Кабинет · подключение и история платежей", "docs/screenshots/cabinet/*.png", "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"),
+    ("Кабинет · подключение, история платежей и партнёрский доступ", "docs/screenshots/cabinet/*.png", "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"),
     ("Lucy Admin Web", "screenshots/admin_panel/**/*.png", "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"),
     ("Кабинет", "screenshots/storefront_user/*.png", "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"),
     ("VPN Shop Android", "screenshots/mobile/android-*.png", ".github/workflows/mobile-screenshots.yml"),

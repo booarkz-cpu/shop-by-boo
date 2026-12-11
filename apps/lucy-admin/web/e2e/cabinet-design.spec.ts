@@ -90,6 +90,7 @@ test('a customer without partner access sees one heading and the explanation', a
   await expect(page.getByRole('heading', {name: 'Партнёрский кабинет', exact: true})).toHaveCount(1);
   await expect(page.getByRole('status').filter({hasText: 'Обратитесь к оператору магазина.'})).toBeVisible();
   await expect(page.getByRole('button', {name: 'Запросить выплату'})).toHaveCount(0);
+  await captureDocumentation(page, 'cabinet/partner-unavailable.png');
 });
 
 test('profile can be renamed from the security section', async ({page}) => {

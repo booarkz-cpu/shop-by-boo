@@ -28,6 +28,14 @@
 
 На тестовом VPS два запуска в Chrome for Testing 159.0.8154.6 и Playwright 1.65.1 прошли за 8,1 и 7,1 секунды. Для каждого состояния PNG совпали побайтно между запусками.
 
+## Доступ к партнёрскому кабинету
+
+11 декабря 2026 года на тестовом VPS выполнен сценарий `a customer without partner access sees one heading and the explanation` в Playwright 1.65.1 и Chrome for Testing 159.0.8154.6. Тест использует демонстрационную учётную запись и подставляет ответ HTTP 404 на чтение партнёрского профиля. Проверены один заголовок, пояснение о доступе и отсутствие кнопки запроса выплаты. Код завершения 0. [Исходный коммит приложения и сценария](https://github.com/booarkz-cpu/shop-by-boo/commit/8835859f92e70605c8f4e8e6b21e497893b762d5).
+
+| Снимок | Поверхность, маршрут и размер | Действие и результат | SHA-256 |
+|---|---|---|---|
+| [cabinet/partner-unavailable.png](cabinet/partner-unavailable.png) | Кабинет · /cabinet/ · 1280 × 720 | Пользователь открыл «Партнёрский кабинет». Под заголовком показано, что доступ подключает оператор магазина. | `c7e2f1168888536f16b06ea516d854e0c5d9dbd1812232c9d7bde55a773b2dc4` |
+
 ## Воспроизведение
 
 Из корня репозитория подготовьте Python-окружение backend и соберите интерфейсы. Тестовый сервер Playwright создаст отдельную временную базу и удалит её по завершении. Для системного Chromium укажите путь в `E2E_CHROMIUM_PATH`. По умолчанию используется Chromium из Playwright.
@@ -43,7 +51,7 @@ export PASSKEY_TEST_PYTHON="$(command -v python)"
 cd apps/lucy-admin/web
 npx playwright install chromium
 npx playwright test cabinet-design.spec.ts preferences-help.spec.ts --grep "mobile cabinet|theme and language menus|field help opens" --reporter=line
-npx playwright test cabinet-design.spec.ts --grep "mobile payments" --reporter=line
+npx playwright test cabinet-design.spec.ts --grep "mobile payments|without partner access" --reporter=line
 npx playwright test support-attachments.spec.ts --reporter=line
 ```
 
