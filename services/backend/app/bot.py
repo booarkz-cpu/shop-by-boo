@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .sub_proxy import client_url
 from .config import settings
 from .db import engine
+from . import brand_copy
 from .bot_banners import send_section
 from .models import AppSetting,BotMenuItem,CustomField,Promotion,Advertisement,Plan,Broadcast,User,Subscription,AbuseViolation,NodeAgent
 
@@ -44,7 +45,7 @@ def _qlang(query) -> str:
 
 async def get_bot_config():
     async with AsyncSession(engine,expire_on_commit=False) as db:
-        public_keys = {"bot_name", "bot_start_image"}
+        public_keys = {"bot_name", "bot_start_image", "maintenance_mode"}
         vals = {
             row.key: row.value
             for row in (
@@ -452,7 +453,12 @@ async def buy(message: Message):
         await message.answer(_tr(_lang(message), "private_only"))
         return
     lang = _lang(message)
-    _, _, _, _, _, plans = await get_bot_config()
+    values, _, _, _, _, plans = await get_bot_config()
+    if settings.maintenance_mode or values.get("maintenance_mode") == "1":
+        notice = brand_copy.public_copy(settings)["maintenance"][lang]
+        for offset in range(0, len(notice), 4096):
+            await message.answer(notice[offset:offset + 4096], parse_mode=None)
+        return
     if not plans:
         await message.answer(_tr(lang, "plans_empty"))
         return
