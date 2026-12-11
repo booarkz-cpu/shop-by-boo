@@ -151,6 +151,26 @@ test('partner history follows the selected language and preserves issued referen
   }
 });
 
+test('referral graph updates its accessible name and member labels when the language changes', async ({page}) => {
+  await page.route('**/api/me/referral/network', route => route.fulfill({json: {
+    nodes: [{id: 'root', parent: null, level: 0}, {id: 'child', parent: 'root', level: 1}],
+    level_counts: [{level: 1, count: 1}], truncated: true,
+  }}));
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Реферальная программа/}).click();
+  for (const [locale, title, child] of [
+    ['ru', 'Обезличенный граф реферальной сети', 'Участник 1'],
+    ['en', 'Anonymous referral network graph', 'Member 1'],
+    ['uk', 'Знеособлений граф реферальної мережі', 'Учасник 1'],
+  ]) {
+    if (locale !== 'ru') await page.locator('.lang-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    const graph = page.getByRole('img', {name: title, exact: true});
+    await expect(graph).toBeVisible();
+    await expect(graph.getByText(child, {exact: true})).toBeVisible();
+  }
+});
+
 test('profile can be renamed from the security section', async ({page}) => {
   await signIn(page);
   await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Безопасность/}).click();
