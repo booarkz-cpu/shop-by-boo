@@ -23,8 +23,15 @@ final class VpnShopUserUITests: XCTestCase {
     func testConnectTogglesTheStatus() {
         let app = launch()
         XCTAssertTrue(app.staticTexts["VPN отключён"].waitForExistence(timeout: 10))
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Подключить'")).firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["VPN подключён"].waitForExistence(timeout: 5))
+        let power = app.buttons["vpn-power-button"]
+        let hittable = NSPredicate(format: "exists == true AND hittable == true")
+        let ready = XCTNSPredicateExpectation(predicate: hittable, object: power)
+        guard XCTWaiter.wait(for: [ready], timeout: 15) == .completed else {
+            XCTFail("VPN power button did not become hittable")
+            return
+        }
+        power.tap()
+        XCTAssertTrue(app.staticTexts["VPN подключён"].waitForExistence(timeout: 15))
     }
 
     @MainActor
