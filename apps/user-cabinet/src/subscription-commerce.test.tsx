@@ -75,3 +75,23 @@ for (const copy of [
   } finally {localStorage.removeItem('rw_lang')}
  });
 }
+
+it('refreshes the paid order and balance when the dashboard refresh fails',async()=>{
+ const state={traffic_gb:1,devices:2,expires_at:'2026-12-20T00:00:00Z'};
+ let purchases=0;
+ const request=async(path:string)=>{
+  if(path.endsWith('/purchase')){purchases++;return {id:9}}
+  if(path.endsWith('/operations'))return purchases?[{id:9,payment_id:9,amount:5,currency:'EUR',status:'queued',created_at:state.expires_at,after:state}]:[];
+  if(path.endsWith('/quote'))return {id:'quote',amount:5,currency:'EUR',expires_at:state.expires_at,before:state,after:state};
+  return {subscription_id:7,current:state,balance:purchases?45:50,currency:'EUR',plans:[{id:2,name:'Mini',price:5,duration_days:2}],packages:[]};
+ };
+ render(<SubscriptionCommerce request={request} reload={async()=>{throw Error('Dashboard offline')}}/>);
+ fireEvent.change(await screen.findByLabelText('Новые условия'),{target:{value:'subscription_change:2'}});
+ fireEvent.click(screen.getByRole('button',{name:'Рассчитать доплату'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Подтвердить с кошелька'}));
+ await screen.findByText('Заказ №9 · 5 EUR');
+ expect(screen.getByText(/Баланс: 45 EUR/)).to.be.ok;
+ expect((await screen.findByRole('alert')).textContent).to.equal('Dashboard offline');
+ expect(screen.queryByRole('button',{name:'Подтвердить с кошелька'})).to.be.null;
+ expect(purchases).to.equal(1);
+});

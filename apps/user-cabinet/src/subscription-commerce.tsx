@@ -27,7 +27,29 @@ export function SubscriptionCommerce({request,reload}:{request:RequestFn;reload:
  }
  useEffect(()=>{mounted.current=true;load();return()=>{mounted.current=false;latestRead.current++}},[]);
  async function calculate(){if(locked.current)return;locked.current=true;setBusy(true);setError('');setNotice('');setQuote(null);try{const [kind,id]=choice.split(':');const q=await request('/api/me/subscription/quote',{method:'POST',body:JSON.stringify({kind,subscription_id:catalog.subscription_id,...(kind==='traffic_addon'?{package_id:Number(id)}:{plan_id:Number(id)})})});if(mounted.current)setQuote(q)}catch(e:any){if(mounted.current)setError(e.message)}finally{locked.current=false;if(mounted.current)setBusy(false)}}
- async function purchase(){if(locked.current||!quote)return;locked.current=true;setBusy(true);setError('');const id=quote.id;keys.current[id]??=crypto.randomUUID();try{await request('/api/me/subscription/purchase',{method:'POST',body:JSON.stringify({quote_id:id}),headers:{'Idempotency-Key':keys.current[id]}});if(mounted.current){setQuote(null);setNotice('Заказ принят. Его статус показан ниже.');await reload();await load()}}catch(e:any){if(mounted.current)setError(e.message)}finally{locked.current=false;if(mounted.current)setBusy(false)}}
+ async function purchase(){
+  if(locked.current||!quote)return;
+  locked.current=true;
+  setBusy(true);
+  setError('');
+  try{
+   const id=quote.id;
+   keys.current[id]??=crypto.randomUUID();
+   await request('/api/me/subscription/purchase',{
+    method:'POST',body:JSON.stringify({quote_id:id}),headers:{'Idempotency-Key':keys.current[id]},
+   });
+   if(!mounted.current)return;
+   setQuote(null);
+   setNotice('Заказ принят. Его статус показан ниже.');
+   // Refresh the order even when a separate dashboard endpoint is unavailable.
+   await Promise.all([load(),reload().catch(e=>{if(mounted.current)setError(e.message)})]);
+  }catch(e:any){
+   if(mounted.current)setError(e.message);
+  }finally{
+   locked.current=false;
+   if(mounted.current)setBusy(false);
+  }
+ }
  const duration=new Intl.NumberFormat(lang,{style:'unit',unit:'day',unitDisplay:'long'});
  return <section className="workspace-history">
   <h3>{label('Смена тарифа и дополнительный трафик')}</h3>
