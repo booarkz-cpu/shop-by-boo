@@ -5,6 +5,7 @@ name: Remnawave live contract
 on:
   pull_request:
     paths: ['services/backend/app/remnawave.py', 'services/backend/app/node_autoscale.py', 'services/backend/app/block_monitor.py', 'services/backend/app/node_health.py',
+            'services/backend/app/subscription_commerce.py', 'tests/test_subscription_commerce.py',
             'services/backend/app/rw_*.py', 'services/backend/app/provisioner.py', 'tests/live/**', 'scripts/ci/remnawave-live.sh',
             'scripts/ci/rw-install-live.sh', 'scripts/ci/caddy-on-demand-live.sh', 'scripts/ci/check-caddy-image.py', 'scripts/ci/tinyauth-live.sh', 'scripts/ci/panel-gate-live.sh', 'services/backend/app/panel_gate.py', 'infrastructure/reverse-proxy/Caddyfile', 'infrastructure/reverse-proxy/caddy/**',
             'services/backend/app/sub_proxy.py', 'services/backend/app/sub_portal.py', 'services/backend/app/bot.py', 'services/backend/app/telegram_bot.py',

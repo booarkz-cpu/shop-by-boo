@@ -2292,14 +2292,21 @@
     "note": "Продление до и после окончания и смена тарифа с пересчётом покрыты тестами; сервер считает сроки в UTC. С v28.159.0 исправлен показ времени: API отдаёт UTC без указания пояса, а кабинет, Mini App и веб-панель читали такое время как местное (в Москве срок подписки и счётчик дней были сдвинуты на 3 часа). Теперь все времена сервера разбираются одной функцией serverDate; тесты гоняются в поясах Москвы, Лос-Анджелеса, Владивостока и UTC, а проверка в CI не даёт показать время сервера в панели в обход неё."
   },
   "REQ-SHOP-0023": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "services/backend/app/lucy_plans.py",
       "services/backend/app/remnawave.py",
       "tests/test_remnawave_contract.py",
-      "tests/test_cabinet_stage8.py"
+      "tests/test_cabinet_stage8.py",
+      "services/backend/app/subscription_commerce.py",
+      "tests/test_subscription_commerce.py",
+      "scripts/ci/remnawave-live.sh"
     ],
-    "note": "Предел устройств тарифа передаётся панели и показывается в кабинете. Сквозного теста «изменили предел — совпало в панели и кабинете» нет."
+    "note": "На стенде Remnawave 3.4.11 магазин оформил покупку и возврат тестовых тарифов через штатную выдачу. Чтение из панели и из каталога кабинета подтвердило оба перехода: 2 → 4 → 2 и 2 → настройка панели по умолчанию → 2. Проверен коммит 31af8b2fb10a27b004787aadbf856bbfbdd8a1c4, задание panel 149817558279: 14 тестов прошли. При пополнении трафика магазин сохраняет политику устройств.",
+    "release_evidence": [
+      "Кандидат PR #627, 31af8b2fb10a27b004787aadbf856bbfbdd8a1c4",
+      "https://github.com/booarkz-cpu/shop-by-boo/actions/runs/48736329269/job/149817558279"
+    ]
   },
   "REQ-SHOP-0024": {
     "status": "PARTIAL",
@@ -2324,9 +2331,11 @@
     "status": "PARTIAL",
     "evidence": [
       "services/backend/app/bot.py",
-      "tests/test_bot_api_rules.py"
+      "tests/test_bot_api_rules.py",
+      "services/backend/app/status_page.py",
+      "tests/test_status_and_regional_pricing.py"
     ],
-    "note": "Покупка и выдача идемпотентны на стороне API. Отдельного теста повторной доставки одной команды или нажатия нет."
+    "note": "Повторная доставка кнопки подписки на оповещения о сбоях одновременно с запросом из кабинета проверена на SQLite и PostgreSQL. Оба нажатия подтверждаются, подписка создаётся один раз, повторное отключение безопасно. Для остальных команд и кнопок нужна отдельная проверка."
   },
   "REQ-SHOP-0027": {
     "status": "PASS",
@@ -5771,5 +5780,45 @@
       "docs/ACCESSIBILITY_AUDIT.md"
     ],
     "note": "Для кабинета проверены состояния списка и карточки розыгрыша, пагинация, локализованные результаты и фокус при валидации опроса. Остаются полная матрица маршрутов и ролей всех трёх продуктов, браузеры и устройства."
+  },
+  "REQ-QA-0009": {
+    "status": "PARTIAL",
+    "platforms": "Lucy Admin Web и веб-кабинет",
+    "evidence": [
+      "docs/screenshots/README.md",
+      "apps/lucy-admin/web/e2e/support-attachments.spec.ts",
+      "scripts/audit/check_screenshots.py"
+    ],
+    "note": "На тестовом VPS просмотрены реальные снимки: удаление вложения с клавиатуры на английском и повтор загрузки переписки на русском. Для кабинета в галерее есть мобильный экран подключения. Все продукты, модули и подразделы ещё предстоит визуально сверить."
+  },
+  "REQ-QA-0014": {
+    "status": "PARTIAL",
+    "platforms": "Lucy Admin Web",
+    "evidence": [
+      "docs/screenshots/README.md",
+      "apps/lucy-admin/web/e2e/support-attachments.spec.ts",
+      "scripts/audit/check_screenshots.py"
+    ],
+    "note": "Для обращений проверены доступное имя кнопки удаления, ограничение числа файлов, повтор загрузки после HTTP 503 и сохранение черновика. Для настроек есть снимки выбора языка и подсказки входа. Для остальных разделов нужны проверки действий и состояний на целевом выпуске."
+  },
+  "REQ-QA-0020": {
+    "status": "PARTIAL",
+    "platforms": "Lucy Admin Web и веб-кабинет",
+    "evidence": [
+      "docs/screenshots/README.md",
+      "apps/lucy-admin/web/e2e/support-attachments.spec.ts",
+      "scripts/audit/check_screenshots.py"
+    ],
+    "note": "В галерее есть кадры работающего приложения на 1280 × 720 и 390 × 844 с версией, коммитом и воспроизводимыми сценариями. Проверены блокировка отправки и сообщение об ошибке. Ещё нужны состояния загрузки и успеха и платформы из полного перечня."
+  },
+  "REQ-QA-0022": {
+    "status": "PARTIAL",
+    "platforms": "Lucy Admin Web и веб-кабинет",
+    "evidence": [
+      "docs/screenshots/README.md",
+      "apps/lucy-admin/web/e2e/support-attachments.spec.ts",
+      "scripts/audit/check_screenshots.py"
+    ],
+    "note": "Для пяти кадров кабинета и веб-панели опубликованы маршрут, размер, дата, версия и SHA, проверяемое действие, наблюдаемый результат и контрольная сумма. Полнота этих данных для остального каталога изображений ещё не подтверждена."
   }
 }

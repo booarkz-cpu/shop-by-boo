@@ -20,3 +20,7 @@ flowchart LR
 | Panel and node updates | «Обновления → Автообновление Remnawave» |
 
 Step by step: [owner setup guide](https://github.com/booarkz-cpu/shop-by-boo/blob/main/docs/en/OWNER_SETUP_GUIDE.md) (English), [installation guide](https://github.com/booarkz-cpu/shop-by-boo/blob/main/docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md) (Russian).
+
+## Check a node
+
+Find the node by name in the servers section of Lucy Admin. Check its status, minutes offline and restart count. If it is disabled, ask the operator whether maintenance was planned. If it went offline, record the time and check the audit log for events around it. [Node monitoring guide (Russian)](../../NODE_MONITORING_RUNBOOK_RU.md).

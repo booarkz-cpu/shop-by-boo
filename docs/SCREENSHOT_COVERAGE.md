@@ -5,7 +5,7 @@
 | Интерфейс или материал | Файлов | Размеры в пикселях (количество) | Сценарий |
 | --- | ---: | --- | --- |
 | Lucy Admin Web · проверенные настройки | 2 | 390×844 (1), 1280×720 (1) | [apps/lucy-admin/web/e2e/preferences-help.spec.ts](../apps/lucy-admin/web/e2e/preferences-help.spec.ts) |
-| Lucy Admin Web · обращения клиентов | 2 | 390×844 (1), 1280×720 (1) | [apps/lucy-admin/web/e2e/support-attachments.spec.ts](../apps/lucy-admin/web/e2e/support-attachments.spec.ts) |
+| Lucy Admin Web · обращения клиентов | 2 | 362×1196 (1), 1280×720 (1) | [apps/lucy-admin/web/e2e/support-attachments.spec.ts](../apps/lucy-admin/web/e2e/support-attachments.spec.ts) |
 | Кабинет · инструкции для устройств | 1 | 390×844 (1) | [apps/lucy-admin/web/e2e/cabinet-design.spec.ts](../apps/lucy-admin/web/e2e/cabinet-design.spec.ts) |
 | Lucy Admin Web | 114 | 1440×900 (100), 390×844 (7), 543×1158 (1), 1104×157 (1), 1104×341 (1), 1104×387 (1), 1104×430 (1), 1104×693 (1), 1104×766 (1) | [apps/lucy-admin/web/scripts/screenshots-catalog.mjs](../apps/lucy-admin/web/scripts/screenshots-catalog.mjs) |
 | Кабинет | 23 | 1440×900 (23) | [apps/lucy-admin/web/scripts/screenshots-catalog.mjs](../apps/lucy-admin/web/scripts/screenshots-catalog.mjs) |

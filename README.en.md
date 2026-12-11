@@ -92,7 +92,24 @@ Sign in to Lucy Admin at the printed address and enable two-factor authenticatio
 cd /opt/vpn-shop && sudo bash scripts/backup.sh
 ```
 
-Store the `.vpb` bundle and its `.sha256` file off the server. Keep the password separately. Record the installed tag and full commit, or the installation archive’s SHA-256. Then run the updater with the published tag you want to install.
+On Android, open a second Termux session and run `pkg install openssh coreutils`. Installation and updates run on the VPS over SSH. Run the commands below on the phone to copy the backup. Replace the example IP with your VPS address and `shop-TIMESTAMP-RANDOM.vpb` with the exact filename printed by `backup.sh`. This example uses the default backup directory on the server.
+
+```bash
+server=203.0.113.10
+bundle=shop-TIMESTAMP-RANDOM.vpb
+(
+  set -eu
+  umask 077
+  destination=$(mktemp -d "$HOME/shop-backup.XXXXXXXX")
+  cd "$destination"
+  scp "root@$server:/var/backups/vpn-shop/$bundle" .
+  scp "root@$server:/var/backups/vpn-shop/$bundle.sha256" .
+  LC_ALL=C sha256sum -c -- "$bundle.sha256"
+  printf '%s\n' "$destination/$bundle"
+)
+```
+
+The checksum command prints the archive name followed by `OK`. The last line shows the full path in the Termux home directory. If any command fails, keep the originals on the VPS, check the filename and repeat the transfer. Store the password separately. Record the installed tag and full commit, or the installation archive’s SHA-256. Then run the updater on the VPS with the published tag you want to install.
 
 ```bash
 cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github.sh
@@ -114,6 +131,17 @@ The web screens show demonstration data. [Full gallery with Russian captions](sc
 ## How the shop works
 
 In a standard deployment, Caddy routes HTTPS requests to the API and web apps. The shop stores orders and subscriptions in PostgreSQL, uses Redis for caching and locks and calls the Remnawave API to grant or renew access.
+
+## Operating the shop
+
+| Situation | First check |
+| --- | --- |
+| You want to test checkout | Place a test order on a separate test system and check its status in the customer account. [Testing without money](docs/wiki/en/Payments.md#testing-without-money) |
+| A customer paid but has no access | Open the order in Lucy Admin and compare the payment status with the subscription fulfillment status. Then check the shop’s connection to the panel. [Subscription troubleshooting](docs/wiki/en/Troubleshooting.md#a-subscription-is-not-created) · [Remnawave](docs/wiki/en/Remnawave.md) |
+| Customers report problems with one server | Find the node in Lucy Admin and check its status and time offline. Include the node name and the time of the incident when contacting support. [Node monitoring guide](docs/wiki/en/Remnawave.md#check-a-node) |
+| An admin action returns `403` | Check whether the operator’s role grants the required permission. If the sign-in looks unfamiliar, review the security history. [Access permissions](docs/wiki/en/Admin.md#how-access-works) · [Security](docs/wiki/en/Security.md) |
+| The cabinet or admin panel will not open | Run `bash scripts/doctor.sh` from the installation directory. Look up the service that failed its check. [Troubleshooting services](docs/wiki/en/Troubleshooting.md#services) |
+| You need a guide for another task | Open the [English Wiki](docs/wiki/en/Home.md) and choose a topic. |
 
 ## Versions and documentation
 

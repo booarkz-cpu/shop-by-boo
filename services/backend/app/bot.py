@@ -527,20 +527,14 @@ async def status_command(message: Message):
 
 @router.callback_query(lambda query: bool(query.data and query.data in ("status:on", "status:off")))
 async def status_toggle(query: CallbackQuery):
-    from sqlalchemy import delete
-    from .models import StatusSubscriber
+    from .status_page import set_subscription
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
         user = await identity_user(db, "telegram", int(query.from_user.id))
         if not user:
             await query.answer(_tr(_qlang(query), "start_first"))
             return
-        if query.data == "status:on":
-            if not await db.scalar(select(StatusSubscriber.id).where(StatusSubscriber.user_id == user.id)):
-                db.add(StatusSubscriber(user_id=user.id))
-        else:
-            await db.execute(delete(StatusSubscriber).where(StatusSubscriber.user_id == user.id))
-        await db.commit()
+        await set_subscription(db, user.id, query.data == "status:on")
     await query.answer(_tr(_qlang(query), "status_subscribed" if query.data == "status:on" else "status_unsubscribed"))
 
 

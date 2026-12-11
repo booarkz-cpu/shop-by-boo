@@ -1,6 +1,9 @@
 """v28.47: the public status page with outage news, and prices / gateways by the customer's country."""
+import asyncio
 from datetime import datetime, timedelta
 from decimal import Decimal
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from sqlalchemy import select
@@ -67,6 +70,34 @@ async def test_page_html_and_subscription_endpoints(database, monkeypatch):  # n
     assert (await sp.subscribe(req, db))["subscribed"] is True and (await sp.subscribe(req, db))["subscribed"] is True
     assert (await sp.my_subscription(req, db))["subscribed"] is True
     assert (await sp.unsubscribe(req, db))["subscribed"] is False
+
+
+@pytest.mark.asyncio
+async def test_repeated_outage_subscription_callbacks_and_cabinet_requests(database, monkeypatch):  # noqa: F811
+    from app import bot
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    await database.commit()
+    engine = database.bind
+    monkeypatch.setattr(bot, "engine", engine)
+    query = SimpleNamespace(id="same-callback", data="status:on", from_user=SimpleNamespace(id=5550001, language_code="en"), answer=AsyncMock())
+    req = Request({"type": "http", "headers": []})
+
+    async with AsyncSession(engine) as cabinet:
+        results = await asyncio.gather(bot.status_toggle(query), bot.status_toggle(query), sp.subscribe(req, cabinet),
+                                       return_exceptions=True)
+    assert results == [None, None, {"subscribed": True}]
+    assert query.answer.await_count == 2
+    subscribed_users = select(StatusSubscriber.user_id)
+    assert (await database.scalars(subscribed_users)).all() == [1]
+
+    query.data = "status:off"
+    await bot.status_toggle(query)
+    await bot.status_toggle(query)
+    assert query.answer.await_count == 4
+    assert (await database.scalars(subscribed_users)).all() == []
 
 
 CFG = {"enabled": True, "regions": [{"name": "Казахстан", "countries": ["KZ"], "percent": -20, "plan_prices": {"2": "150.00"}, "providers": ["cloudpayments"]},

@@ -20,3 +20,7 @@ flowchart LR
 | Оновлення панелі й нод | «Обновления → Автообновление Remnawave» |
 
 Покроково: [посібник власника](https://github.com/booarkz-cpu/shop-by-boo/blob/main/docs/uk/OWNER_SETUP_GUIDE.md), [установка Remnawave](https://github.com/booarkz-cpu/shop-by-boo/blob/main/docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md) (російською).
+
+## Стан вузла
+
+У розділі серверів Lucy Admin знайдіть вузол за назвою. Перевірте його стан, тривалість простою у хвилинах і кількість перезапусків. Якщо вузол вимкнено, уточніть в оператора, чи заплановано технічне обслуговування. Якщо вузол втратив зв’язок, запишіть час збою і перевірте події в журналі за цей період. [Діагностика вузлів (російською)](../../NODE_MONITORING_RUNBOOK_RU.md).

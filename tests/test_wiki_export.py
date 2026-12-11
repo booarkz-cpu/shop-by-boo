@@ -55,6 +55,22 @@ class WikiExportTests(unittest.TestCase):
                     else:
                         self.assertTrue(target.startswith(("https://", "http://", "mailto:", "#")), (page.name, target))
 
+    def test_page_in_only_one_language_stops_publication(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for lang in LANGUAGES:
+                folder = root / "docs/wiki" / lang
+                folder.mkdir(parents=True)
+                (folder / "Home.md").write_text("# Home")
+                (folder / "_Sidebar.md").write_text("[Home](Home.md)")
+            (root / "docs/wiki/uk/Receipts.md").write_text("# Чеки")
+            output = root / "pages"
+            with self.assertRaises(ValueError) as error:
+                export(output, root)
+            for missing in ("ru/Receipts.md", "en/Receipts.md"):
+                self.assertIn(missing, str(error.exception))
+            self.assertFalse(output.exists())
+
     def test_existing_directory_is_preserved(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)

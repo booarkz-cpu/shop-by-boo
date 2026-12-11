@@ -1,16 +1,40 @@
 import React, {useEffect, useState} from "react";
 import {serverDate} from "./dates";
+import {translate, useLang} from "./i18n";
 
+type Receipt = {kind: string; created_at: string; amount: string; name: string; receipt_url?: string | null};
+type Result = {status: "loading"} | {status: "error"} | {status: "ready"; rows: Receipt[]};
 type Request = (path: string, options?: RequestInit) => Promise<any>;
 
 /** Receipts of the customer's payments sent to the tax service (GET /api/me/receipts). */
 export function MyReceipts({request}: {request: Request}) {
-  const [rows, setRows] = useState<any[] | null>(null);
-  useEffect(() => { request("/api/me/receipts").then((r) => setRows(Array.isArray(r) ? r : [])).catch(() => setRows([])); }, [request]);
-  if (!rows || rows.length === 0) return null;
-  return <div className="workspace-receipts" data-receipts><h3>Чеки</h3>
-    <ul>{rows.map((r, i) => <li key={i}>
-      <span>{serverDate(r.created_at).toLocaleDateString()} · {r.kind === "refund" ? "возврат" : "оплата"} · {r.amount} ₽ · {r.name}</span>{" "}
-      {r.receipt_url ? <a href={r.receipt_url} target="_blank" rel="noreferrer">Открыть чек</a> : <span className="muted">чек отправлен на почту</span>}
+  const {lang} = useLang();
+  const label = (source: string) => translate(lang, source);
+  const [result, setResult] = useState<Result>({status: "loading"});
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let current = true;
+    setResult({status: "loading"});
+    async function load() {
+      try {
+        const rows = await request("/api/me/receipts");
+        if (current) setResult(Array.isArray(rows) ? {status: "ready", rows} : {status: "error"});
+      } catch {
+        if (current) setResult({status: "error"});
+      }
+    }
+    void load();
+    return () => { current = false; };
+  }, [request, attempt]);
+  if (result.status === "loading") return <p role="status">{label("Загрузка чеков…")}</p>;
+  if (result.status === "error") return <div className="workspace-alert error">
+    <p role="alert">{label("Не удалось загрузить чеки.")}</p>
+    <button type="button" className="btn-ghost" onClick={() => setAttempt(n => n + 1)}>{label("Повторить загрузку")}</button>
+  </div>;
+  if (!result.rows.length) return null;
+  return <div className="workspace-receipts" data-receipts><h3>{label("Чеки")}</h3>
+    <ul>{result.rows.map((r, i) => <li key={i}>
+      <span>{serverDate(r.created_at).toLocaleDateString(lang)} · {label(r.kind === "refund" ? "возврат" : "оплата")} · {r.amount} ₽ · <span translate="no">{r.name}</span></span>{" "}
+      {r.receipt_url ? <a href={r.receipt_url} target="_blank" rel="noreferrer">{label("Открыть чек")}</a> : <span className="muted">{label("чек отправлен на почту")}</span>}
     </li>)}</ul></div>;
 }

@@ -2,7 +2,8 @@ import React from 'react';
 import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn} from "@vitest/spy";
-import {cleanup,render,screen} from '@testing-library/react';
+import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {LangProvider, DomLocalizer} from "./i18n";
 import {MyReceipts} from './receipts';
 afterEach(cleanup);
 it('lists receipts with a link to the tax service',async()=>{
@@ -13,5 +14,72 @@ it('lists receipts with a link to the tax service',async()=>{
 });
 it('shows nothing without receipts',async()=>{
  const {container}=render(<MyReceipts request={fn().mockResolvedValue([])}/>);
- await Promise.resolve();expect(container.textContent).to.equal('');
+ await waitFor(() => expect(container.textContent).to.equal(''));
+});
+
+for (const [locale, heading, open, sent, income, refund] of [
+  ["ru", "Чеки", "Открыть чек", "чек отправлен на почту", "оплата", "возврат"],
+  ["en", "Receipts", "Open receipt", "receipt sent by email", "payment", "refund"],
+  ["uk", "Чеки", "Відкрити чек", "чек надіслано електронною поштою", "оплата", "повернення"],
+]) {
+  it("formats receipts in " + locale + " and preserves the issued description", async () => {
+    localStorage.setItem("rw_lang", locale);
+    try {
+      const created = "2026-10-26T20:00:00Z";
+      const receipt = {amount: "1499.00", name: "Открыть чек", created_at: created};
+      const request = fn().mockResolvedValue([
+        {...receipt, kind: "income", receipt_url: "https://example.test/receipt"},
+        {...receipt, kind: "refund"},
+      ]);
+      render(<LangProvider><DomLocalizer><MyReceipts request={request}/></DomLocalizer></LangProvider>);
+      const link = await screen.findByRole("link", {name: open});
+      expect(link.getAttribute("href")).to.equal("https://example.test/receipt");
+      expect(screen.getByRole("heading", {name: heading})).to.be.ok;
+      expect(screen.getByText(sent)).to.be.ok;
+      const date = new Date(created).toLocaleDateString(locale);
+      const rows = screen.getAllByRole("listitem");
+      for (const [i, kind] of [income, refund].entries()) {
+        expect(rows[i].textContent).to.include(date + " · " + kind + " · 1499.00 ₽ · Открыть чек");
+      }
+    } finally {
+      localStorage.removeItem("rw_lang");
+    }
+  });
+}
+
+for (const [locale, error, retry, loading] of [
+  ["ru", "Не удалось загрузить чеки.", "Повторить загрузку", "Загрузка чеков…"],
+  ["en", "Could not load receipts.", "Retry", "Loading receipts…"],
+  ["uk", "Не вдалося завантажити чеки.", "Повторити завантаження", "Завантаження чеків…"],
+]) {
+  it("recovers from a receipt lookup failure in " + locale, async () => {
+    localStorage.setItem("rw_lang", locale);
+    try {
+      const row = {kind: "income", name: "VPN", amount: "20", created_at: "2026-10-26T20:00:00Z"};
+      let finish!: (rows: typeof row[]) => void;
+      const request = fn().mockRejectedValueOnce(Error("offline")).mockImplementationOnce(
+        () => new Promise<typeof row[]>(resolve => { finish = resolve; })
+      );
+      render(<LangProvider><MyReceipts request={request}/></LangProvider>);
+      expect((await screen.findByRole("alert")).textContent).to.equal(error);
+      fireEvent.click(screen.getByRole("button", {name: retry}));
+      expect(screen.getByRole("status").textContent).to.equal(loading);
+      await act(async () => finish([row]));
+      expect(screen.getByText("VPN")).to.be.ok;
+      expect(screen.queryByRole("alert")).to.be.null;
+      expect(request.mock.calls).to.deep.equal([["/api/me/receipts"], ["/api/me/receipts"]]);
+    } finally {
+      localStorage.removeItem("rw_lang");
+    }
+  });
+}
+
+it("ignores an obsolete receipt response after the request changes", async () => {
+  let fail!: (e: Error) => void;
+  const previous = () => new Promise((_, reject) => { fail = reject; });
+  const {rerender, container} = render(<MyReceipts request={previous}/>);
+  rerender(<MyReceipts request={fn().mockResolvedValue([])}/>);
+  await waitFor(() => expect(container.textContent).to.equal(""));
+  await act(async () => fail(Error("obsolete")));
+  expect(container.textContent).to.equal("");
 });

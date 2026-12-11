@@ -7,6 +7,8 @@ export const EN: Record<string, string> = {
   "Будут перемещены сообщения": "Messages to move",
   "вложения": "attachments",
   "Готово. Итоговое обращение": "Done. Destination ticket",
+  "Черновик от ИИ — проверьте перед отправкой": "AI draft — review before sending",
+  "Черновик из базы знаний": "Knowledge base draft",
   "Открыто": "Open",
   "Черновик ответа (ИИ)": "Draft reply with AI",
   "Готовлю черновик…": "Preparing draft…",

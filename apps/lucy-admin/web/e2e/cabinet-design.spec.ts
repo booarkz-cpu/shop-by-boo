@@ -54,6 +54,31 @@ test('mobile cabinet has a bottom tab bar, a drawer and no horizontal scroll', a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test('mobile payments retain history and retry a failed receipt lookup', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  let reads = 0;
+  await page.route('**/api/me/receipts', route => {
+    reads++;
+    return reads === 1
+      ? route.fulfill({status: 503, json: {detail: 'Temporary outage'}})
+      : route.fulfill({json: [{payment_id: 1, kind: 'income', amount: '149.00', name: 'Тестовая подписка', created_at: '2026-10-26T20:00:00Z'}]});
+  });
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Основные разделы'}).getByRole('button', {name: /Ещё/}).click();
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Платежи/}).click();
+  const history = page.getByRole('heading', {name: 'История платежей'});
+  await expect(history).toBeVisible();
+  await expect(page.getByRole('alert').filter({hasText: 'Не удалось загрузить чеки.'})).toBeVisible();
+  const retry = page.getByRole('button', {name: 'Повторить загрузку', exact: true});
+  await retry.focus();
+  await expect(retry).toBeFocused();
+  await retry.press('Enter');
+  await expect(page.getByText('Тестовая подписка', {exact: true})).toBeVisible();
+  await expect(history).toBeVisible();
+  await expect(retry).toHaveCount(0);
+  expect(reads).toBe(2);
+});
+
 test('profile can be renamed from the security section', async ({page}) => {
   await signIn(page);
   await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Безопасность/}).click();

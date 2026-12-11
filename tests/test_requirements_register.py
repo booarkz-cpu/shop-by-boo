@@ -193,7 +193,10 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
         'REQ-GOV-0086', 'REQ-DOC-0012', 'REQ-QA-0008', 'REQ-QA-0049', 'REQ-QA-0050',
     )
     assert all(status[key]['status'] == 'PASS' and key in journal for key in new_batch)
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 271
+    assert status['REQ-SHOP-0023']['status'] == 'PASS'
+    assert 'tests/test_subscription_commerce.py' in status['REQ-SHOP-0023']['evidence']
+    assert 'REQ-SHOP-0023' in journal
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 272
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():
