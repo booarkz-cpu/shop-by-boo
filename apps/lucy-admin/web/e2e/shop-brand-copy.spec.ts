@@ -27,3 +27,16 @@ test('shop description and maintenance notice follow the selected cabinet langua
     await page.locator('.lang-btn').click();
   }
 });
+
+test('owner cabinet text takes precedence over deployment copy while other languages retain it', async ({page}) => {
+  const config = await page.request.get('/api/public/config');
+  const {brand} = await config.json();
+  await page.route('**/api/public/cabinet-texts', route => route.fulfill({
+    json: {ru: {'Безопасный доступ к сети': 'Описание владельца магазина'}},
+  }));
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+  await page.goto('/cabinet/');
+  await expect(page.locator('.hero p')).toHaveText('Описание владельца магазина');
+  await page.locator('.lang-btn').click();
+  await expect(page.locator('.hero p')).toHaveText(brand.short.en);
+});

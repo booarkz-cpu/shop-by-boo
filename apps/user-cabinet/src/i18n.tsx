@@ -695,9 +695,10 @@ export function setOverrides(next: Partial<Record<Lang, Record<string, string>>>
   OVERRIDES = next || {};
 }
 
-export function translate(lang: Lang, value: string): string {
+export function translate(lang: Lang, value: string, localizedDefault?: string): string {
   const own = value ? OVERRIDES[lang]?.[value] : undefined;
   if (own) return own;
+  if (typeof localizedDefault === "string" && localizedDefault) return localizedDefault;
   if (!value || lang === "ru") return value;
   const table = TABLES[lang];
   if (table && table[value]) return table[value];

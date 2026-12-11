@@ -4,6 +4,7 @@
  * render errors. Stickers are bundled in public/assets/stickers (scripts/bot-banners/render.py --assets).
  */
 import React, {useEffect, useRef, useState} from "react";
+import {translate, useLang} from "./i18n";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 type Request = (path: string, options?: RequestInit) => Promise<any>;
@@ -88,8 +89,9 @@ export function PaymentResult({order, request, onDone, go}: {order: string; requ
 export const MAINTENANCE_TEXT = "Люси ненадолго ушла на прогулку: идут технические работы. Подписки работают как обычно — скоро вернёмся.";
 
 export function MaintenanceScreen({onRetry, message}: {onRetry: () => void; message?: string}) {
+  const {lang} = useLang();
   useEffect(() => { const t = setInterval(onRetry, 30000); return () => clearInterval(t); }, [onRetry]);
-  return <StickerState sticker="maintenance" tone="warn" title="Идут технические работы" text={typeof message === "string" && message ? <span translate="no">{message}</span> : MAINTENANCE_TEXT}>
+  return <StickerState sticker="maintenance" tone="warn" title="Идут технические работы" text={<span translate="no">{translate(lang, MAINTENANCE_TEXT, message)}</span>}>
     <button className="btn-primary" onClick={onRetry}>Проверить снова</button>
   </StickerState>;
 }

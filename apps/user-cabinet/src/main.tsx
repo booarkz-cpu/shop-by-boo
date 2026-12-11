@@ -26,7 +26,7 @@ import {AccountRecovery, AccountSecurity, accountLink} from "./account-recovery"
 import {MyData} from "./my-data";
 import {AccountMerge} from "./account-merge";
 import type {AccountLink} from "./account-recovery";
-import {DomLocalizer, LangProvider, detectLang, t, useLang} from "./i18n";
+import {DomLocalizer, LangProvider, detectLang, t, translate, useLang} from "./i18n";
 
 // The cabinet ships three locales (ru/en/uk). The topbar button steps through them in
 // order and shows the language it will switch to, not the one that is active.
@@ -769,7 +769,7 @@ function App() {
           <header className="hero" style={MINI_APP&&mediaUrl(m.background_image)?{backgroundImage:`url(${mediaUrl(m.background_image)})`,backgroundSize:"cover"}:undefined}>
             <span className="eyebrow">Личный кабинет</span>
             <h1>{MINI_APP&&m.title?m.title:brand}</h1>
-            {cfg.brand?.short?.[lang] ? <p translate="no">{cfg.brand.short[lang]}</p> : <p>Безопасный доступ к сети</p>}
+            <p translate="no">{translate(lang, "Безопасный доступ к сети", cfg.brand?.short?.[lang])}</p>
           </header>
         )}
         {/* v28.86.0: no «Приложения» block before sign-in — only inside the cabinet, and only while it is on in the admin panel. */}
