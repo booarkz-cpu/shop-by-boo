@@ -3,6 +3,7 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn} from "@vitest/spy";
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import userEvent from "@testing-library/user-event";
 import {MyData,exportName} from './my-data';
 afterEach(cleanup);
 
@@ -43,4 +44,25 @@ it('shows the server reason when deletion is refused and keeps the account', asy
   expect(onDeleted.mock.calls).to.be.empty;
   fireEvent.click(screen.getByRole('button', {name: 'Отмена'}));
   expect(screen.queryByLabelText('Впишите УДАЛИТЬ')).to.be.null;
+});
+
+it('keeps the confirmation, validation and cancellation reachable by keyboard', async () => {
+  const request = fn(async () => ({}));
+  const user = userEvent.setup();
+  render(<MyData request={request} onDeleted={() => {}}/>);
+  await user.tab();
+  expect(document.activeElement).to.equal(screen.getByRole('button', {name: 'Скачать мои данные'}));
+  await user.tab();
+  await user.keyboard('{Enter}');
+  const word = screen.getByLabelText('Впишите УДАЛИТЬ');
+  expect(document.activeElement).to.equal(word);
+  expect(document.getElementById(word.getAttribute('aria-describedby')!)?.textContent).to.include('войти снова будет нельзя');
+  await user.tab();
+  await user.keyboard('{Enter}');
+  expect(document.activeElement).to.equal(word);
+  await user.tab();
+  await user.tab();
+  await user.keyboard('{Enter}');
+  expect(document.activeElement).to.equal(screen.getByRole('button', {name: 'Удалить учётную запись'}));
+  expect(request.mock.calls).to.be.empty;
 });

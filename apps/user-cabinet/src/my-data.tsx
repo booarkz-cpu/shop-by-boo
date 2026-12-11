@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useId, useLayoutEffect, useRef, useState} from "react";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
 
@@ -17,6 +17,17 @@ export function MyData({request, onDeleted, save = saveFile}: {request: RequestF
   const [confirming, setConfirming] = useState(false);
   const [word, setWord] = useState("");
 
+  const wordInput = useRef<HTMLInputElement>(null);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  const wasConfirming = useRef(false);
+  const warningId = useId();
+
+  useLayoutEffect(() => {
+    if (confirming) wordInput.current?.focus();
+    else if (wasConfirming.current) deleteButton.current?.focus();
+    wasConfirming.current = confirming;
+  }, [confirming]);
+
   async function download() {
     setBusy("export"); setError(""); setStatus("");
     try {
@@ -29,7 +40,11 @@ export function MyData({request, onDeleted, save = saveFile}: {request: RequestF
   }
 
   async function remove() {
-    if (word.trim() !== "УДАЛИТЬ") { setError("Чтобы удалить учётную запись, впишите слово УДАЛИТЬ"); return; }
+    if (word.trim() !== "УДАЛИТЬ") {
+      setError("Чтобы удалить учётную запись, впишите слово УДАЛИТЬ");
+      wordInput.current?.focus();
+      return;
+    }
     setBusy("delete"); setError(""); setStatus("");
     try {
       await request("/api/me/privacy/account", {method: "DELETE"});
@@ -43,10 +58,10 @@ export function MyData({request, onDeleted, save = saveFile}: {request: RequestF
     <h3>Мои данные</h3>
     <p className="section-sub">Файл JSON со всем, что магазин хранит о вас: профиль и способы входа, подписки, платежи, обращения в поддержку, участие в розыгрышах и опросах.</p>
     <button type="button" className="btn-ghost" disabled={!!busy} onClick={download}>{busy === "export" ? "Готовим файл…" : "Скачать мои данные"}</button>
-    {!confirming && <button type="button" className="btn-ghost" disabled={!!busy} onClick={() => { setConfirming(true); setError(""); }}>Удалить учётную запись</button>}
+    {!confirming && <button ref={deleteButton} type="button" className="btn-ghost" disabled={!!busy} onClick={() => { setConfirming(true); setError(""); }}>Удалить учётную запись</button>}
     {confirming && <div className="stack" data-delete-account>
-      <p className="section-sub">Способы входа, почта и имя будут стёрты, подписка в VPN отключена, войти снова будет нельзя. Платежи остаются в учёте магазина без ваших данных. Пока подписка действует или покупка не завершена, удаление не выполнится.</p>
-      <label className="field">Впишите УДАЛИТЬ<input value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off"/></label>
+      <p id={warningId} className="section-sub">Способы входа, почта и имя будут стёрты, подписка в VPN отключена, войти снова будет нельзя. Платежи остаются в учёте магазина без ваших данных. Пока подписка действует или покупка не завершена, удаление не выполнится.</p>
+      <label className="field">Впишите УДАЛИТЬ<input ref={wordInput} aria-describedby={warningId} value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off"/></label>
       <div className="btn-row">
         <button type="button" className="btn-primary" disabled={!!busy} onClick={remove}>{busy === "delete" ? "Удаляем…" : "Удалить навсегда"}</button>
         <button type="button" className="btn-ghost" disabled={!!busy} onClick={() => { setConfirming(false); setWord(""); setError(""); }}>Отмена</button>
