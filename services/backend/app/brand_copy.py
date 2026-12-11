@@ -6,6 +6,11 @@ default: what the owner wrote in the admin panel (Mini App subtitle, bot texts) 
 The payment text is deliberately not here: it may name only the methods the owner's contract really has."""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .config import Settings
+
 NAME = {"ru": "Корги Люси", "en": "Corgi Lusi", "uk": "Коргі Люсі"}
 TITLE = {"ru": "Корги Люси — Свободный интернет без лишнего Гав"}
 TAGLINE = {"ru": "Твой интернет. Твои правила. Твоя Люси", "en": "Your internet. Your rules. Your Lusi",
@@ -25,3 +30,12 @@ MAINTENANCE = {"ru": "Люси ненадолго ушла на прогулку
 
 # What /api/public/config hands to the cabinet, the Mini App and the apps.
 PUBLIC = {"name": NAME, "title": TITLE["ru"], "tagline": TAGLINE, "short": SHORT, "full": FULL, "maintenance": MAINTENANCE}
+
+
+def _localized(defaults: dict[str, str], overrides: dict[str, str]) -> dict[str, str]:
+    return {lang: overrides.get(lang, "").strip() or fallback for lang, fallback in defaults.items()}
+
+
+def public_copy(settings: Settings) -> dict:
+    return {**PUBLIC, "short": _localized(SHORT, settings.shop_service_descriptions),
+            "maintenance": _localized(MAINTENANCE, settings.shop_maintenance_messages)}
