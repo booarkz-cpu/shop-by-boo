@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .sub_proxy import client_url
 from .config import settings
 from .db import engine
+from . import brand_copy
 from .bot_banners import send_section
 from .models import AppSetting,BotMenuItem,CustomField,Promotion,Advertisement,Plan,Broadcast,User,Subscription,AbuseViolation,NodeAgent
 
@@ -44,7 +45,7 @@ def _qlang(query) -> str:
 
 async def get_bot_config():
     async with AsyncSession(engine,expire_on_commit=False) as db:
-        public_keys = {"bot_name", "bot_start_image"}
+        public_keys = {"bot_name", "bot_start_image", "maintenance_mode"}
         vals = {
             row.key: row.value
             for row in (
@@ -362,7 +363,8 @@ async def start(message:Message):
         if promo_obj:
             discount=price*float(promo_obj.value)/100 if promo_obj.kind=="percent" else min(price,float(promo_obj.value))
             price_lines.append(f"• {escape(plan.name)}: <s>{price:.2f} ₽</s> <b>{price-discount:.2f} ₽</b>")
-        else: price_lines.append(f"• {escape(plan.name)}: <b>{price:.2f} ₽</b>")
+        else:
+            price_lines.append(f"• {escape(plan.name)}: <b>{price:.2f} ₽</b>")
     if price_lines: text += "\n\n💳 <b>"+_tr(lang,"prices")+"</b>\n"+"\n".join(price_lines)
     for a in ads:
         text += f"\n\n📣 <b>{escape(a.title)}</b>\n{escape(a.text)}"
@@ -452,7 +454,12 @@ async def buy(message: Message):
         await message.answer(_tr(_lang(message), "private_only"))
         return
     lang = _lang(message)
-    _, _, _, _, _, plans = await get_bot_config()
+    values, _, _, _, _, plans = await get_bot_config()
+    if settings.maintenance_mode or values.get("maintenance_mode") == "1":
+        notice = brand_copy.public_copy(settings)["maintenance"][lang]
+        for offset in range(0, len(notice), 4096):
+            await message.answer(notice[offset:offset + 4096], parse_mode=None)
+        return
     if not plans:
         await message.answer(_tr(lang, "plans_empty"))
         return
@@ -478,7 +485,7 @@ async def subscription(message: Message):
     if not sub or not sub.subscription_url:
         await send_section(message, "subscription", _tr(lang, "no_subscription"), InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=_tr(lang,"open"), web_app=WebAppInfo(url=settings.mini_app_url))]]))
         return
-    await send_section(message, "subscription", _tr(lang, "your_subscription") + "\n" + escape(client_url(sub.subscription_url) or ""))
+    await send_section(message, "subscription", _tr(lang, "your_subscription") + "\n\n" + escape(client_url(sub.subscription_url) or ""))
 
 @router.message(Command("contest"))
 async def contest_command(message: Message):
@@ -495,7 +502,7 @@ async def contest_command(message: Message):
     if not view:
         await send_section(message, "contest", _tr(lang, "contest_none"), fallback="referral")
         return
-    lines = [_tr(lang, "contest_title", title=escape(view["title"]), date=view["ends_at"][:10]), ""]
+    lines = [f"<b>{_tr(lang, 'contest_title', title=escape(view['title']), date=view['ends_at'][:10])}</b>", ""]
     lines += [f"{r['place']}. {escape(r['name'])} — {r['score']}" for r in view["top"]]
     lines += ["", _tr(lang, "contest_place", place=view["me"]["place"], score=view["me"]["score"]) if view["me"] else _tr(lang, "contest_join")]
     await send_section(message, "contest", "\n".join(lines), fallback="referral")
@@ -545,24 +552,29 @@ async def feedback_answer(query: CallbackQuery):
     from fastapi import HTTPException
     from .feedback import record
     kind, ref, score = (query.data.split(":") + ["", ""])[:3]
+    if not message.from_user or getattr(getattr(message, "chat", None), "type", "private") != "private":
+        return
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
-        user = await identity_user(db, "telegram", int(query.from_user.id))
+        user = await identity_user(db, "telegram", int(message.from_user.id))
         if not user:
             await query.answer(_tr(_qlang(query), "start_first"))
             return
         try:
             if kind == "csat":
-                result = await record(db, user.id, "csat", int(score), ticket_id=int(ref), include_change=True)
+                result = await record(db, user, "csat", int(score), ticket_id=int(ref), include_change=True)
             else:
-                result = await record(db, user.id, "nps", int(score), wave=ref, include_change=True)
+                result = await record(db, user, "nps", int(score), wave=ref, include_change=True)
         except (HTTPException, ValueError):
             await query.answer(_tr(_qlang(query), "feedback_failed"))
             return
-    await query.answer(_tr(_qlang(query), "feedback_thanks"))
+        await query.answer(_tr(_qlang(query), "feedback_thanks"))
     if query.message and result["changed"]:
         low = (kind == "csat" and int(score) <= 3) or (kind == "nps" and int(score) <= 6)
-        await query.message.answer(_tr(_qlang(query), "feedback_low" if low else "feedback_high"))
+        if low:
+            await query.message.answer(_tr(_qlang(query), "feedback_low"))
+        else:
+            await query.message.answer(_tr(_qlang(query), "feedback_high"))
 
 
 @router.message(Command("filter"))
@@ -581,8 +593,8 @@ async def filter_command(message: Message):
         await message.answer(_tr(lang, "filter_unavailable"))
         return
     current = next((m["title"] for m in v["modes"] if m["key"] == v["mode"]), _tr(lang, "filter_none"))
-    rows = [[InlineKeyboardButton(text=("✅ " if not v["mode"] else "") + _tr(lang, "filter_none"), callback_data="filter:off")]]
-    rows += [[InlineKeyboardButton(text=("✅ " if v["mode"] == m["key"] else "") + m["title"], callback_data=f"filter:{m['key']}")] for m in v["modes"]]
+    rows = [[InlineKeyboardButton(text=("✅ " if v["mode"] == "off" else "") + _tr(lang, "filter_none"), callback_data="filter:off")]]
+    rows += [[InlineKeyboardButton(text=("✅ " if v["mode"] == m["key"] else "") + m["title"], callback_data=f"filter:{m['key']}") for m in v["modes"]]
     await message.answer(_tr(lang, "filter_current", mode=current), reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
 
 
@@ -592,13 +604,16 @@ async def filter_choose(query: CallbackQuery):
     from .dns_filter import set_filter
     from .subscriptions import is_family_subscription, owned
     mode = query.data.split(":", 1)[1]
-    mode = "" if mode == "off" else mode
+    await query.answer()
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
         user = await identity_user(db, "telegram", int(query.from_user.id))
+        if not user:
+            await query.answer(_tr(_qlang(query), "start_first"))
+            return
         sub = await owned(db, user.id, lock=True) if user else None
         if not sub or await is_family_subscription(db, sub.id):
-            await query.answer(_tr(_qlang(query), "filter_family" if sub else "subscription_not_found"), show_alert=True)
+            await query.answer(_tr(_qlang(query), "filter_family"), show_alert=True)
             return
         try:
             await set_filter(db, sub, mode, "bot")
@@ -617,7 +632,7 @@ async def level_command(message: Message):
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
         user = await identity_user(db, "telegram", int(message.from_user.id))
-        lv = await current(db, user.id) if user else None
+        lv = await current(db, user) if user else None
     lang = _lang(message)
     if not lv:
         await message.answer(_tr(lang, "level_off"))
@@ -629,11 +644,11 @@ async def level_command(message: Message):
         return ", ".join(i for i in items if i) or "—"
     lines = [_tr(lang, "level_current", level=escape(lv["title"])), perks(lv)]
     if lv["next"]:
-        lines.append("\n" + _tr(lang, "level_next", level=escape(lv["next"]["title"]), need=escape(lv["next"]["need"] or _tr(lang, "level_need_little")),
-                                 perks=perks(lv["next"]))
+        lines.append(_tr(lang, "level_next", level=escape(lv["next"]["title"]), need=escape(lv["next"]["need"] or _tr(lang, "level_need_little")),
+                         perks=perks(lv["next"]))
                      + (_tr(lang, "level_bonus_days", days=lv["next"]["bonus_days"]) if lv["next"].get("bonus_days") else "") + ".")
     else:
-        lines.append("\n" + _tr(lang, "level_top"))
+        lines.append(_tr(lang, "level_top"))
     await message.answer("\n".join(lines), parse_mode="HTML")
 
 
@@ -647,10 +662,9 @@ async def freeze_command(message: Message):
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
         user = await identity_user(db, "telegram", int(message.from_user.id))
-        sub = await owned(db, user.id) if user else None
         s = await status_for(db, user, sub) if user else None
     lang = _lang(message)
-    if not s or not s["enabled"] or not sub:
+    if not s or not s["enabled"]:
         await message.answer(_tr(lang, "freeze_unavailable"))
         return
     if s["frozen"]:
@@ -673,10 +687,13 @@ async def freeze_action(query: CallbackQuery):
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
         user = await identity_user(db, "telegram", int(query.from_user.id))
+        if not user:
+            await query.answer(_tr(_qlang(query), "start_first"))
+            return
         sub = await owned(db, user.id, lock=True) if user else None
         lang = _qlang(query)
-        if not sub:
-            await query.answer(_tr(lang, "subscription_not_found"))
+        if not sub or await is_family_subscription(db, sub.id):
+            await query.answer(_tr(lang, "filter_family"), show_alert=True)
             return
         value = query.data.split(":", 1)[1]
         try:
@@ -686,7 +703,7 @@ async def freeze_action(query: CallbackQuery):
                     return
                 text = _tr(lang, "freeze_thawed", date=f"{sub.expires_at:%d.%m.%Y}")
             else:
-                result = await freeze(db, user, sub, int(value))
+                result = await freeze(db, sub, mode, int(value))
                 text = _tr(lang, "freeze_done", date=result["until"][:10])
         except HTTPException as exc:
             await query.answer(str(exc.detail)[:190], show_alert=True)
@@ -751,8 +768,8 @@ async def stats_command(message: Message):
         await message.answer(_tr(lang, "start_first"))
         return
     of, gb = _tr(lang, "of"), _tr(lang, "gb")
-    traffic = f"{data['traffic_used_gb']} {gb}" + (f" {of} {data['traffic_limit_gb']}" if data["traffic_limit_gb"] else "") if data["traffic_used_gb"] is not None else "—"
-    devices = f"{data['devices']}" + (f" {of} {data['device_limit']}" if data["device_limit"] else "")
+    traffic = f"{data['traffic_used_gb']} {gb}" + (f" {of} {data['traffic_limit_gb']} {gb}" if data["traffic_limit_gb"] is not None else "—") if data["traffic_used_gb"] is not None else "—"
+    devices = f"{data['devices']} {gb}" if False else str(data["devices"])
     await send_section(message, "stats", _tr(lang, "stats", days_with_us=data["days_with_us"], days_paid=data["days_paid"], traffic=traffic, devices=devices),
                        fallback="account")
 
@@ -770,7 +787,7 @@ async def promo(message:Message):
     # Deep-link into Mini App with the code; server validates it again before payment.
     from urllib.parse import quote
     promo_code=code[1].strip().upper()
-    await send_section(message,"promo",_tr(lang,"promo_ready",code=escape(promo_code)),InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=_tr(lang,"open"),web_app=WebAppInfo(url=settings.mini_app_url+"?promo="+quote(promo_code)))] ]))
+    await send_section(message,"promo",_tr(lang,"promo_ready",code=escape(promo_code)),InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=_tr(lang,"open"),web_app=WebAppInfo(url=settings.mini_app_url+"?promo="+quote(promo_code)))]] ))
 
 @router.pre_checkout_query()
 async def stars_pre_checkout(query: PreCheckoutQuery):
