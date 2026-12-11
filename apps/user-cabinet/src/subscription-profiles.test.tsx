@@ -3,6 +3,7 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn} from "@vitest/spy";
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {LangProvider} from './i18n';
 import {deviceLimitLabel} from "./subscription-limits";
 import {SubscriptionProfiles} from './subscription-profiles';
 afterEach(cleanup);
@@ -29,3 +30,21 @@ it('distinguishes inherited device limits and formats explicit counts in all cab
  expect(deviceLimitLabel(4,'uk')).to.equal('4 пристрої');
  expect(deviceLimitLabel(11,'ru')).to.equal('11 устройств');
 });
+
+for(const copy of [
+ {lang:'en',name:'Name of subscription #6',save:'Save name',select:'Select subscription',error:'Subscription not found',status:'Expired'},
+ {lang:'uk',name:'Назва підписки №6',save:'Зберегти назву',select:'Вибрати підписку',error:'Підписку не знайдено',status:'Термін минув'},
+]){
+ it('localizes subscription selection, rename and errors in '+copy.lang,async()=>{
+  localStorage.setItem('rw_lang',copy.lang);
+  try{
+   const request=async()=>{throw Error('Подписка не найдена')};
+   render(<LangProvider><SubscriptionProfiles profiles={[{id:6,name:'Personal',plan_id:2,status:'expired'}]} request={request} reload={async()=>{}}/></LangProvider>);
+   expect(screen.getByLabelText(copy.name)).to.be.ok;
+   expect(screen.getByRole('button',{name:copy.save})).to.be.ok;
+   expect(screen.getByText(new RegExp(copy.status))).to.be.ok;
+   fireEvent.click(screen.getByRole('button',{name:copy.select}));
+   expect((await screen.findByRole('alert')).textContent).to.equal(copy.error);
+  }finally{localStorage.removeItem('rw_lang')}
+ });
+}
