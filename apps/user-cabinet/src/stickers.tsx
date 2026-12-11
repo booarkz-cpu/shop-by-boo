@@ -4,6 +4,7 @@
  * render errors. Stickers are bundled in public/assets/stickers (scripts/bot-banners/render.py --assets).
  */
 import React, {useEffect, useRef, useState} from "react";
+import {translate, useLang} from "./i18n";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 type Request = (path: string, options?: RequestInit) => Promise<any>;
@@ -11,7 +12,7 @@ export type StickerName = "waiting" | "success" | "error404" | "bugs" | "mainten
 
 export const stickerUrl = (name: StickerName) => `${BASE}/assets/stickers/${name}.webp`;
 
-export function StickerState({sticker, title, text, children, tone = "info"}: {sticker: StickerName; title: string; text?: string; children?: React.ReactNode; tone?: "info" | "ok" | "warn" | "error"}) {
+export function StickerState({sticker, title, text, children, tone = "info"}: {sticker: StickerName; title: string; text?: React.ReactNode; children?: React.ReactNode; tone?: "info" | "ok" | "warn" | "error"}) {
   return (
     <div className="sticker-state" data-sticker={sticker} data-tone={tone} role={tone === "error" ? "alert" : "status"}>
       <img src={stickerUrl(sticker)} alt="" width={220} height={220} loading="lazy" />
@@ -87,9 +88,10 @@ export function PaymentResult({order, request, onDone, go}: {order: string; requ
 /** The brand text (services/backend/app/brand_copy.py MAINTENANCE, docs/BRAND_COPY.md; owner's decision 4 of 2026-11-12). */
 export const MAINTENANCE_TEXT = "Люси ненадолго ушла на прогулку: идут технические работы. Подписки работают как обычно — скоро вернёмся.";
 
-export function MaintenanceScreen({onRetry}: {onRetry: () => void}) {
+export function MaintenanceScreen({onRetry, message}: {onRetry: () => void; message?: string}) {
+  const {lang} = useLang();
   useEffect(() => { const t = setInterval(onRetry, 30000); return () => clearInterval(t); }, [onRetry]);
-  return <StickerState sticker="maintenance" tone="warn" title="Идут технические работы" text={MAINTENANCE_TEXT}>
+  return <StickerState sticker="maintenance" tone="warn" title="Идут технические работы" text={<span translate="no">{translate(lang, MAINTENANCE_TEXT, message)}</span>}>
     <button className="btn-primary" onClick={onRetry}>Проверить снова</button>
   </StickerState>;
 }

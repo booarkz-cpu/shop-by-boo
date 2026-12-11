@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **272** — 41.4%.
+- Подтверждено (`PASS`): **274** — 41.7%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 272 | Проверено, доказательство указано |
-| `PARTIAL` | 319 | Сделано частично, остаток описан |
+| `PASS` | 274 | Проверено, доказательство указано |
+| `PARTIAL` | 317 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 13 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
@@ -28,7 +28,7 @@
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 14 | 18 | 0 | 0 |
-| Бренд и тексты | 20 | 9 | 11 | 0 | 0 |
+| Бренд и тексты | 20 | 11 | 9 | 0 | 0 |
 | Lucy Admin | 19 | 8 | 11 | 0 | 0 |
 | Платежи | 44 | 10 | 26 | 1 | 0 |
 | Remnawave | 16 | 1 | 13 | 0 | 0 |
@@ -1867,19 +1867,19 @@
 
 > Подготовить описания каждого тарифа отдельно, единый сравнительный блок трёх тарифов и упрощённый текстовый вариант.
 
-### REQ-BRAND-0007 — `PARTIAL`
+### REQ-BRAND-0007 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Vpn Shop Brand And Customer Content → Service Descriptions (строка 1248). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `tests/test_brand_copy.py`.
-- Примечание: Описание сервиса на трёх языках и сообщение о технических работах — значения по умолчанию в services/backend/app/brand_copy.py, отдаются в /api/public/config (brand). Переменных .env для них нет: правит владелец в панели. В магазинах приложений описание не размещено.
+- Доказательство: `.env.example`; `docs/BRAND_COPY.md`; `services/backend/app/config.py`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `apps/user-cabinet/src/main.tsx`; `tests/test_brand_copy.py`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`.
+- Примечание: Описание из SHOP_SERVICE_DESCRIPTIONS в файле .env поступает через публичный API в кабинет и Mini App. На VPS проверены переключение русского, английского и украинского языков и приоритет текста владельца для отдельного языка.
 
 > Подготовить русское и английское описание сервиса для .env и пользовательских интерфейсов.
 
 ### REQ-BRAND-0008 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Vpn Shop Brand And Customer Content → Maintenance Message (строка 1252). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`; `apps/user-cabinet/src/stickers.tsx`; `services/backend/app/brand_copy.py`.
-- Примечание: Кабинет показывает текст бренда на экране технических работ, ответ API 503 несёт его на трёх языках (v28.132.0). Бот отдельного сообщения о технических работах не показывает; переменной .env для текста нет.
+- Доказательство: `.env.example`; `docs/BRAND_COPY.md`; `services/backend/app/config.py`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `apps/user-cabinet/src/main.tsx`; `tests/test_brand_copy.py`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `apps/user-cabinet/src/stickers.tsx`.
+- Примечание: Файл .env задаёт короткое уведомление Люси. API и экран технических работ кабинета используют локализованные тексты. Отдельное сообщение Telegram-бота остаётся непроверенным.
 
 > Подготовить короткое уведомление о технических работах в фирменном стиле Lucy для .env/бота/кабинета.
 
@@ -1952,11 +1952,11 @@
 
 > - Отдельные описания тарифов, единый тарифный блок и простой plain-text вариант; Ultra визуально выгоднее.
 
-### REQ-BRAND-0018 — `PARTIAL`
+### REQ-BRAND-0018 — `PASS`
 
 - Источник: Часть II → II.4. Бренд и контент (строка 1601). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `tests/test_brand_copy.py`.
-- Примечание: Описание сервиса на трёх языках и сообщение о технических работах — значения по умолчанию в services/backend/app/brand_copy.py, отдаются в /api/public/config (brand). Переменных .env для них нет: правит владелец в панели. В магазинах приложений описание не размещено.
+- Доказательство: `.env.example`; `docs/BRAND_COPY.md`; `services/backend/app/config.py`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `apps/user-cabinet/src/main.tsx`; `tests/test_brand_copy.py`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `apps/user-cabinet/src/stickers.tsx`.
+- Примечание: В .env.example включены описания и короткие уведомления Люси на русском, английском и украинском. Тест с настоящим файлом .env проверяет публичную конфигурацию и ответ HTTP 503. В Chromium кабинет показывает сообщение из последнего ответа 503 на выбранном языке.
 
 > - Короткое сообщение о технических работах для `.env` в стиле Люси; описание сервиса в `.env` на русском и английском.
 

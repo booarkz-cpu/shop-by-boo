@@ -26,7 +26,7 @@ import {AccountRecovery, AccountSecurity, accountLink} from "./account-recovery"
 import {MyData} from "./my-data";
 import {AccountMerge} from "./account-merge";
 import type {AccountLink} from "./account-recovery";
-import {DomLocalizer, LangProvider, detectLang, t, useLang} from "./i18n";
+import {DomLocalizer, LangProvider, detectLang, t, translate, useLang} from "./i18n";
 
 // The cabinet ships three locales (ru/en/uk). The topbar button steps through them in
 // order and shows the language it will switch to, not the one that is active.
@@ -114,7 +114,7 @@ async function req(path: string, opts: RequestInit = {}) {
   try {
     const r = await fetch(API + path, {...opts, headers, credentials:"include", signal: ctrl.signal});
     const d: any = await readJsonBody(r, path);
-    if (!r.ok && isMaintenance(r.status, d.detail)) window.dispatchEvent(new Event(MAINTENANCE_EVENT));
+    if (!r.ok && isMaintenance(r.status, d.detail)) window.dispatchEvent(new CustomEvent(MAINTENANCE_EVENT, {detail: d.message}));
     if (!r.ok) throw Object.assign(
       Error(typeof d.detail==="string" ? d.detail : d.detail?.message || d.message || `HTTP ${r.status}`),
       {status:r.status, detail:d.detail},
@@ -223,8 +223,15 @@ function App() {
   const [booting, setBooting] = useState(true);
   const [authed, setAuthed] = useState(false);
   const [order, setOrder] = useState(() => orderFromUrl());
-  const [maintenance, setMaintenance] = useState(false);
-  useEffect(() => { const on = () => setMaintenance(true); window.addEventListener(MAINTENANCE_EVENT, on); return () => window.removeEventListener(MAINTENANCE_EVENT, on); }, []);
+  const [maintenance, setMaintenance] = useState<Partial<Record<typeof lang, string>> | null>(null);
+  useEffect(() => {
+    const onMaintenance = (event: Event) => {
+      const messages = (event as CustomEvent).detail;
+      setMaintenance(messages && typeof messages === "object" ? messages : {});
+    };
+    window.addEventListener(MAINTENANCE_EVENT, onMaintenance);
+    return () => window.removeEventListener(MAINTENANCE_EVENT, onMaintenance);
+  }, []);
   const [accountFlow,setAccountFlow]=useState<AccountLink|null>(accountLink);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const authTabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -762,7 +769,7 @@ function App() {
           <header className="hero" style={MINI_APP&&mediaUrl(m.background_image)?{backgroundImage:`url(${mediaUrl(m.background_image)})`,backgroundSize:"cover"}:undefined}>
             <span className="eyebrow">Личный кабинет</span>
             <h1>{MINI_APP&&m.title?m.title:brand}</h1>
-            <p>Безопасный доступ к сети</p>
+            <p translate="no">{translate(lang, "Безопасный доступ к сети", cfg.brand?.short?.[lang])}</p>
           </header>
         )}
         {/* v28.86.0: no «Приложения» block before sign-in — only inside the cabinet, and only while it is on in the admin panel. */}
@@ -907,7 +914,7 @@ function App() {
               <ConfigNotice />
               <section className="panel" key={tab}>
                 <SectionBoundary resetKey={tab}>
-                {maintenance ? <MaintenanceScreen onRetry={() => { setMaintenance(false); loadSession(); }} />
+                {maintenance ? <MaintenanceScreen message={maintenance[lang] || cfg.brand?.maintenance?.[lang]} onRetry={() => { setMaintenance(null); loadSession(); }} />
                 : order ? <PaymentResult order={order} request={req} go={goKind} onDone={() => { setOrder(""); loadSession(); }} />
                 : missingSection ? <StickerState sticker="error404" title="Раздел не найден" text="Такого раздела нет в этом магазине — возможно, ссылка устарела."><button className="btn-primary" onClick={() => go("overview")}>На главную</button></StickerState>
                 : <>
