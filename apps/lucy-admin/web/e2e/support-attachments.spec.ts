@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {captureDocumentation} from './documentation-capture';
 
 test('admin can send a recovered draft only after removing excess files', async ({page}) => {
   const ticket = {id: 42, subject: 'Проверка вложений', user_id: 1, status: 'open'};
@@ -32,6 +33,8 @@ test('admin can send a recovered draft only after removing excess files', async 
   await page.getByRole('menuitemradio', {name: 'English', exact: true}).click();
   const remove = page.getByRole('button', {name: 'Remove from message 3.txt', exact: true});
   await remove.focus();
+  await expect(remove).toBeFocused();
+  await captureDocumentation(page, 'support/attachment-keyboard.png');
   await page.keyboard.press('Enter');
   const send = page.getByRole('button', {name: 'Send reply', exact: true});
   await expect(send).toBeEnabled();
@@ -68,7 +71,12 @@ test('retrying a later support page preserves messages and the unsent reply', as
   await more.click();
   await expect(page.getByText('Страница 2', {exact: true}).first()).toBeVisible();
   await more.click();
-  await page.getByRole('button', {name: 'Повторить загрузку'}).click();
+  const retry = page.getByRole('button', {name: 'Повторить загрузку'});
+  await page.setViewportSize({width: 390, height: 844});
+  await retry.scrollIntoViewIfNeeded();
+  await expect(retry).toBeVisible();
+  await captureDocumentation(page, 'support/retry-page-mobile.png');
+  await retry.click();
   await expect(page.locator('.support-message p')).toHaveText(['Страница 1', 'Страница 2', 'Страница 3']);
   await expect(reply).toHaveValue('Черновик ответа');
   expect(cursors).toEqual([null, '1', '2', '2']);
