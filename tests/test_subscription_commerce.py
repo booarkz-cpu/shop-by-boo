@@ -28,19 +28,49 @@ async def isolated_payment_background(_engine, monkeypatch):
     monkeypatch.setattr(ad_postbacks,'fire',lambda *args,**kwargs:None)
     yield
 
+@asynccontextmanager
+async def commerce_engine(database_kind):
+    if database_kind == 'sqlite':
+        engine = create_async_engine('sqlite+aiosqlite:///:memory:')
+        try:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+            yield engine
+        finally:
+            await engine.dispose()
+        return
+
+    url = os.environ.get('AUDIT_TEST_DATABASE_URL')
+    if not url:
+        pytest.skip('PostgreSQL wallet races and migration run in CI')
+    schema = 'commerce_test_' + uuid.uuid4().hex
+    root = create_async_engine(url)
+    try:
+        # Keep schema creation and DDL atomic. The short query timeout below
+        # applies to application queries, including the wallet locking tests.
+        async with root.begin() as conn:
+            await conn.execute(text("SET LOCAL statement_timeout = '60s'"))
+            await conn.execute(text(f'CREATE SCHEMA {schema}'))
+            await conn.execute(text(f'SET LOCAL search_path TO {schema}'))
+            await conn.run_sync(Base.metadata.create_all)
+        try:
+            engine = create_async_engine(url, connect_args={'server_settings': {
+                'search_path': schema, 'statement_timeout': '10000',
+            }})
+            try:
+                yield engine
+            finally:
+                await engine.dispose()
+        finally:
+            async with root.begin() as conn:
+                await conn.execute(text(f'DROP SCHEMA {schema} CASCADE'))
+    finally:
+        await root.dispose()
+
+
 @pytest_asyncio.fixture(params=['sqlite','postgres'])
 async def database(monkeypatch,request):
-    root=None;schema=None
-    if request.param=='postgres':
-        url=os.environ.get('AUDIT_TEST_DATABASE_URL')
-        if not url:pytest.skip('PostgreSQL wallet races and migration run in CI')
-        schema='commerce_test_'+uuid.uuid4().hex
-        root=create_async_engine(url)
-        async with root.begin() as conn:await conn.execute(text(f'CREATE SCHEMA {schema}'))
-        engine=create_async_engine(url,connect_args={'server_settings':{'search_path':schema,'statement_timeout':'10000'}})
-    else:engine=create_async_engine('sqlite+aiosqlite:///:memory:')
-    async with engine.begin() as conn:await conn.run_sync(Base.metadata.create_all)
-    async with AsyncSession(engine,expire_on_commit=False) as db:
+    async with commerce_engine(request.param) as engine, AsyncSession(engine,expire_on_commit=False) as db:
         db.add_all([User(id=1,username='Owner',referral_code='OWNER',wallet_balance=1000),User(id=2,referral_code='OTHER'),
             Plan(id=1,name='Basic',price=100,duration_days=30,traffic_limit_gb=100,device_limit=2),
             Plan(id=2,name='Plus',price=200,duration_days=30,traffic_limit_gb=200,device_limit=4),
@@ -69,10 +99,6 @@ async def database(monkeypatch,request):
         monkeypatch.setattr(shop,'_risk_score',risk)
         async with isolated_payment_background(engine, monkeypatch):
             yield db
-    await engine.dispose()
-    if root:
-        async with root.begin() as conn:await conn.execute(text(f'DROP SCHEMA {schema} CASCADE'))
-        await root.dispose()
 
 def request(key='buy-one'):
     return Request({'type':'http','headers':[(b'idempotency-key',key.encode())]})
