@@ -1,50 +1,52 @@
 #!/usr/bin/env bash
-# Remove stale branches from GitHub, keeping every commit reachable.
-#
-#   bash scripts/cleanup-branches.sh           # show what would happen (nothing is changed)
-#   bash scripts/cleanup-branches.sh --apply   # do it
-#
-# Kept: main and every branch with an open pull request.
-# A branch fully contained in main (git merge-base --is-ancestor) is deleted.
-# Any other branch (squash-merged or abandoned) first gets the tag archive/<branch> at its tip,
-# then is deleted: `git checkout -b <branch> archive/<branch>` restores it.
-# Needs git push rights to origin and the GitHub CLI (gh) signed in to read open pull requests.
+# Preview by default. --apply deletes only a verified merged tip without an open PR.
 set -euo pipefail
 
-APPLY=0
-[ "${1:-}" = "--apply" ] && APPLY=1
-REMOTE="${REMOTE:-origin}"
-REPO="${REPO:-$(git remote get-url "$REMOTE" | sed -E 's#(\.git)?$##; s#^.*github\.com[:/]##')}"
+apply=0
+case "$#:${1:-}" in
+  0:) ;;
+  1:--apply) apply=1 ;;
+  *) echo 'Usage: cleanup-branches.sh [--apply]' >&2; exit 2 ;;
+esac
+remote="${REMOTE:-origin}"
+repo="${REPO:-$(git remote get-url "$remote" | sed -E 's#(\.git)?$##; s#^.*github\.com[:/]##')}"
 
-git fetch --quiet --prune "$REMOTE" '+refs/heads/*:refs/remotes/'"$REMOTE"'/*' '+refs/tags/*:refs/tags/*'
-mapfile -t open_heads < <(gh api "repos/$REPO/pulls?state=open&per_page=100" --paginate --jq '.[].head.ref')
+open_pr_branches() {
+  gh api "repos/$repo/pulls?state=open&per_page=100" --paginate --jq '.[] | .head.ref, .base.ref'
+}
 
-deleted=0 archived=0 kept=0
+git fetch --quiet --no-tags --prune "$remote" "+refs/heads/*:refs/remotes/$remote/*"
+main=$(git rev-parse --verify "refs/remotes/$remote/main^{commit}")
+branches=$(git for-each-ref --format='%(refname) %(objectname)' "refs/remotes/$remote")
+protected=$(open_pr_branches)
+count=0
 while read -r ref sha; do
-  branch="${ref#refs/remotes/$REMOTE/}"
-  [ "$branch" = "HEAD" ] && continue
-  if [ "$branch" = "main" ] || printf '%s\n' "${open_heads[@]}" | grep -qxF "$branch"; then
-    echo "keep     $branch"
-    kept=$((kept + 1))
+  branch="${ref#refs/remotes/$remote/}"
+  case "$branch" in
+    HEAD|main) continue ;;
+    mobile-updates) echo "keep     $branch (mobile update channel)"; continue ;;
+    automation/dependabot-queue) echo "keep     $branch (Dependabot queue)"; continue ;;
+  esac
+  if grep -Fxq -- "$branch" <<< "$protected"; then
+    echo "keep     $branch (open PR)"
     continue
   fi
-  if git merge-base --is-ancestor "$sha" "$REMOTE/main"; then
-    echo "delete   $branch (contained in main)"
-  else
-    echo "archive  $branch -> tag archive/$branch, then delete"
-    if [ "$APPLY" = 1 ]; then
-      git push --quiet "$REMOTE" "$sha:refs/tags/archive/$branch"
+  if ! git merge-base --is-ancestor "$sha" "$main"; then
+    echo "keep     $branch (merge into main not confirmed)"
+    continue
+  fi
+  if ((apply)); then
+    protected=$(open_pr_branches)
+    if grep -Fxq -- "$branch" <<< "$protected"; then
+      echo "keep     $branch (open PR)"
+      continue
     fi
-    archived=$((archived + 1))
+    # Compare-and-delete: a concurrent push to this branch must survive.
+    git push --quiet --force-with-lease="refs/heads/$branch:$sha" "$remote" ":refs/heads/$branch"
+    echo "deleted  $branch $sha"
+  else
+    echo "candidate $branch $sha"
   fi
-  if [ "$APPLY" = 1 ]; then
-    git push --quiet "$REMOTE" --delete "$branch"
-  fi
-  deleted=$((deleted + 1))
-done < <(git for-each-ref --format='%(refname) %(objectname)' "refs/remotes/$REMOTE")
-
-if [ "$APPLY" = 1 ]; then
-  echo "done: $deleted branches deleted ($archived archived as tags), $kept kept"
-else
-  echo "dry run: $deleted branches would be deleted ($archived archived as tags first), $kept kept; rerun with --apply"
-fi
+  count=$((count + 1))
+done <<< "$branches"
+echo "Merged branches selected: $count"
