@@ -70,6 +70,14 @@ test('retrying a later support page preserves messages and the unsent reply', as
   await page.getByRole('button', {name: 'Обращения клиентов', exact: true}).click();
   await page.getByRole('row').filter({hasText: ticket.subject}).getByRole('button', {name: 'Открыть'}).click();
   const reply = page.getByRole('textbox', {name: 'Ответ', exact: true});
+  const timestamp = page.locator('.support-message small').first();
+  const expectedTime = (locale: string) => page.evaluate(lang => new Date('2026-01-01T10:00:00Z').toLocaleString(lang), locale);
+  await expect(timestamp).toHaveText(await expectedTime('ru'));
+  await page.getByRole('button', {name: 'Выбрать язык', exact: true}).click();
+  await page.getByRole('menuitemradio', {name: 'English', exact: true}).click();
+  await expect(timestamp).toHaveText(await expectedTime('en'));
+  await page.getByRole('button', {name: 'Choose language', exact: true}).click();
+  await page.getByRole('menuitemradio', {name: 'Русский', exact: true}).click();
   await reply.fill('Черновик ответа');
   const more = page.getByRole('button', {name: 'Загрузить следующие сообщения'});
   await more.click();
@@ -98,7 +106,7 @@ for (const action of ['edit', 'switch'] as const) {
     await page.route('**/api/admin/support/tickets/*/draft', async route => {
       const first = ++requests === 1;
       if (first) await pending;
-      await route.fulfill({json: {source: 'llm', draft: first ? 'Старый вариант' : 'Новый вариант'}});
+      await route.fulfill({json: {source: action === 'switch' ? 'knowledge' : 'llm', matched: ['Решено'], draft: first ? 'Старый вариант' : 'Новый вариант'}});
     });
     await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
     await page.goto('/');
@@ -128,5 +136,10 @@ for (const action of ['edit', 'switch'] as const) {
     await expect(reply).toHaveValue('Ответ оператора');
     await generate.click();
     await expect(reply).toHaveValue('Новый вариант');
+    await page.getByRole('button', {name: 'Выбрать язык', exact: true}).click();
+    await page.getByRole('menuitemradio', {name: 'English', exact: true}).click();
+    const note = action === 'switch' ? 'Knowledge base draft: «Решено»' : 'AI draft — review before sending';
+    await expect(page.locator('.customer-desk .toolbar .muted')).toHaveText(note);
+    await expect(page.getByRole('textbox', {name: 'Reply', exact: true})).toHaveValue('Новый вариант');
   });
 }
