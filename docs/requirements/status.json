@@ -2695,9 +2695,11 @@
     "evidence": [
       "docs/PERFORMANCE_BASELINE.md",
       "tests/load/bench_survey_page.py",
-      "tests/test_surveys.py"
+      "tests/test_surveys.py",
+      "tests/load/bench_giveaway_page.py",
+      "tests/test_support_attachments.py::test_conversation_and_draft_lists_only_read_attachment_metadata"
     ],
-    "note": "Для загрузки опросов в кабинете на одном тестовом PostgreSQL 19.0 сверены SQL-запросы, ответы, медиана и p95 до и после изменения. Остальные оптимизации продуктов требуют собственных сравнительных замеров."
+    "note": "На PostgreSQL 19.0 измерены медиана и p95 до и после изменений для списков опросов, розыгрышей, сообщений поддержки и черновых вложений. Сверены ответы обработчиков. Для остальных оптимизаций нужны собственные сравнительные замеры."
   },
   "REQ-INFRA-0004": {
     "status": "PARTIAL",
