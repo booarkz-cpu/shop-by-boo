@@ -202,7 +202,10 @@ class RemnawaveClient:
         return {"already_applied":False,"user":None,"expires_at":verified}
 
     async def patch_user(self,user_id:int|str,payload:dict):
-        body=dict(payload); body["id"]=user_id
+        # Subscription rows store the panel's numeric ID in a text column.
+        if isinstance(user_id, str) and user_id.isascii() and user_id.isdecimal():
+            user_id = int(user_id)
+        body = {**payload, "id": user_id}
         return await self._request("PATCH","/api/users",json=body)
 
     async def extend_user(self,user_id:int|str,days:int):
