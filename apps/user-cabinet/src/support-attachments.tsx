@@ -1,10 +1,10 @@
 import React,{useRef,useState} from 'react';
-import {translate,useLang} from "./i18n";
+type Label=(source:string)=>string;
+const originalLabel:Label=source=>source;
 
 export const MAX_MESSAGE_ATTACHMENTS=3;
 type RequestFn=(path:string,options?:RequestInit)=>Promise<any>;
-export function AttachmentUpload({ticketId,prefix='me',request,value,onChange,onBusyChange,disabled=false}:{key?:string|number;ticketId:number;prefix?:string;request:RequestFn;value:any[];onChange:(items:any[])=>void;onBusyChange?:(busy:boolean)=>void;disabled?:boolean}){
- const {lang}=useLang();
+export function AttachmentUpload({ticketId,prefix='me',request,value,onChange,onBusyChange,disabled=false,label=originalLabel}:{label?:Label;key?:string|number;ticketId:number;prefix?:string;request:RequestFn;value:any[];onChange:(items:any[])=>void;onBusyChange?:(busy:boolean)=>void;disabled?:boolean}){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  const keys=useRef<Record<string,string>>({}),locked=useRef(false);
  async function upload(files:FileList|null){
@@ -26,15 +26,14 @@ export function AttachmentUpload({ticketId,prefix='me',request,value,onChange,on
   }catch(e:any){setError(e.message)}finally{locked.current=false;setBusy(false);onBusyChange?.(false)}
  }
  async function remove(id:number){if(busy)return;setBusy(true);onBusyChange?.(true);setError('');try{await request(`/api/${prefix}/support/attachments/${id}`,{method:'DELETE'});onChange(value.filter(v=>v.id!==id))}catch(e:any){setError(e.message)}finally{setBusy(false);onBusyChange?.(false)}}
- return <div className="support-attachments"><button type="button" disabled={disabled||busy} onClick={recover}>{translate(lang,"Восстановить загруженные файлы")}</button><label>{translate(lang,"Вложения · PNG, JPEG, PDF, TXT · до 2 МБ")}<input type="file" accept=".png,.jpg,.jpeg,.pdf,.txt" multiple disabled={disabled||busy||value.length>=MAX_MESSAGE_ATTACHMENTS} onChange={e=>{upload(e.target.files);e.target.value=''}}/></label>{busy&&<p role="status">{translate(lang,"Загрузка вложений…")}</p>}{error&&<p role="alert">{translate(lang,error)}</p>}{value.length>MAX_MESSAGE_ATTACHMENTS&&<p role="alert">{translate(lang,"Удалите лишние файлы: к сообщению можно прикрепить до трёх вложений")}</p>}{value.map(x=><div key={x.id}>{x.name} · {Math.ceil(x.size/1024)} {translate(lang,"КБ")} <button type="button" disabled={disabled||busy} onClick={()=>remove(x.id)}>{translate(lang,"Убрать из сообщения")}</button></div>)}</div>;
+ return <div className="support-attachments"><button type="button" disabled={disabled||busy} onClick={recover}>{label("Восстановить загруженные файлы")}</button><label>{label("Вложения · PNG, JPEG, PDF, TXT · до 2 МБ")}<input type="file" accept=".png,.jpg,.jpeg,.pdf,.txt" multiple disabled={disabled||busy||value.length>=MAX_MESSAGE_ATTACHMENTS} onChange={e=>{upload(e.target.files);e.target.value=''}}/></label>{busy&&<p role="status">{label("Загрузка вложений…")}</p>}{error&&<p role="alert">{label(error)}</p>}{value.length>MAX_MESSAGE_ATTACHMENTS&&<p role="alert">{label("Удалите лишние файлы: к сообщению можно прикрепить до трёх вложений")}</p>}{value.map(x=><div key={x.id}>{x.name} · {Math.ceil(x.size/1024)} {label("КБ")} <button type="button" disabled={disabled||busy} onClick={()=>remove(x.id)}>{label("Убрать из сообщения")}</button></div>)}</div>;
 }
-export function AttachmentFiles({files=[],prefix='me',request}:{files?:any[];prefix?:string;request:RequestFn}){
- const {lang}=useLang();
+export function AttachmentFiles({files=[],prefix='me',request,label=originalLabel}:{label?:Label;files?:any[];prefix?:string;request:RequestFn}){
  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
  async function download(id:number){if(busy)return;setBusy(true);setError('');try{
   const item=await request(`/api/${prefix}/support/attachments/${id}`);const raw=atob(item.content_base64);
   const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
   const link=document.createElement('a');link.href=url;link.download=item.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }catch(e:any){setError(e.message)}finally{setBusy(false)}}
- return <div>{files.map(x=><button type="button" className="btn-ghost" key={x.id} disabled={busy} onClick={()=>download(x.id)}>{x.name} · {Math.ceil(x.size/1024)} {translate(lang,"КБ")}</button>)}{error&&<p role="alert">{translate(lang,error)}</p>}</div>;
+ return <div>{files.map(x=><button type="button" className="btn-ghost" key={x.id} disabled={busy} onClick={()=>download(x.id)}>{x.name} · {Math.ceil(x.size/1024)} {label("КБ")}</button>)}{error&&<p role="alert">{label(error)}</p>}</div>;
 }
