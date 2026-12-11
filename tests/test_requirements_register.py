@@ -196,12 +196,13 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert status['REQ-SHOP-0023']['status'] == 'PASS'
     assert 'tests/test_subscription_commerce.py' in status['REQ-SHOP-0023']['evidence']
     assert 'REQ-SHOP-0023' in journal
-    for requirement in ('REQ-BRAND-0007', 'REQ-BRAND-0018'):
+    for requirement in ('REQ-BRAND-0007', 'REQ-BRAND-0008', 'REQ-BRAND-0018'):
         assert status[requirement]['status'] == 'PASS'
         assert '.env.example' in status[requirement]['evidence']
         assert 'apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts' in status[requirement]['evidence']
         assert requirement in journal
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 274
+    assert 'tests/test_bot_texts.py' in status['REQ-BRAND-0008']['evidence']
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 275
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():
