@@ -3,6 +3,15 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Восстановить загруженные файлы": "Restore uploaded files",
+  "Убрать из сообщения": "Remove from message",
+  "Вложения · PNG, JPEG, PDF, TXT · до 2 МБ": "Attachments · PNG, JPEG, PDF, TXT · up to 2 MB",
+  "Загрузка вложений…": "Loading attachments…",
+  "КБ": "KB",
+  "Файл должен быть не более 2 МБ": "Files must be 2 MB or smaller.",
+  "К сообщению можно прикрепить до трёх файлов": "You can attach up to three files to a message.",
+  "Не удалось прочитать файл": "Could not read the file.",
+  "Удалите лишние файлы: к сообщению можно прикрепить до трёх вложений": "Remove extra files. A message can have up to three attachments.",
   "Вы уже ответили на этот опрос": "You have already answered this survey.",
   "Опрос ещё не начался, завершён или достиг лимита": "This survey has not started yet, has ended, or has reached its response limit.",
   "Опрос не найден": "Survey not found.",
@@ -205,6 +214,15 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Восстановить загруженные файлы": "Відновити завантажені файли",
+  "Убрать из сообщения": "Прибрати з повідомлення",
+  "Вложения · PNG, JPEG, PDF, TXT · до 2 МБ": "Вкладення · PNG, JPEG, PDF, TXT · до 2 МБ",
+  "Загрузка вложений…": "Завантаження вкладень…",
+  "КБ": "КБ",
+  "Файл должен быть не более 2 МБ": "Розмір файлу має бути не більше 2 МБ.",
+  "К сообщению можно прикрепить до трёх файлов": "До повідомлення можна прикріпити щонайбільше три файли.",
+  "Не удалось прочитать файл": "Не вдалося прочитати файл.",
+  "Удалите лишние файлы: к сообщению можно прикрепить до трёх вложений": "Видаліть зайві файли. До повідомлення можна прикріпити щонайбільше три вкладення.",
   "Вы уже ответили на этот опрос": "Ви вже відповіли на це опитування.",
   "Опрос ещё не начался, завершён или достиг лимита": "Опитування ще не почалося, уже завершилося або досягло ліміту відповідей.",
   "Опрос не найден": "Опитування не знайдено.",

@@ -1,7 +1,7 @@
 import React from "react";
 import {afterEach, it} from "node:test";
 import {expect} from "chai";
-import {cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {DomLocalizer, LangProvider, useLang} from "./i18n";
 import {SupportConversation} from "./support-conversation";
 afterEach(cleanup);
@@ -56,3 +56,44 @@ it("updates conversation labels on language change and preserves the customer's 
     localStorage.removeItem("rw_lang");
   }
 });
+
+for (const [locale, restore, remove, warning] of [
+  ["ru", "Восстановить загруженные файлы", "Убрать из сообщения", "Удалите лишние файлы: к сообщению можно прикрепить до трёх вложений"],
+  ["en", "Restore uploaded files", "Remove from message", "Remove extra files. A message can have up to three attachments."],
+  ["uk", "Відновити завантажені файли", "Прибрати з повідомлення", "Видаліть зайві файли. До повідомлення можна прикріпити щонайбільше три вкладення."],
+]) {
+  it("allows a recovered reply only after its attachments fit the limit in " + locale, async () => {
+    localStorage.setItem("rw_lang", locale);
+    try {
+      const sent: unknown[] = [];
+      const files = Array.from({length: 5}, (_, i) => ({id: i + 1, name: String(i + 1) + ".txt", size: 2}));
+      const request = async (path: string, opts?: RequestInit) => {
+        if (path.endsWith("/drafts")) return files;
+        if (opts?.method === "POST") sent.push(JSON.parse(String(opts.body)));
+        return {status: "open", messages: [], next_cursor: null};
+      };
+      render(<LangProvider><SupportConversation ticketId={7} request={request}/></LangProvider>);
+      const draft = screen.getByRole("textbox") as HTMLTextAreaElement;
+      const form = draft.closest("form")!;
+      const submit = form.querySelector("button.btn-primary") as HTMLButtonElement;
+      fireEvent.change(draft, {target: {value: "Keep me"}});
+      fireEvent.click(await screen.findByRole("button", {name: restore}));
+      await screen.findByText(/5\.txt/);
+      for (const id of [1, 2]) {
+        expect(submit.disabled).to.equal(true);
+        expect(screen.getByText(warning)).to.be.ok;
+        fireEvent.submit(form);
+        expect(sent).to.be.empty;
+        expect(draft.value).to.equal("Keep me");
+        fireEvent.click(screen.getAllByRole("button", {name: remove})[0]);
+        await waitFor(() => expect(screen.queryByText(new RegExp("^" + id + "\\.txt"))).to.be.null);
+      }
+      expect(screen.queryByText(warning)).to.be.null;
+      expect(submit.disabled).to.equal(false);
+      fireEvent.click(submit);
+      await waitFor(() => expect(sent).to.deep.equal([{message: "Keep me", attachment_ids: [3, 4, 5]}]));
+    } finally {
+      localStorage.removeItem("rw_lang");
+    }
+  });
+}
