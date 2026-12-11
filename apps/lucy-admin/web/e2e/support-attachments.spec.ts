@@ -8,7 +8,7 @@ test('admin can send a recovered draft only after removing excess files', async 
   await page.route(tickets, route => route.fulfill({json: [ticket]}));
   await page.route(tickets + '/42/messages', route => route.fulfill({json: {messages: [], next_cursor: null, status: 'open'}}));
   await page.route(tickets + '/42/attachments/drafts', route => route.fulfill({json: files}));
-  await page.route('**/api/admin/support/attachments/1', route => route.fulfill({json: {ok: true}}));
+  await page.route('**/api/admin/support/attachments/3', route => route.fulfill({json: {ok: true}}));
   await page.route(tickets + '/42/reply', route => {
     replies.push(route.request().postDataJSON());
     return route.fulfill({json: {ok: true}});
@@ -27,10 +27,16 @@ test('admin can send a recovered draft only after removing excess files', async 
   const submit = page.getByRole('button', {name: 'Отправить ответ'});
   await expect(submit).toBeDisabled();
   await reply.evaluate(input => input.closest('form')!.requestSubmit());
-  await page.getByRole('button', {name: 'Убрать из сообщения'}).first().click();
-  await expect(submit).toBeEnabled();
-  await submit.click();
-  await expect.poll(() => replies).toEqual([{reply: 'Проверено', attachment_ids: [2, 3, 4]}]);
+  await expect(page.getByRole('button', {name: 'Убрать из сообщения 3.txt', exact: true})).toBeVisible();
+  await page.getByRole('button', {name: 'Выбрать язык', exact: true}).click();
+  await page.getByRole('menuitemradio', {name: 'English', exact: true}).click();
+  const remove = page.getByRole('button', {name: 'Remove from message 3.txt', exact: true});
+  await remove.focus();
+  await page.keyboard.press('Enter');
+  const send = page.getByRole('button', {name: 'Send reply', exact: true});
+  await expect(send).toBeEnabled();
+  await send.click();
+  await expect.poll(() => replies).toEqual([{reply: 'Проверено', attachment_ids: [1, 2, 4]}]);
 });
 
 test('retrying a later support page preserves messages and the unsent reply', async ({page}) => {

@@ -79,19 +79,19 @@ for (const [locale, restore, remove, warning] of [
       fireEvent.change(draft, {target: {value: "Keep me"}});
       fireEvent.click(await screen.findByRole("button", {name: restore}));
       await screen.findByText(/5\.txt/);
-      for (const id of [1, 2]) {
+      for (const id of [4, 2]) {
         expect(submit.disabled).to.equal(true);
         expect(screen.getByText(warning)).to.be.ok;
         fireEvent.submit(form);
         expect(sent).to.be.empty;
         expect(draft.value).to.equal("Keep me");
-        fireEvent.click(screen.getAllByRole("button", {name: remove})[0]);
+        fireEvent.click(screen.getByRole("button", {name: remove + " " + id + ".txt"}));
         await waitFor(() => expect(screen.queryByText(new RegExp("^" + id + "\\.txt"))).to.be.null);
       }
       expect(screen.queryByText(warning)).to.be.null;
       expect(submit.disabled).to.equal(false);
       fireEvent.click(submit);
-      await waitFor(() => expect(sent).to.deep.equal([{message: "Keep me", attachment_ids: [3, 4, 5]}]));
+      await waitFor(() => expect(sent).to.deep.equal([{message: "Keep me", attachment_ids: [1, 3, 5]}]));
     } finally {
       localStorage.removeItem("rw_lang");
     }

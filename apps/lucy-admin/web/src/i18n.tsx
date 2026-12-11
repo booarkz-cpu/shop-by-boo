@@ -4,6 +4,15 @@ export type Lang = "ru" | "en";
 
 /** English equivalents of the Russian admin UI. Unknown strings stay unchanged. */
 export const EN: Record<string, string> = {
+  "Восстановить загруженные файлы": "Restore uploaded files",
+  "Убрать из сообщения": "Remove from message",
+  "Вложения · PNG, JPEG, PDF, TXT · до 2 МБ": "Attachments · PNG, JPEG, PDF, TXT · up to 2 MB",
+  "Загрузка вложений…": "Loading attachments…",
+  "КБ": "KB",
+  "Файл должен быть не более 2 МБ": "Files must be 2 MB or smaller.",
+  "К сообщению можно прикрепить до трёх файлов": "You can attach up to three files to a message.",
+  "Не удалось прочитать файл": "Could not read the file.",
+  "Удалите лишние файлы: к сообщению можно прикрепить до трёх вложений": "Remove extra files. A message can have up to three attachments.",
   "Запуск и оповещения": "Launch and alerts",
   "Магазин готов к приёму оплат": "The shop is ready to take payments",
   "Перед запуском осталось": "Left before launch",

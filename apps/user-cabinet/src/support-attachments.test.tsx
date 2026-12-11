@@ -34,7 +34,7 @@ it('recovers lost draft ids and allows removing excess files',async()=>{
  render(<Host/>);fireEvent.click(screen.getByRole('button',{name:'Восстановить загруженные файлы'}));
  await screen.findByText(/log4.txt/);expect(request.mock.calls).to.deep.include(['/api/me/support/tickets/4/attachments/drafts']);
  expect((screen.getByLabelText(/Вложения/) as HTMLInputElement).disabled).to.equal(true);
- fireEvent.click(screen.getAllByRole('button',{name:'Убрать из сообщения'})[0]);
- await waitFor(()=>expect(screen.queryByText(/log1.txt/)).to.be.null);
- expect(request.mock.calls).to.deep.include(['/api/me/support/attachments/1',{method:'DELETE'}]);
+ fireEvent.click(screen.getByRole('button',{name:'Убрать из сообщения log3.txt'}));
+ await waitFor(()=>expect(screen.queryByText(/log3.txt/)).to.be.null);
+ expect(request.mock.calls).to.deep.include(['/api/me/support/attachments/3',{method:'DELETE'}]);
 });
