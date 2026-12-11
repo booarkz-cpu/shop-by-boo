@@ -1806,8 +1806,8 @@
 ### REQ-SHOP-0031 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2222). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot_texts.py`; `apps/user-cabinet/src/i18n.tsx`; `tests/test_bot_texts.py`; `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`.
-- Примечание: Бот, кабинет и приложения имеют русский, английский и украинский языки. Проверки, что переведена каждая строка каждого интерфейса, нет.
+- Доказательство: `services/backend/app/bot_texts.py`; `apps/user-cabinet/src/i18n.tsx`; `tests/test_bot_texts.py`; `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `apps/user-cabinet/src/subscription-commerce.test.tsx`; `apps/user-cabinet/src/subscription-profiles.test.tsx`.
+- Примечание: На русском, английском и украинском проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки оплаты из кошелька. На изолированном VPS для 13c4c965919b7d8533da4e4e3374751e26ce1aad прошли 124 из 124 тестов кабинета, проверка типов и сборки кабинета и Mini App. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram.
 
 > - Все тексты и кнопки локализовать RU/EN/UK.
 

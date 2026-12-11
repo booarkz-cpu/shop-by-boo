@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2887**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2888**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -382,6 +382,7 @@
 | [apps/user-cabinet/src/style.css](../apps/user-cabinet/src/style.css) | Приложения |
 | [apps/user-cabinet/src/subscription-commerce.test.tsx](../apps/user-cabinet/src/subscription-commerce.test.tsx) | Приложения |
 | [apps/user-cabinet/src/subscription-commerce.tsx](../apps/user-cabinet/src/subscription-commerce.tsx) | Приложения |
+| [apps/user-cabinet/src/subscription-limits.ts](../apps/user-cabinet/src/subscription-limits.ts) | Приложения |
 | [apps/user-cabinet/src/subscription-profiles.test.tsx](../apps/user-cabinet/src/subscription-profiles.test.tsx) | Приложения |
 | [apps/user-cabinet/src/subscription-profiles.tsx](../apps/user-cabinet/src/subscription-profiles.tsx) | Приложения |
 | [apps/user-cabinet/src/support-attachments.test.tsx](../apps/user-cabinet/src/support-attachments.test.tsx) | Приложения |

@@ -2377,9 +2377,11 @@
       "apps/user-cabinet/src/i18n.tsx",
       "tests/test_bot_texts.py",
       "tests/test_critical_startup_and_i18n.py",
-      "packages/localization/user.json"
+      "packages/localization/user.json",
+      "apps/user-cabinet/src/subscription-commerce.test.tsx",
+      "apps/user-cabinet/src/subscription-profiles.test.tsx"
     ],
-    "note": "Бот, кабинет и приложения имеют русский, английский и украинский языки. Проверки, что переведена каждая строка каждого интерфейса, нет."
+    "note": "На русском, английском и украинском проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки оплаты из кошелька. На изолированном VPS для 13c4c965919b7d8533da4e4e3374751e26ce1aad прошли 124 из 124 тестов кабинета, проверка типов и сборки кабинета и Mini App. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram."
   },
   "REQ-SHOP-0032": {
     "status": "PARTIAL",
