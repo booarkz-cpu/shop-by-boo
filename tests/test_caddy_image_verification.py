@@ -18,6 +18,7 @@ BUILD_INFO = """go go1.27.4
 path github.com/caddyserver/caddy/v2/cmd/caddy
 mod github.com/caddyserver/caddy/v2 v2.11.9
 dep github.com/go-jose/go-jose/v4 v4.1.9
+dep github.com/klauspost/compress v1.20.2
 dep github.com/smallstep/certificates v0.30.3-0.20261105213751-6d5a251fbe01
 dep go.step.sm/crypto v0.92.0
 dep golang.org/x/net v0.62.0
@@ -31,6 +32,7 @@ def test_complete_candidate_inventory_matches_manifest():
 
 @pytest.mark.parametrize("broken", [
     BUILD_INFO + "dep github.com/go-jose/go-jose/v3 v3.0.5\n",
+    BUILD_INFO.replace("v1.20.2", "v1.20.1"),
     BUILD_INFO.replace("v0.62.0", "v0.60.0"),
     BUILD_INFO.replace("v2.11.9", "v2.11.8"),
     BUILD_INFO.replace("go1.27.4", "go1.27.3"),
