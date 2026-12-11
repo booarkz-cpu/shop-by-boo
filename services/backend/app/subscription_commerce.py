@@ -87,6 +87,15 @@ async def _validate_reduction(db,sub,after,force_traffic=False,remote_id=None,re
         if int(used)>after["traffic_gb"]*1024**3:raise HTTPException(409,"Новый лимит меньше уже использованного трафика")
 
 
+async def _write_panel_terms(sub, kind, terms):
+    # A traffic top-up leaves the panel's device policy alone. A tariff change
+    # sends the complete plan limit, including None to restore the panel default.
+    device_policy = {"device_limit": terms["devices"]} if kind == "subscription_change" else {}
+    await RemnawaveClient().update_entitlements(
+        sub.remnawave_uuid, terms["traffic_gb"], terms["profile"], **device_policy
+    )
+
+
 class QuoteIn(BaseModel):
     kind:str=Field(pattern="^(subscription_change|traffic_addon)$")
     subscription_id:int|None=Field(default=None,gt=0)
@@ -235,7 +244,7 @@ async def apply_change(payment_id,db):
         if not sub.remnawave_uuid:raise RuntimeError("Remote subscription is not provisioned")
         if not (sandbox_local_vpn() and sub.remnawave_uuid.startswith("sandbox-")):
             await _validate_reduction(db,sub,op.after)
-            await RemnawaveClient().update_entitlements(sub.remnawave_uuid,op.after["traffic_gb"],op.after["profile"])
+            await _write_panel_terms(sub, op.kind, op.after)
         sub.plan_id=op.after["plan_id"];sub.traffic_limit_gb_snapshot=op.after["traffic_gb"]
         sub.device_limit_snapshot=op.after["devices"];sub.remnawave_profile_id_snapshot=op.after["profile"]
         sub.unit_price_per_day=Decimal(op.after["unit_price"]) if op.after["unit_price"] is not None else None
@@ -338,7 +347,7 @@ async def refund_change(operation_id:int,db:AsyncSession=Depends(get_db),admin=D
             await db.commit()
             if not (sandbox_local_vpn() and sub.remnawave_uuid.startswith("sandbox-")):
                 await _validate_reduction(db,sub,op.before,force_traffic=True)
-                await RemnawaveClient().update_entitlements(sub.remnawave_uuid,op.before["traffic_gb"],op.before["profile"])
+                await _write_panel_terms(sub, op.kind, op.before)
             # Reacquire wallet row after the remote call: unrelated deposits can arrive meanwhile.
             user=await db.scalar(select(User).where(User.id==user_id).execution_options(populate_existing=True).with_for_update())
             sub.plan_id=op.before["plan_id"];sub.traffic_limit_gb_snapshot=op.before["traffic_gb"]

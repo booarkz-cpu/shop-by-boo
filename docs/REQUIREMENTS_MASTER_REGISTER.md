@@ -1744,8 +1744,8 @@
 ### REQ-SHOP-0023 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.2. Подписки и entitlement (строка 2211). Продукт: Магазин.
-- Доказательство: `services/backend/app/lucy_plans.py`; `services/backend/app/remnawave.py`; `tests/test_remnawave_contract.py`; `tests/test_cabinet_stage8.py`.
-- Примечание: Предел устройств тарифа передаётся панели и показывается в кабинете. Сквозного теста «изменили предел — совпало в панели и кабинете» нет.
+- Доказательство: `services/backend/app/lucy_plans.py`; `services/backend/app/remnawave.py`; `tests/test_remnawave_contract.py`; `tests/test_cabinet_stage8.py`; `services/backend/app/subscription_commerce.py`; `tests/test_subscription_commerce.py`; `scripts/ci/remnawave-live.sh`.
+- Примечание: При смене тарифа магазин передаёт лимит устройств в Remnawave, при возврате восстанавливает прежнее значение. Для дополнительного трафика политика устройств не меняется. Регрессия сравнивает тело запроса панели с данными кабинета для числового лимита и сброса к настройке панели. В проверку на отдельной панели добавлен сценарий покупки и возврата тестового тарифа. Для приёмки нужен успешный прогон этого сценария на проверяемом коммите.
 
 > - Изменение числа устройств должно отражаться в Remnawave и пользовательском кабинете согласованно.
 

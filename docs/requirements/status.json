@@ -2297,9 +2297,12 @@
       "services/backend/app/lucy_plans.py",
       "services/backend/app/remnawave.py",
       "tests/test_remnawave_contract.py",
-      "tests/test_cabinet_stage8.py"
+      "tests/test_cabinet_stage8.py",
+      "services/backend/app/subscription_commerce.py",
+      "tests/test_subscription_commerce.py",
+      "scripts/ci/remnawave-live.sh"
     ],
-    "note": "Предел устройств тарифа передаётся панели и показывается в кабинете. Сквозного теста «изменили предел — совпало в панели и кабинете» нет."
+    "note": "При смене тарифа магазин передаёт лимит устройств в Remnawave, при возврате восстанавливает прежнее значение. Для дополнительного трафика политика устройств не меняется. Регрессия сравнивает тело запроса панели с данными кабинета для числового лимита и сброса к настройке панели. В проверку на отдельной панели добавлен сценарий покупки и возврата тестового тарифа. Для приёмки нужен успешный прогон этого сценария на проверяемом коммите."
   },
   "REQ-SHOP-0024": {
     "status": "PARTIAL",

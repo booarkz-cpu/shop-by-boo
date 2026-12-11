@@ -135,6 +135,62 @@ async def test_uncertain_remote_result_replays_absolute_limits_once(database,mon
     assert (await database.get(User,1)).wallet_balance==975
     assert (await database.get(Payment,result['id'])).fulfillment_status=='completed'
 
+@pytest.mark.parametrize("new_limit", [4, None])
+@pytest.mark.asyncio
+async def test_plan_change_and_refund_sync_device_limit_with_cabinet(database, monkeypatch, new_limit):
+    plan = await database.get(Plan, 2)
+    plan.device_limit = new_limit
+    await database.commit()
+    patches = []
+
+    async def panel_request(self, method, path, **options):
+        if (method, path) == ("GET", "/api/users/remote-1"):
+            return {"userTraffic": {"usedTrafficBytes": 0}}
+        assert (method, path) == ("PATCH", "/api/users")
+        patches.append(options["json"])
+        return {}
+
+    monkeypatch.setattr(commerce.RemnawaveClient, "_request", panel_request)
+    _, payment = await buy(database, kind="subscription_change")
+    await shop.fulfill(payment["id"], database)
+    catalog = await commerce.commerce_catalog(request(), database)
+    assert patches[0]["id"] == "remote-1"
+    assert patches[0]["hwidDeviceLimit"] == catalog["current"]["devices"] == new_limit
+
+    operation = await database.scalar(select(EntitlementOperation))
+    await commerce.refund_change(operation.id, database, SimpleNamespace(email="admin@example.test"))
+    restored = await commerce.commerce_catalog(request(), database)
+    assert len(patches) == 2
+    assert patches[1]["id"] == "remote-1"
+    assert patches[1]["hwidDeviceLimit"] == restored["current"]["devices"] == 2
+
+
+@pytest.mark.skipif(not (os.getenv("REMNAWAVE_LIVE_URL") and os.getenv("REMNAWAVE_LIVE_TOKEN")),
+                    reason="requires the disposable Remnawave contract panel")
+@pytest.mark.asyncio
+async def test_live_plan_device_limit_matches_cabinet_after_purchase_and_refund(database, monkeypatch):
+    monkeypatch.setattr(commerce.settings, "remnawave_url", os.environ["REMNAWAVE_LIVE_URL"])
+    monkeypatch.setattr(commerce.settings, "remnawave_token", os.environ["REMNAWAVE_LIVE_TOKEN"])
+    panel = commerce.RemnawaveClient()
+    try:
+        sub = await database.get(Subscription, 1)
+        remote = await panel.create_user("ci_limit_" + uuid.uuid4().hex[:12], sub.expires_at, device_limit=2)
+        remote_id = remote["id"]
+        sub.remnawave_uuid = str(remote_id)
+        await database.commit()
+        _, payment = await buy(database, kind="subscription_change")
+        await shop.fulfill(payment["id"], database)
+        catalog = await commerce.commerce_catalog(request(), database)
+        assert (await panel.get_user(remote_id))["hwidDeviceLimit"] == catalog["current"]["devices"] == 4
+
+        operation = await database.scalar(select(EntitlementOperation))
+        await commerce.refund_change(operation.id, database, SimpleNamespace(email="admin@example.test"))
+        restored = await commerce.commerce_catalog(request(), database)
+        assert (await panel.get_user(remote_id))["hwidDeviceLimit"] == restored["current"]["devices"] == 2
+    finally:
+        await panel.close_shared_client()
+
+
 @pytest.mark.asyncio
 async def test_pending_operation_blocks_second_charge(database):
     await buy(database)

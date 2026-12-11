@@ -72,7 +72,8 @@ cd "${GITHUB_WORKSPACE:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}"
 set +e
 REMNAWAVE_LIVE_URL="$URL" REMNAWAVE_LIVE_TOKEN="$token" REMNAWAVE_LIVE_VERSION="$version" \
   REMNAWAVE_LIVE_NODE_ADDRESS="$gateway" REMNAWAVE_LIVE_SUBPAGE_URL=http://127.0.0.1:3010 \
-  python -m pytest -q -rfE tests/live/test_remnawave_live.py -p no:cacheprovider
+  python -m pytest -q -rfE tests/live/test_remnawave_live.py \
+    'tests/test_subscription_commerce.py::test_live_plan_device_limit_matches_cabinet_after_purchase_and_refund[sqlite]' -p no:cacheprovider
 status=$?
 # Logs of the two extra containers help when a mode check fails.
 [[ $status -eq 0 ]] || { docker logs --tail 40 remnanode 2>&1 | sed 's/^/node: /'; docker logs --tail 40 remnawave-subscription-page 2>&1 | sed 's/^/subpage: /'; }
