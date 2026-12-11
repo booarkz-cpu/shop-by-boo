@@ -3,6 +3,11 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Чеки": "Receipts",
+  "возврат": "refund",
+  "оплата": "payment",
+  "Открыть чек": "Open receipt",
+  "чек отправлен на почту": "receipt sent by email",
   "Восстановить загруженные файлы": "Restore uploaded files",
   "Убрать из сообщения": "Remove from message",
   "Вложения · PNG, JPEG, PDF, TXT · до 2 МБ": "Attachments · PNG, JPEG, PDF, TXT · up to 2 MB",
@@ -214,6 +219,11 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Чеки": "Чеки",
+  "возврат": "повернення",
+  "оплата": "оплата",
+  "Открыть чек": "Відкрити чек",
+  "чек отправлен на почту": "чек надіслано електронною поштою",
   "Восстановить загруженные файлы": "Відновити завантажені файли",
   "Убрать из сообщения": "Прибрати з повідомлення",
   "Вложения · PNG, JPEG, PDF, TXT · до 2 МБ": "Вкладення · PNG, JPEG, PDF, TXT · до 2 МБ",
