@@ -67,3 +67,48 @@ test('retrying a later support page preserves messages and the unsent reply', as
   await expect(reply).toHaveValue('Черновик ответа');
   expect(cursors).toEqual([null, '1', '2', '2']);
 });
+
+for (const action of ['edit', 'switch'] as const) {
+  test(`a delayed suggested reply cannot overwrite the operator after ${action}`, async ({page}) => {
+    const tickets = [41, 42].map(id => ({id, subject: 'Тест ' + id, user_id: id, status: 'open'}));
+    await page.route('**/api/admin/support/tickets', route => route.fulfill({json: tickets}));
+    await page.route('**/api/admin/support/tickets/*/messages', route =>
+      route.fulfill({json: {messages: [], next_cursor: null, status: 'open'}}));
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    let requests = 0;
+    await page.route('**/api/admin/support/tickets/*/draft', async route => {
+      const first = ++requests === 1;
+      if (first) await pending;
+      await route.fulfill({json: {source: 'llm', draft: first ? 'Старый вариант' : 'Новый вариант'}});
+    });
+    await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+    await page.goto('/');
+    await page.getByLabel('Email', {exact: true}).fill('browser@example.test');
+    await page.getByLabel('Пароль', {exact: true}).fill('browser-only-password');
+    await page.getByRole('button', {name: 'Войти', exact: true}).click();
+    await page.getByRole('button', {name: 'Обращения клиентов', exact: true}).click();
+    const open = (id: number) => page.getByRole('row').filter({hasText: 'Тест ' + id})
+      .getByRole('button', {name: 'Открыть'}).click();
+    await open(41);
+    const generate = page.getByRole('button', {name: 'Черновик ответа (ИИ)', exact: true});
+    await generate.click();
+    await expect.poll(() => requests).toBe(1);
+    const reply = page.getByRole('textbox', {name: 'Ответ', exact: true});
+    const delivered = page.waitForResponse(response => response.url().endsWith('/tickets/41/draft'));
+    try {
+      if (action === 'switch') {
+        await page.getByRole('button', {name: 'К списку', exact: true}).click();
+        await open(42);
+      }
+      await reply.fill('Ответ оператора');
+    } finally {
+      release();
+    }
+    await (await delivered).finished();
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await expect(reply).toHaveValue('Ответ оператора');
+    await generate.click();
+    await expect(reply).toHaveValue('Новый вариант');
+  });
+}
