@@ -2,6 +2,7 @@ import React from "react";
 import {Check, CreditCard, Gift, Wallet} from "lucide-react";
 import type {TrialPlan} from "./cabinet-security";
 import {translate, useLang, type Lang} from "./i18n";
+import {deviceLimitLabel} from "./subscription-limits";
 
 type SalePlan = {
   id: number;
@@ -73,11 +74,7 @@ function describeOffer(offer: Offer, max: SalePlan | undefined, lang: Lang, prom
   const text = (value: string) => translate(lang, value);
   const duration = new Intl.NumberFormat(lang, {style: "unit", unit: "day", unitDisplay: "long"}).format(offer.days);
   const features: string[] = [];
-  if (offer.devices) {
-    const plural = new Intl.PluralRules(lang).select(offer.devices);
-    const unit = plural === "one" ? "устройство" : plural === "few" ? "устройства" : "устройств";
-    features.push(`${offer.devices} ${text(unit)}`);
-  }
+  features.push(deviceLimitLabel(offer.devices, lang));
   features.push(offer.traffic ? `${offer.traffic} ${text("ГБ трафика")}` : text("Безлимитный трафик"));
   let introduction = "";
   if (!offer.plan) introduction = text("Проверьте подключение до покупки подписки.");
@@ -109,7 +106,7 @@ function PlanComparison({offers, currency}: {offers: Offer[]; currency: string})
             <tr key={offer.key}>
               <th scope="row">{offer.name}</th>
               <td>{offer.days}</td>
-              <td>{offer.devices ?? "—"}</td>
+              <td>{offer.devices ?? deviceLimitLabel(null, lang)}</td>
               <td>{offer.traffic || "Безлимит"}</td>
               <td>{offer.price === null ? "Бесплатно" : `${numbers.format(offer.price)} ${currency}`}</td>
               <td>{offer.price !== null && offer.devices ? `${numbers.format(perDeviceCents(offer.price, offer.devices) / 100)} ${currency}` : "—"}</td>
