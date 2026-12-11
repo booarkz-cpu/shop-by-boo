@@ -170,8 +170,9 @@ async def broadcast_worker(bot: Bot):
                                 sent += 1
                             else:
                                 failed += 1
-                        except Exception:
-                            logger.exception("broadcast delivery failed for id %s", claimed)
+                        except Exception as exc:
+                            # Transport errors may contain the authenticated Bot API URL.
+                            logger.warning("broadcast delivery failed for id %s (%s)", claimed, type(exc).__name__)
                             failed += 1
                         item.sent_count = sent
                         item.failed_count = failed
