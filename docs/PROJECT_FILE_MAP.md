@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2892**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2893**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1520,6 +1520,7 @@
 | [docs/screenshots/admin/language-menu.png](../docs/screenshots/admin/language-menu.png) | Документация |
 | [docs/screenshots/admin/login-field-help.png](../docs/screenshots/admin/login-field-help.png) | Документация |
 | [docs/screenshots/cabinet/ios-connection.png](../docs/screenshots/cabinet/ios-connection.png) | Документация |
+| [docs/screenshots/cabinet/partner-balance-retry.png](../docs/screenshots/cabinet/partner-balance-retry.png) | Документация |
 | [docs/screenshots/cabinet/partner-unavailable.png](../docs/screenshots/cabinet/partner-unavailable.png) | Документация |
 | [docs/screenshots/cabinet/receipts-recovered.png](../docs/screenshots/cabinet/receipts-recovered.png) | Документация |
 | [docs/screenshots/cabinet/receipts-retry.png](../docs/screenshots/cabinet/receipts-retry.png) | Документация |
