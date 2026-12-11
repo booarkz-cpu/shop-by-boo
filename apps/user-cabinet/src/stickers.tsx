@@ -11,7 +11,7 @@ export type StickerName = "waiting" | "success" | "error404" | "bugs" | "mainten
 
 export const stickerUrl = (name: StickerName) => `${BASE}/assets/stickers/${name}.webp`;
 
-export function StickerState({sticker, title, text, children, tone = "info"}: {sticker: StickerName; title: string; text?: string; children?: React.ReactNode; tone?: "info" | "ok" | "warn" | "error"}) {
+export function StickerState({sticker, title, text, children, tone = "info"}: {sticker: StickerName; title: string; text?: React.ReactNode; children?: React.ReactNode; tone?: "info" | "ok" | "warn" | "error"}) {
   return (
     <div className="sticker-state" data-sticker={sticker} data-tone={tone} role={tone === "error" ? "alert" : "status"}>
       <img src={stickerUrl(sticker)} alt="" width={220} height={220} loading="lazy" />
@@ -87,9 +87,9 @@ export function PaymentResult({order, request, onDone, go}: {order: string; requ
 /** The brand text (services/backend/app/brand_copy.py MAINTENANCE, docs/BRAND_COPY.md; owner's decision 4 of 2026-11-12). */
 export const MAINTENANCE_TEXT = "Люси ненадолго ушла на прогулку: идут технические работы. Подписки работают как обычно — скоро вернёмся.";
 
-export function MaintenanceScreen({onRetry}: {onRetry: () => void}) {
+export function MaintenanceScreen({onRetry, message}: {onRetry: () => void; message?: string}) {
   useEffect(() => { const t = setInterval(onRetry, 30000); return () => clearInterval(t); }, [onRetry]);
-  return <StickerState sticker="maintenance" tone="warn" title="Идут технические работы" text={MAINTENANCE_TEXT}>
+  return <StickerState sticker="maintenance" tone="warn" title="Идут технические работы" text={typeof message === "string" && message ? <span translate="no">{message}</span> : MAINTENANCE_TEXT}>
     <button className="btn-primary" onClick={onRetry}>Проверить снова</button>
   </StickerState>;
 }
