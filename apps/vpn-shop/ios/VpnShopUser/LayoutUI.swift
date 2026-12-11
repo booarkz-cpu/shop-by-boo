@@ -350,7 +350,7 @@ final class BannerLoader: ObservableObject {
 
 struct SectionBannerView: View {
     let base: String
-    let banner: LayoutBanner?
+    let banner: LayoutBanner
     let theme: LayoutTheme
     let onLink: (String) -> Void
     @StateObject private var loader = BannerLoader()
@@ -389,9 +389,11 @@ struct PowerButton: View {
                     .overlay(Circle().stroke(ring, lineWidth: 3))
                 Image(systemName: "power").font(.system(size: 66, weight: .semibold)).foregroundStyle(ring)
             }
+            .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+        .accessibilityIdentifier("vpn-power-button")
         .onAppear { withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { breathe = true } }
     }
 }
