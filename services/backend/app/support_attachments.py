@@ -10,6 +10,8 @@ from .models import SupportTicket,SupportAttachment,User
 from .security import require_permission
 router=APIRouter()
 MAX_BYTES=2*1024*1024
+METADATA_COLUMNS = (SupportAttachment.id, SupportAttachment.name, SupportAttachment.mime,
+                    SupportAttachment.size, SupportAttachment.sha256)
 
 class AttachmentIn(BaseModel):
     name:str=Field(min_length=1,max_length=180)
@@ -110,9 +112,11 @@ async def admin_remove(attachment_id:int,db:AsyncSession=Depends(get_db),admin=D
     return await remove_draft(db,attachment_id,f'admin:{admin.email}')
 
 async def drafts(db,ticket_id,actor):
-    rows=(await db.execute(select(SupportAttachment).where(
-        SupportAttachment.ticket_id==ticket_id,SupportAttachment.actor==actor,
-        SupportAttachment.message_id.is_(None)).order_by(SupportAttachment.id))).scalars().all()
+    rows = await db.execute(select(*METADATA_COLUMNS).where(
+        SupportAttachment.ticket_id == ticket_id,
+        SupportAttachment.actor == actor,
+        SupportAttachment.message_id.is_(None),
+    ).order_by(SupportAttachment.id))
     return [metadata(item) for item in rows]
 
 @router.get('/api/me/support/tickets/{ticket_id}/attachments/drafts')

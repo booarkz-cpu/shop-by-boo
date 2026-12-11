@@ -5484,7 +5484,7 @@
 ### REQ-PERF-0007 — `PARTIAL`
 
 - Источник: Часть IV → 36. Управление производительностью и стоимостью (строка 2427). Продукт: Все три.
-- Доказательство: `docs/PERFORMANCE_BASELINE.md`; `tests/load/bench_survey_page.py`; `tests/test_surveys.py`.
-- Примечание: Для загрузки опросов в кабинете на одном тестовом PostgreSQL 19.0 сверены SQL-запросы, ответы, медиана и p95 до и после изменения. Остальные оптимизации продуктов требуют собственных сравнительных замеров.
+- Доказательство: `docs/PERFORMANCE_BASELINE.md`; `tests/load/bench_survey_page.py`; `tests/test_surveys.py`; `tests/load/bench_giveaway_page.py`; `tests/test_support_attachments.py::test_conversation_and_draft_lists_only_read_attachment_metadata`.
+- Примечание: На PostgreSQL 19.0 измерены медиана и p95 до и после изменений для списков опросов, розыгрышей, сообщений поддержки и черновых вложений. Сверены ответы обработчиков. Для остальных оптимизаций нужны собственные сравнительные замеры.
 
 > - Оптимизации подтверждать benchmark до/после.
