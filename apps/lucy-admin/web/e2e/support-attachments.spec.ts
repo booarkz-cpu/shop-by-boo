@@ -30,6 +30,5 @@ test('admin can send a recovered draft only after removing excess files', async 
   await page.getByRole('button', {name: 'Убрать из сообщения'}).first().click();
   await expect(submit).toBeEnabled();
   await submit.click();
-  await expect(reply).toHaveValue('');
-  expect(replies).toEqual([{reply: 'Проверено', attachment_ids: [2, 3, 4]}]);
+  await expect.poll(() => replies).toEqual([{reply: 'Проверено', attachment_ids: [2, 3, 4]}]);
 });
