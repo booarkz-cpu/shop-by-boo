@@ -8,6 +8,7 @@ export function PartnerPortal({request}:{request:(p:string,o?:RequestInit)=>Prom
   const [data,setData]=useState<any>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const [amount,setAmount]=useState(''),[destination,setDestination]=useState('');
   const submitting = useRef(false);
+  const region = useRef<HTMLElement>(null);
   const retry=useRef<{body:string;key:string}|null>(null);
   const [loadError, setLoadError] = useState("");
   const [canReload, setCanReload] = useState(false);
@@ -34,11 +35,15 @@ export function PartnerPortal({request}:{request:(p:string,o?:RequestInit)=>Prom
     await request('/api/me/partner/withdrawals',{method:'POST',body,headers:{'Idempotency-Key':retry.current!.key}});
     retry.current=null;setAmount('');setDestination('');setData(null);setMessage('Заявка сохранена; сумма зарезервирована. Выплату проведёт оператор.');await load();
   }catch(e:any){setMessage(e.message)}finally{submitting.current=false;setBusy(false)}}
-  return <section className="stack"><h2 className="section-title">{label("Партнёрский кабинет")}</h2>
+  function reloadFromButton(event: React.MouseEvent<HTMLButtonElement>) {
+    if (document.activeElement === event.currentTarget) region.current?.focus();
+    void load();
+  }
+  return <section className="stack" ref={region} tabIndex={-1} aria-label={label("Партнёрский кабинет")}><h2 className="section-title">{label("Партнёрский кабинет")}</h2>
     {!data && !loadError && <p role="status">{label("Загрузка…")}</p>}
     {message && <p role="status">{label(message)}</p>}
-    {loadError && <p role="status">{label(loadError)}</p>}
-    {canReload && <button type="button" className="btn-ghost" onClick={load}>{label("Повторить загрузку")}</button>}
+    {loadError && <p role={canReload ? "alert" : "status"}>{label(loadError)}</p>}
+    {canReload && <button type="button" className="btn-ghost" onClick={reloadFromButton}>{label("Повторить загрузку")}</button>}
     {data&&<><h3>{data.name}</h3><p>Комиссия {data.commission_percent}% · Доступно {data.balance} {data.currency} · {data.enabled?'Активен':'Отключён'}</p>
       <label className="field">Партнёрская ссылка<input readOnly value={data.link}/></label>
       <p>Начисления появляются после выдачи подписки. Условия фиксируются при заказе; возврат отменяет комиссию. Покупки партнёра самому себе не учитываются.</p>

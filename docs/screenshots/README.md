@@ -36,6 +36,14 @@
 |---|---|---|---|
 | [cabinet/partner-unavailable.png](cabinet/partner-unavailable.png) | Кабинет · /cabinet/ · 1280 × 720 | Пользователь открыл «Партнёрский кабинет». Под заголовком показано, что доступ подключает оператор магазина. | `c7e2f1168888536f16b06ea516d854e0c5d9dbd1812232c9d7bde55a773b2dc4` |
 
+## Обновление баланса после принятой заявки
+
+11 декабря 2026 года в тестовом Chromium проверен сценарий `partner can recover the balance with the keyboard after a confirmed withdrawal` на маршруте `/cabinet/`. Playwright подставил подтверждение заявки и ответ HTTP 503 при следующем чтении профиля. На снимке остались подтверждение и кнопка повторной загрузки. Нажатие Enter обновило баланс с 100 до 75 тестовых рублей и сохранило фокус в партнёрском разделе. Тест зарегистрировал одну отправку заявки и три чтения профиля. Денежные операции моделировались в браузере.
+
+| Снимок | Поверхность, маршрут и размер | Действие и результат | SHA-256 |
+|---|---|---|---|
+| [cabinet/partner-balance-retry.png](cabinet/partner-balance-retry.png) | Кабинет · /cabinet/ · 896 × 222 | После принятия заявки и сбоя чтения видны подтверждение и повтор загрузки. Устаревший баланс и форма выплаты скрыты. | `1f13f100af4636a6e31f344290487a5bf00ee82260149321b8006a0cb62a2bd6` |
+
 ## Воспроизведение
 
 Из корня репозитория подготовьте Python-окружение backend и соберите интерфейсы. Тестовый сервер Playwright создаст отдельную временную базу и удалит её по завершении. Для системного Chromium укажите путь в `E2E_CHROMIUM_PATH`. По умолчанию используется Chromium из Playwright.
@@ -51,7 +59,7 @@ export PASSKEY_TEST_PYTHON="$(command -v python)"
 cd apps/lucy-admin/web
 npx playwright install chromium
 npx playwright test cabinet-design.spec.ts preferences-help.spec.ts --grep "mobile cabinet|theme and language menus|field help opens" --reporter=line
-npx playwright test cabinet-design.spec.ts --grep "mobile payments|without partner access" --reporter=line
+npx playwright test cabinet-design.spec.ts --grep "mobile payments|without partner access|partner can recover" --reporter=line
 npx playwright test support-attachments.spec.ts --reporter=line
 ```
 

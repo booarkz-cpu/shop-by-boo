@@ -57,8 +57,12 @@ for (const [locale, retryLabel, accepted] of [
     expect(screen.getByText(accepted)).to.be.ok;
     expect(screen.queryByText(/Доступно 100/)).to.be.null;
     expect(screen.queryByRole("button", {name: "Запросить выплату"})).to.be.null;
+    expect(screen.getByRole("alert")).to.be.ok;
+    retry.focus();
     fireEvent.click(retry);
     await screen.findByText(/Доступно 80/);
+    expect(document.activeElement).to.equal(screen.getByRole("region"));
+    expect(screen.queryByRole("alert")).to.be.null;
     expect(calls).to.deep.equal(["GET /api/me/partner", "POST /api/me/partner/withdrawals",
       "GET /api/me/partner", "GET /api/me/partner"]);
   });
