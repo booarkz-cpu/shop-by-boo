@@ -1802,14 +1802,14 @@
     "note": "С панелью, провайдерами, нодами и Support Pro магазин связан через API и webhook. Внутри магазина области вызывают функции друг друга напрямую."
   },
   "REQ-ARCH-0008": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
+      "docs/architecture/SERVICE_CONTRACTS.md",
       "docs/architecture/CONTAINER_DIAGRAM.md",
-      "docs/architecture/DOMAIN_BOUNDARIES.md",
-      "scripts/generate-architecture-docs.py",
-      "docs/AUTO_UPDATE.md"
+      "tests/test_architecture_docs.py",
+      "scripts/generate-architecture-docs.py"
     ],
-    "note": "Назначение, зависимости, проверки готовности и тома каждой службы собраны в одной таблице; остальное описано в других документах. Единой карточки на службу со всеми пунктами нет."
+    "note": "Составлены 36 карточек служб по четырём Compose-файлам. Для каждой зафиксированы роль и интерфейсы, зависимости и готовность, конфигурация и секреты, миграции и копии, наблюдаемость, развёртывание и откат. Тест сверяет полный состав и заполненность полей. Проверены наследование readiness и томов резервного API и отсутствие сети у volume_init. Это проверка контрактов по конфигурации и коду."
   },
   "REQ-ARCH-0009": {
     "status": "PASS",
@@ -5381,12 +5381,15 @@
     "note": "Ключи ru/en/uk в user.json и admin.json совпадают. Вёрстка и валидация форм на экране не проверялись."
   },
   "REQ-QA-0068": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "services/backend/app/rw_api.py",
-      "tests/test_requirement_batch_client_ops.py"
+      "tests/test_requirement_batch_client_ops.py",
+      "apps/lucy-admin/web/src/rw-installer.tsx",
+      "apps/lucy-admin/web/e2e/rw-installer.spec.ts",
+      "tests/test_rw_installer.py"
     ],
-    "note": "Повторное подтверждение видит сервер, занятый другой установкой, и approve отвечает 409. Двойной щелчок в браузере не прогонялся."
+    "note": "Регрессия опасного действия в мастере установки Lucy Admin. До исправления двойной щелчок отправлял две отмены. Chromium проверяет один запрос на отмену и один на запуск, взаимную блокировку кнопок и сохранение плана после отказа. На SQLite и PostgreSQL повторное подтверждение того же плана возвращает 409 без новых шагов. В браузере ответы установщика имитируются, API проверен отдельно."
   },
   "REQ-QA-0049": {
     "status": "PASS",
@@ -5504,12 +5507,18 @@
     "note": "Внешние блокеры перечислены. Расходы на API, SMS, почту и мониторинг отдельным списком не сведены."
   },
   "REQ-GOV-0114": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/IMPLEMENTATION_STATUS.md",
+      "docs/MASTER_ROADMAP.md",
+      "scripts/audit/requirements_register.py",
+      "scripts/audit/state_tracking.py",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_state_tracking.py",
+      "tests/test_full_audit.py",
       "tests/test_requirement_batch_client_ops.py"
     ],
-    "note": "Сводка содержит PASS, PARTIAL, NOT_IMPLEMENTED, NOT_TESTED, BLOCKED_EXTERNAL и BLOCKED_SECRETS и сходится с реестром. Отдельного счётчика FAIL в модели статусов нет."
+    "note": "В сводке, реестре и отчёте аудита показаны количества по всем статусам, включая нулевой FAIL. Раздел с одними FAIL остаётся в очереди. При ошибке чтения или неизвестном статусе аудит возвращает код 1 и не выдаёт нулевые значения за результат подсчёта. Итоги относятся к статусам требований, результаты команд приводятся отдельно."
   },
   "REQ-GOV-0032": {
     "status": "PARTIAL",

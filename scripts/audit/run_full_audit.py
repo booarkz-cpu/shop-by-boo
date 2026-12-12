@@ -186,8 +186,10 @@ def render(report: dict) -> str:
              "примечание и объявленные evidence каждого требования. Неизвестные критерии и зависимости "
              "не подменяются автоматически придуманными связями.", "",
              "| Статус | Требований |", "| --- | ---: |"]
-    counts = Counter(item["declared_status"] for item in report["requirements"])
-    rows += [f"| {name} | {count} |" for name, count in sorted(counts.items())]
+    if report["requirement_counts"] is None:
+        rows.append("| Не удалось прочитать реестр | — |")
+    else:
+        rows += [f"| {name} | {count} |" for name, count in report["requirement_counts"].items()]
     readiness = report["release_readiness_declarations"]
     if readiness is not None:
         rows += ["", f"Объявленная готовность к новому релизу: **{readiness['ready']}**. "
@@ -235,8 +237,14 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         (output / log_path).write_text(result.pop("output"), encoding="utf-8")
         checks.append({"id": identity, **result, "log_path": log_path})
     errors = []
+    requirement_counts = None
     try:
         requirements, readiness = collect(root)
+        counts = Counter(item["declared_status"] for item in requirements)
+        statuses = module(ROOT, "requirements_register").STATUSES
+        if set(counts) - set(statuses):
+            raise ValueError("Invalid requirement status in checklist")
+        requirement_counts = {name: counts[name] for name in statuses}
     except (OSError, ValueError, KeyError, TypeError, ImportError, SyntaxError) as exc:
         requirements, readiness = [], None
         errors.append(redact(str(exc)))
@@ -253,6 +261,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
                 "workflow_run_url": f"https://github.com/{repository}/actions/runs/{run_id}" if repository and run_id else None},
         "audit_passed": not errors and all(item["exit_code"] == 0 for item in checks),
         "checklist_complete": not errors, "full_product_verification": False,
+        "requirement_counts": requirement_counts,
         "checks": checks, "requirements": requirements, "release_readiness_declarations": readiness,
         "test_counts": None, "skipped_tests": None, "screenshots": [], "artifact_links": [],
         "errors": errors, "limitations": LIMITATIONS,

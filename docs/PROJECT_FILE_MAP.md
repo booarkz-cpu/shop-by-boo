@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2903**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2905**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -827,6 +827,7 @@
 | [docs/architecture/DOMAIN_BOUNDARIES.md](../docs/architecture/DOMAIN_BOUNDARIES.md) | Документация |
 | [docs/architecture/EVENT_CATALOG.md](../docs/architecture/EVENT_CATALOG.md) | Документация |
 | [docs/architecture/README.md](../docs/architecture/README.md) | Документация |
+| [docs/architecture/SERVICE_CONTRACTS.md](../docs/architecture/SERVICE_CONTRACTS.md) | Документация |
 | [docs/architecture/SYSTEM_OVERVIEW.md](../docs/architecture/SYSTEM_OVERVIEW.md) | Документация |
 | [docs/architecture/THREAT_MODEL.md](../docs/architecture/THREAT_MODEL.md) | Документация |
 | [docs/archive/API_REFERENCE_RU_BEFORE_ALPHA_6.md](../docs/archive/API_REFERENCE_RU_BEFORE_ALPHA_6.md) | Документация |
@@ -1368,6 +1369,7 @@
 | [docs/ru/RELEASE_V29_1_0.md](../docs/ru/RELEASE_V29_1_0.md) | Документация |
 | [docs/ru/RELEASE_V29_2_0.md](../docs/ru/RELEASE_V29_2_0.md) | Документация |
 | [docs/ru/RELEASE_V29_3_0.md](../docs/ru/RELEASE_V29_3_0.md) | Документация |
+| [docs/ru/RELEASE_V29_4_0.md](../docs/ru/RELEASE_V29_4_0.md) | Документация |
 | [docs/ru/RUNTIME_SETTINGS_CURRENT.md](../docs/ru/RUNTIME_SETTINGS_CURRENT.md) | Документация |
 | [docs/ru/SECURITY_AUDIT_20_0_14.md](../docs/ru/SECURITY_AUDIT_20_0_14.md) | Документация |
 | [docs/ru/SECURITY_UPGRADE_20_0_14.md](../docs/ru/SECURITY_UPGRADE_20_0_14.md) | Документация |
