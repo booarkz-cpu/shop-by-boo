@@ -56,13 +56,24 @@ test('add a server, check it, review the plan, run it and read the step log', as
     plan: {mode: 'panel', title: 'Только панель', panel: 'новая', images: {panel: 'remnawave/backend:3@sha256:' + 'd'.repeat(64)},
       servers: {'1': {name: 'e2e-vps', host: '198.51.100.77', roles: ['panel'], changes: ['Caddy занимает порты 80 и 443']}}, steps}, steps: [], progress: 0};
   let approved = false;
+  let approvals = 0, cancellations = 0;
+  let releaseCancel!: () => void, releaseApproval!: () => void;
+  const cancelResponse = new Promise<void>(resolve => { releaseCancel = resolve; });
+  const approvalResponse = new Promise<void>(resolve => { releaseApproval = resolve; });
+  await page.route('**/api/admin/rw/installations/7/cancel', async route => {
+    cancellations++;
+    await cancelResponse;
+    await route.fulfill({status: 409, json: {detail: 'Не удалось отменить план'}});
+  });
   const job = () => ({...plan, status: 'running', progress: 43, approved_by: 'browser@example.test', started_at: new Date().toISOString(),
     steps: steps.map((s, i) => ({id: i + 1, position: s.position, kind: s.kind, title: s.title, server_id: 1,
       status: i < 3 ? 'done' : i === 3 ? 'running' : 'pending', log: i === 0 ? 'ok: Ubuntu 24.04.3 LTS' : null}))});
   await page.route('**/api/admin/rw/servers', (route: any) => route.request().method() === 'GET' ? route.fulfill({json: {servers: [ready]}}) : route.continue());
   await page.route('**/api/admin/rw/installations', (route: any) => route.fulfill({json: {installations: approved ? [{...job(), steps: undefined, current_step: 'e2e-vps: шаг compose_up'}] : []}}));
   await page.route('**/api/admin/rw/installations/plan', (route: any) => route.fulfill({json: plan}));
-  await page.route('**/api/admin/rw/installations/7/approve', (route: any) => {
+  await page.route('**/api/admin/rw/installations/7/approve', async route => {
+    approvals++;
+    await approvalResponse;
     expect(route.request().postDataJSON()).toEqual({plan_sha256: 'a'.repeat(64)});
     approved = true;
     return route.fulfill({json: job()});
@@ -84,7 +95,26 @@ test('add a server, check it, review the plan, run it and read the step log', as
   const shown = wizard.locator('[data-rw-plan]');
   await expect(shown).toContainText('Caddy занимает порты 80 и 443');
   await expect(shown.locator('[data-rw-plan-steps] li')).toHaveCount(STEPS.length);
-  await shown.getByRole('button', {name: 'Запустить по этому плану'}).click();
+  const start = shown.getByRole('button', {name: 'Запустить по этому плану'});
+  const cancel = shown.getByRole('button', {name: 'Отменить план'});
+  await cancel.dblclick();
+  try {
+    await expect.poll(() => cancellations).toBe(1);
+    await expect(cancel).toBeDisabled();
+    await expect(start).toBeDisabled();
+  } finally {
+    releaseCancel();
+  }
+  await expect(wizard.getByRole('alert')).toContainText('Не удалось отменить план');
+  await expect(start).toBeEnabled();
+  await start.dblclick();
+  try {
+    await expect.poll(() => approvals).toBe(1);
+    await expect(start).toBeDisabled();
+    await expect(cancel).toBeDisabled();
+  } finally {
+    releaseApproval();
+  }
 
   const jobs = page.locator('[data-rw-jobs]');
   await expect(jobs.locator('[data-rw-job="7"]')).toContainText('выполняется');
@@ -93,6 +123,7 @@ test('add a server, check it, review the plan, run it and read the step log', as
   await expect(detail).toContainText('ok: Ubuntu 24.04.3 LTS');
   await expect(detail.locator('[data-kind="compose_up"]')).toHaveAttribute('data-status', 'running');
   await expect(detail.getByRole('button', {name: 'Остановить и откатить'})).toBeVisible();
+  expect({approvals, cancellations}).toEqual({approvals: 1, cancellations: 1});
 });
 
 // v28.70.0 (stage 12): SelfSteal in the wizard and the node modules of a finished installation.
