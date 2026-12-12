@@ -219,15 +219,16 @@ def render(items: list[dict], status: dict) -> str:
         'NOT_APPLICABLE': 'Не относится к проекту', 'NOT_TESTED': 'Ещё не сверено с кодом', 'RETIRED_BY_OWNER': 'Отменено владельцем',
     }
     for name in STATUSES:
-        if count[name]:
-            out.append(f'| `{name}` | {count[name]} | {meaning[name]} |')
-    out += ['', '| Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |', '| --- | ---: | ---: | ---: | ---: | ---: |']
+        out.append(f'| `{name}` | {count[name]} | {meaning[name]} |')
+    out += ['', '| Раздел | Требований | PASS | PARTIAL | Не сделано | Блокировано | Не сверено | FAIL | Не применимо или отменено |',
+            '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |']
     for prefix, title in AREA.items():
         group = [item for item in items if item['prefix'] == prefix]
         if group:
             c = Counter(state(item) for item in group)
             blocked = c['BLOCKED_EXTERNAL'] + c['BLOCKED_SECRETS'] + c['SOURCE_UNAVAILABLE']
-            out.append(f"| {title} | {len(group)} | {c['PASS']} | {c['PARTIAL']} | {blocked} | {c['NOT_TESTED']} |")
+            out.append(f"| {title} | {len(group)} | {c['PASS']} | {c['PARTIAL']} | {c['NOT_IMPLEMENTED']} | "
+                       f"{blocked} | {c['NOT_TESTED']} | {c['FAIL']} | {c['NOT_APPLICABLE'] + c['RETIRED_BY_OWNER']} |")
     for prefix, title in AREA.items():
         group = [item for item in items if item['prefix'] == prefix]
         if not group:
@@ -291,7 +292,7 @@ def main() -> int:
     for error in errors:
         print(f'x:1:1: {error}' if check else error, file=sys.stderr)
     count = Counter(status.get(item['id'], {}).get('status', 'NOT_TESTED') for item in items)
-    print(f'requirements: {len(items)}; ' + ', '.join(f'{name} {count[name]}' for name in STATUSES if count[name]))
+    print(f'requirements: {len(items)}; ' + ', '.join(f'{name} {count[name]}' for name in STATUSES))
     return 1 if errors else 0
 
 

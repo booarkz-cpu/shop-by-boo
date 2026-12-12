@@ -80,12 +80,11 @@ def render_status(items: list[dict], status: dict) -> str:
         "| --- | ---: |",
     ]
     for name in register.STATUSES:
-        if counts[name]:
-            lines.append(f"| `{name}` | {counts[name]} |")
+        lines.append(f"| `{name}` | {counts[name]} |")
     lines += [
         "",
-        "| Раздел | Всего | PASS | PARTIAL | Не сделано | Блок | Не сверено |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Раздел | Всего | PASS | PARTIAL | Не сделано | Блок | Не сверено | FAIL | Не применимо или отменено |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for prefix, title in register.AREA.items():
         group = [item for item in items if item["prefix"] == prefix]
@@ -95,7 +94,8 @@ def render_status(items: list[dict], status: dict) -> str:
         blocked = sum(counted[name] for name in BLOCKED)
         lines.append(
             f"| {title} | {len(group)} | {counted['PASS']} | {counted['PARTIAL']} | "
-            f"{counted['NOT_IMPLEMENTED']} | {blocked} | {counted['NOT_TESTED']} |"
+            f"{counted['NOT_IMPLEMENTED']} | {blocked} | {counted['NOT_TESTED']} | "
+            f"{counted['FAIL']} | {counted['NOT_APPLICABLE'] + counted['RETIRED_BY_OWNER']} |"
         )
     lines += [
         "",
@@ -141,18 +141,18 @@ def render_roadmap(items: list[dict], status: dict) -> str:
         "Сначала сверяются требования `NOT_TESTED`, если код или документ уже есть. "
         "Затем закрывается остаток у `PARTIAL`. Заблокированные и несделанные строки выше не обходятся.",
         "",
-        "| Раздел | PARTIAL | NOT_TESTED | Не сделано | Блок |",
-        "| --- | ---: | ---: | ---: | ---: |",
+        "| Раздел | PARTIAL | NOT_TESTED | Не сделано | Блок | FAIL |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for prefix, title in register.AREA.items():
         group = [item for item in items if item["prefix"] == prefix]
         counted = Counter(state_of(status, item) for item in group)
         blocked = sum(counted[name] for name in BLOCKED)
-        if not any((counted["PARTIAL"], counted["NOT_TESTED"], counted["NOT_IMPLEMENTED"], blocked)):
+        if not any(counted[name] for name in OPEN):
             continue
         lines.append(
             f"| {title} | {counted['PARTIAL']} | {counted['NOT_TESTED']} | "
-            f"{counted['NOT_IMPLEMENTED']} | {blocked} |"
+            f"{counted['NOT_IMPLEMENTED']} | {blocked} | {counted['FAIL']} |"
         )
     lines += [
         "",

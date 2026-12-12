@@ -52,3 +52,22 @@ def test_every_blocked_requirement_is_listed():
     missing = [key for key, record in status.items() if record.get("status") == "NOT_IMPLEMENTED"]
     for key in missing:
         assert f"`{key}`" in roadmap
+
+
+def test_failure_only_area_stays_in_the_queue_and_counts_are_explicit():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("state_tracking", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    item = {"id": "REQ-QA-0001", "prefix": "QA"}
+    title = module.register.AREA["QA"]
+    failed = {item["id"]: {"status": "FAIL"}}
+    assert f"| {title} | 0 | 0 | 0 | 0 | 1 |" in module.render_roadmap([item], failed)
+    summary = module.render_status([item], failed)
+    assert f"| {title} | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |" in summary
+    assert "| `FAIL` | 1 |" in summary
+    assert "| `NOT_TESTED` | 0 |" in summary
+    passed = {item["id"]: {"status": "PASS"}}
+    assert "| `FAIL` | 0 |" in module.render_status([item], passed)
+    assert f"| {title} |" not in module.render_roadmap([item], passed)

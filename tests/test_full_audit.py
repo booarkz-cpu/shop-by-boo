@@ -184,3 +184,31 @@ def test_acceptance_inventory_cli_regenerates_deterministically(tmp_path, monkey
     assert calls == [False, False]
     assert not (tmp_path / "artifacts").exists()
     audit.validate_acceptance_inventory(tmp_path, rows)
+
+
+def test_requirement_totals_distinguish_zero_from_missing_inventory(tmp_path, monkeypatch):
+    output = fixture_run(tmp_path, monkeypatch, code=7)
+    assert audit.main([], tmp_path) == 1
+    data = output / "checklist-results.json"
+    markdown = output / "FULL_AUDIT_REPORT.md"
+    counts = json.loads(data.read_text(encoding="utf-8"))["requirement_counts"]
+    assert counts["FAIL"] == 0
+    assert counts["NOT_TESTED"] == sum(counts.values()) == 1
+    assert "| FAIL | 0 |" in markdown.read_text(encoding="utf-8")
+
+    fixture_run(tmp_path, monkeypatch, corrupt=True)
+    assert audit.main([], tmp_path) == 1
+    assert json.loads(data.read_text(encoding="utf-8"))["requirement_counts"] is None
+    assert "| FAIL | 0 |" not in markdown.read_text(encoding="utf-8")
+
+
+def test_unknown_status_cannot_disappear_from_totals(tmp_path, monkeypatch):
+    output = fixture_run(tmp_path, monkeypatch)
+    rows, readiness = audit.collect(tmp_path)
+    rows[0]["declared_status"] = "UNKNOWN"
+    monkeypatch.setattr(audit, "collect", lambda root: (rows, readiness))
+    assert audit.main([], tmp_path) == 1
+    report = json.loads((output / "checklist-results.json").read_text(encoding="utf-8"))
+    assert report["requirement_counts"] is None
+    assert not report["checklist_complete"]
+    assert report["errors"] == ["Invalid requirement status in checklist"]

@@ -5504,12 +5504,18 @@
     "note": "Внешние блокеры перечислены. Расходы на API, SMS, почту и мониторинг отдельным списком не сведены."
   },
   "REQ-GOV-0114": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/IMPLEMENTATION_STATUS.md",
+      "docs/MASTER_ROADMAP.md",
+      "scripts/audit/requirements_register.py",
+      "scripts/audit/state_tracking.py",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_state_tracking.py",
+      "tests/test_full_audit.py",
       "tests/test_requirement_batch_client_ops.py"
     ],
-    "note": "Сводка содержит PASS, PARTIAL, NOT_IMPLEMENTED, NOT_TESTED, BLOCKED_EXTERNAL и BLOCKED_SECRETS и сходится с реестром. Отдельного счётчика FAIL в модели статусов нет."
+    "note": "В сводке, реестре и отчёте аудита показаны количества по всем статусам, включая нулевой FAIL. Раздел с одними FAIL остаётся в очереди. При ошибке чтения или неизвестном статусе аудит возвращает код 1 и не выдаёт нулевые значения за результат подсчёта. Итоги относятся к статусам требований, результаты команд приводятся отдельно."
   },
   "REQ-GOV-0032": {
     "status": "PARTIAL",
