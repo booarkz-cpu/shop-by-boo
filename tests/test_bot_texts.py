@@ -2,6 +2,7 @@
 import ast
 import json
 import re
+from unittest.mock import AsyncMock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -98,3 +99,27 @@ async def test_bot_answers_in_the_customers_language(database, monkeypatch):
         await bot.buy(message)
     assert sent[0].startswith("🛒 <b>Plans</b>") and "30 days" in sent[0]
     assert sent[1].startswith("🛒 <b>Тарифи</b>") and "30 дн." in sent[1]
+
+
+@pytest.mark.asyncio
+async def test_buy_reports_maintenance_from_env_or_database(database, monkeypatch):
+    from app import brand_copy
+
+    monkeypatch.setattr(bot, "engine", database.bind)
+    monkeypatch.setattr(bot.settings, "shop_maintenance_messages", {"en": "Lusi <back> & ready soon"})
+    catalog = AsyncMock()
+    monkeypatch.setattr(bot, "send_section", catalog)
+    for env_flag, db_flag, language in [(True, "0", "en-US"), (False, "1", "uk-UA"), (False, "1", "ru")]:
+        monkeypatch.setattr(bot.settings, "maintenance_mode", env_flag)
+        await database.merge(AppSetting(key="maintenance_mode", value=db_flag))
+        await database.commit()
+        message = SimpleNamespace(chat=SimpleNamespace(type="private"),
+                                  from_user=SimpleNamespace(language_code=language), answer=AsyncMock())
+        await bot.buy(message)
+        expected = "Lusi <back> & ready soon" if env_flag else brand_copy.MAINTENANCE[language[:2]]
+        message.answer.assert_awaited_once_with(expected, parse_mode=None)
+        catalog.assert_not_awaited()
+    await database.merge(AppSetting(key="maintenance_mode", value="0"))
+    await database.commit()
+    await bot.buy(message)
+    catalog.assert_awaited_once()
