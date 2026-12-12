@@ -123,7 +123,9 @@ test('unavailable clipboard explains QR and download recovery for connection key
 
   await keys.getByRole('button', {name: 'Получить конфиг WireGuard'}).click();
   await expect(keys.getByRole('alert')).toHaveCount(0);
-  await keys.getByRole('button', {name: 'Копировать', exact: true}).last().click();
+  // The earlier alert clears before the config arrives. Target the row that owns the download.
+  const configActions = keys.locator('.btn-row').filter({has: page.getByRole('button', {name: 'Скачать .conf'})});
+  await configActions.getByRole('button', {name: 'Копировать', exact: true}).click();
   await expect(keys.getByRole('alert')).toHaveText('Не удалось скопировать. Скачайте файл .conf или используйте QR-код.');
   await expect(keys.getByRole('button', {name: 'Скачать .conf'})).toBeVisible();
 
