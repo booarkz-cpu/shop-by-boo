@@ -9,37 +9,37 @@ import tempfile
 test_files=tempfile.TemporaryDirectory(prefix="vpnshop-browser-")
 os.environ["MEDIA_DIR"]=str(Path(test_files.name)/"media")
 
+# Bind the application before importing it. Some paths (e.g. required channels)
+# open SessionLocal directly, outside FastAPI's get_db dependency.
+os.environ["DATABASE_URL"] = os.environ.get("BROWSER_DATABASE_URL") or (
+    "sqlite+aiosqlite:///" + str(Path(test_files.name) / "browser.sqlite3")
+)
+
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'services' / 'backend'))
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.engine import make_url
 import uvicorn
 from app import main as shop
 # One ephemeral browser runner shares one loopback address. Production limits
 # are tested separately; UI scenarios use an isolated general request cap.
 shop.RATE_LIMITS = {**shop.RATE_LIMITS, "/api/auth/login": 64, "/api/admin/auth/login": 64}
 
-from app.db import get_db
+from app.db import SessionLocal, engine
 from app.models import Base, AdminUser, FeatureFlag, User, FraudSignal
 from app.security import hash_password
-
-# BROWSER_DATABASE_URL points the fixture at a disposable PostgreSQL database
-# (needed for flows that take advisory locks, e.g. customer registration).
-engine=create_async_engine(os.environ.get('BROWSER_DATABASE_URL') or 'sqlite+aiosqlite:///'+str(Path(test_files.name)/'browser.sqlite3'))
-# Long-polling terminal endpoints open their own short DB sessions instead of get_db.
-from sqlalchemy.ext.asyncio import async_sessionmaker
-from app import node_terminal
-node_terminal.session_factory=async_sessionmaker(engine,expire_on_commit=False)
 
 
 @asynccontextmanager
 async def lifespan(app):
+    if engine.url != make_url(os.environ["DATABASE_URL"]):
+        raise RuntimeError("Browser fixture must use its disposable database")
     async with engine.begin() as connection:await connection.run_sync(Base.metadata.create_all)
     if os.environ.get('BROWSER_REDIS_URL'):
         # Optional real Redis for flows that take distributed locks (sandbox purchases).
         from redis.asyncio import Redis
         shop.redis_client=Redis.from_url(os.environ['BROWSER_REDIS_URL'],decode_responses=True)
-    async with AsyncSession(engine,expire_on_commit=False) as db:
+    async with SessionLocal() as db:
         db.add(AdminUser(email='browser@example.test',password_hash=hash_password('browser-only-password'),role='admin'))
         db.add(FeatureFlag(key='passkeys',enabled=True))
         db.add(User(email='customer@example.test', email_password_hash=hash_password('customer-browser-password')))
@@ -51,17 +51,11 @@ async def lifespan(app):
     test_files.cleanup()
 
 
-async def database():
-    async with AsyncSession(engine,expire_on_commit=False) as db:yield db
-
-
 app=FastAPI(lifespan=lifespan)
 app.router.routes.extend(shop.app.router.routes)
 # The same error answers as production (503 «not configured», 502 «unreachable»), not bare 500s.
 from app.errors import register_error_handlers
 register_error_handlers(app)
-app.dependency_overrides[get_db]=database
-shop.app.dependency_overrides[get_db]=database
 app.add_middleware(shop.SecurityHeadersMiddleware)
 
 # Static panels get the production policy from infrastructure/reverse-proxy/Caddyfile so browser tests
