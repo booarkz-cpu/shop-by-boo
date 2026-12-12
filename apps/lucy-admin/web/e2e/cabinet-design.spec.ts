@@ -460,3 +460,41 @@ for (const width of [1440, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+test('wallet shortfall asks in the active language and cancellation never starts a top-up', async ({page}) => {
+  const requests: string[] = [];
+  const prompts: string[] = [];
+  await page.route('**/api/plans', route =>
+    route.fulfill({json: [{id: 7, name: 'Monthly', price: 199, duration_days: 30}]}));
+  await page.route('**/api/me/wallet/spend', route => {
+    requests.push('spend');
+    return route.fulfill({status: 402, json: {detail: 'Недостаточно средств на балансе'}});
+  });
+  await page.route(/\/api\/(me\/cart|me\/wallet\/topup|payments\/create)$/, route => {
+    if (route.request().method() === 'GET') return route.fallback();
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  page.on('dialog', async dialog => {
+    prompts.push(dialog.message());
+    await dialog.dismiss();
+  });
+  await signIn(page);
+  await page.getByRole('region', {name: 'Статус подписки'}).getByRole('button', {name: 'Выбрать тариф'}).click();
+  const plan = page.getByRole('article', {name: 'Monthly', exact: true});
+  for (const [locale, label, prompt, error] of [
+    ['ru', 'С баланса', 'На балансе не хватает. Пополнить разницу — и покупка пройдёт сама?', 'Недостаточно средств на балансе'],
+    ['en', 'Pay from balance', 'Insufficient balance. Top up the difference and complete the purchase automatically?', 'Insufficient balance'],
+    ['uk', 'З балансу', 'На балансі бракує коштів. Поповнити баланс на різницю й автоматично завершити покупку?', 'Недостатньо коштів на балансі'],
+  ]) {
+    if (locale !== 'ru') await page.locator('.lang-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    const pay = plan.getByRole('button', {name: label, exact: true});
+    await pay.click();
+    await expect.poll(() => prompts.length).toBe(1);
+    expect(prompts.pop()).toBe(prompt);
+    await expect(page.getByText(error, {exact: true})).toBeVisible();
+    await expect(pay).toBeEnabled();
+    expect(requests.splice(0)).toEqual(['spend']);
+  }
+});
