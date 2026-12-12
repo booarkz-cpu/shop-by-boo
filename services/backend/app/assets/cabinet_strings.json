@@ -1492,7 +1492,7 @@
   "uk": "Умови підписки змінилися. Запитайте новий розрахунок."
  },
  "Установите клиент для Linux, импортируйте ссылку подписки через конфиг или URI.": {
-  "en": "Install a Linux VPN client, import the subscription URL via config or URI.",
+  "en": "Install a Linux VPN client and import the subscription URL via config or URI.",
   "uk": "Встановіть клієнт для Linux, імпортуйте посилання підписки через конфіг або URI."
  },
  "Установите клиент для Windows, импортируйте ссылку подписки и включите соединение.": {
