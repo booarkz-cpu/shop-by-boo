@@ -57,7 +57,7 @@ for (const [locale, field, action, prompt, failure, paused, resume] of [
     const view = render(<LangProvider><FreezeSection request={request} reload={reload} subscriptionId={12}/></LangProvider>);
     const duration = await screen.findByRole("spinbutton", {name: field}) as HTMLInputElement;
     expect(duration.value).to.equal("4");
-    const button = screen.getByRole("button", {name: action, exact: true});
+    const button = screen.getByRole("button", {name: action});
     fireEvent.click(button);
     expect(String(confirm.mock.calls[0].arguments[0])).to.include(prompt);
     expect(request.mock.calls).to.have.lengthOf(1);
