@@ -28,6 +28,7 @@ it("creates a code only after source reauthentication and never previews implici
   fireEvent.change(screen.getByLabelText(/Текущий пароль исходного аккаунта/), {target: {value: "source-password"}});
   fireEvent.click(screen.getByRole("button", {name: "Создать одноразовый код"}));
   await screen.findByDisplayValue("a".repeat(48));
+  expect(screen.getByText(/Код действует до/).textContent).to.include(new Date("2026-10-13T12:00:00Z").toLocaleTimeString("ru"));
   expect(request.mock.calls).to.have.lengthOf(1);
   expect(request.mock.calls[0][0]).to.equal("/api/me/account-merge/authorization");
   expect(JSON.parse(String(request.mock.calls[0][1]!.body))).to.deep.equal({password: "source-password"});

@@ -5,11 +5,10 @@ import {useAppConfig} from "./app-config";
 import {isTelegram, openAnyLink, openInvoice} from "./telegram";
 import {StatusBadge} from "./ui";
 import {translate, useLang} from "./i18n";
-import {serverDate} from "./dates";
+import {useServerDates} from "./use-server-dates";
 
 type Request = (path: string, options?: RequestInit) => Promise<any>;
 type Flash = (text: string, error?: boolean) => void;
-const date = (v?: string | null) => (v ? serverDate(v).toLocaleDateString() : "—");
 
 // Browser dialogs and the system share sheet are outside DomLocalizer.
 function useNativeText() {
@@ -25,6 +24,7 @@ export function familyCodeFromUrl(search = typeof location === "undefined" ? "" 
 }
 
 export function FamilySection({request, flash, reload}: {request: Request; flash: Flash; reload?: () => Promise<void> | void}) {
+  const {day: date} = useServerDates();
   const [data, setData] = useState<any>(null);
   const nativeText = useNativeText();
   const [code, setCode] = useState(familyCodeFromUrl());
@@ -97,6 +97,7 @@ export function FamilySection({request, flash, reload}: {request: Request; flash
 const LEVEL: Record<string, [any, string]> = {ok: ["ok", "Все серверы работают"], degraded: ["warn", "Часть серверов недоступна"], down: ["danger", "Серверы недоступны"], unknown: ["warn", "Статус уточняется"]};
 
 export function StatusSection({api, request}: {api: string; request?: Request}) {
+  const {day: date, time} = useServerDates();
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState(false);
   const [sub, setSub] = useState<boolean | null>(null);
@@ -114,7 +115,7 @@ export function StatusSection({api, request}: {api: string; request?: Request}) 
   const [tone, label] = LEVEL[data.status] || LEVEL.unknown;
   return <div className="status-section" data-status={data.status}>
     <h2 className="section-title">Состояние сервиса</h2>
-    <div className="form-card status-head"><StatusBadge tone={tone}>{label}</StatusBadge><span>{`Онлайн ${data.servers.online} из ${data.servers.total} · проверено ${serverDate(data.checked_at).toLocaleTimeString()}`}</span></div>
+    <div className="form-card status-head"><StatusBadge tone={tone}>{label}</StatusBadge><span>{`Онлайн ${data.servers.online} из ${data.servers.total} · проверено ${time(data.checked_at)}`}</span></div>
     {(data.components || []).length > 0 && <div className="form-card">{data.components.map((c: any) => <p key={c.name}><StatusBadge tone={c.status === "operational" ? "ok" : c.status === "outage" ? "danger" : "warn"}>{c.name}</StatusBadge> {c.message}</p>)}</div>}
     {data.incidents.length > 0 && <div className="form-card"><h3>Известные проблемы</h3>{data.incidents.map((i: any, n: number) => <p key={n}><b>{i.title}</b> · с {date(i.since)}</p>)}</div>}
     <div className="status-countries">{data.countries.map((c: any) => <div className="status-country" key={c.country}>

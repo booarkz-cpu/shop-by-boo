@@ -1,5 +1,5 @@
 import React, {useRef, useState} from "react";
-import {serverDate} from "./dates";
+import {useServerDates} from "./use-server-dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<unknown>;
 
@@ -50,6 +50,7 @@ function SideSummary({title, side}: {title: string; side: MergeSide}) {
 }
 
 export function AccountMerge({request, onMerged}: AccountMergeProps) {
+  const {time} = useServerDates();
   const [sourcePassword, setSourcePassword] = useState("");
   const [targetPassword, setTargetPassword] = useState("");
   const [issuedCode, setIssuedCode] = useState("");
@@ -187,7 +188,7 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
             <label className="field" htmlFor="merge-issued-code">
               Одноразовый код
               <input id="merge-issued-code" readOnly value={issuedCode} aria-describedby="merge-issued-code-help" />
-              <small id="merge-issued-code-help">Код действует до {serverDate(expiresAt).toLocaleTimeString()} и не хранится в открытом виде.</small>
+              <small id="merge-issued-code-help">Код действует до {time(expiresAt)} и не хранится в открытом виде.</small>
             </label>
             <button type="button" className="btn-ghost" onClick={copyCode}>Скопировать код</button>
           </div>

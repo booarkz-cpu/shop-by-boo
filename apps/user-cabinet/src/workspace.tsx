@@ -12,19 +12,19 @@ import {FilterSection} from "./filter";
 import {SessionsList} from "./cabinet-security";
 import {subscriptionLimitsLabel} from "./subscription-limits";
 import {useLang} from "./i18n";
-import {serverDate} from "./dates";
+import {useServerDates} from "./use-server-dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
 type Props = {key?:string;compact?:boolean;withdraw?:boolean;ticketForm?:boolean;kind: string; request: RequestFn; reload: () => Promise<void>; plans: any[]; provider: string; providers: string[]; currency: string; api: string; botUsername?:string};
 const LABELS: Record<string,string> = {pending:"Ожидает оплаты",creating:"Создаётся",creation_unknown:"Требует сверки",paid:"Оплачен",fulfilled:"Доступ выдан",failed:"Ошибка",completed:"Завершено",processing:"Обрабатывается",queued:"В очереди",refunded:"Возвращён",active:"Активна",cancel_scheduled:"Отмена запланирована",frozen:"Заморожена",expired:"Истекла",ready:"Готов к передаче",used:"Активирован",requested:"Запрошено",approved:"Одобрено",rejected:"Отклонено",disabled:"Отключено",open:"Открыто",closed:"Закрыто",resolved:"Решено",survey_reward:"Награда за опрос",wallet_import:"Перенос начального баланса",wallet_topup:"Пополнение",wallet_spend:"Покупка подписки",gift_purchase:"Покупка подарка",wallet_topup_refund:"Возврат пополнения",gift_card:"Подарочная карта",wallet_purchase_refund:"Возврат покупки"};
 const label = (v:string = "") => /^reward_level_[2-5]$/.test(v)?`Награда, уровень ${v.slice(-1)}`:/^refund_level_[2-5]$/.test(v)?`Отмена награды, уровень ${v.slice(-1)}`:v==="reward"?"Реферальная награда":v.startsWith("refund_reversal:")?"Отмена реферальной награды":LABELS[v] || v || "—";
-const date = (v:string) => v ? serverDate(v).toLocaleString() : "—";
 const CANCEL_REASONS:[string,string][]=[["price","Дорого"],["speed","Низкая скорость"],["stability","Нестабильно работает"],["not_needed","Больше не нужен VPN"],["other_service","Перешёл к другому сервису"],["other","Другое"]];
 const partnerSlug=()=>typeof location==="undefined"?"":new URLSearchParams(location.search).get("partner")||"";
 const AGENTS:Record<string,string>={yookassa:"YooKassa",rollypay:"RollyPay",platega:"Platega",cryptobot:"Криптовалюта (CryptoBot)",freekassa:"Карта или СБП (Freekassa)",cloudpayments:"Карта или СБП (CloudPayments)",lava:"Карта или СБП (Lava)",pal24:"Карта или СБП (Pal24)",mulenpay:"Карта или СБП (Mulen Pay)",wata:"Карта или СБП (WATA)",antilopay:"Карта или СБП (Antilopay)",aurapay:"Карта или СБП (AuraPay)",anore:"Карта или СБП (Anore)",cashera:"Карта или СБП (Cashera)",paritypay:"Карта или СБП (ParityPay)",sandbox:"Тестовый платёж"};
 const PATHS:Record<string,string[]>={wallet:["/api/me/wallet/history"],payments:["/api/me/billing-center"],subscription:["/api/me/billing-center","/api/me/auto-renew"],gifts:["/api/me/gifts"],referral:["/api/me/referral","/api/me/referral/ledger","/api/me/referral/withdrawals","/api/me/referral/network"],security:["/api/me/security-center"],notifications:["/api/me/notifications"],support:["/api/me/support/tickets"]};
 
 export function Workspace({compact,withdraw=true,ticketForm=true,kind,request,reload,plans,provider,providers,currency,api,botUsername}:Props) {
+ const {dateTime: date} = useServerDates();
  const {lang}=useLang();
  const [data,setData]=useState<any[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
  const [amount,setAmount]=useState("500"),[agent,setAgent]=useState(provider),[code,setCode]=useState(""),[plan,setPlan]=useState(""),[destination,setDestination]=useState(""),[subject,setSubject]=useState(""),[message,setMessage]=useState("");
@@ -64,4 +64,6 @@ export function Workspace({compact,withdraw=true,ticketForm=true,kind,request,re
 }
 const TONES:Record<string,string>={paid:"ok",fulfilled:"ok",completed:"ok",active:"ok",approved:"ok",resolved:"ok",used:"ok",pending:"warn",processing:"warn",queued:"warn",creating:"warn",requested:"warn",creation_unknown:"warn",cancel_scheduled:"warn",frozen:"warn",failed:"danger",rejected:"danger",expired:"danger",refunded:"danger"};
 function toneOf(key:string,value:unknown){return key==="status"||key==="fulfillment_status"?TONES[String(value)]:undefined}
-function History({title,rows=[],columns}:{title:string;rows?:any[];columns:string[][]}){return <div className="workspace-history"><h3>{title}</h3><div className="table-scroll"><table><thead><tr>{columns.map(([key,title])=><th key={key}>{title}</th>)}</tr></thead><tbody>{rows.map((x,i)=><tr key={x.id||i}>{columns.map(([key])=><td key={key} data-tone={toneOf(key,x[key])}>{key.endsWith("_at")?date(x[key]):key==="fulfillment_status"?({pending:"Ожидает выдачи",completed:"Выдан",failed:"Ошибка выдачи",processing:"Выдаётся"}[x[key]]||label(x[key])):key==="direction"?(x[key]==="credit"?"Начисление":"Списание"):label(String(x[key]??"—"))}</td>)}</tr>)}{!rows.length&&<tr><td colSpan={columns.length}>Операций пока нет</td></tr>}</tbody></table></div></div>}
+function History({title,rows=[],columns}:{title:string;rows?:any[];columns:string[][]}){
+ const {dateTime: date} = useServerDates();
+ return <div className="workspace-history"><h3>{title}</h3><div className="table-scroll"><table><thead><tr>{columns.map(([key,title])=><th key={key}>{title}</th>)}</tr></thead><tbody>{rows.map((x,i)=><tr key={x.id||i}>{columns.map(([key])=><td key={key} data-tone={toneOf(key,x[key])}>{key.endsWith("_at")?date(x[key]):key==="fulfillment_status"?({pending:"Ожидает выдачи",completed:"Выдан",failed:"Ошибка выдачи",processing:"Выдаётся"}[x[key]]||label(x[key])):key==="direction"?(x[key]==="credit"?"Начисление":"Списание"):label(String(x[key]??"—"))}</td>)}</tr>)}{!rows.length&&<tr><td colSpan={columns.length}>Операций пока нет</td></tr>}</tbody></table></div></div>}

@@ -26,7 +26,7 @@ import {AccountRecovery, AccountSecurity, accountLink} from "./account-recovery"
 import {MyData} from "./my-data";
 import {AccountMerge} from "./account-merge";
 import type {AccountLink} from "./account-recovery";
-import {DomLocalizer, LangProvider, detectLang, t, translate, useLang, type Lang} from "./i18n";
+import {DomLocalizer, LangProvider, detectLang, t, translate, useLang} from "./i18n";
 
 // The cabinet ships three locales (ru/en/uk). The topbar button steps through them in
 // order and shows the language it will switch to, not the one that is active.
@@ -40,7 +40,7 @@ import {FamilySection, StarsSubscribe, StatusSection, familyCodeFromUrl} from ".
 import {CompanySection, companyCodeFromUrl} from "./company";
 import {MAINTENANCE_EVENT, MaintenanceScreen, PaymentResult, StickerState, isMaintenance, orderFromUrl} from "./stickers";
 import {ConfigIcon, ConfigNotice, ConfigSkeleton, ConsentGate, Greeting, InfoSection, PromoCards, ReferralTerms, SectionBanner, SectionBoundary, ServerCatalog, SupportButtons, WalletTopup} from "./miniapp-sections";
-import {serverDate} from "./dates";
+import {useServerDates} from "./use-server-dates";
 import {deviceLimitLabel, durationLabel} from "./subscription-limits";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "";
@@ -139,15 +139,6 @@ function pickProvider(providers: string[] | undefined): string {
   return sandbox || list[0] || "";
 }
 
-function formatDate(value: string | null | undefined, lang: Lang) {
-  if (!value) return "—";
-  try {
-    return serverDate(value).toLocaleDateString(lang);
-  } catch {
-    return String(value);
-  }
-}
-
 function isHtml(body?: string) {
   return Boolean(body && /<\/?[a-z][\s\S]*>/i.test(body));
 }
@@ -229,6 +220,7 @@ function AppsNotice({apps, lang}: {apps: any[]; lang: string}) {
 }
 
 function App() {
+  const {day: formatDate} = useServerDates();
   const {lang, setLang} = useLang();
   const {config, status: configStatus} = useAppConfig();
   const [needConsent, setNeedConsent] = useState(false);
@@ -929,7 +921,7 @@ function App() {
                   <>
                     <Greeting fallbackName={dash?.user?.username || ""} />
                     <PromoCards go={goLink} />
-                    <Overview sub={sub} user={dash?.user} traffic={traffic} subUrl={subUrl} currency={currency} api={API} copied={copied} onCopy={copyLink} go={goKind} formatDate={value => formatDate(value, lang)} />
+                    <Overview sub={sub} user={dash?.user} traffic={traffic} subUrl={subUrl} currency={currency} api={API} copied={copied} onCopy={copyLink} go={goKind} formatDate={formatDate} />
                     <RequiredChannels request={req} />
                     <UpsellOffers request={req} onChanged={() => { loadSession(); }} onCheckout={(body: any) => buySelection(body, false)} />
                     <MyStats request={req} />
@@ -997,7 +989,7 @@ function App() {
                     <p className="section-sub">Управляйте устройствами, которым разрешён доступ к VPN.</p>
                     <div className="plan-list">
                       <p className="section-sub">Приложения магазина, в которых вы вошли, для выбранной подписки. Выбрать другой профиль можно в «Моей подписке».</p>
-                      {devices.map((device:any)=><article className="plan-item" key={device.id}><div><h3>{device.name}</h3><p className="section-sub">{device.platform || "unknown"} · {device.last_seen_at ? formatDate(device.last_seen_at, lang) : "ещё не подключалось"}</p></div><StatusBadge tone={device.status === "active" ? "ok" : "warn"}>{device.status === "active" ? "Активно" : device.status === "revoked" ? "Отключено" : device.status}</StatusBadge>{device.status === "active" && <button type="button" className="btn-ghost" disabled={busy} onClick={async()=>{if(!window.confirm("Отключить приложение на этом устройстве?"))return;try{await req(`/api/me/devices/${device.id}/revoke`,{method:"POST"});setDevices(await req("/api/me/devices"))}catch(e:any){flash(e.message||t("Ошибка"),true)}}}>Отключить</button>}</article>)}
+                      {devices.map((device:any)=><article className="plan-item" key={device.id}><div><h3>{device.name}</h3><p className="section-sub">{device.platform || "unknown"} · {device.last_seen_at ? formatDate(device.last_seen_at) : "ещё не подключалось"}</p></div><StatusBadge tone={device.status === "active" ? "ok" : "warn"}>{device.status === "active" ? "Активно" : device.status === "revoked" ? "Отключено" : device.status}</StatusBadge>{device.status === "active" && <button type="button" className="btn-ghost" disabled={busy} onClick={async()=>{if(!window.confirm("Отключить приложение на этом устройстве?"))return;try{await req(`/api/me/devices/${device.id}/revoke`,{method:"POST"});setDevices(await req("/api/me/devices"))}catch(e:any){flash(e.message||t("Ошибка"),true)}}}>Отключить</button>}</article>)}
                       {!devices.length && <p className="section-sub">Устройства появятся после первого подключения.</p>}
                     </div>
                     <HwidDevices request={req}/>
