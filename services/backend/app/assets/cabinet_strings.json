@@ -175,6 +175,10 @@
   "en": "Restore uploaded files",
   "uk": "Відновити завантажені файли"
  },
+ "Впишите": {
+  "en": "Type",
+  "uk": "Введіть"
+ },
  "Все": {
   "en": "All",
   "uk": ""
@@ -274,6 +278,10 @@
  "Готов к передаче": {
   "en": "Ready to share",
   "uk": ""
+ },
+ "Готовим файл…": {
+  "en": "Preparing file…",
+  "uk": "Готуємо файл…"
  },
  "Дата": {
   "en": "Date",
@@ -547,6 +555,10 @@
   "en": "My withdrawals",
   "uk": ""
  },
+ "Мои данные": {
+  "en": "My data",
+  "uk": "Мої дані"
+ },
  "Мои обращения": {
   "en": "My requests",
   "uk": ""
@@ -619,6 +631,10 @@
   "en": "Could not save your rating",
   "uk": "Не вдалося зберегти оцінку"
  },
+ "Не удалось выгрузить данные": {
+  "en": "Could not export your data",
+  "uk": "Не вдалося експортувати ваші дані"
+ },
  "Не удалось загрузить партнёрский кабинет.": {
   "en": "Could not load the partner dashboard.",
   "uk": "Не вдалося завантажити партнерський кабінет."
@@ -650,6 +666,10 @@
  "Не удалось создать код объединения": {
   "en": "Could not create a merge code",
   "uk": ""
+ },
+ "Не удалось удалить учётную запись": {
+  "en": "Could not delete the account",
+  "uk": "Не вдалося видалити обліковий запис"
  },
  "Неактивна": {
   "en": "Inactive",
@@ -1199,6 +1219,10 @@
   "en": "Download",
   "uk": "Завантажити"
  },
+ "Скачать мои данные": {
+  "en": "Download my data",
+  "uk": "Завантажити мої дані"
+ },
  "Скачать по ссылке": {
   "en": "Download from link",
   "uk": "Завантажити за посиланням"
@@ -1310,6 +1334,10 @@
  "Способы входа": {
   "en": "Sign-in methods",
   "uk": ""
+ },
+ "Способы входа, почта и имя будут стёрты, подписка в VPN отключена, войти снова будет нельзя. Платежи остаются в учёте магазина без ваших данных. Пока подписка действует или покупка не завершена, удаление не выполнится.": {
+  "en": "Your sign-in methods, email and name will be erased, your VPN subscription will be disconnected and you will lose access to this account. The shop keeps payment records without your personal details. You can delete the account once your subscription has expired and all purchases are complete.",
+  "uk": "Способи входу, електронну адресу та ім’я буде стерто, підписку на VPN буде вимкнено. Ви втратите доступ до облікового запису. Магазин зберігатиме записи про платежі без ваших особистих даних. Видалення доступне після завершення підписки й усіх покупок."
  },
  "Сравнение тарифов": {
   "en": "Plan comparison",
@@ -1427,6 +1455,18 @@
   "en": "Remove extra files. A message can have up to three attachments.",
   "uk": "Видаліть зайві файли. До повідомлення можна прикріпити щонайбільше три вкладення."
  },
+ "Удалить навсегда": {
+  "en": "Delete permanently",
+  "uk": "Видалити назавжди"
+ },
+ "Удалить учётную запись": {
+  "en": "Delete account",
+  "uk": "Видалити обліковий запис"
+ },
+ "Удаляем…": {
+  "en": "Deleting…",
+  "uk": "Видаляємо…"
+ },
  "Уже есть аккаунт? Войти": {
   "en": "Already have an account? Sign in",
   "uk": "Вже є акаунт? Увійти"
@@ -1452,7 +1492,7 @@
   "uk": "Умови підписки змінилися. Запитайте новий розрахунок."
  },
  "Установите клиент для Linux, импортируйте ссылку подписки через конфиг или URI.": {
-  "en": "Install a Linux VPN client and import the subscription URL via config or URI.",
+  "en": "Install a Linux VPN client, import the subscription URL via config or URI.",
   "uk": "Встановіть клієнт для Linux, імпортуйте посилання підписки через конфіг або URI."
  },
  "Установите клиент для Windows, импортируйте ссылку подписки и включите соединение.": {
@@ -1507,9 +1547,17 @@
   "en": "Members are anonymous. Invitations shown:",
   "uk": "Учасників знеособлено. Кількість показаних запрошень:"
  },
+ "Файл JSON со всем, что магазин хранит о вас: профиль и способы входа, подписки, платежи, обращения в поддержку, участие в розыгрышах и опросах.": {
+  "en": "The JSON file includes your profile, sign-in methods, subscriptions, payments, support requests, giveaways and surveys.",
+  "uk": "У файлі JSON зібрано ваш профіль і способи входу, підписки, платежі, звернення до підтримки, відомості про участь у розіграшах і опитуваннях."
+ },
  "Файл должен быть не более 2 МБ": {
   "en": "Files must be 2 MB or smaller.",
   "uk": "Розмір файлу має бути не більше 2 МБ."
+ },
+ "Файл с вашими данными сохранён": {
+  "en": "Your data file has been saved",
+  "uk": "Файл із вашими даними збережено"
  },
  "Функции и модули": {
   "en": "Features and modules",
@@ -1530,6 +1578,10 @@
  "Чеков пока нет.": {
   "en": "No receipts yet.",
   "uk": "Чеків поки немає."
+ },
+ "Чтобы удалить учётную запись, впишите слово": {
+  "en": "To delete your account, type",
+  "uk": "Щоб видалити обліковий запис, введіть слово"
  },
  "Шаги подключения": {
   "en": "Connection steps",
