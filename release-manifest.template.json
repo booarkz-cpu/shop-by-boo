@@ -161,12 +161,12 @@
   "prerelease": false,
   "full_function_transfer": false,
   "production_e2e_verified": false,
-  "release_scope": "Distribution accepted by the owner in issue #558. Includes operator incident transitions and activity history, the admin capability catalogue, and validation of distribution and mobile assets before switching the update channel. Open requirements and production verification flags are recorded separately.",
+  "release_scope": "Prepared candidate with seven newly verified requirements since v29.3.0. Includes cabinet localization and evidence, safeguards against repeated installer actions, audit reporting and Compose service contracts. Release acceptance and production verification remain separate.",
   "release_channel": "stable",
   "production_ready": false,
   "upgrade_from": "21.5.0",
   "distribution_tag": "v29.4.0",
   "min_upgrade_from": "28.0.0",
-  "release_title": "v29.4.0 — Защита от повторных действий и локализация кабинета",
+  "release_title": "v29.4.0 — Кабинет, мобильные пакеты и сопровождение",
   "release_notes": "docs/ru/RELEASE_V29_4_0.md"
 }
