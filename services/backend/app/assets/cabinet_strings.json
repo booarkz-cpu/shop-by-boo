@@ -103,6 +103,14 @@
   "en": "No prize",
   "uk": "Без винагороди"
  },
+ "Без рекламы": {
+  "en": "Block ads",
+  "uk": "Блокувати рекламу"
+ },
+ "Без фильтра": {
+  "en": "No filter",
+  "uk": "Без фільтра"
+ },
  "Безлимит": {
   "en": "Unlimited",
   "uk": "Безліміт"
@@ -118,6 +126,10 @@
  "Бесплатно": {
   "en": "Free",
   "uk": "Безкоштовно"
+ },
+ "Блокировка рекламы и трекеров или детский режим (без рекламы и сайтов для взрослых) работает на сервере — на всех ваших устройствах сразу.": {
+  "en": "The server blocks ads and trackers or enables child mode, which also blocks adult sites, across all your devices.",
+  "uk": "Сервер блокує рекламу й трекери або вмикає дитячий режим, який також блокує сайти для дорослих. Налаштування діє на всіх ваших пристроях."
  },
  "Бюджет акции исчерпан": {
   "en": "The promotion’s reward budget has been used up.",
@@ -302,6 +314,10 @@
  "Действует до {date}": {
   "en": "Valid until {date}",
   "uk": "Діє до {date}"
+ },
+ "Детский режим": {
+  "en": "Child mode",
+  "uk": "Дитячий режим"
  },
  "Для Android и iOS есть отдельные приложения магазина.": {
   "en": "Separate shop apps are available for Android and iOS.",
@@ -699,6 +715,10 @@
   "en": "Could not change the subscription status.",
   "uk": "Не вдалося змінити стан підписки."
  },
+ "Не удалось изменить фильтр.": {
+  "en": "Could not change the filter.",
+  "uk": "Не вдалося змінити фільтр."
+ },
  "Не удалось объединить аккаунты": {
   "en": "Could not merge the accounts",
   "uk": ""
@@ -1010,6 +1030,10 @@
  "Панель не вернула использованный трафик": {
   "en": "The panel did not report data usage",
   "uk": "Панель не надала даних про використаний трафік"
+ },
+ "Панель не ответила — попробуйте ещё раз": {
+  "en": "The panel did not respond. Try again.",
+  "uk": "Панель не відповіла. Спробуйте ще раз."
  },
  "Пароль": {
   "en": "Password",
@@ -1667,6 +1691,18 @@
   "en": "Your data file has been saved",
   "uk": "Файл із вашими даними збережено"
  },
+ "Фильтр": {
+  "en": "Filter",
+  "uk": "Фільтр"
+ },
+ "Фильтр можно включить только на действующей подписке": {
+  "en": "You can enable a filter only on an active subscription",
+  "uk": "Фільтр можна ввімкнути лише для чинної підписки"
+ },
+ "Фильтр семейной подписки включает владелец семьи": {
+  "en": "Only the family owner can enable a filter for the family subscription",
+  "uk": "Увімкнути фільтр для сімейної підписки може лише власник сім’ї"
+ },
  "Функции и модули": {
   "en": "Features and modules",
   "uk": ""
@@ -1702,6 +1738,10 @@
  "Эти условия уже применены": {
   "en": "These terms already apply",
   "uk": "Ці умови вже діють"
+ },
+ "Этот фильтр сейчас недоступен": {
+  "en": "This filter is currently unavailable",
+  "uk": "Цей фільтр наразі недоступний"
  },
  "Я проверил план и подтверждаю необратимый перенос данных в текущий аккаунт.": {
   "en": "I reviewed the plan and confirm the irreversible transfer into the current account.",
