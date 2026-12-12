@@ -123,3 +123,27 @@ async def test_buy_reports_maintenance_from_env_or_database(database, monkeypatc
     await database.commit()
     await bot.buy(message)
     catalog.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_buy_uses_dotenv_notice_without_loading_a_broken_catalog(tmp_path, monkeypatch):
+    from app.config import Settings
+
+    env = tmp_path / ".env"
+    env.write_text(
+        "MAINTENANCE_MODE=true\n"
+        """SHOP_MAINTENANCE_MESSAGES='{"ru":"Люси скоро вернётся","en":"Lusi <back> & ready soon","uk":"Люсі скоро повернеться"}'\n""",
+        encoding="utf-8",
+    )
+    for key in ("MAINTENANCE_MODE", "SHOP_MAINTENANCE_MESSAGES"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr(bot, "settings", Settings(_env_file=env))
+    config = AsyncMock(side_effect=ConnectionError("catalog offline"))
+    monkeypatch.setattr(bot, "get_bot_config", config)
+    for code, notice in [("ru", "Люси скоро вернётся"), ("en-US", "Lusi <back> & ready soon"),
+                         ("uk-UA", "Люсі скоро повернеться")]:
+        message = SimpleNamespace(chat=SimpleNamespace(type="private"),
+                                  from_user=SimpleNamespace(language_code=code), answer=AsyncMock())
+        await bot.buy(message)
+        message.answer.assert_awaited_once_with(notice, parse_mode=None)
+    config.assert_not_awaited()

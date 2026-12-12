@@ -447,18 +447,24 @@ async def info_callback(query: CallbackQuery):
         await show_info(query.message, kind, lang, edit=True)
 
 
+async def _send_maintenance_notice(message: Message, lang: str) -> None:
+    notice = brand_copy.public_copy(settings)["maintenance"][lang]
+    for offset in range(0, len(notice), 4096):
+        await message.answer(notice[offset:offset + 4096], parse_mode=None)
+
+
 @router.message(Command("buy"))
 async def buy(message: Message):
     if not _private(message):
         await message.answer(_tr(_lang(message), "private_only"))
         return
     lang = _lang(message)
+    # A deployment may be servicing the database itself.
+    if settings.maintenance_mode:
+        return await _send_maintenance_notice(message, lang)
     values, _, _, _, _, plans = await get_bot_config()
-    if settings.maintenance_mode or values.get("maintenance_mode") == "1":
-        notice = brand_copy.public_copy(settings)["maintenance"][lang]
-        for offset in range(0, len(notice), 4096):
-            await message.answer(notice[offset:offset + 4096], parse_mode=None)
-        return
+    if values.get("maintenance_mode") == "1":
+        return await _send_maintenance_notice(message, lang)
     if not plans:
         await message.answer(_tr(lang, "plans_empty"))
         return

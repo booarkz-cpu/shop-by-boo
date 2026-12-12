@@ -41,6 +41,7 @@ import {CompanySection, companyCodeFromUrl} from "./company";
 import {MAINTENANCE_EVENT, MaintenanceScreen, PaymentResult, StickerState, isMaintenance, orderFromUrl} from "./stickers";
 import {ConfigIcon, ConfigNotice, ConfigSkeleton, ConsentGate, Greeting, InfoSection, PromoCards, ReferralTerms, SectionBanner, SectionBoundary, ServerCatalog, SupportButtons, WalletTopup} from "./miniapp-sections";
 import {serverDate} from "./dates";
+import {deviceLimitLabel, durationLabel} from "./subscription-limits";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "";
 // The same bundle serves the web cabinet and the Telegram Mini App build
@@ -181,6 +182,17 @@ function withServers(items: MenuItem[]) {
   return result;
 }
 
+function navigationItems(rows: MenuItem[]): MenuItem[] {
+  const items = rows.filter(row => row?.slug && row.title).map(row => ({
+    slug: String(row.slug), title: String(row.title), kind: row.kind || "custom", body: row.body || "", icon: row.icon,
+  }));
+  if (!items.length) return [];
+  if (!items.some(item => item.slug === "devices")) {
+    items.push({slug: "devices", title: "Устройства", kind: "devices", body: "", icon: undefined});
+  }
+  return withServers(items);
+}
+
 function AppsNotice({apps, lang}: {apps: any[]; lang: string}) {
   if (!apps.length) return null;
   return (
@@ -249,7 +261,13 @@ function App() {
     ...configuredTrial,
     days: configuredTrial.effective_days ?? Math.min(configuredTrial.days, defaultTrialDays)
   };
-  const [menu, setMenu] = useState<MenuItem[]>(FALLBACK_MENU);
+  const [publicMenu, setPublicMenu] = useState<MenuItem[]>(() => withServers(FALLBACK_MENU));
+  // Only app-config includes conditional sections such as family and company.
+  const menu = React.useMemo(() => {
+    if (config.version === "mock" || !Array.isArray(config.navigation)) return publicMenu;
+    const configured = navigationItems(config.navigation as MenuItem[]);
+    return configured.length ? configured : publicMenu;
+  }, [config.version, config.navigation, publicMenu]);
   const [tab, setTab] = useState(accountFlow?"overview":location.hash.slice(1)||"overview");
   const [dash, setDash] = useState<any>();
   const [profiles,setProfiles]=useState<any[]>([]);
@@ -345,36 +363,16 @@ function App() {
     }
   }
 
-  useEffect(() => {
-    // Navigation comes from the app config (cabinet menu + info); system pages missing there are added by withServers.
-    if (config.version === "mock" || !Array.isArray(config.navigation) || !config.navigation.length) return;
-    const items = config.navigation.filter((x) => x && x.slug && x.title).map((x) => ({slug: String(x.slug), title: String(x.title), kind: (x.kind || "custom") as MenuKind, body: x.body || "", icon: x.icon}));
-    const next = withServers(items.some((m) => m.slug === "devices") ? items : [...items, {slug: "devices", title: "Устройства", kind: "devices" as MenuKind, body: ""}]);
-    setMenu(next);
-  }, [config.version]);
-
   async function loadMenu() {
     try {
       const items = await req("/api/public/cabinet-menu");
-      const list: MenuItem[] = Array.isArray(items) ? items : items?.items || [];
-      const normalized = list
-        .filter((x) => x && x.slug && x.title)
-        .map((x) => ({
-          slug: String(x.slug),
-          title: String(x.title),
-          kind: (x.kind || "custom") as MenuKind,
-          body: x.body || "",
-        }));
-      if (normalized.length) {
-        const base = normalized.some((m) => m.slug === "devices") ? normalized : [...normalized, {slug:"devices", title:"Устройства", kind:"devices" as MenuKind, body:""}];
-        const menuWithServers = withServers(base);
-        setMenu(menuWithServers);
-        setTab((prev) => ((prev==="pages"||prev.startsWith("page/")||menuWithServers.some((m) => m.slug === prev)) ? prev : menuWithServers[0].slug));
-        return;
-      }
-    } catch {}
-    const fallback = withServers([...FALLBACK_MENU, {slug:"devices", title:"Устройства", kind:"devices", body:""}]);
-    setMenu(fallback);
+      const rows = Array.isArray(items) ? items : items?.items;
+      if (!Array.isArray(rows)) return;
+      const fallback = navigationItems(rows);
+      if (fallback.length) setPublicMenu(fallback);
+    } catch {
+      // Keep the built-in menu. Do not reset a deep link while app-config is loading.
+    }
   }
 
   async function loadConstructors() {
@@ -947,8 +945,9 @@ function App() {
                       <article className="plan-item">
                         <div>
                           <h3>{trialPlan.name}</h3>
-                          <p className="section-sub" style={{margin: 0}}>
-                            {trialPlan.days} дн. бесплатно · {trialPlan.device_limit != null && <>{trialPlan.device_limit} устр. · </>} {trialPlan.traffic_limit_gb ? `${trialPlan.traffic_limit_gb} ГБ` : "без лимита трафика"}
+                          <p className="section-sub" style={{margin: 0}} translate="no">
+                            {translate(lang, "Бесплатно")} · {durationLabel(trialPlan.days, lang)} · {trialPlan.device_limit != null && <>{deviceLimitLabel(trialPlan.device_limit, lang)} · </>}
+                            {trialPlan.traffic_limit_gb ? `${trialPlan.traffic_limit_gb} ${translate(lang, "ГБ трафика")}` : translate(lang, "Безлимитный трафик")}
                           </p>
                         </div>
                         <button type="button" className="btn-primary" disabled={busy} onClick={() => claimTrial(trialPlan.id, trialPlan.days)}>
@@ -956,16 +955,16 @@ function App() {
                         </button>
                       </article>
                     </div> : <>
-                    <p className="section-sub">
-                      Пробный период · {defaultTrialDays} дней
+                    <p className="section-sub" translate="no">
+                      {translate(lang, "Пробный период")} · {durationLabel(defaultTrialDays, lang)}
                     </p>
                     <div className="plan-list">
                       {plans.map((p) => (
                         <article className="plan-item" key={p.id}>
                           <div>
                             <h3>{p.name}</h3>
-                            <p className="section-sub" style={{margin: 0}}>
-                              {defaultTrialDays} дней бесплатно
+                            <p className="section-sub" style={{margin: 0}} translate="no">
+                              {translate(lang, "Бесплатно")} · {durationLabel(defaultTrialDays, lang)}
                             </p>
                           </div>
                           <button type="button" className="btn-primary" disabled={busy} onClick={() => claimTrial(p.id, defaultTrialDays)}>

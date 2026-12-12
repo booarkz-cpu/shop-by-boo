@@ -4,7 +4,7 @@ import {expect} from "chai";
 import {fn} from "@vitest/spy";
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {LangProvider} from './i18n';
-import {deviceLimitLabel} from "./subscription-limits";
+import {deviceLimitLabel, durationLabel} from "./subscription-limits";
 import {SubscriptionProfiles} from './subscription-profiles';
 afterEach(cleanup);
 it('binds profile selection and rename to the visible profile id',async()=>{
@@ -48,3 +48,16 @@ for(const copy of [
   }finally{localStorage.removeItem('rw_lang')}
  });
 }
+
+it('inflects the displayed trial duration in all cabinet languages', () => {
+  for (const [days, ru, en, uk] of [
+    [1, '1 день', '1 day', '1 день'],
+    [3, '3 дня', '3 days', '3 дні'],
+    [11, '11 дней', '11 days', '11 днів'],
+    [21, '21 день', '21 days', '21 день'],
+  ] as const) {
+    expect(durationLabel(days, 'ru')).to.equal(ru);
+    expect(durationLabel(days, 'en')).to.equal(en);
+    expect(durationLabel(days, 'uk')).to.equal(uk);
+  }
+});

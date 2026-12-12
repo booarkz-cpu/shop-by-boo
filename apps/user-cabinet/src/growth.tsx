@@ -4,11 +4,18 @@ import React, {useEffect, useState} from "react";
 import {useAppConfig} from "./app-config";
 import {isTelegram, openAnyLink, openInvoice} from "./telegram";
 import {StatusBadge} from "./ui";
+import {translate, useLang} from "./i18n";
 import {serverDate} from "./dates";
 
 type Request = (path: string, options?: RequestInit) => Promise<any>;
 type Flash = (text: string, error?: boolean) => void;
 const date = (v?: string | null) => (v ? serverDate(v).toLocaleDateString() : "—");
+
+// Browser dialogs and the system share sheet are outside DomLocalizer.
+function useNativeText() {
+  const {lang} = useLang();
+  return (ru: string, en: string, uk: string) => translate(lang, ru, {ru, en, uk}[lang]);
+}
 
 /** Invitation code from ?family= (cabinet link) or the bot deep link start=family_<code>. */
 export function familyCodeFromUrl(search = typeof location === "undefined" ? "" : location.search): string {
@@ -19,6 +26,7 @@ export function familyCodeFromUrl(search = typeof location === "undefined" ? "" 
 
 export function FamilySection({request, flash, reload}: {request: Request; flash: Flash; reload?: () => Promise<void> | void}) {
   const [data, setData] = useState<any>(null);
+  const nativeText = useNativeText();
   const [code, setCode] = useState(familyCodeFromUrl());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -32,9 +40,16 @@ export function FamilySection({request, flash, reload}: {request: Request; flash
     try { await fn(); flash(ok); await load(); await reload?.(); } catch (e: any) { flash(e.message || "Ошибка", true); } finally { setBusy(false); }
   }
   const post = (path: string, body?: any) => request(path, {method: "POST", body: body === undefined ? undefined : JSON.stringify(body)});
+  function removePrompt(name?: string) {
+    return nativeText(
+      `Убрать ${name || "участника"} из семьи? Его VPN отключится.`,
+      `Remove ${name || "this member"} from the family? Their VPN will be disconnected.`,
+      `Видалити ${name || "учасника"} з родини? VPN цього учасника буде відключено.`,
+    );
+  }
   async function share(link: string) {
     try {
-      if ((navigator as any).share) await (navigator as any).share({title: "Семейная подписка", url: link});
+      if ((navigator as any).share) await (navigator as any).share({title: nativeText("Семейная подписка", "Family subscription", "Сімейна підписка"), url: link});
       else { await navigator.clipboard.writeText(link); flash("Ссылка скопирована"); }
     } catch { /* closed share sheet */ }
   }
@@ -60,13 +75,17 @@ export function FamilySection({request, flash, reload}: {request: Request; flash
           onChange={e => act(() => request(`/api/me/family/members/${m.id}/filter`, {method: "PUT", body: JSON.stringify({mode: e.target.value})}), "Фильтр изменён")}>
           <option value="">Без фильтра</option>{g.filter_modes.includes("ads") && <option value="ads">Без рекламы</option>}{g.filter_modes.includes("kids") && <option value="kids">Детский режим</option>}
         </select>}
-        <button className="btn-ghost" disabled={busy} onClick={() => confirm(`Убрать ${m.name || "участника"} из семьи? Его VPN отключится.`) && act(() => request(`/api/me/family/members/${m.id}`, {method: "DELETE"}), "Участник удалён")}>Убрать</button>
+        <button className="btn-ghost" disabled={busy} onClick={() => confirm(removePrompt(m.name)) && act(() => request(`/api/me/family/members/${m.id}`, {method: "DELETE"}), "Участник удалён")}>Убрать</button>
       </li>)}</ul>}
     </article>)}
     {data.member_of.map((m: any) => <article className="form-card family-card" key={m.id} data-family-member={m.id}>
       <div className="family-head"><strong>{`Вы в семье ${m.owner}`}</strong><span>{`Действует до ${date(m.expires_at)}`}</span></div>
       <p className="section-sub">Ключ подключения — в разделе «Подключение» (подписка «Семейная подписка»).</p>
-      <button className="btn-ghost" disabled={busy} onClick={() => confirm("Выйти из семьи? VPN этой подписки отключится.") && act(() => request(`/api/me/family/members/${m.id}`, {method: "DELETE"}), "Вы вышли из семьи")}>Выйти из семьи</button>
+      <button className="btn-ghost" disabled={busy} onClick={() => confirm(nativeText(
+        "Выйти из семьи? VPN этой подписки отключится.",
+        "Leave the family? The VPN for this subscription will be disconnected.",
+        "Вийти з родини? VPN цієї підписки буде відключено.",
+      )) && act(() => request(`/api/me/family/members/${m.id}`, {method: "DELETE"}), "Вы вышли из семьи")}>Выйти из семьи</button>
     </article>)}
     <form className="workspace-form" onSubmit={(e) => { e.preventDefault(); act(() => post("/api/me/family/join", {code: code.trim()}), "Вы в семье! VPN-ключ появится в «Подключении»").then(() => setCode("")); }}>
       <label className="field">Код приглашения<input value={code} onChange={(e) => setCode(e.target.value)} maxLength={32} required placeholder="Например: aB3x9Kq2"/></label>
@@ -111,6 +130,7 @@ export function StatusSection({api, request}: {api: string; request?: Request}) 
 export function StarsSubscribe({plans, request, flash, subscriptionId}: {plans: any[]; request: Request; flash: Flash; subscriptionId?: number | null}) {
   const {config} = useAppConfig();
   const [busy, setBusy] = useState(false);
+  const nativeText = useNativeText();
   const [mine, setMine] = useState<any[]>([]);
   const stars = config.wallet?.stars;
   const monthly = plans.filter((p) => Number(p.duration_days) === 30);
@@ -130,7 +150,11 @@ export function StarsSubscribe({plans, request, flash, subscriptionId}: {plans: 
     } catch (e: any) { flash(e.message || "Ошибка", true); } finally { setBusy(false); }
   }
   async function cancel(row: any) {
-    if (!confirm("Отменить продление за Stars? Подписка доработает до конца оплаченного месяца.")) return;
+    if (!confirm(nativeText(
+      "Отменить продление за Stars? Подписка доработает до конца оплаченного месяца.",
+      "Cancel renewal with Stars? Your subscription will remain active until the end of the paid month.",
+      "Скасувати продовження за Stars? Підписка діятиме до кінця оплаченого місяця.",
+    ))) return;
     try { await request(`/api/me/stars-subscriptions/${row.id}/cancel`, {method: "POST"}); flash("Продление за Stars отменено"); load(); } catch (e: any) { flash(e.message || "Ошибка", true); }
   }
   return <div className="form-card stars-subscribe">

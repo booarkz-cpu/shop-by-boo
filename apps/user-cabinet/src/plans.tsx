@@ -2,7 +2,7 @@ import React from "react";
 import {Check, CreditCard, Gift, Wallet} from "lucide-react";
 import type {TrialPlan} from "./cabinet-security";
 import {translate, useLang, type Lang} from "./i18n";
-import {deviceLimitLabel} from "./subscription-limits";
+import {deviceLimitLabel, durationLabel} from "./subscription-limits";
 
 type SalePlan = {
   id: number;
@@ -72,7 +72,7 @@ type Offer = ReturnType<typeof catalogOffers>[number];
 
 function describeOffer(offer: Offer, max: SalePlan | undefined, lang: Lang, promo: string) {
   const text = (value: string) => translate(lang, value);
-  const duration = new Intl.NumberFormat(lang, {style: "unit", unit: "day", unitDisplay: "long"}).format(offer.days);
+  const duration = durationLabel(offer.days, lang);
   const features: string[] = [];
   features.push(deviceLimitLabel(offer.devices, lang));
   features.push(offer.traffic ? `${offer.traffic} ${text("ГБ трафика")}` : text("Безлимитный трафик"));

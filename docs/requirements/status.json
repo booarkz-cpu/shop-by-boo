@@ -2041,7 +2041,7 @@
     ]
   },
   "REQ-BRAND-0008": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       ".env.example",
       "docs/BRAND_COPY.md",
@@ -2051,9 +2051,12 @@
       "apps/user-cabinet/src/main.tsx",
       "tests/test_brand_copy.py",
       "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts",
-      "apps/user-cabinet/src/stickers.tsx"
+      "apps/user-cabinet/src/stickers.tsx",
+      "services/backend/app/bot.py",
+      "tests/test_bot_texts.py",
+      "docker-compose.yml"
     ],
-    "note": "Файл .env задаёт короткое уведомление Люси. API и экран технических работ кабинета используют локализованные тексты. Отдельное сообщение Telegram-бота остаётся непроверенным."
+    "note": "В режиме обслуживания проверены переводы ru/en/uk из .env, ответ API 503, экран кабинета в Chromium и ответ /buy в личном чате с имитацией отправки. При MAINTENANCE_MODE=true обработчик /buy не загружает каталог. Проверены также включение из панели через запись в БД и возврат к каталогу."
   },
   "REQ-BRAND-0009": {
     "status": "PARTIAL",

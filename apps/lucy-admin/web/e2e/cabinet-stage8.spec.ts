@@ -90,7 +90,15 @@ test('the owner creates the Lucy tariffs and the trial is offered on Lucy Mini o
   await cabinet.getByRole('article', {name: 'Lucy Mini'}).getByRole('button', {name: 'Перейти к пробному периоду'}).click();
   const trial = cabinet.locator('[data-trial-plan]');
   await expect(trial).toContainText('Lucy Mini');
-  await expect(trial).toContainText('1 устр.');
+  for (const [locale, text] of [
+    ['ru', 'Бесплатно · 3 дня · 1 устройство · Безлимитный трафик'],
+    ['en', 'Free · 3 days · 1 device · Unlimited traffic'],
+    ['uk', 'Безкоштовно · 3 дні · 1 пристрій · Трафік без обмежень'],
+  ] as const) {
+    await expect(cabinet.locator('html')).toHaveAttribute('lang', locale);
+    await expect(trial.locator('.section-sub')).toHaveText(text);
+    await cabinet.locator('.lang-btn').click();
+  }
   await expect(trial.locator('article')).toHaveCount(1);
   await cabinet.setViewportSize({width: 1280, height: 800});
   // An ongoing secondary subscription or a previous trial can block this account even when the shop offers Lucy Mini.
@@ -127,7 +135,18 @@ test('request the trial length shown when the public settings are unavailable', 
     await page.reload();
     await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Пробный период/}).click();
     const card = page.getByRole('article').filter({has: page.getByRole('heading', {name: plan?.name ?? sale.name})});
-    await expect(card).toContainText(plan ? `${expectedDays} дн. бесплатно` : `${expectedDays} дней бесплатно`);
+    await expect(card).toContainText(expectedDays === 6 ? 'Бесплатно · 6 дней' : 'Бесплатно · 3 дня');
+    if (!plan) {
+      for (const [summary, price] of [
+        ['Пробный период · 3 дня', 'Бесплатно · 3 дня'],
+        ['Trial · 3 days', 'Free · 3 days'],
+        ['Пробний період · 3 дні', 'Безкоштовно · 3 дні'],
+      ]) {
+        await expect(page.getByText(summary, {exact: true})).toBeVisible();
+        await expect(card).toContainText(price);
+        await page.locator('.lang-btn').click();
+      }
+    }
     const submitted = page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/api/me/trial');
     await card.getByRole('button', {name: 'Активировать пробный период'}).click();
     expect((await submitted).postDataJSON()).toEqual({plan_id: plan?.id ?? sale.id, days: expectedDays});
