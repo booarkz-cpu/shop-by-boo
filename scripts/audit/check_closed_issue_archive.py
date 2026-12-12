@@ -7,7 +7,17 @@ from pathlib import Path
 
 ARCHIVE = Path(__file__).resolve().parents[2] / "docs/tasks/closed"
 REPO = "booarkz-cpu/shop-by-boo"
-ISSUE_FIELDS = ("number", "title", "body", "state", "state_reason", "closed_at", "comments")
+ISSUE_FIELDS = ("number", "title", "body", "state", "state_reason", "closed_at", "created_at", "html_url", "comments")
+
+
+def author_id(record):
+    user = record["user"]
+    return None if user is None else user["id"]
+
+
+def comment_signature(comment):
+    return (comment["id"], author_id(comment), comment["html_url"], comment["created_at"],
+            comment["updated_at"], comment["body"])
 
 
 def github_pages(resource, query=""):
@@ -45,6 +55,8 @@ def compare(archive, pages=github_pages):
         for field in ISSUE_FIELDS:
             if field not in snapshot or snapshot[field] != issue[field]:
                 errors.append(f"#{number}: changed {field}")
+        if author_id(issue) != author_id(snapshot):
+            errors.append(f"#{number}: changed author ID")
         issue_link = f"[#{number}](https://github.com/{REPO}/issues/{number})"
         snapshot_link = f"[{number}.json]({number}.json)"
         if (issue_link, snapshot_link) not in index_links:
@@ -55,7 +67,7 @@ def compare(archive, pages=github_pages):
         comment_count += len(discussion)
         if len(discussion) != issue["comments"]:
             errors.append(f"#{number}: GitHub comment count changed during the read")
-        if [(c["id"], c["body"]) for c in discussion] != [(c["id"], c["body"]) for c in snapshot["discussion"]]:
+        if [comment_signature(c) for c in discussion] != [comment_signature(c) for c in snapshot["discussion"]]:
             errors.append(f"#{number}: discussion differs")
     return len(issues), comment_count, errors
 
