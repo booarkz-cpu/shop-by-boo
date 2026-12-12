@@ -501,6 +501,24 @@ function App() {
     }
   }
 
+  async function authPasskey() {
+    setBusy(true);
+    flash("");
+    try {
+      await loginWithPasskey(req);
+      await loadSession();
+    } catch (error) {
+      const message = error instanceof DOMException && error.name === "NotAllowedError"
+        ? "Вход с ключом доступа отменён или истекло время ожидания. Повторите попытку."
+        : error instanceof Error && error.message
+          ? error.message
+          : "Не удалось войти с ключом доступа.";
+      flash(translate(lang, message), true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function authTelegram() {
     setBusy(true);
     flash("");
@@ -838,7 +856,7 @@ function App() {
                   {authMode === "login" ? "Войти" : "Создать аккаунт"}
                 </button>
               </form>
-              {authMode==="login"&&<div className="auth-links"><button type="button" className="btn-ghost" disabled={busy} onClick={async()=>{setBusy(true);try{await loginWithPasskey(req);await loadSession()}catch(e:any){flash(e.message)}finally{setBusy(false)}}}><KeyRound aria-hidden="true"/>Войти с ключом доступа</button><button type="button" className="btn-link" onClick={()=>setAccountFlow({kind:"request",token:""})}>Забыли пароль?</button></div>}
+              {authMode==="login"&&<div className="auth-links"><button type="button" className="btn-ghost" disabled={busy} onClick={authPasskey}><KeyRound aria-hidden="true"/>Войти с ключом доступа</button><button type="button" className="btn-link" onClick={()=>setAccountFlow({kind:"request",token:""})}>Забыли пароль?</button></div>}
               <button type="button" className="btn-soft auth-toggle" onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}>
                 {authMode === "login" ? "Нет аккаунта? Зарегистрироваться" : "Уже есть аккаунт? Войти"}
               </button>

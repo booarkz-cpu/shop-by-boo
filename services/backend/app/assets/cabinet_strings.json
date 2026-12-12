@@ -179,6 +179,10 @@
   "en": "Sign in",
   "uk": "Увійти"
  },
+ "Войти с ключом доступа": {
+  "en": "Sign in with a passkey",
+  "uk": "Увійти з ключем доступу"
+ },
  "Войти через Telegram": {
   "en": "Sign in with Telegram",
   "uk": "Увійти через Telegram"
@@ -210,6 +214,14 @@
  "Вход": {
   "en": "Sign in",
   "uk": "Вхід"
+ },
+ "Вход отменён.": {
+  "en": "Sign-in was canceled.",
+  "uk": "Вхід скасовано."
+ },
+ "Вход с ключом доступа отменён или истекло время ожидания. Повторите попытку.": {
+  "en": "Passkey sign-in was canceled or timed out. Try again.",
+  "uk": "Вхід із ключем доступу скасовано або час очікування минув. Спробуйте ще раз."
  },
  "Вы": {
   "en": "You",
@@ -535,6 +547,10 @@
   "en": "Passkeys",
   "uk": ""
  },
+ "Ключи доступа требуют HTTPS и браузер с поддержкой WebAuthn.": {
+  "en": "Passkeys require HTTPS and a browser that supports WebAuthn.",
+  "uk": "Для ключів доступу потрібні HTTPS і браузер з підтримкою WebAuthn."
+ },
  "Код": {
   "en": "Code",
   "uk": "Код"
@@ -694,6 +710,10 @@
  "Не получилось сохранить оценку": {
   "en": "Could not save your rating",
   "uk": "Не вдалося зберегти оцінку"
+ },
+ "Не удалось войти с ключом доступа.": {
+  "en": "Could not sign in with a passkey.",
+  "uk": "Не вдалося увійти з ключем доступу."
  },
  "Не удалось выгрузить данные": {
   "en": "Could not export your data",

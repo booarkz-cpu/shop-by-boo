@@ -441,6 +441,51 @@ test('Telegram Mini App integration drives theme, haptics, BackButton and MainBu
 });
 
 
+test('passkey sign-in failure is announced and leaves the password form usable', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+  let allowReply!: () => void;
+  const reply = new Promise<void>(resolve => { allowReply = resolve; });
+  let attempts = 0;
+  await page.route('**/api/auth/passkeys/login/options', async route => {
+    attempts++;
+    await reply;
+    await route.fulfill({status: 503, json: {detail: 'Не удалось войти с ключом доступа.'}});
+  });
+  await page.goto('/cabinet/');
+  const password = page.getByLabel('Пароль', {exact: true});
+  await password.fill('fixture-kept-password');
+  const passkey = page.getByRole('button', {name: 'Войти с ключом доступа', exact: true});
+  await passkey.click();
+  await expect(passkey).toBeDisabled();
+  allowReply();
+  await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
+  await expect(page.locator('.toast')).toHaveText('Не удалось войти с ключом доступа.');
+  await expect(passkey).toBeEnabled();
+  await expect(password).toHaveValue('fixture-kept-password');
+  expect(attempts).toBe(1);
+});
+
+test('unsupported passkey sign-in offers a localized browser requirement', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('rw_lang', 'ru');
+    Object.defineProperty(window, 'PublicKeyCredential', {value: undefined});
+  });
+  await page.goto('/cabinet/');
+  for (const [locale, action, error] of [
+    ['ru', 'Войти с ключом доступа', 'Ключи доступа требуют HTTPS и браузер с поддержкой WebAuthn.'],
+    ['en', 'Sign in with a passkey', 'Passkeys require HTTPS and a browser that supports WebAuthn.'],
+    ['uk', 'Увійти з ключем доступу', 'Для ключів доступу потрібні HTTPS і браузер з підтримкою WebAuthn.'],
+  ]) {
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    const passkey = page.getByRole('button', {name: action, exact: true});
+    await passkey.click();
+    await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
+    await expect(page.locator('.toast')).toHaveText(error);
+    await expect(passkey).toBeEnabled();
+    if (locale !== 'uk') await page.locator('.lang-btn').click();
+  }
+});
+
 test('authentication tabs expose their panel and support keyboard selection without losing input', async ({page}) => {
   await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
   await page.goto('/cabinet/');
