@@ -1810,8 +1810,8 @@
 ### REQ-SHOP-0031 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2222). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot_texts.py`; `apps/user-cabinet/src/i18n.tsx`; `tests/test_bot_texts.py`; `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `apps/user-cabinet/src/subscription-commerce.test.tsx`; `apps/user-cabinet/src/subscription-profiles.test.tsx`.
-- Примечание: На русском, английском и украинском проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки оплаты из кошелька. На изолированном VPS для 13c4c965919b7d8533da4e4e3374751e26ce1aad прошли 124 из 124 тестов кабинета, проверка типов и сборки кабинета и Mini App. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram.
+- Доказательство: `services/backend/app/bot_texts.py`; `apps/user-cabinet/src/i18n.tsx`; `tests/test_bot_texts.py`; `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `apps/user-cabinet/src/subscription-commerce.test.tsx`; `apps/user-cabinet/src/subscription-profiles.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`.
+- Примечание: На RU, EN и UK проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки кошелька. Дополнительно проверены фильтр подписки, ручное копирование при отказе буфера и сообщение о требованиях WebAuthn. Копирование и вход проверены с эмуляцией отказа в браузере. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram.
 
 > - Все тексты и кнопки локализовать RU/EN/UK.
 
@@ -4053,8 +4053,8 @@
 ### REQ-UI-0007 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2368). Продукт: Все три.
-- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `apps/lucy-admin/web/e2e/masque.spec.ts`; `docs/ACCESSIBILITY_AUDIT.md`; `apps/lucy-admin/web/e2e/remna-design.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/ui-accessibility.test.tsx`.
-- Примечание: A11Y-01..04 имеют исправления и профильные доказательства на873febf0:71ChromiumE2E/74unit, computedcontrast обеихтем,modal focus/close,auth-tabs иMeterunknown/границы. ПервыйTab-regression выявил отказ70/71, исправленный без ослабления теста. Новыйcombinedhead160 требует свежего полногоCI. Устройства/дикторы/всеформы/axe/всеtouch-target/reduced-motion направления не подтверждены; общийстатусPARTIAL.
+- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `apps/lucy-admin/web/e2e/masque.spec.ts`; `docs/ACCESSIBILITY_AUDIT.md`; `apps/lucy-admin/web/e2e/remna-design.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/ui-accessibility.test.tsx`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`.
+- Примечание: A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion.
 
 > - Проверять keyboard navigation, focus management, labels, contrast, touch target sizes, screen readers, semantic headings и reduced motion.
 
@@ -4077,8 +4077,8 @@
 ### REQ-UI-0010 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2371). Продукт: Все три.
-- Доказательство: `apps/lucy-admin/web/e2e/protocol-switch.spec.ts`; `apps/lucy-admin/web/e2e/rw-installer.spec.ts`.
-- Примечание: Опасные операции с нодами идут с подтверждением, прогрессом, итогом и откатом. Единого правила для каждой операции проекта и его проверки нет.
+- Доказательство: `apps/lucy-admin/web/e2e/protocol-switch.spec.ts`; `apps/lucy-admin/web/e2e/rw-installer.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`.
+- Примечание: Опасные операции с нодами имеют подтверждение, ход выполнения, результат и откат. В кабинете проверены подтверждение чтения уведомления при сбое сводки, повтор после отказа и один запрос при повторном нажатии, сохранение подтверждённого фильтра без второго чтения, ручное копирование и отказ входа по ключу доступа. Реакции кабинета проверены в изолированных тестах. Остаётся проверить прочие операции проекта.
 
 > - Для каждой операции иметь понятные confirmation, progress, success/failure и recovery states.
 
@@ -5459,8 +5459,8 @@
 ### REQ-ARCH-0020 — `PARTIAL`
 
 - Источник: Часть IV → 24. Продуктовая архитектура и границы доменов → 24.2. Архитектурные документы (строка 2154). Продукт: Все три.
-- Доказательство: `docs/architecture/ADR/README.md`; `docs/architecture/ADR/0000-template.md`; `docs/architecture/ADR/0001-audit-seals-in-settings.md`; `docs/architecture/ADR/0002-drift-check-is-read-only.md`; `docs/architecture/ADR/0003-pin-actions-and-scanner-by-digest.md`; `docs/architecture/ADR/0004-apps-self-update-from-github.md`; `docs/architecture/ADR/0005-runtime-images-without-packaging-tools.md`; `docs/architecture/ADR/0006-folder-layout-in-stages-with-shims.md`; `docs/architecture/ADR/0007-foreign-sources-ideas-only.md`; `docs/architecture/ADR/0008-hourly-backups-rpo-rto.md`; `docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md`; `docs/architecture/ADR/0010-client-secrets-in-android-keystore.md`; `docs/architecture/ADR/0011-log-records-masked-at-creation.md`; `tests/test_architecture_docs.py`.
-- Примечание: Одиннадцать записей по образцу (контекст, варианты, решение, последствия, риски, обратимость, дата, статус); в том числе решения владельца ноября 2026 года: перекладка папок с переходниками, только идеи из чужих проектов, копии каждый час (RPO/RTO), продолжение установки с этапа, шифрование подписок клиента, маскировка секретов в журналах. Тест проверяет состав записей и указатель. Решения до ноября 2026 года (автообновление Remnawave выключено по умолчанию, main.py короче 1000 строк и другие) записями не оформлены: их дата и варианты в журнале работ не записаны.
+- Доказательство: `docs/architecture/ADR/README.md`; `docs/architecture/ADR/0000-template.md`; `docs/architecture/ADR/0001-audit-seals-in-settings.md`; `docs/architecture/ADR/0002-drift-check-is-read-only.md`; `docs/architecture/ADR/0003-pin-actions-and-scanner-by-digest.md`; `docs/architecture/ADR/0004-apps-self-update-from-github.md`; `docs/architecture/ADR/0005-runtime-images-without-packaging-tools.md`; `docs/architecture/ADR/0006-folder-layout-in-stages-with-shims.md`; `docs/architecture/ADR/0007-foreign-sources-ideas-only.md`; `docs/architecture/ADR/0008-hourly-backups-rpo-rto.md`; `docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md`; `docs/architecture/ADR/0010-client-secrets-in-android-keystore.md`; `docs/architecture/ADR/0011-log-records-masked-at-creation.md`; `tests/test_architecture_docs.py`; `docs/architecture/ADR/0012-distribution-readiness-and-progress.md`.
+- Примечание: Двенадцать записей по образцу с контекстом, вариантами, решением, последствиями, рисками, обратимостью, датой и статусом. ADR 0012 фиксирует опубликованную базу, порог уникальных PASS, сверку параллельных кандидатов и отдельную готовность дистрибутива. В тесте проверяются состав записей и указатель. Решения до ноября 2026 года, в том числе исходные ограничения автообновления Remnawave и объёма main.py, ещё не оформлены по этому образцу.
 
 > Для значимых решений оформлять ADR: контекст, варианты, решение, последствия, риски, обратимость, дата и статус.
 
