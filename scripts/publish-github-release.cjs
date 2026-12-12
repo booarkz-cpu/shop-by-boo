@@ -22,7 +22,7 @@ function matchesFile(asset, file) {
   return asset?.state === 'uploaded' && asset.size === file.data.length && asset.digest === file.digest;
 }
 
-async function publish({github, context, core, root = process.cwd()}) {
+async function publish({github, context, core, root = process.cwd(), inventoryPath}) {
   const repo = {owner: context.repo.owner, repo: context.repo.repo};
   const sha = context.payload.workflow_run.head_sha;
   const template = JSON.parse(fs.readFileSync(path.join(root, 'release-manifest.template.json'), 'utf8'));
@@ -55,7 +55,22 @@ async function publish({github, context, core, root = process.cwd()}) {
   if (await main() !== sha) throw new Error('Verified commit is no longer current main');
   const notesPath = path.resolve(root, template.release_notes);
   if (!notesPath.startsWith(path.resolve(root) + path.sep)) throw new Error('Release notes path escapes checkout');
-  const body = fs.readFileSync(notesPath, 'utf8');
+  let body = fs.readFileSync(notesPath, 'utf8');
+  if (inventoryPath) {
+    const data = fs.readFileSync(inventoryPath);
+    const inventory = JSON.parse(data);
+    const records = Object.values(inventory.declared_pass || {});
+    if (inventory.candidate_commit !== sha || !records.length || records.length !== inventory.candidate_pass ||
+        records.some(refs => !Array.isArray(refs) || !refs.length ||
+          refs.some(ref => !inventory.evidence_urls?.[ref]?.includes('/' + sha + '/'))))
+      throw new Error('Invalid PASS inventory for verified commit');
+    const name = 'pass-' + tag + '.json';
+    files.push({name, data});
+    contentTypes[name] = 'application/json';
+    const url = 'https://github.com/' + repo.owner + '/' + repo.repo;
+    body = 'Коммит выпуска [' + sha + '](' + url + '/commit/' + sha + ') · ' +
+      '[Все ' + records.length + ' PASS и доказательства](' + url + '/releases/download/' + tag + '/' + name + ')\n\n' + body;
+  }
   const tagRef = async () => (await github.rest.git.getRef({...repo, ref: `tags/${tag}`})).data.object;
   let release = await findReleaseIncludingDraft(github, repo, tag);
   if (release?.draft && release.target_commitish !== sha) throw new Error('Existing draft belongs to another commit');

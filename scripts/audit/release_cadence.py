@@ -89,9 +89,20 @@ def main():
     parser.add_argument("--candidate", default="HEAD")
     parser.add_argument("--require-five", action="store_true", help="Fail when fewer than five distinct IDs gained PASS")
     parser.add_argument("--inventory", action="store_true", help="Include declared IDs and commit-pinned evidence URLs")
+    parser.add_argument("--check-version", action="store_true", help="Require a new version exactly when due")
     args = parser.parse_args()
     try:
         report = compare(args.published_tag, args.candidate)
+        if args.check_version:
+            manifest = json.loads(git("show", report["candidate_commit"] + ":release-manifest.template.json"))
+            tag = manifest["distribution_tag"]
+            if report["threshold_reached"]:
+                if not re.fullmatch(r"v[0-9]+[.][0-9]+[.][0-9]+", tag) or (
+                    tuple(map(int, tag[1:].split("."))) <= tuple(map(int, args.published_tag[1:].split(".")))
+                ):
+                    raise ValueError(f"{THRESHOLD} new PASS reached: prepare the next distribution before merging")
+            elif tag != args.published_tag:
+                raise ValueError(f"Distribution version changed before {THRESHOLD} new PASS")
         if args.inventory:
             report.update(inventory(report["candidate_commit"]))
     except (ValueError, TypeError, KeyError, OSError, subprocess.CalledProcessError) as exc:

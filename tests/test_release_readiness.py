@@ -86,6 +86,7 @@ def test_missing_status_record_is_not_silently_treated_as_pass(tmp_path):
 @pytest.mark.parametrize(("issue", "previous", "candidate"), [
     (541, "v28.161.0", "v29.1.0"),
     (558, "v29.1.0", "v29.2.0"),
+    (576, "v29.2.0", "v29.3.0"),
 ])
 def test_owner_approval_is_bound_to_one_distribution_transition_and_tree(tmp_path, monkeypatch, issue, previous, candidate):
     from scripts.audit import check_release_readiness as policy

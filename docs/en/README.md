@@ -2,7 +2,7 @@
 
 [Русский](../ru/README.md) · **English** · [Українська](../uk/README.md)
 
-**[v29.3.0 candidate](../ru/RELEASE_V29_3_0.md)** preserves support drafts and keeps payout confirmations visible if the balance refresh fails. Install the published v29.2.0 until the candidate passes verification.
+**[v29.3.0 interim release](../ru/RELEASE_V29_3_0.md)** preserves support drafts and keeps payout confirmations visible if the balance refresh fails. The register lists 274 of 657 requirements as PASS.
 
 Use these guides to set up a new VPS or operate an existing shop.
 
