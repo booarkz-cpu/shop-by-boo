@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {SectionBanner} from "./miniapp-sections";
+import {t} from "./i18n";
 import {useServerDates} from "./use-server-dates";
 
 /** v28.37 customer surfaces: avatar, «Моя статистика», one-click offers, referral contest, smart cart, guest purchase. */
@@ -67,9 +68,15 @@ export function ReferralContest({request}: {request: RequestFn}) {
 /** «Не хватает на балансе»: save the purchase, top up the difference, the shop buys it after the top-up (smart_cart.py). */
 export async function topUpAndBuy(request: RequestFn, body: any, topup: (amount: string) => Promise<void>): Promise<string> {
   const cart = await request("/api/me/cart", {method: "POST", body: JSON.stringify(body)});
-  if (cart.bought) return "Оплачено с баланса";
+  if (cart.bought === true) return t("Оплачено с баланса");
+  // A concurrent credit can cover the order even when the cart purchase itself fails.
+  // Never send the resulting zero quote to the top-up gateway.
+  const amount = Number(cart.topup);
+  if (cart.bought !== false || !Number.isFinite(amount) || amount < 50 || amount > 100000) {
+    throw new Error(t("Покупка не завершена. Проверьте баланс перед повторной попыткой."));
+  }
   await topup(cart.topup);
-  return `Пополните баланс на ${cart.topup} ₽ — покупка пройдёт сама сразу после пополнения`;
+  return t("Пополните баланс на {amount} ₽ для автоматической покупки.").replace("{amount}", cart.topup);
 }
 
 /** Guest purchase by e-mail (guest_checkout.py): shown on the sign-in screen when enabled. */

@@ -548,7 +548,7 @@ function App() {
           flash(t("Оплачено с баланса"));
         } catch (err: any) {
           // Not enough on the wallet: the smart cart keeps the purchase and buys it right after the top-up.
-          if (!/Недостаточно средств/.test(String(err?.message || "")) || !window.confirm(t("На балансе не хватает. Пополнить разницу — и покупка пройдёт сама?"))) throw err;
+          if (!/Недостаточно средств/.test(String(err?.message || "")) || !window.confirm(t("Не хватает средств. Пополнить баланс минимум на 50 ₽ и автоматически завершить покупку?"))) throw err;
           flash(await topUpAndBuy(req, body, async (amount) => {
             const r = await req("/api/me/wallet/topup", {method: "POST", headers: {"Idempotency-Key": crypto.randomUUID()},
               body: JSON.stringify(payMethod ? {amount: Number(amount), pay_method: payMethod} : {amount: Number(amount), provider: provider || undefined})});

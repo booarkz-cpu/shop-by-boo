@@ -483,9 +483,9 @@ test('wallet shortfall asks in the active language and cancellation never starts
   await page.getByRole('region', {name: 'Статус подписки'}).getByRole('button', {name: 'Выбрать тариф'}).click();
   const plan = page.getByRole('article', {name: 'Monthly', exact: true});
   for (const [locale, label, prompt, error] of [
-    ['ru', 'С баланса', 'На балансе не хватает. Пополнить разницу — и покупка пройдёт сама?', 'Недостаточно средств на балансе'],
-    ['en', 'Pay from balance', 'Insufficient balance. Top up the difference and complete the purchase automatically?', 'Insufficient balance'],
-    ['uk', 'З балансу', 'На балансі бракує коштів. Поповнити баланс на різницю й автоматично завершити покупку?', 'Недостатньо коштів на балансі'],
+    ['ru', 'С баланса', 'Не хватает средств. Пополнить баланс минимум на 50 ₽ и автоматически завершить покупку?', 'Недостаточно средств на балансе'],
+    ['en', 'Pay from balance', 'Insufficient balance. Top up by at least 50 ₽ and complete the purchase automatically?', 'Insufficient balance'],
+    ['uk', 'З балансу', 'Недостатньо коштів. Поповнити баланс щонайменше на 50 ₽ й автоматично завершити покупку?', 'Недостатньо коштів на балансі'],
   ]) {
     if (locale !== 'ru') await page.locator('.lang-btn').click();
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
@@ -497,4 +497,40 @@ test('wallet shortfall asks in the active language and cancellation never starts
     await expect(pay).toBeEnabled();
     expect(requests.splice(0)).toEqual(['spend']);
   }
+});
+
+test('wallet checkout only requests the quoted top-up and handles a concurrent balance change', async ({page}) => {
+  const amounts: number[] = [];
+  const quotes = [
+    {bought: false, topup: '50.00'},
+    {bought: true, topup: '0.00'},
+    {bought: false, topup: '0.00'},
+  ];
+  await page.route('**/api/plans', route =>
+    route.fulfill({json: [{id: 7, name: 'Monthly', price: 199, duration_days: 30}]}));
+  await page.route('**/api/me/wallet/spend', route =>
+    route.fulfill({status: 402, json: {detail: 'Недостаточно средств на балансе'}}));
+  await page.route('**/api/me/cart', route => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    expect(route.request().postDataJSON()).toMatchObject({plan_id: 7});
+    return route.fulfill({json: quotes.shift()});
+  });
+  await page.route('**/api/me/wallet/topup', route => {
+    amounts.push(route.request().postDataJSON().amount);
+    return route.fulfill({json: {ok: true}});
+  });
+  page.on('dialog', dialog => dialog.accept());
+  await signIn(page);
+  await page.getByRole('region', {name: 'Статус подписки'}).getByRole('button', {name: 'Выбрать тариф'}).click();
+  await page.locator('.lang-btn').click();
+  const pay = page.getByRole('article', {name: 'Monthly', exact: true}).getByRole('button', {name: 'Pay from balance'});
+  await pay.click();
+  await expect(page.getByText('Top up by 50.00 ₽ to complete the purchase automatically.', {exact: true})).toBeVisible();
+  expect(amounts).toEqual([50]);
+  await pay.click();
+  await expect(page.getByText('Paid from balance', {exact: true})).toBeVisible();
+  await pay.click();
+  await expect(page.getByRole('alert').filter({hasText: 'Purchase incomplete. Check your balance before trying again.'})).toBeVisible();
+  expect(quotes).toHaveLength(0);
+  expect(amounts).toEqual([50]);
 });
