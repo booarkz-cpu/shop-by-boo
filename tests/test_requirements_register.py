@@ -222,7 +222,12 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert status['REQ-ARCH-0008']['status'] == 'PASS'
     assert 'REQ-ARCH-0008' in journal
     assert {'docs/architecture/SERVICE_CONTRACTS.md', 'tests/test_architecture_docs.py'} <= set(status['REQ-ARCH-0008']['evidence'])
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 281
+    assert status['REQ-GOV-0018']['status'] == 'PASS'
+    assert 'REQ-GOV-0018' in journal
+    assert {'docs/REPOSITORY_AUDIT.md', 'docs/MIGRATION_MAPPING.md', 'docs/OWNER_DECISIONS.md'} <= set(
+        status['REQ-GOV-0018']['evidence']
+    )
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 282
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():
