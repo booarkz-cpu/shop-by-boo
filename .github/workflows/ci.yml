@@ -599,7 +599,7 @@ jobs:
   containers:
     name: Containers • non-root startup and Redis authentication
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Prepare isolated test configuration
@@ -803,11 +803,14 @@ jobs:
         run: |
           images="$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -E '^shop-by-boo-' | sort -u)"
           test -n "$images"
+          # A new container per image used to download the same DB seven times.
+          # Reuse it only for these sequential scans. Keep normal update and failure checks.
+          scan_cache="$(mktemp -d "$RUNNER_TEMP/trivy.XXXXXXXX")"
           for image in $images; do
             # Caddy already passed the stricter final-image scan above, including unfixed findings.
             if [ "$(docker image inspect --format '{{.Id}}' "$image")" = "$CADDY_CANDIDATE_IMAGE" ]; then continue; fi
             echo "== $image"
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore:/.trivyignore:ro" aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore:/.trivyignore:ro" -v "$scan_cache:/root/.cache/trivy" aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
               image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /.trivyignore --exit-code 1 "$image"
           done
       - name: Exercise the mail and standby profiles

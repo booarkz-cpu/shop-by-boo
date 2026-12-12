@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import sys
+from urllib.parse import quote
 
 from requirements_register import STATUSES
 
@@ -48,14 +49,51 @@ def compare(published_tag, candidate):
             "threshold": THRESHOLD, "threshold_reached": len(added) >= THRESHOLD}
 
 
+def inventory(commit):
+    """Check declared evidence against the selected Git tree, never the working copy."""
+    records = json.loads(git("show", f"{commit}:docs/requirements/status.json"))
+    register = json.loads(git("show", f"{commit}:docs/requirements/register.json"))
+    paths = {}
+    for entry in git("ls-tree", "-r", "-t", "-z", commit).split("\0"):
+        if entry:
+            header, path = entry.split("\t", 1)
+            paths[path] = header.split()[1]
+    declared, pending, links = {}, {}, {}
+    for identity in sorted(item["id"] for item in register):
+        record = records.get(identity, {})
+        status = record.get("status", "NOT_TESTED")
+        if status != "PASS":
+            pending[identity] = status
+            continue
+        declared[identity] = record["evidence"]
+        for reference in record["evidence"]:
+            path, _, selector = reference.partition("::")
+            if paths.get(path) not in {"tree", "blob"}:
+                raise ValueError(f"{identity}: missing evidence {reference} at {commit}")
+            url = f"https://github.com/booarkz-cpu/shop-by-boo/{paths[path]}/{commit}/{quote(path)}"
+            if selector:
+                lines = git("show", f"{commit}:{path}").splitlines()
+                number = next((i for i, line in enumerate(lines, 1)
+                               if re.match(rf"^(?:async )?def {re.escape(selector)}\(", line)), None)
+                if number is None:
+                    raise ValueError(f"{identity}: missing selector {reference}")
+                url += f"#L{number}"
+            links[reference] = url
+    return {"product_verification": False, "declared_pass": declared, "evidence_urls": links,
+            "pending": pending}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--published-tag", required=True)
     parser.add_argument("--candidate", default="HEAD")
     parser.add_argument("--require-five", action="store_true", help="Fail when fewer than five distinct IDs gained PASS")
+    parser.add_argument("--inventory", action="store_true", help="Include declared IDs and commit-pinned evidence URLs")
     args = parser.parse_args()
     try:
         report = compare(args.published_tag, args.candidate)
+        if args.inventory:
+            report.update(inventory(report["candidate_commit"]))
     except (ValueError, TypeError, KeyError, OSError, subprocess.CalledProcessError) as exc:
         print(f"Release cadence check failed: {exc}", file=sys.stderr)
         return 1

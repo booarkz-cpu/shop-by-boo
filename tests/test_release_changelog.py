@@ -53,7 +53,7 @@ def test_mismatch_between_changelog_and_release_notes_is_an_error(tmp_path):
         validate(tmp_path)
 
 
-@pytest.mark.parametrize("tag", ["v29.1.0", "v29.2.0"])
+@pytest.mark.parametrize("tag", ["v29.1.0", "v29.2.0", "v29.3.0"])
 def test_distribution_notes_match_changelog(tag):
     from scripts.audit.check_release_changelog import ROOT, validate_notes
 
