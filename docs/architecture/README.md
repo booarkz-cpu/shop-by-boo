@@ -9,6 +9,7 @@
 | [CONTEXT_MAP.md](CONTEXT_MAP.md) | Предметные области и связи между ними | Вручную |
 | [DOMAIN_BOUNDARIES.md](DOMAIN_BOUNDARIES.md) | Где проходят границы на деле и чего не хватает | Вручную |
 | [CONTAINER_DIAGRAM.md](CONTAINER_DIAGRAM.md) | Службы, сети, тома | Генерируется из `docker-compose.yml` |
+| [SERVICE_CONTRACTS.md](SERVICE_CONTRACTS.md) | Контракты служб, готовность и восстановление | Сверяется тестом с четырьмя Compose-файлами |
 | [DEPLOYMENT_TOPOLOGY.md](DEPLOYMENT_TOPOLOGY.md) | Серверы и что на каком стоит | Вручную |
 | [DATA_FLOW.md](DATA_FLOW.md) | Главные потоки данных | Вручную |
 | [API_CATALOG.md](API_CATALOG.md) | API по областям | Генерируется из каталога маршрутов |

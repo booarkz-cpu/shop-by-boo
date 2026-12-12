@@ -213,7 +213,10 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert 'REQ-QA-0011' in journal
     assert {f'docs/screenshots/cabinet/{name}.png'
             for name in ('profile-form', 'profile-saved', 'renewal-selection', 'renewal-result')} <= set(status['REQ-QA-0011']['evidence'])
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 278
+    assert status['REQ-ARCH-0008']['status'] == 'PASS'
+    assert 'REQ-ARCH-0008' in journal
+    assert {'docs/architecture/SERVICE_CONTRACTS.md', 'tests/test_architecture_docs.py'} <= set(status['REQ-ARCH-0008']['evidence'])
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 279
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

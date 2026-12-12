@@ -1802,14 +1802,14 @@
     "note": "С панелью, провайдерами, нодами и Support Pro магазин связан через API и webhook. Внутри магазина области вызывают функции друг друга напрямую."
   },
   "REQ-ARCH-0008": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
+      "docs/architecture/SERVICE_CONTRACTS.md",
       "docs/architecture/CONTAINER_DIAGRAM.md",
-      "docs/architecture/DOMAIN_BOUNDARIES.md",
-      "scripts/generate-architecture-docs.py",
-      "docs/AUTO_UPDATE.md"
+      "tests/test_architecture_docs.py",
+      "scripts/generate-architecture-docs.py"
     ],
-    "note": "Назначение, зависимости, проверки готовности и тома каждой службы собраны в одной таблице; остальное описано в других документах. Единой карточки на службу со всеми пунктами нет."
+    "note": "Составлены 36 карточек служб по четырём Compose-файлам. Для каждой зафиксированы роль и интерфейсы, зависимости и готовность, конфигурация и секреты, миграции и копии, наблюдаемость, развёртывание и откат. Тест сверяет полный состав и заполненность полей. Проверены наследование readiness и томов резервного API и отсутствие сети у volume_init. Это проверка контрактов по конфигурации и коду."
   },
   "REQ-ARCH-0009": {
     "status": "PASS",

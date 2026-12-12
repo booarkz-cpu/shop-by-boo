@@ -1,5 +1,7 @@
 # VPN Shop by Corgi Lucy guides
 
+The source tree prepares [v29.4.0](../ru/RELEASE_V29_4_0.md). The published distribution is v29.3.0.
+
 [Русский](../ru/README.md) · **English** · [Українська](../uk/README.md)
 
 **[v29.3.0 interim release](../ru/RELEASE_V29_3_0.md)** preserves support drafts and keeps payout confirmations visible if the balance refresh fails. The register lists 274 of 657 requirements as PASS.
