@@ -31,6 +31,10 @@
   "en": "Use your compatible VPN client and import the subscription URL.",
   "uk": "Використайте сумісний VPN-клієнт і імпортуйте посилання підписки."
  },
+ "VPN выключен до {date}. Оплаченные дни сохранены — срок подписки сдвинут на время заморозки.": {
+  "en": "VPN is disabled until {date}. Your paid days are preserved and your subscription is extended by the pause duration.",
+  "uk": "VPN вимкнено до {date}. Оплачені дні збережено, а строк підписки подовжено на час паузи."
+ },
  "{amount} {currency} · вероятность {odds}%": {
   "en": "{amount} {currency} · chance {odds}%",
   "uk": "{amount} {currency} · імовірність {odds}%"
@@ -42,6 +46,10 @@
  "Аккаунт недоступен": {
   "en": "This account is unavailable.",
   "uk": "Цей обліковий запис недоступний."
+ },
+ "Аккаунт ограничен": {
+  "en": "Account access is restricted",
+  "uk": "Доступ до облікового запису обмежено"
  },
  "Активен": {
   "en": "Active",
@@ -315,6 +323,10 @@
   "en": "Ends {date}",
   "uk": "До {date}"
  },
+ "До конца подписки меньше {days} дн. — заморозка не нужна": {
+  "en": "Fewer than {days} days remain on the subscription. No pause is needed.",
+  "uk": "До завершення підписки залишилося менше ніж {days} дн. Пауза не потрібна."
+ },
  "Добавьте подписку": {
   "en": "Add your subscription",
   "uk": "Додайте підписку"
@@ -338,6 +350,10 @@
  "Доступно": {
   "en": "Available",
   "uk": "Доступно"
+ },
+ "За год можно заморозить подписку не больше {limit} раз": {
+  "en": "You can pause your subscription up to {limit} times per year.",
+  "uk": "Кількість пауз підписки на рік обмежено до {limit}."
  },
  "За устройство дешевле, чем Lucy Max.": {
   "en": "Costs less per device than Lucy Max.",
@@ -382,6 +398,30 @@
  "Закрыть переписку": {
   "en": "Close conversation",
   "uk": ""
+ },
+ "Заморозить": {
+  "en": "Pause",
+  "uk": "Призупинити"
+ },
+ "Заморозить можно только действующую подписку": {
+  "en": "You can only pause an active subscription",
+  "uk": "Можна призупинити лише чинну підписку"
+ },
+ "Заморозить можно только оплаченную подписку": {
+  "en": "You can only pause a paid subscription",
+  "uk": "Можна призупинити лише оплачену підписку"
+ },
+ "Заморозить подписку": {
+  "en": "Pause subscription",
+  "uk": "Призупинити підписку"
+ },
+ "Заморозить подписку на {days} дн.? VPN выключится до разморозки.": {
+  "en": "Pause the subscription for {days} days? VPN will remain disabled until you resume.",
+  "uk": "Призупинити підписку на {days} дн.? VPN буде вимкнено до відновлення."
+ },
+ "Заморозка подписки сейчас недоступна": {
+  "en": "Pausing subscriptions is currently unavailable",
+  "uk": "Призупинення підписки наразі недоступне"
  },
  "Записей пока нет": {
   "en": "No records yet",
@@ -579,6 +619,10 @@
   "en": "My subscription",
   "uk": ""
  },
+ "На сколько дней": {
+  "en": "Number of days",
+  "uk": "Кількість днів"
+ },
  "Награда уже зафиксирована; требуется сверка": {
   "en": "The reward has already been recorded and needs to be checked.",
   "uk": "Винагороду вже зареєстровано, потрібна звірка."
@@ -650,6 +694,10 @@
  "Не удалось загрузить чеки.": {
   "en": "Could not load receipts.",
   "uk": "Не вдалося завантажити чеки."
+ },
+ "Не удалось изменить состояние подписки.": {
+  "en": "Could not change the subscription status.",
+  "uk": "Не вдалося змінити стан підписки."
  },
  "Не удалось объединить аккаунты": {
   "en": "Could not merge the accounts",
@@ -847,6 +895,10 @@
   "en": "Primary account",
   "uk": ""
  },
+ "Осталось дней заморозки в этом году: {days}": {
+  "en": "Pause days remaining this year: {days}",
+  "uk": "Залишок днів паузи цього року: {days}"
+ },
  "Ответ в обращение #{id}": {
   "en": "Reply to ticket #{id}",
   "uk": "Відповідь на звернення №{id}"
@@ -1039,13 +1091,25 @@
   "en": "Subscription",
   "uk": "Підписка"
  },
+ "Подписка заморожена": {
+  "en": "Subscription paused",
+  "uk": "Підписку призупинено"
+ },
  "Подписка и балансы вашего аккаунта": {
   "en": "Your subscription and balances",
   "uk": "Підписка та баланси вашого акаунта"
  },
+ "Подписка не заморожена": {
+  "en": "The subscription is not paused",
+  "uk": "Підписку не призупинено"
+ },
  "Подписка не найдена": {
   "en": "Subscription not found",
   "uk": "Підписку не знайдено"
+ },
+ "Подписка уже заморожена": {
+  "en": "The subscription is already paused",
+  "uk": "Підписку вже призупинено"
  },
  "Подписка уже истекла": {
   "en": "Your subscription has expired",
@@ -1095,6 +1159,10 @@
   "en": "Latest support reply",
   "uk": ""
  },
+ "При досрочной разморозке неиспользованные дни заморозки вычитаются из срока.": {
+  "en": "If you resume early, the unused pause days are subtracted from the subscription term.",
+  "uk": "Якщо відновити підписку достроково, невикористані дні паузи буде віднято від її строку."
+ },
  "Приложения": {
   "en": "Apps",
   "uk": "Застосунки"
@@ -1142,6 +1210,10 @@
  "Разделы кабинета": {
   "en": "Account sections",
   "uk": "Розділи кабінету"
+ },
+ "Разморозить сейчас": {
+  "en": "Resume now",
+  "uk": "Відновити зараз"
  },
  "Рассчитать доплату": {
   "en": "Calculate additional charge",
@@ -1210,6 +1282,10 @@
  "Самая низкая цена за день": {
   "en": "Lowest price per day",
   "uk": "Найнижча ціна за день"
+ },
+ "Семейную подписку замораживает владелец семьи": {
+  "en": "Only the family owner can pause a family subscription",
+  "uk": "Призупинити сімейну підписку може лише власник сім’ї"
  },
  "Серверы": {
   "en": "Servers",
@@ -1371,6 +1447,10 @@
   "en": "Duration",
   "uk": "Термін"
  },
+ "Срок заморозки — от {min} до {max} дней": {
+  "en": "You can pause for {min} to {max} days.",
+  "uk": "Підписку можна призупинити на строк від {min} до {max} дн."
+ },
  "Срок не назначен": {
   "en": "No end date set",
   "uk": "Дату завершення не встановлено"
@@ -1490,6 +1570,10 @@
  "Удаляем…": {
   "en": "Deleting…",
   "uk": "Видаляємо…"
+ },
+ "Уезжаете или делаете перерыв? Поставьте подписку на паузу: VPN выключится, а оплаченные дни сохранятся. В этом году можно ещё {days} дн. и {times} раз.": {
+  "en": "Pause your subscription to disable VPN and preserve your paid days. This year you can pause for {days} more days across {times} remaining pauses.",
+  "uk": "Призупиніть підписку, щоб вимкнути VPN і зберегти оплачені дні. Цього року залишилося днів паузи: {days}, доступних пауз: {times}."
  },
  "Уже есть аккаунт? Войти": {
   "en": "Already have an account? Sign in",
