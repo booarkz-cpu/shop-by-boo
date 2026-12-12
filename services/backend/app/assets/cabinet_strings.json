@@ -1,1666 +1,1612 @@
 {
- "0 — точно нет, 10 — обязательно.": {
-  "en": "0 means definitely not, 10 means definitely yes.",
-  "uk": "0 — точно ні, 10 — обов’язково."
- },
- "1. Создать код в исходном аккаунте": {
-  "en": "1. Create a code in the source account",
-  "uk": ""
- },
- "2. Проверить код в основном аккаунте": {
-  "en": "2. Review the code in the primary account",
-  "uk": ""
- },
- "Idempotency-Key обязателен": {
-  "en": "The order request is missing its retry key",
-  "uk": "У запиті замовлення відсутній ключ повторної спроби"
- },
- "QR-код вашей подписки": {
-  "en": "Your subscription QR code",
-  "uk": "QR-код вашої підписки"
- },
- "Remnawave недоступен": {
-  "en": "Remnawave is unavailable",
-  "uk": "Remnawave недоступний"
- },
- "Telegram WebApp initData недоступен": {
-  "en": "Telegram WebApp initData is unavailable",
-  "uk": "Telegram WebApp initData недоступний"
- },
- "Use your compatible VPN client and import the subscription URL.": {
-  "en": "Use your compatible VPN client and import the subscription URL.",
-  "uk": "Використайте сумісний VPN-клієнт і імпортуйте посилання підписки."
- },
- "{amount} {currency} · вероятность {odds}%": {
-  "en": "{amount} {currency} · chance {odds}%",
-  "uk": "{amount} {currency} · імовірність {odds}%"
- },
- "{count}/{max} участников": {
-  "en": "Participants: {count}/{max}",
-  "uk": "Учасників: {count}/{max}"
- },
- "Аккаунт недоступен": {
-  "en": "This account is unavailable.",
-  "uk": "Цей обліковий запис недоступний."
- },
- "Активен": {
-  "en": "Active",
-  "uk": "Активний"
- },
- "Активирована": {
-  "en": "Redeemed",
-  "uk": ""
- },
- "Активировать подарок": {
-  "en": "Redeem a gift",
-  "uk": ""
- },
- "Активировать подарочную карту": {
-  "en": "Redeem a gift card",
-  "uk": ""
- },
- "Активировать пробный период": {
-  "en": "Activate trial",
-  "uk": "Активувати пробний період"
- },
- "Активна": {
-  "en": "Active",
-  "uk": "Активна"
- },
- "Активные сессии": {
-  "en": "Active sessions",
-  "uk": ""
- },
- "Акция ещё не началась, завершена или достигла лимита": {
-  "en": "This promotion has not started yet, has ended, or has reached its entry limit.",
-  "uk": "Акція ще не почалася, уже завершилася або досягла ліміту учасників."
- },
- "Акция закрыта": {
-  "en": "Promotion closed",
-  "uk": "Акцію закрито"
- },
- "Акция не найдена": {
-  "en": "Promotion not found.",
-  "uk": "Акцію не знайдено."
- },
- "Баланс кошелька": {
-  "en": "Wallet balance",
-  "uk": "Баланс гаманця"
- },
- "Баланс:": {
-  "en": "Balance:",
-  "uk": "Баланс:"
- },
- "Без награды": {
-  "en": "No prize",
-  "uk": "Без винагороди"
- },
- "Безлимит": {
-  "en": "Unlimited",
-  "uk": "Безліміт"
- },
- "Безлимитный трафик": {
-  "en": "Unlimited traffic",
-  "uk": "Трафік без обмежень"
- },
- "Безопасный доступ к сети": {
-  "en": "Secure network access",
-  "uk": "Безпечний доступ до мережі"
- },
- "Бесплатно": {
-  "en": "Free",
-  "uk": "Безкоштовно"
- },
- "Бюджет акции исчерпан": {
-  "en": "The promotion’s reward budget has been used up.",
-  "uk": "Бюджет винагород цієї акції вичерпано."
- },
- "Валюта награды недоступна": {
-  "en": "The reward currency is unavailable.",
-  "uk": "Валюта винагороди недоступна."
- },
- "Ваш код приглашения": {
-  "en": "Your referral code",
-  "uk": ""
- },
- "Ваш личный кабинет": {
-  "en": "Your account",
-  "uk": ""
- },
- "Ваш ответ": {
-  "en": "Your answer",
-  "uk": "Ваша відповідь"
- },
- "Ваш ответ снова откроет обращение. Переписка сохранится.": {
-  "en": "Your reply will reopen the ticket. The conversation is saved.",
-  "uk": "Ваша відповідь знову відкриє звернення. Листування збережеться."
- },
- "Ваша реферальная сеть": {
-  "en": "Your referral network",
-  "uk": "Ваша реферальна мережа"
- },
- "Введите текст ответа": {
-  "en": "Enter your answer.",
-  "uk": "Введіть текст відповіді."
- },
- "Вложения · PNG, JPEG, PDF, TXT · до 2 МБ": {
-  "en": "Attachments · PNG, JPEG, PDF, TXT · up to 2 MB",
-  "uk": "Вкладення · PNG, JPEG, PDF, TXT · до 2 МБ"
- },
- "Возврат проверяется": {
-  "en": "Refund under review",
-  "uk": "Повернення перевіряється"
- },
- "Возвращено": {
-  "en": "Refunded",
-  "uk": "Повернено"
- },
- "Войти": {
-  "en": "Sign in",
-  "uk": "Увійти"
- },
- "Войти через Telegram": {
-  "en": "Sign in with Telegram",
-  "uk": "Увійти через Telegram"
- },
- "Войти через VK": {
-  "en": "Sign in with VK",
-  "uk": "Увійти через VK"
- },
- "Войти через Яндекс": {
-  "en": "Sign in with Yandex",
-  "uk": "Увійти через Яндекс"
- },
- "Восстановить загруженные файлы": {
-  "en": "Restore uploaded files",
-  "uk": "Відновити завантажені файли"
- },
- "Впишите": {
-  "en": "Type",
-  "uk": "Введіть"
- },
- "Все": {
-  "en": "All",
-  "uk": ""
- },
- "Вставьте код после входа в аккаунт, который должен остаться основным.": {
-  "en": "Paste the code after signing in to the account that should remain primary.",
-  "uk": ""
- },
- "Вход": {
-  "en": "Sign in",
-  "uk": "Вхід"
- },
- "Вы": {
-  "en": "You",
-  "uk": "Ви"
- },
- "Вы выиграли": {
-  "en": "You won",
-  "uk": "Ви виграли"
- },
- "Вы уже ответили на этот опрос": {
-  "en": "You have already answered this survey.",
-  "uk": "Ви вже відповіли на це опитування."
- },
- "Вы участвуете": {
-  "en": "You have entered",
-  "uk": "Ви берете участь"
- },
- "Выберите изменение": {
-  "en": "Choose a change",
-  "uk": "Виберіть зміну"
- },
- "Выберите один вариант": {
-  "en": "Select one option.",
-  "uk": "Виберіть один варіант."
- },
- "Выберите опции конструктора": {
-  "en": "Select the custom plan options",
-  "uk": "Виберіть параметри конструктора"
- },
- "Выберите сервер и включите соединение. Обновляйте подписку в клиенте после продления.": {
-  "en": "Choose a server and connect. Refresh the subscription in your app after renewal.",
-  "uk": "Виберіть сервер і підключіться. Після продовження оновіть підписку в застосунку."
- },
- "Выберите тариф": {
-  "en": "Choose a plan",
-  "uk": "Виберіть тариф"
- },
- "Выберите тариф для пробного периода": {
-  "en": "Select a plan for the trial",
-  "uk": "Виберіть тариф для пробного періоду"
- },
- "Выберите тариф и способ оплаты": {
-  "en": "Choose a plan and payment method",
-  "uk": "Виберіть тариф і спосіб оплати"
- },
- "Выбрана": {
-  "en": "Selected",
-  "uk": "Вибрано"
- },
- "Выбрать подписку": {
-  "en": "Select subscription",
-  "uk": "Вибрати підписку"
- },
- "Выдан": {
-  "en": "Access granted",
-  "uk": ""
- },
- "Выйти": {
-  "en": "Sign out",
-  "uk": "Вийти"
- },
- "Выйти на всех устройствах": {
-  "en": "Sign out everywhere",
-  "uk": ""
- },
- "Выплачена": {
-  "en": "Paid",
-  "uk": "Виплачено"
- },
- "Выполнено": {
-  "en": "Completed",
-  "uk": "Виконано"
- },
- "ГБ": {
-  "en": "GB",
-  "uk": "ГБ"
- },
- "ГБ трафика": {
-  "en": "GB of traffic",
-  "uk": "ГБ трафіку"
- },
- "Главная": {
-  "en": "Home",
-  "uk": ""
- },
- "Готов к передаче": {
-  "en": "Ready to share",
-  "uk": ""
- },
- "Готовим файл…": {
-  "en": "Preparing file…",
-  "uk": "Готуємо файл…"
- },
- "Дата": {
-  "en": "Date",
-  "uk": "Дата"
- },
- "Действует до {date}": {
-  "en": "Valid until {date}",
-  "uk": "Діє до {date}"
- },
- "Для Android и iOS есть отдельные приложения магазина.": {
-  "en": "Separate shop apps are available for Android and iOS.",
-  "uk": "Для Android і iOS є окремі застосунки магазину."
- },
- "Для аккаунта без пароля оставьте поле пустым и войдите заново не более пяти минут назад.": {
-  "en": "For an account without a password, leave this empty and make sure you signed in within the last five minutes.",
-  "uk": ""
- },
- "Для аккаунта без пароля оставьте поле пустым и используйте свежий вход.": {
-  "en": "For an account without a password, leave this empty and use a recent sign-in.",
-  "uk": ""
- },
- "Для участия нужна действующая подписка": {
-  "en": "You need an active subscription to enter.",
-  "uk": "Для участі потрібна чинна підписка."
- },
- "До {date}": {
-  "en": "Ends {date}",
-  "uk": "До {date}"
- },
- "Добавьте подписку": {
-  "en": "Add your subscription",
-  "uk": "Додайте підписку"
- },
- "Добро пожаловать": {
-  "en": "Welcome",
-  "uk": "Ласкаво просимо"
- },
- "Достигнут предел отображения: сеть продолжается за пределами графа.": {
-  "en": "The display limit has been reached. The network continues beyond the graph.",
-  "uk": "Досягнуто межі відображення. Мережа продовжується за межами графа."
- },
- "Доступ ограничен": {
-  "en": "Access is restricted.",
-  "uk": "Доступ обмежено."
- },
- "Доступен": {
-  "en": "Open",
-  "uk": "Доступне"
- },
- "Доступно": {
-  "en": "Available",
-  "uk": "Доступно"
- },
- "За устройство дешевле, чем Lucy Max.": {
-  "en": "Costs less per device than Lucy Max.",
-  "uk": "За пристрій дешевше, ніж Lucy Max."
- },
- "За устройство за срок": {
-  "en": "Per device for the term",
-  "uk": "За пристрій за строк"
- },
- "Завершён": {
-  "en": "Closed",
-  "uk": "Завершено"
- },
- "Загрузить следующие сообщения": {
-  "en": "Load next messages",
-  "uk": "Завантажити наступні повідомлення"
- },
- "Загрузка вложений…": {
-  "en": "Loading attachments…",
-  "uk": "Завантаження вкладень…"
- },
- "Загрузка переписки…": {
-  "en": "Loading conversation…",
-  "uk": "Завантаження листування…"
- },
- "Загрузка чеков…": {
-  "en": "Loading receipts…",
-  "uk": "Завантаження чеків…"
- },
- "Загрузка…": {
-  "en": "Loading…",
-  "uk": "Завантаження…"
- },
- "Заказ принят. Его статус показан ниже.": {
-  "en": "Order accepted. Its status is shown below.",
-  "uk": "Замовлення прийнято. Його статус показано нижче."
- },
- "Заказ №{id}": {
-  "en": "Order #{id}",
-  "uk": "Замовлення №{id}"
- },
- "Закрыть переписку": {
-  "en": "Close conversation",
-  "uk": ""
- },
- "Записей пока нет": {
-  "en": "No records yet",
-  "uk": ""
- },
- "Запросить выплату": {
-  "en": "Request a withdrawal",
-  "uk": "Подати заявку на виплату"
- },
- "Запрошена": {
-  "en": "Requested",
-  "uk": "Запитано"
- },
- "Зачислить на баланс": {
-  "en": "Credit to wallet",
-  "uk": ""
- },
- "Защита и 2FA": {
-  "en": "Security and 2FA",
-  "uk": ""
- },
- "Заявка сохранена; сумма зарезервирована. Выплату проведёт оператор.": {
-  "en": "Request saved. The amount is reserved. The operator will process the payout.",
-  "uk": "Заявку збережено. Суму зарезервовано. Виплату проведе оператор."
- },
- "Заявки на выплату": {
-  "en": "Payout requests",
-  "uk": "Заявки на виплату"
- },
- "Изменения сохранены": {
-  "en": "Changes saved",
-  "uk": ""
- },
- "Инструкции по устройствам": {
-  "en": "Device guides",
-  "uk": "Інструкції для пристроїв"
- },
- "Истекает": {
-  "en": "Expires",
-  "uk": "Спливає"
- },
- "Истекла": {
-  "en": "Expired",
-  "uk": "Термін минув"
- },
- "История входов": {
-  "en": "Sign-in history",
-  "uk": ""
- },
- "История платежей": {
-  "en": "Payment history",
-  "uk": ""
- },
- "Исходный аккаунт": {
-  "en": "Source account",
-  "uk": ""
- },
- "К оплате:": {
-  "en": "Amount due:",
-  "uk": "До сплати:"
- },
- "К сообщению можно прикрепить до трёх файлов": {
-  "en": "You can attach up to three files to a message.",
-  "uk": "До повідомлення можна прикріпити щонайбільше три файли."
- },
- "К списку": {
-  "en": "Back to list",
-  "uk": ""
- },
- "КБ": {
-  "en": "KB",
-  "uk": "КБ"
- },
- "Каждая подписка имеет свой срок, лимиты и ссылку подключения. Выбранная используется в подключении, устройствах и автопродлении. Для отдельной покупки откройте «Тарифы» и выберите «Новая подписка».": {
-  "en": "Each subscription has its own end date, limits and connection link. The selected subscription is used for connections, devices and auto-renewal. To buy a separate subscription, open Plans and choose New subscription.",
-  "uk": "Кожна підписка має власну дату завершення, ліміти й посилання для підключення. Обрана підписка використовується для підключення, пристроїв та автоматичного продовження. Щоб придбати окрему підписку, відкрийте тарифи й виберіть нову підписку."
- },
- "Клиент": {
-  "en": "Customer",
-  "uk": ""
- },
- "Клиенты магазина": {
-  "en": "Shop customers",
-  "uk": ""
- },
- "Клиенты не найдены": {
-  "en": "No customers found",
-  "uk": ""
- },
- "Ключ уже использован другим заказом": {
-  "en": "The retry key was used for another order",
-  "uk": "Ключ повторної спроби вже використано для іншого замовлення"
- },
- "Ключи доступа": {
-  "en": "Passkeys",
-  "uk": ""
- },
- "Код": {
-  "en": "Code",
-  "uk": "Код"
- },
- "Код исходного аккаунта": {
-  "en": "Source-account code",
-  "uk": ""
- },
- "Код карты": {
-  "en": "Card code",
-  "uk": ""
- },
- "Колесо призов": {
-  "en": "Prize wheel",
-  "uk": "Колесо призів"
- },
- "Комиссия": {
-  "en": "Commission",
-  "uk": "Комісія"
- },
- "Комментарий (необязательно)": {
-  "en": "Comment (optional)",
-  "uk": "Коментар (необов’язково)"
- },
- "Конкурсы и призы": {
-  "en": "Contests and prizes",
-  "uk": "Конкурси та призи"
- },
- "Конструктор тарифов": {
-  "en": "Plan builder",
-  "uk": "Конструктор тарифів"
- },
- "Контрольная сумма": {
-  "en": "Checksum",
-  "uk": "Контрольна сума"
- },
- "Конфликты": {
-  "en": "Conflicts",
-  "uk": ""
- },
- "Копировать ссылку": {
-  "en": "Copy link",
-  "uk": "Копіювати посилання"
- },
- "Коротко о тарифах": {
-  "en": "Plans at a glance",
-  "uk": "Коротко про тарифи"
- },
- "Кошелёк": {
-  "en": "Wallet",
-  "uk": "Гаманець"
- },
- "Купить в подарок": {
-  "en": "Buy as a gift",
-  "uk": ""
- },
- "Лимит устройств по настройке сервиса": {
-  "en": "Device limit set by the service",
-  "uk": "Ліміт пристроїв визначає сервіс"
- },
- "Лимит участников": {
-  "en": "Entry limit reached",
-  "uk": "Досягнуто ліміту учасників"
- },
- "Личный кабинет": {
-  "en": "Account",
-  "uk": "Особистий кабінет"
- },
- "Магазин VPN": {
-  "en": "VPN shop",
-  "uk": "Магазин VPN"
- },
- "Магазин на обслуживании": {
-  "en": "The store is undergoing maintenance.",
-  "uk": "У магазині тривають технічні роботи."
- },
- "Мои выплаты": {
-  "en": "My withdrawals",
-  "uk": ""
- },
- "Мои данные": {
-  "en": "My data",
-  "uk": "Мої дані"
- },
- "Мои обращения": {
-  "en": "My requests",
-  "uk": ""
- },
- "Мои подарки": {
-  "en": "My gifts",
-  "uk": ""
- },
- "Мои подписки": {
-  "en": "My subscriptions",
-  "uk": "Мої підписки"
- },
- "Моя подписка": {
-  "en": "My subscription",
-  "uk": ""
- },
- "Награда уже зафиксирована; требуется сверка": {
-  "en": "The reward has already been recorded and needs to be checked.",
-  "uk": "Винагороду вже зареєстровано, потрібна звірка."
- },
- "Награда уже зафиксирована; требуется сверка истории": {
-  "en": "The reward has already been recorded and its history needs to be checked.",
-  "uk": "Винагороду вже зареєстровано, потрібно звірити історію нарахувань."
- },
- "Награда: {amount} {currency} на баланс магазина.": {
-  "en": "Reward: {amount} {currency} in store credit.",
-  "uk": "Винагорода: {amount} {currency} на баланс магазину."
- },
- "Награду определяет сервер. Повтор запроса возвращает тот же результат.": {
-  "en": "The server determines the reward. Retrying returns the same result.",
-  "uk": "Винагороду визначає сервер. Повторний запит повертає той самий результат."
- },
- "Название подписки №{id}": {
-  "en": "Name of subscription #{id}",
-  "uk": "Назва підписки №{id}"
- },
- "Найти": {
-  "en": "Search",
-  "uk": ""
- },
- "Найти раздел": {
-  "en": "Find a section",
-  "uk": ""
- },
- "Найти раздел…": {
-  "en": "Find a section…",
-  "uk": ""
- },
- "Настройка магазина": {
-  "en": "Shop setup",
-  "uk": ""
- },
- "Начисления": {
-  "en": "Rewards",
-  "uk": ""
- },
- "Начисления появляются после выдачи подписки. Условия фиксируются при заказе; возврат отменяет комиссию. Покупки партнёра самому себе не учитываются.": {
-  "en": "Commissions are credited after the subscription is issued. The terms are fixed when the order is placed. Refunds reverse the commission. Your own purchases do not earn commission.",
-  "uk": "Комісію нараховують після надання підписки. Умови фіксуються під час замовлення. Повернення коштів скасовує комісію. Власні покупки партнера не враховуються."
- },
- "Начислено": {
-  "en": "Credited",
-  "uk": "Нараховано"
- },
- "Начислено {amount} {currency}.": {
-  "en": "Credited {amount} {currency}.",
-  "uk": "Нараховано {amount} {currency}."
- },
- "Не получилось сохранить оценку": {
-  "en": "Could not save your rating",
-  "uk": "Не вдалося зберегти оцінку"
- },
- "Не удалось выгрузить данные": {
-  "en": "Could not export your data",
-  "uk": "Не вдалося експортувати ваші дані"
- },
- "Не удалось загрузить партнёрский кабинет.": {
-  "en": "Could not load the partner dashboard.",
-  "uk": "Не вдалося завантажити партнерський кабінет."
- },
- "Не удалось загрузить раздел": {
-  "en": "Unable to load this section",
-  "uk": "Не вдалося завантажити розділ"
- },
- "Не удалось загрузить чеки.": {
-  "en": "Could not load receipts.",
-  "uk": "Не вдалося завантажити чеки."
- },
- "Не удалось объединить аккаунты": {
-  "en": "Could not merge the accounts",
-  "uk": ""
- },
- "Не удалось проверить использованный трафик": {
-  "en": "Could not check data usage",
-  "uk": "Не вдалося перевірити використаний трафік"
- },
- "Не удалось проверить объединение": {
-  "en": "Could not validate the merge",
-  "uk": ""
- },
- "Не удалось прочитать файл": {
-  "en": "Could not read the file.",
-  "uk": "Не вдалося прочитати файл."
- },
- "Не удалось создать код объединения": {
-  "en": "Could not create a merge code",
-  "uk": ""
- },
- "Не удалось удалить учётную запись": {
-  "en": "Could not delete the account",
-  "uk": "Не вдалося видалити обліковий запис"
- },
- "Неактивна": {
-  "en": "Inactive",
-  "uk": "Неактивна"
- },
- "Недостаточно средств в кошельке": {
-  "en": "Insufficient wallet funds",
-  "uk": "Недостатньо коштів у гаманці"
- },
- "Неизвестно": {
-  "en": "Unknown",
-  "uk": "Невідомо"
- },
- "Некорректные варианты ответа": {
-  "en": "The selected answers are invalid.",
-  "uk": "Вибрано неприпустимі варіанти відповіді."
- },
- "Нет аккаунта? Зарегистрироваться": {
-  "en": "No account? Sign up",
-  "uk": "Немає акаунта? Зареєструватися"
- },
- "Нет активной подписки": {
-  "en": "No active subscription",
-  "uk": "Немає активної підписки"
- },
- "Нет узлов": {
-  "en": "No nodes",
-  "uk": "Немає вузлів"
- },
- "Новое обращение": {
-  "en": "New support request",
-  "uk": ""
- },
- "Новые условия": {
-  "en": "New terms",
-  "uk": "Нові умови"
- },
- "Новый лимит меньше уже использованного трафика": {
-  "en": "The new allowance is lower than the data already used",
-  "uk": "Новий ліміт менший за вже використаний трафік"
- },
- "Номер выплаты": {
-  "en": "Payout reference",
-  "uk": "Номер виплати"
- },
- "Нужна действующая подписка с конечным сроком": {
-  "en": "An active subscription with an end date is required",
-  "uk": "Потрібна активна підписка з датою завершення"
- },
- "Обезличенный граф реферальной сети": {
-  "en": "Anonymous referral network graph",
-  "uk": "Знеособлений граф реферальної мережі"
- },
- "Обзор": {
-  "en": "Overview",
-  "uk": "Огляд"
- },
- "Обновить данные": {
-  "en": "Reload data",
-  "uk": ""
- },
- "Обновить результаты": {
-  "en": "Refresh results",
-  "uk": "Оновити результати"
- },
- "Обновить статус заказов": {
-  "en": "Refresh order status",
-  "uk": "Оновити статус замовлень"
- },
- "Обращение объединено с #{id}. Вернитесь к списку и откройте итоговое обращение.": {
-  "en": "This ticket was merged into #{id}. Return to the list and open that ticket.",
-  "uk": "Це звернення об’єднано зі зверненням №{id}. Поверніться до списку та відкрийте його."
- },
- "Обращения клиентов": {
-  "en": "Customer requests",
-  "uk": ""
- },
- "Обслуживание": {
-  "en": "Maintenance",
-  "uk": ""
- },
- "Объединение аккаунтов": {
-  "en": "Merge accounts",
-  "uk": ""
- },
- "Объединение пока невозможно. Устраните перечисленные конфликты.": {
-  "en": "The accounts cannot be merged yet. Resolve the listed conflicts first.",
-  "uk": ""
- },
- "Объединить аккаунты": {
-  "en": "Merge accounts",
-  "uk": ""
- },
- "Одна подписка для нескольких телефонов и компьютеров.": {
-  "en": "One subscription for several phones and computers.",
-  "uk": "Одна підписка для кількох телефонів і комп’ютерів."
- },
- "Одноразовый код": {
-  "en": "One-time code",
-  "uk": ""
- },
- "Одобрена": {
-  "en": "Approved",
-  "uk": "Схвалено"
- },
- "Ожидает выдачи": {
-  "en": "Awaiting access",
-  "uk": ""
- },
- "Ожидает обработки": {
-  "en": "Queued",
-  "uk": "Очікує на обробку"
- },
- "Ожидает оплаты или выдачи": {
-  "en": "Awaiting payment or activation",
-  "uk": "Очікує на оплату або активацію"
- },
- "Ожидает ответа поддержки": {
-  "en": "Waiting for support",
-  "uk": "Очікує відповіді підтримки"
- },
- "Онлайн": {
-  "en": "Online",
-  "uk": "Онлайн"
- },
- "Операции кошелька": {
-  "en": "Wallet transactions",
-  "uk": ""
- },
- "Операция отклонена системой защиты": {
-  "en": "The security check declined this order",
-  "uk": "Система захисту відхилила замовлення"
- },
- "Оплата с кошелька. Срок подписки сохраняется. При смене тарифа оплачивается разница за оставшиеся дни; снижение стоимости не зачисляет деньги на баланс.": {
-  "en": "Pay from your wallet. Your subscription end date stays the same. You pay the difference for the remaining days. Switching to a cheaper plan does not add money to your wallet.",
-  "uk": "Оплата з гаманця. Дата завершення підписки залишається тією самою. Ви сплачуєте різницю за решту днів. Перехід на дешевший тариф не поповнює баланс."
- },
- "Оплатить": {
-  "en": "Pay",
-  "uk": "Оплатити"
- },
- "Оплачено с баланса": {
-  "en": "Paid from balance",
-  "uk": "Сплачено з балансу"
- },
- "Опрос ещё не начался, завершён или достиг лимита": {
-  "en": "This survey has not started yet, has ended, or has reached its response limit.",
-  "uk": "Опитування ще не почалося, уже завершилося або досягло ліміту відповідей."
- },
- "Опрос не найден": {
-  "en": "Survey not found.",
-  "uk": "Опитування не знайдено."
- },
- "Опросы": {
-  "en": "Surveys",
-  "uk": "Опитування"
- },
- "Опубликованных акций пока нет.": {
-  "en": "There are no published promotions yet.",
-  "uk": "Опублікованих акцій поки немає."
- },
- "Опубликованных опросов пока нет.": {
-  "en": "There are no published surveys yet.",
-  "uk": "Опублікованих опитувань поки немає."
- },
- "Основной аккаунт": {
-  "en": "Primary account",
-  "uk": ""
- },
- "Ответ в обращение #{id}": {
-  "en": "Reply to ticket #{id}",
-  "uk": "Відповідь на звернення №{id}"
- },
- "Ответ поддержки": {
-  "en": "Support reply",
-  "uk": ""
- },
- "Ответ получен": {
-  "en": "Reply received",
-  "uk": "Відповідь отримано"
- },
- "Ответ принят.": {
-  "en": "Response received.",
-  "uk": "Відповідь прийнято."
- },
- "Ответы отправляются один раз. Условия участия и награда указаны в карточке.": {
-  "en": "You can submit your answers once. Each survey lists its eligibility requirements and reward.",
-  "uk": "Відповіді можна надіслати один раз. Умови участі та винагороду зазначено в картці опитування."
- },
- "Ответьте на каждый вопрос": {
-  "en": "Answer every question",
-  "uk": "Дайте відповідь на кожне запитання"
- },
- "Отклонена": {
-  "en": "Rejected",
-  "uk": "Відхилено"
- },
- "Отключён": {
-  "en": "Disabled",
-  "uk": "Вимкнено"
- },
- "Откройте VPN-клиент на ТВ, добавьте подписку по ссылке или QR и активируйте профиль.": {
-  "en": "Open the VPN client on your TV, add the subscription via link or QR, then activate the profile.",
-  "uk": "Відкрийте VPN-клієнт на ТБ, додайте підписку за посиланням або QR і активуйте профіль."
- },
- "Открытые": {
-  "en": "Open",
-  "uk": ""
- },
- "Открыть": {
-  "en": "Open",
-  "uk": "Відкрити"
- },
- "Открыть переписку": {
-  "en": "Open conversation",
-  "uk": ""
- },
- "Открыть чек": {
-  "en": "Open receipt",
-  "uk": "Відкрити чек"
- },
- "Отмена": {
-  "en": "Cancel",
-  "uk": "Скасувати"
- },
- "Отменено возвратом": {
-  "en": "Reversed by refund",
-  "uk": "Скасовано через повернення коштів"
- },
- "Отправить": {
-  "en": "Send",
-  "uk": ""
- },
- "Отправить ответ": {
-  "en": "Send reply",
-  "uk": ""
- },
- "Отправить ответы": {
-  "en": "Submit answers",
-  "uk": "Надіслати відповіді"
- },
- "Отправить сообщение": {
-  "en": "Send message",
-  "uk": "Надіслати повідомлення"
- },
- "Отправка…": {
-  "en": "Submitting…",
-  "uk": "Надсилання…"
- },
- "Офлайн": {
-  "en": "Offline",
-  "uk": "Офлайн"
- },
- "Оцените ответ по обращению #{id}": {
-  "en": "Rate the reply to ticket #{id}",
-  "uk": "Оцініть відповідь на звернення №{id}"
- },
- "Оценка {score} из {max}": {
-  "en": "Rating {score} out of {max}",
-  "uk": "Оцінка {score} з {max}"
- },
- "Ошибка": {
-  "en": "Error",
-  "uk": "Помилка"
- },
- "Ошибка выдачи": {
-  "en": "Access delivery failed",
-  "uk": ""
- },
- "Пакет трафика недоступен": {
-  "en": "This data package is unavailable",
-  "uk": "Цей пакет трафіку недоступний"
- },
- "Панель вернула некорректный трафик": {
-  "en": "The panel reported invalid data usage",
-  "uk": "Панель надала некоректні дані про використаний трафік"
- },
- "Панель не вернула использованный трафик": {
-  "en": "The panel did not report data usage",
-  "uk": "Панель не надала даних про використаний трафік"
- },
- "Пароль": {
-  "en": "Password",
-  "uk": "Пароль"
- },
- "Партнёрская ссылка": {
-  "en": "Partner link",
-  "uk": "Партнерське посилання"
- },
- "Партнёрский кабинет": {
-  "en": "Partner dashboard",
-  "uk": "Партнерський кабінет"
- },
- "Партнёрский кабинет не подключён. Обратитесь к оператору магазина.": {
-  "en": "Your partner dashboard is not enabled. Contact the shop operator.",
-  "uk": "Партнерський кабінет не підключено. Зверніться до оператора магазину."
- },
- "Перейти к пробному периоду": {
-  "en": "View free trial",
-  "uk": "Перейти до пробного періоду"
- },
- "Переписка по обращению {id}": {
-  "en": "Conversation for ticket {id}",
-  "uk": "Листування за зверненням {id}"
- },
- "Платформа": {
-  "en": "Platform",
-  "uk": "Платформа"
- },
- "Платёж создан": {
-  "en": "Payment created",
-  "uk": "Платіж створено"
- },
- "Платёжные агенты": {
-  "en": "Payment agents",
-  "uk": ""
- },
- "Победителей: не более {count}. Награда каждому: {amount} {currency}. После окончания оператор проведёт один розыгрыш среди доступных аккаунтов.": {
-  "en": "Up to {count} winners. Each receives {amount} {currency}. After entries close, the operator holds one draw among eligible accounts.",
-  "uk": "Переможців: до {count}. Винагорода кожному: {amount} {currency}. Після завершення оператор проведе один розіграш серед учасників, які відповідають умовам."
- },
- "Повтор обработки ожидается": {
-  "en": "Awaiting another processing attempt",
-  "uk": "Очікується повторна обробка"
- },
- "Повторить загрузку": {
-  "en": "Retry",
-  "uk": "Повторити завантаження"
- },
- "Подарить подписку": {
-  "en": "Give a subscription",
-  "uk": ""
- },
- "Подарки": {
-  "en": "Gifts",
-  "uk": ""
- },
- "Подарочный код": {
-  "en": "Gift code",
-  "uk": ""
- },
- "Поддержка": {
-  "en": "Support",
-  "uk": "Підтримка"
- },
- "Подключение": {
-  "en": "Connection",
-  "uk": "Підключення"
- },
- "Подключите телефон и ноутбук по одной подписке.": {
-  "en": "Connect your phone and laptop with one subscription.",
-  "uk": "Підключіть телефон і ноутбук за однією підпискою."
- },
- "Подключитесь": {
-  "en": "Connect",
-  "uk": "Підключіться"
- },
- "Подписка": {
-  "en": "Subscription",
-  "uk": "Підписка"
- },
- "Подписка и балансы вашего аккаунта": {
-  "en": "Your subscription and balances",
-  "uk": "Підписка та баланси вашого акаунта"
- },
- "Подписка не найдена": {
-  "en": "Subscription not found",
-  "uk": "Підписку не знайдено"
- },
- "Подписка уже истекла": {
-  "en": "Your subscription has expired",
-  "uk": "Термін підписки минув"
- },
- "Подтвердить с кошелька": {
-  "en": "Confirm wallet payment",
-  "uk": "Підтвердити оплату з гаманця"
- },
- "Показать": {
-  "en": "Show",
-  "uk": ""
- },
- "Показать ещё": {
-  "en": "Show more",
-  "uk": "Показати ще"
- },
- "Показать план переноса": {
-  "en": "Show transfer plan",
-  "uk": ""
- },
- "Получить результат колеса": {
-  "en": "Spin the prize wheel",
-  "uk": "Крутити колесо призів"
- },
- "Пользователи VPN": {
-  "en": "VPN users",
-  "uk": ""
- },
- "Пользовательский раздел": {
-  "en": "Custom section",
-  "uk": "Користувацький розділ"
- },
- "Пополнить": {
-  "en": "Top up",
-  "uk": ""
- },
- "Порекомендуете нас другу?": {
-  "en": "Would you recommend us to a friend?",
-  "uk": "Чи порекомендуєте ви нас другу?"
- },
- "Последние начисления": {
-  "en": "Recent commissions",
-  "uk": "Останні нарахування"
- },
- "Последний ответ поддержки": {
-  "en": "Latest support reply",
-  "uk": ""
- },
- "Приложения": {
-  "en": "Apps",
-  "uk": "Застосунки"
- },
- "Применяется": {
-  "en": "Applying",
-  "uk": "Застосовується"
- },
- "Пробный период": {
-  "en": "Trial",
-  "uk": "Пробний період"
- },
- "Пробный период активирован": {
-  "en": "Trial activated",
-  "uk": "Пробний період активовано"
- },
- "Пробный период недоступен при действующей подписке": {
-  "en": "The free trial is unavailable while you have an active subscription.",
-  "uk": "Пробний період недоступний, поки у вас діє підписка."
- },
- "Пробный период уже использован": {
-  "en": "You have already used your free trial.",
-  "uk": "Ви вже використали пробний період."
- },
- "Провайдер оплаты": {
-  "en": "Payment provider",
-  "uk": "Провайдер оплати"
- },
- "Проверьте подключение до покупки подписки.": {
-  "en": "Try the connection before buying a subscription.",
-  "uk": "Перевірте підключення перед покупкою підписки."
- },
- "Продажи временно отключены": {
-  "en": "Purchases are temporarily unavailable",
-  "uk": "Покупки тимчасово недоступні"
- },
- "Промокод": {
-  "en": "Promo code",
-  "uk": "Промокод"
- },
- "Прочитано": {
-  "en": "Mark as read",
-  "uk": ""
- },
- "Разделы кабинета": {
-  "en": "Account sections",
-  "uk": "Розділи кабінету"
- },
- "Рассчитать доплату": {
-  "en": "Calculate additional charge",
-  "uk": "Розрахувати доплату"
- },
- "Расчёт действителен до {time}. При потере ответа повторите этот заказ.": {
-  "en": "This quote is valid until {time}. If you lose the response, retry this order.",
-  "uk": "Розрахунок дійсний до {time}. Якщо відповідь втрачено, повторіть це замовлення."
- },
- "Расчёт истёк; запросите новый": {
-  "en": "This quote expired. Request a new one.",
-  "uk": "Термін розрахунку минув. Запитайте новий."
- },
- "Расчёт не найден": {
-  "en": "Quote not found",
-  "uk": "Розрахунок не знайдено"
- },
- "Регистрация": {
-  "en": "Sign up",
-  "uk": "Реєстрація"
- },
- "Резервные копии": {
-  "en": "Backups",
-  "uk": ""
- },
- "Результаты": {
-  "en": "Results",
-  "uk": "Результати"
- },
- "Результаты опроса": {
-  "en": "Survey results",
-  "uk": "Результати опитування"
- },
- "Реквизиты": {
-  "en": "Payment details",
-  "uk": "Реквізити"
- },
- "Реферальная программа": {
-  "en": "Referral program",
-  "uk": "Реферальна програма"
- },
- "Реферальный баланс": {
-  "en": "Referral balance",
-  "uk": "Реферальний баланс"
- },
- "Решено": {
-  "en": "Resolved",
-  "uk": ""
- },
- "Решённые": {
-  "en": "Resolved",
-  "uk": ""
- },
- "Розыгрыш завершён": {
-  "en": "Draw complete",
-  "uk": "Розіграш завершено"
- },
- "Роли и администраторы": {
-  "en": "Roles and administrators",
-  "uk": ""
- },
- "С баланса": {
-  "en": "Pay from balance",
-  "uk": "З балансу"
- },
- "Самая низкая цена за день": {
-  "en": "Lowest price per day",
-  "uk": "Найнижча ціна за день"
- },
- "Серверы": {
-  "en": "Servers",
-  "uk": "Сервери"
- },
- "Сервис временно недоступен": {
-  "en": "Service temporarily unavailable",
-  "uk": ""
- },
- "Сканируйте в VPN-клиенте": {
-  "en": "Scan with your VPN app",
-  "uk": "Відскануйте у VPN-клієнті"
- },
- "Скачать": {
-  "en": "Download",
-  "uk": "Завантажити"
- },
- "Скачать мои данные": {
-  "en": "Download my data",
-  "uk": "Завантажити мої дані"
- },
- "Скачать по ссылке": {
-  "en": "Download from link",
-  "uk": "Завантажити за посиланням"
- },
- "Скачать подписку": {
-  "en": "Download subscription",
-  "uk": "Завантажити підписку"
- },
- "Скопировано": {
-  "en": "Copied",
-  "uk": "Скопійовано"
- },
- "Скопировать код": {
-  "en": "Copy code",
-  "uk": ""
- },
- "Скопировать ссылку приглашения": {
-  "en": "Copy referral link",
-  "uk": ""
- },
- "Скопируйте ссылку или отсканируйте QR-код, затем импортируйте профиль из буфера обмена.": {
-  "en": "Copy the link or scan the QR code, then import the profile from the clipboard.",
-  "uk": "Скопіюйте посилання або відскануйте QR-код, а потім імпортуйте профіль із буфера обміну."
- },
- "Скоро": {
-  "en": "Coming soon",
-  "uk": "Незабаром"
- },
- "Скоро начнётся": {
-  "en": "Starts soon",
-  "uk": "Скоро почнеться"
- },
- "Смена тарифа и дополнительный трафик": {
-  "en": "Change plan or add data",
-  "uk": "Зміна тарифу й додатковий трафік"
- },
- "Сменить язык": {
-  "en": "Change language",
-  "uk": "Змінити мову"
- },
- "Сначала отключите лишние устройства": {
-  "en": "Disconnect extra devices first",
-  "uk": "Спочатку відключіть зайві пристрої"
- },
- "Сначала подтвердите email": {
-  "en": "Verify your email before entering.",
-  "uk": "Підтвердьте електронну адресу, щоб взяти участь."
- },
- "Сначала пополните кошелёк.": {
-  "en": "Top up your wallet first.",
-  "uk": "Спочатку поповніть гаманець."
- },
- "Сначала создайте код в аккаунте, данные которого нужно перенести. Затем войдите в основной аккаунт, вставьте код и проверьте план переноса. Запись выполняется только после подтверждения обеих сторон.": {
-  "en": "First create a code in the account whose data you want to transfer. Then sign in to the primary account, paste the code, and review the transfer plan. Nothing is written until both sides are confirmed.",
-  "uk": ""
- },
- "Соберите тариф: устройства, трафик и срок": {
-  "en": "Build a plan: devices, traffic and duration",
-  "uk": "Зберіть тариф: пристрої, трафік і термін"
- },
- "События безопасности": {
-  "en": "Security events",
-  "uk": ""
- },
- "Создайте обращение в службу поддержки": {
-  "en": "Create a support request",
-  "uk": "Створіть звернення до служби підтримки"
- },
- "Создать аккаунт": {
-  "en": "Create account",
-  "uk": "Створити акаунт"
- },
- "Создать одноразовый код": {
-  "en": "Create one-time code",
-  "uk": ""
- },
- "Создать тикет": {
-  "en": "Create ticket",
-  "uk": "Створити тікет"
- },
- "Сообщение": {
-  "en": "Message",
-  "uk": "Повідомлення"
- },
- "Сообщение отправлено": {
-  "en": "Message sent",
-  "uk": "Повідомлення надіслано"
- },
- "Состояние": {
-  "en": "Status",
-  "uk": "Стан"
- },
- "Сохранить": {
-  "en": "Save",
-  "uk": "Зберегти"
- },
- "Сохранить название": {
-  "en": "Save name",
-  "uk": "Зберегти назву"
- },
- "Спасибо за оценку!": {
-  "en": "Thank you for your rating!",
-  "uk": "Дякуємо за оцінку!"
- },
- "Способ оплаты": {
-  "en": "Payment method",
-  "uk": ""
- },
- "Способы входа": {
-  "en": "Sign-in methods",
-  "uk": ""
- },
- "Способы входа, почта и имя будут стёрты, подписка в VPN отключена, войти снова будет нельзя. Платежи остаются в учёте магазина без ваших данных. Пока подписка действует или покупка не завершена, удаление не выполнится.": {
-  "en": "Your sign-in methods, email and name will be erased, your VPN subscription will be disconnected and you will lose access to this account. The shop keeps payment records without your personal details. You can delete the account once your subscription has expired and all purchases are complete.",
-  "uk": "Способи входу, електронну адресу та ім’я буде стерто, підписку на VPN буде вимкнено. Ви втратите доступ до облікового запису. Магазин зберігатиме записи про платежі без ваших особистих даних. Видалення доступне після завершення підписки й усіх покупок."
- },
- "Сравнение тарифов": {
-  "en": "Plan comparison",
-  "uk": "Порівняння тарифів"
- },
- "Сравнить тарифы": {
-  "en": "Compare plans",
-  "uk": "Порівняти тарифи"
- },
- "Срок": {
-  "en": "Duration",
-  "uk": "Термін"
- },
- "Срок не назначен": {
-  "en": "No end date set",
-  "uk": "Дату завершення не встановлено"
- },
- "Срок, дни": {
-  "en": "Duration, days",
-  "uk": "Строк, дні"
- },
- "Ссылка личная: не публикуйте её — по ней подключаются ваши устройства.": {
-  "en": "Keep this link private. Your devices use it to connect.",
-  "uk": "Зберігайте це посилання в таємниці. Ваші пристрої використовують його для підключення."
- },
- "Ссылка подписки": {
-  "en": "Subscription link",
-  "uk": "Посилання підписки"
- },
- "Ссылка подписки и инструкции по устройствам": {
-  "en": "Subscription link and device guides",
-  "uk": "Посилання підписки та інструкції для пристроїв"
- },
- "Ссылка подписки пока недоступна": {
-  "en": "Subscription link is not available yet",
-  "uk": "Посилання підписки поки недоступне"
- },
- "Ставка": {
-  "en": "Rate",
-  "uk": "Ставка"
- },
- "Статус": {
-  "en": "Status",
-  "uk": "Статус"
- },
- "Статус узлов без адресов и служебных данных": {
-  "en": "Node status without addresses or internal data",
-  "uk": "Статус вузлів без адрес і службових даних"
- },
- "Сумма": {
-  "en": "Amount",
-  "uk": "Сума"
- },
- "Сумма пополнения": {
-  "en": "Top-up amount",
-  "uk": ""
- },
- "Тариф": {
-  "en": "Plan",
-  "uk": "Тариф"
- },
- "Тариф недоступен": {
-  "en": "This plan is unavailable",
-  "uk": "Цей тариф недоступний"
- },
- "Тариф №{id}": {
-  "en": "Plan #{id}",
-  "uk": "Тариф №{id}"
- },
- "Тарифы": {
-  "en": "Plans",
-  "uk": "Тарифи"
- },
- "Текстовых ответов: {count}. Тексты доступны только оператору.": {
-  "en": "Text responses: {count}. Only the operator can read them.",
-  "uk": "Текстових відповідей: {count}. Їх може прочитати лише оператор."
- },
- "Текущий пароль исходного аккаунта": {
-  "en": "Current source-account password",
-  "uk": ""
- },
- "Текущий пароль основного аккаунта": {
-  "en": "Current primary-account password",
-  "uk": ""
- },
- "Тема": {
-  "en": "Subject",
-  "uk": "Тема"
- },
- "Тикет создан": {
-  "en": "Ticket created",
-  "uk": "Тікет створено"
- },
- "Трафик": {
-  "en": "Traffic",
-  "uk": "Трафік"
- },
- "Трафик, ГБ": {
-  "en": "Traffic, GB",
-  "uk": "Трафік, ГБ"
- },
- "У подписки безлимитный трафик": {
-  "en": "Your subscription already includes unlimited data",
-  "uk": "Ваша підписка вже має необмежений трафік"
- },
- "Убрать из сообщения": {
-  "en": "Remove from message",
-  "uk": "Прибрати з повідомлення"
- },
- "Уведомления": {
-  "en": "Notifications",
-  "uk": ""
- },
- "Удалите лишние файлы: к сообщению можно прикрепить до трёх вложений": {
-  "en": "Remove extra files. A message can have up to three attachments.",
-  "uk": "Видаліть зайві файли. До повідомлення можна прикріпити щонайбільше три вкладення."
- },
- "Удалить навсегда": {
-  "en": "Delete permanently",
-  "uk": "Видалити назавжди"
- },
- "Удалить учётную запись": {
-  "en": "Delete account",
-  "uk": "Видалити обліковий запис"
- },
- "Удаляем…": {
-  "en": "Deleting…",
-  "uk": "Видаляємо…"
- },
- "Уже есть аккаунт? Войти": {
-  "en": "Already have an account? Sign in",
-  "uk": "Вже є акаунт? Увійти"
- },
- "Укажите название": {
-  "en": "Enter a name",
-  "uk": "Вкажіть назву"
- },
- "Управляйте подпиской, тарифами и подключением": {
-  "en": "Manage your subscription, plans and connection",
-  "uk": "Керуйте підпискою, тарифами та підключенням"
- },
- "Уровень": {
-  "en": "Level",
-  "uk": "Рівень"
- },
- "Условия": {
-  "en": "Requirements",
-  "uk": "Умови"
- },
- "Условия подписки изменились; запросите новый расчёт": {
-  "en": "Your subscription terms changed. Request a new quote.",
-  "uk": "Умови підписки змінилися. Запитайте новий розрахунок."
- },
- "Установите клиент для Linux, импортируйте ссылку подписки через конфиг или URI.": {
-  "en": "Install a Linux VPN client and import the subscription URL via config or URI.",
-  "uk": "Встановіть клієнт для Linux, імпортуйте посилання підписки через конфіг або URI."
- },
- "Установите клиент для Windows, импортируйте ссылку подписки и включите соединение.": {
-  "en": "Install a Windows VPN client, import the subscription URL, then enable the connection.",
-  "uk": "Встановіть клієнт для Windows, імпортуйте посилання підписки та увімкніть з'єднання."
- },
- "Установите клиент для macOS, импортируйте ссылку подписки и подключитесь.": {
-  "en": "Install a macOS VPN client, import the subscription URL, then connect.",
-  "uk": "Встановіть клієнт для macOS, імпортуйте посилання підписки та підключіться."
- },
- "Установите приложение": {
-  "en": "Install the app",
-  "uk": "Установіть застосунок"
- },
- "Установите совместимый VPN-клиент из App Store, импортируйте ссылку подписки и подключитесь.": {
-  "en": "Install a compatible VPN client from the App Store, import the subscription URL, then connect.",
-  "uk": "Встановіть сумісний VPN-клієнт з App Store, імпортуйте посилання підписки та підключіться."
- },
- "Установите совместимый VPN-клиент, импортируйте ссылку подписки и подключитесь.": {
-  "en": "Install a compatible VPN client, import the subscription URL, then connect.",
-  "uk": "Встановіть сумісний VPN-клієнт, імпортуйте посилання підписки та підключіться."
- },
- "Устройства": {
-  "en": "Devices",
-  "uk": "Пристрої"
- },
- "Участвовать бесплатно": {
-  "en": "Enter for free",
-  "uk": "Взяти участь безкоштовно"
- },
- "Участие бесплатно, один раз на аккаунт. Награда зачисляется на внутренний баланс магазина. Для участия подтвердите email.": {
-  "en": "Entry is free and limited to once per account. Rewards are credited to your store balance. Verify your email to enter.",
-  "uk": "Участь безкоштовна, один раз на обліковий запис. Винагороду зараховують на баланс магазину. Для участі підтвердьте електронну пошту."
- },
- "Участие завершено": {
-  "en": "Entries closed",
-  "uk": "Участь завершено"
- },
- "Участие недоступно": {
-  "en": "Ineligible",
-  "uk": "Участь недоступна"
- },
- "Участие открыто": {
-  "en": "Open for entries",
-  "uk": "Участь відкрита"
- },
- "Участник": {
-  "en": "Member",
-  "uk": "Учасник"
- },
- "Участники обезличены. Число показанных приглашений:": {
-  "en": "Members are anonymous. Invitations shown:",
-  "uk": "Учасників знеособлено. Кількість показаних запрошень:"
- },
- "Файл JSON со всем, что магазин хранит о вас: профиль и способы входа, подписки, платежи, обращения в поддержку, участие в розыгрышах и опросах.": {
-  "en": "The JSON file includes your profile, sign-in methods, subscriptions, payments, support requests, giveaways and surveys.",
-  "uk": "У файлі JSON зібрано ваш профіль і способи входу, підписки, платежі, звернення до підтримки, відомості про участь у розіграшах і опитуваннях."
- },
- "Файл должен быть не более 2 МБ": {
-  "en": "Files must be 2 MB or smaller.",
-  "uk": "Розмір файлу має бути не більше 2 МБ."
- },
- "Файл с вашими данными сохранён": {
-  "en": "Your data file has been saved",
-  "uk": "Файл із вашими даними збережено"
- },
- "Функции и модули": {
-  "en": "Features and modules",
-  "uk": ""
- },
- "Цена за срок": {
-  "en": "Price for the term",
-  "uk": "Ціна за строк"
- },
- "Цены указаны до применения промокода.": {
-  "en": "Prices are shown before promo codes.",
-  "uk": "Ціни вказано до застосування промокоду."
- },
- "Чеки": {
-  "en": "Receipts",
-  "uk": "Чеки"
- },
- "Чеков пока нет.": {
-  "en": "No receipts yet.",
-  "uk": "Чеків поки немає."
- },
- "Чтобы удалить учётную запись, впишите слово": {
-  "en": "To delete your account, type",
-  "uk": "Щоб видалити обліковий запис, введіть слово"
- },
- "Шаги подключения": {
-  "en": "Connection steps",
-  "uk": "Кроки підключення"
- },
- "Электронная почта": {
-  "en": "Email",
-  "uk": "Електронна пошта"
- },
- "Эти условия уже применены": {
-  "en": "These terms already apply",
-  "uk": "Ці умови вже діють"
- },
- "Я проверил план и подтверждаю необратимый перенос данных в текущий аккаунт.": {
-  "en": "I reviewed the plan and confirm the irreversible transfer into the current account.",
-  "uk": ""
- },
- "Язык": {
-  "en": "Language",
-  "uk": "Мова"
- },
- "возврат": {
-  "en": "refund",
-  "uk": "повернення"
- },
- "действующая подписка": {
-  "en": "active subscription",
-  "uk": "чинна підписка"
- },
- "дней": {
-  "en": "days",
-  "uk": "днів"
- },
- "дней бесплатно": {
-  "en": "free days",
-  "uk": "днів безкоштовно"
- },
- "до": {
-  "en": "until",
-  "uk": "до"
- },
- "или": {
-  "en": "or",
-  "uk": "або"
- },
- "начислено {amount} {currency}": {
-  "en": "credited {amount} {currency}",
-  "uk": "нараховано {amount} {currency}"
- },
- "нужна действующая подписка": {
-  "en": "active subscription required",
-  "uk": "потрібна чинна підписка"
- },
- "оплата": {
-  "en": "payment",
-  "uk": "оплата"
- },
- "ответов": {
-  "en": "responses",
-  "uk": "відповідей"
- },
- "подтверждённый email": {
-  "en": "verified email",
-  "uk": "підтверджена електронна пошта"
- },
- "устройств": {
-  "en": "devices",
-  "uk": "пристроїв"
- },
- "устройства": {
-  "en": "devices",
-  "uk": "пристрої"
- },
- "устройство": {
-  "en": "device",
-  "uk": "пристрій"
- },
- "чек отправлен на почту": {
-  "en": "receipt sent by email",
-  "uk": "чек надіслано електронною поштою"
- }
+  "generated_at": "2026-08-16T00:00:00+00:00",
+  "source_locale": "ru",
+  "target_locales": [
+    "en",
+    "uk"
+  ],
+  "source": "apps/user-cabinet/src/i18n.tsx",
+  "description": "Operational copy of validated Lusi Cabinet locale strings. Update through the user-cabinet localization workflow; do not treat as legal-consent evidence.",
+  "strings": [
+    {
+      "ru": "Русский",
+      "en": "Russian",
+      "uk": "Російська"
+    },
+    {
+      "ru": "Українська",
+      "en": "Ukrainian",
+      "uk": "Українська"
+    },
+    {
+      "ru": "English",
+      "en": "English",
+      "uk": "Англійська"
+    },
+    {
+      "ru": "Язык интерфейса",
+      "en": "Interface language",
+      "uk": "Мова інтерфейсу"
+    },
+    {
+      "ru": "Выберите язык",
+      "en": "Choose a language",
+      "uk": "Оберіть мову"
+    },
+    {
+      "ru": "Язык: Русский",
+      "en": "Language: Russian",
+      "uk": "Мова: Російська"
+    },
+    {
+      "ru": "Язык: English",
+      "en": "Language: English",
+      "uk": "Мова: Англійська"
+    },
+    {
+      "ru": "Язык: Українська",
+      "en": "Language: Ukrainian",
+      "uk": "Мова: Українська"
+    },
+    {
+      "ru": "Открыть выбор языка",
+      "en": "Open language selector",
+      "uk": "Відкрити вибір мови"
+    },
+    {
+      "ru": "Закрыть выбор языка",
+      "en": "Close language selector",
+      "uk": "Закрити вибір мови"
+    },
+    {
+      "ru": "Кабинет Lusi",
+      "en": "Lusi account",
+      "uk": "Кабінет Lusi"
+    },
+    {
+      "ru": "Мини-приложение Lusi",
+      "en": "Lusi mini app",
+      "uk": "Мінізастосунок Lusi"
+    },
+    {
+      "ru": "Подписка и привилегии в одном месте",
+      "en": "Subscription and privileges in one place",
+      "uk": "Підписка та привілеї в одному місці"
+    },
+    {
+      "ru": "Безопасный вход",
+      "en": "Secure sign-in",
+      "uk": "Безпечний вхід"
+    },
+    {
+      "ru": "Загрузка…",
+      "en": "Loading…",
+      "uk": "Завантаження…"
+    },
+    {
+      "ru": "Обновить данные",
+      "en": "Refresh data",
+      "uk": "Оновити дані"
+    },
+    {
+      "ru": "Главная",
+      "en": "Home",
+      "uk": "Головна"
+    },
+    {
+      "ru": "Подписка",
+      "en": "Subscription",
+      "uk": "Підписка"
+    },
+    {
+      "ru": "Конфиги",
+      "en": "Configs",
+      "uk": "Конфіги"
+    },
+    {
+      "ru": "Устройства",
+      "en": "Devices",
+      "uk": "Пристрої"
+    },
+    {
+      "ru": "Профиль",
+      "en": "Profile",
+      "uk": "Профіль"
+    },
+    {
+      "ru": "Ошибка загрузки",
+      "en": "Loading error",
+      "uk": "Помилка завантаження"
+    },
+    {
+      "ru": "Повторить",
+      "en": "Try again",
+      "uk": "Спробувати ще раз"
+    },
+    {
+      "ru": "Обновить",
+      "en": "Refresh",
+      "uk": "Оновити"
+    },
+    {
+      "ru": "Подтвердить",
+      "en": "Confirm",
+      "uk": "Підтвердити"
+    },
+    {
+      "ru": "Назад",
+      "en": "Back",
+      "uk": "Назад"
+    },
+    {
+      "ru": "Далее",
+      "en": "Next",
+      "uk": "Далі"
+    },
+    {
+      "ru": "Закрыть",
+      "en": "Close",
+      "uk": "Закрити"
+    },
+    {
+      "ru": "Скопировать",
+      "en": "Copy",
+      "uk": "Скопіювати"
+    },
+    {
+      "ru": "Скопировано",
+      "en": "Copied",
+      "uk": "Скопійовано"
+    },
+    {
+      "ru": "Скопируйте ссылку вручную:",
+      "en": "Copy the link manually:",
+      "uk": "Скопіюйте посилання вручну:"
+    },
+    {
+      "ru": "Показать ссылку",
+      "en": "Show link",
+      "uk": "Показати посилання"
+    },
+    {
+      "ru": "Скрыть ссылку",
+      "en": "Hide link",
+      "uk": "Сховати посилання"
+    },
+    {
+      "ru": "Данные обновлены",
+      "en": "Data refreshed",
+      "uk": "Дані оновлено"
+    },
+    {
+      "ru": "Не удалось обновить данные",
+      "en": "Could not refresh data",
+      "uk": "Не вдалося оновити дані"
+    },
+    {
+      "ru": "Сессия истекла. Войдите снова.",
+      "en": "Your session has expired. Sign in again.",
+      "uk": "Сесію завершено. Увійдіть знову."
+    },
+    {
+      "ru": "Сессия недействительна. Войдите заново.",
+      "en": "Your session is invalid. Sign in again.",
+      "uk": "Сесія недійсна. Увійдіть знову."
+    },
+    {
+      "ru": "Сессия истекла или была отозвана. Войдите снова.",
+      "en": "Your session has expired or was revoked. Sign in again.",
+      "uk": "Сесію завершено або відкликано. Увійдіть знову."
+    },
+    {
+      "ru": "Не удалось загрузить данные. Проверьте соединение.",
+      "en": "Could not load data. Check your connection.",
+      "uk": "Не вдалося завантажити дані. Перевірте з'єднання."
+    },
+    {
+      "ru": "Не удалось загрузить данные",
+      "en": "Could not load data",
+      "uk": "Не вдалося завантажити дані"
+    },
+    {
+      "ru": "Мини-приложение должно быть открыто внутри MAX.",
+      "en": "The mini app must be opened inside MAX.",
+      "uk": "Мінізастосунок потрібно відкрити в MAX."
+    },
+    {
+      "ru": "Войдите в Lusi, чтобы управлять подпиской",
+      "en": "Sign in to Lusi to manage your subscription",
+      "uk": "Увійдіть до Lusi, щоб керувати підпискою"
+    },
+    {
+      "ru": "Email",
+      "en": "Email",
+      "uk": "Ел. пошта"
+    },
+    {
+      "ru": "Пароль",
+      "en": "Password",
+      "uk": "Пароль"
+    },
+    {
+      "ru": "Войти",
+      "en": "Sign in",
+      "uk": "Увійти"
+    },
+    {
+      "ru": "Вход…",
+      "en": "Signing in…",
+      "uk": "Вхід…"
+    },
+    {
+      "ru": "Вход выполнен",
+      "en": "Signed in",
+      "uk": "Вхід виконано"
+    },
+    {
+      "ru": "Вы вошли в кабинет",
+      "en": "You are signed in",
+      "uk": "Ви увійшли до кабінету"
+    },
+    {
+      "ru": "Войдите заново из MAX.",
+      "en": "Sign in again from MAX.",
+      "uk": "Увійдіть знову через MAX."
+    },
+    {
+      "ru": "Подтвердите вход на устройстве",
+      "en": "Confirm sign-in on your device",
+      "uk": "Підтвердіть вхід на пристрої"
+    },
+    {
+      "ru": "Введите код, который видите на экране",
+      "en": "Enter the code shown on your screen",
+      "uk": "Введіть код, який бачите на екрані"
+    },
+    {
+      "ru": "Код устройства",
+      "en": "Device code",
+      "uk": "Код пристрою"
+    },
+    {
+      "ru": "Подтвердить вход",
+      "en": "Confirm sign-in",
+      "uk": "Підтвердити вхід"
+    },
+    {
+      "ru": "Отправить ссылку для входа",
+      "en": "Send a sign-in link",
+      "uk": "Надіслати посилання для входу"
+    },
+    {
+      "ru": "Ссылка отправлена",
+      "en": "Link sent",
+      "uk": "Посилання надіслано"
+    },
+    {
+      "ru": "Мы отправили ссылку на вашу почту",
+      "en": "We sent a link to your email",
+      "uk": "Ми надіслали посилання на вашу пошту"
+    },
+    {
+      "ru": "Не удалось войти",
+      "en": "Could not sign in",
+      "uk": "Не вдалося увійти"
+    },
+    {
+      "ru": "Неверный email или пароль",
+      "en": "Invalid email or password",
+      "uk": "Невірна ел. пошта або пароль"
+    },
+    {
+      "ru": "Выйти",
+      "en": "Sign out",
+      "uk": "Вийти"
+    },
+    {
+      "ru": "Выйти из кабинета",
+      "en": "Sign out of your account",
+      "uk": "Вийти з кабінету"
+    },
+    {
+      "ru": "Вы вышли из кабинета",
+      "en": "You signed out",
+      "uk": "Ви вийшли з кабінету"
+    },
+    {
+      "ru": "Подтвердите выход",
+      "en": "Confirm sign-out",
+      "uk": "Підтвердіть вихід"
+    },
+    {
+      "ru": "Завершить текущую сессию на этом устройстве?",
+      "en": "End the current session on this device?",
+      "uk": "Завершити поточний сеанс на цьому пристрої?"
+    },
+    {
+      "ru": "Сеанс завершён",
+      "en": "Session ended",
+      "uk": "Сеанс завершено"
+    },
+    {
+      "ru": "Сеанс завершён.",
+      "en": "Session ended.",
+      "uk": "Сеанс завершено."
+    },
+    {
+      "ru": "Оформление Lusi",
+      "en": "Lusi checkout",
+      "uk": "Оформлення Lusi"
+    },
+    {
+      "ru": "Lusi · Безопасная оплата",
+      "en": "Lusi · Secure payment",
+      "uk": "Lusi · Безпечна оплата"
+    },
+    {
+      "ru": "Подписка Lusi",
+      "en": "Lusi subscription",
+      "uk": "Підписка Lusi"
+    },
+    {
+      "ru": "Безопасная оплата",
+      "en": "Secure payment",
+      "uk": "Безпечна оплата"
+    },
+    {
+      "ru": "Платёжная сессия",
+      "en": "Payment session",
+      "uk": "Платіжна сесія"
+    },
+    {
+      "ru": "Ссылка для оплаты недействительна",
+      "en": "The payment link is invalid",
+      "uk": "Посилання для оплати недійсне"
+    },
+    {
+      "ru": "Ссылка для оплаты истекла",
+      "en": "The payment link has expired",
+      "uk": "Термін дії посилання для оплати минув"
+    },
+    {
+      "ru": "Ссылка для оплаты недействительна или истекла",
+      "en": "The payment link is invalid or has expired",
+      "uk": "Посилання для оплати недійсне або його термін дії минув"
+    },
+    {
+      "ru": "Вернитесь в кабинет и создайте новый платёж.",
+      "en": "Return to your account and create a new payment.",
+      "uk": "Поверніться до кабінету та створіть новий платіж."
+    },
+    {
+      "ru": "Откройте ссылку на устройстве с доступом в интернет.",
+      "en": "Open the link on a device with internet access.",
+      "uk": "Відкрийте посилання на пристрої з доступом до інтернету."
+    },
+    {
+      "ru": "Открыть Lusi",
+      "en": "Open Lusi",
+      "uk": "Відкрити Lusi"
+    },
+    {
+      "ru": "Перейти в Lusi",
+      "en": "Go to Lusi",
+      "uk": "Перейти до Lusi"
+    },
+    {
+      "ru": "Месячная",
+      "en": "Monthly",
+      "uk": "Щомісячна"
+    },
+    {
+      "ru": "Годовая",
+      "en": "Annual",
+      "uk": "Щорічна"
+    },
+    {
+      "ru": "1 месяц",
+      "en": "1 month",
+      "uk": "1 місяць"
+    },
+    {
+      "ru": "12 месяцев",
+      "en": "12 months",
+      "uk": "12 місяців"
+    },
+    {
+      "ru": "Тариф",
+      "en": "Plan",
+      "uk": "Тариф"
+    },
+    {
+      "ru": "Период",
+      "en": "Period",
+      "uk": "Період"
+    },
+    {
+      "ru": "Итого",
+      "en": "Total",
+      "uk": "Разом"
+    },
+    {
+      "ru": "К оплате",
+      "en": "Total due",
+      "uk": "До сплати"
+    },
+    {
+      "ru": "₽/мес",
+      "en": "₽/month",
+      "uk": "₽/міс"
+    },
+    {
+      "ru": "₽/год",
+      "en": "₽/year",
+      "uk": "₽/рік"
+    },
+    {
+      "ru": "Скидка",
+      "en": "Discount",
+      "uk": "Знижка"
+    },
+    {
+      "ru": "Стоимость подписки",
+      "en": "Subscription price",
+      "uk": "Вартість підписки"
+    },
+    {
+      "ru": "Выбранный период",
+      "en": "Selected period",
+      "uk": "Обраний період"
+    },
+    {
+      "ru": "Промокод",
+      "en": "Promo code",
+      "uk": "Промокод"
+    },
+    {
+      "ru": "Введите промокод",
+      "en": "Enter a promo code",
+      "uk": "Введіть промокод"
+    },
+    {
+      "ru": "Применить",
+      "en": "Apply",
+      "uk": "Застосувати"
+    },
+    {
+      "ru": "Промокод применён",
+      "en": "Promo code applied",
+      "uk": "Промокод застосовано"
+    },
+    {
+      "ru": "Промокод недействителен",
+      "en": "The promo code is invalid",
+      "uk": "Промокод недійсний"
+    },
+    {
+      "ru": "Не удалось применить промокод",
+      "en": "Could not apply the promo code",
+      "uk": "Не вдалося застосувати промокод"
+    },
+    {
+      "ru": "Способ оплаты",
+      "en": "Payment method",
+      "uk": "Спосіб оплати"
+    },
+    {
+      "ru": "Банковская карта",
+      "en": "Bank card",
+      "uk": "Банківська картка"
+    },
+    {
+      "ru": "Карта",
+      "en": "Card",
+      "uk": "Картка"
+    },
+    {
+      "ru": "СБП",
+      "en": "SBP",
+      "uk": "СШП"
+    },
+    {
+      "ru": "Система быстрых платежей",
+      "en": "Faster Payments System",
+      "uk": "Система швидких платежів"
+    },
+    {
+      "ru": "Оплатить картой",
+      "en": "Pay by card",
+      "uk": "Сплатити карткою"
+    },
+    {
+      "ru": "Оплатить через СБП",
+      "en": "Pay with SBP",
+      "uk": "Сплатити через СШП"
+    },
+    {
+      "ru": "Перейти к оплате",
+      "en": "Proceed to payment",
+      "uk": "Перейти до оплати"
+    },
+    {
+      "ru": "Продолжить",
+      "en": "Continue",
+      "uk": "Продовжити"
+    },
+    {
+      "ru": "Продолжить оплату",
+      "en": "Continue payment",
+      "uk": "Продовжити оплату"
+    },
+    {
+      "ru": "Оплатить",
+      "en": "Pay",
+      "uk": "Сплатити"
+    },
+    {
+      "ru": "Открыть приложение банка",
+      "en": "Open your banking app",
+      "uk": "Відкрити застосунок банку"
+    },
+    {
+      "ru": "Открыть СБП",
+      "en": "Open SBP",
+      "uk": "Відкрити СШП"
+    },
+    {
+      "ru": "Я оплатил",
+      "en": "I have paid",
+      "uk": "Я сплатив"
+    },
+    {
+      "ru": "Проверить оплату",
+      "en": "Check payment",
+      "uk": "Перевірити оплату"
+    },
+    {
+      "ru": "Проверяем оплату…",
+      "en": "Checking payment…",
+      "uk": "Перевіряємо оплату…"
+    },
+    {
+      "ru": "Проверка оплаты…",
+      "en": "Checking payment…",
+      "uk": "Перевірка оплати…"
+    },
+    {
+      "ru": "Платёж обрабатывается",
+      "en": "Payment is being processed",
+      "uk": "Платіж обробляється"
+    },
+    {
+      "ru": "Платёж создан",
+      "en": "Payment created",
+      "uk": "Платіж створено"
+    },
+    {
+      "ru": "Оплата прошла успешно",
+      "en": "Payment successful",
+      "uk": "Оплата пройшла успішно"
+    },
+    {
+      "ru": "Оплата подтверждена",
+      "en": "Payment confirmed",
+      "uk": "Оплату підтверджено"
+    },
+    {
+      "ru": "Платёж не прошёл",
+      "en": "Payment failed",
+      "uk": "Платіж не пройшов"
+    },
+    {
+      "ru": "Платёж отменён",
+      "en": "Payment cancelled",
+      "uk": "Платіж скасовано"
+    },
+    {
+      "ru": "Платёж истёк",
+      "en": "Payment expired",
+      "uk": "Термін дії платежу минув"
+    },
+    {
+      "ru": "Создайте новый платёж",
+      "en": "Create a new payment",
+      "uk": "Створіть новий платіж"
+    },
+    {
+      "ru": "Попробуйте ещё раз",
+      "en": "Try again",
+      "uk": "Спробуйте ще раз"
+    },
+    {
+      "ru": "Вернуться в кабинет",
+      "en": "Return to your account",
+      "uk": "Повернутися до кабінету"
+    },
+    {
+      "ru": "Без возврата в кабинет",
+      "en": "Without returning to your account",
+      "uk": "Без повернення до кабінету"
+    },
+    {
+      "ru": "Банк может запросить подтверждение платежа.",
+      "en": "Your bank may ask you to confirm the payment.",
+      "uk": "Банк може запросити підтвердження платежу."
+    },
+    {
+      "ru": "После оплаты вернитесь на эту страницу.",
+      "en": "Return to this page after payment.",
+      "uk": "Після оплати поверніться на цю сторінку."
+    },
+    {
+      "ru": "Не закрывайте страницу до подтверждения оплаты.",
+      "en": "Do not close this page until payment is confirmed.",
+      "uk": "Не закривайте сторінку до підтвердження оплати."
+    },
+    {
+      "ru": "Оплата защищена платёжным провайдером.",
+      "en": "Payment is secured by the payment provider.",
+      "uk": "Оплату захищено платіжним провайдером."
+    },
+    {
+      "ru": "Данные карты вводятся на защищённой странице банка.",
+      "en": "Card details are entered on the bank's secure page.",
+      "uk": "Дані картки вводяться на захищеній сторінці банку."
+    },
+    {
+      "ru": "Нужна помощь?",
+      "en": "Need help?",
+      "uk": "Потрібна допомога?"
+    },
+    {
+      "ru": "Поддержка",
+      "en": "Support",
+      "uk": "Підтримка"
+    },
+    {
+      "ru": "Не удалось создать платёж",
+      "en": "Could not create the payment",
+      "uk": "Не вдалося створити платіж"
+    },
+    {
+      "ru": "Не удалось проверить платёж",
+      "en": "Could not check the payment",
+      "uk": "Не вдалося перевірити платіж"
+    },
+    {
+      "ru": "Не удалось загрузить платёж",
+      "en": "Could not load the payment",
+      "uk": "Не вдалося завантажити платіж"
+    },
+    {
+      "ru": "Сервис временно недоступен",
+      "en": "The service is temporarily unavailable",
+      "uk": "Сервіс тимчасово недоступний"
+    },
+    {
+      "ru": "Осталось",
+      "en": "Time left",
+      "uk": "Залишилося"
+    },
+    {
+      "ru": "Ссылка действительна до",
+      "en": "Link valid until",
+      "uk": "Посилання дійсне до"
+    },
+    {
+      "ru": "Ваша подписка",
+      "en": "Your subscription",
+      "uk": "Ваша підписка"
+    },
+    {
+      "ru": "Активна",
+      "en": "Active",
+      "uk": "Активна"
+    },
+    {
+      "ru": "Не активна",
+      "en": "Inactive",
+      "uk": "Неактивна"
+    },
+    {
+      "ru": "Действует до",
+      "en": "Valid until",
+      "uk": "Діє до"
+    },
+    {
+      "ru": "Осталось дней",
+      "en": "Days left",
+      "uk": "Залишилося днів"
+    },
+    {
+      "ru": "Продлить",
+      "en": "Renew",
+      "uk": "Продовжити"
+    },
+    {
+      "ru": "Продлить подписку",
+      "en": "Renew subscription",
+      "uk": "Продовжити підписку"
+    },
+    {
+      "ru": "Продлить на месяц",
+      "en": "Renew for a month",
+      "uk": "Продовжити на місяць"
+    },
+    {
+      "ru": "Продлить на год",
+      "en": "Renew for a year",
+      "uk": "Продовжити на рік"
+    },
+    {
+      "ru": "Продление на 1 месяц",
+      "en": "1-month renewal",
+      "uk": "Продовження на 1 місяць"
+    },
+    {
+      "ru": "Продление на 12 месяцев",
+      "en": "12-month renewal",
+      "uk": "Продовження на 12 місяців"
+    },
+    {
+      "ru": "Промокод (необязательно)",
+      "en": "Promo code (optional)",
+      "uk": "Промокод (необов'язково)"
+    },
+    {
+      "ru": "К оплате: ",
+      "en": "Total due: ",
+      "uk": "До сплати: "
+    },
+    {
+      "ru": "Создаём платёж…",
+      "en": "Creating payment…",
+      "uk": "Створюємо платіж…"
+    },
+    {
+      "ru": "Перейти к оплате картой",
+      "en": "Proceed to card payment",
+      "uk": "Перейти до оплати карткою"
+    },
+    {
+      "ru": "Откройте приложение банка и подтвердите платёж.",
+      "en": "Open your banking app and confirm the payment.",
+      "uk": "Відкрийте застосунок банку та підтвердіть платіж."
+    },
+    {
+      "ru": "Если кнопка не сработала, откройте ссылку в браузере.",
+      "en": "If the button does not work, open the link in a browser.",
+      "uk": "Якщо кнопка не спрацювала, відкрийте посилання в браузері."
+    },
+    {
+      "ru": "Проверить статус",
+      "en": "Check status",
+      "uk": "Перевірити статус"
+    },
+    {
+      "ru": "Подписка активирована",
+      "en": "Subscription activated",
+      "uk": "Підписку активовано"
+    },
+    {
+      "ru": "Подписка продлена",
+      "en": "Subscription renewed",
+      "uk": "Підписку продовжено"
+    },
+    {
+      "ru": "Платёж ещё не подтверждён",
+      "en": "Payment is not confirmed yet",
+      "uk": "Платіж ще не підтверджено"
+    },
+    {
+      "ru": "Активной подписки нет",
+      "en": "You have no active subscription",
+      "uk": "Активної підписки немає"
+    },
+    {
+      "ru": "Выберите срок и способ оплаты",
+      "en": "Choose a period and payment method",
+      "uk": "Оберіть строк і спосіб оплати"
+    },
+    {
+      "ru": "VPN-конфиги",
+      "en": "VPN configs",
+      "uk": "VPN-конфіги"
+    },
+    {
+      "ru": "Мои конфиги",
+      "en": "My configs",
+      "uk": "Мої конфіги"
+    },
+    {
+      "ru": "Конфигурации",
+      "en": "Configurations",
+      "uk": "Конфігурації"
+    },
+    {
+      "ru": "Добавить устройство",
+      "en": "Add device",
+      "uk": "Додати пристрій"
+    },
+    {
+      "ru": "Новое устройство",
+      "en": "New device",
+      "uk": "Новий пристрій"
+    },
+    {
+      "ru": "Название устройства",
+      "en": "Device name",
+      "uk": "Назва пристрою"
+    },
+    {
+      "ru": "Например, iPhone",
+      "en": "For example, iPhone",
+      "uk": "Наприклад, iPhone"
+    },
+    {
+      "ru": "Название",
+      "en": "Name",
+      "uk": "Назва"
+    },
+    {
+      "ru": "Платформа",
+      "en": "Platform",
+      "uk": "Платформа"
+    },
+    {
+      "ru": "Выберите платформу",
+      "en": "Choose a platform",
+      "uk": "Оберіть платформу"
+    },
+    {
+      "ru": "Создать конфиг",
+      "en": "Create config",
+      "uk": "Створити конфіг"
+    },
+    {
+      "ru": "Создать",
+      "en": "Create",
+      "uk": "Створити"
+    },
+    {
+      "ru": "Создание…",
+      "en": "Creating…",
+      "uk": "Створення…"
+    },
+    {
+      "ru": "Устройство добавлено",
+      "en": "Device added",
+      "uk": "Пристрій додано"
+    },
+    {
+      "ru": "Устройство удалено",
+      "en": "Device removed",
+      "uk": "Пристрій видалено"
+    },
+    {
+      "ru": "Удалить устройство",
+      "en": "Remove device",
+      "uk": "Видалити пристрій"
+    },
+    {
+      "ru": "Удалить",
+      "en": "Remove",
+      "uk": "Видалити"
+    },
+    {
+      "ru": "Удалить это устройство?",
+      "en": "Remove this device?",
+      "uk": "Видалити цей пристрій?"
+    },
+    {
+      "ru": "Конфиг перестанет работать.",
+      "en": "The config will stop working.",
+      "uk": "Конфіг перестане працювати."
+    },
+    {
+      "ru": "Достигнут лимит устройств",
+      "en": "Device limit reached",
+      "uk": "Досягнуто ліміт пристроїв"
+    },
+    {
+      "ru": "Лимит устройств",
+      "en": "Device limit",
+      "uk": "Ліміт пристроїв"
+    },
+    {
+      "ru": "Показать QR-код",
+      "en": "Show QR code",
+      "uk": "Показати QR-код"
+    },
+    {
+      "ru": "QR-код",
+      "en": "QR code",
+      "uk": "QR-код"
+    },
+    {
+      "ru": "Скачать конфиг",
+      "en": "Download config",
+      "uk": "Завантажити конфіг"
+    },
+    {
+      "ru": "Скачать",
+      "en": "Download",
+      "uk": "Завантажити"
+    },
+    {
+      "ru": "Ссылка на конфиг",
+      "en": "Config link",
+      "uk": "Посилання на конфіг"
+    },
+    {
+      "ru": "Открыть конфиг",
+      "en": "Open config",
+      "uk": "Відкрити конфіг"
+    },
+    {
+      "ru": "Импортировать в приложение",
+      "en": "Import into the app",
+      "uk": "Імпортувати в застосунок"
+    },
+    {
+      "ru": "Инструкция",
+      "en": "Instructions",
+      "uk": "Інструкція"
+    },
+    {
+      "ru": "Как подключиться",
+      "en": "How to connect",
+      "uk": "Як підключитися"
+    },
+    {
+      "ru": "Скопируйте ссылку и добавьте её в VPN-приложение.",
+      "en": "Copy the link and add it to your VPN app.",
+      "uk": "Скопіюйте посилання та додайте його до VPN-застосунку."
+    },
+    {
+      "ru": "Не передавайте конфиг другим людям.",
+      "en": "Do not share your config with anyone.",
+      "uk": "Не передавайте конфіг іншим людям."
+    },
+    {
+      "ru": "Нет устройств",
+      "en": "No devices",
+      "uk": "Немає пристроїв"
+    },
+    {
+      "ru": "Добавьте устройство, чтобы получить конфиг.",
+      "en": "Add a device to get a config.",
+      "uk": "Додайте пристрій, щоб отримати конфіг."
+    },
+    {
+      "ru": "Для получения конфига нужна активная подписка.",
+      "en": "An active subscription is required to get a config.",
+      "uk": "Для отримання конфіга потрібна активна підписка."
+    },
+    {
+      "ru": "Конфиг недоступен",
+      "en": "Config unavailable",
+      "uk": "Конфіг недоступний"
+    },
+    {
+      "ru": "Обновить конфиг",
+      "en": "Refresh config",
+      "uk": "Оновити конфіг"
+    },
+    {
+      "ru": "История платежей",
+      "en": "Payment history",
+      "uk": "Історія платежів"
+    },
+    {
+      "ru": "Платежи",
+      "en": "Payments",
+      "uk": "Платежі"
+    },
+    {
+      "ru": "Дата",
+      "en": "Date",
+      "uk": "Дата"
+    },
+    {
+      "ru": "Сумма",
+      "en": "Amount",
+      "uk": "Сума"
+    },
+    {
+      "ru": "Статус",
+      "en": "Status",
+      "uk": "Статус"
+    },
+    {
+      "ru": "Оплачен",
+      "en": "Paid",
+      "uk": "Сплачено"
+    },
+    {
+      "ru": "Ожидает оплаты",
+      "en": "Awaiting payment",
+      "uk": "Очікує оплати"
+    },
+    {
+      "ru": "Отменён",
+      "en": "Cancelled",
+      "uk": "Скасовано"
+    },
+    {
+      "ru": "Ошибка",
+      "en": "Error",
+      "uk": "Помилка"
+    },
+    {
+      "ru": "Платежей пока нет",
+      "en": "No payments yet",
+      "uk": "Платежів поки немає"
+    },
+    {
+      "ru": "Чек",
+      "en": "Receipt",
+      "uk": "Чек"
+    },
+    {
+      "ru": "Открыть чек",
+      "en": "Open receipt",
+      "uk": "Відкрити чек"
+    },
+    {
+      "ru": "Email или телефон",
+      "en": "Email or phone",
+      "uk": "Ел. пошта або телефон"
+    },
+    {
+      "ru": "Телефон",
+      "en": "Phone",
+      "uk": "Телефон"
+    },
+    {
+      "ru": "Сохранить",
+      "en": "Save",
+      "uk": "Зберегти"
+    },
+    {
+      "ru": "Сохранение…",
+      "en": "Saving…",
+      "uk": "Збереження…"
+    },
+    {
+      "ru": "Изменения сохранены",
+      "en": "Changes saved",
+      "uk": "Зміни збережено"
+    },
+    {
+      "ru": "Не удалось сохранить изменения",
+      "en": "Could not save changes",
+      "uk": "Не вдалося зберегти зміни"
+    },
+    {
+      "ru": "Уведомления",
+      "en": "Notifications",
+      "uk": "Сповіщення"
+    },
+    {
+      "ru": "Уведомления о продлении",
+      "en": "Renewal notifications",
+      "uk": "Сповіщення про продовження"
+    },
+    {
+      "ru": "Новости и предложения",
+      "en": "News and offers",
+      "uk": "Новини та пропозиції"
+    },
+    {
+      "ru": "Язык",
+      "en": "Language",
+      "uk": "Мова"
+    },
+    {
+      "ru": "Ваш ID",
+      "en": "Your ID",
+      "uk": "Ваш ID"
+    },
+    {
+      "ru": "Партнёрская программа",
+      "en": "Partner program",
+      "uk": "Партнерська програма"
+    },
+    {
+      "ru": "Партнёр",
+      "en": "Partner",
+      "uk": "Партнер"
+    },
+    {
+      "ru": "Реферальная ссылка",
+      "en": "Referral link",
+      "uk": "Реферальне посилання"
+    },
+    {
+      "ru": "Пригласить друга",
+      "en": "Invite a friend",
+      "uk": "Запросити друга"
+    },
+    {
+      "ru": "Приглашённые",
+      "en": "Invitees",
+      "uk": "Запрошені"
+    },
+    {
+      "ru": "Баланс",
+      "en": "Balance",
+      "uk": "Баланс"
+    },
+    {
+      "ru": "Доступно к выводу",
+      "en": "Available for withdrawal",
+      "uk": "Доступно до виведення"
+    },
+    {
+      "ru": "Вывести средства",
+      "en": "Withdraw funds",
+      "uk": "Вивести кошти"
+    },
+    {
+      "ru": "Вывод средств",
+      "en": "Withdrawal",
+      "uk": "Виведення коштів"
+    },
+    {
+      "ru": "История начислений",
+      "en": "Earnings history",
+      "uk": "Історія нарахувань"
+    },
+    {
+      "ru": "Начислений пока нет",
+      "en": "No earnings yet",
+      "uk": "Нарахувань поки немає"
+    },
+    {
+      "ru": "Дни",
+      "en": "Days",
+      "uk": "Дні"
+    },
+    {
+      "ru": "Мои дни",
+      "en": "My days",
+      "uk": "Мої дні"
+    },
+    {
+      "ru": "Дни подписки",
+      "en": "Subscription days",
+      "uk": "Дні підписки"
+    },
+    {
+      "ru": "Обменять дни",
+      "en": "Redeem days",
+      "uk": "Обміняти дні"
+    },
+    {
+      "ru": "Обмен дней",
+      "en": "Redeem days",
+      "uk": "Обмін днів"
+    },
+    {
+      "ru": "Обменять",
+      "en": "Redeem",
+      "uk": "Обміняти"
+    },
+    {
+      "ru": "Недостаточно дней",
+      "en": "Not enough days",
+      "uk": "Недостатньо днів"
+    },
+    {
+      "ru": "Дни успешно обменяны",
+      "en": "Days redeemed successfully",
+      "uk": "Дні успішно обміняно"
+    },
+    {
+      "ru": "Подарить дни",
+      "en": "Gift days",
+      "uk": "Подарувати дні"
+    },
+    {
+      "ru": "Подарок",
+      "en": "Gift",
+      "uk": "Подарунок"
+    },
+    {
+      "ru": "Email получателя",
+      "en": "Recipient email",
+      "uk": "Ел. пошта отримувача"
+    },
+    {
+      "ru": "Количество дней",
+      "en": "Number of days",
+      "uk": "Кількість днів"
+    },
+    {
+      "ru": "Отправить подарок",
+      "en": "Send gift",
+      "uk": "Надіслати подарунок"
+    },
+    {
+      "ru": "Подарок отправлен",
+      "en": "Gift sent",
+      "uk": "Подарунок надіслано"
+    },
+    {
+      "ru": "Получатель не найден",
+      "en": "Recipient not found",
+      "uk": "Отримувача не знайдено"
+    },
+    {
+      "ru": "Ввести промокод",
+      "en": "Enter promo code",
+      "uk": "Ввести промокод"
+    },
+    {
+      "ru": "Активировать",
+      "en": "Activate",
+      "uk": "Активувати"
+    },
+    {
+      "ru": "Активация…",
+      "en": "Activating…",
+      "uk": "Активація…"
+    },
+    {
+      "ru": "Промокод активирован",
+      "en": "Promo code activated",
+      "uk": "Промокод активовано"
+    },
+    {
+      "ru": "Ошибка активации",
+      "en": "Activation error",
+      "uk": "Помилка активації"
+    },
+    {
+      "ru": "Промокод уже использован",
+      "en": "The promo code has already been used",
+      "uk": "Промокод уже використано"
+    },
+    {
+      "ru": "Срок промокода истёк",
+      "en": "The promo code has expired",
+      "uk": "Термін дії промокоду минув"
+    },
+    {
+      "ru": "История активаций",
+      "en": "Activation history",
+      "uk": "Історія активацій"
+    },
+    {
+      "ru": "Активаций пока нет",
+      "en": "No activations yet",
+      "uk": "Активацій поки немає"
+    },
+    {
+      "ru": "Подключение",
+      "en": "Connection",
+      "uk": "Підключення"
+    },
+    {
+      "ru": "Статус подключения",
+      "en": "Connection status",
+      "uk": "Статус підключення"
+    },
+    {
+      "ru": "Проверить подключение",
+      "en": "Check connection",
+      "uk": "Перевірити підключення"
+    },
+    {
+      "ru": "Подключено",
+      "en": "Connected",
+      "uk": "Підключено"
+    },
+    {
+      "ru": "Не подключено",
+      "en": "Not connected",
+      "uk": "Не підключено"
+    },
+    {
+      "ru": "Последняя проверка",
+      "en": "Last checked",
+      "uk": "Остання перевірка"
+    },
+    {
+      "ru": "Диагностика",
+      "en": "Diagnostics",
+      "uk": "Діагностика"
+    },
+    {
+      "ru": "Начать диагностику",
+      "en": "Start diagnostics",
+      "uk": "Почати діагностику"
+    },
+    {
+      "ru": "Диагностика завершена",
+      "en": "Diagnostics complete",
+      "uk": "Діагностику завершено"
+    },
+    {
+      "ru": "Нет соединения",
+      "en": "No connection",
+      "uk": "Немає з'єднання"
+    },
+    {
+      "ru": "Проверьте интернет-соединение",
+      "en": "Check your internet connection",
+      "uk": "Перевірте інтернет-з'єднання"
+    },
+    {
+      "ru": "Сервер недоступен",
+      "en": "Server unavailable",
+      "uk": "Сервер недоступний"
+    },
+    {
+      "ru": "Попробовать снова",
+      "en": "Try again",
+      "uk": "Спробувати знову"
+    },
+    {
+      "ru": "Что-то пошло не так",
+      "en": "Something went wrong",
+      "uk": "Щось пішло не так"
+    },
+    {
+      "ru": "Произошла ошибка",
+      "en": "An error occurred",
+      "uk": "Сталася помилка"
+    },
+    {
+      "ru": "Повторите попытку позже",
+      "en": "Try again later",
+      "uk": "Спробуйте пізніше"
+    },
+    {
+      "ru": "Обратитесь в поддержку",
+      "en": "Contact support",
+      "uk": "Зверніться до підтримки"
+    },
+    {
+      "ru": "Открыть поддержку",
+      "en": "Open support",
+      "uk": "Відкрити підтримку"
+    },
+    {
+      "ru": "Написать в поддержку",
+      "en": "Contact support",
+      "uk": "Написати до підтримки"
+    },
+    {
+      "ru": "Нужна активная подписка",
+      "en": "An active subscription is required",
+      "uk": "Потрібна активна підписка"
+    },
+    {
+      "ru": "Сессия истекла",
+      "en": "Session expired",
+      "uk": "Сесію завершено"
+    },
+    {
+      "ru": "Требуется авторизация",
+      "en": "Authentication required",
+      "uk": "Потрібна авторизація"
+    },
+    {
+      "ru": "Доступ запрещён",
+      "en": "Access denied",
+      "uk": "Доступ заборонено"
+    },
+    {
+      "ru": "Недостаточно прав",
+      "en": "Insufficient permissions",
+      "uk": "Недостатньо прав"
+    },
+    {
+      "ru": "Не найдено",
+      "en": "Not found",
+      "uk": "Не знайдено"
+    },
+    {
+      "ru": "Страница не найдена",
+      "en": "Page not found",
+      "uk": "Сторінку не знайдено"
+    },
+    {
+      "ru": "Слишком много запросов",
+      "en": "Too many requests",
+      "uk": "Забагато запитів"
+    },
+    {
+      "ru": "Повторите через несколько минут",
+      "en": "Try again in a few minutes",
+      "uk": "Спробуйте за кілька хвилин"
+    },
+    {
+      "ru": "Поле обязательно для заполнения",
+      "en": "This field is required",
+      "uk": "Це поле обов'язкове"
+    },
+    {
+      "ru": "Введите корректный email",
+      "en": "Enter a valid email",
+      "uk": "Введіть коректну ел. пошту"
+    },
+    {
+      "ru": "Введите корректный телефон",
+      "en": "Enter a valid phone number",
+      "uk": "Введіть коректний телефон"
+    },
+    {
+      "ru": "Некорректное значение",
+      "en": "Invalid value",
+      "uk": "Некоректне значення"
+    },
+    {
+      "ru": "Вкладка кабинета",
+      "en": "Account tab",
+      "uk": "Вкладка кабінету"
+    },
+    {
+      "ru": "Секция",
+      "en": "Section",
+      "uk": "Секція"
+    },
+    {
+      "ru": "Раздел",
+      "en": "Section",
+      "uk": "Розділ"
+    },
+    {
+      "ru": "Мои данные",
+      "en": "My data",
+      "uk": "Мої дані"
+    },
+    {
+      "ru": "Управление данными",
+      "en": "Data management",
+      "uk": "Керування даними"
+    },
+    {
+      "ru": "Здесь можно получить копию своих данных или удалить учётную запись. Удаление необратимо.",
+      "en": "Here you can get a copy of your data or delete your account. Deletion cannot be undone.",
+      "uk": "Тут ви можете отримати копію своїх даних або видалити обліковий запис. Видалення неможливо скасувати."
+    },
+    {
+      "ru": "Экспортировать мои данные (JSON)",
+      "en": "Download my data (JSON)",
+      "uk": "Завантажити мої дані (JSON)"
+    },
+    {
+      "ru": "Готовим архив…",
+      "en": "Preparing your archive…",
+      "uk": "Готуємо архів…"
+    },
+    {
+      "ru": "Архив скачан. Экспортировать ещё раз",
+      "en": "Archive downloaded. Download again",
+      "uk": "Архів завантажено. Завантажити ще раз"
+    },
+    {
+      "ru": "Повторить экспорт",
+      "en": "Try export again",
+      "uk": "Повторити експорт"
+    },
+    {
+      "ru": "Формируем архив на сервере",
+      "en": "The server is preparing your archive",
+      "uk": "Сервер формує архів"
+    },
+    {
+      "ru": "Архив готов и скачан",
+      "en": "The archive is ready and downloaded",
+      "uk": "Архів готовий і завантажений"
+    },
+    {
+      "ru": "Экспорт не удался",
+      "en": "Export failed",
+      "uk": "Експорт не вдався"
+    },
+    {
+      "ru": "Не удалось экспортировать данные",
+      "en": "Could not export your data",
+      "uk": "Не вдалося експортувати дані"
+    },
+    {
+      "ru": "Удалить учётную запись",
+      "en": "Delete account",
+      "uk": "Видалити обліковий запис"
+    },
+    {
+      "ru": "Удалить учётную запись?",
+      "en": "Delete your account?",
+      "uk": "Видалити обліковий запис?"
+    },
+    {
+      "ru": "Данные будут обезличены, а активная VPN-подписка отключена. Это действие нельзя отменить.",
+      "en": "Your data will be anonymized and any active VPN subscription will be disabled. This cannot be undone.",
+      "uk": "Ваші дані будуть знеособлені, а активну VPN-підписку вимкнено. Цю дію неможливо скасувати."
+    },
+    {
+      "ru": "Чтобы удалить учётную запись, впишите слово",
+      "en": "To delete the account, type",
+      "uk": "Щоб видалити обліковий запис, введіть слово"
+    },
+    {
+      "ru": "УДАЛИТЬ",
+      "en": "DELETE",
+      "uk": "ВИДАЛИТИ"
+    },
+    {
+      "ru": "Отмена",
+      "en": "Cancel",
+      "uk": "Скасувати"
+    },
+    {
+      "ru": "Удалить безвозвратно",
+      "en": "Delete permanently",
+      "uk": "Видалити назавжди"
+    },
+    {
+      "ru": "Удаляем…",
+      "en": "Deleting…",
+      "uk": "Видаляємо…"
+    },
+    {
+      "ru": "Данные учётной записи уже обезличены",
+      "en": "Your account data has already been anonymized",
+      "uk": "Дані облікового запису вже знеособлено"
+    },
+    {
+      "ru": "Удалить учётную запись можно после окончания действующей подписки",
+      "en": "You can delete your account after your active subscription expires",
+      "uk": "Видалити обліковий запис можна після завершення діючої підписки"
+    },
+    {
+      "ru": "Сначала завершите перенос истории поддержки",
+      "en": "Finish transferring your support history first",
+      "uk": "Спочатку завершіть перенесення історії підтримки"
+    },
+    {
+      "ru": "Сначала завершите обработку покупок и подарков",
+      "en": "Finish processing your purchases and gifts first",
+      "uk": "Спочатку завершіть обробку покупок і подарунків"
+    },
+    {
+      "ru": "Сначала завершите партнёрские расчёты и выплаты",
+      "en": "Finish partner settlements and payouts first",
+      "uk": "Спочатку завершіть партнерські розрахунки та виплати"
+    },
+    {
+      "ru": "Не удалось отключить удалённую VPN-подписку; удаление аккаунта остановлено",
+      "en": "The remote VPN subscription could not be revoked; account deletion was stopped",
+      "uk": "Не вдалося вимкнути віддалену VPN-підписку; видалення облікового запису зупинено"
+    },
+    {
+      "ru": "Не удалось удалить учётную запись",
+      "en": "Could not delete the account",
+      "uk": "Не вдалося видалити обліковий запис"
+    },
+    {
+      "ru": "Готово",
+      "en": "Done",
+      "uk": "Готово"
+    },
+    {
+      "ru": "Отменить",
+      "en": "Cancel",
+      "uk": "Скасувати"
+    },
+    {
+      "ru": "Да",
+      "en": "Yes",
+      "uk": "Так"
+    },
+    {
+      "ru": "Нет",
+      "en": "No",
+      "uk": "Ні"
+    }
+  ]
 }
