@@ -42,6 +42,12 @@ def main() -> None:
     require(".env.example", DISTRIBUTION_TAG, "RUNTIME_SETTINGS_CURRENT.md", "REMNAWAVE_TOKEN", "YOOKASSA_SECRET_KEY")
     require("CHANGELOG.md", f"# {DISTRIBUTION_TAG}", SHOP_HEAD, "96")
     require("docs/DOCUMENTATION.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD)
+    # Catch stale generated headers before CI starts its database-backed tests.
+    for path in ("docs/API_ENDPOINTS.md", "docs/ru/new/DATABASE_SCHEMA.md",
+                 "docs/ru/new/ADMIN_CONTROL_MATRIX.md", "docs/ru/new/ADMIN_MODULES.md"):
+        heading = read(path).partition("\n")[0]
+        if DISTRIBUTION_TAG not in heading.split():
+            raise SystemExit(f"{path}: regenerate the document for {DISTRIBUTION_TAG}")
     require("docs/INSTALL_STEPS.md", DISTRIBUTION_TAG, VERSION)
     require("docs/RELEASE_DOCUMENTATION_INDEX_RU.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, "RUNTIME_SETTINGS_CURRENT.md")
     require("install.sh", f'BRANCH="${{BRANCH:-{PUBLISHED_TAG}}}"')
@@ -76,6 +82,10 @@ def main() -> None:
     mismatches = {key: (manifest.get(key), value) for key, value in expected.items() if manifest.get(key) != value}
     if mismatches:
         raise SystemExit(f"release-manifest.template.json: {mismatches}")
+    for field in ("release_title", "release_scope"):
+        value = manifest.get(field)
+        if not isinstance(value, str) or DISTRIBUTION_TAG not in value.split():
+            raise SystemExit(f"release-manifest.template.json: {field} must identify {DISTRIBUTION_TAG}")
     for flag in ("production_ready", "full_function_transfer", "production_e2e_verified", "signed"):
         if manifest.get(flag) is not False:
             raise SystemExit(f"release-manifest.template.json: {flag} must remain false")
