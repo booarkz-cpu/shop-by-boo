@@ -1,5 +1,7 @@
 # <img width="32" height="32" alt="" src="apps/vpn-shop/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png"> VPN Shop by Corgi Lucy
 
+The source tree prepares [v29.4.0](docs/ru/RELEASE_V29_4_0.md). Use the published distribution linked below for installation.
+
 [Русский](README.md) · **English** · [Українська](README.uk.md)
 
 **[v29.3.0 interim release](docs/ru/RELEASE_V29_3_0.md)** preserves support drafts and keeps payout confirmations visible if the balance refresh fails. The register lists 274 of 657 requirements as PASS.

@@ -1,5 +1,7 @@
 # <img width="32" height="32" alt="" src="apps/vpn-shop/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png"> VPN Shop by Corgi Lucy
 
+В исходниках готовится [v29.4.0](docs/ru/RELEASE_V29_4_0.md). Установку выполняйте с опубликованного дистрибутива по ссылкам ниже.
+
 **Русский** · [English](README.en.md) · [Українська](README.uk.md)
 
 **Промежуточный выпуск [v29.3.0](docs/ru/RELEASE_V29_3_0.md)** сохраняет черновики обращений и подтверждение заявки на выплату при сбое обновления баланса. В реестре 274 из 657 требований имеют статус PASS.
