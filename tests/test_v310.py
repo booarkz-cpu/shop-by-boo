@@ -1,4 +1,5 @@
 """3.1.0 audit, checksum and install-guide contracts."""
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,12 +30,24 @@ def test_install_guide_and_package_checksum():
     from app.mobile_catalog import safe_sha256
     digest = "ab" * 32
     assert safe_sha256(digest.upper()) == digest and safe_sha256("../etc") == "" and safe_sha256("a" * 63) == ""
-    # The catalog links to the current mobile release, the same tag the Android sources declare.
+    # The client APK pins the published family independently of the catalog.
+    # Gradle can already point at the next, unpublished build.
     from app.mobile_catalog import OFFICIAL_APPS
-    urls = {app["id"]: app["url"] for app in OFFICIAL_APPS}
-    tag = "mobile-v3.9.4-3940-client-v1.10.4-1104"
-    assert urls["android-user"].endswith(f"/releases/download/{tag}/corgi-lusi-android.apk")
-    assert urls["android-admin"].endswith(f"/releases/download/{tag}/corgi-lusi-android-admin.apk")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    base = "https://github.com/booarkz-cpu/shop-by-boo/releases/download/"
+    tags = set(re.findall(
+        re.escape(base) + r"(mobile-v(\d+\.\d+\.\d+)-[1-9]\d*-client-v\d+\.\d+\.\d+-[1-9]\d*)/corgi-lusi-client\.apk\)",
+        readme,
+    ))
+    assert len(tags) == 1
+    tag, version = tags.pop()
+    apps = {app["id"]: app for app in OFFICIAL_APPS}
+    for role, filename in (("android-user", "corgi-lusi-android.apk"), ("android-admin", "corgi-lusi-android-admin.apk")):
+        expected = f"{base}{tag}/{filename}"
+        assert apps[role]["url"] == expected
+        assert apps[role]["checksum_url"] == expected + ".sha256"
+        assert apps[role]["version"] == version
+        assert f"]({expected})" in readme and f"]({expected}.sha256)" in readme
     cabinet = __import__("frontend_sources").cabinet_sources()
     admin = (ROOT / "apps/lucy-admin/web/src/main.tsx").read_text()
     assert "Скачать подписку" in cabinet and "/api/me/subscription-file" in cabinet
