@@ -1,10 +1,10 @@
 # Полная карта файлов проекта
 
-Дистрибутив `v29.2.0`; runtime/API `21.5.1`.
+Дистрибутив `v29.3.0`; runtime/API `21.5.1`.
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2894**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2896**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1133,6 +1133,7 @@
 | [docs/releases/mobile-v3.9.2-3920-client-v1.10.3-1103.md](../docs/releases/mobile-v3.9.2-3920-client-v1.10.3-1103.md) | Документация |
 | [docs/releases/mobile-v3.9.3-3930-client-v1.10.4-1104.md](../docs/releases/mobile-v3.9.3-3930-client-v1.10.4-1104.md) | Документация |
 | [docs/releases/mobile-v3.9.4-3940-client-v1.10.4-1104.md](../docs/releases/mobile-v3.9.4-3940-client-v1.10.4-1104.md) | Документация |
+| [docs/releases/v29.3.0-baseline.json](../docs/releases/v29.3.0-baseline.json) | Документация |
 | [docs/requirements/register.json](../docs/requirements/register.json) | Документация |
 | [docs/requirements/status.json](../docs/requirements/status.json) | Документация |
 | [docs/ru/ACCOUNT_MERGE_CURRENT.md](../docs/ru/ACCOUNT_MERGE_CURRENT.md) | Документация |
@@ -1363,6 +1364,7 @@
 | [docs/ru/RELEASE_V28_9_0.md](../docs/ru/RELEASE_V28_9_0.md) | Документация |
 | [docs/ru/RELEASE_V29_1_0.md](../docs/ru/RELEASE_V29_1_0.md) | Документация |
 | [docs/ru/RELEASE_V29_2_0.md](../docs/ru/RELEASE_V29_2_0.md) | Документация |
+| [docs/ru/RELEASE_V29_3_0.md](../docs/ru/RELEASE_V29_3_0.md) | Документация |
 | [docs/ru/RUNTIME_SETTINGS_CURRENT.md](../docs/ru/RUNTIME_SETTINGS_CURRENT.md) | Документация |
 | [docs/ru/SECURITY_AUDIT_20_0_14.md](../docs/ru/SECURITY_AUDIT_20_0_14.md) | Документация |
 | [docs/ru/SECURITY_UPGRADE_20_0_14.md](../docs/ru/SECURITY_UPGRADE_20_0_14.md) | Документация |

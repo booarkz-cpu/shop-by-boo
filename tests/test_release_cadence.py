@@ -141,3 +141,30 @@ def test_publication_step_in_a_shallow_checkout(history, published, target, gain
     assert git(checkout, "rev-parse", "--is-shallow-repository") == shallow
     if shallow == "false":
         assert len(json.loads(result.stdout)["added"]) == gains
+
+
+def test_inventory_uses_selected_commit_and_includes_retained_ids(history):
+    repo, _ = history
+    head = snapshot(repo, [2, 4])
+    snapshot(repo, [1, 3])
+    result = audit(repo, "--published-tag", "v1.0.0", "--candidate", head, "--inventory")
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["added"] == ["REQ-QA-0004"] and report["lost"] == ["REQ-QA-0001"]
+    assert list(report["declared_pass"]) == ["REQ-QA-0002", "REQ-QA-0004"]
+    assert report["evidence_urls"]["docs/requirements/register.json"].endswith(
+        f"/blob/{head}/docs/requirements/register.json")
+    assert report["product_verification"] is False
+    assert len(report["pending"]) == 6 and set(report["pending"].values()) == {"NOT_TESTED"}
+
+
+def test_inventory_refuses_untracked_proof(history):
+    repo, _ = history
+    path = repo / "docs/requirements/status.json"
+    states = json.loads(path.read_text())
+    states["REQ-QA-0001"]["evidence"] = ["local-only.md"]
+    path.write_text(json.dumps(states))
+    git(repo, "commit", "-qam", "Reference an untracked file")
+    (repo / "local-only.md").write_text("Not in the committed tree")
+    bad = audit(repo, "--published-tag", "v1.0.0", "--inventory")
+    assert bad.returncode == 1 and "local-only.md" in bad.stderr

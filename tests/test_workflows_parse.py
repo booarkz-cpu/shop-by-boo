@@ -176,6 +176,11 @@ def test_security_scanners_block_the_merge():
     assert "--format cyclonedx" in security and "android-sbom.py" in sbom
     assert "pip-audit" in security and "bandit" in security and "npm audit" in security
     assert "image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /.trivyignore --exit-code 1" in containers
+    # All images share a fresh scanner cache only within this job.
+    scan, = [step["run"] for step in jobs["containers"]["steps"] if "aquasec/trivy@" in step.get("run", "")]
+    assert scan.index('mktemp -d "$RUNNER_TEMP/trivy.') < scan.index("for image in")
+    assert '-v "$scan_cache:/root/.cache/trivy"' in scan
+    assert "--skip-db-update" not in scan
     # An empty exception list is valid; each remaining entry still needs an expiry.
     ignored = [line for line in (pathlib.Path(__file__).resolve().parents[1] / ".trivyignore").read_text().splitlines()
                if line.strip() and not line.startswith("#")]

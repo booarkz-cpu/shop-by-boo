@@ -1,0 +1,2271 @@
+{
+  "published_tag": "v29.2.0",
+  "published_commit": "09703eca2b3bf807f8884d5c580a7d634dbf6104",
+  "candidate_commit": "9f8835d568d2bcbd18327b2c07d34e9fcb130ef6",
+  "baseline_pass": 236,
+  "candidate_pass": 274,
+  "added": [
+    "REQ-BRAND-0006",
+    "REQ-BRAND-0007",
+    "REQ-BRAND-0017",
+    "REQ-BRAND-0018",
+    "REQ-DOC-0012",
+    "REQ-DOC-0029",
+    "REQ-DOC-0037",
+    "REQ-GOV-0001",
+    "REQ-GOV-0004",
+    "REQ-GOV-0005",
+    "REQ-GOV-0011",
+    "REQ-GOV-0012",
+    "REQ-GOV-0013",
+    "REQ-GOV-0038",
+    "REQ-GOV-0048",
+    "REQ-GOV-0052",
+    "REQ-GOV-0054",
+    "REQ-GOV-0055",
+    "REQ-GOV-0060",
+    "REQ-GOV-0061",
+    "REQ-GOV-0062",
+    "REQ-GOV-0064",
+    "REQ-GOV-0065",
+    "REQ-GOV-0072",
+    "REQ-GOV-0073",
+    "REQ-GOV-0075",
+    "REQ-GOV-0084",
+    "REQ-GOV-0086",
+    "REQ-GOV-0090",
+    "REQ-GOV-0112",
+    "REQ-GOV-0122",
+    "REQ-GOV-0123",
+    "REQ-PAY-0040",
+    "REQ-PAY-0041",
+    "REQ-QA-0008",
+    "REQ-QA-0049",
+    "REQ-QA-0050",
+    "REQ-SHOP-0023"
+  ],
+  "lost": [],
+  "threshold": 5,
+  "threshold_reached": true,
+  "product_verification": false,
+  "declared_pass": {
+    "REQ-ADMIN-0001": [
+      "docs/architecture/SYSTEM_OVERVIEW.md",
+      "apps/lucy-admin",
+      "tests/test_product_ids.py"
+    ],
+    "REQ-ADMIN-0004": [
+      "docs/ADMIN_FEATURE_PARITY_MATRIX.md",
+      "scripts/audit/admin_feature_parity.py",
+      "tests/test_admin_feature_parity.py",
+      "scripts/audit/run_full_audit.py"
+    ],
+    "REQ-ADMIN-0005": [
+      "docs/ADMIN_FEATURE_PARITY_MATRIX.md",
+      "scripts/audit/admin_feature_parity.py",
+      "tests/test_admin_feature_parity.py",
+      "docs/API_ENDPOINTS.md",
+      "services/backend/app/mobile_panels.py",
+      "tests/test_payment_methods.py",
+      "tests/test_admin_web_ticket.py",
+      "scripts/audit/run_full_audit.py"
+    ],
+    "REQ-ADMIN-0008": [
+      "tests/test_admin_route_permissions.py",
+      "services/backend/app/security.py",
+      "tests/test_admin_center.py"
+    ],
+    "REQ-ADMIN-0010": [
+      "services/backend/app/admin_stepup.py",
+      "tests/test_admin_stepup.py"
+    ],
+    "REQ-ADMIN-0012": [
+      "services/backend/app/audit_seal.py",
+      "tests/test_audit_seal.py",
+      "apps/lucy-admin/web/e2e/audit-seal.spec.ts",
+      "docs/AUDIT_LOG_INTEGRITY.md",
+      "services/backend/app/admin_api.py"
+    ],
+    "REQ-ADMIN-0016": [
+      "services/backend/app/incident_workflow.py",
+      "services/backend/app/enterprise_api.py",
+      "services/backend/app/status_page.py",
+      "apps/lucy-admin/web/src/incidents.tsx",
+      "tests/test_incident_workflow.py",
+      "apps/lucy-admin/web/e2e/incidents.spec.ts"
+    ],
+    "REQ-ADMIN-0017": [
+      "services/backend/app/models.py",
+      "services/backend/alembic/versions/0095_incident_workflow.py",
+      "services/backend/app/incident_workflow.py",
+      "apps/lucy-admin/web/src/incidents.tsx",
+      "apps/lucy-admin/web/e2e/incidents.spec.ts",
+      "tests/test_incident_workflow.py",
+      "docs/ru/modules/02-health-incidents-monitoring.md"
+    ],
+    "REQ-ARCH-0003": [
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "services/backend/app/security.py",
+      "services/backend/app/remnawave.py",
+      "apps/lucy-admin/web/src/components/ui/button.tsx",
+      "packages/localization/user.json"
+    ],
+    "REQ-ARCH-0009": [
+      "docs/architecture/README.md",
+      "tests/test_architecture_docs.py",
+      "scripts/generate-architecture-docs.py",
+      ".github/workflows/ci.yml"
+    ],
+    "REQ-ARCH-0010": [
+      "docs/architecture/SYSTEM_OVERVIEW.md",
+      "tests/test_architecture_docs.py"
+    ],
+    "REQ-ARCH-0011": [
+      "docs/architecture/CONTEXT_MAP.md",
+      "tests/test_architecture_docs.py"
+    ],
+    "REQ-ARCH-0012": [
+      "docs/architecture/CONTAINER_DIAGRAM.md",
+      "tests/test_architecture_docs.py"
+    ],
+    "REQ-ARCH-0013": [
+      "docs/architecture/DATA_FLOW.md",
+      "tests/test_architecture_docs.py"
+    ],
+    "REQ-ARCH-0014": [
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "tests/test_architecture_docs.py"
+    ],
+    "REQ-ARCH-0015": [
+      "docs/architecture/API_CATALOG.md",
+      "tests/test_architecture_docs.py"
+    ],
+    "REQ-ARCH-0016": [
+      "docs/architecture/EVENT_CATALOG.md",
+      "tests/test_architecture_docs.py"
+    ],
+    "REQ-ARCH-0017": [
+      "docs/architecture/ADR/README.md",
+      "docs/architecture/ADR/0000-template.md",
+      "docs/architecture/ADR/0001-audit-seals-in-settings.md",
+      "tests/test_architecture_docs.py"
+    ],
+    "REQ-ARCH-0018": [
+      "docs/architecture/THREAT_MODEL.md",
+      "tests/test_architecture_docs.py",
+      "docs/THREAT_MODEL.md"
+    ],
+    "REQ-ARCH-0019": [
+      "docs/architecture/DEPLOYMENT_TOPOLOGY.md",
+      "tests/test_architecture_docs.py"
+    ],
+    "REQ-AUTO-0004": [
+      "docs/AUTO_SELECTION.md",
+      "apps/lucy-admin/web/src/autoselect.tsx"
+    ],
+    "REQ-AUTO-0005": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py"
+    ],
+    "REQ-AUTO-0006": [
+      "services/backend/app/rw_extensions.py",
+      "tests/test_rw_extensions.py",
+      "tests/live/test_remnawave_live.py",
+      "tests/test_rw_autoselect.py",
+      "docs/AUTO_SELECTION.md"
+    ],
+    "REQ-AUTO-0007": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py"
+    ],
+    "REQ-AUTO-0008": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py"
+    ],
+    "REQ-AUTO-0009": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py"
+    ],
+    "REQ-AUTO-0010": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py"
+    ],
+    "REQ-AUTO-0011": [
+      "docs/AUTO_SELECTION.md",
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py"
+    ],
+    "REQ-AUTO-0012": [
+      "services/backend/app/rw_autoselect.py",
+      "apps/lucy-admin/web/src/autoselect.tsx",
+      "tests/test_rw_autoselect.py",
+      "apps/lucy-admin/web/e2e/autoselect.spec.ts"
+    ],
+    "REQ-AUTO-0014": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py",
+      "apps/lucy-admin/web/src/autoselect.tsx"
+    ],
+    "REQ-AUTO-0015": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py",
+      "apps/lucy-admin/web/src/autoselect.tsx"
+    ],
+    "REQ-AUTO-0018": [
+      "docs/AUTO_SELECTION.md"
+    ],
+    "REQ-AUTO-0019": [
+      "apps/lucy-admin/web/src/autoselect.tsx",
+      "apps/lucy-admin/web/e2e/autoselect.spec.ts"
+    ],
+    "REQ-AUTO-0020": [
+      "services/backend/app/rw_autoselect.py",
+      "apps/lucy-admin/web/src/autoselect.tsx",
+      "tests/test_rw_autoselect.py",
+      "apps/lucy-admin/web/e2e/autoselect.spec.ts"
+    ],
+    "REQ-AUTO-0022": [
+      "docs/AUTO_SELECTION.md",
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py"
+    ],
+    "REQ-AUTO-0023": [
+      "services/backend/app/rw_autoselect.py",
+      "apps/lucy-admin/web/src/autoselect.tsx",
+      "apps/lucy-admin/web/e2e/autoselect.spec.ts"
+    ],
+    "REQ-AUTO-0024": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py",
+      "apps/lucy-admin/web/e2e/autoselect.spec.ts"
+    ],
+    "REQ-AUTO-0026": [
+      "apps/lucy-admin/web/src/autoselect.tsx",
+      "apps/lucy-admin/web/e2e/autoselect.spec.ts",
+      "docs/AUTO_SELECTION.md"
+    ],
+    "REQ-AUTO-0027": [
+      "docs/AUTO_SELECTION.md",
+      "apps/lucy-admin/web/src/autoselect.tsx"
+    ],
+    "REQ-AUTO-0029": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py"
+    ],
+    "REQ-AUTO-0030": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py"
+    ],
+    "REQ-AUTO-0031": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py",
+      "apps/lucy-admin/web/src/autoselect.tsx"
+    ],
+    "REQ-AUTO-0032": [
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py",
+      "apps/lucy-admin/web/src/autoselect.tsx"
+    ],
+    "REQ-AUTO-0035": [
+      "apps/lucy-admin/web/src/autoselect.tsx",
+      "apps/lucy-admin/web/e2e/autoselect.spec.ts",
+      "services/backend/app/rw_autoselect.py",
+      "tests/test_rw_autoselect.py"
+    ],
+    "REQ-BRAND-0003": [
+      "services/backend/app/lucy_plans.py",
+      "tests/test_cabinet_stage8.py",
+      "apps/lucy-admin/web/src/lucy-plans.tsx"
+    ],
+    "REQ-BRAND-0004": [
+      "services/backend/app/lucy_plans.py",
+      "tests/test_cabinet_stage8.py",
+      "apps/lucy-admin/web/src/lucy-plans.tsx"
+    ],
+    "REQ-BRAND-0005": [
+      "services/backend/app/lucy_plans.py",
+      "tests/test_cabinet_stage8.py",
+      "apps/lucy-admin/web/src/lucy-plans.tsx"
+    ],
+    "REQ-BRAND-0006": [
+      "docs/BRAND_COPY.md",
+      "services/backend/app/lucy_plans.py",
+      "tests/test_brand_copy.py",
+      "tests/test_cabinet_stage8.py",
+      "apps/user-cabinet/src/plans.tsx",
+      "apps/user-cabinet/src/ui-accessibility.test.tsx",
+      "apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts"
+    ],
+    "REQ-BRAND-0007": [
+      ".env.example",
+      "docs/BRAND_COPY.md",
+      "services/backend/app/config.py",
+      "services/backend/app/brand_copy.py",
+      "services/backend/app/main.py",
+      "apps/user-cabinet/src/main.tsx",
+      "tests/test_brand_copy.py",
+      "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts"
+    ],
+    "REQ-BRAND-0010": [
+      "scripts/bot-banners/render.py",
+      "tests/test_bot_banners.py",
+      "services/backend/app/assets/bot_banners/home.jpg",
+      "docs/BRAND_COPY.md"
+    ],
+    "REQ-BRAND-0011": [
+      "scripts/bot-banners/render.py",
+      "tests/test_bot_banners.py",
+      "services/backend/app/assets/bot_banners/home.jpg",
+      "docs/BRAND_COPY.md"
+    ],
+    "REQ-BRAND-0016": [
+      "services/backend/app/lucy_plans.py",
+      "tests/test_cabinet_stage8.py",
+      "apps/lucy-admin/web/src/lucy-plans.tsx"
+    ],
+    "REQ-BRAND-0017": [
+      "docs/BRAND_COPY.md",
+      "services/backend/app/lucy_plans.py",
+      "apps/user-cabinet/src/plans.tsx",
+      "apps/user-cabinet/src/style.css",
+      "apps/user-cabinet/src/ui-accessibility.test.tsx",
+      "apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts"
+    ],
+    "REQ-BRAND-0018": [
+      ".env.example",
+      "docs/BRAND_COPY.md",
+      "services/backend/app/config.py",
+      "services/backend/app/brand_copy.py",
+      "services/backend/app/main.py",
+      "apps/user-cabinet/src/main.tsx",
+      "tests/test_brand_copy.py",
+      "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts",
+      "apps/user-cabinet/src/stickers.tsx"
+    ],
+    "REQ-BRAND-0020": [
+      "scripts/bot-banners/render.py",
+      "tests/test_bot_banners.py",
+      "services/backend/app/assets/bot_banners/home.jpg",
+      "docs/BRAND_COPY.md"
+    ],
+    "REQ-CI-0001": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/docker.yml",
+      ".github/workflows/publish-release.yml",
+      ".github/workflows/docs-links.yml",
+      "scripts/ci/check-licenses.py",
+      "tests/test_license_check.py"
+    ],
+    "REQ-CI-0003": [
+      "scripts/auto_update.py",
+      "tests/test_auto_update_agent.py",
+      ".github/workflows/deploy.yml",
+      ".github/workflows/publish-release.yml",
+      "tests/test_production_installer_v2016.py"
+    ],
+    "REQ-CI-0004": [
+      "docs/AUTO_UPDATE.md",
+      "services/backend/app/ecosystem_updates.py",
+      "tests/test_ecosystem_updates.py",
+      "services/backend/app/auto_update_api.py"
+    ],
+    "REQ-CI-0006": [
+      "docs/VERSIONING.md",
+      "scripts/check-current-docs.py",
+      "tests/test_mobile_family_status.py",
+      "tests/mobile-client-release.test.cjs",
+      "CHANGELOG.md"
+    ],
+    "REQ-CI-0007": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/docker.yml",
+      ".github/workflows/remnawave-live.yml",
+      ".github/workflows/mobile-release.yml",
+      ".github/workflows/android-client.yml",
+      "tests/test_workflows_parse.py"
+    ],
+    "REQ-CI-0008": [
+      "services/backend/requirements.txt",
+      "apps/lucy-admin/web/package-lock.json",
+      "apps/user-cabinet/package-lock.json",
+      "apps/telegram-mini-app/package-lock.json",
+      ".github/workflows/ci.yml"
+    ],
+    "REQ-CI-0009": [
+      "tests/test_workflows_parse.py",
+      ".github/workflows/ci.yml",
+      ".github/workflows/deploy.yml",
+      ".github/dependabot.yml"
+    ],
+    "REQ-CI-0011": [
+      "docs/VERSIONING.md",
+      "docs/ru/RELEASE_V28_122_0.md",
+      "docs/ru/RELEASE_V28_159_0.md",
+      "scripts/check-current-docs.py",
+      "scripts/package-distribution.py"
+    ],
+    "REQ-CI-0012": [
+      ".github/workflows/publish-release.yml",
+      "scripts/package-distribution.py",
+      "scripts/auto_update.py",
+      "docs/VERSIONING.md"
+    ],
+    "REQ-CI-0013": [
+      ".github/workflows/publish-release.yml",
+      "tests/test_production_installer_v2016.py",
+      "tests/release-publisher.test.cjs",
+      "tests/test_workflows_parse.py"
+    ],
+    "REQ-CI-0014": [
+      "scripts/auto_update.py",
+      "tests/test_auto_update_agent.py",
+      "services/backend/app/rw_autoupdate.py",
+      "tests/test_rw_autoupdate.py"
+    ],
+    "REQ-CI-0015": [
+      "docs/AUTO_UPDATE.md",
+      "services/backend/app/ecosystem_updates.py",
+      "tests/test_ecosystem_updates.py"
+    ],
+    "REQ-CLIENT-0001": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt",
+      "apps/vpn-client/android/app/build.gradle.kts",
+      "docs/ru/new/ANDROID_CLIENT_APP.md"
+    ],
+    "REQ-CLIENT-0011": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Profiles.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ProxyBackupSchemeTest.kt"
+    ],
+    "REQ-CLIENT-0012": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Backoff.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/ClientApp.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/BackoffTest.kt",
+      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt"
+    ],
+    "REQ-CLIENT-0013": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Backoff.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/BackoffTest.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/UpdateJob.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ConfigGate.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ConfigGateTest.kt"
+    ],
+    "REQ-CLIENT-0014": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Links.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/LinksTest.kt"
+    ],
+    "REQ-CLIENT-0015": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/ClientApp.kt"
+    ],
+    "REQ-CLIENT-0019": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Extras.kt",
+      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt",
+      "docs/ru/new/CLIENT_PRIVACY.md"
+    ],
+    "REQ-CLIENT-0024": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Verify.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/VerifyTest.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt",
+      "scripts/mobile/client-vpn-e2e.sh",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ExternalIp.kt"
+    ],
+    "REQ-CLIENT-0026": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Redact.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/LogZip.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/RedactTest.kt",
+      "docs/ru/new/CLIENT_PRIVACY.md"
+    ],
+    "REQ-CLIENT-0028": [
+      "docs/ru/new/CLIENT_PRIVACY.md",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/TrafficHistory.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Settings.kt"
+    ],
+    "REQ-CLIENT-0029": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/LogZip.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ApkCheck.kt"
+    ],
+    "REQ-CLIENT-0030": [
+      "docs/ru/new/CLIENT_PRIVACY.md"
+    ],
+    "REQ-CLIENT-0031": [
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/AppLock.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/AppLockTest.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt"
+    ],
+    "REQ-DOC-0001": [
+      "README.md",
+      "README.en.md",
+      "README.uk.md",
+      "docs/ru/README.md",
+      "docs/en/README.md",
+      "docs/uk/README.md",
+      "docs/ru/new/TERMUX_GUIDE.md",
+      "screenshots/README.md",
+      "scripts/audit/check-mobile-release-links.py",
+      "tests/test_current_documentation.py",
+      "tests/test_download_links.py",
+      "tests/test_release_tooling.py",
+      "tests/test_screenshots.py"
+    ],
+    "REQ-DOC-0003": [
+      "docs/INDEX.md",
+      "docs/architecture/SYSTEM_OVERVIEW.md",
+      "docs/INSTALLATION.md",
+      "docs/ru/new/ADMIN_PANEL_GUIDE.md",
+      "docs/ru/new/USER_CABINET_GUIDE.md",
+      "CONTRIBUTING.md",
+      "docs/wiki/ru/Payments.md",
+      "docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md",
+      "docs/ru/new/NODE_PLUGINS.md",
+      "docs/MASQUE_PANEL.md",
+      "docs/ru/MOBILE_GUIDE.md",
+      "docs/ru/BACKUP_CURRENT.md",
+      "docs/wiki/ru/Updates.md",
+      "docs/wiki/ru/Security.md",
+      "tests/test_current_documentation.py::test_guides_index_reaches_each_topic_from_the_source_requirement",
+      "tests/test_wiki_export.py",
+      "scripts/check-doc-links.py"
+    ],
+    "REQ-DOC-0006": [
+      "docs/ru/new/TERMUX_GUIDE.md"
+    ],
+    "REQ-DOC-0007": [
+      "docs/ru/new/TERMUX_GUIDE.md"
+    ],
+    "REQ-DOC-0008": [
+      "README.md",
+      "README.en.md",
+      "README.uk.md",
+      "docs/ru/new/TERMUX_GUIDE.md",
+      "docs/ru/BACKUP_CURRENT.md",
+      "docs/wiki/ru/Installation.md",
+      "docs/wiki/en/Installation.md",
+      "docs/wiki/uk/Installation.md",
+      "docs/wiki/ru/Backup.md",
+      "docs/wiki/en/Backup.md",
+      "docs/wiki/uk/Backup.md",
+      "docs/wiki/ru/Updates.md",
+      "docs/wiki/en/Updates.md",
+      "docs/wiki/uk/Updates.md",
+      "scripts/audit/check-mobile-release-links.py",
+      "tests/test_current_documentation.py",
+      "tests/test_download_links.py",
+      "tests/test_release_tooling.py",
+      "tests/test_screenshots.py"
+    ],
+    "REQ-DOC-0011": [
+      ".github/workflows/autonomous-audit.yml",
+      ".github/workflows/xray-core-watch.yml",
+      "scripts/audit/run_full_audit.py",
+      "scripts/mobile/xray-core-watch.py",
+      "docs/AUTONOMOUS_AUDIT.md",
+      "docs/CI_CD_RU.md"
+    ],
+    "REQ-DOC-0012": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md",
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "docs/SECURITY_BASELINE.md",
+      "docs/SLO_BASELINE.md",
+      "tests/test_requirement_batch_client_ops.py",
+      "docs/DISASTER_RECOVERY.md",
+      "docs/INCIDENT_RESPONSE.md",
+      "tests/test_incident_workflow.py",
+      "tests/test_backup_cli.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "REQ-DOC-0013": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md"
+    ],
+    "REQ-DOC-0014": [
+      "docs/REQUIREMENTS_CHANGELOG.md"
+    ],
+    "REQ-DOC-0015": [
+      "docs/SOURCE_TRACEABILITY_MATRIX.md",
+      "scripts/audit/source_traceability.py",
+      ".github/workflows/ci.yml"
+    ],
+    "REQ-DOC-0016": [
+      "docs/architecture/SYSTEM_OVERVIEW.md"
+    ],
+    "REQ-DOC-0017": [
+      "docs/architecture/CONTEXT_MAP.md"
+    ],
+    "REQ-DOC-0018": [
+      "docs/architecture/CONTAINER_DIAGRAM.md"
+    ],
+    "REQ-DOC-0019": [
+      "docs/architecture/DATA_FLOW.md"
+    ],
+    "REQ-DOC-0020": [
+      "docs/architecture/DOMAIN_BOUNDARIES.md"
+    ],
+    "REQ-DOC-0021": [
+      "docs/architecture/API_CATALOG.md",
+      "docs/API_ENDPOINTS.md"
+    ],
+    "REQ-DOC-0022": [
+      "docs/architecture/EVENT_CATALOG.md"
+    ],
+    "REQ-DOC-0023": [
+      "docs/architecture/THREAT_MODEL.md",
+      "docs/THREAT_MODEL.md"
+    ],
+    "REQ-DOC-0024": [
+      "docs/architecture/DEPLOYMENT_TOPOLOGY.md"
+    ],
+    "REQ-DOC-0025": [
+      "docs/SECURITY_BASELINE.md",
+      "services/backend/app/security.py",
+      "services/backend/app/operations_api.py",
+      "services/backend/app/models.py",
+      "services/support-pro/app/models.py"
+    ],
+    "REQ-DOC-0026": [
+      "docs/PRIVACY_DATA_MAP.md",
+      "services/backend/app/security.py",
+      "services/backend/app/operations_api.py",
+      "services/backend/app/models.py",
+      "services/support-pro/app/models.py"
+    ],
+    "REQ-DOC-0027": [
+      "docs/ru/DISASTER_RECOVERY.md"
+    ],
+    "REQ-DOC-0028": [
+      "docs/OBSERVABILITY.md",
+      "services/backend/app/observability.py",
+      "services/backend/app/ops_alerts.py",
+      "services/backend/app/host_metrics.py",
+      "infrastructure/monitoring/prometheus/vpnshop-alerts.yml"
+    ],
+    "REQ-DOC-0029": [
+      "docs/SLO_BASELINE.md",
+      "docs/OWNER_DECISIONS.md",
+      "services/backend/app/ops_alerts.py",
+      "services/backend/app/schedulers.py",
+      "services/backend/app/host_metrics.py",
+      "services/backend/app/main.py"
+    ],
+    "REQ-DOC-0030": [
+      "docs/RELEASE_PROCESS.md",
+      "docs/RELEASE_CHECKLIST.md"
+    ],
+    "REQ-DOC-0031": [
+      "docs/UPGRADE_ROLLBACK.md",
+      "scripts/update-from-github.sh",
+      "scripts/github_release_fetch.py",
+      "scripts/update.sh",
+      "scripts/rollback.sh",
+      "scripts/upgrade-postgres.sh"
+    ],
+    "REQ-DOC-0032": [
+      "docs/MOBILE_RELEASE_GUIDE.md",
+      ".github/workflows/mobile-release.yml",
+      ".github/workflows/build-mobile.yml",
+      "scripts/build-android-apk.sh",
+      "scripts/build-ios-signed.sh"
+    ],
+    "REQ-DOC-0033": [
+      "docs/ru/new/INCIDENT_RESPONSE.md"
+    ],
+    "REQ-DOC-0034": [
+      "docs/ACCESSIBILITY_AUDIT.md",
+      "apps/lucy-admin/web/src/admin-shell.tsx",
+      "apps/user-cabinet/src/main.tsx",
+      "apps/user-cabinet/src/ui.tsx",
+      "apps/user-cabinet/src/style.css",
+      "apps/lucy-admin/web/src/theme.css"
+    ],
+    "REQ-DOC-0035": [
+      "docs/PERFORMANCE_BASELINE.md",
+      "tests/load/shop.js",
+      ".github/workflows/load-security.yml",
+      "docker-compose.test.yml"
+    ],
+    "REQ-DOC-0037": [
+      "scripts/audit/state_tracking.py",
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/MASTER_ROADMAP.md",
+      "docs/KNOWN_LIMITATIONS.md",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "REQ-GOV-0001": [
+      "scripts/audit/requirements_register.py",
+      "docs/requirements/register.json",
+      "tests/test_requirements_register.py"
+    ],
+    "REQ-GOV-0002": [
+      "README.md",
+      "docs/OWNER_DECISIONS.md"
+    ],
+    "REQ-GOV-0004": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "docs/PROJECT_COMPLETION_MATRIX.md"
+    ],
+    "REQ-GOV-0005": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md"
+    ],
+    "REQ-GOV-0006": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "docs/PROJECT_WORKLOAD_MATRIX.md",
+      "docs/PROJECT_COMPLETION_MATRIX.md",
+      "scripts/audit/project_matrices.py",
+      "tests/test_project_matrices.py",
+      "scripts/audit/run_full_audit.py"
+    ],
+    "REQ-GOV-0007": [
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_full_audit.py"
+    ],
+    "REQ-GOV-0008": [
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_full_audit.py"
+    ],
+    "REQ-GOV-0009": [
+      "scripts/audit/requirements_register.py"
+    ],
+    "REQ-GOV-0010": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "REQ-GOV-0011": [
+      "scripts/audit/run_full_audit.py",
+      "tests/test_telegram_bot.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "REQ-GOV-0012": [
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/MASTER_ROADMAP.md",
+      "docs/AUTOMATION_LOG.md",
+      "docs/KNOWN_LIMITATIONS.md",
+      "docs/ADMIN_FEATURE_PARITY_MATRIX.md",
+      "docs/SCREENSHOT_COVERAGE.md",
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "docs/PROJECT_WORKLOAD_MATRIX.md",
+      "docs/PROJECT_COMPLETION_MATRIX.md",
+      "docs/MASQUE_IMPLEMENTATION_REPORT.md",
+      "docs/CODE_REUSE_REGISTER.md",
+      "docs/REFERENCE_REPOSITORIES.md",
+      "docs/ru/new/PAYMENT_TESTING.md",
+      "docs/AUTO_SELECTION.md",
+      "scripts/audit/state_tracking.py"
+    ],
+    "REQ-GOV-0013": [
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "REQ-GOV-0014": [
+      "docs/AUTOMATION_LOG.md"
+    ],
+    "REQ-GOV-0028": [
+      "docs/MONOREPO_LAYOUT.md",
+      "docs/MIGRATION_MAPPING.md"
+    ],
+    "REQ-GOV-0029": [
+      "README.md"
+    ],
+    "REQ-GOV-0030": [
+      "docs/MIGRATION_MAPPING.md"
+    ],
+    "REQ-GOV-0038": [
+      "services/backend/app/remnawave.py",
+      "tests/test_requirement_batch_shop_ops.py",
+      "tests/live/test_remnawave_live.py",
+      ".github/workflows/remnawave-live.yml",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "REQ-GOV-0048": [
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "REQ-GOV-0049": [
+      ".github/workflows/ci.yml",
+      "docs/RELEASE_PROCESS.md"
+    ],
+    "REQ-GOV-0052": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "scripts/audit/state_tracking.py",
+      "tests/test_state_tracking.py",
+      "scripts/audit/check_release_readiness.py"
+    ],
+    "REQ-GOV-0054": [
+      "scripts/audit/requirements_register.py",
+      "docs/REQUIREMENTS_CHANGELOG.md",
+      "tests/test_requirements_register.py"
+    ],
+    "REQ-GOV-0055": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "REQ-GOV-0060": [
+      "docs/requirements/register.json",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "REQ-GOV-0061": [
+      "docs/prompts/MASTER_PROMPT_V6.md",
+      "docs/requirements/register.json",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "REQ-GOV-0062": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md",
+      "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "REQ-GOV-0064": [
+      ".github/workflows/ci.yml",
+      "tests/test_requirement_batch_shop_ops.py",
+      "tests/test_telegram_bot.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "REQ-GOV-0065": [
+      "docs/KNOWN_LIMITATIONS.md",
+      "scripts/audit/state_tracking.py",
+      "tests/test_requirement_batch_registry_payments.py",
+      "tests/test_state_tracking.py"
+    ],
+    "REQ-GOV-0072": [
+      "docs/requirements/register.json",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirement_batch_shop_ops.py",
+      "tests/test_requirements_register.py",
+      "docs/requirements/status.json",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "REQ-GOV-0073": [
+      "docs/REQUIREMENTS_MASTER_REGISTER.md",
+      "docs/IMPLEMENTATION_STATUS.md",
+      "docs/PROJECT_WORKLOAD_MATRIX.md"
+    ],
+    "REQ-GOV-0075": [
+      "docs/PROJECT_BALANCED_DEVELOPMENT.md",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "REQ-GOV-0079": [
+      "docs/RELEASE_PROCESS.md",
+      ".github/workflows/ci.yml"
+    ],
+    "REQ-GOV-0081": [
+      "docs/AUTOMATION_LOG.md",
+      "docs/ru/RELEASE_V28_151_0.md"
+    ],
+    "REQ-GOV-0084": [
+      "docs/requirements/register.json",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py"
+    ],
+    "REQ-GOV-0086": [
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py",
+      "docs/requirements/status.json",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "REQ-GOV-0087": [
+      "docs/REQUIREMENTS_CHANGELOG.md",
+      "scripts/audit/requirements_register.py"
+    ],
+    "REQ-GOV-0089": [
+      "scripts/audit/requirements_register.py"
+    ],
+    "REQ-GOV-0090": [
+      "docs/IMPLEMENTATION_STATUS.md",
+      "scripts/audit/state_tracking.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "REQ-GOV-0112": [
+      "docs/SOURCE_TRACEABILITY_MATRIX.md",
+      "docs/requirements/register.json",
+      "scripts/audit/source_traceability.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "REQ-GOV-0122": [
+      "docs/REQUIREMENTS_CHANGELOG.md",
+      "scripts/audit/requirements_register.py",
+      "tests/test_requirements_register.py",
+      "tests/test_requirement_batch_client_ops.py"
+    ],
+    "REQ-GOV-0123": [
+      "release-manifest.template.json",
+      "scripts/audit/check_release_readiness.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "REQ-GOV-0124": [
+      "docs/OWNER_DECISIONS.md",
+      ".github/workflows/ci.yml",
+      "docs/REQUIREMENTS_CHANGELOG.md"
+    ],
+    "REQ-INFRA-0002": [
+      "docs/ru/new/BACKLOG.md"
+    ],
+    "REQ-INFRA-0003": [
+      "docs/ru/new/BACKLOG.md"
+    ],
+    "REQ-INFRA-0006": [
+      "docs/INSTALLATION.md",
+      "docs/ru/new/DEPLOYMENT_AGENT.md"
+    ],
+    "REQ-INFRA-0008": [
+      "infrastructure/deployment/install-status.sh",
+      "infrastructure/deployment/install-vps.sh",
+      "tests/test_install_status.py"
+    ],
+    "REQ-INFRA-0009": [
+      "scripts/github_release_fetch.py",
+      "release-manifest.template.json",
+      "tests/test_distribution_update.py"
+    ],
+    "REQ-INFRA-0010": [
+      "scripts/update.sh",
+      "tests/test_v2018_recovery.py"
+    ],
+    "REQ-INFRA-0012": [
+      "services/backend/alembic/env.py",
+      "scripts/auto_update.py",
+      "scripts/backup.sh"
+    ],
+    "REQ-INFRA-0013": [
+      "scripts/zero-downtime-backend.sh",
+      "infrastructure/deployment/build-production.sh",
+      "infrastructure/reverse-proxy/Caddyfile",
+      "tests/test_zero_downtime_deploy.py"
+    ],
+    "REQ-INFRA-0014": [
+      "scripts/update.sh",
+      "scripts/auto_update.py",
+      "tests/test_v2018_recovery.py"
+    ],
+    "REQ-INFRA-0019": [
+      "docs/MONOREPO_LAYOUT.md",
+      "tests/test_layout_stage4.py"
+    ],
+    "REQ-INFRA-0021": [
+      "scripts/ci/secret-leak-check.py",
+      "tests/test_secret_leak_check.py",
+      ".github/workflows/ci.yml"
+    ],
+    "REQ-INFRA-0022": [
+      "docs/OWNER_DECISIONS.md",
+      "docs/MIGRATION_MAPPING.md",
+      "docs/MONOREPO_LAYOUT.md"
+    ],
+    "REQ-INFRA-0023": [
+      "services/backend/app/main.py",
+      "tests/test_diagnostics.py"
+    ],
+    "REQ-INFRA-0029": [
+      "docs/ru/DISASTER_RECOVERY.md"
+    ],
+    "REQ-INFRA-0031": [
+      "scripts/backup.sh",
+      "scripts/backup_bundle.py",
+      "tests/test_backup_cli.py"
+    ],
+    "REQ-INFRA-0032": [
+      "services/backend/app/backups_api.py",
+      "services/backend/app/telegram_backup.py",
+      "tests/test_promo_generator_and_tg_backup.py"
+    ],
+    "REQ-INFRA-0033": [
+      "scripts/backup.sh",
+      "services/backend/app/backups_api.py",
+      "services/backend/app/backup_verify.py",
+      "services/backend/app/ops_alerts.py"
+    ],
+    "REQ-INFRA-0034": [
+      "scripts/ci/restore-drill.sh",
+      ".github/workflows/ci.yml"
+    ],
+    "REQ-INFRA-0036": [
+      "docs/ru/DISASTER_RECOVERY.md"
+    ],
+    "REQ-INFRA-0037": [
+      "services/backend/app/backups_api.py",
+      "tests/test_backup_retention_verified.py",
+      "scripts/auto_update.py",
+      "scripts/backup.sh"
+    ],
+    "REQ-INFRA-0040": [
+      "services/backend/app/rw_steps.py"
+    ],
+    "REQ-INFRA-0041": [
+      "services/backend/app/rw_ssh.py",
+      "services/backend/app/security.py"
+    ],
+    "REQ-MASQUE-0001": [
+      "services/backend/app/rw_masque.py",
+      "services/backend/app/masque_panel.py",
+      "scripts/ci/masque-check.sh",
+      "apps/lucy-admin/web/e2e/masque-panel.spec.ts"
+    ],
+    "REQ-MASQUE-0003": [
+      "docs/MASQUE_IMPLEMENTATION_REPORT.md",
+      "scripts/masque-selfcheck.sh",
+      "tests/test_masque.py"
+    ],
+    "REQ-MASQUE-0009": [
+      "docs/MASQUE_IMPLEMENTATION_REPORT.md",
+      "scripts/ci/masque-check.sh",
+      "services/backend/app/rw_masque.py",
+      "tests/test_masque_panel.py"
+    ],
+    "REQ-MASQUE-0010": [
+      "docs/MASQUE_IMPLEMENTATION_REPORT.md"
+    ],
+    "REQ-MASQUE-0012": [
+      "docs/MASQUE_IMPLEMENTATION_REPORT.md"
+    ],
+    "REQ-MIG-0001": [
+      "docs/MIGRATION_MAPPING.md",
+      "README.md"
+    ],
+    "REQ-MIG-0002": [
+      "docs/MIGRATION_MAPPING.md"
+    ],
+    "REQ-MIG-0003": [
+      "docs/MIGRATION_MAPPING.md",
+      "tests/test_admin_ssh_ip.py"
+    ],
+    "REQ-MIG-0009": [
+      "docs/MIGRATION_MAPPING.md",
+      "docs/OWNER_DECISIONS.md"
+    ],
+    "REQ-MIG-0010": [
+      "docs/CODE_REUSE_REGISTER.md"
+    ],
+    "REQ-MIG-0011": [
+      "docs/REFERENCE_REPOSITORIES.md"
+    ],
+    "REQ-MIG-0012": [
+      "docs/REFERENCE_REPOSITORIES.md",
+      "docs/CODE_REUSE_REGISTER.md",
+      "docs/OWNER_DECISIONS.md",
+      "docs/THIRD_PARTY_NOTICES.md"
+    ],
+    "REQ-MIG-0018": [
+      "docs/MONOREPO_LAYOUT.md",
+      "docs/OWNER_DECISIONS.md",
+      "apps/vpn-client/android/app/build.gradle.kts",
+      "scripts/build-ios-packages.sh",
+      "services/backend/alembic/env.py",
+      "services/support-pro/alembic/env.py",
+      "tests/test_layout_stage4.py",
+      "tests/test_layout_stage5.py",
+      ".github/workflows/ci.yml",
+      ".github/workflows/mobile-release.yml"
+    ],
+    "REQ-MIG-0019": [
+      "README.md",
+      "docs/OWNER_DECISIONS.md"
+    ],
+    "REQ-MIG-0020": [
+      "docs/MIGRATION_MAPPING.md"
+    ],
+    "REQ-MIG-0021": [
+      "docs/MIGRATION_MAPPING.md"
+    ],
+    "REQ-MIG-0022": [
+      "docs/MIGRATION_MAPPING.md"
+    ],
+    "REQ-MIG-0023": [
+      "docs/MIGRATION_MAPPING.md",
+      "tests/test_layout_stage4.py",
+      "tests/test_admin_ssh_ip.py",
+      "docs/MONOREPO_LAYOUT.md"
+    ],
+    "REQ-MIG-0025": [
+      "docs/MONOREPO_LAYOUT.md",
+      "docs/MIGRATION_MAPPING.md"
+    ],
+    "REQ-MIG-0027": [
+      "docs/MIGRATION_MAPPING.md",
+      "tests/test_admin_ssh_ip.py"
+    ],
+    "REQ-MOBILE-0004": [
+      "apps/vpn-shop/android",
+      "apps/lucy-admin/android",
+      "apps/vpn-client/android",
+      "apps/vpn-shop/ios",
+      "apps/lucy-admin/ios"
+    ],
+    "REQ-NODE-0024": [
+      "services/backend/app/install_catalogue.py",
+      "tests/test_install_catalogue.py"
+    ],
+    "REQ-NODE-0025": [
+      "services/backend/app/rw_protocol_switch.py",
+      "tests/test_rw_protocol_switch.py",
+      "apps/lucy-admin/web/src/protocol-switch.tsx",
+      "apps/lucy-admin/web/e2e/protocol-switch.spec.ts"
+    ],
+    "REQ-NODE-0028": [
+      "services/backend/app/install_catalogue.py",
+      "tests/test_install_catalogue.py",
+      "apps/lucy-admin/web/e2e/install-hub.spec.ts"
+    ],
+    "REQ-NODE-0029": [
+      "services/backend/app/install_catalogue.py",
+      "tests/test_install_catalogue.py",
+      "apps/lucy-admin/web/e2e/install-hub.spec.ts"
+    ],
+    "REQ-NODE-0031": [
+      "services/backend/app/install_catalogue.py",
+      "tests/test_install_catalogue.py",
+      "apps/lucy-admin/web/e2e/install-hub.spec.ts",
+      "apps/lucy-admin/web/src/install-hub.tsx"
+    ],
+    "REQ-NODE-0042": [
+      "apps/lucy-admin/web/src/protocol-switch.tsx",
+      "apps/lucy-admin/web/e2e/protocol-switch.spec.ts"
+    ],
+    "REQ-NODE-0043": [
+      "services/backend/app/rw_protocol_switch.py",
+      "tests/test_rw_protocol_switch.py"
+    ],
+    "REQ-NODE-0044": [
+      "services/backend/app/rw_protocol_switch.py",
+      "tests/test_rw_protocol_switch.py"
+    ],
+    "REQ-NODE-0045": [
+      "services/backend/app/rw_protocol_switch.py",
+      "tests/test_rw_protocol_switch.py"
+    ],
+    "REQ-NODE-0046": [
+      "services/backend/app/rw_protocol_switch.py",
+      "tests/test_rw_protocol_switch.py"
+    ],
+    "REQ-NODE-0047": [
+      "services/backend/app/rw_protocol_switch.py",
+      "tests/test_rw_protocol_switch.py"
+    ],
+    "REQ-NODE-0049": [
+      "apps/lucy-admin/web/src/protocol-switch.tsx",
+      "apps/lucy-admin/web/e2e/protocol-switch.spec.ts"
+    ],
+    "REQ-NODE-0050": [
+      "services/backend/app/rw_protocol_switch.py",
+      "tests/test_rw_protocol_switch.py"
+    ],
+    "REQ-NODE-0051": [
+      "services/backend/app/rw_protocol_switch.py",
+      "tests/test_rw_protocol_switch.py",
+      "apps/lucy-admin/web/src/protocol-switch.tsx"
+    ],
+    "REQ-NODE-0052": [
+      "services/backend/app/rw_protocol_switch.py",
+      "tests/test_rw_protocol_switch.py",
+      "apps/lucy-admin/web/src/protocol-switch.tsx",
+      "apps/lucy-admin/web/e2e/protocol-switch.spec.ts"
+    ],
+    "REQ-NODE-0070": [
+      "services/backend/app/install_catalogue.py",
+      "tests/test_install_catalogue.py",
+      "apps/lucy-admin/web/e2e/install-hub.spec.ts"
+    ],
+    "REQ-PAY-0005": [
+      "services/backend/app/payment_policy.py",
+      "services/backend/app/payment_methods.py",
+      "services/backend/app/payment_platform.py",
+      "docs/PAYMENT_PROVIDER_INVENTORY.md"
+    ],
+    "REQ-PAY-0007": [
+      "services/backend/app/payment_methods.py",
+      "tests/test_gateway_ops.py",
+      "docs/PAYMENT_PROVIDER_INVENTORY.md"
+    ],
+    "REQ-PAY-0008": [
+      "services/backend/app/payment_methods.py",
+      "tests/test_gateway_ops.py",
+      "docs/PAYMENT_PROVIDER_INVENTORY.md"
+    ],
+    "REQ-PAY-0010": [
+      "services/backend/app/payment_methods.py",
+      "tests/test_gateway_ops.py",
+      "docs/PAYMENT_PROVIDER_INVENTORY.md"
+    ],
+    "REQ-PAY-0014": [
+      "services/backend/app/payment_methods.py",
+      "tests/test_gateway_ops.py",
+      "docs/PAYMENT_PROVIDER_INVENTORY.md"
+    ],
+    "REQ-PAY-0019": [
+      "services/backend/app/payment_methods.py",
+      "tests/test_gateway_ops.py",
+      "docs/PAYMENT_PROVIDER_INVENTORY.md"
+    ],
+    "REQ-PAY-0023": [
+      "services/backend/app/payment_methods.py",
+      "tests/test_gateway_ops.py",
+      "docs/PAYMENT_PROVIDER_INVENTORY.md"
+    ],
+    "REQ-PAY-0036": [
+      "tests/test_behaviour_webhooks_refunded.py",
+      "tests/test_payment_contract.py"
+    ],
+    "REQ-PAY-0040": [
+      "services/backend/app/models.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "REQ-PAY-0041": [
+      "services/backend/app/sandbox_mode.py",
+      "services/backend/app/main.py",
+      "tests/test_requirement_batch_registry_payments.py"
+    ],
+    "REQ-PERF-0006": [
+      "docs/EXTERNAL_DEPENDENCIES.md",
+      "docs/THIRD_PARTY_NOTICES.md"
+    ],
+    "REQ-QA-0003": [
+      "tests/test_v313.py"
+    ],
+    "REQ-QA-0004": [
+      "services/backend/app/db.py",
+      "docs/MASTER_EXECUTION_REPORTS.md"
+    ],
+    "REQ-QA-0005": [
+      "apps/lucy-admin/web/src/safe.ts",
+      "tests/admin-safe.test.mjs",
+      "tests/test_mobile_layout.py",
+      "docs/MASTER_EXECUTION_REPORTS.md"
+    ],
+    "REQ-QA-0006": [
+      "apps/lucy-admin/web/src/safe.ts",
+      "apps/lucy-admin/web/src/main.tsx",
+      "tests/admin-safe.test.mjs"
+    ],
+    "REQ-QA-0007": [
+      "docs/DOCKER_ACCEPTANCE.md",
+      "docker-compose.yml",
+      "docker-compose.integration.yml",
+      "docker-compose.test.yml",
+      "services/support-pro/docker-compose.yml",
+      "scripts/ci/check-compose-profiles.py",
+      "scripts/ci/restore-drill.sh",
+      "tests/test_docker_installer.py",
+      "tests/test_container_logs.py",
+      ".github/workflows/ci.yml",
+      ".github/workflows/docker.yml"
+    ],
+    "REQ-QA-0008": [
+      "services/backend/app/bot.py",
+      "tests/test_telegram_bot.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "REQ-QA-0019": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/android-client.yml",
+      "apps/lucy-admin/web/e2e"
+    ],
+    "REQ-QA-0021": [
+      "docs/SCREENSHOT_COVERAGE.md",
+      "scripts/audit/check_screenshots.py",
+      "tests/test_screenshots.py",
+      "scripts/audit/run_full_audit.py"
+    ],
+    "REQ-QA-0031": [
+      "README.md",
+      "README.en.md",
+      "README.uk.md",
+      "docs/wiki/en/Mobile.md",
+      "docs/wiki/ru/Mobile.md",
+      "docs/wiki/uk/Mobile.md",
+      "scripts/audit/check-mobile-release-links.py",
+      "tests/test_download_links.py",
+      ".github/workflows/autonomous-audit.yml"
+    ],
+    "REQ-QA-0032": [
+      "docs/INSTALLATION.md",
+      "docs/ru/new/TERMUX_GUIDE.md"
+    ],
+    "REQ-QA-0033": [
+      "docs/ru/new/TERMUX_GUIDE.md"
+    ],
+    "REQ-QA-0034": [
+      "docs/wiki/README.md",
+      "scripts/export_wiki.py",
+      "tests/test_wiki_export.py"
+    ],
+    "REQ-QA-0035": [
+      "README.md",
+      "README.en.md",
+      "README.uk.md",
+      "docs/wiki/ru/Backup.md",
+      "docs/wiki/en/Backup.md",
+      "docs/wiki/uk/Backup.md",
+      "docs/ru/BACKUP_CURRENT.md",
+      "scripts/backup.sh",
+      "scripts/ci/restore-drill.sh",
+      "tests/test_current_documentation.py",
+      "tests/test_download_links.py"
+    ],
+    "REQ-QA-0042": [
+      "services/backend/app/db.py",
+      "docs/MASTER_EXECUTION_REPORTS.md"
+    ],
+    "REQ-QA-0043": [
+      "apps/lucy-admin/web/src/safe.ts",
+      "tests/admin-safe.test.mjs",
+      "tests/test_mobile_layout.py"
+    ],
+    "REQ-QA-0044": [
+      "apps/lucy-admin/web/src/safe.ts",
+      "tests/admin-safe.test.mjs"
+    ],
+    "REQ-QA-0045": [
+      "tests/test_v313.py"
+    ],
+    "REQ-QA-0048": [
+      ".github/workflows/ci.yml",
+      "tests"
+    ],
+    "REQ-QA-0049": [
+      "services/backend/app/payments.py",
+      "tests/test_payment_contract.py",
+      "tests/test_requirement_batch_client_ops.py",
+      "tests/test_incident_workflow.py",
+      "tests/test_provider_contract_20260928.py",
+      "tests/test_remnawave_contract.py",
+      "tests/live/test_remnawave_live.py",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "REQ-QA-0050": [
+      "services/backend/app/bot.py",
+      "tests/test_telegram_bot.py",
+      "tests/test_incident_workflow.py",
+      "tests/test_payment_contract.py",
+      ".github/workflows/ci.yml",
+      "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md"
+    ],
+    "REQ-QA-0051": [
+      "apps/lucy-admin/web/e2e",
+      ".github/workflows/ci.yml"
+    ],
+    "REQ-QA-0054": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/android-client.yml"
+    ],
+    "REQ-QA-0057": [
+      "tests/test_subscription_commerce.py"
+    ],
+    "REQ-QA-0058": [
+      "tests/test_v2014_security.py",
+      "tests/test_growth.py"
+    ],
+    "REQ-QA-0059": [
+      "tests/test_admin_coverage_ops.py"
+    ],
+    "REQ-QA-0063": [
+      "tests/test_rw_protocol_switch.py"
+    ],
+    "REQ-QA-0064": [
+      "scripts/ci/restore-drill.sh",
+      "scripts/backup.sh"
+    ],
+    "REQ-QA-0067": [
+      "tests/test_integrity_report.py",
+      "tests/test_v2_0_0_product_and_critical_audit.py",
+      "tests/test_admin_customer_operations.py"
+    ],
+    "REQ-RW-0012": [
+      "services/backend/app/rw_remote.py",
+      "tests/test_rw_ssh.py",
+      "services/backend/app/rw_ssh.py"
+    ],
+    "REQ-SEC-0001": [
+      ".github/workflows/ci.yml",
+      "tests/test_workflows_parse.py",
+      ".github/workflows/publish-release.yml",
+      "docs/VERSIONING.md"
+    ],
+    "REQ-SEC-0002": [
+      ".github/workflows/ci.yml",
+      "tests/test_workflows_parse.py",
+      "docs/prompts/MASTER_PROMPT_V6.md",
+      "docs/SECURITY_FINDINGS.md"
+    ],
+    "REQ-SEC-0003": [
+      "docs/requirements/status.json",
+      "scripts/audit/requirements_register.py",
+      "docs/ru/new/BACKLOG.md",
+      "docs/PAYMENT_PROVIDER_INVENTORY.md"
+    ],
+    "REQ-SEC-0005": [
+      "docs/THREAT_MODEL.md",
+      "docs/SECURITY_MODEL_RU.md"
+    ],
+    "REQ-SEC-0006": [
+      "docs/THREAT_MODEL.md"
+    ],
+    "REQ-SEC-0010": [
+      ".github/workflows/ci.yml",
+      "tests/test_workflows_parse.py",
+      ".github/workflows/load-security.yml",
+      "scripts/ci/zap-summary.py",
+      ".trivyignore",
+      "docs/SECURITY_FINDINGS.md"
+    ],
+    "REQ-SEC-0011": [
+      ".github/workflows/ci.yml",
+      "scripts/ci/check-licenses.py",
+      "tests/test_license_check.py",
+      ".github/workflows/publish-release.yml",
+      "tests/test_workflows_parse.py"
+    ],
+    "REQ-SEC-0015": [
+      "docs/SECURITY_FINDINGS.md"
+    ],
+    "REQ-SHOP-0001": [
+      "docs/architecture/SYSTEM_OVERVIEW.md",
+      "apps/vpn-shop",
+      "tests/test_product_ids.py"
+    ],
+    "REQ-SHOP-0003": [
+      "services/backend/app/lucy_plans.py",
+      "tests/test_cabinet_stage8.py",
+      "apps/lucy-admin/web/src/lucy-plans.tsx"
+    ],
+    "REQ-SHOP-0004": [
+      "services/backend/app/lucy_plans.py",
+      "tests/test_cabinet_stage8.py",
+      "apps/lucy-admin/web/src/lucy-plans.tsx"
+    ],
+    "REQ-SHOP-0005": [
+      "services/backend/app/lucy_plans.py",
+      "tests/test_cabinet_stage8.py",
+      "apps/lucy-admin/web/src/lucy-plans.tsx"
+    ],
+    "REQ-SHOP-0006": [
+      "services/backend/app/lucy_plans.py",
+      "apps/lucy-admin/web/src/lucy-plans.tsx",
+      "docs/BRAND_COPY.md"
+    ],
+    "REQ-SHOP-0011": [
+      "docs/architecture/API_CATALOG.md",
+      "services/backend/app/account_sync.py",
+      "tests/test_account_sync.py",
+      "tests/test_single_business_logic.py"
+    ],
+    "REQ-SHOP-0014": [
+      "tests/test_audit_v2009_runtime.py",
+      "tests/test_account_merge.py",
+      "tests/test_behaviour_auth.py",
+      "services/backend/app/account_merge.py"
+    ],
+    "REQ-SHOP-0015": [
+      "services/backend/app/account_actions.py",
+      "tests/test_account_actions.py",
+      "tests/test_behaviour_auth.py",
+      "tests/test_login_fallback_reset.py"
+    ],
+    "REQ-SHOP-0016": [
+      "services/backend/app/account_actions.py",
+      "tests/test_account_actions.py"
+    ],
+    "REQ-SHOP-0021": [
+      "tests/test_behaviour_store_and_webhooks.py",
+      "tests/test_behaviour_fulfil_locks.py",
+      "tests/test_subscription_commerce.py",
+      "docs/architecture/DATA_FLOW.md"
+    ],
+    "REQ-SHOP-0022": [
+      "apps/user-cabinet/src/dates.test.tsx",
+      "apps/user-cabinet/src/dates.ts",
+      "tests/admin-safe.test.mjs",
+      "tests/test_multiple_subscriptions.py",
+      "tests/test_renewal_readiness.py",
+      "tests/test_subscription_commerce.py"
+    ],
+    "REQ-SHOP-0023": [
+      "services/backend/app/lucy_plans.py",
+      "services/backend/app/remnawave.py",
+      "tests/test_remnawave_contract.py",
+      "tests/test_cabinet_stage8.py",
+      "services/backend/app/subscription_commerce.py",
+      "tests/test_subscription_commerce.py",
+      "scripts/ci/remnawave-live.sh"
+    ],
+    "REQ-SHOP-0027": [
+      "tests/test_behaviour_store_and_webhooks.py",
+      "docs/architecture/DATA_FLOW.md",
+      "tests/test_e2e_v2.py"
+    ],
+    "REQ-SHOP-0028": [
+      "services/backend/app/auth_api.py",
+      "tests/test_behaviour_auth.py"
+    ],
+    "REQ-UI-0002": [
+      "docs/ru/new/UI_UX_GUIDE.md",
+      "docs/THIRD_PARTY_NOTICES.md"
+    ]
+  },
+  "evidence_urls": {
+    "docs/architecture/SYSTEM_OVERVIEW.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/SYSTEM_OVERVIEW.md",
+    "apps/lucy-admin": "https://github.com/booarkz-cpu/shop-by-boo/tree/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin",
+    "tests/test_product_ids.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_product_ids.py",
+    "docs/ADMIN_FEATURE_PARITY_MATRIX.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ADMIN_FEATURE_PARITY_MATRIX.md",
+    "scripts/audit/admin_feature_parity.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/audit/admin_feature_parity.py",
+    "tests/test_admin_feature_parity.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_admin_feature_parity.py",
+    "scripts/audit/run_full_audit.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/audit/run_full_audit.py",
+    "docs/API_ENDPOINTS.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/API_ENDPOINTS.md",
+    "services/backend/app/mobile_panels.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/mobile_panels.py",
+    "tests/test_payment_methods.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_payment_methods.py",
+    "tests/test_admin_web_ticket.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_admin_web_ticket.py",
+    "tests/test_admin_route_permissions.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_admin_route_permissions.py",
+    "services/backend/app/security.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/security.py",
+    "tests/test_admin_center.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_admin_center.py",
+    "services/backend/app/admin_stepup.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/admin_stepup.py",
+    "tests/test_admin_stepup.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_admin_stepup.py",
+    "services/backend/app/audit_seal.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/audit_seal.py",
+    "tests/test_audit_seal.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_audit_seal.py",
+    "apps/lucy-admin/web/e2e/audit-seal.spec.ts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/e2e/audit-seal.spec.ts",
+    "docs/AUDIT_LOG_INTEGRITY.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/AUDIT_LOG_INTEGRITY.md",
+    "services/backend/app/admin_api.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/admin_api.py",
+    "services/backend/app/incident_workflow.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/incident_workflow.py",
+    "services/backend/app/enterprise_api.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/enterprise_api.py",
+    "services/backend/app/status_page.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/status_page.py",
+    "apps/lucy-admin/web/src/incidents.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/src/incidents.tsx",
+    "tests/test_incident_workflow.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_incident_workflow.py",
+    "apps/lucy-admin/web/e2e/incidents.spec.ts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/e2e/incidents.spec.ts",
+    "services/backend/app/models.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/models.py",
+    "services/backend/alembic/versions/0095_incident_workflow.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/alembic/versions/0095_incident_workflow.py",
+    "docs/ru/modules/02-health-incidents-monitoring.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/modules/02-health-incidents-monitoring.md",
+    "docs/architecture/DOMAIN_BOUNDARIES.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/DOMAIN_BOUNDARIES.md",
+    "services/backend/app/remnawave.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/remnawave.py",
+    "apps/lucy-admin/web/src/components/ui/button.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/src/components/ui/button.tsx",
+    "packages/localization/user.json": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/packages/localization/user.json",
+    "docs/architecture/README.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/README.md",
+    "tests/test_architecture_docs.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_architecture_docs.py",
+    "scripts/generate-architecture-docs.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/generate-architecture-docs.py",
+    ".github/workflows/ci.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/ci.yml",
+    "docs/architecture/CONTEXT_MAP.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/CONTEXT_MAP.md",
+    "docs/architecture/CONTAINER_DIAGRAM.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/CONTAINER_DIAGRAM.md",
+    "docs/architecture/DATA_FLOW.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/DATA_FLOW.md",
+    "docs/architecture/API_CATALOG.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/API_CATALOG.md",
+    "docs/architecture/EVENT_CATALOG.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/EVENT_CATALOG.md",
+    "docs/architecture/ADR/README.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/ADR/README.md",
+    "docs/architecture/ADR/0000-template.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/ADR/0000-template.md",
+    "docs/architecture/ADR/0001-audit-seals-in-settings.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/ADR/0001-audit-seals-in-settings.md",
+    "docs/architecture/THREAT_MODEL.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/THREAT_MODEL.md",
+    "docs/THREAT_MODEL.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/THREAT_MODEL.md",
+    "docs/architecture/DEPLOYMENT_TOPOLOGY.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/architecture/DEPLOYMENT_TOPOLOGY.md",
+    "docs/AUTO_SELECTION.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/AUTO_SELECTION.md",
+    "apps/lucy-admin/web/src/autoselect.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/src/autoselect.tsx",
+    "services/backend/app/rw_autoselect.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/rw_autoselect.py",
+    "tests/test_rw_autoselect.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_rw_autoselect.py",
+    "services/backend/app/rw_extensions.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/rw_extensions.py",
+    "tests/test_rw_extensions.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_rw_extensions.py",
+    "tests/live/test_remnawave_live.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/live/test_remnawave_live.py",
+    "apps/lucy-admin/web/e2e/autoselect.spec.ts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/e2e/autoselect.spec.ts",
+    "services/backend/app/lucy_plans.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/lucy_plans.py",
+    "tests/test_cabinet_stage8.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_cabinet_stage8.py",
+    "apps/lucy-admin/web/src/lucy-plans.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/src/lucy-plans.tsx",
+    "docs/BRAND_COPY.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/BRAND_COPY.md",
+    "tests/test_brand_copy.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_brand_copy.py",
+    "apps/user-cabinet/src/plans.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/user-cabinet/src/plans.tsx",
+    "apps/user-cabinet/src/ui-accessibility.test.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/user-cabinet/src/ui-accessibility.test.tsx",
+    "apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/e2e/cabinet-stage8.spec.ts",
+    ".env.example": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.env.example",
+    "services/backend/app/config.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/config.py",
+    "services/backend/app/brand_copy.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/brand_copy.py",
+    "services/backend/app/main.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/main.py",
+    "apps/user-cabinet/src/main.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/user-cabinet/src/main.tsx",
+    "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts",
+    "scripts/bot-banners/render.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/bot-banners/render.py",
+    "tests/test_bot_banners.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_bot_banners.py",
+    "services/backend/app/assets/bot_banners/home.jpg": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/assets/bot_banners/home.jpg",
+    "apps/user-cabinet/src/style.css": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/user-cabinet/src/style.css",
+    "apps/user-cabinet/src/stickers.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/user-cabinet/src/stickers.tsx",
+    ".github/workflows/docker.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/docker.yml",
+    ".github/workflows/publish-release.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/publish-release.yml",
+    ".github/workflows/docs-links.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/docs-links.yml",
+    "scripts/ci/check-licenses.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/ci/check-licenses.py",
+    "tests/test_license_check.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_license_check.py",
+    "scripts/auto_update.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/auto_update.py",
+    "tests/test_auto_update_agent.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_auto_update_agent.py",
+    ".github/workflows/deploy.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/deploy.yml",
+    "tests/test_production_installer_v2016.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_production_installer_v2016.py",
+    "docs/AUTO_UPDATE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/AUTO_UPDATE.md",
+    "services/backend/app/ecosystem_updates.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/ecosystem_updates.py",
+    "tests/test_ecosystem_updates.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_ecosystem_updates.py",
+    "services/backend/app/auto_update_api.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/auto_update_api.py",
+    "docs/VERSIONING.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/VERSIONING.md",
+    "scripts/check-current-docs.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/check-current-docs.py",
+    "tests/test_mobile_family_status.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_mobile_family_status.py",
+    "tests/mobile-client-release.test.cjs": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/mobile-client-release.test.cjs",
+    "CHANGELOG.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/CHANGELOG.md",
+    ".github/workflows/remnawave-live.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/remnawave-live.yml",
+    ".github/workflows/mobile-release.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/mobile-release.yml",
+    ".github/workflows/android-client.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/android-client.yml",
+    "tests/test_workflows_parse.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_workflows_parse.py",
+    "services/backend/requirements.txt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/requirements.txt",
+    "apps/lucy-admin/web/package-lock.json": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/package-lock.json",
+    "apps/user-cabinet/package-lock.json": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/user-cabinet/package-lock.json",
+    "apps/telegram-mini-app/package-lock.json": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/telegram-mini-app/package-lock.json",
+    ".github/dependabot.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/dependabot.yml",
+    "docs/ru/RELEASE_V28_122_0.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/RELEASE_V28_122_0.md",
+    "docs/ru/RELEASE_V28_159_0.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/RELEASE_V28_159_0.md",
+    "scripts/package-distribution.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/package-distribution.py",
+    "tests/release-publisher.test.cjs": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/release-publisher.test.cjs",
+    "services/backend/app/rw_autoupdate.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/rw_autoupdate.py",
+    "tests/test_rw_autoupdate.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_rw_autoupdate.py",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt",
+    "apps/vpn-client/android/app/build.gradle.kts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/build.gradle.kts",
+    "docs/ru/new/ANDROID_CLIENT_APP.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/ANDROID_CLIENT_APP.md",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Profiles.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Profiles.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt",
+    "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ProxyBackupSchemeTest.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ProxyBackupSchemeTest.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Backoff.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Backoff.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/ClientApp.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/ClientApp.kt",
+    "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/BackoffTest.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/BackoffTest.kt",
+    "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/UpdateJob.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/UpdateJob.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ConfigGate.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ConfigGate.kt",
+    "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ConfigGateTest.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ConfigGateTest.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Links.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Links.kt",
+    "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/LinksTest.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/LinksTest.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Extras.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Extras.kt",
+    "docs/ru/new/CLIENT_PRIVACY.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/CLIENT_PRIVACY.md",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Verify.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Verify.kt",
+    "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/VerifyTest.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/VerifyTest.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt",
+    "apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt",
+    "scripts/mobile/client-vpn-e2e.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/mobile/client-vpn-e2e.sh",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ExternalIp.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ExternalIp.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Redact.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Redact.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/LogZip.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/LogZip.kt",
+    "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/RedactTest.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/RedactTest.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/TrafficHistory.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/TrafficHistory.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Settings.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Settings.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ApkCheck.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ApkCheck.kt",
+    "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/AppLock.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/AppLock.kt",
+    "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/AppLockTest.kt": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/AppLockTest.kt",
+    "README.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/README.md",
+    "README.en.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/README.en.md",
+    "README.uk.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/README.uk.md",
+    "docs/ru/README.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/README.md",
+    "docs/en/README.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/en/README.md",
+    "docs/uk/README.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/uk/README.md",
+    "docs/ru/new/TERMUX_GUIDE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/TERMUX_GUIDE.md",
+    "screenshots/README.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/screenshots/README.md",
+    "scripts/audit/check-mobile-release-links.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/audit/check-mobile-release-links.py",
+    "tests/test_current_documentation.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_current_documentation.py",
+    "tests/test_download_links.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_download_links.py",
+    "tests/test_release_tooling.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_release_tooling.py",
+    "tests/test_screenshots.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_screenshots.py",
+    "docs/INDEX.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/INDEX.md",
+    "docs/INSTALLATION.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/INSTALLATION.md",
+    "docs/ru/new/ADMIN_PANEL_GUIDE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/ADMIN_PANEL_GUIDE.md",
+    "docs/ru/new/USER_CABINET_GUIDE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/USER_CABINET_GUIDE.md",
+    "CONTRIBUTING.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/CONTRIBUTING.md",
+    "docs/wiki/ru/Payments.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/ru/Payments.md",
+    "docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/REMNAWAVE_INSTALLATION_GUIDE.md",
+    "docs/ru/new/NODE_PLUGINS.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/NODE_PLUGINS.md",
+    "docs/MASQUE_PANEL.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/MASQUE_PANEL.md",
+    "docs/ru/MOBILE_GUIDE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/MOBILE_GUIDE.md",
+    "docs/ru/BACKUP_CURRENT.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/BACKUP_CURRENT.md",
+    "docs/wiki/ru/Updates.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/ru/Updates.md",
+    "docs/wiki/ru/Security.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/ru/Security.md",
+    "tests/test_current_documentation.py::test_guides_index_reaches_each_topic_from_the_source_requirement": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_current_documentation.py#L350",
+    "tests/test_wiki_export.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_wiki_export.py",
+    "scripts/check-doc-links.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/check-doc-links.py",
+    "docs/wiki/ru/Installation.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/ru/Installation.md",
+    "docs/wiki/en/Installation.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/en/Installation.md",
+    "docs/wiki/uk/Installation.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/uk/Installation.md",
+    "docs/wiki/ru/Backup.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/ru/Backup.md",
+    "docs/wiki/en/Backup.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/en/Backup.md",
+    "docs/wiki/uk/Backup.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/uk/Backup.md",
+    "docs/wiki/en/Updates.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/en/Updates.md",
+    "docs/wiki/uk/Updates.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/uk/Updates.md",
+    ".github/workflows/autonomous-audit.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/autonomous-audit.yml",
+    ".github/workflows/xray-core-watch.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/xray-core-watch.yml",
+    "scripts/mobile/xray-core-watch.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/mobile/xray-core-watch.py",
+    "docs/AUTONOMOUS_AUDIT.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/AUTONOMOUS_AUDIT.md",
+    "docs/CI_CD_RU.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/CI_CD_RU.md",
+    "docs/REQUIREMENTS_MASTER_REGISTER.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/REQUIREMENTS_MASTER_REGISTER.md",
+    "docs/SECURITY_BASELINE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/SECURITY_BASELINE.md",
+    "docs/SLO_BASELINE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/SLO_BASELINE.md",
+    "tests/test_requirement_batch_client_ops.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_requirement_batch_client_ops.py",
+    "docs/DISASTER_RECOVERY.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/DISASTER_RECOVERY.md",
+    "docs/INCIDENT_RESPONSE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/INCIDENT_RESPONSE.md",
+    "tests/test_backup_cli.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_backup_cli.py",
+    "docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/prompts/PROMPT_VPN_SHOP_2026-12-10_STAGE_3.md",
+    "docs/REQUIREMENTS_CHANGELOG.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/REQUIREMENTS_CHANGELOG.md",
+    "docs/SOURCE_TRACEABILITY_MATRIX.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/SOURCE_TRACEABILITY_MATRIX.md",
+    "scripts/audit/source_traceability.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/audit/source_traceability.py",
+    "services/backend/app/operations_api.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/operations_api.py",
+    "services/support-pro/app/models.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/support-pro/app/models.py",
+    "docs/PRIVACY_DATA_MAP.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/PRIVACY_DATA_MAP.md",
+    "docs/ru/DISASTER_RECOVERY.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/DISASTER_RECOVERY.md",
+    "docs/OBSERVABILITY.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/OBSERVABILITY.md",
+    "services/backend/app/observability.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/observability.py",
+    "services/backend/app/ops_alerts.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/ops_alerts.py",
+    "services/backend/app/host_metrics.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/host_metrics.py",
+    "infrastructure/monitoring/prometheus/vpnshop-alerts.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/infrastructure/monitoring/prometheus/vpnshop-alerts.yml",
+    "docs/OWNER_DECISIONS.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/OWNER_DECISIONS.md",
+    "services/backend/app/schedulers.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/schedulers.py",
+    "docs/RELEASE_PROCESS.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/RELEASE_PROCESS.md",
+    "docs/RELEASE_CHECKLIST.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/RELEASE_CHECKLIST.md",
+    "docs/UPGRADE_ROLLBACK.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/UPGRADE_ROLLBACK.md",
+    "scripts/update-from-github.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/update-from-github.sh",
+    "scripts/github_release_fetch.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/github_release_fetch.py",
+    "scripts/update.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/update.sh",
+    "scripts/rollback.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/rollback.sh",
+    "scripts/upgrade-postgres.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/upgrade-postgres.sh",
+    "docs/MOBILE_RELEASE_GUIDE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/MOBILE_RELEASE_GUIDE.md",
+    ".github/workflows/build-mobile.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/build-mobile.yml",
+    "scripts/build-android-apk.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/build-android-apk.sh",
+    "scripts/build-ios-signed.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/build-ios-signed.sh",
+    "docs/ru/new/INCIDENT_RESPONSE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/INCIDENT_RESPONSE.md",
+    "docs/ACCESSIBILITY_AUDIT.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ACCESSIBILITY_AUDIT.md",
+    "apps/lucy-admin/web/src/admin-shell.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/src/admin-shell.tsx",
+    "apps/user-cabinet/src/ui.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/user-cabinet/src/ui.tsx",
+    "apps/lucy-admin/web/src/theme.css": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/src/theme.css",
+    "docs/PERFORMANCE_BASELINE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/PERFORMANCE_BASELINE.md",
+    "tests/load/shop.js": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/load/shop.js",
+    ".github/workflows/load-security.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.github/workflows/load-security.yml",
+    "docker-compose.test.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docker-compose.test.yml",
+    "scripts/audit/state_tracking.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/audit/state_tracking.py",
+    "docs/IMPLEMENTATION_STATUS.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/IMPLEMENTATION_STATUS.md",
+    "docs/MASTER_ROADMAP.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/MASTER_ROADMAP.md",
+    "docs/KNOWN_LIMITATIONS.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/KNOWN_LIMITATIONS.md",
+    "tests/test_requirement_batch_registry_payments.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_requirement_batch_registry_payments.py",
+    "scripts/audit/requirements_register.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/audit/requirements_register.py",
+    "docs/requirements/register.json": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/requirements/register.json",
+    "tests/test_requirements_register.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_requirements_register.py",
+    "docs/PROJECT_BALANCED_DEVELOPMENT.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/PROJECT_BALANCED_DEVELOPMENT.md",
+    "docs/PROJECT_COMPLETION_MATRIX.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/PROJECT_COMPLETION_MATRIX.md",
+    "docs/PROJECT_WORKLOAD_MATRIX.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/PROJECT_WORKLOAD_MATRIX.md",
+    "scripts/audit/project_matrices.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/audit/project_matrices.py",
+    "tests/test_project_matrices.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_project_matrices.py",
+    "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md",
+    "tests/test_full_audit.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_full_audit.py",
+    "tests/test_telegram_bot.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_telegram_bot.py",
+    "docs/AUTOMATION_LOG.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/AUTOMATION_LOG.md",
+    "docs/SCREENSHOT_COVERAGE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/SCREENSHOT_COVERAGE.md",
+    "docs/MASQUE_IMPLEMENTATION_REPORT.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/MASQUE_IMPLEMENTATION_REPORT.md",
+    "docs/CODE_REUSE_REGISTER.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/CODE_REUSE_REGISTER.md",
+    "docs/REFERENCE_REPOSITORIES.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/REFERENCE_REPOSITORIES.md",
+    "docs/ru/new/PAYMENT_TESTING.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/PAYMENT_TESTING.md",
+    "docs/MONOREPO_LAYOUT.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/MONOREPO_LAYOUT.md",
+    "docs/MIGRATION_MAPPING.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/MIGRATION_MAPPING.md",
+    "tests/test_requirement_batch_shop_ops.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_requirement_batch_shop_ops.py",
+    "tests/test_state_tracking.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_state_tracking.py",
+    "scripts/audit/check_release_readiness.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/audit/check_release_readiness.py",
+    "docs/prompts/MASTER_PROMPT_V6.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/prompts/MASTER_PROMPT_V6.md",
+    "docs/requirements/status.json": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/requirements/status.json",
+    "docs/ru/RELEASE_V28_151_0.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/RELEASE_V28_151_0.md",
+    "release-manifest.template.json": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/release-manifest.template.json",
+    "docs/ru/new/BACKLOG.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/BACKLOG.md",
+    "docs/ru/new/DEPLOYMENT_AGENT.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/DEPLOYMENT_AGENT.md",
+    "infrastructure/deployment/install-status.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/infrastructure/deployment/install-status.sh",
+    "infrastructure/deployment/install-vps.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/infrastructure/deployment/install-vps.sh",
+    "tests/test_install_status.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_install_status.py",
+    "tests/test_distribution_update.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_distribution_update.py",
+    "tests/test_v2018_recovery.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_v2018_recovery.py",
+    "services/backend/alembic/env.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/alembic/env.py",
+    "scripts/backup.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/backup.sh",
+    "scripts/zero-downtime-backend.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/zero-downtime-backend.sh",
+    "infrastructure/deployment/build-production.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/infrastructure/deployment/build-production.sh",
+    "infrastructure/reverse-proxy/Caddyfile": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/infrastructure/reverse-proxy/Caddyfile",
+    "tests/test_zero_downtime_deploy.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_zero_downtime_deploy.py",
+    "tests/test_layout_stage4.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_layout_stage4.py",
+    "scripts/ci/secret-leak-check.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/ci/secret-leak-check.py",
+    "tests/test_secret_leak_check.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_secret_leak_check.py",
+    "tests/test_diagnostics.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_diagnostics.py",
+    "scripts/backup_bundle.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/backup_bundle.py",
+    "services/backend/app/backups_api.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/backups_api.py",
+    "services/backend/app/telegram_backup.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/telegram_backup.py",
+    "tests/test_promo_generator_and_tg_backup.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_promo_generator_and_tg_backup.py",
+    "services/backend/app/backup_verify.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/backup_verify.py",
+    "scripts/ci/restore-drill.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/ci/restore-drill.sh",
+    "tests/test_backup_retention_verified.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_backup_retention_verified.py",
+    "services/backend/app/rw_steps.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/rw_steps.py",
+    "services/backend/app/rw_ssh.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/rw_ssh.py",
+    "services/backend/app/rw_masque.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/rw_masque.py",
+    "services/backend/app/masque_panel.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/masque_panel.py",
+    "scripts/ci/masque-check.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/ci/masque-check.sh",
+    "apps/lucy-admin/web/e2e/masque-panel.spec.ts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/e2e/masque-panel.spec.ts",
+    "scripts/masque-selfcheck.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/masque-selfcheck.sh",
+    "tests/test_masque.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_masque.py",
+    "tests/test_masque_panel.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_masque_panel.py",
+    "tests/test_admin_ssh_ip.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_admin_ssh_ip.py",
+    "docs/THIRD_PARTY_NOTICES.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/THIRD_PARTY_NOTICES.md",
+    "scripts/build-ios-packages.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/build-ios-packages.sh",
+    "services/support-pro/alembic/env.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/support-pro/alembic/env.py",
+    "tests/test_layout_stage5.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_layout_stage5.py",
+    "apps/vpn-shop/android": "https://github.com/booarkz-cpu/shop-by-boo/tree/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-shop/android",
+    "apps/lucy-admin/android": "https://github.com/booarkz-cpu/shop-by-boo/tree/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/android",
+    "apps/vpn-client/android": "https://github.com/booarkz-cpu/shop-by-boo/tree/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-client/android",
+    "apps/vpn-shop/ios": "https://github.com/booarkz-cpu/shop-by-boo/tree/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-shop/ios",
+    "apps/lucy-admin/ios": "https://github.com/booarkz-cpu/shop-by-boo/tree/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/ios",
+    "services/backend/app/install_catalogue.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/install_catalogue.py",
+    "tests/test_install_catalogue.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_install_catalogue.py",
+    "services/backend/app/rw_protocol_switch.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/rw_protocol_switch.py",
+    "tests/test_rw_protocol_switch.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_rw_protocol_switch.py",
+    "apps/lucy-admin/web/src/protocol-switch.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/src/protocol-switch.tsx",
+    "apps/lucy-admin/web/e2e/protocol-switch.spec.ts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/e2e/protocol-switch.spec.ts",
+    "apps/lucy-admin/web/e2e/install-hub.spec.ts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/e2e/install-hub.spec.ts",
+    "apps/lucy-admin/web/src/install-hub.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/src/install-hub.tsx",
+    "services/backend/app/payment_policy.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/payment_policy.py",
+    "services/backend/app/payment_methods.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/payment_methods.py",
+    "services/backend/app/payment_platform.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/payment_platform.py",
+    "docs/PAYMENT_PROVIDER_INVENTORY.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/PAYMENT_PROVIDER_INVENTORY.md",
+    "tests/test_gateway_ops.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_gateway_ops.py",
+    "tests/test_behaviour_webhooks_refunded.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_behaviour_webhooks_refunded.py",
+    "tests/test_payment_contract.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_payment_contract.py",
+    "services/backend/app/sandbox_mode.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/sandbox_mode.py",
+    "docs/EXTERNAL_DEPENDENCIES.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/EXTERNAL_DEPENDENCIES.md",
+    "tests/test_v313.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_v313.py",
+    "services/backend/app/db.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/db.py",
+    "docs/MASTER_EXECUTION_REPORTS.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/MASTER_EXECUTION_REPORTS.md",
+    "apps/lucy-admin/web/src/safe.ts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/src/safe.ts",
+    "tests/admin-safe.test.mjs": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/admin-safe.test.mjs",
+    "tests/test_mobile_layout.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_mobile_layout.py",
+    "apps/lucy-admin/web/src/main.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/src/main.tsx",
+    "docs/DOCKER_ACCEPTANCE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/DOCKER_ACCEPTANCE.md",
+    "docker-compose.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docker-compose.yml",
+    "docker-compose.integration.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docker-compose.integration.yml",
+    "services/support-pro/docker-compose.yml": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/support-pro/docker-compose.yml",
+    "scripts/ci/check-compose-profiles.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/ci/check-compose-profiles.py",
+    "tests/test_docker_installer.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_docker_installer.py",
+    "tests/test_container_logs.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_container_logs.py",
+    "services/backend/app/bot.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/bot.py",
+    "apps/lucy-admin/web/e2e": "https://github.com/booarkz-cpu/shop-by-boo/tree/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/lucy-admin/web/e2e",
+    "scripts/audit/check_screenshots.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/audit/check_screenshots.py",
+    "docs/wiki/en/Mobile.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/en/Mobile.md",
+    "docs/wiki/ru/Mobile.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/ru/Mobile.md",
+    "docs/wiki/uk/Mobile.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/uk/Mobile.md",
+    "docs/wiki/README.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/wiki/README.md",
+    "scripts/export_wiki.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/export_wiki.py",
+    "tests": "https://github.com/booarkz-cpu/shop-by-boo/tree/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests",
+    "services/backend/app/payments.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/payments.py",
+    "tests/test_provider_contract_20260928.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_provider_contract_20260928.py",
+    "tests/test_remnawave_contract.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_remnawave_contract.py",
+    "tests/test_subscription_commerce.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_subscription_commerce.py",
+    "tests/test_v2014_security.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_v2014_security.py",
+    "tests/test_growth.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_growth.py",
+    "tests/test_admin_coverage_ops.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_admin_coverage_ops.py",
+    "tests/test_integrity_report.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_integrity_report.py",
+    "tests/test_v2_0_0_product_and_critical_audit.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_v2_0_0_product_and_critical_audit.py",
+    "tests/test_admin_customer_operations.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_admin_customer_operations.py",
+    "services/backend/app/rw_remote.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/rw_remote.py",
+    "tests/test_rw_ssh.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_rw_ssh.py",
+    "docs/SECURITY_FINDINGS.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/SECURITY_FINDINGS.md",
+    "docs/SECURITY_MODEL_RU.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/SECURITY_MODEL_RU.md",
+    "scripts/ci/zap-summary.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/ci/zap-summary.py",
+    ".trivyignore": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/.trivyignore",
+    "apps/vpn-shop": "https://github.com/booarkz-cpu/shop-by-boo/tree/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/vpn-shop",
+    "services/backend/app/account_sync.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/account_sync.py",
+    "tests/test_account_sync.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_account_sync.py",
+    "tests/test_single_business_logic.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_single_business_logic.py",
+    "tests/test_audit_v2009_runtime.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_audit_v2009_runtime.py",
+    "tests/test_account_merge.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_account_merge.py",
+    "tests/test_behaviour_auth.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_behaviour_auth.py",
+    "services/backend/app/account_merge.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/account_merge.py",
+    "services/backend/app/account_actions.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/account_actions.py",
+    "tests/test_account_actions.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_account_actions.py",
+    "tests/test_login_fallback_reset.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_login_fallback_reset.py",
+    "tests/test_behaviour_store_and_webhooks.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_behaviour_store_and_webhooks.py",
+    "tests/test_behaviour_fulfil_locks.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_behaviour_fulfil_locks.py",
+    "apps/user-cabinet/src/dates.test.tsx": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/user-cabinet/src/dates.test.tsx",
+    "apps/user-cabinet/src/dates.ts": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/apps/user-cabinet/src/dates.ts",
+    "tests/test_multiple_subscriptions.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_multiple_subscriptions.py",
+    "tests/test_renewal_readiness.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_renewal_readiness.py",
+    "services/backend/app/subscription_commerce.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/subscription_commerce.py",
+    "scripts/ci/remnawave-live.sh": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/scripts/ci/remnawave-live.sh",
+    "tests/test_e2e_v2.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/tests/test_e2e_v2.py",
+    "services/backend/app/auth_api.py": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/services/backend/app/auth_api.py",
+    "docs/ru/new/UI_UX_GUIDE.md": "https://github.com/booarkz-cpu/shop-by-boo/blob/9f8835d568d2bcbd18327b2c07d34e9fcb130ef6/docs/ru/new/UI_UX_GUIDE.md"
+  },
+  "pending": {
+    "REQ-ADMIN-0002": "PARTIAL",
+    "REQ-ADMIN-0003": "PARTIAL",
+    "REQ-ADMIN-0006": "PARTIAL",
+    "REQ-ADMIN-0007": "PARTIAL",
+    "REQ-ADMIN-0009": "PARTIAL",
+    "REQ-ADMIN-0011": "PARTIAL",
+    "REQ-ADMIN-0013": "PARTIAL",
+    "REQ-ADMIN-0014": "PARTIAL",
+    "REQ-ADMIN-0015": "PARTIAL",
+    "REQ-ADMIN-0018": "PARTIAL",
+    "REQ-ADMIN-0019": "PARTIAL",
+    "REQ-API-0001": "PARTIAL",
+    "REQ-API-0002": "PARTIAL",
+    "REQ-ARCH-0001": "PARTIAL",
+    "REQ-ARCH-0002": "PARTIAL",
+    "REQ-ARCH-0004": "PARTIAL",
+    "REQ-ARCH-0005": "PARTIAL",
+    "REQ-ARCH-0006": "PARTIAL",
+    "REQ-ARCH-0007": "PARTIAL",
+    "REQ-ARCH-0008": "PARTIAL",
+    "REQ-ARCH-0020": "PARTIAL",
+    "REQ-AUTO-0001": "PARTIAL",
+    "REQ-AUTO-0002": "PARTIAL",
+    "REQ-AUTO-0003": "PARTIAL",
+    "REQ-AUTO-0013": "PARTIAL",
+    "REQ-AUTO-0016": "PARTIAL",
+    "REQ-AUTO-0017": "PARTIAL",
+    "REQ-AUTO-0021": "PARTIAL",
+    "REQ-AUTO-0025": "PARTIAL",
+    "REQ-AUTO-0028": "PARTIAL",
+    "REQ-AUTO-0033": "PARTIAL",
+    "REQ-AUTO-0034": "PARTIAL",
+    "REQ-BRAND-0001": "PARTIAL",
+    "REQ-BRAND-0002": "PARTIAL",
+    "REQ-BRAND-0008": "PARTIAL",
+    "REQ-BRAND-0009": "PARTIAL",
+    "REQ-BRAND-0012": "PARTIAL",
+    "REQ-BRAND-0013": "PARTIAL",
+    "REQ-BRAND-0014": "PARTIAL",
+    "REQ-BRAND-0015": "PARTIAL",
+    "REQ-BRAND-0019": "PARTIAL",
+    "REQ-CI-0002": "PARTIAL",
+    "REQ-CI-0005": "PARTIAL",
+    "REQ-CI-0010": "PARTIAL",
+    "REQ-CLIENT-0002": "PARTIAL",
+    "REQ-CLIENT-0003": "PARTIAL",
+    "REQ-CLIENT-0004": "PARTIAL",
+    "REQ-CLIENT-0005": "PARTIAL",
+    "REQ-CLIENT-0006": "PARTIAL",
+    "REQ-CLIENT-0007": "PARTIAL",
+    "REQ-CLIENT-0008": "PARTIAL",
+    "REQ-CLIENT-0009": "PARTIAL",
+    "REQ-CLIENT-0010": "PARTIAL",
+    "REQ-CLIENT-0016": "PARTIAL",
+    "REQ-CLIENT-0017": "PARTIAL",
+    "REQ-CLIENT-0018": "PARTIAL",
+    "REQ-CLIENT-0020": "PARTIAL",
+    "REQ-CLIENT-0021": "PARTIAL",
+    "REQ-CLIENT-0022": "PARTIAL",
+    "REQ-CLIENT-0023": "PARTIAL",
+    "REQ-CLIENT-0025": "PARTIAL",
+    "REQ-CLIENT-0027": "PARTIAL",
+    "REQ-CLIENT-0032": "PARTIAL",
+    "REQ-CLIENT-0033": "NOT_IMPLEMENTED",
+    "REQ-DOC-0002": "PARTIAL",
+    "REQ-DOC-0004": "PARTIAL",
+    "REQ-DOC-0005": "PARTIAL",
+    "REQ-DOC-0009": "PARTIAL",
+    "REQ-DOC-0010": "PARTIAL",
+    "REQ-DOC-0036": "PARTIAL",
+    "REQ-DOC-0038": "PARTIAL",
+    "REQ-GOV-0003": "NOT_TESTED",
+    "REQ-GOV-0015": "NOT_IMPLEMENTED",
+    "REQ-GOV-0016": "NOT_TESTED",
+    "REQ-GOV-0017": "NOT_TESTED",
+    "REQ-GOV-0018": "NOT_TESTED",
+    "REQ-GOV-0019": "NOT_TESTED",
+    "REQ-GOV-0020": "PARTIAL",
+    "REQ-GOV-0021": "NOT_TESTED",
+    "REQ-GOV-0022": "NOT_TESTED",
+    "REQ-GOV-0023": "NOT_TESTED",
+    "REQ-GOV-0024": "NOT_TESTED",
+    "REQ-GOV-0025": "NOT_TESTED",
+    "REQ-GOV-0026": "NOT_TESTED",
+    "REQ-GOV-0027": "NOT_TESTED",
+    "REQ-GOV-0031": "NOT_TESTED",
+    "REQ-GOV-0032": "PARTIAL",
+    "REQ-GOV-0033": "PARTIAL",
+    "REQ-GOV-0034": "PARTIAL",
+    "REQ-GOV-0035": "PARTIAL",
+    "REQ-GOV-0036": "NOT_TESTED",
+    "REQ-GOV-0037": "PARTIAL",
+    "REQ-GOV-0039": "PARTIAL",
+    "REQ-GOV-0040": "NOT_TESTED",
+    "REQ-GOV-0041": "PARTIAL",
+    "REQ-GOV-0042": "PARTIAL",
+    "REQ-GOV-0043": "PARTIAL",
+    "REQ-GOV-0044": "NOT_TESTED",
+    "REQ-GOV-0045": "PARTIAL",
+    "REQ-GOV-0046": "NOT_TESTED",
+    "REQ-GOV-0047": "NOT_TESTED",
+    "REQ-GOV-0050": "NOT_TESTED",
+    "REQ-GOV-0051": "NOT_TESTED",
+    "REQ-GOV-0053": "PARTIAL",
+    "REQ-GOV-0056": "PARTIAL",
+    "REQ-GOV-0057": "PARTIAL",
+    "REQ-GOV-0058": "PARTIAL",
+    "REQ-GOV-0059": "NOT_TESTED",
+    "REQ-GOV-0063": "PARTIAL",
+    "REQ-GOV-0066": "PARTIAL",
+    "REQ-GOV-0067": "NOT_TESTED",
+    "REQ-GOV-0068": "PARTIAL",
+    "REQ-GOV-0069": "PARTIAL",
+    "REQ-GOV-0070": "PARTIAL",
+    "REQ-GOV-0071": "PARTIAL",
+    "REQ-GOV-0074": "PARTIAL",
+    "REQ-GOV-0076": "PARTIAL",
+    "REQ-GOV-0077": "PARTIAL",
+    "REQ-GOV-0078": "PARTIAL",
+    "REQ-GOV-0080": "PARTIAL",
+    "REQ-GOV-0082": "PARTIAL",
+    "REQ-GOV-0083": "PARTIAL",
+    "REQ-GOV-0085": "PARTIAL",
+    "REQ-GOV-0088": "PARTIAL",
+    "REQ-GOV-0091": "PARTIAL",
+    "REQ-GOV-0092": "PARTIAL",
+    "REQ-GOV-0093": "NOT_TESTED",
+    "REQ-GOV-0094": "NOT_TESTED",
+    "REQ-GOV-0095": "NOT_TESTED",
+    "REQ-GOV-0096": "NOT_TESTED",
+    "REQ-GOV-0097": "PARTIAL",
+    "REQ-GOV-0098": "PARTIAL",
+    "REQ-GOV-0099": "NOT_TESTED",
+    "REQ-GOV-0100": "NOT_TESTED",
+    "REQ-GOV-0101": "NOT_TESTED",
+    "REQ-GOV-0102": "PARTIAL",
+    "REQ-GOV-0103": "NOT_TESTED",
+    "REQ-GOV-0104": "NOT_TESTED",
+    "REQ-GOV-0105": "PARTIAL",
+    "REQ-GOV-0106": "NOT_TESTED",
+    "REQ-GOV-0107": "PARTIAL",
+    "REQ-GOV-0108": "PARTIAL",
+    "REQ-GOV-0109": "NOT_TESTED",
+    "REQ-GOV-0110": "NOT_TESTED",
+    "REQ-GOV-0111": "PARTIAL",
+    "REQ-GOV-0113": "NOT_TESTED",
+    "REQ-GOV-0114": "PARTIAL",
+    "REQ-GOV-0115": "NOT_TESTED",
+    "REQ-GOV-0116": "NOT_TESTED",
+    "REQ-GOV-0117": "NOT_TESTED",
+    "REQ-GOV-0118": "NOT_TESTED",
+    "REQ-GOV-0119": "NOT_TESTED",
+    "REQ-GOV-0120": "PARTIAL",
+    "REQ-GOV-0121": "PARTIAL",
+    "REQ-GOV-0125": "PARTIAL",
+    "REQ-INFRA-0001": "PARTIAL",
+    "REQ-INFRA-0004": "PARTIAL",
+    "REQ-INFRA-0005": "PARTIAL",
+    "REQ-INFRA-0007": "PARTIAL",
+    "REQ-INFRA-0011": "PARTIAL",
+    "REQ-INFRA-0015": "PARTIAL",
+    "REQ-INFRA-0016": "PARTIAL",
+    "REQ-INFRA-0017": "PARTIAL",
+    "REQ-INFRA-0018": "PARTIAL",
+    "REQ-INFRA-0020": "PARTIAL",
+    "REQ-INFRA-0024": "PARTIAL",
+    "REQ-INFRA-0025": "PARTIAL",
+    "REQ-INFRA-0026": "BLOCKED_EXTERNAL",
+    "REQ-INFRA-0027": "PARTIAL",
+    "REQ-INFRA-0028": "PARTIAL",
+    "REQ-INFRA-0030": "PARTIAL",
+    "REQ-INFRA-0035": "PARTIAL",
+    "REQ-INFRA-0038": "PARTIAL",
+    "REQ-INFRA-0039": "PARTIAL",
+    "REQ-MASQUE-0002": "PARTIAL",
+    "REQ-MASQUE-0004": "PARTIAL",
+    "REQ-MASQUE-0005": "PARTIAL",
+    "REQ-MASQUE-0006": "PARTIAL",
+    "REQ-MASQUE-0007": "PARTIAL",
+    "REQ-MASQUE-0008": "PARTIAL",
+    "REQ-MASQUE-0011": "PARTIAL",
+    "REQ-MIG-0004": "PARTIAL",
+    "REQ-MIG-0005": "PARTIAL",
+    "REQ-MIG-0006": "PARTIAL",
+    "REQ-MIG-0007": "PARTIAL",
+    "REQ-MIG-0008": "PARTIAL",
+    "REQ-MIG-0013": "PARTIAL",
+    "REQ-MIG-0014": "PARTIAL",
+    "REQ-MIG-0015": "PARTIAL",
+    "REQ-MIG-0016": "PARTIAL",
+    "REQ-MIG-0017": "PARTIAL",
+    "REQ-MIG-0024": "PARTIAL",
+    "REQ-MIG-0026": "PARTIAL",
+    "REQ-MIG-0028": "PARTIAL",
+    "REQ-MOBILE-0001": "PARTIAL",
+    "REQ-MOBILE-0002": "PARTIAL",
+    "REQ-MOBILE-0003": "PARTIAL",
+    "REQ-NODE-0001": "PARTIAL",
+    "REQ-NODE-0002": "PARTIAL",
+    "REQ-NODE-0003": "PARTIAL",
+    "REQ-NODE-0004": "PARTIAL",
+    "REQ-NODE-0005": "PARTIAL",
+    "REQ-NODE-0006": "PARTIAL",
+    "REQ-NODE-0007": "PARTIAL",
+    "REQ-NODE-0008": "PARTIAL",
+    "REQ-NODE-0009": "PARTIAL",
+    "REQ-NODE-0010": "NOT_IMPLEMENTED",
+    "REQ-NODE-0011": "PARTIAL",
+    "REQ-NODE-0012": "PARTIAL",
+    "REQ-NODE-0013": "PARTIAL",
+    "REQ-NODE-0014": "PARTIAL",
+    "REQ-NODE-0015": "PARTIAL",
+    "REQ-NODE-0016": "PARTIAL",
+    "REQ-NODE-0017": "PARTIAL",
+    "REQ-NODE-0018": "PARTIAL",
+    "REQ-NODE-0019": "PARTIAL",
+    "REQ-NODE-0020": "PARTIAL",
+    "REQ-NODE-0021": "PARTIAL",
+    "REQ-NODE-0022": "PARTIAL",
+    "REQ-NODE-0023": "PARTIAL",
+    "REQ-NODE-0026": "PARTIAL",
+    "REQ-NODE-0027": "PARTIAL",
+    "REQ-NODE-0030": "PARTIAL",
+    "REQ-NODE-0032": "PARTIAL",
+    "REQ-NODE-0033": "PARTIAL",
+    "REQ-NODE-0034": "PARTIAL",
+    "REQ-NODE-0035": "PARTIAL",
+    "REQ-NODE-0036": "PARTIAL",
+    "REQ-NODE-0037": "PARTIAL",
+    "REQ-NODE-0038": "PARTIAL",
+    "REQ-NODE-0039": "PARTIAL",
+    "REQ-NODE-0040": "PARTIAL",
+    "REQ-NODE-0041": "PARTIAL",
+    "REQ-NODE-0048": "PARTIAL",
+    "REQ-NODE-0053": "PARTIAL",
+    "REQ-NODE-0054": "PARTIAL",
+    "REQ-NODE-0055": "PARTIAL",
+    "REQ-NODE-0056": "PARTIAL",
+    "REQ-NODE-0057": "PARTIAL",
+    "REQ-NODE-0058": "PARTIAL",
+    "REQ-NODE-0059": "PARTIAL",
+    "REQ-NODE-0060": "PARTIAL",
+    "REQ-NODE-0061": "PARTIAL",
+    "REQ-NODE-0062": "PARTIAL",
+    "REQ-NODE-0063": "PARTIAL",
+    "REQ-NODE-0064": "PARTIAL",
+    "REQ-NODE-0065": "PARTIAL",
+    "REQ-NODE-0066": "PARTIAL",
+    "REQ-NODE-0067": "PARTIAL",
+    "REQ-NODE-0068": "PARTIAL",
+    "REQ-NODE-0069": "PARTIAL",
+    "REQ-NODE-0071": "PARTIAL",
+    "REQ-PAY-0001": "PARTIAL",
+    "REQ-PAY-0002": "PARTIAL",
+    "REQ-PAY-0003": "PARTIAL",
+    "REQ-PAY-0004": "PARTIAL",
+    "REQ-PAY-0006": "PARTIAL",
+    "REQ-PAY-0009": "PARTIAL",
+    "REQ-PAY-0011": "NOT_IMPLEMENTED",
+    "REQ-PAY-0012": "PARTIAL",
+    "REQ-PAY-0013": "NOT_IMPLEMENTED",
+    "REQ-PAY-0015": "NOT_IMPLEMENTED",
+    "REQ-PAY-0016": "PARTIAL",
+    "REQ-PAY-0017": "NOT_IMPLEMENTED",
+    "REQ-PAY-0018": "NOT_IMPLEMENTED",
+    "REQ-PAY-0020": "NOT_IMPLEMENTED",
+    "REQ-PAY-0021": "PARTIAL",
+    "REQ-PAY-0022": "NOT_IMPLEMENTED",
+    "REQ-PAY-0024": "PARTIAL",
+    "REQ-PAY-0025": "BLOCKED_SECRETS",
+    "REQ-PAY-0026": "PARTIAL",
+    "REQ-PAY-0027": "PARTIAL",
+    "REQ-PAY-0028": "PARTIAL",
+    "REQ-PAY-0029": "PARTIAL",
+    "REQ-PAY-0030": "PARTIAL",
+    "REQ-PAY-0031": "PARTIAL",
+    "REQ-PAY-0032": "PARTIAL",
+    "REQ-PAY-0033": "PARTIAL",
+    "REQ-PAY-0034": "PARTIAL",
+    "REQ-PAY-0035": "PARTIAL",
+    "REQ-PAY-0037": "PARTIAL",
+    "REQ-PAY-0038": "PARTIAL",
+    "REQ-PAY-0039": "PARTIAL",
+    "REQ-PAY-0042": "PARTIAL",
+    "REQ-PAY-0043": "PARTIAL",
+    "REQ-PAY-0044": "PARTIAL",
+    "REQ-PERF-0001": "PARTIAL",
+    "REQ-PERF-0002": "PARTIAL",
+    "REQ-PERF-0003": "PARTIAL",
+    "REQ-PERF-0004": "PARTIAL",
+    "REQ-PERF-0005": "NOT_IMPLEMENTED",
+    "REQ-PERF-0007": "PARTIAL",
+    "REQ-QA-0001": "NOT_TESTED",
+    "REQ-QA-0002": "NOT_TESTED",
+    "REQ-QA-0009": "PARTIAL",
+    "REQ-QA-0010": "PARTIAL",
+    "REQ-QA-0011": "PARTIAL",
+    "REQ-QA-0012": "PARTIAL",
+    "REQ-QA-0013": "NOT_TESTED",
+    "REQ-QA-0014": "PARTIAL",
+    "REQ-QA-0015": "PARTIAL",
+    "REQ-QA-0016": "PARTIAL",
+    "REQ-QA-0017": "NOT_TESTED",
+    "REQ-QA-0018": "NOT_TESTED",
+    "REQ-QA-0020": "PARTIAL",
+    "REQ-QA-0022": "PARTIAL",
+    "REQ-QA-0023": "PARTIAL",
+    "REQ-QA-0024": "PARTIAL",
+    "REQ-QA-0025": "PARTIAL",
+    "REQ-QA-0026": "PARTIAL",
+    "REQ-QA-0027": "PARTIAL",
+    "REQ-QA-0028": "PARTIAL",
+    "REQ-QA-0029": "NOT_TESTED",
+    "REQ-QA-0030": "PARTIAL",
+    "REQ-QA-0036": "PARTIAL",
+    "REQ-QA-0037": "NOT_TESTED",
+    "REQ-QA-0038": "PARTIAL",
+    "REQ-QA-0039": "PARTIAL",
+    "REQ-QA-0040": "NOT_TESTED",
+    "REQ-QA-0041": "PARTIAL",
+    "REQ-QA-0046": "PARTIAL",
+    "REQ-QA-0047": "NOT_TESTED",
+    "REQ-QA-0052": "PARTIAL",
+    "REQ-QA-0053": "PARTIAL",
+    "REQ-QA-0055": "PARTIAL",
+    "REQ-QA-0056": "PARTIAL",
+    "REQ-QA-0060": "PARTIAL",
+    "REQ-QA-0061": "PARTIAL",
+    "REQ-QA-0062": "PARTIAL",
+    "REQ-QA-0065": "PARTIAL",
+    "REQ-QA-0066": "PARTIAL",
+    "REQ-QA-0068": "PARTIAL",
+    "REQ-QA-0069": "PARTIAL",
+    "REQ-RW-0001": "PARTIAL",
+    "REQ-RW-0002": "PARTIAL",
+    "REQ-RW-0003": "PARTIAL",
+    "REQ-RW-0004": "PARTIAL",
+    "REQ-RW-0005": "NOT_IMPLEMENTED",
+    "REQ-RW-0006": "NOT_IMPLEMENTED",
+    "REQ-RW-0007": "PARTIAL",
+    "REQ-RW-0008": "PARTIAL",
+    "REQ-RW-0009": "PARTIAL",
+    "REQ-RW-0010": "PARTIAL",
+    "REQ-RW-0011": "PARTIAL",
+    "REQ-RW-0013": "PARTIAL",
+    "REQ-RW-0014": "PARTIAL",
+    "REQ-RW-0015": "PARTIAL",
+    "REQ-RW-0016": "PARTIAL",
+    "REQ-SEC-0004": "PARTIAL",
+    "REQ-SEC-0007": "PARTIAL",
+    "REQ-SEC-0008": "PARTIAL",
+    "REQ-SEC-0009": "PARTIAL",
+    "REQ-SEC-0012": "PARTIAL",
+    "REQ-SEC-0013": "PARTIAL",
+    "REQ-SEC-0014": "PARTIAL",
+    "REQ-SHOP-0002": "PARTIAL",
+    "REQ-SHOP-0007": "PARTIAL",
+    "REQ-SHOP-0008": "PARTIAL",
+    "REQ-SHOP-0009": "PARTIAL",
+    "REQ-SHOP-0010": "PARTIAL",
+    "REQ-SHOP-0012": "PARTIAL",
+    "REQ-SHOP-0013": "PARTIAL",
+    "REQ-SHOP-0017": "PARTIAL",
+    "REQ-SHOP-0018": "PARTIAL",
+    "REQ-SHOP-0019": "PARTIAL",
+    "REQ-SHOP-0020": "PARTIAL",
+    "REQ-SHOP-0024": "PARTIAL",
+    "REQ-SHOP-0025": "PARTIAL",
+    "REQ-SHOP-0026": "PARTIAL",
+    "REQ-SHOP-0029": "PARTIAL",
+    "REQ-SHOP-0030": "PARTIAL",
+    "REQ-SHOP-0031": "PARTIAL",
+    "REQ-SHOP-0032": "PARTIAL",
+    "REQ-UI-0001": "PARTIAL",
+    "REQ-UI-0003": "PARTIAL",
+    "REQ-UI-0004": "PARTIAL",
+    "REQ-UI-0005": "PARTIAL",
+    "REQ-UI-0006": "PARTIAL",
+    "REQ-UI-0007": "PARTIAL",
+    "REQ-UI-0008": "PARTIAL",
+    "REQ-UI-0009": "PARTIAL",
+    "REQ-UI-0010": "PARTIAL",
+    "REQ-UI-0011": "PARTIAL"
+  }
+}

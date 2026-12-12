@@ -2,7 +2,7 @@
 
 Файл собирает `scripts/audit/state_tracking.py` из `docs/requirements/status.json`. Вручную его не правят.
 
-Дистрибутив `v29.2.0`, runtime/API `21.5.1`. Требований: **657**. Подтверждено (`PASS`): **274**.
+Дистрибутив `v29.3.0`, runtime/API `21.5.1`. Требований: **657**. Подтверждено (`PASS`): **274**.
 
 Журнал этапов до 16.11.2026 лежит в [ru/new/IMPLEMENTATION_STATUS.md](ru/new/IMPLEMENTATION_STATUS.md). Там 653 требования и счётчики той даты. Текущие числа — только в таблице ниже.
 
