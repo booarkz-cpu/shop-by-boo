@@ -3,6 +3,10 @@ import React, {useId, useLayoutEffect, useRef, useState} from "react";
 import {translate, useLang} from "./i18n";
 
 const confirmationWords = {ru: "УДАЛИТЬ", en: "DELETE", uk: "ВИДАЛИТИ"};
+const deletionMessages = new Map([
+  ["Account is already anonymized", "Данные учётной записи уже обезличены"],
+  ["Active subscription must expire before account deletion", "Удалить учётную запись можно после окончания действующей подписки"],
+]);
 const wordInstruction = "Чтобы удалить учётную запись, впишите слово";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
@@ -58,7 +62,8 @@ export function MyData({request, onDeleted, save = saveFile}: {request: RequestF
       await request("/api/me/privacy/account", {method: "DELETE"});
       onDeleted();
     } catch (e: any) {
-      setError(e.message || "Не удалось удалить учётную запись");
+      const reason = e?.message || "Не удалось удалить учётную запись";
+      setError(deletionMessages.get(reason) ?? reason);
     } finally { setBusy(""); }
   }
 
