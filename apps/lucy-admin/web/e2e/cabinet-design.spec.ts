@@ -21,6 +21,31 @@ test('customer overview shows subscription state, wallet tiles and the unified n
   await expect(page.getByLabel('Для какой подписки')).toBeVisible();
 });
 
+test('the subscription target label fits the checkout at all cabinet languages and widths', async ({page}) => {
+  await signIn(page);
+  await page.getByRole('region', {name: 'Статус подписки'}).getByRole('button', {name: 'Выбрать тариф'}).click();
+  const target = page.locator('.checkout-options select').first();
+  await expect(target).toHaveValue('current');
+
+  for (const locale of ['ru', 'en', 'uk'] as const) {
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    for (const width of [1280, 900, 390]) {
+      await page.setViewportSize({width, height: 844});
+      await expect(target).toBeVisible();
+      const spare = await target.evaluate((select: HTMLSelectElement) => {
+        const style = getComputedStyle(select);
+        const context = document.createElement('canvas').getContext('2d')!;
+        context.font = style.font;
+        const textWidth = context.measureText(select.selectedOptions[0].label).width;
+        return select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - textWidth;
+      });
+      expect.soft(spare, `selected label at ${locale} / ${width}px`).toBeGreaterThanOrEqual(0);
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), `page at ${locale} / ${width}px`).toBeLessThanOrEqual(width);
+    }
+    if (locale !== 'uk') await page.locator('.lang-btn').click();
+  }
+});
+
 test('mobile cabinet has a bottom tab bar, a drawer and no horizontal scroll', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await signIn(page);
