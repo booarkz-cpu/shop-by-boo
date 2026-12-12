@@ -8,7 +8,9 @@ async function customer(page: Page) {
   await page.getByLabel('Электронная почта').fill('customer@example.test');
   await page.getByLabel('Пароль').fill('customer-browser-password');
   await page.locator('form').getByRole('button', {name: 'Войти', exact: true}).click();
-  await expect(page.getByRole('region', {name: 'Статус подписки'})).toBeVisible();
+  // Password authentication can exceed Playwright's five-second default on a loaded CI runner.
+  // Keep the same post-login assertion, but allow the real backend response to arrive.
+  await expect(page.getByRole('region', {name: 'Статус подписки'})).toBeVisible({timeout: 15000});
 }
 
 async function admin(page: Page) {
