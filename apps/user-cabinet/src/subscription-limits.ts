@@ -1,5 +1,9 @@
 import {translate, type Lang} from "./i18n";
 
+export function durationLabel(days: number, lang: Lang): string {
+  return new Intl.NumberFormat(lang, {style: "unit", unit: "day", unitDisplay: "long"}).format(days);
+}
+
 export function deviceLimitLabel(limit: number | null | undefined, lang: Lang): string {
   if (limit == null) return translate(lang, "Лимит устройств по настройке сервиса");
   const plural = new Intl.PluralRules(lang).select(limit);

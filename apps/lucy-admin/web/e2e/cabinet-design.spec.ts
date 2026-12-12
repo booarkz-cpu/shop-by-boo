@@ -274,3 +274,36 @@ test('authentication tabs expose their panel and support keyboard selection with
   await expect(page.getByLabel('Имя пользователя')).toBeFocused();
   await expect(email).toHaveValue('keyboard@example.test');
 });
+
+test('a late legacy menu cannot erase a configured family deep link', async ({page}) => {
+  await signIn(page);
+  await page.route('**/api/app-config*', async route => {
+    const response = await route.fetch();
+    const config = await response.json();
+    config.navigation.push({slug: 'family', kind: 'family', title: 'Семья', icon: 'heart'});
+    await route.fulfill({response, json: config});
+  });
+  await page.route('**/api/public/cabinet-menu', async route => {
+    // Let the richer app config arrive before the older response, which lacks family.
+    await page.waitForFunction(() => localStorage.getItem('rw_app_config_v1')?.includes('"kind":"family"'));
+    await route.fulfill({json: [{slug: 'overview', kind: 'overview', title: 'Обзор'}]});
+  });
+  await page.goto('/cabinet/?source=invite#family');
+  const nav = page.getByRole('navigation', {name: 'Разделы кабинета'});
+  await expect(nav.getByRole('button', {name: 'Семья', exact: true})).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', {name: 'Семейная подписка'})).toBeVisible();
+  await expect(page).toHaveURL(/#family$/);
+});
+
+test('the public menu still opens custom sections without app-config', async ({page}) => {
+  await page.route('**/api/app-config*', route => route.abort());
+  await page.route('**/api/public/cabinet-menu', route => route.fulfill({
+    json: {items: [{slug: 'guide', kind: 'custom', title: 'Памятка', body: 'Условия подключения'}]},
+  }));
+  await signIn(page);
+  const nav = page.getByRole('navigation', {name: 'Разделы кабинета'});
+  await nav.getByRole('button', {name: 'Памятка'}).click();
+  await expect(page.getByText('Условия подключения', {exact: true})).toBeVisible();
+  await expect(page).toHaveURL(/#guide$/);
+  await expect(nav.getByRole('button', {name: 'Устройства', exact: true})).toHaveCount(1);
+});
