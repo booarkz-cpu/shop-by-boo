@@ -5381,12 +5381,15 @@
     "note": "Ключи ru/en/uk в user.json и admin.json совпадают. Вёрстка и валидация форм на экране не проверялись."
   },
   "REQ-QA-0068": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "services/backend/app/rw_api.py",
-      "tests/test_requirement_batch_client_ops.py"
+      "tests/test_requirement_batch_client_ops.py",
+      "apps/lucy-admin/web/src/rw-installer.tsx",
+      "apps/lucy-admin/web/e2e/rw-installer.spec.ts",
+      "tests/test_rw_installer.py"
     ],
-    "note": "Повторное подтверждение видит сервер, занятый другой установкой, и approve отвечает 409. Двойной щелчок в браузере не прогонялся."
+    "note": "Регрессия опасного действия в мастере установки Lucy Admin. До исправления двойной щелчок отправлял две отмены. Chromium проверяет один запрос на отмену и один на запуск, взаимную блокировку кнопок и сохранение плана после отказа. На SQLite и PostgreSQL повторное подтверждение того же плана возвращает 409 без новых шагов. В браузере ответы установщика имитируются, API проверен отдельно."
   },
   "REQ-QA-0049": {
     "status": "PASS",
