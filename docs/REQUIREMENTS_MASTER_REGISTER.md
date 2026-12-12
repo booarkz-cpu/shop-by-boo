@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **279** — 42.5%.
+- Подтверждено (`PASS`): **281** — 42.8%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 279 | Проверено, доказательство указано |
-| `PARTIAL` | 315 | Сделано частично, остаток описан |
+| `PASS` | 281 | Проверено, доказательство указано |
+| `PARTIAL` | 313 | Сделано частично, остаток описан |
 | `FAIL` | 0 | Проверка не пройдена |
 | `NOT_IMPLEMENTED` | 13 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
@@ -45,9 +45,9 @@
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 | 0 | 0 | 0 |
 | Документация | 38 | 31 | 7 | 0 | 0 | 0 | 0 | 0 |
-| Аудит, тесты, скриншоты | 69 | 30 | 31 | 0 | 0 | 8 | 0 | 0 |
+| Аудит, тесты, скриншоты | 69 | 31 | 30 | 0 | 0 | 8 | 0 | 0 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 | 0 | 0 | 0 |
-| Архитектура | 20 | 12 | 8 | 0 | 0 | 0 | 0 | 0 |
+| Архитектура | 20 | 13 | 7 | 0 | 0 | 0 | 0 | 0 |
 | Производительность и стоимость | 7 | 1 | 5 | 1 | 0 | 0 | 0 | 0 |
 
 ## Правила работы и приёмка
@@ -4691,12 +4691,12 @@
 
 > Главная; тарифы; покупка; оплата; подписка; история платежей; профиль; уведомления; ошибки; мобильная версия.
 
-### REQ-QA-0011 — `PARTIAL`
+### REQ-QA-0011 — `PASS`
 
 - Источник: Часть I → Screenshot Coverage → Coverage → User Cabinet (строка 799). Продукт: Все три.
 - Платформы: Веб-кабинет.
-- Доказательство: `screenshots/storefront_user/01_login.png`; `screenshots/storefront_user/02_register.png`; `screenshots/storefront_user/07_connection.png`; `screenshots/storefront_user/09_support.png`; `screenshots/storefront_user/10_devices.png`; `screenshots/storefront_user/13_subscription.png`; `screenshots/storefront_user/14_payments.png`; `screenshots/storefront_user/18_security.png`; `docs/screenshots/README.md`.
-- Примечание: В галерее проверены формы входа и регистрации, подключение, поддержка, устройства, подписка, платежи и настройки безопасности. Требуются кадры редактирования профиля и отдельного процесса продления, включая результат.
+- Доказательство: `screenshots/storefront_user/01_login.png`; `docs/screenshots/cabinet/profile-form.png`; `docs/screenshots/cabinet/profile-saved.png`; `docs/screenshots/cabinet/renewal-selection.png`; `docs/screenshots/cabinet/renewal-result.png`; `screenshots/storefront_user/02_register.png`; `screenshots/storefront_user/07_connection.png`; `screenshots/storefront_user/09_support.png`; `screenshots/storefront_user/10_devices.png`; `screenshots/storefront_user/13_subscription.png`; `screenshots/storefront_user/14_payments.png`; `screenshots/storefront_user/18_security.png`; `docs/screenshots/README.md`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`.
+- Примечание: В галерее проверены регистрация, вход, профиль, подписка, устройства, конфигурация подключения, продление, платежи, поддержка и настройки. На изолированном VPS сняты форма и результат редактирования профиля, выбор тарифа и результат продления текущей подписки. Два браузерных сценария прошли. Продление и списание моделировались, это приёмка покрытия экранами.
 
 > Регистрация; авторизация; профиль; подписка; устройства; конфигурация; продление; платежи; поддержка; настройки.
 
@@ -5362,11 +5362,11 @@
 
 > - Интеграции должны идти через API, события или документированные application services.
 
-### REQ-ARCH-0008 — `PARTIAL`
+### REQ-ARCH-0008 — `PASS`
 
 - Источник: Часть IV → 24. Продуктовая архитектура и границы доменов → 24.1. Общие доменные принципы (строка 2138). Продукт: Все три.
-- Доказательство: `docs/architecture/CONTAINER_DIAGRAM.md`; `docs/architecture/DOMAIN_BOUNDARIES.md`; `scripts/generate-architecture-docs.py`; `docs/AUTO_UPDATE.md`.
-- Примечание: Назначение, зависимости, проверки готовности и тома каждой службы собраны в одной таблице; остальное описано в других документах. Единой карточки на службу со всеми пунктами нет.
+- Доказательство: `docs/architecture/SERVICE_CONTRACTS.md`; `docs/architecture/CONTAINER_DIAGRAM.md`; `tests/test_architecture_docs.py`; `scripts/generate-architecture-docs.py`.
+- Примечание: Составлены 36 карточек служб по четырём Compose-файлам. Для каждой зафиксированы роль и интерфейсы, зависимости и готовность, конфигурация и секреты, миграции и копии, наблюдаемость, развёртывание и откат. Тест сверяет полный состав и заполненность полей. Проверены наследование readiness и томов резервного API и отсутствие сети у volume_init. Это проверка контрактов по конфигурации и коду.
 
 > - Для каждого сервиса определить: назначение, входы/выходы, зависимости, health/readiness, конфигурацию, секреты, миграции, логирование, метрики, backup, deploy и rollback.
 

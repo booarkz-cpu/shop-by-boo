@@ -10,7 +10,7 @@
 | `redis` | Блокировки, идемпотентность, предохранитель запросов к панели, кэш | образ `redis:8.12-alpine` | — | есть | — | всегда |
 | `db` | База магазина | образ `postgres:19.0-alpine` | — | есть | — | всегда |
 | `backend` | API магазина: клиенты, платежи, подписки, панель администратора | сборка `services/backend/Dockerfile` | — | есть | `volume_init`, `db`, `redis` | всегда |
-| `backend_standby` | Запасной экземпляр API (включается профилем) | как у основной службы | — | нет | — | `standby` |
+| `backend_standby` | Запасной экземпляр API (включается профилем) | сборка `services/backend/Dockerfile` | — | есть | `volume_init`, `db`, `redis` | `standby` |
 | `worker` | Фоновые задачи: выдача и продление доступа, расписания, проверки | сборка `services/backend/Dockerfile` | — | есть | `volume_init`, `db`, `redis`, `backend` | всегда |
 | `mail_receiver` | Приём почты служебных адресов (включается профилем) | сборка `services/backend/Dockerfile` | `25 (по умолчанию)` | есть | `db`, `redis` | `mail` |
 | `bot` | Telegram-бот | сборка `services/backend/Dockerfile.bot` | — | есть | `db`, `redis` | всегда |
@@ -28,18 +28,18 @@
 
 | Сеть | Кто в ней |
 | --- | --- |
-| `default` | `volume_init`, `redis`, `db`, `backend`, `backend_standby`, `worker`, `mail_receiver`, `bot`, `admin`, `miniapp`, `cabinet`, `support_db`, `support_redis`, `support_migrate`, `support_pro`, `support_worker`, `caddy` |
+| `default` | `redis`, `db`, `backend`, `backend_standby`, `worker`, `mail_receiver`, `bot`, `admin`, `miniapp`, `cabinet`, `support_db`, `support_redis`, `support_migrate`, `support_pro`, `support_worker`, `caddy` |
 | `ingress` | `backend`, `backend_standby`, `support_pro`, `caddy` |
 
 ## Тома
 
 | Том | Кто подключает |
 | --- | --- |
-| `app_packages` | `volume_init`, `backend`, `worker` |
-| `backup_data` | `volume_init`, `backend`, `worker` |
+| `app_packages` | `volume_init`, `backend`, `backend_standby`, `worker` |
+| `backup_data` | `volume_init`, `backend`, `backend_standby`, `worker` |
 | `caddy_config` | `volume_init`, `caddy` |
 | `caddy_data` | `volume_init`, `caddy` |
-| `media_data` | `volume_init`, `backend`, `worker`, `bot` |
+| `media_data` | `volume_init`, `backend`, `backend_standby`, `worker`, `bot` |
 | `postgres19_data` | `db` |
 | `redis_data` | `redis` |
 | `support_postgres19_data` | `support_db` |
@@ -53,6 +53,8 @@ flowchart LR
   internet((Интернет)) --> caddy
   backend --> db
   backend --> redis
+  backend_standby --> db
+  backend_standby --> redis
   worker --> db
   worker --> redis
   worker --> backend

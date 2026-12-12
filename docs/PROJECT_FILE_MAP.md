@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2900**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2905**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -827,6 +827,7 @@
 | [docs/architecture/DOMAIN_BOUNDARIES.md](../docs/architecture/DOMAIN_BOUNDARIES.md) | Документация |
 | [docs/architecture/EVENT_CATALOG.md](../docs/architecture/EVENT_CATALOG.md) | Документация |
 | [docs/architecture/README.md](../docs/architecture/README.md) | Документация |
+| [docs/architecture/SERVICE_CONTRACTS.md](../docs/architecture/SERVICE_CONTRACTS.md) | Документация |
 | [docs/architecture/SYSTEM_OVERVIEW.md](../docs/architecture/SYSTEM_OVERVIEW.md) | Документация |
 | [docs/architecture/THREAT_MODEL.md](../docs/architecture/THREAT_MODEL.md) | Документация |
 | [docs/archive/API_REFERENCE_RU_BEFORE_ALPHA_6.md](../docs/archive/API_REFERENCE_RU_BEFORE_ALPHA_6.md) | Документация |
@@ -1529,8 +1530,12 @@
 | [docs/screenshots/cabinet/ios-connection.png](../docs/screenshots/cabinet/ios-connection.png) | Документация |
 | [docs/screenshots/cabinet/partner-balance-retry.png](../docs/screenshots/cabinet/partner-balance-retry.png) | Документация |
 | [docs/screenshots/cabinet/partner-unavailable.png](../docs/screenshots/cabinet/partner-unavailable.png) | Документация |
+| [docs/screenshots/cabinet/profile-form.png](../docs/screenshots/cabinet/profile-form.png) | Документация |
+| [docs/screenshots/cabinet/profile-saved.png](../docs/screenshots/cabinet/profile-saved.png) | Документация |
 | [docs/screenshots/cabinet/receipts-recovered.png](../docs/screenshots/cabinet/receipts-recovered.png) | Документация |
 | [docs/screenshots/cabinet/receipts-retry.png](../docs/screenshots/cabinet/receipts-retry.png) | Документация |
+| [docs/screenshots/cabinet/renewal-result.png](../docs/screenshots/cabinet/renewal-result.png) | Документация |
+| [docs/screenshots/cabinet/renewal-selection.png](../docs/screenshots/cabinet/renewal-selection.png) | Документация |
 | [docs/screenshots/support/attachment-keyboard.png](../docs/screenshots/support/attachment-keyboard.png) | Документация |
 | [docs/screenshots/support/retry-page-mobile.png](../docs/screenshots/support/retry-page-mobile.png) | Документация |
 | [docs/tasks/closed/276.json](../docs/tasks/closed/276.json) | Документация |
