@@ -46,6 +46,59 @@ test('the subscription target label fits the checkout at all cabinet languages a
   }
 });
 
+async function openSubscriptionConnection(page: Page) {
+  const subscriptionUrl = 'https://subscription.example.test/demo';
+  await page.route('**/api/me/connection-info', route => route.fulfill({json: {subscription_url: subscriptionUrl}}));
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Подключение/}).click();
+  await expect(page.getByLabel('Ссылка подписки')).toHaveValue(subscriptionUrl);
+  return subscriptionUrl;
+}
+
+test('copying a subscription link without clipboard access offers manual copying in all cabinet languages', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
+  const subscriptionUrl = await openSubscriptionConnection(page);
+
+  for (const [locale, action, field, message] of [
+    ['ru', 'Копировать ссылку', 'Ссылка подписки', 'Не удалось скопировать ссылку. Скопируйте её вручную в разделе «Подключение».'],
+    ['en', 'Copy link', 'Subscription link', 'Could not copy the link. Copy it manually in Connection.'],
+    ['uk', 'Копіювати посилання', 'Посилання підписки', 'Не вдалося скопіювати посилання. Скопіюйте його вручну в розділі «Підключення».'],
+  ]) {
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await page.getByRole('button', {name: action, exact: true}).click();
+    await expect(page.locator('.toast').getByText(message, {exact: true})).toBeVisible();
+    await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
+    const manualLink = page.getByLabel(field);
+    await manualLink.focus();
+    await expect(manualLink).toHaveValue(subscriptionUrl);
+    expect(await manualLink.evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]))
+      .toEqual([0, subscriptionUrl.length]);
+    if (locale !== 'uk') await page.locator('.lang-btn').click();
+  }
+});
+
+test('copying a subscription link confirms only a successful clipboard write', async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {value: {
+      writeText: async () => { throw new DOMException('Denied by fixture', 'NotAllowedError'); },
+    }, configurable: true});
+  });
+  const subscriptionUrl = await openSubscriptionConnection(page);
+  const copy = page.getByRole('button', {name: 'Копировать ссылку', exact: true});
+  await copy.click();
+  await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
+  await expect(copy).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {value: {
+      writeText: async (value: string) => { document.documentElement.dataset.clipboardTestValue = value; },
+    }});
+  });
+  await copy.click();
+  await expect(page.locator('.toast')).toHaveAttribute('role', 'status');
+  await expect(page.locator('.toast')).toHaveText('Скопировано');
+  await expect(page.locator('html')).toHaveAttribute('data-clipboard-test-value', subscriptionUrl);
+});
+
 test('mobile cabinet has a bottom tab bar, a drawer and no horizontal scroll', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await signIn(page);

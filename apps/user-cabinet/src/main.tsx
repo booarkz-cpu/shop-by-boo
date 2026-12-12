@@ -628,12 +628,13 @@ function App() {
 
   async function copyLink(url: string) {
     try {
-      await navigator.clipboard?.writeText(url);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       flash(t("Скопировано"));
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      flash(t("Ошибка"), true);
+      setCopied(false);
+      flash(translate(lang, "Не удалось скопировать ссылку. Скопируйте её вручную в разделе «Подключение»."), true);
     }
   }
 
