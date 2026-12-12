@@ -215,6 +215,7 @@ label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 1
 
 .hero { position: relative; width: min(980px, calc(100% - 32px)); margin: 20px auto 0; padding: 26px 22px; overflow: hidden; border: 1px solid rgb(var(--primary-rgb) / .22); border-radius: var(--radius); background: radial-gradient(70% 120% at 0% 0%, rgb(var(--primary-rgb) / .18), transparent 60%), var(--surface); }
 .hero h1 { margin: 8px 0 6px; font-size: clamp(24px, 6vw, 36px); line-height: 1.1; }
+.hero .brand-tagline { display: block; margin-bottom: 6px; overflow-wrap: anywhere; }
 .hero p { margin: 0; color: var(--muted); }
 
 .form-card, .panel, .plan-item, .metric, .card {
@@ -225,6 +226,7 @@ label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 1
 }
 .form-card { padding: 18px; }
 .apps-note, .miniapp-extras { width: min(980px, calc(100% - 32px)); margin: 16px auto 0; }
+.miniapp-extras h2 { margin: 0; font-size: 1.1rem; line-height: 1.4; overflow-wrap: anywhere; }
 .user-main .apps-note { width: auto; margin: 26px 0 0; }
 @media (max-width: 959px) { .topbar-logout { display: none !important; } }
 .miniapp-banner { display: block; width: 100%; margin-bottom: 12px; border-radius: var(--radius-sm); }

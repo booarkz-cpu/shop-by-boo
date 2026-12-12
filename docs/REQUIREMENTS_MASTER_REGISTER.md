@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **276** — 42.0%.
+- Подтверждено (`PASS`): **277** — 42.2%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 276 | Проверено, доказательство указано |
-| `PARTIAL` | 318 | Сделано частично, остаток описан |
+| `PASS` | 277 | Проверено, доказательство указано |
+| `PARTIAL` | 317 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 13 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
@@ -28,7 +28,7 @@
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 14 | 18 | 0 | 0 |
-| Бренд и тексты | 20 | 12 | 8 | 0 | 0 |
+| Бренд и тексты | 20 | 13 | 7 | 0 | 0 |
 | Lucy Admin | 19 | 8 | 11 | 0 | 0 |
 | Платежи | 44 | 10 | 26 | 1 | 0 |
 | Remnawave | 16 | 1 | 13 | 0 | 0 |
@@ -1929,11 +1929,11 @@
 
 > - Название и стиль: «Корги Люси — Свободный интернет без лишнего Гав», «Корги Люси — Свободный Гав!», «Корги Люси — Свободный интернет от Люси».
 
-### REQ-BRAND-0015 — `PARTIAL`
+### REQ-BRAND-0015 — `PASS`
 
 - Источник: Часть II → II.4. Бренд и контент (строка 1598). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/HomeScreen.kt`.
-- Примечание: Слоган — в приложении «Корги Люси: клиент», в приветствии бота и подзаголовком кабинета и Mini App по умолчанию (v28.132.0). В приложениях магазина Android и iOS он не показывается.
+- Доказательство: `docs/BRAND_COPY.md`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/HomeScreen.kt`; `services/backend/app/brand_copy.py`; `services/backend/app/bot_texts.py`; `services/backend/app/main.py`; `apps/user-cabinet/src/main.tsx`; `packages/localization/user.json`; `services/backend/app/assets/mobile_strings.json`; `apps/vpn-shop/android/app/src/main/assets/l10n.json`; `apps/vpn-shop/ios/VpnShopUser/l10n.json`; `apps/vpn-shop/android/app/src/main/java/shop/remnawave/user/MainActivity.kt`; `apps/vpn-shop/ios/VpnShopUser/ContentView.swift`; `tests/test_brand_copy.py`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`.
+- Примечание: Фирменный слоган на русском, английском и украинском. Сверены приветствие бота, API, четыре словаря и использование строки на экранах входа Android и iOS. В Chromium проверены кабинет и Mini App с имитацией Telegram, смена языка, собственный и пустой подзаголовки. Физические устройства не проверялись.
 
 > - Слоган: «Твой интернет. Твои правила. Твоя Люси».
 

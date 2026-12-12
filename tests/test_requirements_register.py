@@ -206,7 +206,10 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert 'REQ-QA-0029' in journal
     assert {f'apps/lucy-admin/web/e2e/{spec}.spec.ts'
             for spec in ('all-sections', 'cabinet-design', 'content-publishing')} <= set(status['REQ-QA-0029']['evidence'])
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 276
+    assert status['REQ-BRAND-0015']['status'] == 'PASS'
+    assert 'REQ-BRAND-0015' in journal
+    assert {'tests/test_brand_copy.py', 'apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts'} <= set(status['REQ-BRAND-0015']['evidence'])
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 277
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

@@ -1,7 +1,7 @@
 {
   "ru": {
     "app_name": "Магазин VPN",
-    "tagline": "Подписка, тарифы и статус серверов",
+    "tagline": "Твой интернет. Твои правила. Твоя Люси",
     "language": "Язык",
     "server": "Адрес API",
     "email": "Электронная почта",
@@ -235,7 +235,7 @@
   },
   "en": {
     "app_name": "VPN shop",
-    "tagline": "Subscription, plans and server status",
+    "tagline": "Your internet. Your rules. Your Lusi",
     "language": "Language",
     "server": "API address",
     "email": "Email",
@@ -469,7 +469,7 @@
   },
   "uk": {
     "app_name": "Коргі Люсі",
-    "tagline": "Підписка, тарифи та статус серверів",
+    "tagline": "Твій інтернет. Твої правила. Твоя Люсі",
     "language": "Мова",
     "server": "Адреса API",
     "email": "Електронна пошта",

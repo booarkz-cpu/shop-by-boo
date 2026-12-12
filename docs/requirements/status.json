@@ -1941,12 +1941,24 @@
     "note": "Тексты вшиты значениями по умолчанию (services/backend/app/brand_copy.py, решение владельца 4): приветствие бота, подзаголовок кабинета и Mini App, поле brand публичной настройки. Не проверено на устройстве и в магазинах приложений."
   },
   "REQ-BRAND-0015": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/BRAND_COPY.md",
-      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/HomeScreen.kt"
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/HomeScreen.kt",
+      "services/backend/app/brand_copy.py",
+      "services/backend/app/bot_texts.py",
+      "services/backend/app/main.py",
+      "apps/user-cabinet/src/main.tsx",
+      "packages/localization/user.json",
+      "services/backend/app/assets/mobile_strings.json",
+      "apps/vpn-shop/android/app/src/main/assets/l10n.json",
+      "apps/vpn-shop/ios/VpnShopUser/l10n.json",
+      "apps/vpn-shop/android/app/src/main/java/shop/remnawave/user/MainActivity.kt",
+      "apps/vpn-shop/ios/VpnShopUser/ContentView.swift",
+      "tests/test_brand_copy.py",
+      "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts"
     ],
-    "note": "Слоган — в приложении «Корги Люси: клиент», в приветствии бота и подзаголовком кабинета и Mini App по умолчанию (v28.132.0). В приложениях магазина Android и iOS он не показывается."
+    "note": "Фирменный слоган на русском, английском и украинском. Сверены приветствие бота, API, четыре словаря и использование строки на экранах входа Android и iOS. В Chromium проверены кабинет и Mini App с имитацией Telegram, смена языка, собственный и пустой подзаголовки. Физические устройства не проверялись."
   },
   "REQ-BRAND-0003": {
     "status": "PASS",
