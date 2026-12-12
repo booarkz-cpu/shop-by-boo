@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **274** — 41.7%.
+- Подтверждено (`PASS`): **275** — 41.9%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 274 | Проверено, доказательство указано |
-| `PARTIAL` | 319 | Сделано частично, остаток описан |
+| `PASS` | 275 | Проверено, доказательство указано |
+| `PARTIAL` | 318 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 13 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
@@ -28,7 +28,7 @@
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 14 | 18 | 0 | 0 |
-| Бренд и тексты | 20 | 11 | 9 | 0 | 0 |
+| Бренд и тексты | 20 | 12 | 8 | 0 | 0 |
 | Lucy Admin | 19 | 8 | 11 | 0 | 0 |
 | Платежи | 44 | 10 | 26 | 1 | 0 |
 | Remnawave | 16 | 1 | 13 | 0 | 0 |
@@ -1875,11 +1875,11 @@
 
 > Подготовить русское и английское описание сервиса для .env и пользовательских интерфейсов.
 
-### REQ-BRAND-0008 — `PARTIAL`
+### REQ-BRAND-0008 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Vpn Shop Brand And Customer Content → Maintenance Message (строка 1252). Продукт: Магазин.
-- Доказательство: `.env.example`; `docs/BRAND_COPY.md`; `services/backend/app/config.py`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `apps/user-cabinet/src/main.tsx`; `tests/test_brand_copy.py`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `apps/user-cabinet/src/stickers.tsx`.
-- Примечание: Файл .env задаёт короткое уведомление Люси. API и экран технических работ кабинета используют локализованные тексты. Отдельное сообщение Telegram-бота остаётся непроверенным.
+- Доказательство: `.env.example`; `docs/BRAND_COPY.md`; `services/backend/app/config.py`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `apps/user-cabinet/src/main.tsx`; `tests/test_brand_copy.py`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `apps/user-cabinet/src/stickers.tsx`; `services/backend/app/bot.py`; `tests/test_bot_texts.py`; `docker-compose.yml`.
+- Примечание: В режиме обслуживания проверены переводы ru/en/uk из .env, ответ API 503, экран кабинета в Chromium и ответ /buy в личном чате с имитацией отправки. При MAINTENANCE_MODE=true обработчик /buy не загружает каталог. Проверены также включение из панели через запись в БД и возврат к каталогу.
 
 > Подготовить короткое уведомление о технических работах в фирменном стиле Lucy для .env/бота/кабинета.
 
