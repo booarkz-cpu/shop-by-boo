@@ -161,7 +161,7 @@
   "prerelease": false,
   "full_function_transfer": false,
   "production_e2e_verified": false,
-  "release_scope": "Five new requirements measured from v29.3.0. Includes localized cabinet interactions, mobile catalogue links, architecture contracts and reproducible release evidence. Production and signing flags remain factual declarations.",
+  "release_scope": "v29.4.0 Five new requirements measured from v29.3.0. Includes localized cabinet interactions, mobile catalogue links, architecture contracts and reproducible release evidence. Production and signing flags remain factual declarations.",
   "release_channel": "stable",
   "production_ready": false,
   "upgrade_from": "21.5.0",
