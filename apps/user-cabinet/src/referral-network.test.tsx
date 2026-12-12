@@ -1,5 +1,6 @@
 import React from "react";
 import {render,screen,cleanup} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {ReferralNetwork} from "./referral-network";
@@ -38,3 +39,17 @@ for (const [locale, heading, graph, member, level, summary, limit] of [
     expect(screen.queryByText(new RegExp(limit))).to.be.null;
   });
 }
+
+it("puts the labelled scrollable chart in the keyboard tab order", async () => {
+  const user = userEvent.setup();
+  const data = {nodes: [{id: "root", parent: null, level: 0}], level_counts: [], truncated: false};
+  render(<><button type="button">Before chart</button><ReferralNetwork data={data}/><button type="button">After chart</button></>);
+  await user.tab();
+  expect(document.activeElement).to.equal(screen.getByRole("button", {name: "Before chart"}));
+  await user.tab();
+  const region = screen.getByRole("region", {name: "Ваша реферальная сеть"});
+  expect(document.activeElement).to.equal(region);
+  expect(region.contains(screen.getByRole("img", {name: "Обезличенный граф реферальной сети"}))).to.equal(true);
+  await user.tab();
+  expect(document.activeElement).to.equal(screen.getByRole("button", {name: "After chart"}));
+});

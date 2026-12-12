@@ -33,8 +33,19 @@ Commons Clause или без лицензии не копируется — то
 
 ## Где взять SBOM конкретной версии
 
-Для опубликованного `v28.161.0` доступен артефакт `sbom` в соответствующем прогоне «Corgi Lusi CI».
-Для следующего выпуска `publish-release.yml` берёт проверенный файл из CI текущего коммита `main`.
+Для промежуточного v29.3.0 опубликованы [CycloneDX 1.7](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.3.0/remnawave_vpn_shop_v29_3_0_sbom.cdx.json), [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.3.0/remnawave_vpn_shop_v29_3_0_sbom.cdx.json.sha256) и [манифест](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.3.0/remnawave_vpn_shop_v29_3_0_full_release_manifest.json). На коммите `7b5d1629ed9506ea7089ac9443bf5343d4ac45cc` валидатор принял файл. В корневом массиве 321 компонент, включая приложения Android и манифесты репозитория. С учётом вложенных компонентов валидатор насчитал 744 записи. Проверку можно повторить с Python и зависимостями валидатора из CI.
+
+```bash
+git checkout --detach v29.3.0
+base=https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.3.0
+sbom=remnawave_vpn_shop_v29_3_0_sbom.cdx.json
+curl -fsSLo "$sbom" "$base/$sbom"
+curl -fsSLo "$sbom.sha256" "$base/$sbom.sha256"
+sha256sum -c "$sbom.sha256"
+python3 scripts/ci/check-sbom.py --release --source-root . "$sbom"
+```
+
+У v28.161.0 был артефакт `sbom` из «Corgi Lusi CI». Для нового выпуска `publish-release.yml` берёт проверенный файл из CI текущего коммита `main`.
 CI сохраняет `sbom.cdx.json` и `sbom.cdx.json.sha256` вместе. Издатель скачивает их по ID успешного
 прогона и сверяет контрольную сумму перед упаковкой. Для выпуска используются имена
 `remnawave_vpn_shop_<версия>_sbom.cdx.json` и `remnawave_vpn_shop_<версия>_sbom.cdx.json.sha256`.
