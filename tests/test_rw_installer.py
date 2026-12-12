@@ -501,6 +501,24 @@ async def test_preflight_failure_stops_before_any_change(database, fleet):
 
 
 @pytest.mark.asyncio
+async def test_repeated_approval_keeps_one_set_of_queued_steps(database, fleet):
+    db = database
+    server = await add_server(db, fleet, "panel-1", "198.51.100.10")
+    await rw_api.check_server(server["id"], db, ADMIN)
+    payload = rw_plan.PlanIn(mode="panel", panel_server_id=server["id"], panel_domain="panel.example.com", tls="internal")
+    plan = await rw_api.plan_installation(payload, db, ADMIN)
+    approval = rw_api.ApproveIn(plan_sha256=plan["plan_sha256"])
+    first = await rw_api.approve(plan["id"], approval, db, ADMIN)
+    assert first["status"] == "queued" and first["steps"]
+    with pytest.raises(HTTPException) as err:
+        await rw_api.approve(plan["id"], approval, db, ADMIN)
+    assert err.value.status_code == 409
+    current = await rw_api.get_installation(plan["id"], db, ADMIN)
+    assert current["status"] == "queued"
+    assert current["steps"] == first["steps"]
+
+
+@pytest.mark.asyncio
 async def test_cancel_and_stale_runs(database, fleet):
     db = database
     server = await add_server(db, fleet, "node-1", "198.51.100.10")

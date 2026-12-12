@@ -191,7 +191,9 @@ function Wizard({meta, servers, request, toast, onQueued}: {meta: any; servers: 
       subpage_template: needSub ? f.subpage_template : "default"};
   }
   async function makePlan(e: React.FormEvent) {
-    e.preventDefault(); setError(""); setBusy(true);
+    e.preventDefault();
+    if (busy) return;
+    setError(""); setBusy(true);
     try { setPlan(await request(`${API}/installations/plan`, post(body()))); }
     catch (err: any) { setError(err.message); } finally { setBusy(false); }
   }
@@ -202,8 +204,11 @@ function Wizard({meta, servers, request, toast, onQueued}: {meta: any; servers: 
     catch (err: any) { setError(err.message); } finally { setBusy(false); }
   }
   async function drop() {
-    try { await request(`${API}/installations/${plan.id}/cancel`, post()); } catch { /* the plan stays as «план» */ }
-    setPlan(null);
+    setError(""); setBusy(true);
+    try {
+      await request(`${API}/installations/${plan.id}/cancel`, post());
+      setPlan(null);
+    } catch (err: any) { setError(err.message); } finally { setBusy(false); }
   }
   return <div className="card" data-rw-wizard>
     <h3>Мастер установки Remnawave</h3>
@@ -263,7 +268,7 @@ function Wizard({meta, servers, request, toast, onQueued}: {meta: any; servers: 
         <ul>{s.changes.map((c: string, i: number) => <li key={i}>{c}</li>)}</ul></div>)}
       <ol data-rw-plan-steps>{plan.plan.steps.map((s: any) => <li key={s.position}>{s.title}</li>)}</ol>
       <details><summary>Образы</summary><ul>{Object.entries(plan.plan.images).map(([k, v]: any) => <li key={k}><code>{v}</code></li>)}</ul></details>
-      <button className="primary" onClick={approve} disabled={busy}>Запустить по этому плану</button> <button onClick={drop}>Отменить план</button>
+      <button className="primary" onClick={approve} disabled={busy}>Запустить по этому плану</button> <button onClick={drop} disabled={busy}>Отменить план</button>
     </div>}
   </div>;
 }

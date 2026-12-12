@@ -74,7 +74,11 @@ def host_port(mapping) -> str:
 
 def containers() -> str:
     compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
-    services = compose["services"]
+    definitions = compose["services"]
+    services = {}
+    for name, service in definitions.items():
+        parent = service.get("extends", {}).get("service")
+        services[name] = definitions.get(parent, {}) | service
     missing = sorted(set(services) - set(ROLE))
     if missing:
         raise SystemExit(f"describe these services in ROLE of scripts/generate-architecture-docs.py: {missing}")
@@ -92,6 +96,8 @@ def containers() -> str:
               "| Сеть | Кто в ней |", "| --- | --- |"]
     by_net = collections.defaultdict(list)
     for name, service in services.items():
+        if service.get("network_mode") == "none":
+            continue
         for net in (service.get("networks") or ["default"]):
             by_net[net].append(name)
     for net in sorted(by_net):
