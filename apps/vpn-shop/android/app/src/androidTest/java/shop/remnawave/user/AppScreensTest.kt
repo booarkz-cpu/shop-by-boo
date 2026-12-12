@@ -5,10 +5,10 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
-import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -92,22 +92,6 @@ class AppScreensTest {
         assertEquals("Displayed VPN artwork", language, closest)
     }
 
-    @Test fun configuredShopBannerKeepsItsImageAndLink() {
-        launch()
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val base = "https://shop.example"
-        assertEquals("$base/media/spring.jpg", BannerCache.resolve(context, base, "/media/spring.jpg", "en"))
-        val banner = LayoutBanner("/api/bot/banners/default/app-premium.jpg", "$base/promo")
-        assertEquals("asset:banners/app-premium.jpg", BannerCache.resolve(context, base, banner.url, "uk"))
-        val layout = LayoutStore.bundled(context, "uk")
-        var opened: String? = null
-        scenario!!.onActivity { activity ->
-            activity.setContent { SectionBanner(base, banner, layout) { opened = it } }
-        }
-        compose.onNode(hasClickAction()).performClick()
-        compose.runOnIdle { assertEquals(banner.link, opened) }
-    }
-
     @Test fun statusFollowsTheTunnel() {
         launch()
         compose.onNodeWithText("VPN отключён").assertExists()
@@ -137,5 +121,24 @@ class AppScreensTest {
         launch("settings")
         compose.onNodeWithText("Документы").assertExists()
         compose.onNodeWithText("Выйти").assertExists()
+    }
+}
+
+/** Give the banner its own composition instead of replacing a running shop screen. */
+@RunWith(AndroidJUnit4::class)
+class ShopBannerTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun configuredShopBannerKeepsItsImageAndLink() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val base = "https://shop.example"
+        assertEquals("$base/media/spring.jpg", BannerCache.resolve(context, base, "/media/spring.jpg", "en"))
+        val banner = LayoutBanner("/api/bot/banners/default/app-premium.jpg", "$base/promo")
+        assertEquals("asset:banners/app-premium.jpg", BannerCache.resolve(context, base, banner.url, "uk"))
+        val layout = LayoutStore.bundled(context, "uk")
+        var opened: String? = null
+        compose.setContent { SectionBanner(base, banner, layout) { opened = it } }
+        compose.onNode(hasClickAction()).performClick()
+        compose.runOnIdle { assertEquals(banner.link, opened) }
     }
 }
