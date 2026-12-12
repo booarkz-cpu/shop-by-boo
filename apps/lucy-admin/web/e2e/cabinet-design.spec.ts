@@ -99,6 +99,69 @@ test('copying a subscription link confirms only a successful clipboard write', a
   await expect(page.locator('html')).toHaveAttribute('data-clipboard-test-value', subscriptionUrl);
 });
 
+test('unavailable clipboard explains QR and download recovery for connection keys', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
+  await page.route('**/api/me/dashboard', async route => {
+    const response = await route.fetch();
+    const dashboard = await response.json();
+    await route.fulfill({response, json: {...dashboard, subscription: {id: 21, name: 'Тестовая подписка'}}});
+  });
+  await page.route('**/api/me/subscription/keys', route => route.fulfill({json: {
+    keys: [{name: 'Тестовый сервер', protocol: 'Demo', link: 'https://keys.example.test/demo'}], wireguard: true,
+  }}));
+  await page.route('**/api/me/wg-config', route => route.fulfill({json: {
+    name: 'Тестовый файл', filename: 'demo.conf', config: '# fixture only',
+  }}));
+  await page.route('**/api/me/masque', route => route.fulfill({json: {
+    available: true, items: [{subscription_id: 21, name: 'Тестовый MASQUE', url: 'https://masque.example.test/demo'}],
+  }}));
+  await openSubscriptionConnection(page);
+  const keys = page.getByRole('region', {name: 'Ключи подключения'});
+  await keys.getByRole('button', {name: 'Копировать', exact: true}).first().click();
+  await expect(keys.getByRole('alert')).toHaveText('Не удалось скопировать. Используйте QR-код.');
+  await expect(keys.getByRole('button', {name: 'QR', exact: true})).toBeVisible();
+
+  await keys.getByRole('button', {name: 'Получить конфиг WireGuard'}).click();
+  await expect(keys.getByRole('alert')).toHaveCount(0);
+  await keys.getByRole('button', {name: 'Копировать', exact: true}).last().click();
+  await expect(keys.getByRole('alert')).toHaveText('Не удалось скопировать. Скачайте файл .conf или используйте QR-код.');
+  await expect(keys.getByRole('button', {name: 'Скачать .conf'})).toBeVisible();
+
+  const masque = page.getByRole('region', {name: 'MASQUE'});
+  await masque.getByRole('button', {name: 'Копировать ссылку MASQUE: Тестовый MASQUE'}).click();
+  await expect(masque.getByRole('alert')).toHaveText('Не удалось скопировать. Используйте QR-код.');
+  await expect(masque.getByRole('button', {name: 'QR-код MASQUE: Тестовый MASQUE'})).toBeVisible();
+  for (const [locale, i] of [['en', 1], ['uk', 2]] as const) {
+    await page.locator('.lang-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(masque.getByRole('alert')).toHaveText(["Не удалось скопировать. Используйте QR-код.", "Could not copy. Use the QR code.", "Не вдалося скопіювати. Скористайтеся QR-кодом."][i]);
+  }
+});
+
+test('unavailable clipboard keeps the company invitation available for manual copy', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
+  await page.route('**/api/app-config*', async route => {
+    const response = await route.fetch();
+    const config = await response.json();
+    if (!config.navigation.some((item: {kind: string}) => item.kind === 'company')) {
+      config.navigation.push({slug: 'company', kind: 'company', title: 'Компания', icon: 'users'});
+    }
+    await route.fulfill({response, json: config});
+  });
+  const invitation = 'https://invitation.example.test/demo';
+  await page.route('**/api/me/company', route => route.fulfill({json: {
+    member: true, role: 'admin', joined: true, invite_link: invitation,
+    company: {name: 'Тестовая компания', active: true, seats_used: 1, seats: 2, device_pool: 2},
+  }}));
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: 'Компания', exact: true}).click();
+  await expect(page.getByText(invitation, {exact: true})).toBeVisible();
+  await page.getByRole('button', {name: 'Скопировать', exact: true}).click();
+  await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
+  await expect(page.locator('.toast')).toHaveText('Не удалось скопировать приглашение. Скопируйте видимую ссылку вручную.');
+  await expect(page.getByText(invitation, {exact: true})).toBeVisible();
+});
+
 test('mobile cabinet has a bottom tab bar, a drawer and no horizontal scroll', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await signIn(page);

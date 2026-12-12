@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from "react";
+import {translate, useLang} from "./i18n";
 
 /** v28.152.0: the customer's own MASQUE subscription — a link per subscription, copy, QR and a short how-to. */
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
@@ -7,16 +8,28 @@ const gb = (bytes: number) => (bytes / 1073741824).toFixed(bytes < 1073741824 ? 
 
 /** «MASQUE» on the «Подключение» page. Renders nothing when the shop does not hand MASQUE to this customer. */
 export function MasqueLinks({request}: {request: RequestFn}) {
+  const {lang} = useLang();
   const [items, setItems] = useState<Item[]>([]);
   const [qr, setQr] = useState<{title: string; png: string} | null>(null);
   const [msg, setMsg] = useState("");
+  const [copyError, setCopyError] = useState(false);
   const [counted, setCounted] = useState(false);
   useEffect(() => {
     request("/api/me/masque").then((d) => { setItems(d?.available ? d.items : []); setCounted(!!d?.counts_in_limit); }).catch(() => setItems([]));
   }, [request]);
   if (!items.length) return null;
-  const copy = (url: string) => navigator.clipboard?.writeText(url).then(() => setMsg("Ссылка скопирована"), () => setMsg("Не удалось скопировать"));
+  async function copy(url: string) {
+    setMsg("");
+    setCopyError(false);
+    try {
+      await navigator.clipboard.writeText(url);
+      setMsg("Ссылка скопирована");
+    } catch {
+      setCopyError(true);
+    }
+  }
   const showQr = async (item: Item) => {
+    setCopyError(false);
     try {
       setQr({title: item.name, png: (await request(`/api/me/masque/${item.subscription_id}/qr`)).png});
     } catch (e: any) {
@@ -25,6 +38,7 @@ export function MasqueLinks({request}: {request: RequestFn}) {
   };
   const reissue = async (item: Item) => {
     if (!window.confirm(`Выдать новую ссылку MASQUE для «${item.name}»? Старая перестанет работать на всех устройствах.`)) return;
+    setCopyError(false);
     try {
       const next = await request(`/api/me/masque/${item.subscription_id}/reissue`, {method: "POST"});
       setItems((list) => list.map((i) => (i.subscription_id === item.subscription_id ? {...i, url: next.url} : i)));
@@ -38,7 +52,8 @@ export function MasqueLinks({request}: {request: RequestFn}) {
     <section className="form-card" aria-label="MASQUE">
       <h3>MASQUE</h3>
       <p className="muted">Отдельная подписка для протокола MASQUE: туннель поверх обычного HTTPS. Пригодится, когда остальные способы не подключаются.</p>
-      {msg ? <p className="workspace-alert" role="status">{msg}</p> : null}
+      {msg ? <p className="workspace-alert" role="status">{translate(lang, msg)}</p> : null}
+      {copyError ? <p className="workspace-alert error" role="alert">{translate(lang, "Не удалось скопировать. Используйте QR-код.")}</p> : null}
       <ul className="key-list">
         {items.map((item) => (
           <li key={item.subscription_id}>
