@@ -12,7 +12,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLISHED_TAG = "v29.2.0"
+PUBLISHED_TAG = "v29.3.0"
 # The owner accepted this distribution in issue 541, comment 7372611913.
 # Hash the complete candidate including the manifest, register and workflows.
 # Normalize the digest literal itself to avoid a self-referential checksum.

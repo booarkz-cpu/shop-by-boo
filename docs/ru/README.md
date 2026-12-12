@@ -23,6 +23,6 @@
 
 ## Выпуск и история
 
-Предыдущий дистрибутив `v29.1.0` использует миграцию магазина `0094_store_subscriptions`. Выпуск `v29.2.0` добавляет журнал инцидентов в `0095_incident_workflow`. У обеих версий runtime/API `21.5.1` и ревизия Support Pro `0009`. [Заметки выпуска](RELEASE_V29_2_0.md) · [Матрица готовности](MATRIX_COMPLETION_21_5_1.md).
+У опубликованного v29.3.0 и рабочей ветки ревизия магазина `0095_incident_workflow`, ревизия Support Pro `0009` и версия runtime/API `21.5.1`. [Файлы выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.3.0) · [Заметки выпуска](RELEASE_V29_3_0.md) · [Матрица готовности](MATRIX_COMPLETION_21_5_1.md).
 
 [Все инструкции](../DOCUMENTATION.md) · [История выпусков](../../CHANGELOG.md) · [Предыдущий каталог со ссылками по версиям](https://github.com/booarkz-cpu/shop-by-boo/blob/9d7bd45c41380d47726bf7448111475210282a50/docs/ru/README.md).
