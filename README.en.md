@@ -10,13 +10,13 @@ A VPN subscription shop for your Remnawave panel. Customers buy access in Telegr
 
 | Task | Release |
 | --- | --- |
-| Install the shop on a server | [Shop distribution v29.2.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.2.0) |
+| Install the shop on a server | [Shop distribution v29.3.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.3.0) |
 | Buy a subscription in VPN Shop or manage a shop with Lucy Admin | [Mobile apps 3.9.4](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.4-3940-client-v1.10.4-1104) |
 | Connect on Android using an existing subscription link | [Corgi Lucy Client 1.10.4](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/client-v1.10.4) |
 
 Changes on `main` reach the distribution after acceptance and publication of a new tag. [Release criteria](docs/RELEASE_READINESS.md)
 
-**Partner dashboard in the next release.** After a partner submits a withdrawal request, the confirmation stays visible even if the balance is temporarily unavailable. The partner can refresh the balance without resubmitting the request. Commission and withdrawal history use the selected dashboard language. [Partner dashboard changes (Russian)](docs/RELEASE_READINESS.md#partner-dashboard)
+**Partner dashboard in v29.3.0.** After a partner submits a withdrawal request, the confirmation stays visible even if the balance is temporarily unavailable. The partner can refresh the balance without resubmitting the request. Commission and withdrawal history use the selected dashboard language. [Partner dashboard changes (Russian)](docs/RELEASE_READINESS.md#partner-dashboard)
 
 **What’s new in v29.2.0.** In Lucy Admin, operators can move an incident from detection through postmortem and review its activity history. The admin catalogue maps operations to permissions and interfaces. The release process verifies the distribution files and all three mobile apps before switching the update channel. [Changes, migration and rollback (Russian)](docs/ru/RELEASE_V29_2_0.md)
 
@@ -76,8 +76,8 @@ Compare the SHA256 fingerprint for the same key type with the one shown in SSH. 
 Run the following command as root on the VPS. The installer sets up Docker Compose, asks for domains and credentials, and prints the URL and credentials for the first sign-in.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.2.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v29.2.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.3.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.3.0 bash /root/shop-install.sh
 ```
 
 Check the API, admin panel, Mini App and customer account.
@@ -116,7 +116,7 @@ bundle=shop-TIMESTAMP-RANDOM.vpb
 The checksum command prints the archive name followed by `OK`. The last line shows the full path in the Termux home directory. If any command fails, keep the originals on the VPS, check the filename and repeat the transfer. Store the password separately. Record the installed tag and full commit, or the installation archive’s SHA-256. Then run the updater on the VPS with the published tag you want to install.
 
 ```bash
-cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github.sh
+cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.3.0 bash scripts/update-from-github.sh
 ```
 
 **To recover**, prepare an isolated host at the same release with empty volumes. Check the SHA-256, decrypt the backup and verify the files against its manifest. Restore the environment, shop database, Support Pro database if included, and uploaded files. Check subscription records, attachments, admin sign-in and `doctor.sh` before switching traffic. [Verify and decrypt your backup](docs/wiki/en/Backup.md#check-the-bundle-before-restoring) · [Recovery commands in Russian](docs/ru/BACKUP_CURRENT.md) · [Updating and rolling back](docs/wiki/en/Updates.md).
@@ -149,14 +149,14 @@ In a standard deployment, Caddy routes HTTPS requests to the API and web apps. T
 
 ## Versions and documentation
 
-| Product | Previous v29.1.0 | Published v29.2.0 |
+| Product | Published v29.3.0 | Source on main |
 | --- | --- | --- |
 | Shop and Lucy Admin · Android and iOS | 3.9.4 | 3.9.5 |
 | VPN client · Android | 1.10.4 | 1.10.5 |
 | Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
 | Support Pro · Alembic | `0009` | `0009` |
 
-The runtime/API version is `21.5.1`. Distribution v29.1.0 uses shop migration `0094_store_subscriptions`. Release v29.2.0 uses shop migration `0095_incident_workflow`. The available downloads are Shop and Lucy Admin 3.9.4 (3940) and Client 1.10.4 (1104). Their update manifests point to `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Release manifest](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.2.0/remnawave_vpn_shop_v29_2_0_full_release_manifest.json) · [Changelog](CHANGELOG.md) · [Previous README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.en.md).
+The runtime/API version is `21.5.1`. Distribution v29.1.0 uses shop migration `0094_store_subscriptions`. Release v29.3.0 uses shop migration `0095_incident_workflow`. The available downloads are Shop and Lucy Admin 3.9.4 (3940) and Client 1.10.4 (1104). Their update manifests point to `mobile-v3.9.4-3940-client-v1.10.4-1104`. [Release manifest](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.3.0/remnawave_vpn_shop_v29_3_0_full_release_manifest.json) · [Changelog](CHANGELOG.md) · [Previous README](https://github.com/booarkz-cpu/shop-by-boo/blob/0bc4385ffbc1073f00cf47612b3b8ca96651b845/README.en.md).
 
 | Task | Where to go |
 | --- | --- |
