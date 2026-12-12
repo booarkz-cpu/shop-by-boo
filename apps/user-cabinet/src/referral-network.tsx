@@ -12,7 +12,7 @@ export function ReferralNetwork({data}:{data:{nodes:Node[];truncated:boolean;lev
  const height=Math.max(100,...groups.map(g=>g.length*38+40));
  const positions=new Map<string,{x:number;y:number}>();
  groups.forEach((group,level)=>group.forEach((node,index)=>positions.set(node.id,{x:45+level*135,y:height*(index+1)/(group.length+1)})));
- return <section><h3 id={headingId}>{label("Ваша реферальная сеть")}</h3><p>{label("Участники обезличены. Число показанных приглашений:")} {invitees}</p>
+ return <section style={{minWidth: 0}}><h3 id={headingId}>{label("Ваша реферальная сеть")}</h3><p>{label("Участники обезличены. Число показанных приглашений:")} {invitees}</p>
  <div className="metrics">{(data.level_counts||[]).map(x=><div className="metric" key={x.level}><span className="label">{label("Уровень")} {x.level}</span><strong className="value">{x.count}</strong></div>)}</div>
  <div role="region" aria-labelledby={headingId} tabIndex={0} style={{overflowX:"auto",maxHeight:500,overflowY:"auto"}}><svg width="800" height={height} role="img" aria-label={label("Обезличенный граф реферальной сети")}>
  {data.nodes.filter(n=>n.parent).map(n=>{const p=positions.get(n.parent!)!,c=positions.get(n.id)!;return <line key={n.id} x1={p.x} y1={p.y} x2={c.x} y2={c.y} stroke="#888"/>})}
