@@ -1,89 +1,127 @@
-import React, {useId, useLayoutEffect, useRef, useState} from "react";
+import {useId, useLayoutEffect, useRef, useState} from "react";
+import {ExportPayload, exportAccount, removeAccount} from "./api";
+import {T, useI18n} from "./i18n";
 
-import {translate, useLang} from "./i18n";
+type ExportState = "idle" | "busy" | "done" | "error";
 
 const confirmationWords = {ru: "УДАЛИТЬ", en: "DELETE", uk: "ВИДАЛИТИ"};
-const wordInstruction = "Чтобы удалить учётную запись, впишите слово";
+const deletionMessages = new Map([
+  ["Account is already anonymized", "Данные учётной записи уже обезличены"],
+  ["Active subscription must expire before account deletion", "Удалить учётную запись можно после окончания действующей подписки"],
+  ["Support history transfer must be finished first", "Сначала завершите перенос истории поддержки"],
+  ["Purchases and gifts must be settled first", "Сначала завершите обработку покупок и подарков"],
+  ["Partner settlements must be finished first", "Сначала завершите партнёрские расчёты и выплаты"],
+  ["Remote VPN subscription could not be revoked", "Не удалось отключить удалённую VPN-подписку; удаление аккаунта остановлено"],
+]);
 
-type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
-
-/** The name of the saved file: «corgi-lusi-my-data-2026-11-15.json». */
-export const exportName = (now = new Date()) => `corgi-lusi-my-data-${now.toISOString().slice(0, 10)}.json`;
-
-/**
- * v28.159.0 (REQ-SHOP-0017): «Мои данные» — the customer downloads everything the shop keeps about them
- * (GET /api/me/privacy/export) and can delete the account (DELETE /api/me/privacy/account). Deletion asks for
- * the confirmation word shown for the selected language; the server refuses while a subscription is active or a purchase is not finished, and says why.
- */
-export function MyData({request, onDeleted, save = saveFile}: {request: RequestFn; onDeleted: () => void; save?: (name: string, text: string) => void}) {
-  const {lang} = useLang();
-  const label = (source: string) => translate(lang, source);
-  const requiredWord = confirmationWords[lang];
-  const [busy, setBusy] = useState<"" | "export" | "delete">("");
-  const [status, setStatus] = useState("");
+export default function MyData({token, onDeleted}: {token: string; onDeleted: () => void}) {
+  const {locale, t} = useI18n();
+  const titleId = useId();
+  const descriptionId = useId();
+  const [state, setState] = useState<ExportState>("idle");
   const [error, setError] = useState("");
-  const [confirming, setConfirming] = useState(false);
-  const [word, setWord] = useState("");
-
-  const wordInput = useRef<HTMLInputElement>(null);
-  const deleteButton = useRef<HTMLButtonElement>(null);
-  const wasConfirming = useRef(false);
-  const warningId = useId();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmation, setConfirmation] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const deleteTriggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  const confirmationInputRef = useRef<HTMLInputElement>(null);
+  const confirmationWord = confirmationWords[locale];
+  const wordInstruction = "Чтобы удалить учётную запись, впишите слово";
+  const exportLabels: Record<ExportState, string> = {
+    idle: "Экспортировать мои данные (JSON)",
+    busy: "Готовим архив…",
+    done: "Архив скачан. Экспортировать ещё раз",
+    error: "Повторить экспорт",
+  };
+  const statusLabel = {idle: "", busy: "Формируем архив на сервере", done: "Архив готов и скачан", error: "Экспорт не удался"}[state];
 
   useLayoutEffect(() => {
-    if (confirming) wordInput.current?.focus();
-    else if (wasConfirming.current) deleteButton.current?.focus();
-    wasConfirming.current = confirming;
-  }, [confirming]);
+    if (!confirmOpen) return;
+    confirmationInputRef.current?.focus();
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && !deleting) {
+        e.preventDefault();
+        setConfirmOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const first = deleting ? cancelRef.current : confirmationInputRef.current;
+      const last = deleting ? confirmRef.current : cancelRef.current;
+      if (!first || !last) return;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [confirmOpen, deleting]);
 
-  async function download() {
-    setBusy("export"); setError(""); setStatus("");
+  useLayoutEffect(() => {
+    if (!confirmOpen) deleteTriggerRef.current?.focus();
+  }, [confirmOpen]);
+
+  useLayoutEffect(() => {
+    if (error && confirmOpen) confirmationInputRef.current?.focus();
+  }, [confirmOpen, error]);
+
+  async function doExport() {
+    setState("busy"); setError("");
     try {
-      const data = await request("/api/me/privacy/export");
-      save(exportName(), JSON.stringify(data, null, 2));
-      setStatus("Файл с вашими данными сохранён");
+      const data: ExportPayload = await exportAccount(token);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lusi-data-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setState("done");
     } catch (e: any) {
-      setError(e.message || "Не удалось выгрузить данные");
-    } finally { setBusy(""); }
+      setState("error");
+      setError(e?.message || "Не удалось экспортировать данные");
+    }
   }
 
-  async function remove() {
-    if (word.trim() !== requiredWord) {
-      setError(wordInstruction);
-      wordInput.current?.focus();
-      return;
-    }
-    setBusy("delete"); setError(""); setStatus("");
+  async function doDelete() {
+    if (deleting) return;
+    if (confirmation !== confirmationWord) { setError(`${wordInstruction} ${confirmationWord}`); return; }
+    setDeleting(true); setError("");
     try {
-      await request("/api/me/privacy/account", {method: "DELETE"});
+      await removeAccount(token);
       onDeleted();
     } catch (e: any) {
-      setError(e.message || "Не удалось удалить учётную запись");
-    } finally { setBusy(""); }
+      const reason = e?.message || "Не удалось удалить учётную запись";
+      setError(deletionMessages.get(reason) ?? reason);
+      setDeleting(false);
+    }
   }
 
-  return <div className="form-card stack" data-my-data>
-    <h3>{label("Мои данные")}</h3>
-    <p className="section-sub">{label("Файл JSON со всем, что магазин хранит о вас: профиль и способы входа, подписки, платежи, обращения в поддержку, участие в розыгрышах и опросах.")}</p>
-    <button type="button" className="btn-ghost" disabled={!!busy} onClick={download}>{label(busy === "export" ? "Готовим файл…" : "Скачать мои данные")}</button>
-    {!confirming && <button ref={deleteButton} type="button" className="btn-ghost" disabled={!!busy} onClick={() => { setConfirming(true); setError(""); }}>{label("Удалить учётную запись")}</button>}
-    {confirming && <div className="stack" data-delete-account>
-      <p id={warningId} className="section-sub">{label("Способы входа, почта и имя будут стёрты, подписка в VPN отключена, войти снова будет нельзя. Платежи остаются в учёте магазина без ваших данных. Пока подписка действует или покупка не завершена, удаление не выполнится.")}</p>
-      <label className="field">{label("Впишите")} <span translate="no">{requiredWord}</span><input ref={wordInput} aria-describedby={warningId} value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off"/></label>
-      <div className="btn-row">
-        <button type="button" className="btn-primary" disabled={!!busy} onClick={remove}>{label(busy === "delete" ? "Удаляем…" : "Удалить навсегда")}</button>
-        <button type="button" className="btn-ghost" disabled={!!busy} onClick={() => { setConfirming(false); setWord(""); setError(""); }}>{label("Отмена")}</button>
+  return <section className="space-y-4 rounded-xl border border-white/10 bg-[#17171c] p-4">
+    <h2 className="text-base font-medium"><T>Мои данные</T></h2>
+    <p className="text-xs leading-5 text-white/45"><T>Здесь можно получить копию своих данных или удалить учётную запись. Удаление необратимо.</T></p>
+    <button className="min-h-[48px] w-full rounded-lg bg-white/10 px-4 text-sm font-medium disabled:opacity-40" onClick={doExport} disabled={state === "busy"} aria-busy={state === "busy"}>{t(exportLabels[state])}</button>
+    <p className="min-h-4 text-xs text-white/50" role="status" aria-live="polite">{t(statusLabel)}</p>
+    {error && !confirmOpen && <p role="alert" className="text-xs leading-5 text-rose-300"><T>{error}</T></p>}
+    <button ref={deleteTriggerRef} className="min-h-[48px] w-full rounded-lg border border-rose-300/40 px-4 text-sm font-medium text-rose-200 disabled:opacity-40" disabled={deleting} onClick={() => { setConfirmation(""); setError(""); setConfirmOpen(true); }}><T>Удалить учётную запись</T></button>
+    {confirmOpen && <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4" onClick={() => !deleting && setConfirmOpen(false)}>
+      <div ref={dialogRef} className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#202026] p-5 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descriptionId} onClick={e => e.stopPropagation()}>
+        <h3 id={titleId} className="text-lg font-semibold"><T>Удалить учётную запись?</T></h3>
+        <p id={descriptionId} className="mt-3 text-sm leading-6 text-white/60"><T>Данные будут обезличены, а активная VPN-подписка отключена. Это действие нельзя отменить.</T></p>
+        <label className="mt-4 block text-xs text-white/55"><T>Чтобы удалить учётную запись, впишите слово</T> <strong className="text-white">{confirmationWord}</strong>
+          <input ref={confirmationInputRef} className="mt-2 min-h-[48px] w-full rounded-lg border border-white/20 bg-black/25 px-3 text-base text-white" autoFocus value={confirmation} disabled={deleting} onChange={e => setConfirmation(e.target.value)} onKeyDown={e => { if (e.key === "Enter") doDelete(); }} />
+        </label>
+        {error && <p role="alert" className="mt-3 text-xs leading-5 text-rose-300"><T>{error}</T></p>}
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <button ref={cancelRef} className="min-h-[48px] rounded-lg bg-white/10 text-sm font-medium disabled:opacity-40" disabled={deleting} onClick={() => setConfirmOpen(false)}><T>Отмена</T></button>
+          <button ref={confirmRef} className="min-h-[48px] rounded-lg bg-rose-300 text-sm font-semibold text-rose-950 disabled:opacity-40" disabled={deleting} aria-busy={deleting} onClick={doDelete}>{deleting ? t("Удаляем…") : t("Удалить безвозвратно")}</button>
+        </div>
       </div>
     </div>}
-    {status && <p className="section-sub" role="status">{label(status)}</p>}
-    {error && <p className="section-sub" role="alert">{label(error)}{error === wordInstruction && <> <span translate="no">{requiredWord}</span></>}</p>}
-  </div>;
-}
-
-function saveFile(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], {type: "application/json"}));
-  const link = document.createElement("a");
-  link.href = url; link.download = name;
-  document.body.appendChild(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  </section>;
 }
