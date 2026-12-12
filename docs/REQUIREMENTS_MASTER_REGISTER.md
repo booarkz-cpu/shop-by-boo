@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **277** — 42.2%.
+- Подтверждено (`PASS`): **278** — 42.3%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 277 | Проверено, доказательство указано |
-| `PARTIAL` | 317 | Сделано частично, остаток описан |
+| `PASS` | 278 | Проверено, доказательство указано |
+| `PARTIAL` | 316 | Сделано частично, остаток описан |
 | `NOT_IMPLEMENTED` | 13 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
@@ -41,7 +41,7 @@
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 |
 | Документация | 38 | 31 | 7 | 0 | 0 |
-| Аудит, тесты, скриншоты | 69 | 29 | 32 | 0 | 8 |
+| Аудит, тесты, скриншоты | 69 | 30 | 31 | 0 | 8 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 |
 | Архитектура | 20 | 12 | 8 | 0 | 0 |
 | Производительность и стоимость | 7 | 1 | 5 | 0 | 0 |
@@ -4687,12 +4687,12 @@
 
 > Главная; тарифы; покупка; оплата; подписка; история платежей; профиль; уведомления; ошибки; мобильная версия.
 
-### REQ-QA-0011 — `PARTIAL`
+### REQ-QA-0011 — `PASS`
 
 - Источник: Часть I → Screenshot Coverage → Coverage → User Cabinet (строка 799). Продукт: Все три.
 - Платформы: Веб-кабинет.
-- Доказательство: `screenshots/storefront_user/01_login.png`; `screenshots/storefront_user/02_register.png`; `screenshots/storefront_user/07_connection.png`; `screenshots/storefront_user/09_support.png`; `screenshots/storefront_user/10_devices.png`; `screenshots/storefront_user/13_subscription.png`; `screenshots/storefront_user/14_payments.png`; `screenshots/storefront_user/18_security.png`; `docs/screenshots/README.md`.
-- Примечание: В галерее проверены формы входа и регистрации, подключение, поддержка, устройства, подписка, платежи и настройки безопасности. Требуются кадры редактирования профиля и отдельного процесса продления, включая результат.
+- Доказательство: `screenshots/storefront_user/01_login.png`; `docs/screenshots/cabinet/profile-form.png`; `docs/screenshots/cabinet/profile-saved.png`; `docs/screenshots/cabinet/renewal-selection.png`; `docs/screenshots/cabinet/renewal-result.png`; `screenshots/storefront_user/02_register.png`; `screenshots/storefront_user/07_connection.png`; `screenshots/storefront_user/09_support.png`; `screenshots/storefront_user/10_devices.png`; `screenshots/storefront_user/13_subscription.png`; `screenshots/storefront_user/14_payments.png`; `screenshots/storefront_user/18_security.png`; `docs/screenshots/README.md`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`.
+- Примечание: В галерее проверены регистрация, вход, профиль, подписка, устройства, конфигурация подключения, продление, платежи, поддержка и настройки. На изолированном VPS сняты форма и результат редактирования профиля, выбор тарифа и результат продления текущей подписки. Два браузерных сценария прошли. Продление и списание моделировались, это приёмка покрытия экранами.
 
 > Регистрация; авторизация; профиль; подписка; устройства; конфигурация; продление; платежи; поддержка; настройки.
 

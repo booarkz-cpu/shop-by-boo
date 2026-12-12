@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2899**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2903**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1528,8 +1528,12 @@
 | [docs/screenshots/cabinet/ios-connection.png](../docs/screenshots/cabinet/ios-connection.png) | Документация |
 | [docs/screenshots/cabinet/partner-balance-retry.png](../docs/screenshots/cabinet/partner-balance-retry.png) | Документация |
 | [docs/screenshots/cabinet/partner-unavailable.png](../docs/screenshots/cabinet/partner-unavailable.png) | Документация |
+| [docs/screenshots/cabinet/profile-form.png](../docs/screenshots/cabinet/profile-form.png) | Документация |
+| [docs/screenshots/cabinet/profile-saved.png](../docs/screenshots/cabinet/profile-saved.png) | Документация |
 | [docs/screenshots/cabinet/receipts-recovered.png](../docs/screenshots/cabinet/receipts-recovered.png) | Документация |
 | [docs/screenshots/cabinet/receipts-retry.png](../docs/screenshots/cabinet/receipts-retry.png) | Документация |
+| [docs/screenshots/cabinet/renewal-result.png](../docs/screenshots/cabinet/renewal-result.png) | Документация |
+| [docs/screenshots/cabinet/renewal-selection.png](../docs/screenshots/cabinet/renewal-selection.png) | Документация |
 | [docs/screenshots/support/attachment-keyboard.png](../docs/screenshots/support/attachment-keyboard.png) | Документация |
 | [docs/screenshots/support/retry-page-mobile.png](../docs/screenshots/support/retry-page-mobile.png) | Документация |
 | [docs/tasks/closed/276.json](../docs/tasks/closed/276.json) | Документация |

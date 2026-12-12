@@ -5860,10 +5860,14 @@
     "note": "Просмотрены главная, тарифы, история после покупки в песочнице, уведомления, мобильная ошибка чеков и восстановление. Кадр после покупки показывает запись в истории. Остаются отдельные кадры подтверждения заказа и оплаты, а также сверка остальных состояний на целевых поверхностях."
   },
   "REQ-QA-0011": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "platforms": "Веб-кабинет",
     "evidence": [
       "screenshots/storefront_user/01_login.png",
+      "docs/screenshots/cabinet/profile-form.png",
+      "docs/screenshots/cabinet/profile-saved.png",
+      "docs/screenshots/cabinet/renewal-selection.png",
+      "docs/screenshots/cabinet/renewal-result.png",
       "screenshots/storefront_user/02_register.png",
       "screenshots/storefront_user/07_connection.png",
       "screenshots/storefront_user/09_support.png",
@@ -5871,9 +5875,10 @@
       "screenshots/storefront_user/13_subscription.png",
       "screenshots/storefront_user/14_payments.png",
       "screenshots/storefront_user/18_security.png",
-      "docs/screenshots/README.md"
+      "docs/screenshots/README.md",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"
     ],
-    "note": "В галерее проверены формы входа и регистрации, подключение, поддержка, устройства, подписка, платежи и настройки безопасности. Требуются кадры редактирования профиля и отдельного процесса продления, включая результат."
+    "note": "В галерее проверены регистрация, вход, профиль, подписка, устройства, конфигурация подключения, продление, платежи, поддержка и настройки. На изолированном VPS сняты форма и результат редактирования профиля, выбор тарифа и результат продления текущей подписки. Два браузерных сценария прошли. Продление и списание моделировались, это приёмка покрытия экранами."
   },
   "REQ-QA-0012": {
     "status": "PARTIAL",

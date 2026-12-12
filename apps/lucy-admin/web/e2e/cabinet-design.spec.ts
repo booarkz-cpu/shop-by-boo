@@ -178,9 +178,66 @@ test('profile can be renamed from the security section', async ({page}) => {
   await expect(profile.getByText('customer@example.test')).toBeVisible();
   await profile.getByRole('button', {name: 'Изменить имя'}).click();
   await profile.getByLabel('Имя в кабинете').fill('Browser Customer');
+  await captureDocumentation(page, 'cabinet/profile-form.png', profile);
   await profile.getByRole('button', {name: 'Сохранить'}).click();
   await expect(profile.getByText('Профиль сохранён')).toBeVisible();
   await expect(profile.getByText('Browser Customer')).toBeVisible();
+  await captureDocumentation(page, 'cabinet/profile-saved.png', profile);
+});
+
+test("acceptance: a customer renews the selected subscription and sees the updated expiration", async ({page}) => {
+  const subscription = {
+    id: 21,
+    name: "Тестовая подписка",
+    expires_at: new Date(Date.now() + 10 * 86_400_000).toISOString(),
+  };
+  const renewal = {plan_id: 7, subscription_id: subscription.id};
+  let writes = 0;
+  await page.route("**/api/me/dashboard", async (route) => {
+    const response = await route.fetch();
+    const dashboard = await response.json();
+    await route.fulfill({response, json: {...dashboard, subscription}});
+  });
+  await page.route("**/api/me/subscriptions", (route) =>
+    route.fulfill({json: [{...subscription, plan: "Месяц"}]}));
+  await page.route("**/api/plans", (route) =>
+    route.fulfill({json: [{id: renewal.plan_id, name: "Месяц", price: 199, duration_days: 30}]}));
+  await page.route("**/api/me/wallet/spend", async (route) => {
+    expect(route.request().method()).toBe("POST");
+    expect(route.request().postDataJSON()).toMatchObject(renewal);
+    expect(route.request().postDataJSON()).not.toHaveProperty("new_subscription");
+    writes++;
+    subscription.expires_at = new Date(Date.parse(subscription.expires_at) + 30 * 86_400_000).toISOString();
+    await route.fulfill({json: {ok: true}});
+  });
+
+  await signIn(page);
+  const status = page.getByRole("region", {name: "Статус подписки"});
+  await expect(status.getByText(subscription.name)).toBeVisible();
+  await expect(status.getByText("10 дней", {exact: true})).toBeVisible();
+  await status.getByRole("button", {name: "Продлить подписку"}).click();
+  const target = page.getByLabel("Для какой подписки");
+  await expect(target).toHaveValue("current");
+  const plan = page.getByRole("article", {name: "Месяц", exact: true});
+  await expect(plan).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.getByText("Добро пожаловать", {exact: true})).toBeHidden();
+  await captureDocumentation(page, "cabinet/renewal-selection.png");
+  await plan.getByRole("button", {name: "С баланса"}).click();
+  await expect(page.getByText("Оплачено с баланса", {exact: true})).toBeVisible();
+  expect(writes).toBe(1);
+  await page.getByRole("navigation", {name: "Разделы кабинета"}).getByRole("button", {name: /Обзор/}).click();
+  await expect(status.getByText(subscription.name)).toBeVisible();
+  await expect(status.getByText("40 дней", {exact: true})).toBeVisible();
+  const expiration = status.locator(".sub-stat small").first();
+  const expiresAt = new Date(subscription.expires_at);
+  await expect(expiration).toContainText(expiresAt.toLocaleDateString("ru"));
+  await captureDocumentation(page, "cabinet/renewal-result.png", status);
+  for (const locale of ["en", "uk"] as const) {
+    await page.locator(".lang-btn").click();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(expiration).toContainText(expiresAt.toLocaleDateString(locale));
+  }
 });
 
 test('Telegram Mini App integration drives theme, haptics, BackButton and MainButton', async ({page}) => {
