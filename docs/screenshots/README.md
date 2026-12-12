@@ -44,6 +44,18 @@
 |---|---|---|---|
 | [cabinet/partner-balance-retry.png](cabinet/partner-balance-retry.png) | Кабинет · /cabinet/ · 896 × 222 | После принятия заявки и сбоя чтения видны подтверждение и повтор загрузки. Устаревший баланс и форма выплаты скрыты. | `1f13f100af4636a6e31f344290487a5bf00ee82260149321b8006a0cb62a2bd6` |
 
+## Редактирование профиля и продление подписки
+
+Съёмка 12 декабря 2026 года на изолированном тестовом VPS. Кабинет версии 21.5.1 собран поверх [исходного коммита](https://github.com/booarkz-cpu/shop-by-boo/commit/501a86d83282428958ffdb85621a3cb90035f1ca) с исправлением формата даты. Использовались Python 3.12.3, Node.js 24.19.0, Playwright 1.65.1 и Chrome for Testing 159.0.8154.6.
+Профиль сохранён демонстрационной учётной записью. В сценарии продления Playwright моделирует данные подписки, тариф и ответ о списании. Проверены один запрос, тот же идентификатор подписки и увеличение срока на 30 дней. Два сценария прошли с кодом 0. Статус материалов — проверены.
+
+| Снимок | Поверхность, маршрут и размер | Действие и результат | SHA-256 |
+|---|---|---|---|
+| [cabinet/profile-form.png](cabinet/profile-form.png) | Кабинет · /cabinet/ · 896 × 413 | В разделе «Безопасность» открыта форма изменения имени. Поле содержит демонстрационное имя. | `84248123ec776dc959f23023dee6ac0b0139727f5f40e10552f5e7050af6be52` |
+| [cabinet/profile-saved.png](cabinet/profile-saved.png) | Кабинет · /cabinet/ · 896 × 298 | Сохранённое имя видно в профиле. Сервер записал его в отдельную базу SQLite и вернул подтверждение. | `3d1a0fb7452ede83a93a652b622dc0d609d8d76bad847299d9d8f72ae2261d42` |
+| [cabinet/renewal-selection.png](cabinet/renewal-selection.png) | Кабинет · /cabinet/ · 1280 × 720 | Из обзора открыты тарифы. Выбрано продление текущей подписки и видна кнопка оплаты с демонстрационного баланса. | `526552a203cfd3fb9ebb8e3ee7713a38d5e203df5adead35fea7b7bfb3bd5d81` |
+| [cabinet/renewal-result.png](cabinet/renewal-result.png) | Кабинет · /cabinet/ · 896 × 307 | Кабинет показывает подтверждение и 40 дней вместо 10. Браузер сверяет формат даты на русском, английском и украинском. | `3fe741bda59364ff5a46844a233e952db3755c7d5c8cc30dc8e9b0cd7d62431e` |
+
 ## Воспроизведение
 
 Из корня репозитория подготовьте Python-окружение backend и соберите интерфейсы. Тестовый сервер Playwright создаст отдельную временную базу и удалит её по завершении. Для системного Chromium укажите путь в `E2E_CHROMIUM_PATH`. По умолчанию используется Chromium из Playwright.
@@ -60,6 +72,7 @@ cd apps/lucy-admin/web
 npx playwright install chromium
 npx playwright test cabinet-design.spec.ts preferences-help.spec.ts --grep "mobile cabinet|theme and language menus|field help opens" --reporter=line
 npx playwright test cabinet-design.spec.ts --grep "mobile payments|without partner access|partner can recover" --reporter=line
+npx playwright test cabinet-design.spec.ts --grep "profile can be renamed|renews the selected subscription" --reporter=line
 npx playwright test support-attachments.spec.ts --reporter=line
 ```
 
