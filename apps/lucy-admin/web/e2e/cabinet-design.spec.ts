@@ -195,6 +195,39 @@ test('mobile cabinet has a bottom tab bar, a drawer and no horizontal scroll', a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test('marking a notification preserves keyboard focus and the selected language', async ({page}) => {
+  let writes = 0;
+  let reads = 0;
+  await page.route('**/api/me/notifications', route => {
+    reads++;
+    return route.fulfill({json: [{id: 42, title: 'Fixture notification', body: 'Keep this message', read: false,
+      created_at: '2026-10-01T10:00:00Z'}]});
+  });
+  await page.route('**/api/me/notifications/42/read', route => {
+    expect(route.request().method()).toBe('POST');
+    writes++;
+    return route.fulfill({json: {ok: true}});
+  });
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Уведомления/}).click();
+  const article = page.getByRole('article', {name: 'Fixture notification'});
+  await expect(article).toHaveClass(/unread/);
+  const initialReads = reads;
+  await page.locator('.lang-btn').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  const action = article.getByRole('button', {name: 'Mark as read', exact: true});
+  await action.focus();
+  await action.press('Enter');
+
+  await expect(article).toBeFocused();
+  await expect(article).not.toHaveClass(/unread/);
+  await expect(article.getByRole('button')).toHaveCount(0);
+  await expect(page.locator('.workspace-section [role="status"]')).toHaveText('Notification marked as read.');
+  await expect(article.getByText('Keep this message')).toBeVisible();
+  expect(writes).toBe(1);
+  expect(reads).toBe(initialReads);
+});
+
 test('mobile payments retain history and retry a failed receipt lookup', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   let reads = 0;

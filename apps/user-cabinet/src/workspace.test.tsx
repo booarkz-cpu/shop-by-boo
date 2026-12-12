@@ -30,8 +30,63 @@ it("preserves the support draft if delivery fails",async()=>{
  expect((screen.getByLabelText("Тема") as HTMLInputElement).value).to.equal("Помощь с VPN");expect((screen.getByLabelText("Сообщение") as HTMLInputElement).value).to.equal("Не подключается");
 });
 it("marks a notification and updates its state",async()=>{
- let read=false;const request=fn(async(p:string,o?:RequestInit)=>{if(p.endsWith("/read")){read=true;return {ok:true}}return [{id:9,title:"Ответ",body:"Проверьте настройки",read,created_at:"2026-10-01T10:00:00Z"}]});render(<Workspace {...base} kind="notifications" request={request}/>);await screen.findByText("Ответ");fireEvent.click(screen.getByRole("button",{name:"Прочитано"}));await waitFor(()=>expect(screen.queryByRole("button",{name:"Прочитано"})).to.be.null);expect(request.mock.calls).to.satisfy((calls: unknown[][]) => calls.some(args => args.length === 2 && args[0] === "/api/me/notifications/9/read" && (args[1] as RequestInit)?.method === "POST"));
+ let read=false;const request=fn(async(p:string,o?:RequestInit)=>{if(p.endsWith("/read")){read=true;return {ok:true}}return [{id:9,title:"Ответ",body:"Проверьте настройки",read,created_at:"2026-10-01T10:00:00Z"}]});render(<Workspace {...base} kind="notifications" request={request}/>);await screen.findByText("Ответ");fireEvent.click(screen.getByRole("button",{name:"Отметить прочитанным"}));await waitFor(()=>expect(screen.queryByRole("button",{name:"Отметить прочитанным"})).to.be.null);expect(request.mock.calls).to.satisfy((calls: unknown[][]) => calls.some(args => args.length === 2 && args[0] === "/api/me/notifications/9/read" && (args[1] as RequestInit)?.method === "POST"));
 });
+it("keeps a marked notification read when the account summary is unavailable", async () => {
+  const snapshot = [{id: 9, title: "Тестовое уведомление", body: "Проверьте настройки", read: false, created_at: "2026-10-01T10:00:00Z"}];
+  const request = fn(async (_path: string, options?: RequestInit) => options?.method === "POST" ? {ok: true} : snapshot);
+  const reload = fn(async () => { throw Error("Сводка аккаунта недоступна"); });
+  render(<Workspace {...base} reload={reload} kind="notifications" request={request} />);
+  const title = await screen.findByText("Тестовое уведомление");
+  const article = title.closest("article")!;
+  const button = within(article).getByRole("button");
+  button.focus();
+  fireEvent.click(button);
+
+  await waitFor(() => expect(within(article).queryByRole("button")).to.be.null);
+  expect(article.classList.contains("unread")).to.equal(false);
+  expect(document.activeElement).to.equal(article);
+  expect(screen.queryByRole("alert")).to.be.null;
+  expect(screen.getByRole("status").textContent).to.equal("Уведомление отмечено прочитанным.");
+  expect(reload.mock.calls).to.have.lengthOf(0);
+  expect(request.mock.calls.map(([path]) => path)).to.deep.equal([
+    "/api/me/notifications", "/api/me/notifications/9/read",
+  ]);
+});
+
+it("keeps an unread notification retryable when marking it fails", async () => {
+  let complete!: () => void;
+  let writes = 0;
+  const reply = new Promise<void>(resolve => { complete = resolve; });
+  const request = fn(async (_path: string, options?: RequestInit) => {
+    if (options?.method !== "POST") return [{id: 10, title: "Проверка повтора", body: "", read: false}];
+    if (++writes === 1) {
+      await reply;
+      throw new Error("Сеть недоступна");
+    }
+    return {ok: true};
+  });
+  render(<Workspace {...base} kind="notifications" request={request} />);
+  const title = await screen.findByText("Проверка повтора");
+  const article = title.closest("article")!;
+  const button = within(article).getByRole("button");
+  button.focus();
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-disabled")).to.equal("true");
+  complete();
+  await screen.findByRole("alert");
+  await waitFor(() => expect(button.getAttribute("aria-disabled")).to.equal("false"));
+  expect(article.classList.contains("unread")).to.equal(true);
+  expect(document.activeElement).to.equal(button);
+  expect(writes).to.equal(1);
+
+  fireEvent.click(button);
+  await waitFor(() => expect(within(article).queryByRole("button")).to.be.null);
+  expect(article.classList.contains("unread")).to.equal(false);
+  expect(writes).to.equal(2);
+});
+
 it("distinguishes payment confirmation from pending VPN fulfillment",async()=>{
  const request=fn(async()=>({payments:[{id:1,amount:"100.00",currency:"RUB",status:"paid",fulfillment_status:"pending",created_at:"2026-10-01T10:00:00Z"}]}));render(<Workspace {...base} kind="payments" request={request}/>);await screen.findByText("Оплачен");expect(screen.getByText("Ожидает выдачи")).to.be.ok;expect((screen.getByRole("link",{name:/Квитанция/}) as HTMLAnchorElement).getAttribute("href")).to.equal("/api/me/payments/1/invoice");
 });

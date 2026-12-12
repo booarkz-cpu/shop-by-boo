@@ -11,7 +11,7 @@ import {FeedbackPrompt} from "./feedback";
 import {FilterSection} from "./filter";
 import {SessionsList} from "./cabinet-security";
 import {subscriptionLimitsLabel} from "./subscription-limits";
-import {useLang} from "./i18n";
+import {translate, useLang} from "./i18n";
 import {serverDate} from "./dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
@@ -45,6 +45,28 @@ export function Workspace({compact,withdraw=true,ticketForm=true,kind,request,re
    setNotice(result.code?`Подарок создан. Код: ${result.code}`:result.already_redeemed?"Этот подарок уже активирован вашим аккаунтом":"Изменения сохранены");setCode("");await reload();await load();return true;
   }catch(e:any){setError(e.message)}finally{locked.current=false;setBusy(false)}
  }
+ async function markNotificationRead(id: number, trigger: HTMLButtonElement) {
+  if (locked.current) return;
+  locked.current = true;
+  setBusy(true);
+  setError("");
+  setNotice("");
+  try {
+   await request(`/api/me/notifications/${id}/read`, {method: "POST", body: "{}"});
+   if (trigger.ownerDocument.activeElement === trigger) trigger.closest("article")?.focus();
+   setData(([notifications, ...rest]) => [
+    (notifications || []).map((item: any) => item.id === id ? {...item, read: true} : item),
+    ...rest,
+   ]);
+   setNotice(translate(lang, "Уведомление отмечено прочитанным."));
+  } catch (error) {
+   const message = error instanceof Error && error.message ? error.message : "Не удалось отметить уведомление прочитанным.";
+   setError(translate(lang, message));
+  } finally {
+   locked.current = false;
+   setBusy(false);
+  }
+ }
  async function copy(value:string){try{await navigator.clipboard.writeText(value);setNotice("Скопировано")}catch{setError("Не удалось скопировать. Выделите текст и скопируйте вручную.")}}
  const payments=data[0]?.payments||[],sub=data[0]?.subscription,renew=data[1]||{},ref=data[0]||{};
  const paymentChoice=<label className="field">Способ оплаты<select value={agent} onChange={e=>setAgent(e.target.value)}>{providers.map(p=><option key={p} value={p}>{AGENTS[p]||p}</option>)}</select>{!providers.length&&<small>Платёжные агенты временно недоступны</small>}</label>;
@@ -57,7 +79,24 @@ export function Workspace({compact,withdraw=true,ticketForm=true,kind,request,re
    {kind==="gifts"&&<><h3>Активировать подарок</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/gifts/redeem",{code:code.trim(),new_subscription:giftNew})}}><label className="field">Подарочный код<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={64} placeholder="GIFT_…"/></label><label><input type="checkbox" checked={giftNew} onChange={e=>setGiftNew(e.target.checked)}/> Создать отдельную подписку для подарка</label><button className="btn-primary" disabled={busy}>Активировать</button></form><h3>Подарить подписку</h3><p className="section-sub">Стоимость списывается с кошелька. Покупатель не может активировать свой подарок.</p><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/gifts/purchase",{plan_id:Number(plan),...(partnerSlug()?{reseller_slug:partnerSlug()}:{})},"POST",true)}}><label className="field">Тариф<select value={plan} onChange={e=>setPlan(e.target.value)} required><option value="">Выберите тариф</option>{plans.map(p=><option key={p.id} value={p.id}>{p.name} · {p.price} {currency}</option>)}</select></label><button className="btn-primary" disabled={busy||!plan}>Купить в подарок</button></form><h3>Мои подарки</h3>{!(data[0]||[]).length&&<p className="section-sub">Вы ещё не покупали подарки.</p>}{(data[0]||[]).map((gift:any)=><article className="workspace-record" key={gift.id}><div><strong>{gift.plan}</strong><p>{label(gift.status)} · {date(gift.created_at)}</p>{gift.code&&<code>{gift.code}</code>}</div>{gift.code&&<button className="btn-ghost" onClick={()=>copy(gift.code)}>Скопировать код</button>}</article>)}</>}
    {kind==="referral"&&<><div className="metrics"><div className="metric"><span className="label">Приглашения с оплатой</span><strong className="value">{ref.referred_count||0}</strong></div><div className="metric"><span className="label">Начислено</span><strong className="value">{ref.reward_total||0} {currency}</strong></div><div className="metric"><span className="label">Доступно к выводу</span><strong className="value">{ref.balance||0} {currency}</strong></div></div><h3>Ваш код приглашения</h3><div className="btn-row"><code>{ref.code||"—"}</code><button className="btn-ghost" disabled={!ref.code} onClick={()=>copy(ref.code)}>Скопировать</button></div>{!compact&&botUsername&&<div className="btn-row"><button className="btn-primary" disabled={!ref.code} onClick={()=>copy(`https://t.me/${botUsername}?start=ref_${ref.code}`)}>Скопировать ссылку приглашения</button></div>}{!compact&&<p>Вознаграждение по уровням: {(ref.level_percentages||[ref.reward_percent||0]).join("% / ")}%</p>}<ReferralNetwork data={data[3]}/><ReferralContest request={request}/>{withdraw&&<><h3>Запросить выплату</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/referral/withdrawals",{amount:Number(amount),destination},"POST",true)}}><label className="field">Сумма<input type="number" min="1" max={ref.balance||0} step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} required/></label><label className="field">Реквизиты<input value={destination} onChange={e=>setDestination(e.target.value)} required maxLength={255}/></label><button className="btn-primary" disabled={busy||Number(amount)>Number(ref.balance||0)}>Запросить</button></form></>}<History title="Мои выплаты" rows={data[2]} columns={[["id","№"],["amount","Сумма"],["status","Статус"],["created_at","Дата"]]}/><History title="Начисления" rows={data[1]} columns={[["created_at","Дата"],["amount","Сумма"],["kind","Операция"]]}/></>}
    {kind==="security"&&<><h3>Активные сессии</h3><p className="section-sub">После отзыва всех сессий потребуется снова войти в кабинет и приложения.</p><button className="btn-ghost" disabled={busy} onClick={async()=>{if(!confirm("Выйти из всех сессий и приложений?"))return;await run("/api/me/security/revoke-all")}}>Выйти на всех устройствах</button><SessionsList request={request} onCurrentRevoked={()=>location.reload()}/><History title="История входов" rows={data[0]?.sessions} columns={[["ip","IP"],["created_at","Вход"],["last_seen_at","Активность"],["revoked_at","Отозвана"]]}/><History title="События безопасности" rows={data[0]?.events} columns={[["action","Событие"],["created_at","Дата"]]}/></>}
-   {kind==="notifications"&&<><h3>Уведомления</h3>{!(data[0]||[]).length&&<p>Уведомлений пока нет.</p>}{(data[0]||[]).map((n:any)=><article className={`workspace-record ${n.read?"":"unread"}`} key={n.id}><div><strong>{n.title}</strong><p>{n.body}</p><small>{date(n.created_at)}</small></div>{!n.read&&<button className="btn-ghost" disabled={busy} onClick={()=>run(`/api/me/notifications/${n.id}/read`)}>Прочитано</button>}</article>)}</>}
+   {kind === "notifications" && <>
+    <h3>Уведомления</h3>
+    {!error && !(data[0] || []).length && <p>{translate(lang, "Уведомлений пока нет.")}</p>}
+    {(data[0] || []).map((notification: any) =>
+      <article className={`workspace-record ${notification.read ? "" : "unread"}`} key={notification.id}
+        aria-label={notification.title} tabIndex={-1}>
+        <div>
+          <strong>{notification.title}</strong>
+          <p>{notification.body}</p>
+          <small>{notification.created_at ? serverDate(notification.created_at).toLocaleString(lang) : "—"}</small>
+        </div>
+        {!notification.read && <button type="button" className="btn-ghost" aria-disabled={busy}
+          onClick={event => markNotificationRead(notification.id, event.currentTarget)}>
+          {translate(lang, "Отметить прочитанным")}
+        </button>}
+      </article>
+    )}
+   </>}
    {kind==="support"&&<><FeedbackPrompt request={request}/>{ticketForm&&<><h3>Новое обращение</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/support/tickets",{subject,message}).then(ok=>{if(ok){setSubject("");setMessage("")}})}}><label className="field">Тема<input required value={subject} onChange={e=>setSubject(e.target.value)} maxLength={255}/></label><label className="field">Сообщение<textarea required value={message} onChange={e=>setMessage(e.target.value)} maxLength={5000}/></label><button className="btn-primary" disabled={busy}>Отправить</button></form></>}<h3>Мои обращения</h3>{!(data[0]||[]).length&&<p>Обращений пока нет.</p>}{(data[0]||[]).map((ticket:any)=><article className="workspace-record" key={ticket.id}><div><strong>#{ticket.id} · {ticket.subject}</strong><p>{ticket.message}</p><span>{label(ticket.status)} · {date(ticket.created_at)}</span>{ticket.admin_reply&&supportTicket!==ticket.id&&<div className="workspace-alert"><b>Последний ответ поддержки</b><p>{ticket.admin_reply}</p></div>}<button className="btn-ghost" onClick={()=>setSupportTicket(supportTicket===ticket.id?null:ticket.id)}>{supportTicket===ticket.id?"Закрыть переписку":"Открыть переписку"}</button>{supportTicket===ticket.id&&<SupportConversation key={ticket.id} ticketId={ticket.id} request={request} onStatusChange={status=>setData(prev=>[prev[0].map((row:any)=>row.id===ticket.id?{...row,status}:row)])}/>}</div></article>)}</>}
   </>}
  </div>;
