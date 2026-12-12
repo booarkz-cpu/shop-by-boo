@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {translate, useLang} from "./i18n";
 
 /** v28.38: connection keys of the subscription (copy, QR), a WireGuard / AmneziaWG config, traffic by day and server. */
@@ -11,27 +11,42 @@ export function ConnectionKeys({request}: {request: RequestFn}) {
   const [data, setData] = useState<any>(null);
   const [qr, setQr] = useState<{title: string; png: string} | null>(null);
   const [wg, setWg] = useState<any>(null);
+  const [loadingWg, setLoadingWg] = useState(false);
+  const wgRequestPending = useRef(false);
   const [msg, setMsg] = useState("");
-  const [copyError, setCopyError] = useState("");
+  const [actionError, setActionError] = useState("");
   useEffect(() => { request("/api/me/subscription/keys").then(setData).catch(() => setData(null)); }, [request]);
   if (!data || (!data.keys.length && !data.wireguard)) return null;
   async function copy(text: string, fallback: string) {
     setMsg("");
-    setCopyError("");
+    setActionError("");
     try {
       await navigator.clipboard.writeText(text);
       setMsg("Скопировано");
     } catch {
-      setCopyError(fallback);
+      setActionError(fallback);
     }
   }
   const showQr = async (i: number, title: string) => {
-    setCopyError("");
+    setActionError("");
     try { setQr({title, png: (await request(`/api/me/subscription/keys/${i}/qr`)).png}); } catch (e: any) { setMsg(e.message); }
   };
   const getWg = async () => {
-    setCopyError("");
-    try { setWg(await request("/api/me/wg-config")); } catch (e: any) { setMsg(e.message); }
+    if (wgRequestPending.current) return;
+    wgRequestPending.current = true;
+    setLoadingWg(true);
+    setMsg("");
+    setActionError("");
+    try {
+      setWg(await request("/api/me/wg-config"));
+    } catch (error) {
+      setActionError(error instanceof Error && error.message
+        ? error.message
+        : "Не удалось получить конфиг WireGuard.");
+    } finally {
+      wgRequestPending.current = false;
+      setLoadingWg(false);
+    }
   };
   const download = () => {
     const url = URL.createObjectURL(new Blob([wg.config], {type: "text/plain"}));
@@ -42,7 +57,7 @@ export function ConnectionKeys({request}: {request: RequestFn}) {
       <h3>Ключи подключения</h3>
       <p className="muted">Каждый сервер отдельной ссылкой — для приложений, которые не умеют подписки.</p>
       {msg ? <p className="workspace-alert" role="status">{translate(lang, msg)}</p> : null}
-      {copyError ? <p className="workspace-alert error" role="alert">{translate(lang, copyError)}</p> : null}
+      {actionError ? <p className="workspace-alert error" role="alert">{translate(lang, actionError)}</p> : null}
       <ul className="key-list">{data.keys.map((k: any, i: number) => <li key={i}>
         <span><b>{k.name}</b> <small className="muted">{k.protocol}</small></span>
         <span className="btn-row"><button className="btn-ghost" onClick={() => copy(k.link, "Не удалось скопировать. Используйте QR-код.")}>Копировать</button>
@@ -51,9 +66,14 @@ export function ConnectionKeys({request}: {request: RequestFn}) {
         <button className="btn-ghost" onClick={() => setQr(null)}>Скрыть</button></figure> : null}
       {data.wireguard ? <>
         <h4>WireGuard</h4>
-        {!wg ? <button className="btn-primary" onClick={getWg}>Получить конфиг WireGuard</button> : <>
+        {!wg ? <>
+          <button className="btn-primary" onClick={getWg} disabled={loadingWg} aria-busy={loadingWg}>
+            {translate(lang, "Получить конфиг WireGuard")}
+          </button>
+          {loadingWg ? <p className="muted" role="status">{translate(lang, "Загрузка…")}</p> : null}
+        </> : <>
           <p className="muted">{wg.name}: конфиг закреплён за этим устройством.</p>
-          <div className="btn-row"><button className="btn-primary" onClick={download}>Скачать .conf</button>
+          <div className="btn-row"><button className="btn-primary" onClick={download}>{translate(lang, "Скачать .conf")}</button>
             <button className="btn-ghost" onClick={() => copy(wg.config, "Не удалось скопировать. Скачайте файл .conf или используйте QR-код.")}>Копировать</button>
             <button className="btn-ghost" onClick={async () => { try { const r = await request("/api/me/wg-config/qr"); setQr({title: r.name, png: r.png}); } catch (e: any) { setMsg(e.message); } }}>QR</button></div>
         </>}
