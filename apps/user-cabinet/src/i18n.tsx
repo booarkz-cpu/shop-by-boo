@@ -884,7 +884,7 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       const next = translate(lang, source);
       if (node.nodeValue !== next) node.nodeValue = next;
     }
-    for (const [attribute, sourceKey] of [["aria-label", "i18nAria"], ["alt", "i18nAlt"]] as const) {
+    for (const [attribute, sourceKey] of [["aria-label", "i18nAria"], ["alt", "i18nAlt"], ["title", "i18nTitle"]] as const) {
       root.querySelectorAll<HTMLElement>(`[${attribute}]`).forEach((el) => {
         const label = el.getAttribute(attribute) ?? "";
         if (!label) return;

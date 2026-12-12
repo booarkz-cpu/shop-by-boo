@@ -4,9 +4,27 @@ import {expect} from "chai";
 import {cleanup, fireEvent, render, screen, within} from '@testing-library/react';
 import {Meter} from './ui';
 import {Plans} from './plans';
-import {setOverrides} from './i18n';
+import {DomLocalizer, LangProvider, setOverrides, useLang} from './i18n';
 
-afterEach(() => { cleanup(); setOverrides({}); });
+afterEach(() => { cleanup(); setOverrides({}); localStorage.removeItem("rw_lang"); });
+
+function LocalizedTitle() {
+  const {setLang} = useLang();
+  return <><button onClick={() => setLang("ru")}>Русский</button><button onClick={() => setLang("en")}>English</button><button onClick={() => setLang("uk")}>Українська</button><button title="Выйти">Account</button></>;
+}
+
+it('translates tooltip titles and preserves their source across language switches', () => {
+  localStorage.setItem("rw_lang", "ru");
+  render(<LangProvider><DomLocalizer><LocalizedTitle/></DomLocalizer></LangProvider>);
+  const account = screen.getByRole("button", {name: "Account"});
+  expect(account.getAttribute("title")).to.equal("Выйти");
+  fireEvent.click(screen.getByRole("button", {name: "English"}));
+  expect(account.getAttribute("title")).to.equal("Sign out");
+  fireEvent.click(screen.getByRole("button", {name: "Українська"}));
+  expect(account.getAttribute("title")).to.equal("Вийти");
+  fireEvent.click(screen.getByRole("button", {name: "Русский"}));
+  expect(account.getAttribute("title")).to.equal("Выйти");
+});
 
 it('announces missing data without claiming a numerical measurement', () => {
   const view = render(<Meter label="Использованный трафик" value={null}/>);
