@@ -12,7 +12,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 MODULE="github.com/2dust/AndroidLibXrayLite"
 REPO="https://$MODULE"
-COMMIT="${XRAY_AAR_COMMIT:-00cddceb64d03d36f872528a10138a11906456ff}"
+COMMIT="${XRAY_AAR_COMMIT:-2588aa7d8eb8879a05ba98f263d13faf4facdaf1}"
 MOBILE_VERSION="v0.0.0-20261011034528-197770444867"
 OUT="$ROOT/apps/vpn-shop/android/app/libs"
 CHECK="$ROOT/scripts/mobile/xray-artifact.py"

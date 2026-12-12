@@ -62,11 +62,11 @@
 
 | Платформа и версия в исходниках | Стек | Каталоги |
 | --- | --- | --- |
-| VPN Shop Android 3.9.4 | AGP 9.5.3, Kotlin 2.5.0, Jetpack Compose, встроенный **Xray-core** (`libv2ray.aar`) | `apps/vpn-shop/android` |
-| Corgi Lucy Client Android 1.10.4 | AGP 9.5.3, Kotlin 2.4.21, Jetpack Compose, встроенный **Xray-core** (`libv2ray.aar`) | `apps/vpn-client/android` |
-| Lucy Admin Android 3.9.4 | AGP 9.5.3, Kotlin 2.4.21, Jetpack Compose | `apps/lucy-admin/android` |
-| VPN Shop iOS 3.9.4 | Swift 6, SwiftUI, **LibXray** + HevSocks5Tunnel | `apps/vpn-shop/ios` |
-| Lucy Admin iOS 3.9.4 | Swift 6, SwiftUI | `apps/lucy-admin/ios` |
+| VPN Shop Android 3.9.5 | AGP 9.5.3, Kotlin 2.5.0, Jetpack Compose, встроенный **Xray-core** (`libv2ray.aar`) | `apps/vpn-shop/android` |
+| Corgi Lucy Client Android 1.10.5 | AGP 9.5.3, Kotlin 2.4.21, Jetpack Compose, встроенный **Xray-core** (`libv2ray.aar`) | `apps/vpn-client/android` |
+| Lucy Admin Android 3.9.5 | AGP 9.5.3, Kotlin 2.4.21, Jetpack Compose | `apps/lucy-admin/android` |
+| VPN Shop iOS 3.9.5 | Swift 6, SwiftUI, **LibXray** + HevSocks5Tunnel | `apps/vpn-shop/ios` |
+| Lucy Admin iOS 3.9.5 | Swift 6, SwiftUI | `apps/lucy-admin/ios` |
 
 VPN Shop использует Gradle 9.9.3, Compose BOM 2026.12.00 и AndroidX Biometric 1.4.0. В клиенте и Lucy Admin закреплены Gradle 9.9.2 и Compose BOM 2026.11.01. Все три приложения собираются с API 37.1, минимальным API 26 и целевым API 36. Каждый Gradle Wrapper проверяет SHA-256 ZIP по `distributionSha256Sum`. [Контрольные суммы Gradle](https://gradle.org/release-checksums/).
 
