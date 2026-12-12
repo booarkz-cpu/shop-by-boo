@@ -682,7 +682,14 @@ function App() {
   ];
   const apiGuide = platforms[platform] ? String(platforms[platform]) : "";
   const guideText = apiGuide || PLATFORM_GUIDES[platform] || "";
-  const m=cfg.miniapp||{};
+  const tagline = cfg.brand?.tagline?.[lang];
+  const shopDescription = translate(lang, "Безопасный доступ к сети", cfg.brand?.short?.[lang]);
+  const showTagline = !MINI_APP && tagline && tagline !== shopDescription && Object.values(cfg.brand?.name || {}).includes(brand);
+  const m = cfg.miniapp || {};
+  // An owner can explicitly hide the subtitle or use the same text as the default.
+  const subtitle = m.subtitle_is_default ? tagline ?? m.subtitle : m.subtitle;
+  const hasSubtitle = typeof subtitle === "string" && subtitle.trim().length > 0;
+  const showExtras = Boolean(m.image || m.instructions || m.buttons?.length || hasSubtitle);
   function mediaUrl(value:string){if(!value)return "";try{const url=new URL(value,location.origin);return url.protocol==="https:" || (url.origin===location.origin&&url.pathname.startsWith("/media/")) ? url.href : ""}catch{return ""}}
   function runButton(button:any){
     if(button.type==="url"){const url=mediaUrl(button.url||"");if(url)window.open(url,"_blank","noopener,noreferrer")}
@@ -767,13 +774,14 @@ function App() {
           <header className="hero" style={MINI_APP&&mediaUrl(m.background_image)?{backgroundImage:`url(${mediaUrl(m.background_image)})`,backgroundSize:"cover"}:undefined}>
             <span className="eyebrow">Личный кабинет</span>
             <h1>{MINI_APP&&m.title?m.title:brand}</h1>
-            <p translate="no">{translate(lang, "Безопасный доступ к сети", cfg.brand?.short?.[lang])}</p>
+            {showTagline && <strong className="brand-tagline" translate="no">{tagline}</strong>}
+            <p translate="no">{shopDescription}</p>
           </header>
         )}
         {/* v28.86.0: no «Приложения» block before sign-in — only inside the cabinet, and only while it is on in the admin panel. */}
-        {MINI_APP&&(m.image||m.instructions||(m.buttons||[]).length>0)&&(!authed||activeItem?.kind==="overview")&&<section className="miniapp-extras form-card">
+        {MINI_APP&&showExtras&&(!authed||activeItem?.kind==="overview")&&<section className="miniapp-extras form-card">
           {mediaUrl(m.image)&&<img src={mediaUrl(m.image)} alt="" className="miniapp-banner"/>}
-          {m.subtitle&&<h2>{m.subtitle}</h2>}{m.instructions&&<p>{m.instructions}</p>}
+          {hasSubtitle && <h2 translate="no">{subtitle}</h2>}{m.instructions&&<p>{m.instructions}</p>}
           <ButtonTree buttons={m.buttons||[]} run={runButton} request={req} assetBase={API}/>
           {(cfg.fields||[]).map((field:any)=><div id={`field-${field.key}`} key={field.key}><h3>{field.label}</h3><p>{field.value}</p></div>)}
         </section>}

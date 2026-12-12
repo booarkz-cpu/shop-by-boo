@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2896**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2898**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1130,9 +1130,11 @@
 | [docs/releases/client-v1.10.2.md](../docs/releases/client-v1.10.2.md) | Документация |
 | [docs/releases/client-v1.10.3.md](../docs/releases/client-v1.10.3.md) | Документация |
 | [docs/releases/client-v1.10.4.md](../docs/releases/client-v1.10.4.md) | Документация |
+| [docs/releases/client-v1.10.5.md](../docs/releases/client-v1.10.5.md) | Документация |
 | [docs/releases/mobile-v3.9.2-3920-client-v1.10.3-1103.md](../docs/releases/mobile-v3.9.2-3920-client-v1.10.3-1103.md) | Документация |
 | [docs/releases/mobile-v3.9.3-3930-client-v1.10.4-1104.md](../docs/releases/mobile-v3.9.3-3930-client-v1.10.4-1104.md) | Документация |
 | [docs/releases/mobile-v3.9.4-3940-client-v1.10.4-1104.md](../docs/releases/mobile-v3.9.4-3940-client-v1.10.4-1104.md) | Документация |
+| [docs/releases/mobile-v3.9.5-3950-client-v1.10.5-1105.md](../docs/releases/mobile-v3.9.5-3950-client-v1.10.5-1105.md) | Документация |
 | [docs/releases/v29.3.0-baseline.json](../docs/releases/v29.3.0-baseline.json) | Документация |
 | [docs/requirements/register.json](../docs/requirements/register.json) | Документация |
 | [docs/requirements/status.json](../docs/requirements/status.json) | Документация |

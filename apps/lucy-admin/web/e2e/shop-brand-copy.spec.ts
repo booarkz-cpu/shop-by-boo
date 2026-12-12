@@ -8,6 +8,7 @@ test('shop description and maintenance notice follow the selected cabinet langua
   await page.goto('/cabinet/');
   for (const locale of ['ru', 'en', 'uk']) {
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.locator('.brand-tagline')).toHaveText(brand.tagline[locale]);
     await expect(page.locator('.hero p')).toHaveText(brand.short[locale]);
     await page.locator('.lang-btn').click();
   }
@@ -39,4 +40,45 @@ test('owner cabinet text takes precedence over deployment copy while other langu
   await expect(page.locator('.hero p')).toHaveText('Описание владельца магазина');
   await page.locator('.lang-btn').click();
   await expect(page.locator('.hero p')).toHaveText(brand.short.en);
+});
+
+test('Mini App shows its subtitle without other content and localizes only the default', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.addInitScript(() => {
+    localStorage.setItem('rw_lang', 'ru');
+    (window as any).Telegram = {WebApp: {initData: 'query_id=browser-test', version: '8.0'}};
+  });
+  await page.route('**/api/auth/telegram', route => route.fulfill({status: 401, json: {detail: 'Test session'}}));
+  const {brand, miniapp} = await (await page.request.get('/api/public/config')).json();
+  expect(miniapp.subtitle).toBe(brand.tagline.ru);
+  // The menu editor scenario can leave buttons in the shared fixture.
+  let custom: string | undefined;
+  await page.route('**/api/public/config', async route => {
+    const response = await route.fetch();
+    const config = await response.json();
+    config.miniapp = {...config.miniapp, buttons: [], image: '', instructions: ''};
+    if (custom !== undefined) {
+      config.miniapp.subtitle = custom;
+      config.miniapp.subtitle_is_default = false;
+    }
+    await route.fulfill({response, json: config});
+  });
+  await page.goto('/cabinet/');
+  const subtitle = page.locator('.miniapp-extras h2');
+  for (const locale of ['ru', 'en', 'uk']) {
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(subtitle).toBeVisible();
+    await expect(subtitle).toHaveText(brand.tagline[locale]);
+    await page.locator('.lang-btn').click();
+  }
+  custom = brand.tagline.ru;
+  await page.reload();
+  await expect(subtitle).toHaveText(custom);
+  await page.locator('.lang-btn').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(subtitle).toHaveText(custom);
+  custom = '';
+  await page.reload();
+  await expect(page.locator('.hero p')).toHaveText(brand.short.ru);
+  await expect(page.locator('.miniapp-extras')).toHaveCount(0);
 });

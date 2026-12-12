@@ -151,8 +151,8 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.2.0 bash scripts/update-from-github
 
 | Продукт | Попередній v29.1.0 | Опублікований v29.2.0 |
 | --- | --- | --- |
-| Магазин і Lucy Admin · Android та iOS | 3.9.4 | 3.9.4 |
-| VPN-клієнт · Android | 1.10.4 | 1.10.4 |
+| Магазин і Lucy Admin · Android та iOS | 3.9.4 | 3.9.5 |
+| VPN-клієнт · Android | 1.10.4 | 1.10.5 |
 | Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
 | Support Pro · Alembic | `0009` | `0009` |
 

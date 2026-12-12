@@ -9,7 +9,14 @@ test('editor publishes safely, preserves old text while editing and archives pub
  await page.getByRole('button',{name:'Предпросмотр',exact:true}).click();await expect(page.getByLabel('Предпросмотр страницы')).toContainText(hostile);
  expect(await page.evaluate(()=>(window as any).cmsInjected)).toBeUndefined();await page.getByRole('button',{name:'Сохранить черновик',exact:true}).click();
  await expect(page.getByText(/Страница #\d+, версия 1/)).toBeVisible();await page.getByRole('button',{name:'Опубликовать',exact:true}).click();await expect(page.getByText(/Страница #\d+, версия 2/)).toBeVisible();
- const customer=await context.newPage();await customer.goto('/cabinet/#page/browser-terms');await expect(customer.getByRole('heading',{name:'Browser terms',exact:true})).toBeVisible();await expect(customer.getByText(hostile,{exact:true})).toBeVisible();expect(await customer.evaluate(()=>(window as any).cmsInjected)).toBeUndefined();
+ const customer=await context.newPage();
+ await customer.setViewportSize({width:390,height:844});
+ await customer.goto('/cabinet/#pages');
+ const article=customer.getByRole('link',{name:'Browser terms',exact:true});
+ await expect(article).toHaveAttribute('href','#page/browser-terms');
+ await article.click();
+ await expect(customer).toHaveURL(/#page\/browser-terms$/);
+ await expect(customer.getByRole('heading',{name:'Browser terms',exact:true})).toBeVisible();await expect(customer.getByText(hostile,{exact:true})).toBeVisible();expect(await customer.evaluate(()=>(window as any).cmsInjected)).toBeUndefined();
  await page.getByLabel('Заголовок',{exact:true}).fill('Edited terms');await page.getByRole('button',{name:'Сохранить черновик',exact:true}).click();await expect(page.getByText(/Страница #\d+, версия 3/)).toBeVisible();await customer.reload();await expect(customer.getByRole('heading',{name:'Browser terms',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Опубликовать',exact:true}).click();await expect(page.getByText(/Страница #\d+, версия 4/)).toBeVisible();await customer.reload();await expect(customer.getByRole('heading',{name:'Edited terms',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Снять с публикации',exact:true}).click();await expect(page.getByText(/Страница #\d+, версия 5/)).toBeVisible();await customer.reload();await expect(customer.getByRole('alert')).toBeVisible();await customer.close();

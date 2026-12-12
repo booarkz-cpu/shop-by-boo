@@ -307,3 +307,74 @@ test('the public menu still opens custom sections without app-config', async ({p
   await expect(page).toHaveURL(/#guide$/);
   await expect(nav.getByRole('button', {name: 'Устройства', exact: true})).toHaveCount(1);
 });
+
+// Match content inside each panel, not just the navigation label or its banner.
+const cabinetSections = [
+  ['overview', 'Обзор', 'МОЯ ПОДПИСКА'],
+  ['plans', 'Тарифы', 'Выберите тариф и способ оплаты'],
+  ['trial', 'Пробный период', 'Пробный период ·'],
+  ['connection', 'Подключение', 'Ссылка подписки'],
+  ['surveys', 'Опросы', 'Ответы отправляются один раз'],
+  ['giveaways', 'Конкурсы и призы', 'Участие бесплатно'],
+  ['support', 'Поддержка', 'Новое обращение'],
+  ['status', 'Состояние сервиса', 'Онлайн'],
+  ['info', 'Информация', 'Документы пока не опубликованы'],
+  ['family', 'Семья', 'Семейная подписка'],
+  ['company', 'Компания', 'Если работодатель подключил'],
+  ['custom', 'Памятка', 'Условия подключения'],
+  ['devices', 'Устройства', 'Мои устройства'],
+  ['partner', 'Партнёрский кабинет', 'Партнёрский кабинет не подключён'],
+  ['servers', 'Серверы', 'Статус узлов'],
+  ['wallet', 'Кошелёк', 'Баланс'],
+  ['subscription', 'Моя подписка', 'Мои подписки'],
+  ['payments', 'Платежи', 'Оплата и выдача VPN'],
+  ['gifts', 'Подарки', 'Активировать подарок'],
+  ['referral', 'Реферальная программа', 'Приглашайте друзей'],
+  ['notifications', 'Уведомления', 'Уведомлений пока нет'],
+  ['security', 'Безопасность', 'Изменить'],
+] as const;
+
+for (const width of [1440, 390]) {
+  test(`all cabinet sections render their content at ${width}px`, async ({page}) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setViewportSize({width, height: width === 390 ? 844 : 900});
+    // Only the optional menu entries are supplied. Panels use the fixture server.
+    await page.route('**/api/app-config*', async route => {
+      const response = await route.fetch();
+      const config = await response.json();
+      for (const [kind, title] of cabinetSections) {
+        if (['family', 'company', 'custom'].includes(kind) && !config.navigation.some((n: {kind: string}) => n.kind === kind)) {
+          config.navigation.push({slug: kind, kind, title, icon: 'users', body: kind === 'custom' ? 'Условия подключения' : ''});
+        }
+      }
+      await route.fulfill({response, json: config});
+    });
+    await signIn(page);
+    const nav = page.locator('nav.side-nav');
+    const panel = page.locator('main.user-main > .panel');
+    await expect(nav.locator('button')).toHaveCount(cabinetSections.length);
+    for (const [slug, label, content] of cabinetSections) {
+      await test.step(slug, async () => {
+        if (width === 390) await page.getByRole('navigation', {name: 'Основные разделы'}).getByRole('button', {name: /Ещё/}).click();
+        // Earlier scenarios can deliver a campaign to this customer.
+        const inbox = slug === 'notifications' ? page.waitForResponse('**/api/me/notifications') : null;
+        await nav.getByRole('button', {name: label, exact: true}).click();
+        await expect(page).toHaveURL(url => url.hash === '#' + slug);
+        await expect(nav.locator('[aria-current=page]')).toHaveText(label);
+        await expect(panel).toBeVisible();
+        const messages = inbox ? await (await inbox).json() : [];
+        if (messages.length) {
+          const titles = panel.locator('article.workspace-record strong');
+          await expect(titles).toHaveText(messages.map((message: {title: string}) => message.title));
+        } else {
+          await expect(panel).toContainText(content, {useInnerText: true, ignoreCase: true});
+        }
+        await expect(panel).not.toContainText(/Раздел не открылся|Раздел не найден|Application error/);
+        expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), slug).toBeLessThanOrEqual(1);
+      });
+    }
+    expect(errors).toEqual([]);
+  });
+}

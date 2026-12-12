@@ -1,4 +1,5 @@
 """Brand texts as defaults (owner's decision 4 of 2026-11-12, «да, везде»): one source, the same words everywhere."""
+import json
 import re
 from pathlib import Path
 
@@ -67,6 +68,17 @@ def test_bot_welcome_carries_the_tagline_in_three_languages():
         assert "{name}" in bot_texts.DEFAULTS["welcome"][index]
 
 
+@pytest.mark.parametrize("relative", [
+    "packages/localization/user.json",
+    "services/backend/app/assets/mobile_strings.json",
+    "apps/vpn-shop/android/app/src/main/assets/l10n.json",
+    "apps/vpn-shop/ios/VpnShopUser/l10n.json",
+])
+def test_shop_login_tagline_matches_the_bot_and_miniapp(relative):
+    translations = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+    assert {lang: translations[lang]["tagline"] for lang in brand_copy.TAGLINE} == brand_copy.TAGLINE
+
+
 def test_cabinet_maintenance_screen_uses_the_brand_text():
     stickers = (ROOT / "apps/user-cabinet/src/stickers.tsx").read_text(encoding="utf-8")
     assert f'MAINTENANCE_TEXT = "{brand_copy.MAINTENANCE["ru"]}"' in stickers
@@ -78,20 +90,24 @@ async def test_public_config_hands_out_the_brand_and_keeps_the_owners_subtitle(d
     from app.models import AppSetting
     out = await public_config(database)
     assert out["brand"]["tagline"]["ru"] == brand_copy.TAGLINE["ru"] and out["miniapp"]["subtitle"] == brand_copy.TAGLINE["ru"]
-    database.add(AppSetting(key="miniapp_subtitle", value="Своя строка"))
-    await database.commit()
-    assert (await public_config(database))["miniapp"]["subtitle"] == "Своя строка"
+    assert out["miniapp"]["subtitle_is_default"] is True
+    subtitle = AppSetting(key="miniapp_subtitle", value="Своя строка")
+    database.add(subtitle)
+    for value in ("Своя строка", brand_copy.TAGLINE["ru"], ""):
+        subtitle.value = value
+        await database.commit()
+        configured = (await public_config(database))["miniapp"]
+        assert configured["subtitle"] == value
+        assert configured["subtitle_is_default"] is False
 
 
 def test_maintenance_answer_carries_the_brand_text():
-    import json
     from app.main import _maintenance_response
     body = json.loads(_maintenance_response().body)
     assert body["detail"] == "Service is in maintenance mode" and body["message"] == brand_copy.MAINTENANCE
 
 
 def test_example_env_contains_customer_copy_in_all_cabinet_languages():
-    import json
     from dotenv import dotenv_values
 
     sample = dotenv_values(ROOT / ".env.example")
@@ -103,7 +119,6 @@ def test_example_env_contains_customer_copy_in_all_cabinet_languages():
 
 @pytest.mark.asyncio
 async def test_dotenv_overrides_public_description_and_maintenance_by_language(database, tmp_path, monkeypatch):
-    import json
     from app import main
     from app.config import Settings
 
