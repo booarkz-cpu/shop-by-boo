@@ -654,3 +654,49 @@ for (const width of [1440, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+test('one delayed WireGuard request stays accessible when the cabinet language changes', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.route('**/api/me/connection-info', route => route.fulfill({json: {subscription_url: 'https://subscription.example.test/demo'}}));
+  await page.route('**/api/me/dashboard', async route => {
+    const response = await route.fetch();
+    const dashboard = await response.json();
+    await route.fulfill({response, json: {...dashboard, subscription: {id: 21, name: 'Тестовая подписка'}}});
+  });
+  await page.route('**/api/me/subscription/keys', route => route.fulfill({json: {keys: [], wireguard: true}}));
+  let requests = 0;
+  let finishRequest!: () => void;
+  const response = new Promise<void>(resolve => { finishRequest = resolve; });
+  await page.route('**/api/me/wg-config', async route => {
+    requests++;
+    await response;
+    await route.fulfill({json: {name: 'Fixture device', filename: 'fixture.conf', config: '# fixture only'}});
+  });
+
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Основные разделы'}).getByRole('button', {name: /Подключение/}).click();
+  const keys = page.locator('section.form-card').filter({has: page.getByRole('heading', {name: 'WireGuard', exact: true})});
+  const waitMessage = keys.getByRole('status');
+
+  try {
+    await keys.getByRole('button', {name: 'Получить конфиг WireGuard'}).dblclick();
+    await expect.poll(() => requests).toBe(1);
+    for (const [locale, text, label] of [
+      ['ru', 'Загрузка…', 'Получить конфиг WireGuard'],
+      ['en', 'Loading…', 'Get WireGuard configuration'],
+      ['uk', 'Завантаження…', 'Отримати конфігурацію WireGuard'],
+    ]) {
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(waitMessage).toHaveText(text);
+      const button = keys.getByRole('button', {name: label});
+      await expect(button).toBeDisabled();
+      await expect(button).toHaveAttribute('aria-busy', 'true');
+      if (locale !== 'uk') await page.locator('.lang-btn').click();
+    }
+  } finally {
+    finishRequest();
+  }
+  await expect(keys.getByRole('button', {name: 'Завантажити .conf'})).toBeVisible();
+  await expect(waitMessage).toHaveCount(0);
+  expect(requests).toBe(1);
+});
