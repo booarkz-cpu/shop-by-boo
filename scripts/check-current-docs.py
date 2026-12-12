@@ -13,7 +13,7 @@ from audit.check_release_readiness import PUBLISHED_TAG
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "21.5.1"
 TAG = f"v{VERSION}"
-DISTRIBUTION_TAG = "v29.3.0"
+DISTRIBUTION_TAG = "v29.4.0"
 SHOP_HEAD = "0095_incident_workflow"
 SUPPORT_HEAD = "0009"
 RELEASE_SECTIONS = ("## Ломающие изменения", "## Миграции", "## Откат", "## Известные ограничения", "## Чем проверено")
@@ -42,6 +42,12 @@ def main() -> None:
     require(".env.example", DISTRIBUTION_TAG, "RUNTIME_SETTINGS_CURRENT.md", "REMNAWAVE_TOKEN", "YOOKASSA_SECRET_KEY")
     require("CHANGELOG.md", f"# {DISTRIBUTION_TAG}", SHOP_HEAD, "96")
     require("docs/DOCUMENTATION.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD)
+    # Catch stale generated headers before CI starts its database-backed tests.
+    for path in ("docs/API_ENDPOINTS.md", "docs/ru/new/DATABASE_SCHEMA.md",
+                 "docs/ru/new/ADMIN_CONTROL_MATRIX.md", "docs/ru/new/ADMIN_MODULES.md"):
+        heading = read(path).partition("\n")[0]
+        if DISTRIBUTION_TAG not in heading.split():
+            raise SystemExit(f"{path}: regenerate the document for {DISTRIBUTION_TAG}")
     require("docs/INSTALL_STEPS.md", DISTRIBUTION_TAG, VERSION)
     require("docs/RELEASE_DOCUMENTATION_INDEX_RU.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, "RUNTIME_SETTINGS_CURRENT.md")
     require("install.sh", f'BRANCH="${{BRANCH:-{PUBLISHED_TAG}}}"')
@@ -50,9 +56,9 @@ def main() -> None:
     require("docs/ru/WORKSPACE_COVERAGE.md", TAG, SHOP_HEAD, SUPPORT_HEAD)
     require("docs/ru/ACCOUNT_MERGE_CURRENT.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD)
     require("docs/ru/RUNTIME_SETTINGS_CURRENT.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD)
-    require("docs/ru/RELEASE_V29_3_0.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD)
+    require("docs/ru/RELEASE_V29_4_0.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD)
     # REQ-CI-0011: the notes of the current release name breaking changes, migrations, rollback and known limits.
-    require("docs/ru/RELEASE_V29_3_0.md", *RELEASE_SECTIONS)
+    require("docs/ru/RELEASE_V29_4_0.md", *RELEASE_SECTIONS)
     require("docs/ru/STAGING_E2E_V2_IMPLEMENTATION.md", DISTRIBUTION_TAG, SHOP_HEAD, "admission/attestation")
     require("docs/PROJECT_SPEC.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, "134")
     require("docs/PROJECT_STRUCTURE.md", DISTRIBUTION_TAG, SHOP_HEAD, "runtime_settings.py")
@@ -66,16 +72,20 @@ def main() -> None:
     expected = {
         "version": VERSION,
         "distribution_tag": DISTRIBUTION_TAG,
-        "artifact": "remnawave_vpn_shop_v29_3_0_full_release.zip",
-        "detached_manifest": "remnawave_vpn_shop_v29_3_0_full_release_manifest.json",
+        "artifact": "remnawave_vpn_shop_v29_4_0_full_release.zip",
+        "detached_manifest": "remnawave_vpn_shop_v29_4_0_full_release_manifest.json",
         "migration_head": SHOP_HEAD,
         "support_migration_head": SUPPORT_HEAD,
         "upgrade_from": "21.5.0",
-        "release_notes": "docs/ru/RELEASE_V29_3_0.md",
+        "release_notes": "docs/ru/RELEASE_V29_4_0.md",
     }
     mismatches = {key: (manifest.get(key), value) for key, value in expected.items() if manifest.get(key) != value}
     if mismatches:
         raise SystemExit(f"release-manifest.template.json: {mismatches}")
+    for field in ("release_title", "release_scope"):
+        value = manifest.get(field)
+        if not isinstance(value, str) or DISTRIBUTION_TAG not in value.split():
+            raise SystemExit(f"release-manifest.template.json: {field} must identify {DISTRIBUTION_TAG}")
     for flag in ("production_ready", "full_function_transfer", "production_e2e_verified", "signed"):
         if manifest.get(flag) is not False:
             raise SystemExit(f"release-manifest.template.json: {flag} must remain false")

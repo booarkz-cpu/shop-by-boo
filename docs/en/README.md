@@ -2,7 +2,7 @@
 
 [Русский](../ru/README.md) · **English** · [Українська](../uk/README.md)
 
-**[v29.3.0 interim release](../ru/RELEASE_V29_3_0.md)** preserves support drafts and keeps payout confirmations visible if the balance refresh fails. The register lists 274 of 657 requirements as PASS.
+**[Release candidate v29.4.0](../ru/RELEASE_V29_4_0.md)** prevents duplicate plan approvals and cancellations in Lucy Admin. Subscription filters and pause controls are available in three languages. Profile and renewal screenshots and Compose service contracts are included. Of 657 requirements, 281 have passed. Installation commands use the published v29.3.0 release.
 
 Use these guides to set up a new VPS or operate an existing shop.
 
