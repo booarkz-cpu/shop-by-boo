@@ -90,6 +90,8 @@ def test_both_mobile_uploaders_trigger_promotion_and_only_a_change_triggers_depl
     assert deploy["uses"] == "./.github/workflows/deploy.yml"
     assert "needs.promote.outputs.promoted == 'true'" in deploy["if"]
     assert "vars.AUTO_DEPLOY == 'true'" in deploy["if"]
+    assert "needs.promote.outputs.production_ready == 'true'" in deploy["if"]
+    assert promote["outputs"]["production_ready"] == "${{ steps.publish.outputs.production_ready }}"
     assert deploy["with"] == {
         "release_tag": "${{ needs.promote.outputs.tag }}",
         "promotion_release_id": "${{ needs.promote.outputs.release_id }}",

@@ -133,7 +133,7 @@ function fixture(t) {
       createRelease: async args => {
         assert.equal(args.draft, true);
         state.creations++;
-        state.release = {id: state.creations, tag_name: args.tag_name, target_commitish: args.target_commitish,
+        state.release = {body: args.body, id: state.creations, tag_name: args.tag_name, target_commitish: args.target_commitish,
           html_url: 'https://github.com/test/releases/tag/' + TAG, draft: true, prerelease: false, assets: []};
         return {data: state.release};
       },
@@ -351,4 +351,22 @@ test('a tag that is not visible right after creation is read again (v28.84.0)', 
   args.github.rest.git.getRef = async a => {if (state.ref && hidden-- > 0) throw notFound(); return read(a);};
   await publish(args);
   assert.equal(state.publications,1);assert.equal(state.ref.sha,SHA);
+});
+
+test('publish the exact PASS inventory and SHA, reject stale evidence before creating a tag', async t => {
+  const {state, args} = fixture(t);
+  args.inventoryPath = path.join(args.root, 'pass.json');
+  const inventory = {candidate_commit: SHA, candidate_pass: 1, declared_pass: {'REQ-QA-0001': ['proof']},
+    evidence_urls: {proof: 'https://github.com/test/shop/blob/' + SHA + '/proof'}};
+  for (const change of [{candidate_commit: 'b'.repeat(40)}, {candidate_pass: 2}, {evidence_urls: {}}]) {
+    fs.writeFileSync(args.inventoryPath, JSON.stringify({...inventory, ...change}));
+    await assert.rejects(publish(args), /PASS inventory/);
+    assert.equal(state.ref, null);
+  }
+  fs.writeFileSync(args.inventoryPath, JSON.stringify(inventory));
+  await publish(args);
+  assert.equal(state.uploads, 6);
+  assert.ok(state.release.body.includes(SHA));
+  assert.ok(state.release.assets.some(asset => asset.name === 'pass-' + TAG + '.json' &&
+    asset.digest === digest(JSON.stringify(inventory))));
 });

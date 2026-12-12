@@ -75,16 +75,23 @@ jobs:
           python3 scripts/audit/check_release_changelog.py
           python3 scripts/audit/requirements_register.py --check
           python3 scripts/audit/check_release_readiness.py --new-release-only --published-tag "$PUBLISHED_TAG"
+          if [[ "$PUBLISHED_TAG" != "$(jq -er .distribution_tag release-manifest.template.json)" ]]; then
+            python3 scripts/audit/release_cadence.py --published-tag "$PUBLISHED_TAG" --candidate HEAD --require-five --inventory > "$RUNNER_TEMP/pass.json"
+          fi
           python3 scripts/package-distribution.py --ci-run "$VERIFIED_CI_URL" \
             --sbom "$RUNNER_TEMP/release-sbom/sbom.cdx.json" \
             --sbom-checksum "$RUNNER_TEMP/release-sbom/sbom.cdx.json.sha256"
       - name: Publish verified files and dispatch tagged Docker
         if: steps.gate.outputs.ready == 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          PUBLISHED_TAG: ${{ steps.cadence.outputs.published_tag }}
         with:
           script: |
             const {publish} = require('./scripts/publish-github-release.cjs');
-            await publish({github, context, core});
+            const tag = require('./release-manifest.template.json').distribution_tag;
+            const inventoryPath = tag === process.env.PUBLISHED_TAG ? null : require('node:path').join(process.env.RUNNER_TEMP, 'pass.json');
+            await publish({github, context, core, inventoryPath});
       - name: Attest the provenance of the distribution
         # Anyone can check where the archive was built: gh attestation verify <file> --repo <owner>/<repo>.
         # The release is already published above; a failure here must not fail the run, because the mobile

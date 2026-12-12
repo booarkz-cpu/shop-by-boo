@@ -168,3 +168,22 @@ def test_inventory_refuses_untracked_proof(history):
     (repo / "local-only.md").write_text("Not in the committed tree")
     bad = audit(repo, "--published-tag", "v1.0.0", "--inventory")
     assert bad.returncode == 1 and "local-only.md" in bad.stderr
+
+
+def test_release_version_required_at_five_gains(history):
+    repo, _ = history
+
+    def check(tag):
+        manifest = "release-manifest.template.json"
+        (repo / manifest).write_text(json.dumps({"distribution_tag": tag}))
+        git(repo, "add", manifest)
+        git(repo, "commit", "--allow-empty", "-qm", "Distribution")
+        return audit(repo, "--published-tag", "v1.0.0", "--check-version").returncode
+
+    snapshot(repo, [1, 2, 3, 4, 5, 6])
+    assert check("v1.0.0") == 0
+    assert check("v1.1.0") == 1
+    snapshot(repo, [1, 2, 3, 4, 5, 6, 7])
+    assert check("v1.0.0") == 1
+    assert check("v0.9.0") == 1
+    assert check("v1.1.0") == 0

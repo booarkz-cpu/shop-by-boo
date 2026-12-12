@@ -23,6 +23,10 @@ ISSUE_541_TREE_SHA256 = "097ed59e070db922f3f72c5081249b9fb098be068b93c30e06dbf25
 ISSUE_558_PREVIOUS_TAG = "v29.1.0"
 ISSUE_558_TAG = "v29.2.0"
 ISSUE_558_TREE_SHA256 = "4b6ad323d542ce6f9f6ee747bf4e07ecbf9622ca3951fc96eea1a00fec420320"
+# https://github.com/booarkz-cpu/shop-by-boo/issues/576#issuecomment-7653196793
+ISSUE_576_PREVIOUS_TAG = "v29.2.0"
+ISSUE_576_TAG = "v29.3.0"
+ISSUE_576_TREE_SHA256 = "1a350256d6acca0c4f13c07aa6bc6789c3909c8876508860ed395abdbbcf0eb9"
 ACCEPTED = {"PASS", "NOT_APPLICABLE", "RETIRED_BY_OWNER"}
 STATES = ACCEPTED | {"PARTIAL", "FAIL", "NOT_IMPLEMENTED", "NOT_TESTED", "BLOCKED_EXTERNAL",
                      "BLOCKED_SECRETS", "SOURCE_UNAVAILABLE"}
@@ -113,6 +117,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     approvals = {
         (ISSUE_541_PREVIOUS_TAG, ISSUE_541_TAG): (541, ISSUE_541_TREE_SHA256),
         (ISSUE_558_PREVIOUS_TAG, ISSUE_558_TAG): (558, ISSUE_558_TREE_SHA256),
+        (ISSUE_576_PREVIOUS_TAG, ISSUE_576_TAG): (576, ISSUE_576_TREE_SHA256),
     }
     approval = approvals.get((args.published_tag, report["distribution_tag"]))
     if args.new_release_only and approval is not None:

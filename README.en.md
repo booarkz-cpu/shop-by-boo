@@ -2,7 +2,7 @@
 
 [Русский](README.md) · **English** · [Українська](README.uk.md)
 
-**[v29.3.0 candidate](docs/ru/RELEASE_V29_3_0.md)** preserves support drafts and keeps payout confirmations visible if the balance refresh fails. Install the published v29.2.0 until the candidate passes verification.
+**[v29.3.0 interim release](docs/ru/RELEASE_V29_3_0.md)** preserves support drafts and keeps payout confirmations visible if the balance refresh fails. The register lists 274 of 657 requirements as PASS.
 
 A VPN subscription shop for your Remnawave panel. Customers buy access in Telegram, on the web or in the app. Operators manage the shop with Lucy Admin.
 
