@@ -76,6 +76,10 @@ def main() -> None:
     mismatches = {key: (manifest.get(key), value) for key, value in expected.items() if manifest.get(key) != value}
     if mismatches:
         raise SystemExit(f"release-manifest.template.json: {mismatches}")
+    for field in ("release_title", "release_scope"):
+        value = manifest.get(field)
+        if not isinstance(value, str) or DISTRIBUTION_TAG not in value.split():
+            raise SystemExit(f"release-manifest.template.json: {field} must identify {DISTRIBUTION_TAG}")
     for flag in ("production_ready", "full_function_transfer", "production_e2e_verified", "signed"):
         if manifest.get(flag) is not False:
             raise SystemExit(f"release-manifest.template.json: {flag} must remain false")
