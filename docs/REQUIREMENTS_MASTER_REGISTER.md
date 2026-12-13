@@ -1677,8 +1677,8 @@
 ### REQ-SHOP-0013 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.1. Жизненный цикл пользователя (строка 2198). Продукт: Магазин.
-- Доказательство: `services/backend/app/account_merge.py`; `tests/test_account_merge.py`; `tests/test_audit_v2009_runtime.py`; `tests/test_behaviour_auth.py`.
-- Примечание: Привязка способов входа и объединение учётных записей есть. Отвязка каждого способа входа по отдельности не сверена.
+- Доказательство: `services/backend/app/account_merge.py`; `tests/test_account_merge.py`; `tests/test_audit_v2009_runtime.py`; `tests/test_behaviour_auth.py`; `services/backend/app/customer_api.py`; `apps/user-cabinet/src/workspace.tsx`; `apps/user-cabinet/src/workspace.test.tsx`.
+- Примечание: В кабинете и Mini App основную привязку VK или Яндекса можно снять по текущему паролю при подтверждённой почте. Привязки после объединения сохраняются. Отдельная отвязка почты, Telegram и сохранённых привязок не подтверждена.
 
 > - Поддерживать безопасную привязку/отвязку email, VK, Yandex и Telegram identity.
 

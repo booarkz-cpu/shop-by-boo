@@ -882,6 +882,7 @@ production gate остаётся закрытым без полного applicat
 | `GET` | `/api/me/routing/recommendation` | Routing Recommendation | сессия клиента |
 | `GET` | `/api/me/security-center` | Security Center | сессия клиента |
 | `POST` | `/api/me/security/login-methods/vk/unlink` | Unlink Primary Vk | сессия клиента |
+| `POST` | `/api/me/security/login-methods/yandex/unlink` | Unlink Primary Yandex | сессия клиента |
 | `POST` | `/api/me/security/revoke-all` | Revoke All User Sessions | сессия клиента |
 | `GET` | `/api/me/servers` | My Servers | сессия клиента |
 | `GET` | `/api/me/sessions` | My Sessions | сессия клиента |
