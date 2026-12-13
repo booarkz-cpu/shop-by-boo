@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2912**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2914**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1914,6 +1914,7 @@
 | [scripts/audit/run_full_audit.py](../scripts/audit/run_full_audit.py) | Эксплуатация и релиз |
 | [scripts/audit/source_traceability.py](../scripts/audit/source_traceability.py) | Эксплуатация и релиз |
 | [scripts/audit/state_tracking.py](../scripts/audit/state_tracking.py) | Эксплуатация и релиз |
+| [scripts/audit/verify_candidate.py](../scripts/audit/verify_candidate.py) | Эксплуатация и релиз |
 | [scripts/audit_support_pro.py](../scripts/audit_support_pro.py) | Эксплуатация и релиз |
 | [scripts/auto-update.sh](../scripts/auto-update.sh) | Эксплуатация и релиз |
 | [scripts/auto_update.py](../scripts/auto_update.py) | Эксплуатация и релиз |
@@ -2639,6 +2640,7 @@
 | [tests/test_cabinet_stage8.py](../tests/test_cabinet_stage8.py) | Проверки |
 | [tests/test_cabinet_texts.py](../tests/test_cabinet_texts.py) | Проверки |
 | [tests/test_caddy_image_verification.py](../tests/test_caddy_image_verification.py) | Проверки |
+| [tests/test_candidate_bundle.py](../tests/test_candidate_bundle.py) | Проверки |
 | [tests/test_ci_shards.py](../tests/test_ci_shards.py) | Проверки |
 | [tests/test_client_api_contract.py](../tests/test_client_api_contract.py) | Проверки |
 | [tests/test_client_banners.py](../tests/test_client_banners.py) | Проверки |
