@@ -212,3 +212,38 @@ def test_five_gains_must_have_resolvable_evidence_in_candidate(history, flag, pr
     assert result.returncode == 1
     assert "REQ-QA-0007" in result.stderr and candidate in result.stderr
     assert "Traceback" not in result.stderr
+
+
+@pytest.mark.parametrize(("source", "expected_line"), [
+    ('"""Example:\ndef test_proof(): pass\n"""\n', None),
+    ("def test_proof():\n", None),
+    ("def test_proof(): pass\ndef test_proof(): pass\n", None),
+    ("def wrapper():\n    def test_proof(): pass\n", None),
+    ("\n\n@marker\nasync def test_proof(): pass\n", 4),
+    ("\n\ndef test_proof (): pass\n", 3),
+])
+def test_evidence_selector_resolves_one_real_top_level_definition(history, source, expected_line):
+    repo, _ = history
+    snapshot(repo, range(1, 8))
+    statuses = repo / "docs/requirements/status.json"
+    records = json.loads(statuses.read_text())
+    reference = "proof.py::test_proof"
+    records["REQ-QA-0007"]["evidence"] = [reference]
+    statuses.write_text(json.dumps(records))
+    (repo / "proof.py").write_text(source)
+    (repo / "release-manifest.template.json").write_text(json.dumps({"distribution_tag": "v1.1.0"}))
+    git(repo, "add", "docs", "proof.py", "release-manifest.template.json")
+    git(repo, "commit", "-qm", "Evidence selector")
+    head = git(repo, "rev-parse", "HEAD")
+    (repo / "proof.py").write_text("def test_proof(): pass\n")
+    for flag in ("--inventory", "--check-version", "--require-five"):
+        result = audit(repo, "--published-tag", "v1.0.0", flag)
+        if expected_line is None:
+            assert result.returncode == 1
+            assert reference in result.stderr and head in result.stderr and "REQ-QA-0007" in result.stderr
+            assert "Traceback" not in result.stderr
+        else:
+            assert result.returncode == 0, result.stderr
+            if flag == "--inventory":
+                url = json.loads(result.stdout)["evidence_urls"][reference]
+                assert url.endswith(f"/blob/{head}/proof.py#L{expected_line}")

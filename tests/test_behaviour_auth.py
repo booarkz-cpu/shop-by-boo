@@ -21,8 +21,8 @@ from starlette.requests import Request
 from app import main as shop  # first: main imports the moved sections at its end
 from app import admin_auth_api, auth_api, runtime_security, totp
 from app.config import settings
-from app.customer_api import PrimaryLoginUnlinkIn, security_center, unlink_primary_telegram
-from app.models import AdminSession, AdminUser, AuthExchangeCode, Base, User, UserSession
+from app.customer_api import PrimaryLoginUnlinkIn, security_center, unlink_primary_telegram, unlink_primary_yandex
+from app.models import AccountMergeAlias, AdminSession, AdminUser, AuthExchangeCode, Base, User, UserSession
 from app.security import encrypt_secret, hash_password
 
 BOT_TOKEN = "123456:TEST-token"
@@ -302,6 +302,56 @@ async def test_yandex_needs_a_stable_identifier_and_a_signed_state(db, monkeypat
         with pytest.raises(HTTPException) as no_id:
             await call
         assert no_id.value.detail == "Yandex profile has no stable identifier"
+
+
+@pytest.mark.asyncio
+async def test_yandex_callback_resolves_retained_identity_after_primary_unlink(db, monkeypatch):
+    import httpx
+
+    account = User(
+        yandex_id="42", email="owner@example.test", email_verified_at=datetime.utcnow(),
+        email_password_hash=hash_password("current-password"),
+    )
+    source = User()
+    db.add_all([account, source])
+    await db.flush()
+    source.merged_into_user_id = account.id
+    db.add(AccountMergeAlias(
+        source_user_id=source.id, target_user_id=account.id, referral_code="SAVED-YANDEX", yandex_id="43",
+    ))
+    await db.commit()
+    account_id = account.id
+    monkeypatch.setattr(settings, "yandex_client_id", "test-client")
+    monkeypatch.setattr(settings, "yandex_client_secret", "test-secret")
+    monkeypatch.setattr(settings, "yandex_redirect_uri", "https://api.corgi.test/api/auth/yandex/callback")
+
+    async def sign_in(identity):
+        monkeypatch.setattr(httpx, "AsyncClient", FakeYandex({
+            "id": identity, "login": f"test-{identity}", "default_email": "owner@example.test",
+        }))
+        start = await auth_api.yandex_login(request("/api/auth/yandex", method="GET"))
+        state = urllib.parse.parse_qs(urllib.parse.urlparse(start.headers["location"]).query)["state"][0]
+        result = await auth_api.yandex_callback(
+            "test-code", state, request(method="GET", cookie=f"yandex_oauth_state={state}".encode()), db,
+        )
+        code = urllib.parse.parse_qs(urllib.parse.urlparse(result.headers["location"]).query)["code"][0]
+        return await auth_api.auth_exchange(auth_api.ExchangeIn(code=code), request(), Response(), db)
+
+    assert (await sign_in("42"))["id"] == account_id
+    token = await auth_api.create_user_session(db, account, request())
+    settings_request = request("/api/me/security/login-methods/yandex/unlink", token=token)
+    revision = (await security_center(settings_request, db))["login_methods"]["yandex"]["unlink_revision"]
+    payload = PrimaryLoginUnlinkIn(revision=revision, password="current-password")
+    assert await unlink_primary_yandex(payload, settings_request, db) == {"ok": True}
+
+    assert (await sign_in("43"))["id"] == account_id
+    detached = await sign_in("42")
+    assert detached["id"] != account_id
+    assert detached["yandex_id"] == "42"
+    assert (await sign_in("42"))["id"] == detached["id"]
+    original = await auth_api.user_from_token(settings_request, db)
+    assert original.id == account_id and original.email == "owner@example.test"
+    assert original.yandex_id is None
 
 
 # ---------------------------------------------------------------- admin

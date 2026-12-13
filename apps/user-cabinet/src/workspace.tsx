@@ -15,7 +15,7 @@ import {translate, useLang} from "./i18n";
 import {useServerDates} from "./use-server-dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
-type Props = {onLoginChange?: () => void;syncRevision?:number;key?:string;paymentId?:number;compact?:boolean;withdraw?:boolean;ticketForm?:boolean;kind: string; request: RequestFn; reload: () => Promise<void>; plans: any[]; provider: string; providers: string[]; currency: string; api: string; botUsername?:string};
+type Props = {onLoginChange?: (emailChanged: boolean) => void;syncRevision?:number;key?:string;paymentId?:number;compact?:boolean;withdraw?:boolean;ticketForm?:boolean;kind: string; request: RequestFn; reload: () => Promise<void>; plans: any[]; provider: string; providers: string[]; currency: string; api: string; botUsername?:string};
 const LABELS: Record<string,string> = {pending:"Ожидает оплаты",creating:"Создаётся",creation_unknown:"Требует сверки",paid:"Оплачен",fulfilled:"Доступ выдан",failed:"Ошибка",completed:"Завершено",processing:"Обрабатывается",queued:"В очереди",refunded:"Возвращён",active:"Активна",cancel_scheduled:"Отмена запланирована",frozen:"Заморожена",expired:"Истекла",ready:"Готов к передаче",used:"Активирован",requested:"Запрошено",approved:"Одобрено",rejected:"Отклонено",disabled:"Отключено",open:"Открыто",closed:"Закрыто",resolved:"Решено",survey_reward:"Награда за опрос",wallet_import:"Перенос начального баланса",wallet_topup:"Пополнение",wallet_spend:"Покупка подписки",gift_purchase:"Покупка подарка",wallet_topup_refund:"Возврат пополнения",gift_card:"Подарочная карта",wallet_purchase_refund:"Возврат покупки"};
 const label = (v:string = "") => /^reward_level_[2-5]$/.test(v)?`Награда, уровень ${v.slice(-1)}`:/^refund_level_[2-5]$/.test(v)?`Отмена награды, уровень ${v.slice(-1)}`:v==="reward"?"Реферальная награда":v.startsWith("refund_reversal:")?"Отмена реферальной награды":LABELS[v] || v || "—";
 const CANCEL_REASONS:[string,string][]=[["price","Дорого"],["speed","Низкая скорость"],["stability","Нестабильно работает"],["not_needed","Больше не нужен VPN"],["other_service","Перешёл к другому сервису"],["other","Другое"]];
@@ -54,6 +54,12 @@ export function Workspace({onLoginChange, syncRevision = 0,paymentId,compact,wit
   } finally {
    if (requestNumber === serial.current) setLoading(false);
   }
+ }
+ function refreshLogin(provider: UnlinkProvider, showLoading: boolean) {
+  const emailChanged = provider === "replace";
+  onLoginChange?.(emailChanged);
+  void load(showLoading);
+  if (emailChanged) void reload().catch(() => setError("Не удалось загрузить настройки безопасности."));
  }
  const securityRevision = kind === "security" ? syncRevision : 0;
  useEffect(()=>{load();return()=>{serial.current++}},[kind, paymentId, securityRevision]);
@@ -102,11 +108,12 @@ export function Workspace({onLoginChange, syncRevision = 0,paymentId,compact,wit
  return <div className="workspace-section">
   {kind === "notifications" && <AccountPushPreference request={request} revision={syncRevision}/>}
   {error&&<div className="workspace-alert error" role="alert">{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, error) : error}<button className="btn-ghost" onClick={() => void load()}>{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" || kind === "security" ? translate(lang, notice) : notice}</div>}
-  {kind === "security" && !loading && !error && <LoginMethodInventory inventory={data[0]?.login_methods}
-    request={request} onRefresh={() => void load()} onUnlinked={provider => {
+  {kind === "security" && !loading && !error && <LoginMethodInventory inventory={data[0]?.login_methods} retained={data[0]?.retained_logins}
+    request={request} onRefresh={provider => {
+      refreshLogin(provider, true);
+    }} onUnlinked={provider => {
       setNotice(UNLINK_TEXT[provider].done);
-      onLoginChange?.();
-      void load(false);
+      refreshLogin(provider, false);
     }}/>}
   {loading?<p role="status">Загрузка…</p>:<>
    {kind==="wallet"&&<>{!compact&&<><div className="workspace-balance"><span>Баланс кошелька</span><strong>{data[0]?.balance||"0.00"} {currency}</strong><p>Пополните баланс для покупки подписки или подарка.</p></div><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/wallet/topup",{amount:Number(amount),provider:agent},"POST",true)}}><label className="field">Сумма пополнения<input type="number" min="50" max="100000" step="0.01" required value={amount} onChange={e=>setAmount(e.target.value)}/></label>{paymentChoice}<button className="btn-primary" disabled={busy||!agent}>Пополнить</button></form><TributeTopUp url={data[0]?.tribute?.url} telegramLinked={!!data[0]?.tribute?.telegram_linked}/><h3>Активировать подарочную карту</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/payment/gift-card/redeem",{code:code.trim()})}}><label className="field">Код карты<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={128}/></label><button className="btn-primary" disabled={busy}>Зачислить на баланс</button></form></>}<History title="Операции кошелька" rows={data[0]?.items} columns={[["created_at","Дата"],["kind","Операция"],["direction","Направление"],["amount","Сумма"],["currency","Валюта"]]}/></>}
@@ -393,15 +400,44 @@ const UNLINK_TEXT = {
     pending: "Отключаем Telegram…", done: "Основная привязка Telegram отключена.",
     refresh: "Не удалось подтвердить отключение Telegram. Обновите данные.",
   },
+  retained: {
+    open: "Отключить сохранённую привязку", confirm: "Подтвердить отключение привязки",
+    pending: "Отключаем привязку…", done: "Сохранённая привязка отключена.",
+    refresh: "Не удалось подтвердить изменение. Обновите данные.",
+  },
+  replace: {
+    open: "Заменить основную почту", confirm: "Подтвердить замену почты",
+    pending: "Меняем почту…", done: "Основная почта заменена. Прежний адрес отключён.",
+    refresh: "Не удалось подтвердить изменение. Обновите данные.",
+  },
 } as const;
 type UnlinkProvider = keyof typeof UNLINK_TEXT;
 
-function LoginMethodInventory({inventory, request, onRefresh, onUnlinked}: {
-  inventory: unknown; request: RequestFn; onRefresh: () => void; onUnlinked: (provider: UnlinkProvider) => void;
+type RetainedLink = {
+  provider: string; hint: string; merged_at: string; revision: string; replace_revision?: string;
+};
+
+function isRevision(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+}
+
+function isRetainedLink(value: unknown): value is RetainedLink {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Partial<RetainedLink>;
+  return typeof item.hint === "string" && item.hint.length > 0 && item.hint.length <= 320 &&
+    typeof item.merged_at === "string" && Number.isFinite(Date.parse(item.merged_at)) &&
+    typeof item.provider === "string" && isRevision(item.revision);
+}
+
+function LoginMethodInventory({inventory, retained, request, onRefresh, onUnlinked}: {
+  retained: unknown;
+  inventory: unknown; request: RequestFn; onRefresh: (provider: UnlinkProvider) => void; onUnlinked: (provider: UnlinkProvider) => void;
 }) {
   const {lang} = useLang();
   const heading = useRef<HTMLHeadingElement>(null);
-  const [active, setActive] = useState<UnlinkProvider | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const {dateTime} = useServerDates();
+  const links = Array.isArray(retained) ? retained.filter(isRetainedLink) : [];
   if (!inventory || typeof inventory !== "object") return null;
   const values = inventory as Partial<Record<typeof LOGIN_METHODS[number][0], {
     primary_linked?: unknown; merged_links?: unknown; unlink_revision?: unknown;
@@ -410,11 +446,19 @@ function LoginMethodInventory({inventory, request, onRefresh, onUnlinked}: {
     const value = values[provider];
     if (typeof value?.primary_linked !== "boolean" || typeof value.merged_links !== "number" ||
         !Number.isSafeInteger(value.merged_links) || value.merged_links < 0) return [];
-    const revision = value.primary_linked && typeof value.unlink_revision === "string" &&
-      /^[0-9a-f]{64}$/.test(value.unlink_revision) ? value.unlink_revision : undefined;
+    const revision = value.primary_linked && isRevision(value.unlink_revision) ? value.unlink_revision : undefined;
     return [{provider, name, primary: value.primary_linked, merged: value.merged_links, revision}];
   });
   if (rows.length === 0) return null;
+  function control(provider: UnlinkProvider, revision: string, context?: string) {
+    return <LoginChange key={revision} provider={provider} revision={revision} request={request} context={context}
+      blocked={active !== null && active !== revision} onOpen={open => setActive(open ? revision : null)}
+      onRefresh={() => onRefresh(provider)} onUnlinked={() => {
+        setActive(null);
+        heading.current?.focus();
+        onUnlinked(provider);
+      }}/>;
+  }
   const title = translate(lang, "Способы входа");
   return <section aria-label={title}>
     <h3 ref={heading} tabIndex={-1}>{title}</h3>
@@ -424,20 +468,23 @@ function LoginMethodInventory({inventory, request, onRefresh, onUnlinked}: {
         {primary && <div>{translate(lang, "Основная привязка")}</div>}
         {merged > 0 && <div>{translate(lang, "Сохранено после объединения: {count}").replace("{count}", String(merged))}</div>}
         {!primary && merged === 0 && translate(lang, "Привязок нет")}
-        {revision && (provider === "vk" || provider === "yandex" || provider === "telegram") &&
-          <PrimaryLoginUnlink key={revision} provider={provider} revision={revision} request={request}
-            blocked={active !== null && active !== provider} onOpen={open => setActive(open ? provider : null)}
-            onRefresh={onRefresh} onUnlinked={() => {
-              setActive(null);
-              heading.current?.focus();
-              onUnlinked(provider);
-            }}/>}
+        {revision && provider !== "email" && control(provider, revision)}
+        {merged > 0 && links.filter(link => link.provider === provider).map(link => {
+          const context = [translate(lang, name), link.hint, dateTime(link.merged_at)].join(" · ");
+          return <div key={link.revision} className="stack" style={{overflowWrap:"anywhere"}}>
+            <bdi>{context}</bdi>
+            {control("retained", link.revision, context)}
+            {provider === "email" && isRevision(link.replace_revision) &&
+              control("replace", link.replace_revision, context)}
+          </div>;
+        })}
       </dd>
     </div>)}</dl>
   </section>;
 }
 
-function PrimaryLoginUnlink({provider, revision, request, blocked, onOpen, onRefresh, onUnlinked}: {
+function LoginChange({provider, revision, request, blocked, onOpen, onRefresh, onUnlinked, context}: {
+  context?: string;
   provider: UnlinkProvider; blocked: boolean; onOpen: (open: boolean) => void;
   revision: string; request: RequestFn; onRefresh: () => void; onUnlinked: () => void;
 }) {
@@ -446,9 +493,19 @@ function PrimaryLoginUnlink({provider, revision, request, blocked, onOpen, onRef
   const [open, setOpen] = useState(false), [password, setPassword] = useState("");
   const [phase, setPhase] = useState<"ready" | "pending" | "confirmed" | "password" | "refresh">("ready");
   const input = useRef<HTMLInputElement>(null), trigger = useRef<HTMLButtonElement>(null), pending = useRef(false);
+  const refreshButton = useRef<HTMLButtonElement>(null);
   const formId = useId();
-  const guidanceId = provider === "telegram" ? `${formId}-telegram-guidance` : undefined;
+  const guidance = provider === "replace" ? "Выбранный адрес станет основным. Вход и восстановление пароля по прежнему адресу перестанут работать."
+    : provider === "retained" ? "Этот способ входа перестанет открывать ваш аккаунт. Остальные привязки сохранятся."
+    : provider === "telegram" ? "После отключения входите в этот аккаунт по подтверждённой почте и паролю." : "";
+  const guidanceId = guidance ? `${formId}-guidance` : undefined;
+  const passwordErrorId = phase === "password" ? `${formId}-password-error` : undefined;
+  const passwordDescription = [guidanceId, passwordErrorId].filter(Boolean).join(" ") || undefined;
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  useEffect(() => {
+    if (phase === "password") input.current?.focus();
+    if (phase === "refresh") refreshButton.current?.focus();
+  }, [phase]);
   function cancel() {
     setOpen(false);
     onOpen(false);
@@ -462,7 +519,8 @@ function PrimaryLoginUnlink({provider, revision, request, blocked, onOpen, onRef
     pending.current = true;
     setPhase("pending");
     try {
-      const result = await request(`/api/me/security/login-methods/${provider}/unlink`, {
+      const operation = provider === "replace" ? "email/replace" : `${provider}/unlink`;
+      const result = await request(`/api/me/security/login-methods/${operation}`, {
         method: "POST", body: JSON.stringify({revision, password}),
       });
       if (result?.ok !== true) throw Error("Unexpected unlink response");
@@ -477,7 +535,8 @@ function PrimaryLoginUnlink({provider, revision, request, blocked, onOpen, onRef
   }
   if (phase === "confirmed") return null;
   return <>
-    <button type="button" ref={trigger} className="btn-ghost" aria-expanded={open} aria-controls={open ? formId : undefined}
+    <button type="button" ref={trigger} className="btn-ghost"
+      aria-label={context ? translate(lang, copy.open) + " · " + context : undefined} aria-expanded={open} aria-controls={open ? formId : undefined}
       disabled={blocked || phase === "pending"} onClick={() => {
         if (open) cancel();
         else { onOpen(true); setOpen(true); }
@@ -485,17 +544,17 @@ function PrimaryLoginUnlink({provider, revision, request, blocked, onOpen, onRef
       {translate(lang, copy.open)}
     </button>
     {open && <form id={formId} className="workspace-form" aria-busy={phase === "pending"} onSubmit={submit}>
-      {guidanceId && <p id={guidanceId}>{translate(lang, "После отключения входите в этот аккаунт по подтверждённой почте и паролю.")}</p>}
+      {guidanceId && <p id={guidanceId}>{translate(lang, guidance)}</p>}
       <label className="field">{translate(lang, "Текущий пароль")}
         <input ref={input} type="password" autoComplete="current-password" maxLength={128} required
-          aria-describedby={guidanceId}
+          aria-describedby={passwordDescription} aria-invalid={passwordErrorId ? true : undefined}
           value={password} disabled={phase === "pending" || phase === "refresh"} onChange={event => setPassword(event.target.value)}/>
       </label>
-      {phase === "password" && <p role="alert">{translate(lang, "Текущий пароль неверен.")}</p>}
+      {passwordErrorId && <p id={passwordErrorId} role="alert">{translate(lang, "Текущий пароль неверен.")}</p>}
       {phase === "refresh" && <p role="alert">{translate(lang, copy.refresh)}</p>}
       <div className="btn-row">
         {phase === "refresh"
-          ? <button type="button" className="btn-ghost" onClick={onRefresh}>{translate(lang, "Обновить данные")}</button>
+          ? <button ref={refreshButton} type="button" className="btn-ghost" onClick={onRefresh}>{translate(lang, "Обновить данные")}</button>
           : <button className="btn-primary" disabled={phase === "pending" || !password}>
             {translate(lang, phase === "pending" ? copy.pending : copy.confirm)}
           </button>}

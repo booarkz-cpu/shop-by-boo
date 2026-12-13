@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare confirmed requirement IDs between a published distribution and a candidate."""
 import argparse
+import ast
 import json
 import re
 import subprocess
@@ -77,12 +78,17 @@ def inventory(commit):
             if separator:
                 if not selector.strip() or paths[path] != "blob":
                     raise ValueError(f"{identity}: invalid selector {reference} at {commit}")
-                lines = git("show", f"{commit}:{path}").splitlines()
-                number = next((i for i, line in enumerate(lines, 1)
-                               if re.match(rf"^(?:async )?def {re.escape(selector)}\(", line)), None)
-                if number is None:
-                    raise ValueError(f"{identity}: missing selector {reference} at {commit}")
-                url += f"#L{number}"
+                # Parse the original blob without stripping leading blank lines or importing test code.
+                source = subprocess.check_output(["git", "show", f"{commit}:{path}"])
+                try:
+                    module = ast.parse(source, filename=path)
+                except (SyntaxError, ValueError) as exc:
+                    raise ValueError(f"{identity}: invalid Python evidence {reference} at {commit}") from exc
+                matches = [node.lineno for node in module.body
+                           if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == selector]
+                if len(matches) != 1:
+                    raise ValueError(f"{identity}: missing or ambiguous selector {reference} at {commit}")
+                url += f"#L{matches[0]}"
             links[reference] = url
     return {"product_verification": False, "declared_pass": declared, "evidence_urls": links,
             "pending": pending}

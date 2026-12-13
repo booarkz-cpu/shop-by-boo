@@ -127,29 +127,37 @@ def test_runtime_report_creation_does_not_make_committed_source_metadata_stale(t
     assert register.render([item], {}) == before
 
 
-@pytest.mark.parametrize("mutation", ["valid", "missing", "duplicate", "wrong_id", "status", "evidence", "columns", "wording", "section"])
+@pytest.mark.parametrize("mutation", [
+    "valid", "missing", "duplicate", "columns", "header", "extra",
+    "id", "wording", "section", "criteria", "dependencies", "status", "evidence", "test", "note", "date", "version",
+])
 def test_acceptance_inventory_rejects_drift(tmp_path, mutation):
     item, register = sample()
-    requirements = audit.checklist(tmp_path, [item], register, {
-        item["id"]: {"status": "PASS", "evidence": ["tests/example.py"]}})
     item["text"] = "Source | wording"
-    requirements[0]["source"]["text"] = item["text"]
-    cells = [item["id"], r"Source \| wording", item["path"], "Criteria", "—",
-             "PASS", "tests/example.py", "—", "Note", "—", "—"]
-    if mutation == "wrong_id":
-        cells[0] = "REQ-QA-9999"
-    elif mutation == "status":
-        cells[5] = "PARTIAL"
-    elif mutation == "evidence":
-        cells[6] = "tests/other.py"
+    requirements = audit.checklist(tmp_path, [item], register, {
+        item["id"]: {"status": "PASS", "evidence": ["tests/example.py"], "note": "Note | example",
+                     "acceptance_criteria": "Criteria", "dependencies": "REQ-QA-0002"}})
+    content = audit.render_acceptance_inventory(requirements)
+    header, row = content.rstrip("\n").rsplit("\n", 1)
+    header += "\n"
+    row += "\n"
+    fields = ["id", "wording", "section", "criteria", "dependencies", "status",
+              "evidence", "test", "note", "date", "version"]
+    if mutation in fields:
+        cells = row[2:-3].split(" | ")
+        assert len(cells) == len(fields)
+        cells[fields.index(mutation)] = "Changed" if mutation != "id" else "REQ-QA-9999"
+        content = header + "| " + " | ".join(cells) + " |\n"
     elif mutation == "columns":
-        cells.pop()
-    elif mutation == "wording":
-        cells[1] = "Changed source"
-    elif mutation == "section":
-        cells[2] = "Changed section"
-    row = "| " + " | ".join(cells) + " |\n"
-    content = "" if mutation == "missing" else row * (2 if mutation == "duplicate" else 1)
+        content = header + row.rstrip() + " extra |\n"
+    elif mutation == "missing":
+        content = header
+    elif mutation == "duplicate":
+        content += row
+    elif mutation == "header":
+        content = content.replace("Evidence note", "Deployment result")
+    elif mutation == "extra":
+        content += "| UNKNOWN | invented result |\n"
     path = tmp_path / "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md"
     path.parent.mkdir()
     path.write_text(content, encoding="utf-8")

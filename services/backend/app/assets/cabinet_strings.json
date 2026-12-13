@@ -291,6 +291,10 @@
   "en": "Selected",
   "uk": "Вибрано"
  },
+ "Выбранный адрес станет основным. Вход и восстановление пароля по прежнему адресу перестанут работать.": {
+  "en": "The selected email will become your primary address. You will no longer be able to sign in or reset your password with the old address.",
+  "uk": "Вибрана адреса стане основною. Ви більше не зможете ввійти чи відновити пароль за попередньою адресою."
+ },
  "Выбрать подписку": {
   "en": "Select subscription",
   "uk": "Вибрати підписку"
@@ -478,6 +482,10 @@
  "Закрыть переписку": {
   "en": "Close conversation",
   "uk": ""
+ },
+ "Заменить основную почту": {
+  "en": "Replace primary email",
+  "uk": "Замінити основну пошту"
  },
  "Заморозить": {
   "en": "Pause",
@@ -703,6 +711,10 @@
   "en": "The store is undergoing maintenance.",
   "uk": "У магазині тривають технічні роботи."
  },
+ "Меняем почту…": {
+  "en": "Updating email…",
+  "uk": "Змінюємо пошту…"
+ },
  "Мои выплаты": {
   "en": "My withdrawals",
   "uk": ""
@@ -858,6 +870,10 @@
  "Не удалось отправить сообщение.": {
   "en": "Could not send the message.",
   "uk": "Не вдалося надіслати повідомлення."
+ },
+ "Не удалось подтвердить изменение. Обновите данные.": {
+  "en": "Could not confirm the change. Refresh to check the current status.",
+  "uk": "Не вдалося підтвердити зміну. Оновіть дані."
  },
  "Не удалось подтвердить отключение Telegram. Обновите данные.": {
   "en": "Could not confirm Telegram unlinking. Refresh to check the current status.",
@@ -1135,6 +1151,10 @@
   "en": "There are no published surveys yet.",
   "uk": "Опублікованих опитувань поки немає."
  },
+ "Основная почта заменена. Прежний адрес отключён.": {
+  "en": "The primary email was updated. The previous address was unlinked.",
+  "uk": "Основну пошту змінено. Попередню адресу від’єднано."
+ },
  "Основная привязка": {
   "en": "Primary link",
   "uk": "Основний зв’язок"
@@ -1199,6 +1219,10 @@
   "en": "Unlinking Yandex…",
   "uk": "Від’єднуємо Яндекс…"
  },
+ "Отключаем привязку…": {
+  "en": "Unlinking…",
+  "uk": "Від’єднуємо…"
+ },
  "Отключить основную привязку Telegram": {
   "en": "Unlink primary Telegram account",
   "uk": "Від’єднати основний обліковий запис Telegram"
@@ -1210,6 +1234,10 @@
  "Отключить основную привязку Яндекса": {
   "en": "Unlink primary Yandex account",
   "uk": "Від’єднати основний обліковий запис Яндекса"
+ },
+ "Отключить сохранённую привязку": {
+  "en": "Unlink saved sign-in method",
+  "uk": "Від’єднати збережений спосіб входу"
  },
  "Отключён": {
   "en": "Disabled",
@@ -1435,6 +1463,10 @@
   "en": "Your subscription has expired",
   "uk": "Термін підписки минув"
  },
+ "Подтвердить замену почты": {
+  "en": "Confirm email change",
+  "uk": "Підтвердити зміну пошти"
+ },
  "Подтвердить оплату с баланса": {
   "en": "Confirm payment from balance",
   "uk": "Підтвердити оплату з балансу"
@@ -1450,6 +1482,10 @@
  "Подтвердить отключение Яндекса": {
   "en": "Confirm Yandex unlinking",
   "uk": "Підтвердити від’єднання Яндекса"
+ },
+ "Подтвердить отключение привязки": {
+  "en": "Confirm unlinking",
+  "uk": "Підтвердити від’єднання"
  },
  "Подтвердить с кошелька": {
   "en": "Confirm wallet payment",
@@ -1827,6 +1863,10 @@
   "en": "Saving setting…",
   "uk": "Зберігаємо налаштування…"
  },
+ "Сохранённая привязка отключена.": {
+  "en": "The saved sign-in method was unlinked.",
+  "uk": "Збережений спосіб входу від’єднано."
+ },
  "Сохранённая сумма": {
   "en": "Saved amount",
   "uk": "Збережена сума"
@@ -2190,6 +2230,10 @@
  "Этот промокод доступен только приглашённым пользователям": {
   "en": "This promo code is available to referred customers only.",
   "uk": "Цей промокод доступний лише запрошеним клієнтам."
+ },
+ "Этот способ входа перестанет открывать ваш аккаунт. Остальные привязки сохранятся.": {
+  "en": "You will no longer be able to access this account with this sign-in method. Other links will stay active.",
+  "uk": "Цей спосіб входу більше не відкриватиме ваш обліковий запис. Інші зв’язки збережуться."
  },
  "Этот фильтр сейчас недоступен": {
   "en": "This filter is currently unavailable",
