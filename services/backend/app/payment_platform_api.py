@@ -66,7 +66,8 @@ async def _issue_invoice(db, payment: Payment):
     subtotal=(total/(shop.Decimal("1")+rate/shop.Decimal("100"))).quantize(shop.Decimal("0.01")) if rate else total
     tax=(total-subtotal).quantize(shop.Decimal("0.01")) if rate else shop.Decimal("0")
     # A provider callback and the first PDF downloads can arrive together.
-    # Only the payment_id conflict is a replay. Keep the winning invoice unchanged.
+    # Either the invoice number or the payment ID can collide first. Accept
+    # a replay only when we can read the winning row by this payment's ID.
     if db.get_bind().dialect.name == "sqlite":
         from sqlalchemy.dialects.sqlite import insert
     else:
@@ -76,11 +77,14 @@ async def _issue_invoice(db, payment: Payment):
         invoice_number=f"CGL-{shop.datetime.utcnow():%Y%m%d}-{payment.id:08d}",
         subtotal=subtotal, tax_amount=tax, total=total, tax_rate=rate,
         currency=payment.currency, country=country,
-    ).on_conflict_do_nothing(index_elements=[shop.PaymentInvoice.payment_id])
+    ).on_conflict_do_nothing()
     invoice = await db.scalar(statement.returning(shop.PaymentInvoice))
     if invoice is not None:
         return invoice
-    return (await db.execute(lookup)).scalar_one()
+    existing = await db.scalar(lookup)
+    if existing is None:
+        raise shop.HTTPException(409, "Invoice number conflict")
+    return existing
 
 
 @shop.app.get("/api/payments/providers")

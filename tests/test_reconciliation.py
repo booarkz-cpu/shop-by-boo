@@ -732,8 +732,9 @@ async def test_parallel_first_invoice_downloads_return_one_invoice(env, monkeypa
     db = env.db
     if db.bind.dialect.name != "postgresql":
         pytest.skip("Requires independent PostgreSQL transactions")
-    db.add(Payment(id=1, user_id=1, plan_id=1, provider="wallet", order_id="parallel-pdf",
-                   amount=Decimal("125.00"), status="paid"))
+    payment_ids = range(1, 13)
+    db.add_all([Payment(id=i, user_id=1, plan_id=1, provider="wallet", order_id=f"parallel-pdf-{i}",
+                        amount=Decimal("125.00"), status="paid") for i in payment_ids])
     await db.commit()
     barrier = asyncio.Barrier(3)
 
@@ -744,14 +745,40 @@ async def test_parallel_first_invoice_downloads_return_one_invoice(env, monkeypa
 
     monkeypatch.setattr(shop, "user_from_token", owner)
 
-    async def download():
+    async def download(payment_id):
         async with AsyncSession(db.bind, expire_on_commit=False) as session:
-            return await payment_invoice(1, req(), session)
+            return await payment_invoice(payment_id, req(), session)
 
-    copies = await asyncio.gather(*(download() for _ in range(3)), return_exceptions=True)
-    for result in copies:
-        if isinstance(result, BaseException):
-            raise result
-        assert result.body.startswith(b"%PDF-")
-    assert len({result.headers["content-disposition"] for result in copies}) == 1
-    assert len((await db.scalars(select(shop.PaymentInvoice))).all()) == 1
+    for payment_id in payment_ids:
+        copies = await asyncio.gather(*(download(payment_id) for _ in range(3)), return_exceptions=True)
+        for result in copies:
+            if isinstance(result, BaseException):
+                raise result
+            assert result.body.startswith(b"%PDF-")
+        assert len({result.headers["content-disposition"] for result in copies}) == 1
+        assert copies[0].headers["content-disposition"].endswith(f'-{payment_id:08d}.pdf"')
+    issued = await db.scalars(select(shop.PaymentInvoice.payment_id).order_by(shop.PaymentInvoice.payment_id))
+    assert issued.all() == list(payment_ids)
+
+
+@pytest.mark.asyncio
+async def test_invoice_number_collision_never_serves_another_payment(env, monkeypatch):
+    from app.payment_platform_api import payment_invoice
+
+    class Clock(datetime):
+        @classmethod
+        def utcnow(cls):
+            return NOW
+
+    monkeypatch.setattr(shop, "datetime", Clock)
+    db = env.db
+    db.add_all([Payment(id=i, user_id=i, plan_id=1, provider="wallet", order_id=f"number-{i}",
+                        amount=Decimal("125.00"), status="paid") for i in (1, 2)])
+    await db.flush()
+    other = await shop._issue_invoice(db, await db.get(Payment, 2))
+    other.invoice_number = f"CGL-{NOW:%Y%m%d}-00000001"
+    await db.commit()
+    with pytest.raises(HTTPException) as conflict:
+        await payment_invoice(1, req(), db)
+    assert conflict.value.status_code == 409
+    assert (await db.scalars(select(shop.PaymentInvoice.payment_id))).all() == [2]
