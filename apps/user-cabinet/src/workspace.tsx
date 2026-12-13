@@ -493,12 +493,19 @@ function LoginChange({provider, revision, request, blocked, onOpen, onRefresh, o
   const [open, setOpen] = useState(false), [password, setPassword] = useState("");
   const [phase, setPhase] = useState<"ready" | "pending" | "confirmed" | "password" | "refresh">("ready");
   const input = useRef<HTMLInputElement>(null), trigger = useRef<HTMLButtonElement>(null), pending = useRef(false);
+  const refreshButton = useRef<HTMLButtonElement>(null);
   const formId = useId();
   const guidance = provider === "replace" ? "Выбранный адрес станет основным. Вход и восстановление пароля по прежнему адресу перестанут работать."
     : provider === "retained" ? "Этот способ входа перестанет открывать ваш аккаунт. Остальные привязки сохранятся."
     : provider === "telegram" ? "После отключения входите в этот аккаунт по подтверждённой почте и паролю." : "";
   const guidanceId = guidance ? `${formId}-guidance` : undefined;
+  const passwordErrorId = phase === "password" ? `${formId}-password-error` : undefined;
+  const passwordDescription = [guidanceId, passwordErrorId].filter(Boolean).join(" ") || undefined;
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  useEffect(() => {
+    if (phase === "password") input.current?.focus();
+    if (phase === "refresh") refreshButton.current?.focus();
+  }, [phase]);
   function cancel() {
     setOpen(false);
     onOpen(false);
@@ -540,14 +547,14 @@ function LoginChange({provider, revision, request, blocked, onOpen, onRefresh, o
       {guidanceId && <p id={guidanceId}>{translate(lang, guidance)}</p>}
       <label className="field">{translate(lang, "Текущий пароль")}
         <input ref={input} type="password" autoComplete="current-password" maxLength={128} required
-          aria-describedby={guidanceId}
+          aria-describedby={passwordDescription} aria-invalid={passwordErrorId ? true : undefined}
           value={password} disabled={phase === "pending" || phase === "refresh"} onChange={event => setPassword(event.target.value)}/>
       </label>
-      {phase === "password" && <p role="alert">{translate(lang, "Текущий пароль неверен.")}</p>}
+      {passwordErrorId && <p id={passwordErrorId} role="alert">{translate(lang, "Текущий пароль неверен.")}</p>}
       {phase === "refresh" && <p role="alert">{translate(lang, copy.refresh)}</p>}
       <div className="btn-row">
         {phase === "refresh"
-          ? <button type="button" className="btn-ghost" onClick={onRefresh}>{translate(lang, "Обновить данные")}</button>
+          ? <button ref={refreshButton} type="button" className="btn-ghost" onClick={onRefresh}>{translate(lang, "Обновить данные")}</button>
           : <button className="btn-primary" disabled={phase === "pending" || !password}>
             {translate(lang, phase === "pending" ? copy.pending : copy.confirm)}
           </button>}

@@ -746,3 +746,36 @@ it("only detaches the selected saved login and never offers to replace an unveri
   await waitFor(() => expect(screen.queryByText(/z•••@other/)).to.be.null);
   expect(screen.getByText(/s•••@example/)).to.exist;
 });
+
+it("returns focus to the password or refresh after a saved login change is rejected", async () => {
+  let submissions = 0;
+  const request = fn(async (path: string, options?: RequestInit) => {
+    if (options?.method === "POST") {
+      expect(path).to.equal("/api/me/security/login-methods/email/replace");
+      throw Object.assign(Error("Change rejected"), {status: ++submissions === 1 ? 401 : 409});
+    }
+    if (path !== "/api/me/security-center") return [];
+    return {login_methods:{email:{primary_linked:true, merged_links:1}}, retained_logins:[savedAddress]};
+  });
+  render(<Workspace {...base} kind="security" request={request}/>);
+  const inventory = within(await screen.findByRole("region", {name:"Способы входа"}));
+  fireEvent.click(inventory.getByRole("button", {name:/Заменить основную почту/}));
+  const password = inventory.getByLabelText("Текущий пароль") as HTMLInputElement;
+  const confirmation = inventory.getByRole("button", {name:"Подтвердить замену почты"});
+
+  fireEvent.change(password, {target:{value:"wrong-password"}});
+  confirmation.focus();
+  fireEvent.click(confirmation);
+  const error = await inventory.findByText("Текущий пароль неверен.");
+  expect(document.activeElement).to.equal(password);
+  expect(password.value).to.equal("");
+  expect(password.getAttribute("aria-invalid")).to.equal("true");
+  expect(password.getAttribute("aria-describedby")?.split(" ")).to.include(error.id);
+
+  fireEvent.change(password, {target:{value:"current-password"}});
+  confirmation.focus();
+  fireEvent.click(confirmation);
+  const refresh = await inventory.findByRole("button", {name:"Обновить данные"});
+  expect(document.activeElement).to.equal(refresh);
+  expect(submissions).to.equal(2);
+});
