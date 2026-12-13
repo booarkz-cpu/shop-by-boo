@@ -132,10 +132,12 @@ async def wallet_topup(payload:dict, request:shop.Request, db:shop.AsyncSession=
 async def wallet_spend(payload:dict, request:shop.Request, db:shop.AsyncSession=shop.Depends(shop.get_db)):
     if await shop.maintenance_enabled(db): raise shop.HTTPException(503,"Service is in maintenance mode")
     user=await shop.user_from_token(request,db)
-    return await spend_from_wallet(db,user,payload,request.headers.get("Idempotency-Key"))
+    return await spend_from_wallet(db, user, payload, request.headers.get("Idempotency-Key"), request=request)
 
 
-async def spend_from_wallet(db:shop.AsyncSession,user:shop.User,payload:dict,idem:str|None):
+async def spend_from_wallet(
+    db: shop.AsyncSession, user: shop.User, payload: dict, idem: str | None, *, request: shop.Request | None = None,
+):
     """A purchase paid from the wallet; also used by the smart cart and daily plans (the same checks and ledger)."""
     from .platform_api import reject_restricted
     reject_restricted(user)
@@ -190,7 +192,12 @@ async def spend_from_wallet(db:shop.AsyncSession,user:shop.User,payload:dict,ide
         snap_devices=int(constructor_quote["devices"])
         snap_profile=constructor_quote["profile_id"]
     else:
-        base_amount=shop.Decimal(str(plan.price))
+        from .regional_pricing import for_request, price_for
+
+        region = None
+        if request is not None:
+            region, _ = await for_request(request, db)
+        base_amount = price_for(region, plan.id, plan.price)
         snap_days=plan.duration_days
         snap_traffic=plan.traffic_limit_gb
         snap_devices=plan.device_limit

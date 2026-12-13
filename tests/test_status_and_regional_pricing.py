@@ -12,7 +12,7 @@ from starlette.requests import Request
 from app import main as shop
 from app import regional_pricing as rp
 from app import status_page as sp
-from app.models import Notification, PromoCode, SecurityIncidentEvent, StatusSubscriber, User
+from app.models import FinancialLedger, Notification, Payment, PromoCode, SecurityIncidentEvent, StatusSubscriber, User
 from test_subscription_commerce import database  # noqa: F401
 
 NODES_UP = [{"name": "de-1", "country": "DE", "status": "online"}, {"name": "de-2", "country": "DE", "status": "online"},
@@ -116,23 +116,23 @@ def test_region_prices_and_gateway_order():
 
 
 @pytest.mark.asyncio
-async def test_country_from_cloudflare_or_address_but_not_from_own_servers(database, monkeypatch):  # noqa: F811
+async def test_country_uses_resolved_client_address_except_for_own_servers(database, monkeypatch):  # noqa: F811
     db = database
-    cf = Request({"type": "http", "method": "GET", "path": "/api/plans", "headers": [(b"cf-ipcountry", b"kz")], "query_string": b"", "client": ("203.0.113.9", 1)})
-    assert await rp.country_of(cf, db) == "KZ"
-
-    async def geo(session, ip, budget):
-        return ("1", "Holder", "DE")
+    geo = AsyncMock(return_value=("1", "Holder", "DE"))
     monkeypatch.setattr("app.vpn_sessions._geo", geo)
-    monkeypatch.setattr(shop, "_client_ip", lambda request: request.client.host)
+    monkeypatch.setattr(shop.settings, "trusted_proxy_cidrs", "10.0.0.0/24")
 
     async def own():
         return {"198.51.100.7"}
     monkeypatch.setattr(rp, "_own_addresses", own)
-    plain = Request({"type": "http", "method": "GET", "path": "/", "headers": [], "query_string": b"", "client": ("203.0.113.9", 1)})
-    assert await rp.country_of(plain, db) == "DE"
-    via_vpn = Request({"type": "http", "method": "GET", "path": "/", "headers": [], "query_string": b"", "client": ("198.51.100.7", 1)})
+    proxy = Request({"type": "http", "headers": [(b"x-forwarded-for", b"203.0.113.9")], "client": ("10.0.0.2", 1)})
+    assert await rp.country_of(proxy, db) == "DE"
+    geo.assert_awaited_once_with(db, "203.0.113.9", [1])
+    via_vpn = Request({"type": "http", "headers": [], "client": ("198.51.100.7", 1)})
     assert await rp.country_of(via_vpn, db) is None, "a customer on our own server gets the base price"
+    assert geo.await_count == 1
+    geo.return_value = ("", "", "")
+    assert await rp.country_of(proxy, db) is None
 
 
 @pytest.mark.asyncio
@@ -141,14 +141,15 @@ async def test_plans_list_shows_the_regional_price(database, monkeypatch):  # no
     from app.node_health import _save
     await _save(db, rp.CONFIG_KEY, CFG)
     await db.commit()
-    cf = Request({"type": "http", "method": "GET", "path": "/api/plans", "headers": [(b"cf-ipcountry", b"KZ")], "query_string": b"", "client": ("203.0.113.9", 1)})
-    plans = {p["id"]: p for p in await shop.plans(db, cf)}
+    monkeypatch.setattr(rp, "country_of", AsyncMock(side_effect=lambda request, db: "KZ" if request is not None else None))
+    regional = Request({"type": "http", "headers": [], "client": ("203.0.113.9", 1)})
+    plans = {p["id"]: p for p in await shop.plans(db, regional)}
     assert plans[1]["price"] == 80.0 and plans[2]["price"] == 150.0
     base = {p["id"]: p for p in await shop.plans(db)}
     assert base[1]["price"] == 100.0
 
 @pytest.mark.asyncio
-async def test_promo_preview_matches_catalog_price_and_minimum_for_request_country(database):
+async def test_promo_preview_matches_catalog_price_and_minimum_for_request_country(database, monkeypatch):
     from app.node_health import _save
 
     db = database
@@ -158,14 +159,10 @@ async def test_promo_preview_matches_catalog_price_and_minimum_for_request_count
         PromoCode(code="MIN90", kind="percent", value=Decimal("10"), min_amount=Decimal("90"), enabled=True),
     ])
     await db.commit()
-    regional = Request({
-        "type": "http", "method": "GET", "path": "/api/promo/validate",
-        "headers": [(b"cf-ipcountry", b"KZ")], "query_string": b"", "client": ("203.0.113.9", 1),
-    })
-    base = Request({
-        "type": "http", "method": "GET", "path": "/api/promo/validate",
-        "headers": [(b"cf-ipcountry", b"RU")], "query_string": b"", "client": ("203.0.113.9", 1),
-    })
+    countries = {"203.0.113.9": "KZ", "203.0.113.10": "RU"}
+    monkeypatch.setattr(rp, "country_of", AsyncMock(side_effect=lambda request, db: countries[request.client.host]))
+    regional = Request({"type": "http", "headers": [], "client": ("203.0.113.9", 1)})
+    base = Request({"type": "http", "headers": [], "client": ("203.0.113.10", 1)})
     regional_plans = {plan["id"]: plan["price"] for plan in await shop.plans(db, regional)}
     assert regional_plans[1] == 80.0
     quote = await shop.validate_promo("zone10", 1, regional, db)
@@ -174,3 +171,45 @@ async def test_promo_preview_matches_catalog_price_and_minimum_for_request_count
     with pytest.raises(shop.HTTPException, match="Сумма заказа ниже минимальной"):
         await shop.validate_promo("min90", 1, regional, db)
     assert (await shop.validate_promo("min90", 1, base, db))["final_price"] == 90.0
+
+@pytest.mark.asyncio
+async def test_wallet_uses_catalog_region_and_keeps_original_debit_on_retry(database, monkeypatch):
+    from app.customer_api import wallet_spend
+    from app.node_health import _save
+
+    db = database
+    await _save(db, rp.CONFIG_KEY, CFG)
+    promo = PromoCode(code="WALLET10", kind="percent", value=Decimal("10"), enabled=True, usage_limit=1)
+    db.add(promo)
+    await db.commit()
+    fulfill = AsyncMock()
+    monkeypatch.setattr(rp, "country_of", AsyncMock(return_value="KZ"))
+    monkeypatch.setattr(shop, "fulfill", fulfill)
+    request = Request({
+        "type": "http", "method": "POST", "path": "/api/me/wallet/spend",
+        "headers": [(b"idempotency-key", b"wallet-region-single")], "query_string": b"", "client": ("203.0.113.9", 1),
+    })
+    plan = next(item for item in await shop.plans(db, request) if item["id"] == 1)
+    assert plan["price"] == 80.0
+    quote = await shop.validate_promo(promo.code, 1, request, db)
+    payload = {"plan_id": 1, "promo_code": promo.code}
+    first = await wallet_spend(payload, request, db)
+    payment = await db.get(Payment, first["payment_id"])
+    assert (payment.original_amount, payment.discount_amount, payment.amount) == (
+        Decimal("80.00"), Decimal("8.00"), Decimal(str(quote["final_price"])),
+    )
+    assert payment.amount == Decimal("72.00")
+    assert (await db.get(User, 1)).wallet_balance == Decimal("928.00")
+
+    await _save(db, rp.CONFIG_KEY, {**CFG, "enabled": False})
+    promo.enabled = False
+    await db.commit()
+    retry = await wallet_spend(payload, request, db)
+    assert retry["payment_id"] == first["payment_id"]
+    assert (await db.get(User, 1)).wallet_balance == Decimal("928.00")
+    assert (await db.scalars(select(Payment.id))).all() == [payment.id]
+    ledger = (await db.scalars(select(FinancialLedger).where(FinancialLedger.payment_id == payment.id))).all()
+    assert [(row.kind, row.direction, row.amount) for row in ledger] == [
+        ("wallet_spend", "debit", Decimal("72.00")),
+    ]
+    fulfill.assert_awaited_once()
