@@ -864,10 +864,23 @@ test('wallet checkout only requests the quoted top-up and handles a concurrent b
     route.fulfill({json: [{id: 7, name: 'Monthly', price: 199, duration_days: 30}]}));
   await page.route('**/api/me/wallet/spend', route =>
     route.fulfill({status: 402, json: {detail: 'Недостаточно средств на балансе'}}));
+  let reviewRequired = false;
+  let confirmations = 0;
+  await page.route('**/api/me/cart/confirm-price', route => {
+    confirmations++;
+    return route.abort();
+  });
   await page.route('**/api/me/cart', route => {
-    if (route.request().method() !== 'POST') return route.fallback();
+    if (route.request().method() === 'GET') return route.fulfill({json: {
+      cart: reviewRequired ? {amount: '199.00', price_review: {
+        amount: '220.00', currency: 'RUB', revision: '2030-01-03T10:00:00.123456',
+      }} : null,
+    }});
+    expect(route.request().method()).toBe('POST');
     expect(route.request().postDataJSON()).toMatchObject({plan_id: 7});
-    return route.fulfill({json: quotes.shift()});
+    const quote = quotes.shift()!;
+    reviewRequired = !quote.bought && quote.topup === '0.00';
+    return route.fulfill({json: quote});
   });
   await page.route('**/api/me/wallet/topup', route => {
     amounts.push(route.request().postDataJSON().amount);
@@ -885,6 +898,10 @@ test('wallet checkout only requests the quoted top-up and handles a concurrent b
   await expect(page.getByText('Paid from balance', {exact: true})).toBeVisible();
   await pay.click();
   await expect(page.getByText('The cart was saved. Review the amount before paying.', {exact: true})).toBeVisible();
+  const review = page.getByRole('region', {name: 'Saved cart'});
+  await expect(review).toContainText('220.00 RUB');
+  await expect(review.getByRole('button')).toBeEnabled();
+  expect(confirmations).toBe(0);
   expect(amounts).toEqual([50]);
   await pay.click();
   await expect(page.getByRole('alert').filter({hasText: 'Purchase incomplete. Check your balance before trying again.'})).toBeVisible();

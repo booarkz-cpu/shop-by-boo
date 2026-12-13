@@ -123,7 +123,8 @@ function forgetCartConfirmation(key: string, confirmation: CartConfirmation) {
 }
 
 /** A changed price is reviewed without repeating the top-up or starting an external payment. */
-export function CartPriceReview({accountId, request, balance, onPurchased, onOpenPayment}: {
+export function CartPriceReview({accountId, request, balance, onPurchased, onOpenPayment, cartVersion}: {
+  cartVersion?: number;
   onOpenPayment?: (id: number) => void;
   accountId: number; request: RequestFn; balance: string; onPurchased: () => void;
 }) {
@@ -182,7 +183,7 @@ export function CartPriceReview({accountId, request, balance, onPurchased, onOpe
     }
     void read();
     return () => { active = false; clearTimeout(timer); };
-  }, [request, balance]);
+  }, [request, balance, cartVersion]);
 
   const review = cart?.price_review?.revision === paid?.revision ? undefined : cart?.price_review;
   async function confirm() {

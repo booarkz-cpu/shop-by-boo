@@ -262,6 +262,7 @@ function App() {
   }, [config.version, config.navigation, publicMenu]);
   const [tab, setTab] = useState(accountFlow?"overview":location.hash.slice(1)||"overview");
   const [dash, setDash] = useState<any>();
+  const [cartVersion, setCartVersion] = useState(0);
   const [profiles,setProfiles]=useState<any[]>([]);
   const [profileTarget,setProfileTarget]=useState("current");
   const purchaseKeys=useRef<Record<string,string>>({});
@@ -572,6 +573,8 @@ function App() {
               body: JSON.stringify(payMethod ? {amount: Number(amount), pay_method: payMethod} : {amount: Number(amount), provider: provider || undefined})});
             if (r.url) location.href = r.url;
           }));
+          // A saved cart can require a new quote even if no money moved.
+          setCartVersion(version => version + 1);
         }
         await loadSession();
       } else {
@@ -941,7 +944,7 @@ function App() {
                 : order ? <PaymentResult order={order} request={req} go={goKind} onDone={() => { setOrder(""); loadSession(); }} />
                 : missingSection ? <StickerState sticker="error404" title="Раздел не найден" text="Такого раздела нет в этом магазине — возможно, ссылка устарела."><button className="btn-primary" onClick={() => go("overview")}>На главную</button></StickerState>
                 : <>
-                {Number.isSafeInteger(dash?.user?.id) && <CartPriceReview key={dash.user.id} accountId={dash.user.id}
+                {Number.isSafeInteger(dash?.user?.id) && <CartPriceReview key={dash.user.id} accountId={dash.user.id} cartVersion={cartVersion}
                   onOpenPayment={menu.some(item => item.kind === "payments") ? id => {
                     setPaymentTarget({accountId: dash.user.id, id});
                     goKind("payments");
