@@ -13,7 +13,13 @@ from starlette.requests import Request as StarletteRequest
 
 from app import account_merge as merge
 from app import cabinet_api
-from app.customer_api import PrimaryLoginUnlinkIn, security_center, unlink_primary_vk, unlink_primary_yandex
+from app.customer_api import (
+    PrimaryLoginUnlinkIn,
+    security_center,
+    unlink_primary_telegram,
+    unlink_primary_vk,
+    unlink_primary_yandex,
+)
 from app import main as shop
 from app.models import (
     AccountMergeAlias,
@@ -147,16 +153,16 @@ async def test_security_center_counts_only_own_login_links_after_merge(database,
 async def test_unlink_revision_is_bound_to_provider(database, monkeypatch):
     target, _, _, _ = await prepare_accounts(database, monkeypatch)
     target.email_verified_at = datetime.utcnow()
-    target.vk_id = target.yandex_id = 'same-id'
+    target.vk_id = target.yandex_id = str(target.telegram_id)
     await database.commit()
     links = (await security_center(request(), database))['login_methods']
-    assert links['vk']['unlink_revision'] != links['yandex']['unlink_revision']
-    for provider, other in [('vk', unlink_primary_yandex), ('yandex', unlink_primary_vk)]:
+    assert len({links[provider]['unlink_revision'] for provider in ('vk', 'yandex', 'telegram')}) == 3
+    for provider, other in [('vk', unlink_primary_yandex), ('yandex', unlink_primary_vk), ('vk', unlink_primary_telegram)]:
         payload = PrimaryLoginUnlinkIn(revision=links[provider]['unlink_revision'], password='target-password')
         with pytest.raises(HTTPException) as mismatch:
             await other(payload, request(), database)
         assert mismatch.value.status_code == 409
-    assert target.vk_id == target.yandex_id == 'same-id'
+    assert target.vk_id == target.yandex_id == str(target.telegram_id)
     assert await database.scalar(select(func.count()).select_from(AuditLog).where(
         AuditLog.action == 'account.login_method.unlinked',
     )) == 0
@@ -247,12 +253,14 @@ async def test_unlink_primary_login_rejects_missing_fallback_wrong_password_and_
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize('provider,unlink', [('vk', unlink_primary_vk), ('yandex', unlink_primary_yandex)])
+@pytest.mark.parametrize('provider,unlink', [
+    ('vk', unlink_primary_vk), ('yandex', unlink_primary_yandex), ('telegram', unlink_primary_telegram),
+])
 async def test_parallel_unlink_primary_login_commits_one_audit_event_on_postgres(database, monkeypatch, provider, unlink):
     if database.bind.dialect.name != 'postgresql':
         pytest.skip('Concurrent PostgreSQL writes run in CI')
     target, _, _, _ = await prepare_accounts(database, monkeypatch)
-    setattr(target, provider + '_id', 'parallel-login')
+    setattr(target, provider + '_id', 12345 if provider == 'telegram' else 'parallel-login')
     target.email_verified_at = datetime.utcnow()
     await database.commit()
     target_id = target.id

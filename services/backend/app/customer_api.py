@@ -23,11 +23,15 @@ def _has_verified_email_login(user: shop.User) -> bool:
     return bool(user.email and user.email_verified_at and user.email_password_hash)
 
 
-UnlinkProvider = Literal["vk", "yandex"]
+UnlinkProvider = Literal["vk", "yandex", "telegram"]
+UNLINK_PROVIDERS = {
+    "vk": (shop.User.vk_id, "VK"),
+    "yandex": (shop.User.yandex_id, "Yandex"),
+    "telegram": (shop.User.telegram_id, "Telegram"),
+}
 
 
-def _link_revision(user: shop.User, provider: UnlinkProvider) -> str:
-    subject = user.vk_id if provider == "vk" else user.yandex_id
+def _link_revision(user: shop.User, provider: UnlinkProvider, subject: str | int) -> str:
     message = f"primary-{provider}-link:{user.id}:{subject}".encode()
     return shop.hmac.new(shop.settings.app_secret.encode(), message, shop.hashlib.sha256).hexdigest()
 
@@ -77,10 +81,10 @@ async def security_center(request:shop.Request,db:shop.AsyncSession=shop.Depends
         for provider, column in identity_columns.items()
     }
     if _has_verified_email_login(user):
-        if user.vk_id:
-            login_methods["vk"]["unlink_revision"] = _link_revision(user, "vk")
-        if user.yandex_id:
-            login_methods["yandex"]["unlink_revision"] = _link_revision(user, "yandex")
+        for provider, (column, _) in UNLINK_PROVIDERS.items():
+            subject = getattr(user, column.key)
+            if subject:
+                login_methods[provider]["unlink_revision"] = _link_revision(user, provider, subject)
     return {
         "user_id": user.id,
         "sessions": [{"id": x.id, "ip": x.ip, "user_agent": x.user_agent, "created_at": x.created_at,
@@ -110,16 +114,24 @@ async def unlink_primary_yandex(
     return await _unlink_primary("yandex", payload, request, db)
 
 
+@shop.app.post("/api/me/security/login-methods/telegram/unlink")
+async def unlink_primary_telegram(
+    payload: PrimaryLoginUnlinkIn,
+    request: shop.Request,
+    db: shop.AsyncSession = shop.Depends(shop.get_db),
+):
+    return await _unlink_primary("telegram", payload, request, db)
+
+
 async def _unlink_primary(
     provider: UnlinkProvider, payload: PrimaryLoginUnlinkIn, request: shop.Request, db: shop.AsyncSession,
 ):
-    column = shop.User.vk_id if provider == "vk" else shop.User.yandex_id
-    label = "VK" if provider == "vk" else "Yandex"
+    column, label = UNLINK_PROVIDERS[provider]
     user = await shop.user_from_token(request, db)
     subject = getattr(user, column.key)
     if not _has_verified_email_login(user):
         raise shop.HTTPException(409, f"Verify an email address and set a password before unlinking {label}")
-    if not subject or not shop.hmac.compare_digest(payload.revision, _link_revision(user, provider)):
+    if not subject or not shop.hmac.compare_digest(payload.revision, _link_revision(user, provider, subject)):
         raise shop.HTTPException(409, f"The primary {label} link has changed")
     password = payload.password.get_secret_value()
     if not 1 <= len(password) <= 128 or not shop.verify_password(password, user.email_password_hash):
