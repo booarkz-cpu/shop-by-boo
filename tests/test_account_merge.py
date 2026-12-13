@@ -959,3 +959,46 @@ async def test_retained_change_checks_owner_and_distinguishes_two_saved_logins(d
     assert (await merge.identity_user(database, 'telegram', 2002)).id == target.id
     assert await merge.identity_user(database, 'telegram', 3003) is None
     assert await retained_email(database) == address
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('replace', [False, True])
+async def test_recovery_rechecks_address_after_waiting_for_owner_lock(database, monkeypatch, replace):
+    from app import account_actions as actions
+
+    target, _, _ = await merged_logins(database, monkeypatch)
+    selected = await retained_email(database)
+    removed = target.email if replace else 'source@example.test'
+    kept = 'source@example.test' if replace else target.email
+    monkeypatch.setattr(actions.settings, 'smtp_host', 'smtp.example.test')
+    monkeypatch.setattr(actions.settings, 'smtp_from', 'shop@example.test')
+    monkeypatch.setattr(actions.settings, 'cabinet_url', 'https://cabinet.example.test')
+    pending = AccountAction(user_id=target.id, purpose='password_reset', email=kept,
+                            password_fingerprint=actions.fingerprint(target.email_password_hash),
+                            token_hash=hashlib.sha256(kept.encode()).hexdigest(),
+                            created_at=datetime.utcnow() - timedelta(minutes=5),
+                            expires_at=datetime.utcnow() + timedelta(minutes=20))
+    database.add(pending)
+    await database.commit()
+    lock = actions.owner_lock
+
+    async def detach_before_lock(db, user_id):
+        # The request resolved the address before a concurrent unlink committed.
+        change = replace_primary_email if replace else unlink_retained_login
+        async with AsyncSession(database.bind, expire_on_commit=False) as other:
+            await change(retained_payload(selected, replace=replace), request(), other)
+        return await lock(db, user_id)
+
+    monkeypatch.setattr(actions, 'owner_lock', detach_before_lock)
+    reply = await actions.request_reset(actions.EmailIn(email=removed), request(), Response(), database)
+    missing = await actions.request_reset(actions.EmailIn(email='missing@example.test'), request(), Response(), database)
+    assert reply == missing
+    await database.refresh(pending)
+    assert pending.used_at is None
+    assert await database.scalar(select(func.count()).select_from(AccountAction).where(
+        AccountAction.email == removed, AccountAction.user_id == target.id,
+    )) == 0
+    assert await database.scalar(select(func.count()).select_from(AccountMail)) == 0
+    monkeypatch.setattr(actions, 'owner_lock', lock)
+    owner, action = await actions.consume(database, kept, 'password_reset')
+    assert owner.id == target.id and action.id == pending.id
