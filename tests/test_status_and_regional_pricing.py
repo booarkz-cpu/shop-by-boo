@@ -12,7 +12,7 @@ from starlette.requests import Request
 from app import main as shop
 from app import regional_pricing as rp
 from app import status_page as sp
-from app.models import Notification, SecurityIncidentEvent, StatusSubscriber, User
+from app.models import Notification, PromoCode, SecurityIncidentEvent, StatusSubscriber, User
 from test_subscription_commerce import database  # noqa: F401
 
 NODES_UP = [{"name": "de-1", "country": "DE", "status": "online"}, {"name": "de-2", "country": "DE", "status": "online"},
@@ -146,3 +146,31 @@ async def test_plans_list_shows_the_regional_price(database, monkeypatch):  # no
     assert plans[1]["price"] == 80.0 and plans[2]["price"] == 150.0
     base = {p["id"]: p for p in await shop.plans(db)}
     assert base[1]["price"] == 100.0
+
+@pytest.mark.asyncio
+async def test_promo_preview_matches_catalog_price_and_minimum_for_request_country(database):
+    from app.node_health import _save
+
+    db = database
+    await _save(db, rp.CONFIG_KEY, CFG)
+    db.add_all([
+        PromoCode(code="ZONE10", kind="percent", value=Decimal("10"), enabled=True),
+        PromoCode(code="MIN90", kind="percent", value=Decimal("10"), min_amount=Decimal("90"), enabled=True),
+    ])
+    await db.commit()
+    regional = Request({
+        "type": "http", "method": "GET", "path": "/api/promo/validate",
+        "headers": [(b"cf-ipcountry", b"KZ")], "query_string": b"", "client": ("203.0.113.9", 1),
+    })
+    base = Request({
+        "type": "http", "method": "GET", "path": "/api/promo/validate",
+        "headers": [(b"cf-ipcountry", b"RU")], "query_string": b"", "client": ("203.0.113.9", 1),
+    })
+    regional_plans = {plan["id"]: plan["price"] for plan in await shop.plans(db, regional)}
+    assert regional_plans[1] == 80.0
+    quote = await shop.validate_promo("zone10", 1, regional, db)
+    assert quote == {"code": "ZONE10", "discount": 8.0, "final_price": 72.0}
+    assert (await shop.validate_promo("zone10", 1, base, db))["final_price"] == 90.0
+    with pytest.raises(shop.HTTPException, match="Сумма заказа ниже минимальной"):
+        await shop.validate_promo("min90", 1, regional, db)
+    assert (await shop.validate_promo("min90", 1, base, db))["final_price"] == 90.0
