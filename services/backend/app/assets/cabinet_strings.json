@@ -859,6 +859,10 @@
   "en": "Could not send the message.",
   "uk": "Не вдалося надіслати повідомлення."
  },
+ "Не удалось подтвердить отключение Telegram. Обновите данные.": {
+  "en": "Could not confirm Telegram unlinking. Refresh to check the current status.",
+  "uk": "Не вдалося підтвердити від’єднання Telegram. Оновіть дані."
+ },
  "Не удалось подтвердить отключение VK. Обновите данные.": {
   "en": "Could not confirm VK unlinking. Refresh to check the current status.",
   "uk": "Не вдалося підтвердити від’єднання VK. Оновіть дані."
@@ -1135,6 +1139,10 @@
   "en": "Primary link",
   "uk": "Основний зв’язок"
  },
+ "Основная привязка Telegram отключена.": {
+  "en": "The primary Telegram account was unlinked.",
+  "uk": "Основний обліковий запис Telegram від’єднано."
+ },
  "Основная привязка VK отключена.": {
   "en": "The primary VK account was unlinked.",
   "uk": "Основний обліковий запис VK від’єднано."
@@ -1179,6 +1187,10 @@
   "en": "Rejected",
   "uk": "Відхилено"
  },
+ "Отключаем Telegram…": {
+  "en": "Unlinking Telegram…",
+  "uk": "Від’єднуємо Telegram…"
+ },
  "Отключаем VK…": {
   "en": "Unlinking VK…",
   "uk": "Від’єднуємо VK…"
@@ -1186,6 +1198,10 @@
  "Отключаем Яндекс…": {
   "en": "Unlinking Yandex…",
   "uk": "Від’єднуємо Яндекс…"
+ },
+ "Отключить основную привязку Telegram": {
+  "en": "Unlink primary Telegram account",
+  "uk": "Від’єднати основний обліковий запис Telegram"
  },
  "Отключить основную привязку VK": {
   "en": "Unlink primary VK account",
@@ -1423,6 +1439,10 @@
   "en": "Confirm payment from balance",
   "uk": "Підтвердити оплату з балансу"
  },
+ "Подтвердить отключение Telegram": {
+  "en": "Confirm Telegram unlinking",
+  "uk": "Підтвердити від’єднання Telegram"
+ },
  "Подтвердить отключение VK": {
   "en": "Confirm VK unlinking",
   "uk": "Підтвердити від’єднання VK"
@@ -1482,6 +1502,10 @@
  "Порекомендуете нас другу?": {
   "en": "Would you recommend us to a friend?",
   "uk": "Чи порекомендуєте ви нас другу?"
+ },
+ "После отключения входите в этот аккаунт по подтверждённой почте и паролю.": {
+  "en": "After unlinking, sign in to this account using your verified email and password.",
+  "uk": "Після від’єднання входьте в цей обліковий запис за підтвердженою електронною поштою і паролем."
  },
  "Последние начисления": {
   "en": "Recent commissions",

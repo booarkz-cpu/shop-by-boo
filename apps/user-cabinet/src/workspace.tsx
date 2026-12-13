@@ -388,6 +388,11 @@ const UNLINK_TEXT = {
     pending: "Отключаем Яндекс…", done: "Основная привязка Яндекса отключена.",
     refresh: "Не удалось подтвердить отключение Яндекса. Обновите данные.",
   },
+  telegram: {
+    open: "Отключить основную привязку Telegram", confirm: "Подтвердить отключение Telegram",
+    pending: "Отключаем Telegram…", done: "Основная привязка Telegram отключена.",
+    refresh: "Не удалось подтвердить отключение Telegram. Обновите данные.",
+  },
 } as const;
 type UnlinkProvider = keyof typeof UNLINK_TEXT;
 
@@ -419,7 +424,7 @@ function LoginMethodInventory({inventory, request, onRefresh, onUnlinked}: {
         {primary && <div>{translate(lang, "Основная привязка")}</div>}
         {merged > 0 && <div>{translate(lang, "Сохранено после объединения: {count}").replace("{count}", String(merged))}</div>}
         {!primary && merged === 0 && translate(lang, "Привязок нет")}
-        {revision && (provider === "vk" || provider === "yandex") &&
+        {revision && (provider === "vk" || provider === "yandex" || provider === "telegram") &&
           <PrimaryLoginUnlink key={revision} provider={provider} revision={revision} request={request}
             blocked={active !== null && active !== provider} onOpen={open => setActive(open ? provider : null)}
             onRefresh={onRefresh} onUnlinked={() => {
@@ -442,6 +447,7 @@ function PrimaryLoginUnlink({provider, revision, request, blocked, onOpen, onRef
   const [phase, setPhase] = useState<"ready" | "pending" | "confirmed" | "password" | "refresh">("ready");
   const input = useRef<HTMLInputElement>(null), trigger = useRef<HTMLButtonElement>(null), pending = useRef(false);
   const formId = useId();
+  const guidanceId = provider === "telegram" ? `${formId}-telegram-guidance` : undefined;
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
   function cancel() {
     setOpen(false);
@@ -479,8 +485,10 @@ function PrimaryLoginUnlink({provider, revision, request, blocked, onOpen, onRef
       {translate(lang, copy.open)}
     </button>
     {open && <form id={formId} className="workspace-form" aria-busy={phase === "pending"} onSubmit={submit}>
+      {guidanceId && <p id={guidanceId}>{translate(lang, "После отключения входите в этот аккаунт по подтверждённой почте и паролю.")}</p>}
       <label className="field">{translate(lang, "Текущий пароль")}
         <input ref={input} type="password" autoComplete="current-password" maxLength={128} required
+          aria-describedby={guidanceId}
           value={password} disabled={phase === "pending" || phase === "refresh"} onChange={event => setPassword(event.target.value)}/>
       </label>
       {phase === "password" && <p role="alert">{translate(lang, "Текущий пароль неверен.")}</p>}

@@ -60,7 +60,9 @@ it("hides stale login links on a failed refresh and recovers using the existing 
   expect(fetches).to.equal(3);
 });
 
-for (const [provider, label, name] of [["vk", "VK", "VK"], ["yandex", "Яндекс", "Яндекса"]] as const) {
+for (const [provider, label, name] of [
+  ["vk", "VK", "VK"], ["yandex", "Яндекс", "Яндекса"], ["telegram", "Telegram", "Telegram"],
+] as const) {
   it(`confirms primary ${provider} unlink with the freshly entered password and keeps the merged alias`, async () => {
     const revision = "a".repeat(64);
     let settle!: () => void;
@@ -86,6 +88,10 @@ for (const [provider, label, name] of [["vk", "VK", "VK"], ["yandex", "Янде�
     expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).to.have.lengthOf(0);
     const password = section.getByLabelText("Текущий пароль");
     expect(document.activeElement).to.equal(password);
+    if (provider === "telegram") {
+      const guidance = section.getByText("После отключения входите в этот аккаунт по подтверждённой почте и паролю.");
+      expect(password.getAttribute("aria-describedby")).to.equal(guidance.id);
+    }
     fireEvent.click(section.getByRole("button", {name:"Отмена"}));
     expect(document.activeElement).to.equal(trigger);
 

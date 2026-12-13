@@ -1075,6 +1075,23 @@ Object.assign(UK, {
   "Основная привязка Яндекса отключена.": "Основний обліковий запис Яндекса від’єднано."
 });
 
+Object.assign(EN, {
+  "Отключить основную привязку Telegram": "Unlink primary Telegram account",
+  "Не удалось подтвердить отключение Telegram. Обновите данные.": "Could not confirm Telegram unlinking. Refresh to check the current status.",
+  "Отключаем Telegram…": "Unlinking Telegram…",
+  "Подтвердить отключение Telegram": "Confirm Telegram unlinking",
+  "Основная привязка Telegram отключена.": "The primary Telegram account was unlinked.",
+  "После отключения входите в этот аккаунт по подтверждённой почте и паролю.": "After unlinking, sign in to this account using your verified email and password."
+});
+Object.assign(UK, {
+  "Отключить основную привязку Telegram": "Від’єднати основний обліковий запис Telegram",
+  "Не удалось подтвердить отключение Telegram. Обновите данные.": "Не вдалося підтвердити від’єднання Telegram. Оновіть дані.",
+  "Отключаем Telegram…": "Від’єднуємо Telegram…",
+  "Подтвердить отключение Telegram": "Підтвердити від’єднання Telegram",
+  "Основная привязка Telegram отключена.": "Основний обліковий запис Telegram від’єднано.",
+  "После отключения входите в этот аккаунт по подтверждённой почте и паролю.": "Після від’єднання входьте в цей обліковий запис за підтвердженою електронною поштою і паролем."
+});
+
 const TABLES: Record<Exclude<Lang, "ru">, Record<string, string>> = {en: EN, uk: UK};
 
 // BACKLOG A4 (v28.88.0): the owner's versions of the texts, from «Личный кабинет → Тексты кабинета» in the admin panel.
