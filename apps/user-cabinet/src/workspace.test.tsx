@@ -60,51 +60,54 @@ it("hides stale login links on a failed refresh and recovers using the existing 
   expect(fetches).to.equal(3);
 });
 
-it("confirms primary VK unlink with the freshly entered password and keeps the merged alias", async () => {
-  const revision = "a".repeat(64);
-  let settle!: () => void;
-  const pending = new Promise<void>(resolve => { settle = resolve; });
-  let unlinked = false;
-  const request = fn(async (path: string, options?: RequestInit) => {
-    if (options?.method === "POST") {
-      expect(path).to.equal("/api/me/security/login-methods/vk/unlink");
-      expect(JSON.parse(String(options.body))).to.deep.equal({revision, password:"current-password"});
-      await pending;
-      unlinked = true;
-      return {ok:true};
-    }
-    if (path === "/api/me/security-center") return {login_methods: {...signInLinks, vk: unlinked
-      ? {primary_linked:false, merged_links:2}
-      : {...signInLinks.vk, unlink_revision:revision}}};
-    return [];
-  });
-  render(<Workspace {...base} kind="security" request={request}/>);
-  const section = within(await screen.findByRole("region", {name:"Способы входа"}));
-  const trigger = section.getByRole("button", {name:"Отключить основную привязку VK"});
-  fireEvent.click(trigger);
-  expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).to.have.lengthOf(0);
-  const password = section.getByLabelText("Текущий пароль");
-  expect(document.activeElement).to.equal(password);
-  fireEvent.click(section.getByRole("button", {name:"Отмена"}));
-  expect(document.activeElement).to.equal(trigger);
+for (const [provider, label, name] of [["vk", "VK", "VK"], ["yandex", "Яндекс", "Яндекса"]] as const) {
+  it(`confirms primary ${provider} unlink with the freshly entered password and keeps the merged alias`, async () => {
+    const revision = "a".repeat(64);
+    let settle!: () => void;
+    const pending = new Promise<void>(resolve => { settle = resolve; });
+    let unlinked = false;
+    const request = fn(async (path: string, options?: RequestInit) => {
+      if (options?.method === "POST") {
+        expect(path).to.equal(`/api/me/security/login-methods/${provider}/unlink`);
+        expect(JSON.parse(String(options.body))).to.deep.equal({revision, password:"current-password"});
+        await pending;
+        unlinked = true;
+        return {ok:true};
+      }
+      if (path === "/api/me/security-center") return {login_methods: {...signInLinks, vk: {primary_linked:false, merged_links:0}, [provider]: unlinked
+        ? {primary_linked:false, merged_links:2}
+        : {primary_linked:true, merged_links:2, unlink_revision:revision}}};
+      return [];
+    });
+    render(<Workspace {...base} kind="security" request={request}/>);
+    const section = within(await screen.findByRole("region", {name:"Способы входа"}));
+    const trigger = section.getByRole("button", {name:`Отключить основную привязку ${name}`});
+    fireEvent.click(trigger);
+    expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).to.have.lengthOf(0);
+    const password = section.getByLabelText("Текущий пароль");
+    expect(document.activeElement).to.equal(password);
+    fireEvent.click(section.getByRole("button", {name:"Отмена"}));
+    expect(document.activeElement).to.equal(trigger);
 
-  fireEvent.click(trigger);
-  fireEvent.change(section.getByLabelText("Текущий пароль"), {target:{value:"current-password"}});
-  const form = section.getByRole("button", {name:"Подтвердить отключение VK"}).closest("form")!;
-  try {
-    fireEvent.submit(form);
-    fireEvent.submit(form);
-    expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).to.have.lengthOf(1);
-    expect(section.getByRole("button", {name:"Отключаем VK…"}).hasAttribute("disabled")).to.equal(true);
-  } finally {
-    settle();
-  }
-  await screen.findByText("Основная привязка VK отключена.");
-  await waitFor(() => expect(section.getAllByText("Основная привязка")).to.have.lengthOf(1));
-  expect(section.getByText("Сохранено после объединения: 2")).to.exist;
-  expect(section.queryByRole("button", {name:"Отключить основную привязку VK"})).to.be.null;
-  expect(document.activeElement).to.equal(section.getByRole("heading", {name:"Способы входа"}));
-});
+    fireEvent.click(trigger);
+    fireEvent.change(section.getByLabelText("Текущий пароль"), {target:{value:"current-password"}});
+    const form = section.getByRole("button", {name:`Подтвердить отключение ${name}`}).closest("form")!;
+    try {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+      expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).to.have.lengthOf(1);
+      expect(section.getByRole("button", {name:`Отключаем ${label}…`}).hasAttribute("disabled")).to.equal(true);
+    } finally {
+      settle();
+    }
+    await screen.findByText(`Основная привязка ${name} отключена.`);
+    await waitFor(() => expect(section.getAllByText("Основная привязка")).to.have.lengthOf(1));
+    const row = section.getByText(label).closest<HTMLElement>(".workspace-record")!;
+    expect(within(row).getByText("Сохранено после объединения: 2")).to.exist;
+    expect(section.queryByRole("button", {name:`Отключить основную привязку ${name}`})).to.be.null;
+    expect(document.activeElement).to.equal(section.getByRole("heading", {name:"Способы входа"}));
+  });
+}
 
 for (const [locale, open, confirmLabel, success] of [
   ["ru", "Отключить основную привязку Яндекса", "Подтвердить отключение Яндекса", "Основная привязка Яндекса отключена."],
