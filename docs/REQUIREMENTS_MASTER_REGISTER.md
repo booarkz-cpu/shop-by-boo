@@ -1646,8 +1646,8 @@
 ### REQ-SHOP-0009 — `PARTIAL`
 
 - Источник: Часть I → User Cabinet Telegram → Features (строка 694). Продукт: Магазин.
-- Доказательство: `services/backend/app/customer_api.py`; `services/backend/app/account_sync.py`; `tests/test_account_sync.py`; `tests/test_multiple_subscriptions.py`; `tests/test_subscription_portal.py`; `services/backend/app/smart_cart.py`; `tests/test_reconciliation.py`; `apps/user-cabinet/src/insights.tsx`; `apps/user-cabinet/src/workspace.tsx`; `apps/user-cabinet/src/cabinet-texts.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`.
-- Примечание: Кабинет даёт вход, профиль, устройства, покупку, продление, подписку, QR, поддержку, уведомления и историю платежей. На стенде SQLite и PostgreSQL проверены сохранённая цена и восстановление результата списания. В Chromium на тестовых ответах проверены раздельные статусы оплаты и выдачи VPN, переход к точной строке истории после перезагрузки и отсутствие повторной оплаты. Ещё нужны сверка всех экранов и сквозное подтверждение выдачи доступа через действующие интеграции.
+- Доказательство: `services/backend/app/customer_api.py`; `services/backend/app/account_sync.py`; `tests/test_account_sync.py`; `tests/test_multiple_subscriptions.py`; `tests/test_subscription_portal.py`; `services/backend/app/smart_cart.py`; `tests/test_reconciliation.py`; `apps/user-cabinet/src/insights.tsx`; `apps/user-cabinet/src/workspace.tsx`; `apps/user-cabinet/src/cabinet-texts.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/main.tsx`; `services/backend/app/payment_platform_api.py`.
+- Примечание: Кабинет даёт вход, профиль, устройства, покупку, продление, подписку, QR, поддержку, уведомления и историю платежей. На стенде SQLite и PostgreSQL проверены сохранённая цена и восстановление результата списания. В Chromium на тестовых ответах проверены раздельные статусы оплаты и выдачи VPN, переход к точной строке истории после перезагрузки и отсутствие повторной оплаты. После обрыва запроса кабинет повторно загружает историю, сохраняет чеки и возвращает фокус на выбранную строку. На стенде Chromium с PostgreSQL проверено скачивание PDF для самой ранней из 51 тестовой покупки после обрыва, без запроса повторной оплаты. Ещё нужны сверка всех экранов и сквозное подтверждение выдачи доступа через действующие интеграции.
 
 > Регистрация; вход; профиль; устройства; покупка; продление; подписка; срок; тариф; трафик; конфигурация; QR; инструкции; поддержка; уведомления; история платежей.
 
@@ -1669,8 +1669,8 @@
 ### REQ-SHOP-0012 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.1. Жизненный цикл пользователя (строка 2197). Продукт: Магазин.
-- Доказательство: `services/backend/app/models.py`; `services/backend/app/account_merge.py`; `tests/test_account_merge.py`; `docs/architecture/CONTEXT_MAP.md`.
-- Примечание: Учётная запись, способы входа, устройства, подписки, заказы, платежи и обращения связаны с одним клиентом. Отдельных сущностей счёта (invoice) и настроек уведомлений по единому образцу нет.
+- Доказательство: `services/backend/app/models.py`; `services/backend/app/account_merge.py`; `tests/test_account_merge.py`; `docs/architecture/CONTEXT_MAP.md`; `services/backend/app/payment_platform_api.py`; `tests/test_reconciliation.py`.
+- Примечание: Платежи, заказы, подписки, способы входа, устройства и обращения связаны с учётной записью. Квитанция PaymentInvoice связана с платежом по уникальному payment_id. Проверены доступ владельца, отказ для чужой и неоплаченной покупки и единый номер квитанции у трёх параллельных загрузок в PostgreSQL. После объединения аккаунтов та же квитанция доступна целевой учётной записи, а исходная больше не может её скачать. Проверено на SQLite и PostgreSQL. Остаётся сверить единую модель настроек уведомлений.
 
 > - Единая модель account, profile, credentials, linked identities, devices, subscriptions, orders, payments, invoices, support tickets и notification preferences.
 

@@ -327,3 +327,35 @@ async def test_parallel_confirmation_commits_once_on_postgres(database, monkeypa
     database.expire_all()
     assert await database.scalar(select(func.count()).select_from(AccountMergeOperation)) == 1
     assert (await database.get(User, source_id)).merged_into_user_id == target_id
+
+
+@pytest.mark.asyncio
+async def test_merge_transfers_existing_invoice_without_issuing_another(database, monkeypatch):
+    from app.customer_api import billing_center
+    from app.payment_platform_api import payment_invoice
+
+    target, source, current, code = await prepare_accounts(database, monkeypatch)
+    target_id, source_id = target.id, source.id
+    payment_id = await database.scalar(select(Payment.id).where(Payment.order_id == 'source-order'))
+
+    with pytest.raises(HTTPException) as before:
+        await payment_invoice(payment_id, request(), database)
+    assert before.value.status_code == 404
+    current['id'] = source_id
+    original = await payment_invoice(payment_id, request(), database)
+    original_id = await database.scalar(select(shop.PaymentInvoice.id))
+
+    current['id'] = target_id
+    payload = merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True)
+    await merge.confirm_merge(payload, request('merge-with-invoice'), Response(), database)
+    database.expire_all()
+    history = await billing_center(request(), database, payment_id=payment_id)
+    assert [row['id'] for row in history['payments']] == [payment_id]
+    transferred = await payment_invoice(payment_id, request(), database)
+    assert transferred.headers['content-disposition'] == original.headers['content-disposition']
+    assert (await database.scalars(select(shop.PaymentInvoice.id))).all() == [original_id]
+
+    current['id'] = source_id
+    with pytest.raises(HTTPException) as after:
+        await payment_invoice(payment_id, request(), database)
+    assert after.value.status_code == 404
