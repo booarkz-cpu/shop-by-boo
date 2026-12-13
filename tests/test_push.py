@@ -8,7 +8,7 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
 from sqlalchemy import select
 
 from app import push
@@ -364,7 +364,9 @@ async def test_account_push_preference_preserves_devices_and_skips_muted_history
     retired_token = "retired-token-" + "x" * 24
     retired = (await register(database, token=retired_token))["device"]["id"]
     await push.unregister_device(push.TokenIn(token=retired_token), None, database)
-    assert (await push.get_preferences(None, database)).enabled is True
+    response = Response()
+    assert (await push.get_preferences(None, response, database)).enabled is True
+    assert response.headers["Cache-Control"] == "private, no-store"
     before_pause = await notify(database)
     assert await push.fanout(database) == 1
 
@@ -373,12 +375,12 @@ async def test_account_push_preference_preserves_devices_and_skips_muted_history
         await push.test_push(None, database)
     assert blocked.value.status_code == 409
     muted = await notify(database)
-    assert (await push.get_preferences(None, database)).enabled is False
+    assert (await push.get_preferences(None, Response(), database)).enabled is False
     assert [row["id"] for row in (await push.list_devices(None, database))["items"]] == [owner_device]
 
     await sessions(2)
     await register(database, token="other-token-" + "y" * 24)
-    assert (await push.get_preferences(None, database)).enabled is True
+    assert (await push.get_preferences(None, Response(), database)).enabled is True
     other = await notify(database, user_id=2)
     assert await push.fanout(database) == 1
     assert await push.deliver_due(database) == {"skipped": 1, "sent": 1}

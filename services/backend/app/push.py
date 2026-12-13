@@ -526,8 +526,9 @@ def _public(device: PushDevice, session_id: int | None) -> dict:
 
 
 @router.get("/api/me/push/preferences", response_model=PushPreferences)
-async def get_preferences(request: Request, db: AsyncSession = Depends(get_db)):
+async def get_preferences(request: Request, response: Response, db: AsyncSession = Depends(get_db)):
     user, _ = await _session(request, db)
+    response.headers["Cache-Control"] = "private, no-store"
     return PushPreferences(enabled=user.push_enabled)
 
 

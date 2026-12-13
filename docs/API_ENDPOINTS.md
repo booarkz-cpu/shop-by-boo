@@ -1,6 +1,6 @@
 # Каталог API — v29.4.0 / API v21.5.1
 
-Сгенерирован из OpenAPI текущих исходников. Миграция: `0095_incident_workflow`.
+Сгенерирован из OpenAPI текущих исходников. Миграция: `0096_account_push_preferences`.
 Авторизация, права, CSRF и принадлежность записей проверяются сервером; схема маршрута не заменяет права роли.
 Сценарии: [руководство](ru/WORKSPACE_USER_GUIDE.md), [рефералы](ru/REFERRALS_CURRENT.md), [HTTP API](API_REFERENCE_RU.md).
 
@@ -787,6 +787,8 @@ production gate остаётся закрытым без полного applicat
 | `DELETE` | `/api/me/cart` | Delete Cart | сессия клиента |
 | `GET` | `/api/me/cart` | Get Cart | сессия клиента |
 | `POST` | `/api/me/cart` | Put Cart | сессия клиента |
+| `POST` | `/api/me/cart/confirm-price` | Confirm Cart Price | сессия клиента |
+| `GET` | `/api/me/cart/receipt` | Get Cart Receipt | сессия клиента |
 | `GET` | `/api/me/channels` | My Channels | сессия клиента |
 | `GET` | `/api/me/company` | My Company | сессия клиента |
 | `POST` | `/api/me/company/invite` | Rotate Invite | сессия клиента |
@@ -862,6 +864,8 @@ production gate остаётся закрытым без полного applicat
 | `POST` | `/api/me/push/devices` | Register Device | сессия клиента |
 | `POST` | `/api/me/push/devices/unregister` | Unregister Device | сессия клиента |
 | `DELETE` | `/api/me/push/devices/{device_id}` | Delete Device | сессия клиента |
+| `GET` | `/api/me/push/preferences` | Get Preferences | сессия клиента |
+| `PUT` | `/api/me/push/preferences` | Set Preferences | сессия клиента |
 | `POST` | `/api/me/push/test` | Test Push | сессия клиента |
 | `GET` | `/api/me/receipts` | My Receipts | сессия клиента |
 | `GET` | `/api/me/recommended-server` | Recommended | сессия клиента |
