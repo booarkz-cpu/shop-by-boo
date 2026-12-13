@@ -2,6 +2,7 @@
 moderation, required channels, panel guard, error log, activity, smart cart, grace access, gift batches, ad conversions,
 referral contests, e-mail templates, guest purchase, daily plans, auto-replies, connection quality, churn, upsell,
 P&L, reseller orders, mobile admin cards."""
+import asyncio
 import json
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -566,4 +567,50 @@ async def test_cart_price_review_requires_current_amount_and_debits_only_once(en
     assert replay.value.status_code == 409
     ledger = (await db.scalars(select(FinancialLedger))).all()
     assert [(row.payment_id, row.amount) for row in ledger] == [(result["payment_id"], Decimal("150.00"))]
+    fulfill.assert_awaited_once()
+
+@pytest.mark.asyncio
+async def test_parallel_cart_price_confirmations_share_one_debit(env, monkeypatch):
+    from app import smart_cart
+
+    db = env.db
+    if db.bind.dialect.name != "postgresql":
+        pytest.skip("Requires PostgreSQL row locking")
+    owner = await db.get(User, 1)
+    plan = await db.get(Plan, 1)
+    owner.wallet_balance = Decimal("40.00")
+    await db.commit()
+    await smart_cart.put_cart({"plan_id": 1}, req(), db)
+    owner.wallet_balance = Decimal("180.00")
+    plan.price = Decimal("125.00")
+    await db.commit()
+    assert await smart_cart.buy_cart(db, 1) is None
+    review = (await smart_cart.get_cart(req(), db))["cart"]["price_review"]
+    confirmation = smart_cart.CartConfirmation(amount=review["amount"], revision=review["revision"])
+    settled, release = asyncio.Event(), asyncio.Event()
+
+    async def hold_fulfillment(*args, **kwargs):
+        settled.set()
+        await release.wait()
+
+    fulfill = AsyncMock(side_effect=hold_fulfillment)
+    monkeypatch.setattr(shop, "fulfill", fulfill)
+
+    async def confirm():
+        async with AsyncSession(db.bind, expire_on_commit=False) as session:
+            return await smart_cart.confirm_cart_price(confirmation, req(), session)
+
+    first = asyncio.create_task(confirm())
+    try:
+        await asyncio.wait_for(settled.wait(), timeout=10)
+        replay = await asyncio.wait_for(confirm(), timeout=10)
+    finally:
+        release.set()
+        original = await asyncio.wait_for(first, timeout=10)
+    assert original["payment_id"] == replay["payment_id"]
+    assert (await db.get(User, 1, populate_existing=True)).wallet_balance == Decimal("55.00")
+    ledger = (await db.scalars(select(FinancialLedger))).all()
+    assert [(row.payment_id, row.amount) for row in ledger] == [(original["payment_id"], Decimal("125.00"))]
+    assert (await smart_cart.get_cart(req(), db))["cart"] is None
+    assert len(env.sent) == 1
     fulfill.assert_awaited_once()
