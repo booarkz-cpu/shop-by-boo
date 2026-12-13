@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app import main as shop
-from app.models import FinancialLedger, Payment, Plan, ShopCart, Subscription, User
+from app.models import FinancialLedger, Notification, Payment, Plan, ShopCart, Subscription, User
 from test_subscription_commerce import database  # noqa: F401
 
 ADMIN = SimpleNamespace(email="owner@corgi.test")
@@ -42,6 +42,41 @@ def env(database, monkeypatch):  # noqa: F811
     monkeypatch.setattr(shop, "notify_user_telegram", notify)
     monkeypatch.setattr(dbmod, "SessionLocal", lambda: AsyncSession(database.bind, expire_on_commit=False))
     return SimpleNamespace(db=database, sent=sent)
+
+
+@pytest.mark.asyncio
+async def test_notification_read_retry_keeps_first_read_time_and_is_scoped_to_owner(env, monkeypatch):
+    from app.notifications_status_api import my_notifications, read_notification
+
+    db = env.db
+    mine = Notification(user_id=1, title="Reply", body="A test reply", kind="support", dedupe_key="read:1")
+    other = Notification(user_id=2, title="Reply", body="Another test reply", kind="support", dedupe_key="read:2")
+    db.add_all([mine, other])
+    await db.commit()
+    mine_id, other_id = mine.id, other.id
+
+    class FirstRead(datetime):
+        @classmethod
+        def utcnow(cls):
+            return NOW
+
+    class RetryRead(datetime):
+        @classmethod
+        def utcnow(cls):
+            return NOW + timedelta(minutes=5)
+
+    assert [item["id"] for item in await my_notifications(req(), unread_only=True, db=db)] == [mine_id]
+    monkeypatch.setattr(shop, "datetime", FirstRead)
+    assert await read_notification(mine_id, req(), db) == {"ok": True}
+    monkeypatch.setattr(shop, "datetime", RetryRead)
+    async with AsyncSession(db.bind, expire_on_commit=False) as retry:
+        assert await read_notification(mine_id, req(), retry) == {"ok": True}
+        assert (await retry.get(Notification, mine_id)).read_at == NOW
+        assert await my_notifications(req(), unread_only=True, db=retry) == []
+        with pytest.raises(HTTPException) as unavailable:
+            await read_notification(other_id, req(), retry)
+        assert unavailable.value.status_code == 404
+        assert (await retry.get(Notification, other_id)).read_at is None
 
 
 # ------------------------------------------------------------------ moderation

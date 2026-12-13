@@ -6,6 +6,7 @@ from .db import get_db
 from .security import require_permission
 from fastapi import Depends
 from fastapi import Request
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import main as shop
@@ -21,10 +22,19 @@ async def my_notifications(request:Request, unread_only:bool=False, db:AsyncSess
 
 @shop.app.post("/api/me/notifications/{notification_id}/read")
 async def read_notification(notification_id:int,request:Request,db:AsyncSession=Depends(get_db)):
-    user=await shop.user_from_token(request,db)
-    row=(await db.execute(shop.select(shop.Notification).where(shop.Notification.id==notification_id,shop.Notification.user_id==user.id).with_for_update())).scalar_one_or_none()
-    if not row: raise shop.HTTPException(404,"Уведомление не найдено")
-    row.read_at=shop.datetime.utcnow(); await db.commit(); return {"ok":True}
+    user = await shop.user_from_token(request, db)
+    notification = shop.Notification
+    owned = (notification.id == notification_id, notification.user_id == user.id)
+    first_read = await db.scalar(
+        update(notification)
+        .where(*owned, notification.read_at.is_(None))
+        .values(read_at=shop.datetime.utcnow())
+        .returning(notification.id)
+    )
+    if first_read is None and await db.scalar(shop.select(notification.id).where(*owned)) is None:
+        raise shop.HTTPException(404, "Уведомление не найдено")
+    await db.commit()
+    return {"ok": True}
 
 @shop.app.get("/api/public/status")
 async def public_status(db:AsyncSession=Depends(get_db)):
