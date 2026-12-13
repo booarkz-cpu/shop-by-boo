@@ -109,3 +109,39 @@ it("localizes asynchronously loaded support ratings, their accessible names and 
     expect(host.querySelector('[role="status"]')?.textContent).to.equal("Дякуємо за оцінку!");
   } finally { await act(async () => { root.unmount(); }); }
 });
+
+it("announces checkout promo errors in the selected cabinet language", async () => {
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  localStorage.setItem("rw_lang", "en");
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const errors = [
+    "Срок действия промокода истёк",
+    "Лимит промокода для этого клиента исчерпан",
+    "Сумма заказа ниже минимальной для этого промокода",
+  ];
+  function CheckoutErrors() {
+    const {lang, setLang} = useLang();
+    return <DomLocalizer>
+      <button onClick={() => setLang(lang === "en" ? "uk" : "ru")}>Switch</button>
+      {errors.map(error => <div key={error} role="alert">{error}</div>)}
+    </DomLocalizer>;
+  }
+  const visibleErrors = () => [...host.querySelectorAll('[role="alert"]')].map(alert => alert.textContent);
+  try {
+    await act(async () => { root.render(<LangProvider><CheckoutErrors /></LangProvider>); });
+    expect(visibleErrors()).to.deep.equal([
+      "This promo code has expired.",
+      "This account has reached the promo code usage limit.",
+      "The order total is below the minimum for this promo code.",
+    ]);
+    await act(async () => { host.querySelector("button")!.click(); });
+    expect(visibleErrors()).to.deep.equal([
+      "Строк дії промокоду минув.",
+      "Цей обліковий запис вичерпав ліміт використання промокоду.",
+      "Сума замовлення менша за мінімальну для цього промокоду.",
+    ]);
+    await act(async () => { host.querySelector("button")!.click(); });
+    expect(visibleErrors()).to.deep.equal(errors);
+  } finally { await act(async () => { root.unmount(); }); }
+}
