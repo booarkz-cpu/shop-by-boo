@@ -6,6 +6,7 @@ import json
 from datetime import datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import httpx
 import pytest
@@ -15,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app import main as shop
-from app.models import Payment, Plan, Subscription, User
+from app.models import FinancialLedger, Payment, Plan, Subscription, User
 from test_subscription_commerce import database  # noqa: F401
 
 ADMIN = SimpleNamespace(email="owner@corgi.test")
@@ -182,7 +183,8 @@ async def test_smart_cart_buys_after_topup(env, monkeypatch):
     await db.commit()
     bought = []
 
-    async def spend(session, user, payload, key):
+    async def spend(session, user, payload, key, *, max_amount):
+        assert max_amount == Decimal("100.00")
         bought.append((user.id, payload, key))
         user.wallet_balance -= Decimal("100")
         return {"ok": True, "payment_id": 99}
@@ -481,3 +483,37 @@ async def test_postback_addresses_must_be_public(env):
             await ap.put_postbacks(ap.PostbacksIn(enabled=True, urls={"purchase": url}), env.db, ADMIN)
         assert refused.value.status_code == 400 and "публичный" in refused.value.detail
 
+@pytest.mark.asyncio
+async def test_smart_cart_waits_when_current_price_exceeds_saved_amount(env, monkeypatch):
+    from app import smart_cart
+
+    db = env.db
+    owner = await db.get(User, 1)
+    plan = await db.get(Plan, 1)
+    owner.wallet_balance = Decimal("40.00")
+    await db.commit()
+    assert await smart_cart.put_cart({"plan_id": 1}, req(), db) == {
+        "bought": False, "topup": "60.00", "amount": "100.00",
+    }
+
+    fulfill = AsyncMock()
+    monkeypatch.setattr(shop, "fulfill", fulfill)
+    owner.wallet_balance = Decimal("180.00")
+    plan.price = Decimal("125.00")
+    await db.commit()
+    assert await smart_cart.buy_cart(db, 1) is None
+    assert (await db.get(User, 1)).wallet_balance == Decimal("180.00")
+    assert (await db.scalars(select(Payment.id))).all() == []
+    assert (await db.scalars(select(FinancialLedger.id))).all() == []
+    assert (await smart_cart.get_cart(req(), db))["cart"]["amount"] == "100.00"
+    fulfill.assert_not_awaited()
+
+    plan.price = Decimal("90.00")
+    await db.commit()
+    result = await smart_cart.buy_cart(db, 1)
+    assert result is not None
+    assert (await db.get(Payment, result["payment_id"])).amount == Decimal("90.00")
+    assert (await db.get(User, 1)).wallet_balance == Decimal("90.00")
+    assert (await smart_cart.get_cart(req(), db))["cart"] is None
+    assert await smart_cart.buy_cart(db, 1) is None
+    fulfill.assert_awaited_once()

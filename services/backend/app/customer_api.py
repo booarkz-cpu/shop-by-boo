@@ -136,7 +136,8 @@ async def wallet_spend(payload:dict, request:shop.Request, db:shop.AsyncSession=
 
 
 async def spend_from_wallet(
-    db: shop.AsyncSession, user: shop.User, payload: dict, idem: str | None, *, request: shop.Request | None = None,
+    db: shop.AsyncSession, user: shop.User, payload: dict, idem: str | None, *,
+    request: shop.Request | None = None, max_amount: shop.Decimal | None = None,
 ):
     """A purchase paid from the wallet; also used by the smart cart and daily plans (the same checks and ledger)."""
     from .platform_api import reject_restricted
@@ -213,6 +214,8 @@ async def spend_from_wallet(
     final_amount=shop._money(base_amount-discount_amount)
     bonus_days=int(shop.Decimal(str(promo.value))) if promo is not None and promo.kind=="days" else (int(shop.Decimal(str(promotion.value))) if promotion is not None and promotion.kind=="days" else 0)
     if final_amount <= 0: raise shop.HTTPException(400,"Amount must be positive")
+    if max_amount is not None and final_amount > max_amount:
+        raise shop.HTTPException(409, "Цена покупки изменилась. Подтвердите её заново.")
     lock,token=await shop._acquire_user_fulfillment_lock(user.id,ttl=900)
     try:
         user=(await db.execute(shop.select(shop.User).where(shop.User.id==user.id).execution_options(populate_existing=True).with_for_update())).scalar_one()

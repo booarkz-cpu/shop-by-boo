@@ -3,7 +3,8 @@
 When a purchase from the wallet lacks money, the cabinet, Mini App, bot and apps offer «Пополнить и купить»: the
 purchase is put in the cart (``POST /api/me/cart`` — the same body as ``/api/me/wallet/spend``) and the customer tops
 up the difference. When the top-up lands, the cart is bought from the wallet by itself (same checks, ledger and
-idempotency as a manual purchase) and the customer gets a message. A cart lives 24 hours; one per customer.
+idempotency as a manual purchase) and the customer gets a message. The saved cart amount caps the automatic debit.
+A cart lives 24 hours; one per customer.
 """
 from __future__ import annotations
 
@@ -46,12 +47,13 @@ async def buy_cart(db: AsyncSession, user_id: int, now: datetime | None = None) 
         await db.commit()
         return None
     user = await db.get(User, user_id)
-    if not user or Decimal(str(user.wallet_balance or 0)) < Decimal(str(cart.amount)):
+    saved_amount = Decimal(str(cart.amount))
+    if not user or Decimal(str(user.wallet_balance or 0)) < saved_amount:
         return None
     key = f"cart-{user_id}-{int(cart.created_at.timestamp())}"
     payload = dict(cart.payload)
     try:
-        result = await spend_from_wallet(db, user, payload, key)
+        result = await spend_from_wallet(db, user, payload, key, max_amount=saved_amount)
     except HTTPException as exc:
         logger.info("cart of %s not bought: %s", user_id, exc.detail)
         return None
