@@ -35,11 +35,35 @@ async def billing_center(
 
 @shop.app.get("/api/me/security-center")
 async def security_center(request:shop.Request,db:shop.AsyncSession=shop.Depends(shop.get_db)):
+    from .models import AccountMergeAlias
+
     user=await shop.user_from_token(request,db)
     devices=(await db.execute(shop.select(shop.UserDevice).where(shop.UserDevice.user_id==user.id).order_by(shop.UserDevice.last_seen_at.desc().nullslast()))).scalars().all()
     events=(await db.execute(shop.select(shop.AuditLog).where(shop.AuditLog.actor==f"user:{user.id}").order_by(shop.AuditLog.id.desc()).limit(20))).scalars().all()
     sessions=(await db.execute(shop.select(shop.UserSession).where(shop.UserSession.user_id==user.id).order_by(shop.UserSession.id.desc()).limit(20))).scalars().all()
-    return {"user_id":user.id,"sessions":[{"id":x.id,"ip":x.ip,"user_agent":x.user_agent,"created_at":x.created_at,"last_seen_at":x.last_seen_at,"expires_at":x.expires_at,"revoked_at":x.revoked_at} for x in sessions],"devices":[{"id":d.id,"name":d.name,"platform":d.platform,"last_ip":d.last_ip,"last_seen_at":d.last_seen_at,"status":d.status,"revoked_at":d.revoked_at} for d in devices],"events":[{"action":e.action,"target":e.target,"created_at":e.created_at} for e in events]}
+    identity_columns = {
+        "email": AccountMergeAlias.email,
+        "vk": AccountMergeAlias.vk_id,
+        "yandex": AccountMergeAlias.yandex_id,
+        "telegram": AccountMergeAlias.telegram_id,
+    }
+    counts = (await db.execute(
+        shop.select(*(shop.func.count(column).label(provider) for provider, column in identity_columns.items()))
+        .where(AccountMergeAlias.target_user_id == user.id)
+    )).mappings().one()
+    login_methods = {
+        provider: {"primary_linked": getattr(user, column.key) is not None, "merged_links": counts[provider]}
+        for provider, column in identity_columns.items()
+    }
+    return {
+        "user_id": user.id,
+        "sessions": [{"id": x.id, "ip": x.ip, "user_agent": x.user_agent, "created_at": x.created_at,
+                      "last_seen_at": x.last_seen_at, "expires_at": x.expires_at, "revoked_at": x.revoked_at} for x in sessions],
+        "devices": [{"id": d.id, "name": d.name, "platform": d.platform, "last_ip": d.last_ip,
+                     "last_seen_at": d.last_seen_at, "status": d.status, "revoked_at": d.revoked_at} for d in devices],
+        "events": [{"action": e.action, "target": e.target, "created_at": e.created_at} for e in events],
+        "login_methods": login_methods,
+    }
 
 @shop.app.post("/api/me/subscription/lifecycle")
 async def subscription_lifecycle(payload:shop.SubscriptionActionIn,request:shop.Request,db:shop.AsyncSession=shop.Depends(shop.get_db)):
