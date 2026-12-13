@@ -27,7 +27,10 @@ def passing_ids(commit):
         if not isinstance(record, dict) or record.get("status") not in STATUSES:
             raise ValueError(f"Invalid status for {identity} at {commit}")
         if record["status"] == "PASS":
-            if not isinstance(record.get("evidence"), list) or not record["evidence"]:
+            evidence = record.get("evidence")
+            if not isinstance(evidence, list) or not evidence or any(
+                not isinstance(reference, str) or not reference.strip() for reference in evidence
+            ):
                 raise ValueError(f"PASS without evidence for {identity} at {commit}")
             passed.add(identity)
     return passed
@@ -67,16 +70,18 @@ def inventory(commit):
             continue
         declared[identity] = record["evidence"]
         for reference in record["evidence"]:
-            path, _, selector = reference.partition("::")
+            path, separator, selector = reference.partition("::")
             if paths.get(path) not in {"tree", "blob"}:
                 raise ValueError(f"{identity}: missing evidence {reference} at {commit}")
             url = f"https://github.com/booarkz-cpu/shop-by-boo/{paths[path]}/{commit}/{quote(path)}"
-            if selector:
+            if separator:
+                if not selector.strip() or paths[path] != "blob":
+                    raise ValueError(f"{identity}: invalid selector {reference} at {commit}")
                 lines = git("show", f"{commit}:{path}").splitlines()
                 number = next((i for i, line in enumerate(lines, 1)
                                if re.match(rf"^(?:async )?def {re.escape(selector)}\(", line)), None)
                 if number is None:
-                    raise ValueError(f"{identity}: missing selector {reference}")
+                    raise ValueError(f"{identity}: missing selector {reference} at {commit}")
                 url += f"#L{number}"
             links[reference] = url
     return {"product_verification": False, "declared_pass": declared, "evidence_urls": links,
@@ -103,8 +108,12 @@ def main():
                     raise ValueError(f"{THRESHOLD} new PASS reached: prepare the next distribution before merging")
             elif tag != args.published_tag:
                 raise ValueError(f"Distribution version changed before {THRESHOLD} new PASS")
-        if args.inventory:
-            report.update(inventory(report["candidate_commit"]))
+        # The compact CI and publisher checks must validate the same committed evidence
+        # as the downloadable inventory, even when its full contents are not printed.
+        if args.inventory or args.require_five or args.check_version:
+            evidence = inventory(report["candidate_commit"])
+            if args.inventory:
+                report.update(evidence)
     except (ValueError, TypeError, KeyError, OSError, subprocess.CalledProcessError) as exc:
         print(f"Release cadence check failed: {exc}", file=sys.stderr)
         return 1

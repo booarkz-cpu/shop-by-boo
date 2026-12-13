@@ -187,3 +187,28 @@ def test_release_version_required_at_five_gains(history):
     assert check("v1.0.0") == 1
     assert check("v0.9.0") == 1
     assert check("v1.1.0") == 0
+
+
+@pytest.mark.parametrize("flag", ["--require-five", "--check-version"])
+@pytest.mark.parametrize("proof", [
+    "local-only.md", "docs/requirements/register.json::unknown_test", "   ", None,
+    "docs/requirements/register.json::", "docs/requirements::test",
+])
+def test_five_gains_must_have_resolvable_evidence_in_candidate(history, flag, proof):
+    repo, _ = history
+    snapshot(repo, range(1, 8))
+    statuses = repo / "docs/requirements/status.json"
+    records = json.loads(statuses.read_text())
+    records["REQ-QA-0007"]["evidence"] = [proof]
+    statuses.write_text(json.dumps(records))
+    (repo / "release-manifest.template.json").write_text(json.dumps({"distribution_tag": "v1.1.0"}))
+    git(repo, "add", "docs", "release-manifest.template.json")
+    git(repo, "commit", "-qm", "Five gains with an invalid fifth reference")
+    candidate = git(repo, "rev-parse", "HEAD")
+    (repo / "local-only.md").write_text("Proof in a later commit")
+    git(repo, "add", "local-only.md")
+    git(repo, "commit", "-qm", "Later proof")
+    result = audit(repo, "--published-tag", "v1.0.0", "--candidate", candidate, flag)
+    assert result.returncode == 1
+    assert "REQ-QA-0007" in result.stderr and candidate in result.stderr
+    assert "Traceback" not in result.stderr

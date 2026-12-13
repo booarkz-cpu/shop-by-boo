@@ -15,7 +15,7 @@ import {translate, useLang} from "./i18n";
 import {useServerDates} from "./use-server-dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
-type Props = {syncRevision?:number;key?:string;paymentId?:number;compact?:boolean;withdraw?:boolean;ticketForm?:boolean;kind: string; request: RequestFn; reload: () => Promise<void>; plans: any[]; provider: string; providers: string[]; currency: string; api: string; botUsername?:string};
+type Props = {onLoginChange?: () => void;syncRevision?:number;key?:string;paymentId?:number;compact?:boolean;withdraw?:boolean;ticketForm?:boolean;kind: string; request: RequestFn; reload: () => Promise<void>; plans: any[]; provider: string; providers: string[]; currency: string; api: string; botUsername?:string};
 const LABELS: Record<string,string> = {pending:"Ожидает оплаты",creating:"Создаётся",creation_unknown:"Требует сверки",paid:"Оплачен",fulfilled:"Доступ выдан",failed:"Ошибка",completed:"Завершено",processing:"Обрабатывается",queued:"В очереди",refunded:"Возвращён",active:"Активна",cancel_scheduled:"Отмена запланирована",frozen:"Заморожена",expired:"Истекла",ready:"Готов к передаче",used:"Активирован",requested:"Запрошено",approved:"Одобрено",rejected:"Отклонено",disabled:"Отключено",open:"Открыто",closed:"Закрыто",resolved:"Решено",survey_reward:"Награда за опрос",wallet_import:"Перенос начального баланса",wallet_topup:"Пополнение",wallet_spend:"Покупка подписки",gift_purchase:"Покупка подарка",wallet_topup_refund:"Возврат пополнения",gift_card:"Подарочная карта",wallet_purchase_refund:"Возврат покупки"};
 const label = (v:string = "") => /^reward_level_[2-5]$/.test(v)?`Награда, уровень ${v.slice(-1)}`:/^refund_level_[2-5]$/.test(v)?`Отмена награды, уровень ${v.slice(-1)}`:v==="reward"?"Реферальная награда":v.startsWith("refund_reversal:")?"Отмена реферальной награды":LABELS[v] || v || "—";
 const CANCEL_REASONS:[string,string][]=[["price","Дорого"],["speed","Низкая скорость"],["stability","Нестабильно работает"],["not_needed","Больше не нужен VPN"],["other_service","Перешёл к другому сервису"],["other","Другое"]];
@@ -23,7 +23,7 @@ const partnerSlug=()=>typeof location==="undefined"?"":new URLSearchParams(locat
 const AGENTS:Record<string,string>={yookassa:"YooKassa",rollypay:"RollyPay",platega:"Platega",cryptobot:"Криптовалюта (CryptoBot)",freekassa:"Карта или СБП (Freekassa)",cloudpayments:"Карта или СБП (CloudPayments)",lava:"Карта или СБП (Lava)",pal24:"Карта или СБП (Pal24)",mulenpay:"Карта или СБП (Mulen Pay)",wata:"Карта или СБП (WATA)",antilopay:"Карта или СБП (Antilopay)",aurapay:"Карта или СБП (AuraPay)",anore:"Карта или СБП (Anore)",cashera:"Карта или СБП (Cashera)",paritypay:"Карта или СБП (ParityPay)",sandbox:"Тестовый платёж"};
 const PATHS:Record<string,string[]>={wallet:["/api/me/wallet/history"],payments:["/api/me/billing-center"],subscription:["/api/me/billing-center","/api/me/auto-renew"],gifts:["/api/me/gifts"],referral:["/api/me/referral","/api/me/referral/ledger","/api/me/referral/withdrawals","/api/me/referral/network"],security:["/api/me/security-center"],notifications:["/api/me/notifications"],support:["/api/me/support/tickets"]};
 
-export function Workspace({syncRevision = 0,paymentId,compact,withdraw=true,ticketForm=true,kind,request,reload,plans,provider,providers,currency,api,botUsername}:Props) {
+export function Workspace({onLoginChange, syncRevision = 0,paymentId,compact,withdraw=true,ticketForm=true,kind,request,reload,plans,provider,providers,currency,api,botUsername}:Props) {
  const {dateTime: date} = useServerDates();
  const {lang}=useLang();
  const [data,setData]=useState<any[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
@@ -103,8 +103,9 @@ export function Workspace({syncRevision = 0,paymentId,compact,withdraw=true,tick
   {kind === "notifications" && <AccountPushPreference request={request} revision={syncRevision}/>}
   {error&&<div className="workspace-alert error" role="alert">{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, error) : error}<button className="btn-ghost" onClick={() => void load()}>{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" || kind === "security" ? translate(lang, notice) : notice}</div>}
   {kind === "security" && !loading && !error && <LoginMethodInventory inventory={data[0]?.login_methods}
-    request={request} onRefresh={() => void load()} onUnlinked={() => {
-      setNotice("Основная привязка VK отключена.");
+    request={request} onRefresh={() => void load()} onUnlinked={provider => {
+      setNotice(UNLINK_TEXT[provider].done);
+      onLoginChange?.();
       void load(false);
     }}/>}
   {loading?<p role="status">Загрузка…</p>:<>
@@ -376,11 +377,26 @@ const LOGIN_METHODS = [
   ["email", "Электронная почта"], ["vk", "VK"], ["yandex", "Яндекс"], ["telegram", "Telegram"],
 ] as const;
 
+const UNLINK_TEXT = {
+  vk: {
+    open: "Отключить основную привязку VK", confirm: "Подтвердить отключение VK",
+    pending: "Отключаем VK…", done: "Основная привязка VK отключена.",
+    refresh: "Не удалось подтвердить отключение VK. Обновите данные.",
+  },
+  yandex: {
+    open: "Отключить основную привязку Яндекса", confirm: "Подтвердить отключение Яндекса",
+    pending: "Отключаем Яндекс…", done: "Основная привязка Яндекса отключена.",
+    refresh: "Не удалось подтвердить отключение Яндекса. Обновите данные.",
+  },
+} as const;
+type UnlinkProvider = keyof typeof UNLINK_TEXT;
+
 function LoginMethodInventory({inventory, request, onRefresh, onUnlinked}: {
-  inventory: unknown; request: RequestFn; onRefresh: () => void; onUnlinked: () => void;
+  inventory: unknown; request: RequestFn; onRefresh: () => void; onUnlinked: (provider: UnlinkProvider) => void;
 }) {
   const {lang} = useLang();
   const heading = useRef<HTMLHeadingElement>(null);
+  const [active, setActive] = useState<UnlinkProvider | null>(null);
   if (!inventory || typeof inventory !== "object") return null;
   const values = inventory as Partial<Record<typeof LOGIN_METHODS[number][0], {
     primary_linked?: unknown; merged_links?: unknown; unlink_revision?: unknown;
@@ -389,7 +405,7 @@ function LoginMethodInventory({inventory, request, onRefresh, onUnlinked}: {
     const value = values[provider];
     if (typeof value?.primary_linked !== "boolean" || typeof value.merged_links !== "number" ||
         !Number.isSafeInteger(value.merged_links) || value.merged_links < 0) return [];
-    const revision = provider === "vk" && value.primary_linked && typeof value.unlink_revision === "string" &&
+    const revision = value.primary_linked && typeof value.unlink_revision === "string" &&
       /^[0-9a-f]{64}$/.test(value.unlink_revision) ? value.unlink_revision : undefined;
     return [{provider, name, primary: value.primary_linked, merged: value.merged_links, revision}];
   });
@@ -403,17 +419,25 @@ function LoginMethodInventory({inventory, request, onRefresh, onUnlinked}: {
         {primary && <div>{translate(lang, "Основная привязка")}</div>}
         {merged > 0 && <div>{translate(lang, "Сохранено после объединения: {count}").replace("{count}", String(merged))}</div>}
         {!primary && merged === 0 && translate(lang, "Привязок нет")}
-        {revision && <PrimaryVkUnlink key={revision} revision={revision} request={request} onRefresh={onRefresh}
-          onUnlinked={() => { heading.current?.focus(); onUnlinked(); }}/>}
+        {revision && (provider === "vk" || provider === "yandex") &&
+          <PrimaryLoginUnlink key={revision} provider={provider} revision={revision} request={request}
+            blocked={active !== null && active !== provider} onOpen={open => setActive(open ? provider : null)}
+            onRefresh={onRefresh} onUnlinked={() => {
+              setActive(null);
+              heading.current?.focus();
+              onUnlinked(provider);
+            }}/>}
       </dd>
     </div>)}</dl>
   </section>;
 }
 
-function PrimaryVkUnlink({revision, request, onRefresh, onUnlinked}: {
+function PrimaryLoginUnlink({provider, revision, request, blocked, onOpen, onRefresh, onUnlinked}: {
+  provider: UnlinkProvider; blocked: boolean; onOpen: (open: boolean) => void;
   revision: string; request: RequestFn; onRefresh: () => void; onUnlinked: () => void;
 }) {
   const {lang} = useLang();
+  const copy = UNLINK_TEXT[provider];
   const [open, setOpen] = useState(false), [password, setPassword] = useState("");
   const [phase, setPhase] = useState<"ready" | "pending" | "confirmed" | "password" | "refresh">("ready");
   const input = useRef<HTMLInputElement>(null), trigger = useRef<HTMLButtonElement>(null), pending = useRef(false);
@@ -421,6 +445,7 @@ function PrimaryVkUnlink({revision, request, onRefresh, onUnlinked}: {
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
   function cancel() {
     setOpen(false);
+    onOpen(false);
     setPassword("");
     setPhase("ready");
     trigger.current?.focus();
@@ -431,7 +456,7 @@ function PrimaryVkUnlink({revision, request, onRefresh, onUnlinked}: {
     pending.current = true;
     setPhase("pending");
     try {
-      const result = await request("/api/me/security/login-methods/vk/unlink", {
+      const result = await request(`/api/me/security/login-methods/${provider}/unlink`, {
         method: "POST", body: JSON.stringify({revision, password}),
       });
       if (result?.ok !== true) throw Error("Unexpected unlink response");
@@ -447,8 +472,11 @@ function PrimaryVkUnlink({revision, request, onRefresh, onUnlinked}: {
   if (phase === "confirmed") return null;
   return <>
     <button type="button" ref={trigger} className="btn-ghost" aria-expanded={open} aria-controls={open ? formId : undefined}
-      disabled={phase === "pending"} onClick={() => open ? cancel() : setOpen(true)}>
-      {translate(lang, "Отключить основную привязку VK")}
+      disabled={blocked || phase === "pending"} onClick={() => {
+        if (open) cancel();
+        else { onOpen(true); setOpen(true); }
+      }}>
+      {translate(lang, copy.open)}
     </button>
     {open && <form id={formId} className="workspace-form" aria-busy={phase === "pending"} onSubmit={submit}>
       <label className="field">{translate(lang, "Текущий пароль")}
@@ -456,12 +484,12 @@ function PrimaryVkUnlink({revision, request, onRefresh, onUnlinked}: {
           value={password} disabled={phase === "pending" || phase === "refresh"} onChange={event => setPassword(event.target.value)}/>
       </label>
       {phase === "password" && <p role="alert">{translate(lang, "Текущий пароль неверен.")}</p>}
-      {phase === "refresh" && <p role="alert">{translate(lang, "Не удалось подтвердить отключение VK. Обновите данные.")}</p>}
+      {phase === "refresh" && <p role="alert">{translate(lang, copy.refresh)}</p>}
       <div className="btn-row">
         {phase === "refresh"
           ? <button type="button" className="btn-ghost" onClick={onRefresh}>{translate(lang, "Обновить данные")}</button>
           : <button className="btn-primary" disabled={phase === "pending" || !password}>
-            {translate(lang, phase === "pending" ? "Отключаем VK…" : "Подтвердить отключение VK")}
+            {translate(lang, phase === "pending" ? copy.pending : copy.confirm)}
           </button>}
         <button type="button" className="btn-ghost" disabled={phase === "pending"} onClick={cancel}>{translate(lang, "Отмена")}</button>
       </div>
