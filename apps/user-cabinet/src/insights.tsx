@@ -84,7 +84,16 @@ type CartReview = {amount: string; revision: string; currency: string};
 type CartSnapshot = {amount: string; price_review?: CartReview};
 type CartConfirmation = Pick<CartReview, "revision" | "amount">;
 
-type CartPayment = CartConfirmation & {paymentId?: number; access: string; viewed?: boolean};
+type CartPayment = CartConfirmation & {paymentId?: number; access: string; fulfillmentStatus?: string; viewed?: boolean};
+const activeFulfillment = new Set(["pending", "queued", "processing"]);
+const finalFulfillment = new Set(["completed", "failed"]);
+const fulfillmentPollDelay = 5000;
+const fulfillmentPollLimit = 6;
+
+async function fetchCartReceipt(request: RequestFn, confirmation: CartConfirmation, accountId: number) {
+  const query = new URLSearchParams({revision: confirmation.revision, amount: confirmation.amount, account_id: String(accountId)});
+  return (await request(`/api/me/cart/receipt?${query}`))?.receipt;
+}
 
 function cartPayment(confirmation: CartConfirmation, result: {
   payment_id?: number; fulfillment_status?: string; fulfillment?: string;
@@ -97,7 +106,7 @@ function cartPayment(confirmation: CartConfirmation, result: {
   if (status === "processing") access = "Доступ к VPN оформляется.";
   if (status === "completed") access = "Доступ к VPN выдан.";
   if (status === "failed") access = "Не удалось выдать доступ к VPN. Не платите повторно. Обратитесь в поддержку.";
-  return {...confirmation, paymentId, access};
+  return {...confirmation, paymentId, access, fulfillmentStatus: status};
 }
 
 function readCartConfirmation(key: string): CartConfirmation | null {
@@ -146,14 +155,13 @@ export function CartPriceReview({accountId, request, balance, onPurchased, onOpe
     if (!saved) return;
     let active = true;
     async function readReceipt(confirmation: CartConfirmation) {
-      const query = new URLSearchParams({...confirmation, account_id: String(accountId)});
       try {
-        const result = await request(`/api/me/cart/receipt?${query}`);
+        const receipt = await fetchCartReceipt(request, confirmation, accountId);
         if (!active) return;
-        if (result?.receipt?.ok) {
+        if (receipt?.ok) {
           forgetCartConfirmation(storageKey, confirmation);
           setPendingReceipt(null);
-          setPaid(cartPayment(confirmation, result.receipt));
+          setPaid(cartPayment(confirmation, receipt));
           return;
         }
         setError("Не удалось получить результат оплаты.");
@@ -166,6 +174,35 @@ export function CartPriceReview({accountId, request, balance, onPurchased, onOpe
     void readReceipt(saved);
     return () => { active = false; };
   }, [accountId, request, storageKey]);
+
+  const tracking = paid && !paid.viewed && activeFulfillment.has(paid.fulfillmentStatus ?? "") ? paid : null;
+  const {revision, amount, paymentId: trackedId} = tracking ?? {};
+  useEffect(() => {
+    if (!trackedId || !revision || !amount) return;
+    const confirmation = {revision, amount};
+    let active = true;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      attempts += 1;
+      try {
+        const receipt = await fetchCartReceipt(request, confirmation, accountId);
+        const status = receipt?.fulfillment_status;
+        if (active && receipt?.ok && receipt.payment_id === trackedId &&
+            (activeFulfillment.has(status) || finalFulfillment.has(status))) {
+          setPaid(current => {
+            if (!current || current.viewed || current.paymentId !== trackedId ||
+                current.revision !== revision || current.fulfillmentStatus === status) return current;
+            return cartPayment(confirmation, receipt);
+          });
+          if (finalFulfillment.has(status)) return;
+        }
+      } catch { /* an unavailable status does not undo the confirmed debit */ }
+      if (active && attempts < fulfillmentPollLimit) timer = setTimeout(refresh, fulfillmentPollDelay);
+    }
+    timer = setTimeout(refresh, fulfillmentPollDelay);
+    return () => { active = false; clearTimeout(timer); };
+  }, [accountId, amount, request, revision, trackedId]);
 
   useEffect(() => {
     let active = true;

@@ -818,6 +818,49 @@ test('saved cart reports a provisioning failure and never selects an unrelated p
   expect(confirmations).toBe(1);
 });
 
+test('saved cart updates pending access through bounded receipt reads without another debit', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const revision = '2030-01-03T10:00:00.123456';
+  const amount = '150.00';
+  let confirmations = 0;
+  let checks = 0;
+  await page.route('**/api/me/cart', route => route.fulfill({json: {
+    cart: confirmations ? null : {amount: '100.00', price_review: {amount, revision, currency: 'RUB'}},
+  }}));
+  await page.route('**/api/me/cart/confirm-price', route => {
+    confirmations += 1;
+    return route.fulfill({json: {ok: true, payment_id: 42, status: 'paid', fulfillment_status: 'pending'}});
+  });
+  await signIn(page);
+  const {user} = await (await page.request.get('/api/me/dashboard')).json();
+  await page.route(/\/api\/me\/cart\/receipt\?/, route => {
+    expect(route.request().method()).toBe('GET');
+    expect(Object.fromEntries(new URL(route.request().url()).searchParams))
+      .toEqual({revision, amount, account_id: String(user.id)});
+    checks += 1;
+    if (checks === 1) return route.fulfill({status: 502, json: {detail: 'Temporary test failure'}});
+    return route.fulfill({json: {receipt: {ok: true, payment_id: checks === 2 ? 43 : 42,
+      fulfillment_status: checks === 3 ? 'processing' : 'completed'}}});
+  });
+  await page.clock.install();
+  const cart = page.getByRole('region', {name: 'Отложенная корзина'});
+  await cart.getByRole('button', {name: 'Подтвердить оплату с баланса'}).press('Enter');
+  await expect(cart).toContainText('Доступ к VPN ожидает выдачи.');
+  for (const expected of [1, 2, 3, 4]) {
+    const read = page.waitForResponse(/\/api\/me\/cart\/receipt\?/);
+    await page.clock.fastForward(5100);
+    await (await read).finished();
+    expect(checks).toBe(expected);
+    await expect(cart.getByRole('status')).toHaveText('Оплачено с баланса');
+    await expect(cart).toContainText(expected < 3 ? 'Доступ к VPN ожидает выдачи.'
+      : expected === 3 ? 'Доступ к VPN оформляется.' : 'Доступ к VPN выдан.');
+    await expect(cart.getByRole('alert')).toHaveCount(0);
+  }
+  await page.clock.fastForward(35000);
+  expect(checks).toBe(4);
+  expect(confirmations).toBe(1);
+});
+
 test('wallet shortfall asks in the active language and cancellation never starts a top-up', async ({page}) => {
   const requests: string[] = [];
   const prompts: string[] = [];
