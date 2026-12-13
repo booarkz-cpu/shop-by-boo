@@ -403,10 +403,10 @@
 | Rotate | `POST /api/admin/plugins/{plugin_id}/rotate` | — | — | — | 0/3 | [Тест](../tests/test_plugins.py) | право `security.manage` |
 | Save Settings | `POST /api/admin/plugins/{plugin_id}/settings` | — | — | — | 0/3 | [Тест](../tests/test_plugins.py) | право `security.manage` |
 | Pnl | `GET /api/admin/pnl` | — | — | — | 0/3 | — | право `analytics.read` |
-| List Costs | `GET /api/admin/pnl/costs` | — | — | — | 0/3 | — | право `analytics.read` |
+| List Costs | `GET /api/admin/pnl/costs` | — | — | — | 0/3 | [Тест](../tests/test_admin_coverage_finance.py) | право `analytics.read` |
 | Add Cost | `POST /api/admin/pnl/costs` | [Вызов](../apps/lucy-admin/web/src/reconciliation.tsx) | — | — | 1/3 | [Тест](../tests/test_admin_coverage_finance.py) | право `payments.reconcile` |
 | Delete Cost | `DELETE /api/admin/pnl/costs/{cost_id}` | [Вызов](../apps/lucy-admin/web/src/reconciliation.tsx) | — | — | 1/3 | [Тест](../tests/test_admin_coverage_finance.py) | право `payments.reconcile` |
-| Put Fees | `PUT /api/admin/pnl/fees` | [Вызов](../apps/lucy-admin/web/src/reconciliation.tsx) | — | — | 1/3 | — | право `payments.reconcile` |
+| Put Fees | `PUT /api/admin/pnl/fees` | [Вызов](../apps/lucy-admin/web/src/reconciliation.tsx) | — | — | 1/3 | [Тест](../tests/test_admin_coverage_finance.py) | право `payments.reconcile` |
 | Get Regions | `GET /api/admin/pricing/regions` | [Вызов](../apps/lucy-admin/web/src/statusPricing.tsx) | — | — | 1/3 | [Тест](../tests/test_admin_coverage_marketing.py) | право `read` |
 | Put Regions | `PUT /api/admin/pricing/regions` | [Вызов](../apps/lucy-admin/web/src/statusPricing.tsx) | — | — | 1/3 | [Тест](../tests/test_admin_coverage_marketing.py) | право `manage_plans` |
 | Preview | `GET /api/admin/pricing/regions/preview` | [Вызов](../apps/lucy-admin/web/src/statusPricing.tsx) | — | — | 1/3 | — | право `read` |

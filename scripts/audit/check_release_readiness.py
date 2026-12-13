@@ -11,6 +11,11 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+if __package__:
+    from .requirements_register import load_decisions
+else:
+    from requirements_register import load_decisions
+
 ROOT = Path(__file__).resolve().parents[2]
 PUBLISHED_TAG = "v29.4.0"
 # The owner accepted this distribution in issue 541, comment 7372611913.
@@ -32,6 +37,11 @@ ISSUE_576_TREE_SHA256 = "1a350256d6acca0c4f13c07aa6bc6789c3909c8876508860ed395ab
 ISSUE_656_PREVIOUS_TAG = "v29.3.0"
 ISSUE_656_TAG = "v29.4.0"
 ISSUE_656_TREE_SHA256 = "8fad1128f8ece3db2320a8f2da9c0fe9a91c523d3e4e86b220f97ddb616304d0"
+# Interim v29.5.0 under #576 / #605. The owner delegated acceptance after five
+# new PASS. Bind this decision to one reviewed tree and one tag transition.
+ISSUE_605_PREVIOUS_TAG = "v29.4.0"
+ISSUE_605_TAG = "v29.5.0"
+ISSUE_605_TREE_SHA256 = "56013e3d6c4fe3f812fb8a3329ec8ff1f698df8d44c96b54539d3a25d64e05dd"
 ACCEPTED = {"PASS", "NOT_APPLICABLE", "RETIRED_BY_OWNER"}
 STATES = ACCEPTED | {"PARTIAL", "FAIL", "NOT_IMPLEMENTED", "NOT_TESTED", "BLOCKED_EXTERNAL",
                      "BLOCKED_SECRETS", "SOURCE_UNAVAILABLE"}
@@ -61,9 +71,9 @@ def candidate_tree_digest(root: Path, tree: str = "HEAD", *, issue: int = 541) -
 
 
 def inspect(root: Path) -> dict:
-    register = json.loads((root / "docs/requirements/register.json").read_text(encoding="utf-8"))
-    status = json.loads((root / "docs/requirements/status.json").read_text(encoding="utf-8"))
-    manifest = json.loads((root / "release-manifest.template.json").read_text(encoding="utf-8"))
+    register = load_decisions((root / "docs/requirements/register.json").read_text(encoding="utf-8"))
+    status = load_decisions((root / "docs/requirements/status.json").read_text(encoding="utf-8"))
+    manifest = load_decisions((root / "release-manifest.template.json").read_text(encoding="utf-8"))
     ids = [item["id"] for item in register]
     if not ids or len(ids) != len(set(ids)) or any(not re.fullmatch(r"REQ-[A-Z]+-\d{4}", item) for item in ids):
         raise ValueError("Requirement IDs are empty, duplicated or invalid")
@@ -124,6 +134,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         (ISSUE_558_PREVIOUS_TAG, ISSUE_558_TAG): (558, ISSUE_558_TREE_SHA256),
         (ISSUE_576_PREVIOUS_TAG, ISSUE_576_TAG): (576, ISSUE_576_TREE_SHA256),
         (ISSUE_656_PREVIOUS_TAG, ISSUE_656_TAG): (656, ISSUE_656_TREE_SHA256),
+        (ISSUE_605_PREVIOUS_TAG, ISSUE_605_TAG): (605, ISSUE_605_TREE_SHA256),
     }
     approval = approvals.get((args.published_tag, report["distribution_tag"]))
     if args.new_release_only and approval is not None:
@@ -131,7 +142,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         try:
             subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root, check=True)
             if candidate_tree_digest(root, issue=issue) == accepted_digest:
-                print(f"Issue #{issue}: owner accepted these distribution files for {report['distribution_tag']}.")
+                print(f"Issue #{issue}: distribution acceptance matches {report['distribution_tag']} and its tree.")
                 return 0
         except (OSError, ValueError, subprocess.CalledProcessError) as exc:
             print(f"Cannot verify the accepted candidate: {exc}", file=sys.stderr)

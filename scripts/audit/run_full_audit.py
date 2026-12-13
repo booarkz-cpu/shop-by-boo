@@ -39,7 +39,8 @@ LIMITATIONS = [
 
 
 def module(root: Path, name: str):
-    spec = importlib.util.spec_from_file_location("audit_" + name, root / "scripts/audit" / (name + ".py"))
+    qualified = f"{__package__}.{name}" if __package__ else "audit_" + name
+    spec = importlib.util.spec_from_file_location(qualified, root / "scripts/audit" / (name + ".py"))
     if spec is None or spec.loader is None:
         raise ValueError("Audit module could not be loaded: " + name)
     result = importlib.util.module_from_spec(spec)
@@ -80,13 +81,25 @@ def checklist(root: Path, canonical: list[dict], register: list[dict], statuses:
         raise ValueError("Canonical requirements do not match the registered identities, hashes or order")
     rows = []
     for item in canonical:
-        record = statuses.get(item["id"], {})
+        identity = item["id"]
+        record = statuses.get(identity)
+        state = record.get("status") if isinstance(record, dict) else None
+        if not isinstance(state, str) or not state.strip():
+            raise ValueError(f"{identity}: missing explicit requirement status")
+        evidence = record.get("evidence", [])
+        if not isinstance(evidence, list) or any(not isinstance(ref, str) or not ref.strip() for ref in evidence):
+            raise ValueError(f"{identity}: invalid evidence reference")
+        if state in {"PASS", "PARTIAL"} and not evidence:
+            raise ValueError(f"{identity}: missing evidence")
+        note = record.get("note", "")
+        if not isinstance(note, str) or (state != "PASS" and not note.strip()):
+            raise ValueError(f"{identity}: missing explanation for {state}")
         rows.append({
             "id": item["id"], "product": item["product"],
             "source": {key: item[key] for key in ("path", "lines", "sha", "text")},
-            "declared_status": record.get("status", "NOT_TESTED"),
-            "declared_evidence": record.get("evidence", []),
-            "note": record.get("note", ""), "platforms": record.get("platforms"),
+            "declared_status": state,
+            "declared_evidence": evidence,
+            "note": note, "platforms": record.get("platforms"),
             "acceptance_criteria": record.get("acceptance_criteria"),
             "dependencies": record.get("dependencies"),
             "declared_release_evidence": record.get("release_evidence", []),
@@ -133,8 +146,8 @@ def validate_acceptance_inventory(root: Path, requirements: list[dict]) -> None:
 
 def collect(root: Path, *, validate_inventory: bool = True) -> tuple[list[dict], dict]:
     parser = module(root, "requirements_register")
-    register = json.loads((root / "docs/requirements/register.json").read_text(encoding="utf-8"))
-    statuses = json.loads((root / "docs/requirements/status.json").read_text(encoding="utf-8"))
+    register = parser.load_decisions((root / "docs/requirements/register.json").read_text(encoding="utf-8"))
+    statuses = parser.load_decisions((root / "docs/requirements/status.json").read_text(encoding="utf-8"))
     readiness = module(root, "check_release_readiness").inspect(root)
     requirements = checklist(root, parser.parse(), register, statuses)
     if validate_inventory:

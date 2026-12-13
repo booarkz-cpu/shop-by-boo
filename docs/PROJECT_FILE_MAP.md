@@ -1,10 +1,10 @@
 # Полная карта файлов проекта
 
-Дистрибутив `v29.4.0`; runtime/API `21.5.1`.
+Дистрибутив `v29.5.0`; runtime/API `21.5.1`.
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2909**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2912**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -130,6 +130,7 @@
 | [apps/lucy-admin/web/e2e/personal-offers.spec.ts](../apps/lucy-admin/web/e2e/personal-offers.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/plans-editor.spec.ts](../apps/lucy-admin/web/e2e/plans-editor.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/plugins.spec.ts](../apps/lucy-admin/web/e2e/plugins.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/pnl-costs.spec.ts](../apps/lucy-admin/web/e2e/pnl-costs.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/preferences-help.spec.ts](../apps/lucy-admin/web/e2e/preferences-help.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/protocol-switch.spec.ts](../apps/lucy-admin/web/e2e/protocol-switch.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/remna-design.spec.ts](../apps/lucy-admin/web/e2e/remna-design.spec.ts) | Приложения |
@@ -828,6 +829,7 @@
 | [docs/architecture/DATA_FLOW.md](../docs/architecture/DATA_FLOW.md) | Документация |
 | [docs/architecture/DEPLOYMENT_TOPOLOGY.md](../docs/architecture/DEPLOYMENT_TOPOLOGY.md) | Документация |
 | [docs/architecture/DOMAIN_BOUNDARIES.md](../docs/architecture/DOMAIN_BOUNDARIES.md) | Документация |
+| [docs/architecture/DOMAIN_OWNERSHIP.md](../docs/architecture/DOMAIN_OWNERSHIP.md) | Документация |
 | [docs/architecture/EVENT_CATALOG.md](../docs/architecture/EVENT_CATALOG.md) | Документация |
 | [docs/architecture/README.md](../docs/architecture/README.md) | Документация |
 | [docs/architecture/SERVICE_CONTRACTS.md](../docs/architecture/SERVICE_CONTRACTS.md) | Документация |
@@ -1373,6 +1375,7 @@
 | [docs/ru/RELEASE_V29_2_0.md](../docs/ru/RELEASE_V29_2_0.md) | Документация |
 | [docs/ru/RELEASE_V29_3_0.md](../docs/ru/RELEASE_V29_3_0.md) | Документация |
 | [docs/ru/RELEASE_V29_4_0.md](../docs/ru/RELEASE_V29_4_0.md) | Документация |
+| [docs/ru/RELEASE_V29_5_0.md](../docs/ru/RELEASE_V29_5_0.md) | Документация |
 | [docs/ru/RUNTIME_SETTINGS_CURRENT.md](../docs/ru/RUNTIME_SETTINGS_CURRENT.md) | Документация |
 | [docs/ru/SECURITY_AUDIT_20_0_14.md](../docs/ru/SECURITY_AUDIT_20_0_14.md) | Документация |
 | [docs/ru/SECURITY_UPGRADE_20_0_14.md](../docs/ru/SECURITY_UPGRADE_20_0_14.md) | Документация |

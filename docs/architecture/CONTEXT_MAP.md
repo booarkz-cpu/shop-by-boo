@@ -18,6 +18,8 @@
 | `infrastructure` — установка, копии, обновления | `scripts/`, `infrastructure/`, `services/backend/app/auto_update_api.py`, `rw_autoupdate.py`, `backups_api.py`, `backup_verify.py` | Настройки, снимки | `nodes`, `admin` |
 | `vpn_client` — клиент VPN | `apps/vpn-client/android/` | Нет: данные на устройстве | Только выпуски на GitHub |
 
+Для проектирования изменений используйте [перечень ответственных областей, разрешённых вызовов и таблиц](DOMAIN_OWNERSHIP.md). В таблице выше показаны фактические связи, включая косвенные.
+
 ## Как области связаны
 
 ```mermaid

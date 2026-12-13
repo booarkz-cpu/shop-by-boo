@@ -1,6 +1,6 @@
 # Shop by Boo — проектная спецификация
 
-> Кандидат дистрибутива `v29.4.0`; runtime/API: `21.5.1`; migration head: `0096_account_push_preferences`.
+> Кандидат дистрибутива `v29.5.0`; runtime/API: `21.5.1`; migration head: `0096_account_push_preferences`.
 
 ## Назначение
 
@@ -42,6 +42,6 @@ bash scripts/test-up.sh
 ```
 
 
-## Контракт кандидата v29.4.0
+## Контракт кандидата v29.5.0
 
 Runtime/API сохраняет `21.5.1`; магазин — `0096_account_push_preferences`, Support Pro — `0009`. Миграция 0078 добавляет расписание и A/B-варианты push-кампаний (`push_campaigns.scheduled_at`, `sent_at`, `title_b`, `body_b`, `b_percent`, `conversion_days`, таблица `push_campaign_recipients`); её downgrade удаляет только маркетинговую статистику. Защищённая история runtime-конфигурации (миграция 0064) блокирует свой downgrade после появления истории. Реестр классифицирует все 226 полей: 134 live, 90 deployment и 2 специализированных workflow. `services/backend/app/release_identity.py` задаёт тег дистрибутива независимо от API. `release-manifest.template.json` — канонический источник имён релизных файлов. Загрузчик требует совпадения тега, версии API, SHA-256 и коммита; publisher проверяет CI и Docker на текущем `main`, не перемещает существующий тег и не заменяет несовпадающие assets. Матрица остаётся открытой для неперенесённых подсистем и внешней приёмки.

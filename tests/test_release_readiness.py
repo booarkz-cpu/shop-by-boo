@@ -88,6 +88,7 @@ def test_missing_status_record_is_not_silently_treated_as_pass(tmp_path):
     (558, "v29.1.0", "v29.2.0"),
     (576, "v29.2.0", "v29.3.0"),
     (656, "v29.3.0", "v29.4.0"),
+    (605, "v29.4.0", "v29.5.0"),
 ])
 def test_owner_approval_is_bound_to_one_distribution_transition_and_tree(tmp_path, monkeypatch, issue, previous, candidate):
     from scripts.audit import check_release_readiness as policy
@@ -143,3 +144,10 @@ def test_each_verification_flag_is_individually_required(tmp_path):
         assert report["flags"][missing] is False
         assert not report["ready"]
         assert main(["--new-release-only"], tmp_path) == 1
+
+
+def test_conflicting_manifest_flags_prevent_release(tmp_path):
+    write(tmp_path)
+    manifest = tmp_path / "release-manifest.template.json"
+    manifest.write_text('{"signed": false, ' + manifest.read_text()[1:])
+    assert main(["--require-ready"], tmp_path) == 1

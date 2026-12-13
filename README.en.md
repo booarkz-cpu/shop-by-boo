@@ -2,6 +2,8 @@
 
 [Русский](README.md) · **English** · [Українська](README.uk.md)
 
+**[Release candidate v29.5.0](docs/ru/RELEASE_V29_5_0.md)** After merging accounts, you can choose a primary email and remove individual sign-in methods. Lucy Admin shows monthly costs for external services. Database schemas are unchanged.
+
 **[Interim distribution v29.4.0](docs/ru/RELEASE_V29_4_0.md)** Manage push notifications across devices, reopen a receipt and check VPN activation without paying twice. A changed cart price requires confirmation. 283 of 657 requirements have passed. Shop migration `0096_account_push_preferences`.
 
 A VPN subscription shop for your Remnawave panel. Customers buy access in Telegram, on the web or in the app. Operators manage the shop with Lucy Admin.

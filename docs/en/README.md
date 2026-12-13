@@ -2,6 +2,8 @@
 
 [Русский](../ru/README.md) · **English** · [Українська](../uk/README.md)
 
+**[Release candidate v29.5.0](../ru/RELEASE_V29_5_0.md)** After merging accounts, you can choose a primary email and remove individual sign-in methods. Lucy Admin shows monthly costs for external services. Database schemas are unchanged.
+
 **[Interim distribution v29.4.0](../ru/RELEASE_V29_4_0.md)** Manage push notifications across devices, reopen a receipt and check VPN activation without paying twice. A changed cart price requires confirmation. 283 of 657 requirements have passed. Shop migration `0096_account_push_preferences`.
 
 Use these guides to set up a new VPS or operate an existing shop.

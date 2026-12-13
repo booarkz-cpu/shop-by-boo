@@ -247,3 +247,26 @@ def test_evidence_selector_resolves_one_real_top_level_definition(history, sourc
             if flag == "--inventory":
                 url = json.loads(result.stdout)["evidence_urls"][reference]
                 assert url.endswith(f"/blob/{head}/proof.py#L{expected_line}")
+
+
+@pytest.mark.parametrize("flag", ["--require-five", "--check-version", "--inventory"])
+@pytest.mark.parametrize("duplicate", ["REQ-QA-0007", "status", "evidence"])
+def test_conflicting_keys_cannot_supply_a_fifth_pass(history, flag, duplicate):
+    repo, _ = history
+    snapshot(repo, range(1, 8))
+    path = repo / "docs/requirements/status.json"
+    records = json.loads(path.read_text())
+    last = records.pop("REQ-QA-0007")
+    prefix = json.dumps(records)[:-1] + ', "REQ-QA-0007": '
+    conflicts = {
+        "REQ-QA-0007": '{"status":"FAIL"}, "REQ-QA-0007": ' + json.dumps(last),
+        "status": '{"status":"FAIL", ' + json.dumps(last)[1:],
+        "evidence": '{"evidence":[], ' + json.dumps(last)[1:],
+    }
+    path.write_text(prefix + conflicts[duplicate] + "}")
+    (repo / "release-manifest.template.json").write_text(json.dumps({"distribution_tag": "v1.1.0"}))
+    git(repo, "add", "docs", "release-manifest.template.json")
+    git(repo, "commit", "-qm", "Conflicting fifth decision")
+    result = audit(repo, "--published-tag", "v1.0.0", flag)
+    assert result.returncode == 1 and not result.stdout
+    assert "Duplicate" in result.stderr and duplicate in result.stderr and "Traceback" not in result.stderr
