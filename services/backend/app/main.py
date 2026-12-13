@@ -906,20 +906,6 @@ async def plans(db:AsyncSession=Depends(get_db),request:Request=None):
         out.append({"id":p.id,"name":p.name,"price":float(price),"final_price":float(final_price),"discount":float(discount),"discount_percent":float((discount/price*Decimal("100")).quantize(Decimal("0.01"))) if price else 0,"promotion":({"id":promo.id,"name":promo.name,"kind":promo.kind,"value":float(promo.value),"description":promo.description} if promo else None),"duration_days":p.duration_days,"traffic_limit_gb":p.traffic_limit_gb,"device_limit":p.device_limit,"family_seats":int(p.family_seats or 0)})
     return out
 
-@app.get("/api/promo/validate")
-async def validate_promo(code: str, plan_id: int, request: Request, db: AsyncSession = Depends(get_db)):
-    from .regional_pricing import for_request, price_for
-
-    plan = await db.get(Plan, plan_id)
-    if not plan or not plan.enabled:
-        raise HTTPException(404, "Тариф не найден")
-    user = await user_from_token(request, db)
-    region, _ = await for_request(request, db)
-    price = price_for(region, plan_id, plan.price)
-    promo, discount = await promo_discount(db, code, plan_id, price, user.id)
-    final_price = (price - discount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    return {"code": promo.code, "discount": float(discount), "final_price": float(final_price)}
-
 class CampaignIn(BaseModel):
     name: str = Field(min_length=1, max_length=255)
     kind: str = Field(default="broadcast", pattern="^(broadcast|winback|retention|promotion)$")
