@@ -1,7 +1,7 @@
 """Loopback-only, ephemeral browser fixture. Never deploy this test server."""
 import asyncio
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
 import os
@@ -27,7 +27,7 @@ from app import main as shop
 shop.RATE_LIMITS = {**shop.RATE_LIMITS, "/api/auth/login": 64, "/api/admin/auth/login": 64}
 
 from app.db import SessionLocal, engine
-from app.models import Base, AdminUser, FeatureFlag, User, FraudSignal
+from app.models import Base, AdminUser, FeatureFlag, User, FraudSignal, Subscription
 from app.security import hash_password
 
 
@@ -45,12 +45,22 @@ async def lifespan(app):
         db.add(FeatureFlag(key='passkeys',enabled=True))
         db.add(User(email='customer@example.test', email_password_hash=hash_password('customer-browser-password')))
         # Dedicated accounts for a destructive merge. Keep the shared customer intact.
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
         for role, telegram in (("saved", 71001), ("primary", 71002)):
-            db.add(User(
-                email=f"{role}@example.test", email_verified_at=datetime.now(timezone.utc).replace(tzinfo=None),
+            account = User(
+                email=f"{role}@example.test", email_verified_at=now,
                 email_password_hash=hash_password(f"{role}-browser-password"),
                 telegram_id=telegram, referral_code=f"browser-{role}",
-            ))
+            )
+            db.add(account)
+            if role == "saved":
+                # Keep this owner out of the no_subscription campaign. Two copies of
+                # that campaign intentionally block merging to protect notification history.
+                await db.flush()
+                db.add(Subscription(
+                    user_id=account.id, plan_id=71001, name="Past subscription",
+                    lifecycle_status="expired", expires_at=now - timedelta(days=90),
+                ))
         # One open anti-fraud signal for the decision flow in the admin panel.
         db.add(FraudSignal(user_id=1,kind='payment_velocity',score=55,details='11 payments in 24h'))
         await db.commit()

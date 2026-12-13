@@ -1230,6 +1230,7 @@ test('two owners merge, unlink only the saved Telegram and replace the primary e
   await page.getByRole('checkbox', {name:/Я проверил план/}).check();
   await page.getByRole('button', {name:'Объединить аккаунты'}).click();
 
+  await expect(page.getByText('Аккаунты объединены. Перенесено подписок: 1, платежей: 0.')).toBeVisible();
   const area = page.getByRole('region', {name:'Способы входа'});
   const retained = area.getByRole('button', {name:/Отключить сохранённую привязку.*Telegram/});
   await retained.click();
