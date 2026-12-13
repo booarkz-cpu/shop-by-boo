@@ -176,3 +176,80 @@ for(const [limit,expected] of [[null,"Лимит устройств по нас�
   await screen.findByText(new RegExp("Следующее продление:.*"+expected));
  });
 }
+
+it("keeps a confirmed support ticket after a failed list refresh", async () => {
+  let reads = 0;
+  let writes = 0;
+  const path = "/api/me/support/tickets";
+  const accepted = {id: 42, subject: "Помощь с VPN", message: "Подключение не устанавливается", status: "open"};
+  const request = fn(async (url: string, options?: RequestInit) => {
+    if (url !== path) return {tickets: [], nps: false};
+    if (options?.method === "POST") {
+      writes++;
+      expect(JSON.parse(String(options.body))).to.deep.equal({subject: accepted.subject, message: accepted.message});
+      return {id: accepted.id, status: accepted.status};
+    }
+    reads++;
+    if (reads === 2) throw Error("Список обращений недоступен");
+    return reads === 1 ? [] : [accepted];
+  });
+  const reload = fn(async () => { throw Error("Сводка аккаунта недоступна"); });
+
+  render(<Workspace {...base} reload={reload} kind="support" request={request}/>);
+  await screen.findByText("Новое обращение");
+  fireEvent.change(screen.getByLabelText("Тема"), {target: {value: accepted.subject}});
+  fireEvent.change(screen.getByLabelText("Сообщение"), {target: {value: accepted.message}});
+  fireEvent.click(screen.getByRole("button", {name: "Отправить"}));
+  const alert = await screen.findByRole("alert");
+
+  expect((screen.getByLabelText("Тема") as HTMLInputElement).value).to.equal("");
+  expect((screen.getByLabelText("Сообщение") as HTMLTextAreaElement).value).to.equal("");
+  expect(screen.getByRole("status").textContent).to.equal("Обращение отправлено.");
+  expect(alert.textContent).to.include("Список обращений недоступен");
+  expect(reload.mock.calls).to.have.lengthOf(0);
+
+  fireEvent.click(within(alert).getByRole("button", {name: "Обновить данные"}));
+  await screen.findByText("#42 · Помощь с VPN");
+  expect(screen.getByRole("status").textContent).to.equal("Обращение отправлено.");
+  expect(writes).to.equal(1);
+  expect(reads).to.equal(3);
+});
+
+for (const [locale, title, subject, message, send, pending, confirmed] of [
+  ["en", "New support request", "Subject", "Message", "Send", "Sending support request…", "Support request sent."],
+  ["uk", "Нове звернення", "Тема", "Повідомлення", "Надіслати", "Надсилаємо звернення…", "Звернення надіслано."],
+]) {
+  it("announces a pending support request and prevents another submission in " + locale, async () => {
+    localStorage.setItem("rw_lang", locale);
+    let resolve!: () => void;
+    const pendingReply = new Promise<void>(done => { resolve = done; });
+    let requests = 0;
+    async function request(path: string, options?: RequestInit) {
+      if (path !== "/api/me/support/tickets") return {tickets: [], nps: false};
+      if (options?.method !== "POST") return [];
+      requests++;
+      await pendingReply;
+      return {id: 42, status: "open"};
+    }
+    try {
+      render(<LangProvider><Workspace {...base} kind="support" request={request}/></LangProvider>);
+      await screen.findByText(title);
+      fireEvent.change(screen.getByLabelText(subject), {target: {value: "VPN"}});
+      fireEvent.change(screen.getByLabelText(message), {target: {value: "Test message"}});
+      const button = screen.getByRole("button", {name: send}) as HTMLButtonElement;
+      fireEvent.click(button);
+      fireEvent.submit(button.closest("form")!);
+      expect(screen.getByRole("status").textContent).to.equal(pending);
+      expect(button.disabled).to.equal(true);
+      expect(button.getAttribute("aria-busy")).to.equal("true");
+      expect(requests).to.equal(1);
+      resolve();
+      await screen.findByText(confirmed);
+      await waitFor(() => expect(button.disabled).to.equal(false));
+      expect(requests).to.equal(1);
+    } finally {
+      resolve();
+      localStorage.removeItem("rw_lang");
+    }
+  });
+}

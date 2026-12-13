@@ -33,7 +33,19 @@ export function Workspace({compact,withdraw=true,ticketForm=true,kind,request,re
  const [supportTicket,setSupportTicket]=useState<number|null>(null);
  const serial=useRef(0), locked=useRef(false), keys=useRef<Record<string,string>>({});
  useEffect(()=>{setAgent(providers.includes(provider)?provider:providers[0]||"")},[provider,providers.join(",")]);
- async function load(){const n=++serial.current;setLoading(true);setError("");try{const values=await Promise.all((PATHS[kind]||[]).map(p=>request(p)));if(n===serial.current)setData(values)}catch(e:any){if(n===serial.current)setError(e.message)}finally{if(n===serial.current)setLoading(false)}}
+ async function load(showLoading = true) {
+  const requestNumber = ++serial.current;
+  if (showLoading) setLoading(true);
+  setError("");
+  try {
+   const values = await Promise.all((PATHS[kind] || []).map(path => request(path)));
+   if (requestNumber === serial.current) setData(values);
+  } catch (error: any) {
+   if (requestNumber === serial.current) setError(error.message);
+  } finally {
+   if (requestNumber === serial.current) setLoading(false);
+  }
+ }
  useEffect(()=>{load();return()=>{serial.current++}},[kind]);
  async function run(path:string,body:any={},method="POST",idempotent=false){
   if(locked.current)return;locked.current=true;setBusy(true);setError("");setNotice("");
@@ -44,6 +56,31 @@ export function Workspace({compact,withdraw=true,ticketForm=true,kind,request,re
    if(result.url){const url=new URL(result.url,location.origin);if(url.protocol!=="https:"&&url.origin!==location.origin)throw Error("Некорректная ссылка оплаты");location.assign(url.href);return}
    setNotice(result.code?`Подарок создан. Код: ${result.code}`:result.already_redeemed?"Этот подарок уже активирован вашим аккаунтом":"Изменения сохранены");setCode("");await reload();await load();return true;
   }catch(e:any){setError(e.message)}finally{locked.current=false;setBusy(false)}
+ }
+ async function submitSupportTicket(event: React.FormEvent) {
+  event.preventDefault();
+  if (locked.current) return;
+  setError("");
+  setNotice("");
+  const draft = {subject: subject.trim(), message: message.trim()};
+  if (!draft.subject || !draft.message) {
+   setError("Укажите тему и сообщение");
+   return;
+  }
+  locked.current = true;
+  setBusy(true);
+  try {
+   await request(PATHS.support[0], {method: "POST", body: JSON.stringify(draft)});
+   setSubject("");
+   setMessage("");
+   setNotice("Обращение отправлено.");
+   await load(false);
+  } catch (error) {
+   setError(error instanceof Error && error.message ? error.message : "Не удалось отправить обращение.");
+  } finally {
+   locked.current = false;
+   setBusy(false);
+  }
  }
  async function markNotificationRead(id: number, trigger: HTMLButtonElement) {
   if (locked.current) return;
@@ -71,7 +108,7 @@ export function Workspace({compact,withdraw=true,ticketForm=true,kind,request,re
  const payments=data[0]?.payments||[],sub=data[0]?.subscription,renew=data[1]||{},ref=data[0]||{};
  const paymentChoice=<label className="field">Способ оплаты<select value={agent} onChange={e=>setAgent(e.target.value)}>{providers.map(p=><option key={p} value={p}>{AGENTS[p]||p}</option>)}</select>{!providers.length&&<small>Платёжные агенты временно недоступны</small>}</label>;
  return <div className="workspace-section">
-  {error&&<div className="workspace-alert error" role="alert">{error}<button className="btn-ghost" onClick={load}>Обновить данные</button></div>}{notice&&<div className="workspace-alert" role="status">{notice}</div>}
+  {error&&<div className="workspace-alert error" role="alert">{kind === "support" ? translate(lang, error) : error}<button className="btn-ghost" onClick={() => void load()}>{kind === "support" ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" ? translate(lang, notice) : notice}</div>}
   {loading?<p role="status">Загрузка…</p>:<>
    {kind==="wallet"&&<>{!compact&&<><div className="workspace-balance"><span>Баланс кошелька</span><strong>{data[0]?.balance||"0.00"} {currency}</strong><p>Пополните баланс для покупки подписки или подарка.</p></div><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/wallet/topup",{amount:Number(amount),provider:agent},"POST",true)}}><label className="field">Сумма пополнения<input type="number" min="50" max="100000" step="0.01" required value={amount} onChange={e=>setAmount(e.target.value)}/></label>{paymentChoice}<button className="btn-primary" disabled={busy||!agent}>Пополнить</button></form><TributeTopUp url={data[0]?.tribute?.url} telegramLinked={!!data[0]?.tribute?.telegram_linked}/><h3>Активировать подарочную карту</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/payment/gift-card/redeem",{code:code.trim()})}}><label className="field">Код карты<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={128}/></label><button className="btn-primary" disabled={busy}>Зачислить на баланс</button></form></>}<History title="Операции кошелька" rows={data[0]?.items} columns={[["created_at","Дата"],["kind","Операция"],["direction","Направление"],["amount","Сумма"],["currency","Валюта"]]}/></>}
    {kind==="payments"&&<><p className="section-sub">Оплата и выдача VPN показаны отдельно. Подтверждённый платёж может ожидать обработки.</p><MyReceipts request={request}/><History title="История платежей" rows={payments} columns={[["id","№"],["created_at","Дата"],["amount","Сумма"],["currency","Валюта"],["status","Оплата"],["fulfillment_status","Доступ"]]}/>{(data[0]?.imported_payments||[]).length>0&&<History title="Платежи прежнего сервиса" rows={data[0].imported_payments} columns={[["paid_at","Дата"],["amount","Сумма"],["currency","Валюта"],["status","Статус"],["description","Описание"]]}/>}{payments.filter((p:any)=>["paid","fulfilled","refunded"].includes(p.status)).map((p:any)=><a className="btn-ghost" key={p.id} href={`${api}/api/me/payments/${p.id}/invoice`}>Квитанция №{p.id} · PDF</a>)}</>}
@@ -97,7 +134,19 @@ export function Workspace({compact,withdraw=true,ticketForm=true,kind,request,re
       </article>
     )}
    </>}
-   {kind==="support"&&<><FeedbackPrompt request={request}/>{ticketForm&&<><h3>Новое обращение</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/support/tickets",{subject,message}).then(ok=>{if(ok){setSubject("");setMessage("")}})}}><label className="field">Тема<input required value={subject} onChange={e=>setSubject(e.target.value)} maxLength={255}/></label><label className="field">Сообщение<textarea required value={message} onChange={e=>setMessage(e.target.value)} maxLength={5000}/></label><button className="btn-primary" disabled={busy}>Отправить</button></form></>}<h3>Мои обращения</h3>{!(data[0]||[]).length&&<p>Обращений пока нет.</p>}{(data[0]||[]).map((ticket:any)=><article className="workspace-record" key={ticket.id}><div><strong>#{ticket.id} · {ticket.subject}</strong><p>{ticket.message}</p><span>{label(ticket.status)} · {date(ticket.created_at)}</span>{ticket.admin_reply&&supportTicket!==ticket.id&&<div className="workspace-alert"><b>Последний ответ поддержки</b><p>{ticket.admin_reply}</p></div>}<button className="btn-ghost" onClick={()=>setSupportTicket(supportTicket===ticket.id?null:ticket.id)}>{supportTicket===ticket.id?"Закрыть переписку":"Открыть переписку"}</button>{supportTicket===ticket.id&&<SupportConversation key={ticket.id} ticketId={ticket.id} request={request} onStatusChange={status=>setData(prev=>[prev[0].map((row:any)=>row.id===ticket.id?{...row,status}:row)])}/>}</div></article>)}</>}
+   {kind==="support"&&<><FeedbackPrompt request={request}/>{ticketForm&&<>
+    <h3>{translate(lang, "Новое обращение")}</h3>
+    <form className="workspace-form" onSubmit={submitSupportTicket}>
+     <label className="field">{translate(lang, "Тема")}
+      <input required value={subject} readOnly={busy} onChange={event => setSubject(event.target.value)} maxLength={255}/>
+     </label>
+     <label className="field">{translate(lang, "Сообщение")}
+      <textarea required value={message} readOnly={busy} onChange={event => setMessage(event.target.value)} maxLength={5000}/>
+     </label>
+     <button className="btn-primary" disabled={busy} aria-busy={busy}>{translate(lang, "Отправить")}</button>
+     {busy && !notice ? <p className="muted" role="status">{translate(lang, "Отправляем обращение…")}</p> : null}
+    </form>
+   </>}<h3>{translate(lang, "Мои обращения")}</h3>{!(data[0]||[]).length&&<p>{translate(lang, "Обращений пока нет.")}</p>}{(data[0]||[]).map((ticket:any)=><article className="workspace-record" key={ticket.id}><div><strong>#{ticket.id} · {ticket.subject}</strong><p>{ticket.message}</p><span>{label(ticket.status)} · {date(ticket.created_at)}</span>{ticket.admin_reply&&supportTicket!==ticket.id&&<div className="workspace-alert"><b>Последний ответ поддержки</b><p>{ticket.admin_reply}</p></div>}<button className="btn-ghost" onClick={()=>setSupportTicket(supportTicket===ticket.id?null:ticket.id)}>{supportTicket===ticket.id?"Закрыть переписку":"Открыть переписку"}</button>{supportTicket===ticket.id&&<SupportConversation key={ticket.id} ticketId={ticket.id} request={request} onStatusChange={status=>setData(prev=>[prev[0].map((row:any)=>row.id===ticket.id?{...row,status}:row)])}/>}</div></article>)}</>}
   </>}
  </div>;
 }
