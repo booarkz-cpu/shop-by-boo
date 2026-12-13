@@ -1,7 +1,7 @@
 import React, {useEffect, useId, useRef, useState} from "react";
-import {translate, useLang} from "./i18n";
+import {t, translate, useLang} from "./i18n";
 import {SectionBanner} from "./miniapp-sections";
-import {serverDate} from "./dates";
+import {useServerDates} from "./use-server-dates";
 
 /** v28.37 customer surfaces: avatar, «Моя статистика», one-click offers, referral contest, smart cart, guest purchase. */
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
@@ -54,11 +54,12 @@ export function UpsellOffers({request, onChanged, onCheckout}: {request: Request
 
 /** The current referral contest with the leaderboard and the customer's place. */
 export function ReferralContest({request}: {request: RequestFn}) {
+  const {day} = useServerDates();
   const [c, setC] = useState<any>(null);
   useEffect(() => { request("/api/me/referral-contest").then((r: any) => setC(r.contest)).catch(() => setC(null)); }, [request]);
   if (!c) return null;
   return <section className="form-card"><SectionBanner kind="contest" title={c.title} /><h3>🏆 {c.title}</h3>
-    <p>До {serverDate(c.ends_at).toLocaleDateString()} · считаются друзья, которые {c.metric === "paid" ? "оплатили подписку" : "пришли по вашей ссылке"}.</p>
+    <p>До {day(c.ends_at)} · считаются друзья, которые {c.metric === "paid" ? "оплатили подписку" : "пришли по вашей ссылке"}.</p>
     <p>Призы: {c.prizes.map((p: any) => `${p.place} место — ${p.days ? `${p.days} дн.` : ""}${p.days && Number(p.amount) ? " и " : ""}${Number(p.amount) ? `${p.amount} ₽` : ""}`).join("; ")}</p>
     <ol>{c.top.map((r: any) => <li key={r.place}>{r.name} — {r.score}</li>)}</ol>
     <p><strong>{c.me ? `Вы на ${c.me.place} месте (${c.me.score})` : "Пригласите друга, чтобы попасть в таблицу"}</strong></p></section>;
@@ -67,10 +68,16 @@ export function ReferralContest({request}: {request: RequestFn}) {
 /** «Не хватает на балансе»: save the purchase, top up the difference, the shop buys it after the top-up (smart_cart.py). */
 export async function topUpAndBuy(request: RequestFn, body: any, topup: (amount: string) => Promise<void>): Promise<string> {
   const cart = await request("/api/me/cart", {method: "POST", body: JSON.stringify(body)});
-  if (cart.bought) return "Оплачено с баланса";
-  if (Number(cart.topup) === 0) return "Корзина сохранена. Проверьте сумму перед оплатой.";
+  if (cart.bought === true) return t("Оплачено с баланса");
+  // A concurrent credit can cover the order even when the cart purchase itself fails.
+  // Never send the resulting zero quote to the top-up gateway.
+  const amount = Number(cart.topup);
+  if (cart.bought === false && cart.topup === "0.00") return "Корзина сохранена. Проверьте сумму перед оплатой.";
+  if (cart.bought !== false || !Number.isFinite(amount) || amount < 50 || amount > 100000) {
+    throw new Error(t("Покупка не завершена. Проверьте баланс перед повторной попыткой."));
+  }
   await topup(cart.topup);
-  return `Пополните баланс на ${cart.topup} ₽ — покупка пройдёт сама сразу после пополнения`;
+  return t("Пополните баланс на {amount} ₽ для автоматической покупки.").replace("{amount}", cart.topup);
 }
 
 type CartReview = {amount: string; revision: string; currency: string};

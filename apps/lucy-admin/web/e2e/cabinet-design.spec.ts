@@ -66,7 +66,7 @@ test('copying a subscription link without clipboard access offers manual copying
   ]) {
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await page.getByRole('button', {name: action, exact: true}).click();
-    await expect(page.locator('.toast').getByText(message, {exact: true})).toBeVisible();
+    await expect(page.locator('.toast')).toHaveText(message);
     await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
     const manualLink = page.getByLabel(field);
     await manualLink.focus();
@@ -123,7 +123,9 @@ test('unavailable clipboard explains QR and download recovery for connection key
 
   await keys.getByRole('button', {name: 'Получить конфиг WireGuard'}).click();
   await expect(keys.getByRole('alert')).toHaveCount(0);
-  await keys.getByRole('button', {name: 'Копировать', exact: true}).last().click();
+  // The earlier alert clears before the config arrives. Target the row that owns the download.
+  const configActions = keys.locator('.btn-row').filter({has: page.getByRole('button', {name: 'Скачать .conf'})});
+  await configActions.getByRole('button', {name: 'Копировать', exact: true}).click();
   await expect(keys.getByRole('alert')).toHaveText('Не удалось скопировать. Скачайте файл .conf или используйте QR-код.');
   await expect(keys.getByRole('button', {name: 'Скачать .conf'})).toBeVisible();
 
@@ -810,4 +812,82 @@ test('saved cart reports a provisioning failure and never selects an unrelated p
   await expect(page.getByText('Payment #17 is not in your recent transactions.', {exact: true})).toBeFocused();
   await expect(page.locator('tr[aria-current="true"]')).toHaveCount(0);
   expect(confirmations).toBe(1);
+});
+
+test('wallet shortfall asks in the active language and cancellation never starts a top-up', async ({page}) => {
+  const requests: string[] = [];
+  const prompts: string[] = [];
+  await page.route('**/api/plans', route =>
+    route.fulfill({json: [{id: 7, name: 'Monthly', price: 199, duration_days: 30}]}));
+  await page.route('**/api/me/wallet/spend', route => {
+    requests.push('spend');
+    return route.fulfill({status: 402, json: {detail: 'Недостаточно средств на балансе'}});
+  });
+  await page.route(/\/api\/(me\/cart|me\/wallet\/topup|payments\/create)$/, route => {
+    if (route.request().method() === 'GET') return route.fallback();
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  page.on('dialog', async dialog => {
+    prompts.push(dialog.message());
+    await dialog.dismiss();
+  });
+  await signIn(page);
+  await page.getByRole('region', {name: 'Статус подписки'}).getByRole('button', {name: 'Выбрать тариф'}).click();
+  const plan = page.getByRole('article', {name: 'Monthly', exact: true});
+  for (const [locale, label, prompt, error] of [
+    ['ru', 'С баланса', 'Не хватает средств. Пополнить баланс минимум на 50 ₽ и автоматически завершить покупку?', 'Недостаточно средств на балансе'],
+    ['en', 'Pay from balance', 'Insufficient balance. Top up by at least 50 ₽ and complete the purchase automatically?', 'Insufficient balance'],
+    ['uk', 'З балансу', 'Недостатньо коштів. Поповнити баланс щонайменше на 50 ₽ й автоматично завершити покупку?', 'Недостатньо коштів на балансі'],
+  ]) {
+    if (locale !== 'ru') await page.locator('.lang-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    const pay = plan.getByRole('button', {name: label, exact: true});
+    await pay.click();
+    await expect.poll(() => prompts.length).toBe(1);
+    expect(prompts.pop()).toBe(prompt);
+    await expect(page.getByText(error, {exact: true})).toBeVisible();
+    await expect(pay).toBeEnabled();
+    expect(requests.splice(0)).toEqual(['spend']);
+  }
+});
+
+test('wallet checkout only requests the quoted top-up and handles a concurrent balance change', async ({page}) => {
+  const amounts: number[] = [];
+  const quotes = [
+    {bought: false, topup: '50.00'},
+    {bought: true, topup: '0.00'},
+    {bought: false, topup: '0.00'},
+    {bought: false, topup: '-1.00'},
+  ];
+  await page.route('**/api/plans', route =>
+    route.fulfill({json: [{id: 7, name: 'Monthly', price: 199, duration_days: 30}]}));
+  await page.route('**/api/me/wallet/spend', route =>
+    route.fulfill({status: 402, json: {detail: 'Недостаточно средств на балансе'}}));
+  await page.route('**/api/me/cart', route => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    expect(route.request().postDataJSON()).toMatchObject({plan_id: 7});
+    return route.fulfill({json: quotes.shift()});
+  });
+  await page.route('**/api/me/wallet/topup', route => {
+    amounts.push(route.request().postDataJSON().amount);
+    return route.fulfill({json: {ok: true}});
+  });
+  page.on('dialog', dialog => dialog.accept());
+  await signIn(page);
+  await page.getByRole('region', {name: 'Статус подписки'}).getByRole('button', {name: 'Выбрать тариф'}).click();
+  await page.locator('.lang-btn').click();
+  const pay = page.getByRole('article', {name: 'Monthly', exact: true}).getByRole('button', {name: 'Pay from balance'});
+  await pay.click();
+  await expect(page.getByText('Top up by 50.00 ₽ to complete the purchase automatically.', {exact: true})).toBeVisible();
+  expect(amounts).toEqual([50]);
+  await pay.click();
+  await expect(page.getByText('Paid from balance', {exact: true})).toBeVisible();
+  await pay.click();
+  await expect(page.getByText('The cart was saved. Review the amount before paying.', {exact: true})).toBeVisible();
+  expect(amounts).toEqual([50]);
+  await pay.click();
+  await expect(page.getByRole('alert').filter({hasText: 'Purchase incomplete. Check your balance before trying again.'})).toBeVisible();
+  expect(quotes).toHaveLength(0);
+  expect(amounts).toEqual([50]);
 });

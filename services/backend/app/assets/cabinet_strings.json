@@ -843,6 +843,10 @@
   "en": "Could not delete the account",
   "uk": "Не вдалося видалити обліковий запис"
  },
+ "Не хватает средств. Пополнить баланс минимум на 50 ₽ и автоматически завершить покупку?": {
+  "en": "Insufficient balance. Top up by at least 50 ₽ and complete the purchase automatically?",
+  "uk": "Недостатньо коштів. Поповнити баланс щонайменше на 50 ₽ й автоматично завершити покупку?"
+ },
  "Неактивна": {
   "en": "Inactive",
   "uk": "Неактивна"
@@ -850,6 +854,10 @@
  "Недостаточно средств в кошельке": {
   "en": "Insufficient wallet funds",
   "uk": "Недостатньо коштів у гаманці"
+ },
+ "Недостаточно средств на балансе": {
+  "en": "Insufficient balance",
+  "uk": "Недостатньо коштів на балансі"
  },
  "Неизвестно": {
   "en": "Unknown",
@@ -1295,6 +1303,10 @@
   "en": "Show transfer plan",
   "uk": ""
  },
+ "Покупка не завершена. Проверьте баланс перед повторной попыткой.": {
+  "en": "Purchase incomplete. Check your balance before trying again.",
+  "uk": "Покупку не завершено. Перевірте баланс перед повторною спробою."
+ },
  "Получить конфиг WireGuard": {
   "en": "Get WireGuard configuration",
   "uk": "Отримати конфігурацію WireGuard"
@@ -1310,6 +1322,10 @@
  "Пользовательский раздел": {
   "en": "Custom section",
   "uk": "Користувацький розділ"
+ },
+ "Пополните баланс на {amount} ₽ для автоматической покупки.": {
+  "en": "Top up by {amount} ₽ to complete the purchase automatically.",
+  "uk": "Поповніть баланс на {amount} ₽ для автоматичної покупки."
  },
  "Пополнить": {
   "en": "Top up",
