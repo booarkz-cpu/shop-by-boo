@@ -36,15 +36,19 @@ def render(entries: list[dict], statuses: dict) -> tuple[str, str]:
         counts[product][state] += 1
         if state not in CLOSED:
             first = entry["lines"][0]
-            queue[product, entry["prefix"], state].append(f"[{identity}](prompts/MASTER_PROMPT_V6.md?plain=1#L{first})")
+            link = f"[{identity}](prompts/MASTER_PROMPT_V6.md?plain=1#L{first})"
+            note = statuses.get(identity, {}).get("note", "")
+            reason = " ".join(note.strip().splitlines()) if isinstance(note, str) else ""
+            reason = reason or "Нет пояснения в реестре"
+            reason = reason.replace("|", r"\|").replace("<", "&lt;").replace(">", "&gt;")
+            queue[product, entry["prefix"], state].append((link, reason))
     if statuses.keys() - seen:
         raise ValueError("В реестре статусов есть требования, отсутствующие в исходном задании")
 
     workload = [
         "# Матрица предстоящих работ", "",
-        "В каждом разделе собраны открытые требования. Ссылка ведёт к формулировке владельца. "
-        "Причины блокировки, результаты частичной проверки и пути к тестам приведены в "
-        "[реестре](REQUIREMENTS_MASTER_REGISTER.md).",
+        "В таблицах указано, что осталось проверить или реализовать. Ссылка в первом столбце ведёт "
+        "к исходной формулировке. Пути к доказательствам собраны в [реестре](REQUIREMENTS_MASTER_REGISTER.md).",
         "", "Каждый идентификатор входит в очередь один раз. Требования со статусами "
         "`PASS`, `NOT_APPLICABLE` и `RETIRED_BY_OWNER` исключены из очереди. "
         "Объём указан в требованиях, без оценки в часах.",
@@ -52,20 +56,20 @@ def render(entries: list[dict], statuses: dict) -> tuple[str, str]:
         "[Сводка по продуктам](PROJECT_COMPLETION_MATRIX.md)",
     ]
     for product, title in PRODUCTS.items():
-        workload.extend(["", f"## {title}", "", "| Раздел | Статус | Требования |", "| --- | --- | --- |"])
+        workload.extend(["", f"## {title}", "", "| Требование | Раздел | Статус | Что осталось |",
+                         "| --- | --- | --- | --- |"])
         if not any(scope == product for scope, _, _ in queue):
-            workload.append("| Все разделы | Открытых требований нет | — |")
+            workload.append("| — | Все разделы | — | Открытых требований нет |")
         for prefix, area in register.AREA.items():
             for state in register.STATUSES:
-                links = queue.get((product, prefix, state), [])
-                for start in range(0, len(links), 8):
-                    workload.append(f"| {area} | `{state}` | " + ", ".join(links[start:start + 8]) + " |")
+                for link, reason in queue.get((product, prefix, state), []):
+                    workload.append(f"| {link} | {area} | `{state}` | {reason} |")
 
     completion = [
         "# Матрица выполнения требований", "",
         "Каждая колонка соответствует области из исходного реестра. Общие требования учитываются "
         "один раз. Строка `PASS` показывает число принятых требований с доказательствами. "
-        "При отсутствии записи о проверке требование попадает в `NOT_TESTED`.",
+        "Отсутствующую запись сводка учитывает в `NOT_TESTED`, а полный аудит отклоняет.",
         "", "| Статус | " + " | ".join(PRODUCTS.values()) + " | Итого |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]

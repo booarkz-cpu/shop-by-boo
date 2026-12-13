@@ -71,7 +71,8 @@ def test_command_logs_remove_known_secrets_and_basic_http_credentials(tmp_path, 
 
 def fixture_run(tmp_path, monkeypatch, *, code=0, corrupt=False):
     item, register = sample()
-    rows = audit.checklist(tmp_path, [item], register, {})
+    rows = audit.checklist(tmp_path, [item], register, {
+        item["id"]: {"status": "NOT_TESTED", "note": "The fixture only executes a consistency check."}})
     (tmp_path / "fixture.py").write_text(f"print('consistency fixture'); raise SystemExit({code})", encoding="utf-8")
     monkeypatch.setattr(audit, "CHECKS", (("fixture", "fixture.py"),))
     def collect(root):
@@ -220,3 +221,33 @@ def test_unknown_status_cannot_disappear_from_totals(tmp_path, monkeypatch):
     assert report["requirement_counts"] is None
     assert not report["checklist_complete"]
     assert report["errors"] == ["Invalid requirement status in checklist"]
+
+
+@pytest.mark.parametrize("record", [
+    None, {}, {"status": ["PASS"]}, {"status": " ", "note": "Explanation"}, {"note": "Unreviewed source"}, {"status": "NOT_TESTED"},
+    {"status": "NOT_TESTED", "note": "   "}, {"status": "NOT_IMPLEMENTED", "note": []},
+    {"status": "BLOCKED_EXTERNAL", "note": None}, {"status": "FAIL", "note": 1},
+    {"status": "PASS", "evidence": ["  "]}, {"status": "PASS", "evidence": "path"},
+])
+def test_inventory_rejects_an_implicit_status_or_unexplained_outcome(record):
+    item, register = sample()
+    identity = item["id"]
+    with pytest.raises(ValueError, match=identity):
+        audit.checklist(ROOT, [item], register, {} if record is None else {identity: record})
+
+
+def test_entire_register_has_explicit_decisions_and_verifiable_references():
+    rows, readiness = audit.collect(ROOT)
+    records = json.loads((ROOT / "docs/requirements/status.json").read_text())
+    assert {row["id"] for row in rows} == set(records)
+    pending = {entry["id"]: entry["note"] for entry in readiness["pending"]}
+    for row in rows:
+        key = row["id"]
+        assert row["declared_status"] == records[key]["status"]
+        if key in pending:
+            assert pending[key].strip() == row["note"].strip() != ""
+        if row["declared_status"] == "PASS":
+            assert row["declared_evidence"]
+        for ref in row["declared_evidence"]:
+            target = (ROOT / ref.split("::")[0].split("#")[0]).resolve()
+            assert target.is_relative_to(ROOT) and target.exists(), (key, ref)

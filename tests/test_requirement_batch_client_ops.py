@@ -378,3 +378,34 @@ def test_provider_inventory_keeps_every_named_provider():
     workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert "image: postgres:19.0-alpine@" in workflow
     assert "python -m pytest" in workflow and "hunspell" in workflow
+
+
+def test_operating_costs_identify_usage_sources_and_responsibilities():
+    import re
+    import yaml
+
+    guide = (ROOT / "docs/EXTERNAL_DEPENDENCIES.md").read_text(encoding="utf-8")
+    _, heading, remaining = guide.partition("## Расходы и эксплуатация")
+    assert heading
+    section = remaining.split("\n## ", 1)[0]
+    rows = [line[2:-2].split(" | ") for line in section.splitlines() if line.startswith("| ")][2:]
+    assert rows and all(len(row) == 4 and all(cell.strip() for cell in row) for row in rows)
+    costs = {row[0]: row[1:] for row in rows}
+    assert len(costs) == len(rows)
+    config = (ROOT / "services/backend/app/config.py").read_text(encoding="utf-8")
+    aliases = set(re.findall(r'alias="([A-Z0-9_]+)"', config))
+    for name, keys in {
+        "Внешние API": {"REMNAWAVE_URL", "BOT_TOKEN", "YANDEX_CLIENT_ID"},
+        "Почта": {"SMTP_HOST"}, "Push": {"APNS_KEY_ID", "FCM_PROJECT_ID"},
+        "Резервные копии": {"BACKUP_S3_ENABLED", "S3_BUCKET"},
+        "Мониторинг": {"METRICS_ENABLED"},
+    }.items():
+        assert keys <= aliases
+        assert keys <= set(re.findall(r"`([A-Z0-9_]+)`", costs[name][1]))
+    assert "SMS" in costs and "услов" in costs["SMS"][0].lower()
+    assert "PAYMENT_PROVIDER_INVENTORY.md" in costs["Платежи"][1]
+    assert "node_autoscale.py" in costs["Серверы и трафик"][1]
+    assert "MOBILE_RELEASE_GUIDE.md" in costs["Мобильные сборки"][1]
+    workflow = yaml.safe_load((ROOT / ".github/workflows/autonomous-audit.yml").read_text(encoding="utf-8"))
+    upload = next(step for step in workflow["jobs"]["audit"]["steps"] if "upload-artifact@" in step.get("uses", ""))
+    assert f'{upload["with"]["retention-days"]} дней' in costs["GitHub Actions"][1]

@@ -80,13 +80,25 @@ def checklist(root: Path, canonical: list[dict], register: list[dict], statuses:
         raise ValueError("Canonical requirements do not match the registered identities, hashes or order")
     rows = []
     for item in canonical:
-        record = statuses.get(item["id"], {})
+        identity = item["id"]
+        record = statuses.get(identity)
+        state = record.get("status") if isinstance(record, dict) else None
+        if not isinstance(state, str) or not state.strip():
+            raise ValueError(f"{identity}: missing explicit requirement status")
+        evidence = record.get("evidence", [])
+        if not isinstance(evidence, list) or any(not isinstance(ref, str) or not ref.strip() for ref in evidence):
+            raise ValueError(f"{identity}: invalid evidence reference")
+        if state in {"PASS", "PARTIAL"} and not evidence:
+            raise ValueError(f"{identity}: missing evidence")
+        note = record.get("note", "")
+        if not isinstance(note, str) or (state != "PASS" and not note.strip()):
+            raise ValueError(f"{identity}: missing explanation for {state}")
         rows.append({
             "id": item["id"], "product": item["product"],
             "source": {key: item[key] for key in ("path", "lines", "sha", "text")},
-            "declared_status": record.get("status", "NOT_TESTED"),
-            "declared_evidence": record.get("evidence", []),
-            "note": record.get("note", ""), "platforms": record.get("platforms"),
+            "declared_status": state,
+            "declared_evidence": evidence,
+            "note": note, "platforms": record.get("platforms"),
             "acceptance_criteria": record.get("acceptance_criteria"),
             "dependencies": record.get("dependencies"),
             "declared_release_evidence": record.get("release_evidence", []),
