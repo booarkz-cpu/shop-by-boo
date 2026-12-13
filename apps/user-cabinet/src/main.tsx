@@ -9,7 +9,7 @@ import {Overview, type Traffic} from "./overview";
 import {Connection} from "./connection";
 import {ConnectionKeys, MyTraffic} from "./keys";
 import {MasqueLinks} from "./masque";
-import {Avatar, CartPriceReview, GuestPurchase, MyStats, UpsellOffers, reportScreen, topUpAndBuy, RequiredChannels} from "./insights";
+import {Avatar, CartPriceReview, GuestPurchase, MyStats, UpsellOffers, reportScreen, topUpAndBuy, RequiredChannels, validPaymentId} from "./insights";
 import {Plans} from "./plans";
 import {ProfileCard} from "./profile";
 import {Skeleton, StatusBadge} from "./ui";
@@ -226,7 +226,7 @@ function readPaymentTarget(): PaymentTarget | null {
   try {
     const saved = JSON.parse(window.sessionStorage.getItem(paymentTargetKey) ?? "null");
     if (Number.isSafeInteger(saved?.accountId) && saved.accountId > 0 &&
-        Number.isSafeInteger(saved.id) && saved.id > 0) return {accountId: saved.accountId, id: saved.id};
+        validPaymentId(saved.id)) return {accountId: saved.accountId, id: saved.id};
   } catch { /* storage may be unavailable in an embedded webview */ }
   return null;
 }

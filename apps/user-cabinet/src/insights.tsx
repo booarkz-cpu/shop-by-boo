@@ -95,11 +95,16 @@ async function fetchCartReceipt(request: RequestFn, confirmation: CartConfirmati
   return (await request(`/api/me/cart/receipt?${query}`))?.receipt;
 }
 
+// The billing-center payment_id parameter is backed by a positive PostgreSQL integer.
+export function validPaymentId(id: unknown): id is number {
+  return typeof id === "number" && Number.isInteger(id) && id > 0 && id <= 2_147_483_647;
+}
+
 function cartPayment(confirmation: CartConfirmation, result: {
   payment_id?: number; fulfillment_status?: string; fulfillment?: string;
 }): CartPayment {
   const id = result.payment_id;
-  const paymentId = typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? id : undefined;
+  const paymentId = validPaymentId(id) ? id : undefined;
   const status = result.fulfillment_status ?? result.fulfillment;
   let access = "Статус доступа к VPN пока неизвестен.";
   if (status === "pending" || status === "queued") access = "Доступ к VPN ожидает выдачи.";

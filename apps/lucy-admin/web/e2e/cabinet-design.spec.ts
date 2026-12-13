@@ -819,6 +819,88 @@ test('saved cart restores its older payment in history only for the same account
   expect(lookups).toEqual([{revision, amount, account_id: String(user.id)}]);
 });
 
+test('payment history retries a restored selection without losing receipts or repeating a debit', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await signIn(page);
+  const {user} = await (await page.request.get('/api/me/dashboard')).json();
+  const targets: (string | null)[] = [];
+  let receiptReads = 0;
+  let debits = 0;
+  await page.route('**/api/me/cart/confirm-price', route => {
+    debits++;
+    return route.abort();
+  });
+  await page.route('**/api/me/receipts', route => {
+    receiptReads++;
+    return route.fulfill({json: [{name: 'Receipt 42', amount: '150.00', kind: 'income', created_at: '2026-10-26T20:00:00Z'}]});
+  });
+  await page.route('**/api/me/billing-center*', route => {
+    expect(route.request().method()).toBe('GET');
+    targets.push(new URL(route.request().url()).searchParams.get('payment_id'));
+    if (targets.length === 1) return route.fulfill({status: 503, json: {detail: 'Temporary outage'}});
+    if (targets.length === 2) return route.fulfill({json: {payments: {}}});
+    return route.fulfill({json: {payments: [43, 42].map(id => ({
+      id, amount: '150.00', currency: 'RUB', status: 'paid', fulfillment_status: 'completed',
+    }))}});
+  });
+  await page.evaluate(accountId => {
+    sessionStorage.setItem('corgi_payment_history_target', JSON.stringify({accountId, id: 42}));
+    history.replaceState(null, '', '#payments');
+  }, user.id);
+  await page.reload();
+  const scope = page.locator('.workspace-section');
+  const alert = scope.getByRole('alert');
+  await expect(alert).toContainText('Не удалось загрузить историю платежей.');
+  await expect(scope.getByText('Receipt 42', {exact: true})).toBeVisible();
+  await expect(scope.getByText('Операций пока нет')).toHaveCount(0);
+  await expect(scope.locator('tr[aria-current]')).toHaveCount(0);
+  await page.locator('.lang-btn').click();
+  await expect(alert).toContainText('Could not load payment history.');
+  await scope.getByRole('button', {name: 'Retry', exact: true}).press('Enter');
+  await expect(scope.getByRole('button', {name: 'Retry', exact: true})).toBeFocused();
+  await expect.poll(() => targets.length).toBe(2);
+  await page.locator('.lang-btn').click();
+  await expect(alert).toContainText('Не вдалося завантажити історію платежів.');
+  await scope.getByRole('button', {name: 'Повторити завантаження'}).press('Enter');
+  await expect(scope.locator('tr[aria-current="true"]')).toBeFocused();
+  await expect(scope.locator('tr[aria-current="true"] td').first()).toHaveText('42');
+  await expect(alert).toHaveCount(0);
+  await expect(scope.getByText('Receipt 42', {exact: true})).toBeVisible();
+  await expect(scope.getByRole('columnheader', {name: 'Оплата', exact: true})).toBeVisible();
+  await expect(scope.locator('tr[aria-current="true"]')).toContainText('Сплачено');
+  await expect(scope.locator('tr[aria-current="true"]')).toContainText('Доступ надано');
+  await page.locator('.lang-btn').click();
+  await page.locator('.lang-btn').click();
+  await expect(scope.getByRole('columnheader', {name: 'Payment', exact: true})).toBeVisible();
+  await expect(scope.locator('tr[aria-current="true"]')).toContainText('Paid');
+  await expect(scope.locator('tr[aria-current="true"]')).toContainText('Access granted');
+  await expect(scope.getByRole('link', {name: 'Receipt #42 · PDF'})).toHaveAttribute('href', /payments\/42\/invoice$/);
+  expect(targets).toEqual(['42', '42', '42']);
+  expect(receiptReads).toBe(1);
+  expect(debits).toBe(0);
+});
+
+test('payment history ignores an out-of-range stored selection before the first request', async ({page}) => {
+  await signIn(page);
+  const {user} = await (await page.request.get('/api/me/dashboard')).json();
+  const targets: (string | null)[] = [];
+  await page.route('**/api/me/billing-center*', route => {
+    const target = new URL(route.request().url()).searchParams.get('payment_id');
+    targets.push(target);
+    return target ? route.fulfill({status: 422, json: {detail: 'Invalid payment'}})
+      : route.fulfill({json: {payments: []}});
+  });
+  await page.evaluate(accountId => {
+    sessionStorage.setItem('corgi_payment_history_target', JSON.stringify({accountId, id: 2147483648}));
+    history.replaceState(null, '', '#payments');
+  }, user.id);
+  await page.reload();
+  await expect.poll(() => targets.length).toBe(1);
+  expect(targets).toEqual([null]);
+  await expect(page.getByText('Операций пока нет')).toBeVisible();
+  await expect(page.locator('.workspace-section').getByRole('alert')).toHaveCount(0);
+});
+
 test('saved cart reports a provisioning failure and never selects an unrelated payment', async ({page}) => {
   const review = {revision: '2030-01-02T10:00:00.123456', amount: '150.00', currency: 'RUB'};
   let confirmations = 0;

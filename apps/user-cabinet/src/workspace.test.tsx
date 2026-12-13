@@ -257,3 +257,50 @@ for (const [locale, title, subject, message, send, pending, confirmed] of [
     }
   });
 }
+
+it("keeps a failed history distinct from an empty result and leaves receipts mounted", async () => {
+  let reads = 0;
+  let receipts = 0;
+  const request = async (path: string) => {
+    if (path === "/api/me/receipts") {
+      receipts++;
+      return [{name: "Receipt", kind: "income", created_at: "2026-10-01T10:00:00Z", amount: "12.00"}];
+    }
+    expect(path).to.equal("/api/me/billing-center");
+    reads++;
+    if (reads === 1) return {payments: [null]};
+    if (reads === 2) return {payments: [], imported_payments: {}};
+    return {payments: []};
+  };
+  render(<Workspace {...base} kind="payments" request={request}/>);
+  await screen.findByText("Receipt");
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    await screen.findByText("Не удалось загрузить историю платежей.");
+    expect(screen.queryByText("Операций пока нет")).to.equal(null);
+    const button = screen.getByRole("button", {name: "Повторить загрузку"});
+    button.focus();
+    fireEvent.click(button);
+  }
+  await screen.findByText("Операций пока нет");
+  expect(screen.queryByRole("alert")).to.equal(null);
+  expect(reads).to.equal(3);
+  expect(receipts).to.equal(1);
+});
+
+it("localizes payment labels without translating an imported description or linking it to an invoice", async () => {
+  localStorage.setItem("rw_lang", "en");
+  try {
+    const request = async (path: string) => path === "/api/me/receipts" ? [] : {
+      payments: [{id: 42, status: "paid", fulfillment_status: "failed", amount: "125.00", currency: "RUB"}],
+      imported_payments: [{id: 42, status: "refunded", description: "Оплачен", amount: "10.00", currency: "RUB"}],
+    };
+    render(<LangProvider><Workspace {...base} kind="payments" request={request}/></LangProvider>);
+    await screen.findByText("Access delivery failed");
+    expect(screen.getByText("Paid")).to.be.ok;
+    expect(screen.getByText("Refunded")).to.be.ok;
+    expect(screen.getByText("Оплачен").getAttribute("translate")).to.equal("no");
+    expect(screen.getAllByRole("link", {name: "Receipt #42 · PDF"})).to.have.lengthOf(1);
+  } finally {
+    localStorage.removeItem("rw_lang");
+  }
+});

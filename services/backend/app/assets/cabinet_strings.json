@@ -135,6 +135,14 @@
   "en": "The promotion’s reward budget has been used up.",
   "uk": "Бюджет винагород цієї акції вичерпано."
  },
+ "В очереди": {
+  "en": "Queued",
+  "uk": "У черзі"
+ },
+ "Валюта": {
+  "en": "Currency",
+  "uk": "Валюта"
+ },
  "Валюта награды недоступна": {
   "en": "The reward currency is unavailable.",
   "uk": "Валюта винагороди недоступна."
@@ -172,6 +180,10 @@
   "uk": "Повернення перевіряється"
  },
  "Возвращено": {
+  "en": "Refunded",
+  "uk": "Повернено"
+ },
+ "Возвращён": {
   "en": "Refunded",
   "uk": "Повернено"
  },
@@ -277,7 +289,11 @@
  },
  "Выдан": {
   "en": "Access granted",
-  "uk": ""
+  "uk": "Доступ надано"
+ },
+ "Выдаётся": {
+  "en": "Granting access",
+  "uk": "Надається доступ"
  },
  "Выйти": {
   "en": "Sign out",
@@ -367,6 +383,14 @@
   "en": "The display limit has been reached. The network continues beyond the graph.",
   "uk": "Досягнуто межі відображення. Мережа продовжується за межами графа."
  },
+ "Доступ": {
+  "en": "Access",
+  "uk": "Доступ"
+ },
+ "Доступ выдан": {
+  "en": "Access granted",
+  "uk": "Доступ надано"
+ },
  "Доступ к VPN выдан.": {
   "en": "VPN access has been granted.",
   "uk": "Доступ до VPN надано."
@@ -402,6 +426,10 @@
  "За устройство за срок": {
   "en": "Per device for the term",
   "uk": "За пристрій за строк"
+ },
+ "Завершено": {
+  "en": "Completed",
+  "uk": "Завершено"
  },
  "Завершён": {
   "en": "Closed",
@@ -513,7 +541,7 @@
  },
  "История платежей": {
   "en": "Payment history",
-  "uk": ""
+  "uk": "Історія платежів"
  },
  "Исходный аккаунт": {
   "en": "Source account",
@@ -538,6 +566,10 @@
  "Каждая подписка имеет свой срок, лимиты и ссылку подключения. Выбранная используется в подключении, устройствах и автопродлении. Для отдельной покупки откройте «Тарифы» и выберите «Новая подписка».": {
   "en": "Each subscription has its own end date, limits and connection link. The selected subscription is used for connections, devices and auto-renewal. To buy a separate subscription, open Plans and choose New subscription.",
   "uk": "Кожна підписка має власну дату завершення, ліміти й посилання для підключення. Обрана підписка використовується для підключення, пристроїв та автоматичного продовження. Щоб придбати окрему підписку, відкрийте тарифи й виберіть нову підписку."
+ },
+ "Квитанция №{id} · PDF": {
+  "en": "Receipt #{id} · PDF",
+  "uk": "Квитанція №{id} · PDF"
  },
  "Клиент": {
   "en": "Customer",
@@ -755,6 +787,10 @@
   "en": "VPN access could not be granted. Do not pay again. Contact support.",
   "uk": "Не вдалося надати доступ до VPN. Не платіть повторно. Зверніться до служби підтримки."
  },
+ "Не удалось загрузить историю платежей.": {
+  "en": "Could not load payment history.",
+  "uk": "Не вдалося завантажити історію платежів."
+ },
  "Не удалось загрузить партнёрский кабинет.": {
   "en": "Could not load the partner dashboard.",
   "uk": "Не вдалося завантажити партнерський кабінет."
@@ -923,6 +959,10 @@
   "en": "Refresh order status",
   "uk": "Оновити статус замовлень"
  },
+ "Обрабатывается": {
+  "en": "Processing",
+  "uk": "В обробці"
+ },
  "Обращение объединено с #{id}. Вернитесь к списку и откройте итоговое обращение.": {
   "en": "This ticket was merged into #{id}. Return to the list and open that ticket.",
   "uk": "Це звернення об’єднано зі зверненням №{id}. Поверніться до списку та відкрийте його."
@@ -969,11 +1009,15 @@
  },
  "Ожидает выдачи": {
   "en": "Awaiting access",
-  "uk": ""
+  "uk": "Очікує на надання доступу"
  },
  "Ожидает обработки": {
   "en": "Queued",
   "uk": "Очікує на обробку"
+ },
+ "Ожидает оплаты": {
+  "en": "Awaiting payment",
+  "uk": "Очікує на оплату"
  },
  "Ожидает оплаты или выдачи": {
   "en": "Awaiting payment or activation",
@@ -991,9 +1035,25 @@
   "en": "Wallet transactions",
   "uk": ""
  },
+ "Операций пока нет": {
+  "en": "No transactions yet",
+  "uk": "Операцій поки немає"
+ },
  "Операция отклонена системой защиты": {
   "en": "The security check declined this order",
   "uk": "Система захисту відхилила замовлення"
+ },
+ "Описание": {
+  "en": "Description",
+  "uk": "Опис"
+ },
+ "Оплата": {
+  "en": "Payment",
+  "uk": "Оплата"
+ },
+ "Оплата и выдача VPN показаны отдельно. Подтверждённый платёж может ожидать обработки.": {
+  "en": "Payment and VPN access are shown separately. A confirmed payment may still be processing.",
+  "uk": "Оплату й надання доступу до VPN показано окремо. Підтверджений платіж ще може очікувати на обробку."
  },
  "Оплата с кошелька. Срок подписки сохраняется. При смене тарифа оплачивается разница за оставшиеся дни; снижение стоимости не зачисляет деньги на баланс.": {
   "en": "Pay from your wallet. Your subscription end date stays the same. You pay the difference for the remaining days. Switching to a cheaper plan does not add money to your wallet.",
@@ -1002,6 +1062,10 @@
  "Оплатить": {
   "en": "Pay",
   "uk": "Оплатити"
+ },
+ "Оплачен": {
+  "en": "Paid",
+  "uk": "Сплачено"
  },
  "Оплачено с баланса": {
   "en": "Paid from balance",
@@ -1149,7 +1213,7 @@
  },
  "Ошибка выдачи": {
   "en": "Access delivery failed",
-  "uk": ""
+  "uk": "Не вдалося надати доступ"
  },
  "Пакет трафика недоступен": {
   "en": "This data package is unavailable",
@@ -1194,6 +1258,10 @@
  "Платежа №{id} нет в последних операциях.": {
   "en": "Payment #{id} is not in your recent transactions.",
   "uk": "Платежу №{id} немає серед останніх операцій."
+ },
+ "Платежи прежнего сервиса": {
+  "en": "Payments from the previous service",
+  "uk": "Платежі попереднього сервісу"
  },
  "Платформа": {
   "en": "Platform",
@@ -1611,6 +1679,10 @@
   "en": "Create ticket",
   "uk": "Створити тікет"
  },
+ "Создаётся": {
+  "en": "Creating",
+  "uk": "Створюється"
+ },
  "Сообщение": {
   "en": "Message",
   "uk": "Повідомлення"
@@ -1774,6 +1846,10 @@
  "Трафик, ГБ": {
   "en": "Traffic, GB",
   "uk": "Трафік, ГБ"
+ },
+ "Требует сверки": {
+  "en": "Needs review",
+  "uk": "Потребує звірки"
  },
  "У подписки безлимитный трафик": {
   "en": "Your subscription already includes unlimited data",

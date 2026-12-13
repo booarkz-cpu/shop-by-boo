@@ -1,4 +1,4 @@
-import {ReferralContest} from "./insights";
+import {ReferralContest, validPaymentId} from "./insights";
 import React, {useEffect, useRef, useState} from "react";
 import {SubscriptionCommerce} from "./subscription-commerce";
 import {ReferralNetwork} from "./referral-network";
@@ -42,9 +42,12 @@ export function Workspace({paymentId,compact,withdraw=true,ticketForm=true,kind,
     const target = kind === "payments" && path === "/api/me/billing-center" && paymentId;
     return request(target ? `${path}?payment_id=${target}` : path);
    }));
+   if (kind === "payments" && !validHistory(values[0])) throw new Error("Invalid payment history");
    if (requestNumber === serial.current) setData(values);
   } catch (error: any) {
-   if (requestNumber === serial.current) setError(error.message);
+   if (requestNumber === serial.current) {
+    setError(kind === "payments" ? "Не удалось загрузить историю платежей." : error.message);
+   }
   } finally {
    if (requestNumber === serial.current) setLoading(false);
   }
@@ -108,13 +111,16 @@ export function Workspace({paymentId,compact,withdraw=true,ticketForm=true,kind,
   }
  }
  async function copy(value:string){try{await navigator.clipboard.writeText(value);setNotice("Скопировано")}catch{setError("Не удалось скопировать. Выделите текст и скопируйте вручную.")}}
- const payments=data[0]?.payments||[],sub=data[0]?.subscription,renew=data[1]||{},ref=data[0]||{};
+ if (kind === "payments") {
+  return <PaymentHistory request={request} api={api} paymentId={paymentId} history={data[0]}
+    loading={loading} error={error} retry={() => void load()}/>;
+ }
+ const sub=data[0]?.subscription,renew=data[1]||{},ref=data[0]||{};
  const paymentChoice=<label className="field">Способ оплаты<select value={agent} onChange={e=>setAgent(e.target.value)}>{providers.map(p=><option key={p} value={p}>{AGENTS[p]||p}</option>)}</select>{!providers.length&&<small>Платёжные агенты временно недоступны</small>}</label>;
  return <div className="workspace-section">
   {error&&<div className="workspace-alert error" role="alert">{kind === "support" ? translate(lang, error) : error}<button className="btn-ghost" onClick={() => void load()}>{kind === "support" ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" ? translate(lang, notice) : notice}</div>}
   {loading?<p role="status">Загрузка…</p>:<>
    {kind==="wallet"&&<>{!compact&&<><div className="workspace-balance"><span>Баланс кошелька</span><strong>{data[0]?.balance||"0.00"} {currency}</strong><p>Пополните баланс для покупки подписки или подарка.</p></div><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/wallet/topup",{amount:Number(amount),provider:agent},"POST",true)}}><label className="field">Сумма пополнения<input type="number" min="50" max="100000" step="0.01" required value={amount} onChange={e=>setAmount(e.target.value)}/></label>{paymentChoice}<button className="btn-primary" disabled={busy||!agent}>Пополнить</button></form><TributeTopUp url={data[0]?.tribute?.url} telegramLinked={!!data[0]?.tribute?.telegram_linked}/><h3>Активировать подарочную карту</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/payment/gift-card/redeem",{code:code.trim()})}}><label className="field">Код карты<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={128}/></label><button className="btn-primary" disabled={busy}>Зачислить на баланс</button></form></>}<History title="Операции кошелька" rows={data[0]?.items} columns={[["created_at","Дата"],["kind","Операция"],["direction","Направление"],["amount","Сумма"],["currency","Валюта"]]}/></>}
-   {kind==="payments"&&<><p className="section-sub">Оплата и выдача VPN показаны отдельно. Подтверждённый платёж может ожидать обработки.</p><MyReceipts request={request}/><History title="История платежей" targetId={error ? undefined : paymentId} rows={payments} columns={[["id","№"],["created_at","Дата"],["amount","Сумма"],["currency","Валюта"],["status","Оплата"],["fulfillment_status","Доступ"]]}/>{(data[0]?.imported_payments||[]).length>0&&<History title="Платежи прежнего сервиса" rows={data[0].imported_payments} columns={[["paid_at","Дата"],["amount","Сумма"],["currency","Валюта"],["status","Статус"],["description","Описание"]]}/>}{payments.filter((p:any)=>["paid","fulfilled","refunded"].includes(p.status)).map((p:any)=><a className="btn-ghost" key={p.id} href={`${api}/api/me/payments/${p.id}/invoice`}>Квитанция №{p.id} · PDF</a>)}</>}
    {kind==="subscription"&&<><div className="workspace-balance"><span>Ваша подписка</span><strong>{label(sub?.status)}</strong><p>Действует до {date(sub?.expires_at)}</p>{sub?.scheduled_cancel_at&&<p>Отмена запланирована на {date(sub.scheduled_cancel_at)}</p>}</div>{sub&&<div className="btn-row"><button className="btn-ghost" disabled={busy} onClick={()=>{if(sub.status==="cancel_scheduled")run("/api/me/subscription/lifecycle",{action:"resume"});else setCancelOpen(!cancelOpen)}}>{sub.status==="cancel_scheduled"?"Возобновить подписку":"Отменить после окончания"}</button></div>}{sub&&cancelOpen&&sub.status!=="cancel_scheduled"&&<form className="workspace-form cancel-survey" onSubmit={async e=>{e.preventDefault();if(await run("/api/me/subscription/lifecycle",{action:"cancel",reason,comment:comment.trim()})){setCancelOpen(false);setComment("")}}}><p className="section-sub">Подписка будет работать до конца оплаченного срока. Подскажите, почему уходите — это поможет нам стать лучше.</p><label className="field">Причина<select value={reason} onChange={e=>setReason(e.target.value)}>{CANCEL_REASONS.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label className="field">Комментарий (необязательно)<textarea maxLength={500} value={comment} onChange={e=>setComment(e.target.value)}/></label><div className="btn-row"><button className="btn-primary" disabled={busy}>Отменить подписку</button><button type="button" className="btn-ghost" onClick={()=>setCancelOpen(false)}>Остаться</button></div></form>}{sub?null:<p>Выберите тариф, чтобы подключить VPN.</p>}<LoyaltySection request={request}/>{sub&&<FilterSection request={request}/>}{sub&&<FreezeSection request={request} reload={reload}/>}<h3>Автопродление</h3>{renew.renewal_terms&&<p>Следующее продление: {renew.renewal_terms.amount} {renew.renewal_terms.currency}, {renew.renewal_terms.days} дней · {subscriptionLimitsLabel(renew.renewal_terms,lang)}</p>}<p>{renew.enabled?"Включено":"Выключено"} · сохранённый способ {renew.configured?"подключён":"отсутствует"}</p><p className="section-sub">Автопродление доступно через YooKassa после сохранения способа оплаты.</p><div className="btn-row"><button className="btn-primary" disabled={busy||(!renew.enabled&&!renew.configured)} onClick={()=>run("/api/me/auto-renew",{enabled:!renew.enabled},"PUT")}>{renew.enabled?"Отключить автопродление":"Включить автопродление"}</button>{renew.configured&&<button className="btn-ghost" disabled={busy} onClick={()=>confirm("Удалить сохранённый способ оплаты?")&&run("/api/me/auto-renew/method",{},"DELETE")}>Удалить способ оплаты</button>}</div>{renew.last_error&&<p className="error">{renew.last_error}</p>}{sub&&["active","cancel_scheduled"].includes(sub.status)&&<SubscriptionCommerce request={request} reload={reload}/>}</>}
    {kind==="gifts"&&<><h3>Активировать подарок</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/gifts/redeem",{code:code.trim(),new_subscription:giftNew})}}><label className="field">Подарочный код<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={64} placeholder="GIFT_…"/></label><label><input type="checkbox" checked={giftNew} onChange={e=>setGiftNew(e.target.checked)}/> Создать отдельную подписку для подарка</label><button className="btn-primary" disabled={busy}>Активировать</button></form><h3>Подарить подписку</h3><p className="section-sub">Стоимость списывается с кошелька. Покупатель не может активировать свой подарок.</p><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/gifts/purchase",{plan_id:Number(plan),...(partnerSlug()?{reseller_slug:partnerSlug()}:{})},"POST",true)}}><label className="field">Тариф<select value={plan} onChange={e=>setPlan(e.target.value)} required><option value="">Выберите тариф</option>{plans.map(p=><option key={p.id} value={p.id}>{p.name} · {p.price} {currency}</option>)}</select></label><button className="btn-primary" disabled={busy||!plan}>Купить в подарок</button></form><h3>Мои подарки</h3>{!(data[0]||[]).length&&<p className="section-sub">Вы ещё не покупали подарки.</p>}{(data[0]||[]).map((gift:any)=><article className="workspace-record" key={gift.id}><div><strong>{gift.plan}</strong><p>{label(gift.status)} · {date(gift.created_at)}</p>{gift.code&&<code>{gift.code}</code>}</div>{gift.code&&<button className="btn-ghost" onClick={()=>copy(gift.code)}>Скопировать код</button>}</article>)}</>}
    {kind==="referral"&&<><div className="metrics"><div className="metric"><span className="label">Приглашения с оплатой</span><strong className="value">{ref.referred_count||0}</strong></div><div className="metric"><span className="label">Начислено</span><strong className="value">{ref.reward_total||0} {currency}</strong></div><div className="metric"><span className="label">Доступно к выводу</span><strong className="value">{ref.balance||0} {currency}</strong></div></div><h3>Ваш код приглашения</h3><div className="btn-row"><code>{ref.code||"—"}</code><button className="btn-ghost" disabled={!ref.code} onClick={()=>copy(ref.code)}>Скопировать</button></div>{!compact&&botUsername&&<div className="btn-row"><button className="btn-primary" disabled={!ref.code} onClick={()=>copy(`https://t.me/${botUsername}?start=ref_${ref.code}`)}>Скопировать ссылку приглашения</button></div>}{!compact&&<p>Вознаграждение по уровням: {(ref.level_percentages||[ref.reward_percent||0]).join("% / ")}%</p>}<ReferralNetwork data={data[3]}/><ReferralContest request={request}/>{withdraw&&<><h3>Запросить выплату</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/referral/withdrawals",{amount:Number(amount),destination},"POST",true)}}><label className="field">Сумма<input type="number" min="1" max={ref.balance||0} step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} required/></label><label className="field">Реквизиты<input value={destination} onChange={e=>setDestination(e.target.value)} required maxLength={255}/></label><button className="btn-primary" disabled={busy||Number(amount)>Number(ref.balance||0)}>Запросить</button></form></>}<History title="Мои выплаты" rows={data[2]} columns={[["id","№"],["amount","Сумма"],["status","Статус"],["created_at","Дата"]]}/><History title="Начисления" rows={data[1]} columns={[["created_at","Дата"],["amount","Сумма"],["kind","Операция"]]}/></>}
@@ -155,6 +161,50 @@ export function Workspace({paymentId,compact,withdraw=true,ticketForm=true,kind,
 }
 const TONES:Record<string,string>={paid:"ok",fulfilled:"ok",completed:"ok",active:"ok",approved:"ok",resolved:"ok",used:"ok",pending:"warn",processing:"warn",queued:"warn",creating:"warn",requested:"warn",creation_unknown:"warn",cancel_scheduled:"warn",frozen:"warn",failed:"danger",rejected:"danger",expired:"danger",refunded:"danger"};
 function toneOf(key:string,value:unknown){return key==="status"||key==="fulfillment_status"?TONES[String(value)]:undefined}
+function validHistory(history: any) {
+  const validRows = (rows: unknown) => Array.isArray(rows) && rows.every(row =>
+    row !== null && typeof row === "object" && !Array.isArray(row));
+  return validRows(history?.payments) && history.payments.every((row: {id?: unknown}) => validPaymentId(row.id))
+    && (history.imported_payments == null || validRows(history.imported_payments));
+}
+
+function PaymentHistory({request, api, paymentId, history, loading, error, retry}: {
+  request: RequestFn; api: string; paymentId?: number; loading: boolean; error: string; retry: () => void;
+  history?: {payments: any[]; imported_payments?: any[]};
+}) {
+  const {lang} = useLang();
+  const t = (source: string) => translate(lang, source);
+  const region = useRef<HTMLElement>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (error && (paymentId || document.activeElement === region.current)) retryButton.current?.focus();
+  }, [error, paymentId]);
+  return <div className="workspace-section">
+    <p className="section-sub">{t("Оплата и выдача VPN показаны отдельно. Подтверждённый платёж может ожидать обработки.")}</p>
+    <MyReceipts request={request}/>
+    <section ref={region} tabIndex={-1} aria-label={t("История платежей")} aria-busy={loading}>
+      {loading ? <p role="status">{t("Загрузка…")}</p> : error ? (
+        <div className="workspace-alert error">
+          <p role="alert">{t(error)}</p>
+          <button ref={retryButton} type="button" className="btn-ghost" onClick={() => {
+            region.current?.focus();
+            retry();
+          }}>{t("Повторить загрузку")}</button>
+        </div>
+      ) : history && <>
+        <History title={t("История платежей")} targetId={paymentId} rows={history.payments}
+          columns={[["id","№"],["created_at","Дата"],["amount","Сумма"],["currency","Валюта"],["status","Оплата"],["fulfillment_status","Доступ"]]}/>
+        {!!history.imported_payments?.length && <History title={t("Платежи прежнего сервиса")} rows={history.imported_payments}
+          columns={[["paid_at","Дата"],["amount","Сумма"],["currency","Валюта"],["status","Статус"],["description","Описание"]]}/>}
+        {history.payments.filter(p => ["paid","fulfilled","refunded"].includes(p.status)).map(p =>
+          <a className="btn-ghost" key={p.id} href={`${api}/api/me/payments/${p.id}/invoice`}>
+            {t("Квитанция №{id} · PDF").replace("{id}", String(p.id))}
+          </a>)}
+      </>}
+    </section>
+  </div>;
+}
+
 function History({title, rows = [], columns, targetId}: {
   title: string; rows?: any[]; columns: string[][]; targetId?: number;
 }) {
@@ -175,20 +225,24 @@ function History({title, rows = [], columns, targetId}: {
       {translate(lang, "Платежа №{id} нет в последних операциях.").replace("{id}", String(targetId))}
     </p>}
     <div className="table-scroll"><table>
-      <thead><tr>{columns.map(([key, title]) => <th key={key}>{title}</th>)}</tr></thead>
+      <thead><tr>{columns.map(([key, title]) => <th key={key}>{translate(lang, title)}</th>)}</tr></thead>
       <tbody>{rows.map((row, i) => <tr key={row.id || i}
         ref={selected === i ? target : undefined} tabIndex={selected === i ? -1 : undefined}
         aria-current={selected === i ? "true" : undefined}>
         {columns.map(([key]) => {
           const value = row[key];
-          const text = key.endsWith("_at") ? date(value)
+          const text = key === "description" ? String(value ?? "—")
+            : key.endsWith("_at") ? date(value)
             : key === "fulfillment_status" ? ({pending:"Ожидает выдачи",completed:"Выдан",failed:"Ошибка выдачи",processing:"Выдаётся"}[value] || label(value ?? ""))
             : key === "direction" ? (value === "credit" ? "Начисление" : "Списание")
             : label(String(value ?? "—"));
-          return <td key={key} data-tone={toneOf(key, value)}>{text}</td>;
+          const isStatus = key === "status" || key === "fulfillment_status";
+          return <td key={key} translate={key === "description" ? "no" : undefined} data-tone={toneOf(key, value)}>
+            {isStatus ? translate(lang, text) : text}
+          </td>;
         })}
       </tr>)}
-      {!rows.length && <tr><td colSpan={columns.length}>Операций пока нет</td></tr>}
+      {!rows.length && <tr><td colSpan={columns.length}>{translate(lang, "Операций пока нет")}</td></tr>}
       </tbody>
     </table></div>
   </div>;
