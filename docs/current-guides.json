@@ -1,6 +1,7 @@
 {
   "version": "21.5.1",
-  "migration_head": "0088_filter_and_regions",
+  "migration_head": "0096_account_push_preferences",
+  "support_migration_head": "0009",
   "guides": [
     ".env.example",
     "docs/ADMIN_GUIDE_RU.md",

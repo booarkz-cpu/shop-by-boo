@@ -24,6 +24,6 @@ To try the shop locally, run `bash scripts/test-up.sh` from a checkout of the pu
 
 ## Release and reference
 
-The published v29.3.0 distribution uses shop migration `0095_incident_workflow`, Support Pro revision `0009` and runtime/API `21.5.1`. [Published downloads](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.3.0) · [Release notes (Russian)](../ru/RELEASE_V29_3_0.md) · [Readiness matrix (Russian)](../ru/MATRIX_COMPLETION_21_5_1.md).
+The published v29.4.0 distribution uses shop migration `0096_account_push_preferences`, Support Pro revision `0009` and runtime/API `21.5.1`. [Published downloads](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.4.0) · [Release notes (Russian)](../ru/RELEASE_V29_4_0.md) · [Readiness matrix (Russian)](../ru/MATRIX_COMPLETION_21_5_1.md).
 
 [All English guides](guides/README.md) · [API catalogue](../API_ENDPOINTS.md) · [License](../../LICENSE) · [Changelog](../../CHANGELOG.md) · [Previous guide index](https://github.com/booarkz-cpu/shop-by-boo/blob/9d7bd45c41380d47726bf7448111475210282a50/docs/en/README.md).

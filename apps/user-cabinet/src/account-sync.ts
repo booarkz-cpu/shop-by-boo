@@ -7,19 +7,25 @@ export type SyncFetch = (url: string, init: RequestInit) => Promise<Response>;
 export function watchAccount(api: string, onChange: () => void, fetcher: SyncFetch = (u, i) => fetch(u, i)): () => void {
   let stopped = false;
   let version = "";
-  let ctrl: AbortController | null = null;
-  const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+  let cancel: () => void;
+  const pause = (ms: number) => new Promise<void>(resolve => {
+    const timer = setTimeout(resolve, ms);
+    cancel = () => { clearTimeout(timer); resolve(); };
+  });
   (async () => {
     let failures = 0;
     while (!stopped) {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") { await pause(5000); continue; }
-      ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl?.abort(), 35000);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 35000);
+      cancel = () => { clearTimeout(timer); ctrl.abort(); };
       try {
         const query = version ? `?since=${encodeURIComponent(version)}&wait=25` : "";
         const r = await fetcher(`${api}/api/me/sync${query}`, {credentials: "include", signal: ctrl.signal});
+        if (stopped) break;
         if (r.status === 200) {
           const body = await r.json();
+          if (stopped) break;
           const changed = Boolean(version) && body.version !== version;
           version = body.version || "";
           if (changed) onChange();
@@ -30,11 +36,15 @@ export function watchAccount(api: string, onChange: () => void, fetcher: SyncFet
       } catch {
         if (stopped) break;
         failures += 1;
-        await pause(Math.min(60000, 2000 * 2 ** Math.min(failures, 5)));
       } finally {
         clearTimeout(timer);
       }
+      if (failures) await pause(Math.min(60000, 2000 * 2 ** Math.min(failures, 5)));
     }
   })();
-  return () => { stopped = true; ctrl?.abort(); };
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    cancel();
+  };
 }
