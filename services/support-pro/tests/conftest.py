@@ -15,7 +15,7 @@ os.environ.setdefault('BOT_TOKEN', '123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefgh
 os.environ.setdefault('DATABASE_URL', 'sqlite+aiosqlite:///:memory:')
 os.environ.setdefault('UPLOAD_DIR', '/tmp/support-test-unused')
 os.environ.setdefault('PUBLIC_ORIGIN', 'https://testserver')
-from app import main, worker, bot, realtime, storage
+from app import main, worker, bot, realtime, storage, db, web
 from app.models import Base, Operator, Settings
 from app.db import ph
 from app.sla import DEFAULTS
@@ -41,6 +41,8 @@ async def env(tmp_path, monkeypatch,request):
     for module in (main, worker, bot):
         monkeypatch.setattr(module, 'Session', session)
         monkeypatch.setattr(module, 'r', redis)
+    for module in (db, web):
+        monkeypatch.setattr(module, 'Session', session)
     monkeypatch.setattr(realtime, 'r', redis)
     monkeypatch.setattr(storage, 'UPLOAD', tmp_path / 'uploads')
     secret = pyotp.random_base32()

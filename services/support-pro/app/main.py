@@ -1,4 +1,3 @@
-from .client_ip import client_ip
 import asyncio
 import base64
 import hmac
@@ -21,20 +20,22 @@ import httpx
 import pyotp
 import qrcode
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, StreamingResponse, JSONResponse
+from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, func, or_, and_, update
 from sqlalchemy.exc import IntegrityError
 from starlette.middleware.sessions import SessionMiddleware
 
+from . import operations, portal, email_admin, helpdesk_admin, email_inbound
+from .client_ip import client_ip
+from .web import admin, audit, current_operator, form_data, int_field, redirect, render, text_field, ticket_get, tpl
 from .db import Session, ph, engine
 from .csv_export import spreadsheet_cell
 from .models import Operator, Category, Macro, Client, Ticket, Message, Attachment, TicketRead, Notification, AuditLog, Settings, now
 from .realtime import r, publish
 from .security import csrf, valid_csrf, new_totp, session_secret
 from .totp_store import TotpUnavailable, open_secret, seal, sealed_for_current
-from .services import STATUSES, PRIORITIES, DELIVERY, settings, notify, assign, create_ticket, close_ticket
+from .services import STATUSES, PRIORITIES, settings, notify, assign, create_ticket, close_ticket
 from .sla import validate, set_deadlines, utc
 
 logger = logging.getLogger(__name__)
@@ -49,87 +50,6 @@ app.add_middleware(SessionMiddleware, secret_key=session_secret(os.getenv('SESSI
                    https_only=os.getenv('COOKIE_SECURE', 'true').lower() == 'true',
                    same_site='lax', max_age=28800)
 app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
-tpl = Jinja2Templates(str(ROOT / 'templates'))
-tpl.env.globals.update(statuses=STATUSES, priorities=PRIORITIES, delivery=DELIVERY)
-tpl.env.filters['dt'] = lambda x: utc(x).strftime('%d.%m.%Y %H:%M UTC') if x else '—'
-
-
-def redirect(path='/'):
-    return RedirectResponse(path, status_code=303)
-
-
-async def current_operator(request: Request):
-    identity = request.session.get('operator', {})
-    async with Session() as s:
-        op = await s.get(Operator, identity.get('id', -1))
-    if not op or not op.active or identity.get('version') != op.auth_version:
-        raise HTTPException(303, headers={'Location': '/login'})
-    async with Session() as s:
-        sid = identity.get('sid')
-        login_session = await s.get(LoginSession,sid) if sid else None
-    if (not login_session or login_session.revoked or login_session.operator_id != op.id
-            or utc(login_session.created_at) <= now() - timedelta(hours=8)):
-        raise HTTPException(303, headers={'Location':'/login'})
-    if op.role not in ROLES: raise HTTPException(403,'Неизвестная роль')
-    if op.role != 'admin': scope.set((op.team_id,op.id))
-    if request.method not in ('GET','HEAD','OPTIONS') and op.role in ('viewer','auditor'):
-        if not (request.url.path.endswith('/read') or request.url.path.startswith('/sessions/')):
-            raise HTTPException(403,'Роль разрешает только чтение')
-    if (request.query_params.get('format') == 'csv' or 'export' in request.url.path) and op.role not in ('admin','manager','auditor'):
-        raise HTTPException(403,'Экспорт запрещён для этой роли')
-    return op
-
-
-async def admin(request: Request, op=Depends(current_operator)):
-    allowed = op.role == 'admin' or (request.method == 'GET' and op.role in ('manager','auditor') and request.url.path in ('/reports','/audit'))
-    if not allowed:
-        raise HTTPException(403, 'Нужны права администратора')
-    return op
-
-
-async def form_data(request):
-    data = await request.form(max_files=1, max_fields=100, max_part_size=MAX_BYTES)
-    if not valid_csrf(request.session, data.get('csrf_token')):
-        raise HTTPException(403, 'Сессия формы истекла. Обновите страницу.')
-    return data
-
-
-def text_field(data, name, max_len, required=False, trim=True):
-    value = str(data.get(name, ''))
-    if trim:
-        value = value.strip()
-    if len(value) > max_len or (required and not value):
-        raise HTTPException(400, f'Некорректное поле: {name}')
-    return value
-
-
-def int_field(data, name, default=0):
-    try:
-        return int(data.get(name, default) or default)
-    except (TypeError, ValueError):
-        raise HTTPException(400, f'Некорректное число: {name}')
-
-
-async def render(request, name, op=None, **context):
-    page_key = name.removesuffix('.html')
-    page_title = {'dashboard': 'Обращения', 'ticket': 'Карточка обращения', 'client': 'Карточка клиента',
-                  'reports': 'Аналитика', 'catalog': 'База ответов', 'knowledge': 'База знаний', 'calls': 'Обратные звонки', 'operators': 'Команда',
-                  'settings': 'SLA и распределение', 'rules': 'Автоматизация', 'webhooks': 'Интеграции', 'audit': 'Журнал действий',
-                  'login': 'Вход', 'twofa': 'Настройка 2FA', 'email': 'Email-канал', 'helpdesk': 'Внешний helpdesk'}.get(page_key, 'Support Pro')
-    return tpl.TemplateResponse(request=request, name=name, context={
-        'op': op, 'csrf': csrf(request.session), 'page_key': page_key, 'page_title': page_title, **context})
-
-
-def audit(s, op, action):
-    s.add(AuditLog(operator_id=op.id, action=action[:255]))
-
-
-async def ticket_get(s, tid, lock=False):
-    query = select(Ticket).where(Ticket.id == tid)
-    ticket = await s.scalar(query.with_for_update() if lock else query)
-    if not ticket:
-        raise HTTPException(404, 'Обращение не найдено')
-    return ticket
 
 
 @app.middleware('http')
@@ -1156,7 +1076,9 @@ async def metrics_endpoint(op=Depends(metrics_access)):
     lines.append(f'support_worker_alive {int(bool(heartbeat and float(heartbeat)>time.time()-180))}')
     return StreamingResponse(iter(['\n'.join(lines)+'\n']), media_type='text/plain; version=0.0.4')
 
-from . import operations, portal, email_admin, helpdesk_admin, email_inbound  # noqa: E402,F401
+for routes in (operations, portal, email_admin, helpdesk_admin, email_inbound):
+    app.include_router(routes.router)
+
 
 @app.get('/live')
 async def live():

@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2914**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2916**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2523,6 +2523,7 @@
 | [services/support-pro/app/templates/webhook_secret.html](../services/support-pro/app/templates/webhook_secret.html) | API, бот, worker и Support Pro |
 | [services/support-pro/app/templates/webhooks.html](../services/support-pro/app/templates/webhooks.html) | API, бот, worker и Support Pro |
 | [services/support-pro/app/totp_store.py](../services/support-pro/app/totp_store.py) | API, бот, worker и Support Pro |
+| [services/support-pro/app/web.py](../services/support-pro/app/web.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/worker.py](../services/support-pro/app/worker.py) | API, бот, worker и Support Pro |
 | [services/support-pro/docker-compose.yml](../services/support-pro/docker-compose.yml) | API, бот, worker и Support Pro |
 | [services/support-pro/install.sh](../services/support-pro/install.sh) | API, бот, worker и Support Pro |
@@ -2543,6 +2544,7 @@
 | [services/support-pro/tests/test_operations.py](../services/support-pro/tests/test_operations.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_remote_history.py](../services/support-pro/tests/test_remote_history.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_report_csv.py](../services/support-pro/tests/test_report_csv.py) | API, бот, worker и Support Pro |
+| [services/support-pro/tests/test_router_registration.py](../services/support-pro/tests/test_router_registration.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_security_audit.py](../services/support-pro/tests/test_security_audit.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_shop_bridge.py](../services/support-pro/tests/test_shop_bridge.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_totp_store.py](../services/support-pro/tests/test_totp_store.py) | API, бот, worker и Support Pro |

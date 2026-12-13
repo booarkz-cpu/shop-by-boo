@@ -1,44 +1,44 @@
 """Operator UI of the email channel: status page, erasure and history transfer."""
-from fastapi import Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 
-from . import main as m
+from . import db, web
 from . import email_channel
 from .models import ChannelIdentity, Client, EmailLink, Ticket
 
-app = m.app
+router = APIRouter()
 
 
-@app.get('/email')
-async def email_page(request: Request, op=Depends(m.admin)):
-    async with m.Session() as s:
+@router.get('/email')
+async def email_page(request: Request, op=Depends(web.admin)):
+    async with db.Session() as s:
         info = await email_channel.status(s)
         recent = (await s.scalars(select(Ticket).where(Ticket.channel == email_channel.CHANNEL).order_by(Ticket.id.desc()).limit(20))).all()
-    return await m.render(request, 'email.html', op, info=info, recent=recent)
+    return await web.render(request, 'email.html', op, info=info, recent=recent)
 
 
-@app.post('/client/{uid}/email/erase')
-async def erase(request: Request, uid: int, op=Depends(m.admin)):
-    data = await m.form_data(request)
+@router.post('/client/{uid}/email/erase')
+async def erase(request: Request, uid: int, op=Depends(web.admin)):
+    data = await web.form_data(request)
     if data.get('confirm') != 'erase':
         raise HTTPException(400, 'Подтвердите удаление данных клиента')
-    async with m.Session() as s:
+    async with db.Session() as s:
         client = await s.scalar(select(Client).where(Client.telegram_user_id == uid).with_for_update())
         if not client:
             raise HTTPException(404, 'Клиент не найден')
         if not await s.scalar(select(ChannelIdentity.id).where(ChannelIdentity.client_id == uid, ChannelIdentity.channel == email_channel.CHANNEL)):
             raise HTTPException(400, 'У клиента нет email-канала')
         count = await email_channel.erase_client(s, client)
-        m.audit(s, op, f'email data erased for client {uid}: {count} tickets')
+        web.audit(s, op, f'email data erased for client {uid}: {count} tickets')
         await s.commit()
-    return m.redirect(f'/client/{uid}')
+    return web.redirect(f'/client/{uid}')
 
 
-@app.post('/client/{uid}/email/link')
-async def link(request: Request, uid: int, op=Depends(m.admin)):
-    data = await m.form_data(request)
-    target_id = m.int_field(data, 'target', 0)
-    async with m.Session() as s:
+@router.post('/client/{uid}/email/link')
+async def link(request: Request, uid: int, op=Depends(web.admin)):
+    data = await web.form_data(request)
+    target_id = web.int_field(data, 'target', 0)
+    async with db.Session() as s:
         source = await s.scalar(select(Client).where(Client.telegram_user_id == uid).with_for_update())
         target = await s.scalar(select(Client).where(Client.telegram_user_id == target_id).with_for_update())
         if not source or not target:
@@ -47,9 +47,9 @@ async def link(request: Request, uid: int, op=Depends(m.admin)):
             moved = await email_channel.link_client(s, source, target)
         except ValueError as exc:
             raise HTTPException(400, str(exc))
-        m.audit(s, op, f'email client {uid} linked to {target_id}: {moved} tickets moved')
+        web.audit(s, op, f'email client {uid} linked to {target_id}: {moved} tickets moved')
         await s.commit()
-    return m.redirect(f'/client/{target_id}')
+    return web.redirect(f'/client/{target_id}')
 
 
 async def context_for_client(s, uid: int) -> list:

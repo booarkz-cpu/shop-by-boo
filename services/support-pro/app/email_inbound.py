@@ -13,12 +13,12 @@ import hmac
 import os
 import time
 
-from fastapi import HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request
 
-from . import main as m
+from . import db
 from . import email_channel
 
-app = m.app
+router = APIRouter()
 MAX_SKEW = 300
 
 
@@ -30,7 +30,7 @@ def expected(raw: bytes, timestamp: str, key: str) -> str:
     return hmac.new(key.encode(), timestamp.encode() + b"." + hashlib.sha256(raw).hexdigest().encode(), hashlib.sha256).hexdigest()
 
 
-@app.post('/email/inbound')
+@router.post('/email/inbound')
 async def email_inbound(request: Request):
     key = secret()
     if not key:
@@ -45,7 +45,7 @@ async def email_inbound(request: Request):
     if not hmac.compare_digest(signature, expected(raw, timestamp, key)):
         raise HTTPException(401, 'Bad signature')
     inbound = email_channel.parse(raw)
-    async with m.Session() as s:
+    async with db.Session() as s:
         result = await email_channel.ingest(s, inbound)
         await s.commit()
     return {'result': result}

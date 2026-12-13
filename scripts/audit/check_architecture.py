@@ -44,7 +44,7 @@ MAIN_REGISTRATIONS = {
         'notifications_status_api', 'operations_api', 'payment_platform_api', 'payments_api',
         'recovery_api', 'schedulers', 'staging_e2e_api',
     }),
-    'support-pro': frozenset({'email_admin', 'email_inbound', 'helpdesk_admin', 'operations', 'portal'}),
+    'support-pro': frozenset(),
 }
 
 
