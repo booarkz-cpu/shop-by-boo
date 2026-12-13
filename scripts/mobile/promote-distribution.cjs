@@ -80,9 +80,10 @@ async function candidate({github, context, core, requestedTag, runAttempt = proc
 }
 
 // Anonymous tagged URLs remain independent of /latest while the new source release is staged.
-async function readPublic(repo, tag, asset, request, destination) {
+async function readPublic(repo, tag, asset, request, {destination, verifyOnly = false} = {}) {
+  const collectText = !destination && !verifyOnly;
   if (asset.state !== 'uploaded' || !Number.isSafeInteger(asset.size) || asset.size <= 0 ||
-      !/^sha256:[a-f0-9]{64}$/.test(asset.digest) || (!destination && asset.size > 32768)) throw Error('Invalid asset: ' + asset.name);
+      !/^sha256:[a-f0-9]{64}$/.test(asset.digest) || (collectText && asset.size > 32768)) throw Error('Invalid asset: ' + asset.name);
   const response = await request(publicUrl(repo, tag, asset.name), {signal: AbortSignal.timeout(240000)});
   if (!response.ok || !response.body) throw Error(`Public download ${asset.name}: HTTP ${response.status}`);
   const output = destination && await fs.promises.open(destination, 'wx');
@@ -94,13 +95,13 @@ async function readPublic(repo, tag, asset, request, destination) {
       if (size > asset.size) throw Error('Oversized download: ' + asset.name);
       hash.update(chunk);
       if (output) await output.writeFile(chunk);
-      else chunks.push(chunk);
+      else if (collectText) chunks.push(chunk);
     }
   } finally {
     if (output) await output.close();
   }
   if (size !== asset.size || 'sha256:' + hash.digest('hex') !== asset.digest) throw Error('Public bytes differ: ' + asset.name);
-  if (!destination) return Buffer.concat(chunks).toString('utf8');
+  if (collectText) return Buffer.concat(chunks).toString('utf8');
 }
 
 function verifyApk(file, project, update, sourceDir) {
@@ -135,6 +136,11 @@ async function promote({github, context, core, expected, sourceDir, runAttempt, 
   }
   if (source.commit !== sha || source.distribution_tag !== tag || source.artifact !== archive ||
       source.sbom.name !== sbom || source.sbom.size !== assets.get(sbom).size) throw Error('Source manifest does not match the release');
+  // Check the anonymous download path as well as GitHub metadata without buffering the archive.
+  for (const name of [archive, sbom]) {
+    await readPublic(repo, tag, assets.get(name), request, {verifyOnly: true});
+    core.info('Verified public download: ' + name);
+  }
   const status = JSON.parse(await publicFile(statusName));
   if (status.source_commit !== sha || status.android !== 'signed' || !['signed', 'blocked_missing_apple_identity'].includes(status.ios))
     throw Error('Production status does not match the signed distribution');
@@ -155,7 +161,7 @@ async function promote({github, context, core, expected, sourceDir, runAttempt, 
       }
       if (await publicFile(apk + '.sha256') !== update.sha256 + '  ' + apk + '\n') throw Error('Invalid public checksum: ' + apk);
       const local = path.join(dir, apk);
-      await readPublic(repo, tag, bytes, request, local);
+      await readPublic(repo, tag, bytes, request, {destination: local});
       await checkApk(local, project, update, sourceDir);
       core.info(`${apk}: ${update.versionName} (${update.versionCode}), ${update.sha256}`);
     }

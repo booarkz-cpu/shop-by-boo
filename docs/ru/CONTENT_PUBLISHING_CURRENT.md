@@ -1,6 +1,4 @@
-> Актуальный дистрибутив: `v28.54.0`; runtime/API: `21.5.1`. Точные границы готовности указаны в текущей матрице покрытия.
-
-> Актуальная инструкция v21.5.1. head магазина `0088_filter_and_regions`, Support Pro `0008`.
+> [Опубликованный выпуск](https://github.com/booarkz-cpu/shop-by-boo/releases/latest) · [Версия исходников и ревизии баз](../../release-manifest.template.json) · [Границы готовности](WORKSPACE_COVERAGE.md)
 
 # Новости, лендинги и юридические страницы
 

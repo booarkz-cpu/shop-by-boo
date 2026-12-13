@@ -1,4 +1,4 @@
-> Актуальная инструкция дистрибутива v28.161.0. Runtime/API `21.5.1`, head магазина `0094_store_subscriptions`, Support Pro `0008`.
+> [Опубликованный выпуск](https://github.com/booarkz-cpu/shop-by-boo/releases/latest) · [Версия исходников и ревизии баз](../../release-manifest.template.json) · [Границы готовности](WORKSPACE_COVERAGE.md)
 
 # Админ-панель: разделы, кнопки и поля
 

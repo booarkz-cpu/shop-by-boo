@@ -1,4 +1,4 @@
-> Актуальный дистрибутив: `v29.2.0`; runtime/API: `21.5.1`. Точные границы готовности указаны в текущей матрице покрытия.
+> [Опубликованный выпуск](https://github.com/booarkz-cpu/shop-by-boo/releases/latest) · [Версия исходников и ревизии баз](../../release-manifest.template.json) · [Границы готовности](WORKSPACE_COVERAGE.md)
 
 Для v29.4.0 проверьте ревизию магазина `0096_account_push_preferences`, Support Pro `0009` и runtime/API `21.5.1`. Перед обновлением сохраните копию обеих баз. Условия отката приведены в [заметках v29.4.0](RELEASE_V29_4_0.md#откат).
 
@@ -60,7 +60,7 @@ ss -ltnp
 На свежем VDS от root:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.2.0/install.sh -o /root/shop-install.sh && BRANCH=v29.2.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.4.0/install.sh -o /root/shop-install.sh && BRANCH=v29.4.0 bash /root/shop-install.sh
 ```
 
 Установщик сам клонирует точный тег, устанавливает зависимости, собирает и запускает сервисы. Ручная распаковка ZIP не нужна. Source-каталог по умолчанию `/opt/vpn-shop-src`, рабочий каталог `/opt/vpn-shop`. Для иных каталогов задайте `SOURCE_DIR` и `APP_DIR` перед `bash`.
@@ -83,7 +83,7 @@ docker compose exec -T backend alembic current
 docker compose exec -T support_db psql -U support -d support -Atc 'SELECT version_num FROM alembic_version'
 ```
 
-Для v29.3.0 ожидается API `21.5.1`, head магазина `0095_incident_workflow`, Support Pro `0009`. Одноразовые init/migration контейнеры могут завершиться с кодом 0 — это штатно. Постоянные сервисы должны работать; healthcheck смотрите там, где он определён.
+Для v29.4.0 ожидается API `21.5.1`, head магазина `0096_account_push_preferences`, Support Pro `0009`. Одноразовые init/migration контейнеры могут завершиться с кодом 0 — это штатно. Постоянные сервисы должны работать; healthcheck смотрите там, где он определён.
 
 С другого устройства проверьте HTTPS админки, кабинета, Mini App и Support Pro. На API:
 
@@ -184,6 +184,8 @@ df -h
 Логи перед передачей другим людям обезличьте. Не выполняйте `docker compose down -v` или `docker volume prune` на рабочей установке: это может удалить данные.
 
 ## 14. Обновление до v29.2.0 (runtime v21.5.1)
+
+Здесь разобран переход с v29.1.0 на v29.2.0. Для более новой установки следуйте [инструкции выбранного выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/latest). Для перехода на v29.4.0 см. [миграцию настроек push и ограничения отката](RELEASE_V29_4_0.md#откат).
 
 Сначала проверьте изолированный стенд, создайте полную согласованную копию и сохраните предыдущие исходники/окружение. Затем:
 

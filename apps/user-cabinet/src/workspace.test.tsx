@@ -359,7 +359,7 @@ it("rejects overlapping history pages and moves focus to the end of an exact pag
   fireEvent.click(more);
   const end = await screen.findByText("Все уведомления загружены.");
   expect(screen.queryByRole("alert")).to.be.null;
-  expect(document.activeElement).to.equal(end);
+  await waitFor(() => expect(document.activeElement).to.equal(end));
   expect(reads).to.equal(2);
 });
 

@@ -21,8 +21,8 @@ function fixture() {
     state.public.set(url(id === 1 ? old : tag, name), bytes);
     return asset;
   }
-  function pkg(name) {
-    const file = attach(2, name, 'public bytes of ' + name);
+  function pkg(name, data = 'public bytes of ' + name) {
+    const file = attach(2, name, data);
     attach(2, name + '.sha256', file.digest.slice(7) + '  ' + name + '\n');
     return file;
   }
@@ -37,7 +37,7 @@ function fixture() {
     attach(2, 'mobile-production-status.json', {source_commit:sha, version:'3.0.0', android:'signed', ios:'blocked_missing_apple_identity'});
   }
   const base = 'remnawave_vpn_shop_v29_10_0';
-  const archive = pkg(base + '_full_release.zip'), sbom = pkg(base + '_sbom.cdx.json');
+  const archive = pkg(base + '_full_release.zip', 'a'.repeat(65537)), sbom = pkg(base + '_sbom.cdx.json', 's'.repeat(32769));
   attach(2, base + '_full_release_manifest.json', {distribution_tag:tag, commit:sha, artifact:archive.name,
     sha256:archive.digest.slice(7), sbom:{name:sbom.name, sha256:sbom.digest.slice(7), size:sbom.size}});
   const repos = {
@@ -59,7 +59,7 @@ function fixture() {
       state.verified.push(project);
     }};
   const all = () => {family.forEach(mobile); mobile(client); status();};
-  return {state, args, release, attach, mobile, status, all};
+  return {state, args, release, attach, mobile, status, all, archive, sbom};
 }
 
 for (const order of ['client first','shop first']) {
@@ -81,6 +81,25 @@ for (const order of ['client first','shop first']) {
     assert.equal(state.updates.length,1);
   });
 }
+for (const file of ['archive', 'sbom']) {
+  for (const problem of ['missing', 'altered', 'truncated', 'oversized']) {
+    test(`public ${file} ${problem} keeps previous latest despite valid metadata and sidecars`, async () => {
+      const f = fixture();
+      f.all();
+      const where = url(tag, f[file].name);
+      const bytes = f.state.public.get(where);
+      if (problem === 'missing') f.state.public.delete(where);
+      if (problem === 'altered') bytes[0] ^= 1;
+      if (problem === 'truncated') f.state.public.set(where, bytes.subarray(1));
+      if (problem === 'oversized') f.state.public.set(where, Buffer.concat([bytes, Buffer.from('!')]));
+      const error = problem === 'missing' ? /HTTP 404/ : problem === 'oversized' ? /Oversized download/ : /Public bytes differ/;
+      await assert.rejects(promote(f.args), error);
+      assert.deepEqual(f.state.updates, []);
+      assert.equal(f.state.latest.tag_name, old);
+    });
+  }
+}
+
 for (const [name, change, error] of [
   ['public manifest not downloadable', f => f.state.public.delete(url(tag,client+'.json')), /HTTP 404/],
   ['corrupt APK', f => f.state.public.set(url(tag,client+'.apk'),Buffer.from('wrong')), /Public bytes differ/],
