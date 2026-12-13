@@ -675,3 +675,107 @@ it("does not let a delayed sync response undo a newer push choice", async () => 
   await screen.findByRole("switch", {checked: false});
   expect(inbox).to.equal(1);
 });
+
+const savedAddress = {
+  provider: "email", hint: "s•••@example.test", merged_at: "2026-12-11T08:13:00",
+  revision: "c".repeat(64), replace_revision: "d".repeat(64),
+};
+
+for (const [locale, remove, replace, confirm, done] of [
+  ["ru", "Отключить сохранённую привязку", "Заменить основную почту", "Подтвердить замену почты", "Основная почта заменена. Прежний адрес отключён."],
+  ["en", "Unlink saved sign-in method", "Replace primary email", "Confirm email change", "The primary email was updated. The previous address was unlinked."],
+  ["uk", "Від’єднати збережений спосіб входу", "Замінити основну пошту", "Підтвердити зміну пошти", "Основну пошту змінено. Попередню адресу від’єднано."],
+] as const) {
+  it("uses a separate confirmation to replace the primary email in " + locale, async () => {
+    localStorage.setItem("rw_lang", locale);
+    let linked = true;
+    const reload = fn(async () => {});
+    const request = fn(async (path: string, options?: RequestInit) => {
+      if (options?.method === "POST") {
+        expect(path).to.equal("/api/me/security/login-methods/email/replace");
+        expect(JSON.parse(String(options.body))).to.deep.equal({revision:savedAddress.replace_revision, password:"current-password"});
+        linked = false;
+        return {ok:true};
+      }
+      if (path !== "/api/me/security-center") return [];
+      return {login_methods:{email:{primary_linked:true, merged_links:linked ? 1 : 0}}, retained_logins:linked ? [savedAddress] : []};
+    });
+    try {
+      render(<LangProvider><Workspace {...base} reload={reload} kind="security" request={request}/></LangProvider>);
+      const trigger = await screen.findByRole("button", {name:new RegExp("^" + replace + ".*example")});
+      fireEvent.click(trigger);
+      expect(screen.getByRole("button", {name:new RegExp("^" + remove)}).hasAttribute("disabled")).to.be.true;
+      const submit = screen.getByRole("button", {name:confirm});
+      const input = submit.closest("form")!.querySelector("input")!;
+      expect(document.activeElement).to.equal(input);
+      expect(document.getElementById(input.getAttribute("aria-describedby")!)?.textContent).to.be.ok;
+      fireEvent.change(input, {target:{value:"current-password"}});
+      fireEvent.click(submit);
+      await screen.findByText(done);
+      await waitFor(() => expect(screen.queryByText(/s•••@example/)).to.be.null);
+      expect(reload.mock.calls).to.have.lengthOf(1);
+    } finally {
+      localStorage.removeItem("rw_lang");
+    }
+  });
+}
+
+it("only detaches the selected saved login and never offers to replace an unverified email", async () => {
+  const first = {...savedAddress, replace_revision:undefined};
+  const second = {...first, hint:"z•••@other.test", revision:"b".repeat(64)};
+  let linked = true;
+  const request = fn(async (path: string, options?: RequestInit) => {
+    if (options?.method === "POST") {
+      expect(path).to.equal("/api/me/security/login-methods/retained/unlink");
+      expect(JSON.parse(String(options.body))).to.deep.equal({revision:second.revision, password:"current-password"});
+      linked = false;
+      return {ok:true};
+    }
+    if (path !== "/api/me/security-center") return [];
+    return {login_methods:{email:{primary_linked:true, merged_links:linked ? 2 : 1}},
+      retained_logins:[first, ...(linked ? [second] : []), {...first,revision:"bad"}, null]};
+  });
+  render(<Workspace {...base} kind="security" request={request}/>);
+  const selected = await screen.findByRole("button", {name:/Отключить сохранённую привязку.*other/});
+  expect(screen.queryByRole("button", {name:/Заменить основную почту/})).to.be.null;
+  expect(screen.getAllByRole("button", {name:/Отключить сохранённую привязку/})).to.have.lengthOf(2);
+  fireEvent.click(selected);
+  fireEvent.change(screen.getByLabelText("Текущий пароль"), {target:{value:"current-password"}});
+  fireEvent.click(screen.getByRole("button", {name:"Подтвердить отключение привязки"}));
+  await screen.findByText("Сохранённая привязка отключена.");
+  await waitFor(() => expect(screen.queryByText(/z•••@other/)).to.be.null);
+  expect(screen.getByText(/s•••@example/)).to.exist;
+});
+
+it("returns focus to the password or refresh after a saved login change is rejected", async () => {
+  let submissions = 0;
+  const request = fn(async (path: string, options?: RequestInit) => {
+    if (options?.method === "POST") {
+      expect(path).to.equal("/api/me/security/login-methods/email/replace");
+      throw Object.assign(Error("Change rejected"), {status: ++submissions === 1 ? 401 : 409});
+    }
+    if (path !== "/api/me/security-center") return [];
+    return {login_methods:{email:{primary_linked:true, merged_links:1}}, retained_logins:[savedAddress]};
+  });
+  render(<Workspace {...base} kind="security" request={request}/>);
+  const inventory = within(await screen.findByRole("region", {name:"Способы входа"}));
+  fireEvent.click(inventory.getByRole("button", {name:/Заменить основную почту/}));
+  const password = inventory.getByLabelText("Текущий пароль") as HTMLInputElement;
+  const confirmation = inventory.getByRole("button", {name:"Подтвердить замену почты"});
+
+  fireEvent.change(password, {target:{value:"wrong-password"}});
+  confirmation.focus();
+  fireEvent.click(confirmation);
+  const error = await inventory.findByText("Текущий пароль неверен.");
+  expect(document.activeElement).to.equal(password);
+  expect(password.value).to.equal("");
+  expect(password.getAttribute("aria-invalid")).to.equal("true");
+  expect(password.getAttribute("aria-describedby")?.split(" ")).to.include(error.id);
+
+  fireEvent.change(password, {target:{value:"current-password"}});
+  confirmation.focus();
+  fireEvent.click(confirmation);
+  const refresh = await inventory.findByRole("button", {name:"Обновить данные"});
+  expect(document.activeElement).to.equal(refresh);
+  expect(submissions).to.equal(2);
+});

@@ -73,8 +73,17 @@ async def request_reset(payload:EmailIn,request:Request,response:Response,db:Asy
     from .account_merge import email_identity
     user,password_hash,_=await email_identity(db,email)
     if user and not user.deleted_at and password_hash:
-        user=await owner_lock(db,user.id)
-        await enqueue(db,user,'password_reset',email=email,password_hash=password_hash);await db.commit()
+        user = await owner_lock(db, user.id)
+        # A merge, unlink or password change may have committed while this request
+        # waited. Check current ownership before invalidating other recovery links.
+        current_hash = user.email_password_hash if user.email == email else await db.scalar(
+            select(AccountMergeAlias.email_password_hash).where(
+                AccountMergeAlias.target_user_id == user.id, AccountMergeAlias.email == email,
+            )
+        )
+        if current_hash and hmac.compare_digest(current_hash, password_hash):
+            await enqueue(db, user, 'password_reset', email=email, password_hash=current_hash)
+        await db.commit()
     response.headers['Cache-Control']='private, no-store'
     return {'ok':True,'message':'Если для этой почты есть пароль, письмо отправлено. Проверьте также папку «Спам».'}
 
