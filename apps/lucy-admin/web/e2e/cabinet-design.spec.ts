@@ -700,3 +700,41 @@ test('one delayed WireGuard request stays accessible when the cabinet language c
   await expect(waitMessage).toHaveCount(0);
   expect(requests).toBe(1);
 });
+
+test('saved cart reviews the updated amount before paying from the balance', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const revision = '2030-01-01T10:00:00';
+  let amount = '125.00';
+  let completed = false;
+  const confirmations: unknown[] = [];
+  await page.route('**/api/me/cart', route => route.fulfill({json: {
+    cart: completed ? null : {amount: '100.00', price_review: {amount, revision, currency: 'RUB'}},
+  }}));
+  await page.route('**/api/me/cart/confirm-price', route => {
+    confirmations.push(route.request().postDataJSON());
+    if (confirmations.length === 1) {
+      amount = '150.00';
+      return route.fulfill({status: 409, json: {
+        detail: {code: 'cart_price_changed', message: 'Цена покупки изменилась. Подтвердите её заново.'},
+      }});
+    }
+    completed = true;
+    return route.fulfill({json: {ok: true, payment_id: 1}});
+  });
+
+  await signIn(page);
+  await expect(page.getByRole('region', {name: 'Отложенная корзина'})).toContainText('125.00 RUB');
+  await page.locator('.lang-btn').click();
+  await expect(page.getByRole('region', {name: 'Saved cart'})).toContainText('125.00 RUB');
+  await page.locator('.lang-btn').click();
+  const cart = page.getByRole('region', {name: 'Збережений кошик'});
+  const confirm = cart.getByRole('button', {name: 'Підтвердити оплату з балансу'});
+  await expect(cart).toContainText('100.00 RUB');
+  await confirm.press('Enter');
+  await expect(cart.getByRole('alert')).toHaveText('Ціна покупки змінилася. Підтвердьте її ще раз.');
+  await expect(cart).toContainText('150.00 RUB');
+  await confirm.press('Enter');
+  await expect(confirm).toHaveCount(0);
+  await expect(cart.getByRole('alert')).toHaveCount(0);
+  expect(confirmations).toEqual([{revision, amount: '125.00'}, {revision, amount: '150.00'}]);
+});
