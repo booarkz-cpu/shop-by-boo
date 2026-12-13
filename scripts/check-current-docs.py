@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = "21.5.1"
 TAG = f"v{VERSION}"
 DISTRIBUTION_TAG = "v29.4.0"
-SHOP_HEAD = "0095_incident_workflow"
+SHOP_HEAD = "0096_account_push_preferences"
 SUPPORT_HEAD = "0009"
 RELEASE_SECTIONS = ("## Ломающие изменения", "## Миграции", "## Откат", "## Известные ограничения", "## Чем проверено")
 

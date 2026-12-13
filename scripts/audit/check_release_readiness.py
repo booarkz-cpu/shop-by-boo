@@ -27,6 +27,11 @@ ISSUE_558_TREE_SHA256 = "4b6ad323d542ce6f9f6ee747bf4e07ecbf9622ca3951fc96eea1a00
 ISSUE_576_PREVIOUS_TAG = "v29.2.0"
 ISSUE_576_TAG = "v29.3.0"
 ISSUE_576_TREE_SHA256 = "1a350256d6acca0c4f13c07aa6bc6789c3909c8876508860ed395abdbbcf0eb9"
+# Owner authorized the interim v29.4.0 distribution on 2026-12-13 (PR #656).
+# As for #576, this applies only to one tag pair and one immutable tree.
+ISSUE_656_PREVIOUS_TAG = "v29.3.0"
+ISSUE_656_TAG = "v29.4.0"
+ISSUE_656_TREE_SHA256 = "e65d63f1f93a81a024653fd5a72a85f37d4055d42e451b79318c9d5f0d0ce920"
 ACCEPTED = {"PASS", "NOT_APPLICABLE", "RETIRED_BY_OWNER"}
 STATES = ACCEPTED | {"PARTIAL", "FAIL", "NOT_IMPLEMENTED", "NOT_TESTED", "BLOCKED_EXTERNAL",
                      "BLOCKED_SECRETS", "SOURCE_UNAVAILABLE"}
@@ -118,6 +123,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         (ISSUE_541_PREVIOUS_TAG, ISSUE_541_TAG): (541, ISSUE_541_TREE_SHA256),
         (ISSUE_558_PREVIOUS_TAG, ISSUE_558_TAG): (558, ISSUE_558_TREE_SHA256),
         (ISSUE_576_PREVIOUS_TAG, ISSUE_576_TAG): (576, ISSUE_576_TREE_SHA256),
+        (ISSUE_656_PREVIOUS_TAG, ISSUE_656_TAG): (656, ISSUE_656_TREE_SHA256),
     }
     approval = approvals.get((args.published_tag, report["distribution_tag"]))
     if args.new_release_only and approval is not None:

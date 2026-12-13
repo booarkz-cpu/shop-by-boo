@@ -1,6 +1,6 @@
 # Shop by Boo — структура проекта
 
-Кандидат дистрибутива `v29.4.0` использует runtime/API `21.5.1` и миграцию магазина `0095_incident_workflow`. Полный список всех отслеживаемых файлов: [PROJECT_FILE_MAP.md](PROJECT_FILE_MAP.md).
+Кандидат дистрибутива `v29.4.0` использует runtime/API `21.5.1` и миграцию магазина `0096_account_push_preferences`. Полный список всех отслеживаемых файлов: [PROJECT_FILE_MAP.md](PROJECT_FILE_MAP.md).
 
 Каноническая карта каталогов для текущего стабильного runtime. Репозиторий использует FastAPI/aiogram на backend и React/Vite для web-клиентов. Это зафиксированное архитектурное решение: переход на Next.js App Router потребует отдельного миграционного релиза с переносом маршрутизации, SSR-контрактов и E2E, поэтому текущие production-контракты не маскируются под Next.js.
 
@@ -91,6 +91,7 @@ shop-by-boo/
 | `services/backend/alembic/versions/0093_ssh_key_rotation.py` | v28.75.0: поля SSH-ключа магазина у `remnawave_servers` (отпечаток, пометка, время смены) |
 | `services/backend/alembic/versions/0094_store_subscriptions.py` | v28.89.0: `store_subscriptions` — подписки из Google Play и App Store (покупатель, подписка магазина, тариф, последний заказ) |
 | `services/backend/alembic/versions/0095_incident_workflow.py` | Этап, редакция и хронология действий по инциденту |
+| `services/backend/alembic/versions/0096_account_push_preferences.py` | Разрешение push для аккаунта и время последнего включения |
 | `services/backend/app/heartbeat.py` | Файл жизни для healthcheck worker, бота и приёма почты |
 | `services/backend/app/seat_access.py` | Выдача доступа месту в семейной и корпоративной подписке |
 | `services/backend/app/pagination.py` | Страницы списков: `limit`, `offset`, `X-Total-Count` |

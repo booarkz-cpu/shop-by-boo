@@ -1,13 +1,13 @@
 > Актуальный дистрибутив: `v29.2.0`; runtime/API: `21.5.1`. Точные границы готовности указаны в текущей матрице покрытия.
 
-> Актуальная инструкция v21.5.1. head магазина `0095_incident_workflow`, Support Pro `0009`.
+> Актуальная инструкция v21.5.1. head магазина `0096_account_push_preferences`, Support Pro `0009`.
 
 # Компоненты проекта
 
 | Каталог / сервис | Назначение |
 | --- | --- |
 | `services/backend/app`, `services/backend/worker.py` | API магазина, checkout, выдача, финансовый журнал, задачи и бот |
-| `services/backend/alembic` | Миграции PostgreSQL; текущий head `0095_incident_workflow` |
+| `services/backend/alembic` | Миграции PostgreSQL; текущий head `0096_account_push_preferences` |
 | `admin` | Административная React-панель, поиск, таблицы и операторские действия |
 | `cabinet` | Общий пользовательский React-интерфейс |
 | `miniapp` | Telegram-поверхность, импортирующая общий кабинет |

@@ -90,7 +90,7 @@
   "legacy_v2_3_0_artifact": "remnawave_vpn_shop_v2_3_0_full_release.zip",
   "legacy_v2_2_1_artifact": "remnawave_vpn_shop_v2_2_1_full_release.zip",
   "sha256": null,
-  "migration_head": "0095_incident_workflow",
+  "migration_head": "0096_account_push_preferences",
   "previous_migration_head_v2_5_0": "0037_v2_5_0_tariff_constructor",
   "previous_migration_head_v2_4_0": "0036_v2_4_0_cabinet",
   "previous_migration_head_v2_3_0": "0035_v2_3_0_wallet_gifts",
