@@ -143,3 +143,10 @@ def test_each_verification_flag_is_individually_required(tmp_path):
         assert report["flags"][missing] is False
         assert not report["ready"]
         assert main(["--new-release-only"], tmp_path) == 1
+
+
+def test_conflicting_manifest_flags_prevent_release(tmp_path):
+    write(tmp_path)
+    manifest = tmp_path / "release-manifest.template.json"
+    manifest.write_text('{"signed": false, ' + manifest.read_text()[1:])
+    assert main(["--require-ready"], tmp_path) == 1

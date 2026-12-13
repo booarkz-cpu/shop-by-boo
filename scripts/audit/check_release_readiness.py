@@ -11,6 +11,11 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+if __package__:
+    from .requirements_register import load_decisions
+else:
+    from requirements_register import load_decisions
+
 ROOT = Path(__file__).resolve().parents[2]
 PUBLISHED_TAG = "v29.4.0"
 # The owner accepted this distribution in issue 541, comment 7372611913.
@@ -61,9 +66,9 @@ def candidate_tree_digest(root: Path, tree: str = "HEAD", *, issue: int = 541) -
 
 
 def inspect(root: Path) -> dict:
-    register = json.loads((root / "docs/requirements/register.json").read_text(encoding="utf-8"))
-    status = json.loads((root / "docs/requirements/status.json").read_text(encoding="utf-8"))
-    manifest = json.loads((root / "release-manifest.template.json").read_text(encoding="utf-8"))
+    register = load_decisions((root / "docs/requirements/register.json").read_text(encoding="utf-8"))
+    status = load_decisions((root / "docs/requirements/status.json").read_text(encoding="utf-8"))
+    manifest = load_decisions((root / "release-manifest.template.json").read_text(encoding="utf-8"))
     ids = [item["id"] for item in register]
     if not ids or len(ids) != len(set(ids)) or any(not re.fullmatch(r"REQ-[A-Z]+-\d{4}", item) for item in ids):
         raise ValueError("Requirement IDs are empty, duplicated or invalid")

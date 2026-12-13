@@ -39,7 +39,8 @@ LIMITATIONS = [
 
 
 def module(root: Path, name: str):
-    spec = importlib.util.spec_from_file_location("audit_" + name, root / "scripts/audit" / (name + ".py"))
+    qualified = f"{__package__}.{name}" if __package__ else "audit_" + name
+    spec = importlib.util.spec_from_file_location(qualified, root / "scripts/audit" / (name + ".py"))
     if spec is None or spec.loader is None:
         raise ValueError("Audit module could not be loaded: " + name)
     result = importlib.util.module_from_spec(spec)
@@ -145,8 +146,8 @@ def validate_acceptance_inventory(root: Path, requirements: list[dict]) -> None:
 
 def collect(root: Path, *, validate_inventory: bool = True) -> tuple[list[dict], dict]:
     parser = module(root, "requirements_register")
-    register = json.loads((root / "docs/requirements/register.json").read_text(encoding="utf-8"))
-    statuses = json.loads((root / "docs/requirements/status.json").read_text(encoding="utf-8"))
+    register = parser.load_decisions((root / "docs/requirements/register.json").read_text(encoding="utf-8"))
+    statuses = parser.load_decisions((root / "docs/requirements/status.json").read_text(encoding="utf-8"))
     readiness = module(root, "check_release_readiness").inspect(root)
     requirements = checklist(root, parser.parse(), register, statuses)
     if validate_inventory:

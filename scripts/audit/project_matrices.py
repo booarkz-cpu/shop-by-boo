@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from collections import Counter, defaultdict
 
@@ -89,7 +88,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="check both documents without rewriting them")
     args = parser.parse_args()
-    documents = render(register.parse(), json.loads(register.STATUS.read_text(encoding="utf-8")))
+    try:
+        statuses = register.load_decisions(register.STATUS.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        print(f"{register.STATUS}: {exc}", file=sys.stderr)
+        return 1
+    documents = render(register.parse(), statuses)
     stale = []
     for name, contents in zip(("PROJECT_WORKLOAD_MATRIX.md", "PROJECT_COMPLETION_MATRIX.md"), documents):
         path = register.ROOT / "docs" / name

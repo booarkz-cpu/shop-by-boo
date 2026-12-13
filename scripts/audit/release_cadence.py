@@ -8,7 +8,10 @@ import subprocess
 import sys
 from urllib.parse import quote
 
-from requirements_register import STATUSES
+if __package__:
+    from .requirements_register import STATUSES, load_decisions
+else:
+    from requirements_register import STATUSES, load_decisions
 
 THRESHOLD = 5
 
@@ -18,8 +21,8 @@ def git(*args):
 
 
 def passing_ids(commit):
-    register = json.loads(git("show", f"{commit}:docs/requirements/register.json"))
-    statuses = json.loads(git("show", f"{commit}:docs/requirements/status.json"))
+    register = load_decisions(git("show", f"{commit}:docs/requirements/register.json"))
+    statuses = load_decisions(git("show", f"{commit}:docs/requirements/status.json"))
     ids = {entry["id"] for entry in register}
     if not ids or len(ids) != len(register) or not isinstance(statuses, dict) or statuses.keys() - ids:
         raise ValueError(f"Invalid requirement inventory at {commit}")
@@ -55,8 +58,8 @@ def compare(published_tag, candidate):
 
 def inventory(commit):
     """Check declared evidence against the selected Git tree, never the working copy."""
-    records = json.loads(git("show", f"{commit}:docs/requirements/status.json"))
-    register = json.loads(git("show", f"{commit}:docs/requirements/register.json"))
+    records = load_decisions(git("show", f"{commit}:docs/requirements/status.json"))
+    register = load_decisions(git("show", f"{commit}:docs/requirements/register.json"))
     paths = {}
     for entry in git("ls-tree", "-r", "-t", "-z", commit).split("\0"):
         if entry:
@@ -105,7 +108,7 @@ def main():
     try:
         report = compare(args.published_tag, args.candidate)
         if args.check_version:
-            manifest = json.loads(git("show", report["candidate_commit"] + ":release-manifest.template.json"))
+            manifest = load_decisions(git("show", report["candidate_commit"] + ":release-manifest.template.json"))
             tag = manifest["distribution_tag"]
             if report["threshold_reached"]:
                 if not re.fullmatch(r"v[0-9]+[.][0-9]+[.][0-9]+", tag) or (

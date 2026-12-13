@@ -255,3 +255,13 @@ def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():
         first, last = entry['lines']
         text = '\n'.join(source.splitlines()[first-1:last])
         assert hashlib.sha256(text.encode()).hexdigest()[:12] == entry['sha']
+
+
+def test_duplicate_decision_is_rejected_before_rendering(tmp_path):
+    root = copy(tmp_path)
+    path = root / FILES[2]
+    path.write_text('{"REQ-GOV-0001":{"status":"FAIL"},' + path.read_text()[1:])
+    for args in [(), ("--check",)]:
+        result = run(root, *args)
+        assert result.returncode == 1 and "Duplicate" in result.stderr and "REQ-GOV-0001" in result.stderr
+        assert "Traceback" not in result.stderr
