@@ -777,5 +777,58 @@ it("returns focus to the password or refresh after a saved login change is rejec
   fireEvent.click(confirmation);
   const refresh = await inventory.findByRole("button", {name:"Обновить данные"});
   expect(document.activeElement).to.equal(refresh);
+  fireEvent.click(refresh);
+  const updated = await screen.findByRole("heading", {name:"Способы входа"});
+  await waitFor(() => expect(document.activeElement === updated).to.be.true);
   expect(submissions).to.equal(2);
+});
+
+it("keeps security refresh keyboard-accessible through a failed reload and a retry", async () => {
+  let reads = 0;
+  let writes = 0;
+  const links = {...signInLinks, vk:{...signInLinks.vk, unlink_revision:"f".repeat(64)}};
+  const request = async (path: string, options?: RequestInit) => {
+    if (options?.method === "POST") {
+      writes++;
+      throw Object.assign(Error("Conflict"), {status:409});
+    }
+    if (path !== "/api/me/security-center") return [];
+    if (++reads === 2) throw Error("offline");
+    return {login_methods:reads === 1 ? links : signInLinks};
+  };
+  render(<Workspace {...base} kind="security" request={request}/>);
+  const open = await screen.findByRole("button", {name:"Отключить основную привязку VK"});
+  expect(document.activeElement === document.body).to.be.true;
+  fireEvent.click(open);
+  fireEvent.change(screen.getByLabelText("Текущий пароль"), {target:{value:"current-password"}});
+  fireEvent.click(screen.getByRole("button", {name:"Подтвердить отключение VK"}));
+  fireEvent.click(await screen.findByRole("button", {name:"Обновить данные"}));
+  const alert = await screen.findByText("Не удалось загрузить настройки безопасности.");
+  const retry = within(alert).getByRole("button", {name:"Обновить данные"});
+  expect(document.activeElement === retry).to.be.true;
+  fireEvent.click(retry);
+  const updated = await screen.findByRole("heading", {name:"Способы входа"});
+  expect(document.activeElement === updated).to.be.true;
+  expect(reads).to.equal(3);
+  expect(writes).to.equal(1);
+});
+
+it("does not steal focus when a security reload finishes after the customer moved on", async () => {
+  let complete!: () => void;
+  let reads = 0;
+  const request = async (path: string) => {
+    if (path !== "/api/me/security-center") return [];
+    if (++reads === 1) throw Error("offline");
+    await new Promise<void>(resolve => { complete = resolve; });
+    return {login_methods:signInLinks};
+  };
+  render(<><button>Other section</button><Workspace {...base} kind="security" request={request}/></>);
+  const retry = await screen.findByRole("button", {name:"Обновить данные"});
+  retry.focus();
+  fireEvent.click(retry);
+  const outside = screen.getByRole("button", {name:"Other section"});
+  outside.focus();
+  complete();
+  await screen.findByRole("heading", {name:"Способы входа"});
+  expect(document.activeElement === outside).to.be.true;
 });

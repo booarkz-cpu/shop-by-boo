@@ -1259,6 +1259,7 @@ test('two owners merge, unlink only the saved Telegram and replace the primary e
   const refresh = stale.getByRole('button', {name:'Обновить данные'});
   await expect(refresh).toBeFocused();
   await refresh.press('Enter');
+  await expect(stale.getByRole('heading', {name:'Способы входа'})).toBeFocused();
   await expect(staleLink).toHaveCount(0);
   await expect(stale.getByRole('button', {name:'Отключить основную привязку Telegram'})).toBeEnabled();
   await other.close();
