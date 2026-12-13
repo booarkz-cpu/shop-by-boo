@@ -1081,7 +1081,7 @@ function App() {
 
                 {["wallet","payments","gifts","referral","subscription","security","notifications","support"].includes(activeItem?.kind||"") && <>
                   <h2 className="section-title">{activeItem.title}</h2>
-                  {activeItem.kind==="security"&&<><ProfileCard request={req} onSaved={loadSession}/><AccountSecurity request={req} onPasswordChanged={()=>{setAuthed(false);flash("Пароль изменён. Войдите снова.")}}/><AppLogin request={req}/><CustomerPasskeys req={req}/><AccountMerge request={req} onMerged={loadSession}/><MyData request={req} onDeleted={()=>{setAuthed(false);flash("Учётная запись удалена")}}/></>}
+                  {activeItem.kind==="security"&&<><ProfileCard request={req} onSaved={loadSession}/><AccountSecurity request={req} onPasswordChanged={()=>{setAuthed(false);flash("Пароль изменён. Войдите снова.")}}/><AppLogin request={req}/><CustomerPasskeys req={req}/><AccountMerge request={req} onMerged={async()=>{setSyncRevision(value => value + 1);await loadSession()}}/><MyData request={req} onDeleted={()=>{setAuthed(false);flash("Учётная запись удалена")}}/></>}
                   {activeItem.kind==="subscription"&&<SubscriptionProfiles profiles={profiles} request={req} reload={loadSession}/>}
                   {activeItem.kind==="wallet"&&<><ConsentGate request={req} force={needConsent} onAccepted={()=>setNeedConsent(false)}/><WalletTopup request={req} balance={String(dash?.user?.wallet_balance ?? "0.00")} reload={loadSession} flash={flash} onConsentRequired={()=>setNeedConsent(true)}/></>}
                   {activeItem.kind==="referral"&&<ReferralTerms code={dash?.user?.referral_code||""} flash={flash}/>}

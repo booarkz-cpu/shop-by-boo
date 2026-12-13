@@ -807,6 +807,10 @@
   "en": "Could not load payment history.",
   "uk": "Не вдалося завантажити історію платежів."
  },
+ "Не удалось загрузить настройки безопасности.": {
+  "en": "Could not load security settings.",
+  "uk": "Не вдалося завантажити налаштування безпеки."
+ },
  "Не удалось загрузить партнёрский кабинет.": {
   "en": "Could not load the partner dashboard.",
   "uk": "Не вдалося завантажити партнерський кабінет."
@@ -1118,6 +1122,10 @@
  "Опубликованных опросов пока нет.": {
   "en": "There are no published surveys yet.",
   "uk": "Опублікованих опитувань поки немає."
+ },
+ "Основная привязка": {
+  "en": "Primary link",
+  "uk": "Основний зв’язок"
  },
  "Основной аккаунт": {
   "en": "Primary account",
@@ -1447,6 +1455,10 @@
   "en": "If you resume early, the unused pause days are subtracted from the subscription term.",
   "uk": "Якщо відновити підписку достроково, невикористані дні паузи буде віднято від її строку."
  },
+ "Привязок нет": {
+  "en": "No links",
+  "uk": "Зв’язків немає"
+ },
  "Приложения": {
   "en": "Apps",
   "uk": "Застосунки"
@@ -1735,6 +1747,10 @@
   "en": "Status",
   "uk": "Стан"
  },
+ "Сохранено после объединения: {count}": {
+  "en": "Kept after merging: {count}",
+  "uk": "Збережено після об’єднання: {count}"
+ },
  "Сохранить": {
   "en": "Save",
   "uk": "Зберегти"
@@ -1761,7 +1777,7 @@
  },
  "Способы входа": {
   "en": "Sign-in methods",
-  "uk": ""
+  "uk": "Способи входу"
  },
  "Способы входа, почта и имя будут стёрты, подписка в VPN отключена, войти снова будет нельзя. Платежи остаются в учёте магазина без ваших данных. Пока подписка действует или покупка не завершена, удаление не выполнится.": {
   "en": "Your sign-in methods, email and name will be erased, your VPN subscription will be disconnected and you will lose access to this account. The shop keeps payment records without your personal details. You can delete the account once your subscription has expired and all purchases are complete.",
@@ -2114,6 +2130,10 @@
  "Язык": {
   "en": "Language",
   "uk": "Мова"
+ },
+ "Яндекс": {
+  "en": "Yandex",
+  "uk": "Яндекс"
  },
  "возврат": {
   "en": "refund",

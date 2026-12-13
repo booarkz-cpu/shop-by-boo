@@ -8,6 +8,57 @@ import {FeedbackPrompt} from "./feedback";
 import {Workspace} from "./workspace";
 afterEach(()=>{cleanup();restoreAllMocks()});
 const base={reload:async()=>{},plans:[{id:3,name:"Месяц",price:100}],provider:"yookassa",providers:["yookassa","rollypay","platega"],currency:"RUB",api:""};
+
+const signInLinks = {
+  email: {primary_linked: true, merged_links: 0},
+  vk: {primary_linked: true, merged_links: 2},
+  yandex: {primary_linked: false, merged_links: 1},
+  telegram: {primary_linked: false, merged_links: 0},
+};
+
+for (const [locale, title, primary, kept, noLinks] of [
+  ["ru", "Способы входа", "Основная привязка", "Сохранено после объединения: 2", "Привязок нет"],
+  ["en", "Sign-in methods", "Primary link", "Kept after merging: 2", "No links"],
+  ["uk", "Способи входу", "Основний зв’язок", "Збережено після об’єднання: 2", "Зв’язків немає"],
+] as const) {
+  it("shows primary and merged login links in " + locale, async () => {
+    localStorage.setItem("rw_lang", locale);
+    try {
+      const request = fn(async (path: string) => path === "/api/me/security-center"
+        ? {sessions: [], events: [], login_methods: signInLinks} : []);
+      render(<LangProvider><Workspace {...base} kind="security" request={request}/></LangProvider>);
+      const inventory = within(await screen.findByRole("region", {name: title}));
+      expect(inventory.getAllByRole("term")).to.have.lengthOf(4);
+      expect(inventory.getAllByText(primary)).to.have.lengthOf(2);
+      expect(inventory.getByText(kept)).to.exist;
+      expect(inventory.getByText(noLinks)).to.exist;
+      expect(request.mock.calls.filter(([path]) => path === "/api/me/security-center")).to.have.lengthOf(1);
+    } finally {
+      localStorage.removeItem("rw_lang");
+    }
+  });
+}
+
+it("hides stale login links on a failed refresh and recovers using the existing retry", async () => {
+  let fetches = 0;
+  const request = fn(async (path: string) => {
+    if (path !== "/api/me/security-center") return [];
+    if (++fetches === 2) throw Error("offline");
+    return fetches === 1 ? {login_methods: signInLinks} : {sessions: [], events: []};
+  });
+  const {rerender} = render(<Workspace {...base} kind="security" request={request}/>);
+  await screen.findByRole("region", {name: "Способы входа"});
+  rerender(<Workspace {...base} kind="security" request={request} syncRevision={1}/>);
+  const alert = await screen.findByRole("alert");
+  expect(alert.textContent).to.include("Не удалось загрузить настройки безопасности.");
+  expect(screen.queryByRole("region", {name: "Способы входа"})).to.be.null;
+  fireEvent.click(within(alert).getByRole("button", {name: "Обновить данные"}));
+  await screen.findByText("Активные сессии");
+  expect(screen.queryByRole("alert")).to.be.null;
+  expect(screen.queryByRole("region", {name: "Способы входа"})).to.be.null;
+  expect(fetches).to.equal(3);
+});
+
 it("sends a top-up with only configured agents and an idempotency key",async()=>{
  const request=fn(async(p:string,o?:RequestInit)=>p.endsWith("history")?{balance:"75.00",items:[]}:{});
  render(<Workspace {...base} kind="wallet" request={request}/>);await screen.findByText("75.00 RUB");

@@ -48,13 +48,15 @@ export function Workspace({syncRevision = 0,paymentId,compact,withdraw=true,tick
   } catch (error: any) {
    if (requestNumber === serial.current) {
     setError(kind === "payments" ? "Не удалось загрузить историю платежей."
-      : kind === "notifications" ? "Не удалось загрузить уведомления." : error.message);
+      : kind === "notifications" ? "Не удалось загрузить уведомления."
+      : kind === "security" ? "Не удалось загрузить настройки безопасности." : error.message);
    }
   } finally {
    if (requestNumber === serial.current) setLoading(false);
   }
  }
- useEffect(()=>{load();return()=>{serial.current++}},[kind, paymentId]);
+ const securityRevision = kind === "security" ? syncRevision : 0;
+ useEffect(()=>{load();return()=>{serial.current++}},[kind, paymentId, securityRevision]);
  async function run(path:string,body:any={},method="POST",idempotent=false){
   if(locked.current)return;locked.current=true;setBusy(true);setError("");setNotice("");
   const fingerprint=path+JSON.stringify(body);if(idempotent&&!keys.current[fingerprint])keys.current[fingerprint]=crypto.randomUUID();
@@ -99,7 +101,8 @@ export function Workspace({syncRevision = 0,paymentId,compact,withdraw=true,tick
  const paymentChoice=<label className="field">Способ оплаты<select value={agent} onChange={e=>setAgent(e.target.value)}>{providers.map(p=><option key={p} value={p}>{AGENTS[p]||p}</option>)}</select>{!providers.length&&<small>Платёжные агенты временно недоступны</small>}</label>;
  return <div className="workspace-section">
   {kind === "notifications" && <AccountPushPreference request={request} revision={syncRevision}/>}
-  {error&&<div className="workspace-alert error" role="alert">{(kind === "support" || kind === "notifications") ? translate(lang, error) : error}<button className="btn-ghost" onClick={() => void load()}>{(kind === "support" || kind === "notifications") ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" ? translate(lang, notice) : notice}</div>}
+  {error&&<div className="workspace-alert error" role="alert">{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, error) : error}<button className="btn-ghost" onClick={() => void load()}>{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" ? translate(lang, notice) : notice}</div>}
+  {kind === "security" && !loading && !error && <LoginMethodInventory inventory={data[0]?.login_methods}/>}
   {loading?<p role="status">Загрузка…</p>:<>
    {kind==="wallet"&&<>{!compact&&<><div className="workspace-balance"><span>Баланс кошелька</span><strong>{data[0]?.balance||"0.00"} {currency}</strong><p>Пополните баланс для покупки подписки или подарка.</p></div><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/wallet/topup",{amount:Number(amount),provider:agent},"POST",true)}}><label className="field">Сумма пополнения<input type="number" min="50" max="100000" step="0.01" required value={amount} onChange={e=>setAmount(e.target.value)}/></label>{paymentChoice}<button className="btn-primary" disabled={busy||!agent}>Пополнить</button></form><TributeTopUp url={data[0]?.tribute?.url} telegramLinked={!!data[0]?.tribute?.telegram_linked}/><h3>Активировать подарочную карту</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/payment/gift-card/redeem",{code:code.trim()})}}><label className="field">Код карты<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={128}/></label><button className="btn-primary" disabled={busy}>Зачислить на баланс</button></form></>}<History title="Операции кошелька" rows={data[0]?.items} columns={[["created_at","Дата"],["kind","Операция"],["direction","Направление"],["amount","Сумма"],["currency","Валюта"]]}/></>}
    {kind==="subscription"&&<><div className="workspace-balance"><span>Ваша подписка</span><strong>{label(sub?.status)}</strong><p>Действует до {date(sub?.expires_at)}</p>{sub?.scheduled_cancel_at&&<p>Отмена запланирована на {date(sub.scheduled_cancel_at)}</p>}</div>{sub&&<div className="btn-row"><button className="btn-ghost" disabled={busy} onClick={()=>{if(sub.status==="cancel_scheduled")run("/api/me/subscription/lifecycle",{action:"resume"});else setCancelOpen(!cancelOpen)}}>{sub.status==="cancel_scheduled"?"Возобновить подписку":"Отменить после окончания"}</button></div>}{sub&&cancelOpen&&sub.status!=="cancel_scheduled"&&<form className="workspace-form cancel-survey" onSubmit={async e=>{e.preventDefault();if(await run("/api/me/subscription/lifecycle",{action:"cancel",reason,comment:comment.trim()})){setCancelOpen(false);setComment("")}}}><p className="section-sub">Подписка будет работать до конца оплаченного срока. Подскажите, почему уходите — это поможет нам стать лучше.</p><label className="field">Причина<select value={reason} onChange={e=>setReason(e.target.value)}>{CANCEL_REASONS.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label className="field">Комментарий (необязательно)<textarea maxLength={500} value={comment} onChange={e=>setComment(e.target.value)}/></label><div className="btn-row"><button className="btn-primary" disabled={busy}>Отменить подписку</button><button type="button" className="btn-ghost" onClick={()=>setCancelOpen(false)}>Остаться</button></div></form>}{sub?null:<p>Выберите тариф, чтобы подключить VPN.</p>}<LoyaltySection request={request}/>{sub&&<FilterSection request={request}/>}{sub&&<FreezeSection request={request} reload={reload}/>}<h3>Автопродление</h3>{renew.renewal_terms&&<p>Следующее продление: {renew.renewal_terms.amount} {renew.renewal_terms.currency}, {renew.renewal_terms.days} дней · {subscriptionLimitsLabel(renew.renewal_terms,lang)}</p>}<p>{renew.enabled?"Включено":"Выключено"} · сохранённый способ {renew.configured?"подключён":"отсутствует"}</p><p className="section-sub">Автопродление доступно через YooKassa после сохранения способа оплаты.</p><div className="btn-row"><button className="btn-primary" disabled={busy||(!renew.enabled&&!renew.configured)} onClick={()=>run("/api/me/auto-renew",{enabled:!renew.enabled},"PUT")}>{renew.enabled?"Отключить автопродление":"Включить автопродление"}</button>{renew.configured&&<button className="btn-ghost" disabled={busy} onClick={()=>confirm("Удалить сохранённый способ оплаты?")&&run("/api/me/auto-renew/method",{},"DELETE")}>Удалить способ оплаты</button>}</div>{renew.last_error&&<p className="error">{renew.last_error}</p>}{sub&&["active","cancel_scheduled"].includes(sub.status)&&<SubscriptionCommerce request={request} reload={reload}/>}</>}
@@ -363,6 +366,35 @@ function PaymentHistory({request, api, paymentId, history, loading, error, retry
       </>}
     </section>
   </div>;
+}
+
+const LOGIN_METHODS = [
+  ["email", "Электронная почта"], ["vk", "VK"], ["yandex", "Яндекс"], ["telegram", "Telegram"],
+] as const;
+
+function LoginMethodInventory({inventory}: {inventory: unknown}) {
+  const {lang} = useLang();
+  if (!inventory || typeof inventory !== "object") return null;
+  const values = inventory as Partial<Record<typeof LOGIN_METHODS[number][0], {primary_linked?: unknown; merged_links?: unknown}>>;
+  const rows = LOGIN_METHODS.flatMap(([provider, name]) => {
+    const value = values[provider];
+    if (typeof value?.primary_linked !== "boolean" || typeof value.merged_links !== "number" ||
+        !Number.isSafeInteger(value.merged_links) || value.merged_links < 0) return [];
+    return [{provider, name, primary: value.primary_linked, merged: value.merged_links}];
+  });
+  if (rows.length === 0) return null;
+  const title = translate(lang, "Способы входа");
+  return <section aria-label={title}>
+    <h3>{title}</h3>
+    <dl>{rows.map(({provider, name, primary, merged}) => <div className="workspace-record" key={provider}>
+      <dt>{translate(lang, name)}</dt>
+      <dd>
+        {primary && <div>{translate(lang, "Основная привязка")}</div>}
+        {merged > 0 && <div>{translate(lang, "Сохранено после объединения: {count}").replace("{count}", String(merged))}</div>}
+        {!primary && merged === 0 && translate(lang, "Привязок нет")}
+      </dd>
+    </div>)}</dl>
+  </section>;
 }
 
 function History({title, rows = [], columns, targetId}: {
