@@ -859,6 +859,10 @@
   "en": "Could not send the message.",
   "uk": "Не вдалося надіслати повідомлення."
  },
+ "Не удалось подтвердить отключение VK. Обновите данные.": {
+  "en": "Could not confirm VK unlinking. Refresh to check the current status.",
+  "uk": "Не вдалося підтвердити від’єднання VK. Оновіть дані."
+ },
  "Не удалось подтвердить цену корзины.": {
   "en": "Could not confirm the cart price.",
   "uk": "Не вдалося підтвердити ціну кошика."
@@ -1127,6 +1131,10 @@
   "en": "Primary link",
   "uk": "Основний зв’язок"
  },
+ "Основная привязка VK отключена.": {
+  "en": "The primary VK account was unlinked.",
+  "uk": "Основний обліковий запис VK від’єднано."
+ },
  "Основной аккаунт": {
   "en": "Primary account",
   "uk": ""
@@ -1162,6 +1170,14 @@
  "Отклонена": {
   "en": "Rejected",
   "uk": "Відхилено"
+ },
+ "Отключаем VK…": {
+  "en": "Unlinking VK…",
+  "uk": "Від’єднуємо VK…"
+ },
+ "Отключить основную привязку VK": {
+  "en": "Unlink primary VK account",
+  "uk": "Від’єднати основний обліковий запис VK"
  },
  "Отключён": {
   "en": "Disabled",
@@ -1390,6 +1406,10 @@
  "Подтвердить оплату с баланса": {
   "en": "Confirm payment from balance",
   "uk": "Підтвердити оплату з балансу"
+ },
+ "Подтвердить отключение VK": {
+  "en": "Confirm VK unlinking",
+  "uk": "Підтвердити від’єднання VK"
  },
  "Подтвердить с кошелька": {
   "en": "Confirm wallet payment",
@@ -1883,9 +1903,17 @@
   "en": "Text responses: {count}. Only the operator can read them.",
   "uk": "Текстових відповідей: {count}. Їх може прочитати лише оператор."
  },
+ "Текущий пароль": {
+  "en": "Current password",
+  "uk": "Поточний пароль"
+ },
  "Текущий пароль исходного аккаунта": {
   "en": "Current source-account password",
   "uk": ""
+ },
+ "Текущий пароль неверен.": {
+  "en": "The current password is incorrect.",
+  "uk": "Поточний пароль неправильний."
  },
  "Текущий пароль основного аккаунта": {
   "en": "Current primary-account password",

@@ -1041,6 +1041,25 @@ Object.assign(UK, {
   "Не удалось загрузить настройки безопасности.": "Не вдалося завантажити налаштування безпеки."
 });
 
+Object.assign(EN, {
+  "Отключить основную привязку VK": "Unlink primary VK account",
+  "Текущий пароль": "Current password",
+  "Текущий пароль неверен.": "The current password is incorrect.",
+  "Не удалось подтвердить отключение VK. Обновите данные.": "Could not confirm VK unlinking. Refresh to check the current status.",
+  "Отключаем VK…": "Unlinking VK…",
+  "Подтвердить отключение VK": "Confirm VK unlinking",
+  "Основная привязка VK отключена.": "The primary VK account was unlinked."
+});
+Object.assign(UK, {
+  "Отключить основную привязку VK": "Від’єднати основний обліковий запис VK",
+  "Текущий пароль": "Поточний пароль",
+  "Текущий пароль неверен.": "Поточний пароль неправильний.",
+  "Не удалось подтвердить отключение VK. Обновите данные.": "Не вдалося підтвердити від’єднання VK. Оновіть дані.",
+  "Отключаем VK…": "Від’єднуємо VK…",
+  "Подтвердить отключение VK": "Підтвердити від’єднання VK",
+  "Основная привязка VK отключена.": "Основний обліковий запис VK від’єднано."
+});
+
 const TABLES: Record<Exclude<Lang, "ru">, Record<string, string>> = {en: EN, uk: UK};
 
 // BACKLOG A4 (v28.88.0): the owner's versions of the texts, from «Личный кабинет → Тексты кабинета» in the admin panel.
