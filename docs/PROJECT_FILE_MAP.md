@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2909**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2910**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -828,6 +828,7 @@
 | [docs/architecture/DATA_FLOW.md](../docs/architecture/DATA_FLOW.md) | Документация |
 | [docs/architecture/DEPLOYMENT_TOPOLOGY.md](../docs/architecture/DEPLOYMENT_TOPOLOGY.md) | Документация |
 | [docs/architecture/DOMAIN_BOUNDARIES.md](../docs/architecture/DOMAIN_BOUNDARIES.md) | Документация |
+| [docs/architecture/DOMAIN_OWNERSHIP.md](../docs/architecture/DOMAIN_OWNERSHIP.md) | Документация |
 | [docs/architecture/EVENT_CATALOG.md](../docs/architecture/EVENT_CATALOG.md) | Документация |
 | [docs/architecture/README.md](../docs/architecture/README.md) | Документация |
 | [docs/architecture/SERVICE_CONTRACTS.md](../docs/architecture/SERVICE_CONTRACTS.md) | Документация |

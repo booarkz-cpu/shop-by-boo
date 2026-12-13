@@ -7,6 +7,7 @@
 | --- | --- | --- |
 | [SYSTEM_OVERVIEW.md](SYSTEM_OVERVIEW.md) | Что это за система, из чего состоит, кто ею пользуется | Вручную |
 | [CONTEXT_MAP.md](CONTEXT_MAP.md) | Предметные области и связи между ними | Вручную |
+| [DOMAIN_OWNERSHIP.md](DOMAIN_OWNERSHIP.md) | Ответственность за контракты, разрешённые вызовы и таблицы | Сверяется с кодом и исходным заданием |
 | [DOMAIN_BOUNDARIES.md](DOMAIN_BOUNDARIES.md) | Где проходят границы на деле и чего не хватает | Вручную |
 | [CONTAINER_DIAGRAM.md](CONTAINER_DIAGRAM.md) | Службы, сети, тома | Генерируется из `docker-compose.yml` |
 | [SERVICE_CONTRACTS.md](SERVICE_CONTRACTS.md) | Контракты служб, готовность и восстановление | Сверяется тестом с четырьмя Compose-файлами |
