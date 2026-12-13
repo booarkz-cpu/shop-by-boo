@@ -219,6 +219,10 @@
   "en": "All",
   "uk": ""
  },
+ "Все уведомления загружены.": {
+  "en": "All notifications loaded.",
+  "uk": "Усі сповіщення завантажено."
+ },
  "Вставьте код после входа в аккаунт, который должен остаться основным.": {
   "en": "Paste the code after signing in to the account that should remain primary.",
   "uk": ""
@@ -787,6 +791,10 @@
   "en": "VPN access could not be granted. Do not pay again. Contact support.",
   "uk": "Не вдалося надати доступ до VPN. Не платіть повторно. Зверніться до служби підтримки."
  },
+ "Не удалось загрузить более ранние уведомления.": {
+  "en": "Could not load older notifications.",
+  "uk": "Не вдалося завантажити попередні сповіщення."
+ },
  "Не удалось загрузить историю платежей.": {
   "en": "Could not load payment history.",
   "uk": "Не вдалося завантажити історію платежів."
@@ -798,6 +806,10 @@
  "Не удалось загрузить раздел": {
   "en": "Unable to load this section",
   "uk": "Не вдалося завантажити розділ"
+ },
+ "Не удалось загрузить уведомления.": {
+  "en": "Could not load notifications.",
+  "uk": "Не вдалося завантажити сповіщення."
  },
  "Не удалось загрузить чеки.": {
   "en": "Could not load receipts.",
@@ -1363,6 +1375,10 @@
   "en": "Show",
   "uk": ""
  },
+ "Показать более ранние уведомления": {
+  "en": "Show older notifications",
+  "uk": "Показати попередні сповіщення"
+ },
  "Показать ещё": {
   "en": "Show more",
   "uk": "Показати ще"
@@ -1869,7 +1885,7 @@
  },
  "Уведомления": {
   "en": "Notifications",
-  "uk": ""
+  "uk": "Сповіщення"
  },
  "Удалите лишние файлы: к сообщению можно прикрепить до трёх вложений": {
   "en": "Remove extra files. A message can have up to three attachments.",

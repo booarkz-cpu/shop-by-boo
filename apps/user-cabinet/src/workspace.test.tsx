@@ -304,3 +304,67 @@ it("localizes payment labels without translating an imported description or link
     localStorage.removeItem("rw_lang");
   }
 });
+
+const inboxPage = Array.from({length: 100}, (_, i) => ({
+  id: 102 - i, title: `Message ${102 - i}`, body: "Original text", read: i !== 0,
+}));
+
+it("keeps a concurrent read and ignores duplicate load requests without stealing focus", async () => {
+  let finish!: (value: typeof inboxPage) => void;
+  const pending = new Promise<typeof inboxPage>(resolve => { finish = resolve; });
+  let pages = 0;
+  const request = async (path: string) => {
+    if (path === "/api/me/notifications") return inboxPage;
+    if (path === "/api/me/notifications/102/read") return {ok: true};
+    expect(path).to.equal("/api/me/notifications?before_id=3");
+    pages++;
+    return pending;
+  };
+  render(<Workspace {...base} kind="notifications" request={request}/>);
+  const more = await screen.findByText("Показать более ранние уведомления");
+  more.focus();
+  fireEvent.click(more);
+  fireEvent.click(more);
+  expect(pages).to.equal(1);
+  const first = screen.getByText("Message 102").closest("article")!;
+  const read = within(first).getByRole("button");
+  read.focus();
+  fireEvent.click(read);
+  await waitFor(() => expect(document.activeElement).to.equal(first));
+  finish([{...inboxPage[0], id: 2, title: "Older"}]);
+  await screen.findByText("Older");
+  expect(within(first).queryByRole("button")).to.be.null;
+  expect(document.activeElement).to.equal(first);
+});
+
+it("rejects overlapping history pages and moves focus to the end of an exact page", async () => {
+  let reads = 0;
+  const request = async (path: string) => {
+    if (path === "/api/me/notifications") return inboxPage;
+    expect(path).to.equal("/api/me/notifications?before_id=3");
+    return ++reads === 1 ? [inboxPage[99]] : [];
+  };
+  render(<Workspace {...base} kind="notifications" request={request}/>);
+  const more = await screen.findByText("Показать более ранние уведомления");
+  more.focus();
+  fireEvent.click(more);
+  await screen.findByText("Не удалось загрузить более ранние уведомления.");
+  expect(screen.getAllByText("Message 3")).to.have.lengthOf(1);
+  expect(document.activeElement).to.equal(more);
+  fireEvent.click(more);
+  const end = await screen.findByText("Все уведомления загружены.");
+  expect(screen.queryByRole("alert")).to.be.null;
+  expect(document.activeElement).to.equal(end);
+  expect(reads).to.equal(2);
+});
+
+it("allows retry when the initial notification response cannot be displayed", async () => {
+  let reads = 0;
+  const request = async () => ++reads === 1 ? {items: []} : [];
+  render(<Workspace {...base} kind="notifications" request={request}/>);
+  await screen.findByText(/Не удалось загрузить уведомления/);
+  expect(screen.queryByText("Уведомлений пока нет.")).to.be.null;
+  fireEvent.click(screen.getByText("Обновить данные"));
+  await screen.findByText("Уведомлений пока нет.");
+  expect(reads).to.equal(2);
+});

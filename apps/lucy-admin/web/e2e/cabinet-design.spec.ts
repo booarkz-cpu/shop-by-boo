@@ -230,6 +230,55 @@ test('marking a notification preserves keyboard focus and the selected language'
   expect(reads).toBe(initialReads);
 });
 
+test('older notifications survive a failed page and keep read state and focus', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const cursors: (string | null)[] = [];
+  const marked: string[] = [];
+  const row = (id: number, read = false) => ({
+    id, title: `Notification ${id}`, body: 'Сумма', read, created_at: '2026-10-01T10:00:00Z',
+  });
+  await signIn(page);
+  await page.route('**/api/me/notifications**', route => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === 'POST') {
+      marked.push(url.pathname);
+      return route.fulfill({json: {ok: true}});
+    }
+    const cursor = url.searchParams.get('before_id');
+    cursors.push(cursor);
+    if (!cursor) return route.fulfill({json: Array.from({length: 100}, (_, i) => row(102 - i, i !== 0))});
+    if (cursors.length === 2) return route.fulfill({status: 503, json: {detail: 'Temporary outage'}});
+    return route.fulfill({json: [row(2), row(1, true)]});
+  });
+  await page.getByRole('navigation', {name: 'Основные разделы'}).getByRole('button', {name: /Ещё/}).click();
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Уведомления/}).click();
+  const panel = page.locator('.workspace-section');
+  const first = panel.getByRole('article', {name: 'Notification 102', exact: true});
+  await first.getByRole('button').press('Enter');
+  await expect(first).not.toHaveClass(/unread/);
+  const more = panel.getByRole('button', {name: 'Показать более ранние уведомления'});
+  await expect(more).toBeVisible();
+  await more.press('Enter');
+  await expect(panel.getByRole('alert')).toHaveText('Не удалось загрузить более ранние уведомления.');
+  await expect(panel.getByRole('article')).toHaveCount(100);
+  await page.locator('.lang-btn').click();
+  await expect(panel.getByRole('alert')).toHaveText('Could not load older notifications.');
+  await panel.getByRole('button', {name: 'Show older notifications'}).press('Enter');
+  const older = panel.getByRole('article', {name: 'Notification 2', exact: true});
+  await expect(older).toBeFocused();
+  await expect(older.getByText('Сумма', {exact: true})).toBeVisible();
+  await expect(panel.getByRole('article')).toHaveCount(102);
+  await expect(first.getByRole('button')).toHaveCount(0);
+  await expect(panel.getByRole('alert')).toHaveCount(0);
+  await expect(panel.getByRole('button', {name: 'Show older notifications'})).toHaveCount(0);
+  await page.locator('.lang-btn').click();
+  await older.getByRole('button', {name: 'Позначити прочитаним'}).press('Enter');
+  await expect(older).not.toHaveClass(/unread/);
+  await expect(older).toBeFocused();
+  expect(cursors).toEqual([null, '3', '3']);
+  expect(marked).toEqual(['/api/me/notifications/102/read', '/api/me/notifications/2/read']);
+});
+
 test('mobile payments retain history and retry a failed receipt lookup', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   let reads = 0;

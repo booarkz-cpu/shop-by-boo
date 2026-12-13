@@ -359,3 +359,83 @@ async def test_merge_transfers_existing_invoice_without_issuing_another(database
     with pytest.raises(HTTPException) as after:
         await payment_invoice(payment_id, request(), database)
     assert after.value.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_notification_history_after_merge_keeps_first_read_and_reaches_older_rows(database, monkeypatch):
+    import httpx
+    from fastapi import FastAPI
+    from app.notifications_status_api import my_notifications, read_notification
+
+    target, source, current, code = await prepare_accounts(database, monkeypatch)
+    target_id, source_id = target.id, source.id
+    original = await database.scalar(select(Notification).where(Notification.user_id == source_id))
+    original_id = original.id
+    first_read = datetime(2026, 8, 2, 15, 9, 41, 123456)
+    original.read_at = first_read
+    unread = Notification(user_id=source_id, kind='support', title='Old reply', body='Keep me', dedupe_key='older')
+    database.add(unread)
+    await database.flush()
+    unread_id = unread.id
+    database.add_all([Notification(user_id=target_id, kind='support', title=f'Reply {i}', body='Recent',
+                                   dedupe_key=f'target-{i}', read_at=first_read) for i in range(100)])
+    await database.commit()
+    assert await my_notifications(request(), unread_only=True, db=database) == []
+
+    payload = merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True)
+    for _ in range(2):
+        await merge.confirm_merge(payload, request('merge-notifications'), Response(), database)
+    database.expire_all()
+    assert (await database.get(Notification, original_id)).read_at == first_read
+    assert (await database.get(Notification, unread_id)).read_at is None
+    assert await read_notification(original_id, request(), database) == {'ok': True}
+    assert await database.scalar(select(Notification.read_at).where(Notification.id == original_id)) == first_read
+    current['id'] = source_id
+    assert await my_notifications(request(), db=database) == []
+    with pytest.raises(HTTPException) as unavailable:
+        await read_notification(unread_id, request(), database)
+    assert unavailable.value.status_code == 404
+
+    current['id'] = target_id
+    api = FastAPI()
+    api.get('/notifications')(my_notifications)
+    api.dependency_overrides[shop.get_db] = lambda: database
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=api), base_url='http://test') as client:
+        recent = (await client.get('/notifications')).json()
+        assert len(recent) == 100
+        cursor = recent[-1]['id']
+        # A new arrival between requests must not shift the page boundary.
+        database.add(Notification(user_id=target_id, kind='support', title='New', body='New', dedupe_key='later'))
+        await database.commit()
+        older = (await client.get('/notifications', params={'before_id': cursor})).json()
+        assert [(row['id'], row['read']) for row in older] == [(unread_id, False), (original_id, True)]
+        params = {'before_id': cursor, 'unread_only': True}
+        assert (await client.get('/notifications', params=params)).json() == older[:1]
+        assert await read_notification(unread_id, request(), database) == {'ok': True}
+        assert (await client.get('/notifications', params=params)).json() == []
+        assert (await client.get('/notifications', params={'before_id': original_id})).json() == []
+        for invalid in (0, -1, 2147483648, 'bad'):
+            assert (await client.get('/notifications', params={'before_id': invalid})).status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_notification_identity_conflict_keeps_both_histories_intact(database, monkeypatch):
+    target, source, _, code = await prepare_accounts(database, monkeypatch)
+    target_id, source_id = target.id, source.id
+    first_read = datetime(2026, 9, 3, 10, 11)
+    database.add(Notification(user_id=target_id, kind='support', title='Target', body='Distinct',
+                              dedupe_key='source-notification', read_at=first_read))
+    await database.commit()
+    preview = await merge.preview_merge(merge.MergeCodeIn(code=code), request(), Response(), database)
+    assert preview['allowed'] is False
+    assert 'notification_identity' in {row['code'] for row in preview['conflicts']}
+    with pytest.raises(HTTPException) as blocked:
+        await merge.confirm_merge(
+            merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True),
+            request('blocked-notifications'), Response(), database,
+        )
+    assert blocked.value.status_code == 409
+    await database.rollback()
+    rows = (await database.execute(select(Notification.user_id, Notification.read_at))).all()
+    assert dict(rows) == {source_id: None, target_id: first_read}
+    assert await database.scalar(select(func.count()).select_from(AccountMergeOperation)) == 0
