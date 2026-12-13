@@ -430,6 +430,33 @@ async def test_cleanup_removes_old_revoked_devices_and_deliveries(database, sess
     assert (await database.execute(select(PushDelivery))).scalars().all() == []
 
 
+@pytest.mark.asyncio
+async def test_test_push_targets_only_the_current_installation(database, sessions, providers):
+    await sessions(1)
+    other_device = (await register(database, platform="ios", token=APNS_TOKEN))["device"]["id"]
+    await sessions(1)
+    older_device = (await register(database, token="older-device-" + "x" * 24))["device"]["id"]
+    current_device = (await register(database))["device"]["id"]
+    assert len({other_device, older_device, current_device}) == 3
+    legacy = await notify(database, kind="push.test")
+
+    assert await push.test_push(None, database) == {"queued": True}
+    assert await push.fanout(database) == 0
+    assert legacy.push_fanout_at is not None
+    assert await push.deliver_due(database) == {"sent": 1}
+    device_ids = (await database.scalars(select(PushDelivery.device_id))).all()
+    assert device_ids == [current_device]
+    sent = providers.sends("fcm.googleapis.com")
+    assert len(sent) == 1
+    assert json.loads(sent[0].content)["message"]["token"] == FCM_TOKEN
+    assert not providers.sends("api.sandbox.push.apple.com")
+
+    ordinary = await notify(database)
+    assert await push.fanout(database) == 3
+    recipients = await database.scalars(select(PushDelivery.device_id).where(PushDelivery.notification_id == ordinary.id))
+    assert set(recipients) == {other_device, older_device, current_device}
+
+
 def test_push_content_clips_whitespace_and_length():
     row = Notification(id=7, kind="admin.bulk", title="  Новая\n акция  " + "т" * 100, body="a  b\n" * 100)
     title, body = push.push_content(row)

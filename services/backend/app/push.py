@@ -337,6 +337,9 @@ async def fanout(db: AsyncSession, now: datetime | None = None, limit: int = 200
         )).all())
     for row in rows:
         row.push_fanout_at = now
+        # Test pushes are queued for one device by the API, never broadcast.
+        if row.kind == "push.test":
+            continue
         if row.user_id not in enabled_since or row.read_at is not None or row.created_at < now - FANOUT_WINDOW:
             continue
         cutoff = enabled_since[row.user_id]
@@ -641,17 +644,37 @@ async def test_push(request: Request, db: AsyncSession = Depends(get_db)):
     user, session = await _session(request, db)
     if not user.push_enabled:
         raise HTTPException(409, "Push is disabled for this account")
-    device = await db.scalar(select(PushDevice).where(PushDevice.user_id == user.id, PushDevice.session_id == session.id, PushDevice.revoked_at.is_(None)))
+    user_id = user.id
+    device = await db.scalar(
+        select(PushDevice)
+        .where(PushDevice.user_id == user_id, PushDevice.session_id == session.id, PushDevice.revoked_at.is_(None))
+        .order_by(PushDevice.last_seen_at.desc(), PushDevice.id.desc())
+        .limit(1)
+        .with_for_update()
+    )
     if device is None:
         raise HTTPException(409, "Push is not enabled on this device")
     if not provider_ready(device.provider):
         raise HTTPException(503, "Push provider is not configured on the server")
-    minute = datetime.utcnow().strftime("%Y%m%d%H%M")
-    key = f"push-test:{session.id}:{minute}"
-    existing = await db.scalar(select(Notification).where(Notification.user_id == user.id, Notification.dedupe_key == key))
-    if existing:
+    now = datetime.utcnow()
+    key = f"push-test:{session.id}:{now:%Y%m%d%H%M}"
+    existing = select(Notification.id).where(Notification.user_id == user_id, Notification.dedupe_key == key)
+    if await db.scalar(existing) is not None:
         raise HTTPException(429, "Test push was already sent this minute")
-    db.add(Notification(user_id=user.id, channel="in_app", kind="push.test", title="Проверка уведомлений", body="Push-уведомления на этом устройстве работают.", status="sent", sent_at=datetime.utcnow(), dedupe_key=key))
+    notification = Notification(
+        user_id=user_id, channel="in_app", kind="push.test", title="Проверка уведомлений",
+        body="Push-уведомления на этом устройстве работают.", status="sent", sent_at=now,
+        created_at=now, dedupe_key=key, push_fanout_at=now,
+    )
+    db.add(notification)
+    try:
+        await db.flush()
+    except IntegrityError:
+        await db.rollback()
+        if await db.scalar(existing) is not None:
+            raise HTTPException(429, "Test push was already sent this minute") from None
+        raise
+    db.add(PushDelivery(notification_id=notification.id, device_id=device.id, status="queued", next_attempt_at=now, created_at=now))
     await db.commit()
     return {"queued": True}
 
