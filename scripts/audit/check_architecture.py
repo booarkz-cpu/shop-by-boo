@@ -3,12 +3,9 @@
 
 Три независимые проверки, без запуска приложений и без ключей:
 
-1. Циклические импорты. Внутри каждого пакета `app`
-   (`services/backend/app`, `services/support-pro/app`) не должно быть циклов
-   импортов верхнего уровня. Граф строится по AST; рёбра — только импорты,
-   выполняющиеся при загрузке модуля (тело модуля, включая верхнеуровневый
-   `try:`). Ленивые импорты внутри функций — осознанный способ разорвать цикл
-   и рёбрами не считаются.
+1. Все новые циклические связи при загрузке модулей запрещены.
+   --strict также отклоняет известные взаимные импорты с app.main.
+   Импорты внутри функций не участвуют в проверке.
 2. Границы сервисов. Магазин и Support Pro — два процесса с разными базами.
    Support Pro не импортирует модули магазина, магазин не импортирует модули
    Support Pro. Канонический канал связи — HTTP: `shop_bridge.py` →
@@ -22,7 +19,9 @@
 """
 from __future__ import annotations
 
+import argparse
 import ast
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -36,6 +35,24 @@ TREES = {
 DSN = re.compile(r"postgresql(?:\+\w+)?://[^\s'\"@]+(?::[^\s'\"@]+)?@(?P<host>[^\s'\"/:]+):(?P<port>\d+)/(?P<db>\w+)")
 
 
+# Only these pairs of edges predate relative-import analysis. Remove each pair
+# when its registration code is decoupled. New edges within an SCC still fail.
+MAIN_REGISTRATIONS = {
+    'shop': frozenset({
+        'admin_api', 'admin_auth_api', 'auth_api', 'backups_api', 'content_branding_api',
+        'customer_api', 'customer_ops_api', 'enterprise_api', 'marketing_api',
+        'notifications_status_api', 'operations_api', 'payment_platform_api', 'payments_api',
+        'recovery_api', 'schedulers', 'staging_e2e_api',
+    }),
+    'support-pro': frozenset({'email_admin', 'email_inbound', 'helpdesk_admin', 'operations', 'portal'}),
+}
+
+
+def known_edges(service: str) -> set[tuple[str, str]]:
+    return {(a, b) for name in MAIN_REGISTRATIONS[service]
+            for a, b in [('app.main', f'app.{name}'), (f'app.{name}', 'app.main')]}
+
+
 def modules(tree: Path) -> dict[str, Path]:
     """Модули пакета: 'app', 'app.gateways', 'app.models', …"""
     found: dict[str, Path] = {}
@@ -46,28 +63,29 @@ def modules(tree: Path) -> dict[str, Path]:
     return found
 
 
-def top_level_imports(path: Path) -> set[str]:
-    """Импорты уровня модуля (тело модуля и его верхнеуровневые блоки)."""
-    tree = ast.parse(path.read_text(encoding='utf-8'))
+def top_level_imports(path: Path, module_name: str) -> set[str]:
+    """Collect module and class-body imports, including relative ones, without executing the file."""
+    tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+    package = module_name.rpartition('.')[0]
     found: set[str] = set()
 
-    def scan(statements: list[ast.stmt]) -> None:
-        for node in statements:
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    found.add(alias.name)
-            elif isinstance(node, ast.ImportFrom):
-                if node.module:
-                    found.add(node.module)
-                for alias in node.names:
-                    if node.module:
-                        found.add(f'{node.module}.{alias.name}')
-                    elif node.level and alias.name:
-                        found.add(alias.name)
-            elif isinstance(node, (ast.Try, ast.If, ast.With)):
-                scan(list(node.body) + list(node.orelse))
+    class Imports(ast.NodeVisitor):
+        def visit_FunctionDef(self, node):
+            # Functions (including methods) run later. Class bodies run when imported.
+            return None
 
-    scan(list(tree.body))
+        visit_AsyncFunctionDef = visit_FunctionDef
+
+        def visit_Import(self, node):
+            found.update(alias.name for alias in node.names)
+
+        def visit_ImportFrom(self, node):
+            base = importlib.util.resolve_name('.' * node.level + (node.module or ''), package)
+            if node.module:
+                found.add(base)
+            found.update(f'{base}.{alias.name}' for alias in node.names if alias.name != '*')
+
+    Imports().visit(tree)
     return found
 
 
@@ -83,17 +101,25 @@ def resolve(name: str, own: dict[str, Path], other: dict[str, Path]) -> str | No
     return None
 
 
-def find_cycles(own: dict[str, Path]) -> list[list[str]]:
-    """Циклы импортов верхнего уровня (Tarjan SCC, итеративный)."""
-    graph: dict[str, set[str]] = {}
-    for name, path in own.items():
-        graph.setdefault(name, set())
-        for imported in top_level_imports(path):
-            target = resolve(imported, own, {})
-            if target and target.startswith('own:'):
+def dependency_graph(own: dict[str, Path], imports: dict[str, set[str]]) -> dict[str, set[str]]:
+    graph = {name: set() for name in own}
+    for name, imported in imports.items():
+        for symbol in imported:
+            target = resolve(symbol, own, {})
+            if target:
                 dep = target.split(':', 1)[1]
                 if dep != name:
                     graph[name].add(dep)
+    return graph
+
+
+def find_cycles(own: dict[str, Path]) -> list[list[str]]:
+    imports = {name: top_level_imports(path, name) for name, path in own.items()}
+    return components(dependency_graph(own, imports))
+
+
+def components(graph: dict[str, set[str]]) -> list[list[str]]:
+    """Циклы импортов верхнего уровня (Tarjan SCC, итеративный)."""
     index, low, stack, on_stack, counter, cycles = {}, {}, [], set(), [0], []
     for root in graph:
         if root in index:
@@ -134,7 +160,11 @@ def find_cycles(own: dict[str, Path]) -> list[list[str]]:
     return cycles
 
 
-def main() -> int:
+def cycle_edges(graph: dict[str, set[str]]) -> set[tuple[str, str]]:
+    return {(src, dst) for group in components(graph) for src in group for dst in graph[src] if dst in group}
+
+
+def main(*, strict: bool = False) -> int:
     errors: list[str] = []
     sets = {name: modules(path) for name, path in TREES.items()}
     own_names = {name: set(mods) for name, mods in sets.items()}
@@ -144,8 +174,9 @@ def main() -> int:
         own, other = sets[name], sets[other_name]
         own_set, other_set = own_names[name], own_names[other_name]
 
+        imports = {key: top_level_imports(path, key) for key, path in own.items()}
         for module_name, path in sorted(own.items()):
-            for imported in sorted(top_level_imports(path)):
+            for imported in sorted(imports[module_name]):
                 resolved = resolve(imported, own_set, other_set)
                 if resolved and resolved.startswith('other:'):
                     errors.append(
@@ -158,15 +189,19 @@ def main() -> int:
                 expected = 'vpnshop' if name == 'shop' else 'support'
                 if db != expected:
                     errors.append(
-                        f'{path.relative_to(ROOT)}: DSN чужой базы `{match.group(0)}` '
+                        f'{path.relative_to(ROOT)}: DSN чужой базы `{db}` '
                         f'(ожидалась база `{expected}`)'
                     )
 
-        for cycle in find_cycles(own):
-            errors.append(
-                f'{tree.relative_to(ROOT)}: цикл импортов верхнего уровня: '
-                + ' -> '.join(cycle + [cycle[0]])
-            )
+        actual = cycle_edges(dependency_graph(own, imports))
+        known = known_edges(name)
+        for src, dst in sorted(actual & known):
+            print(f'{name}: известный циклический импорт {src} -> {dst}')
+        for src, dst in sorted(actual if strict else actual - known):
+            errors.append(f'{name}: цикл импортов верхнего уровня, связь {src} -> {dst}')
+        if not strict:
+            for src, dst in sorted(known - actual):
+                errors.append(f'{name}: удалите устаревшее исключение {src} -> {dst}')
 
     for error in errors:
         print(f'x:1:1: {error}', file=sys.stderr)
@@ -175,4 +210,7 @@ def main() -> int:
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='Check service boundaries and forbid new cycles')
+    parser.add_argument('--strict', action='store_true', help='Reject existing cycles as well')
+    raise SystemExit(main(strict=parser.parse_args().strict))

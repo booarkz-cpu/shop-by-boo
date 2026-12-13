@@ -65,6 +65,19 @@ AREA = {
 FILE_NAME = re.compile(r'(?<![\w/.-])((?:\.github/|docs/|scripts/|artifacts/)[\w./-]+\.(?:md|py|yml|json)|[A-Z][A-Z0-9_]{5,}\.md|(?:check|generate|run)_[a-z_]+\.py)')
 
 
+def load_decisions(source: str):
+    """Refuse ambiguous release inputs before a later key can silently replace a decision."""
+    def unique_keys(pairs):
+        record = {}
+        for key, value in pairs:
+            if key in record:
+                raise ValueError(f"Duplicate JSON key: {key!r}")
+            record[key] = value
+        return record
+
+    return json.loads(source, object_pairs_hook=unique_keys)
+
+
 def parse() -> list[dict]:
     lines = SOURCE.read_text(encoding='utf-8').split('\n')
     part2 = next(i for i, line in enumerate(lines) if line.startswith('## Часть II.'))
@@ -201,8 +214,8 @@ def render(items: list[dict], status: dict) -> str:
         'Источник: [`docs/prompts/MASTER_PROMPT_V6.md`](prompts/MASTER_PROMPT_V6.md) — мастер-промпт владельца, сохранён слово в слово.',
         'Каждое требование взято из него без сокращений, с номерами строк. Часть III промпта (исходный XML) повторяет Часть I и служит для сверки.',
         '',
-        'Статус ставится только по проверке с доказательством. Требование без записи в `docs/requirements/status.json` — `NOT_TESTED`:',
-        'это значит «ещё не сверено с кодом», а не «не сделано».',
+        'Для каждого ID в `docs/requirements/status.json` нужен явный статус. Укажите для `PASS` доказательства, а для открытой задачи — причину.',
+        'При отсутствии записи сводка показывает `NOT_TESTED`, а полный аудит сообщает об ошибке.',
         '',
         '## Итог',
         '',
@@ -258,7 +271,12 @@ def render(items: list[dict], status: dict) -> str:
 def main() -> int:
     check = '--check' in sys.argv
     items = parse()
-    status = json.loads(STATUS.read_text(encoding='utf-8')) if STATUS.exists() else {}
+    try:
+        status = load_decisions(STATUS.read_text(encoding='utf-8')) if STATUS.exists() else {}
+        previous = load_decisions(REGISTER.read_text(encoding='utf-8')) if REGISTER.exists() else []
+    except ValueError as exc:
+        print(f"x:1:1: {exc}", file=sys.stderr)
+        return 1
     errors = validate_canonical_documents(items, status)
     ids = {item['id'] for item in items}
     for key, record in status.items():
@@ -283,7 +301,7 @@ def main() -> int:
             errors.append('docs/REQUIREMENTS_MASTER_REGISTER.md устарел: запустите scripts/audit/requirements_register.py')
     else:
         if REGISTER.exists():
-            gone = {entry['id'] for entry in json.loads(REGISTER.read_text(encoding='utf-8'))} - ids
+            gone = {entry['id'] for entry in previous} - ids
             if gone:
                 errors.append(f'требования пропали из реестра (удалять запрещено): {sorted(gone)}')
         if not errors:

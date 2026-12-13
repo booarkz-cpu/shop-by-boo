@@ -70,3 +70,53 @@ def test_container_diagram_shows_the_standby_inheritance_and_network_isolation()
     assert all(f"`{service}`" in cells[5] for service in ("db", "redis", "volume_init"))
     default_network = next(line for line in text.splitlines() if line.startswith("| `default` |"))
     assert "`volume_init`" not in default_network
+
+
+def test_domain_contracts_cover_every_context_route_and_table():
+    import ast
+    from collections import Counter
+
+    master = (ROOT / "docs/prompts/MASTER_PROMPT_V6.md").read_text()
+    scope = next(line for line in master.splitlines() if line.startswith("- Разделить bounded contexts:"))
+    expected = set(re.findall(r"`([a-z_]+)`", scope))
+    text = (DOCS / "DOMAIN_OWNERSHIP.md").read_text()
+    catalog = (ROOT / "docs/API_ENDPOINTS.md").read_text()
+    contracts, tables = text.split("## Таблицы по областям\n")
+    rows = [line.strip("|").strip().split(" | ") for line in contracts.splitlines() if line.startswith("| `")]
+    assert len(rows) == len(expected) == 12
+    assert {fields[0].strip("`") for fields in rows} == expected
+    for domain, responsibility, module, contract, event, dependencies in rows:
+        key = domain.strip("`")
+        assert len(responsibility) >= 15 and len(event) >= 20
+        source = (ROOT / module.strip("`")).read_text()
+        if key == "vpn_client":
+            assert dependencies == "Нет" and "fun fromText(" in source and "Profile.fromText" in contract
+            continue
+        method, url = contract.strip("`").split()
+        assert f"| `{method}` | `{url}` |" in catalog
+        assert any(isinstance(n, ast.Call) and getattr(n.func, "attr", None) == method.lower()
+                   and n.args and getattr(n.args[0], "value", None) == url
+                   for n in ast.walk(ast.parse(source))), domain
+        targets = [name.strip("`") for name in dependencies.split(", ")]
+        assert set(targets) <= expected - {key, "vpn_client"} and len(targets) == len(set(targets))
+    entries = [line.strip("|").strip().split(" | ") for line in tables.splitlines() if line.startswith("| `")]
+    assert {domain.strip("`") for domain, _, _ in entries} == expected - {"vpn_client"}
+    actual = Counter()
+    for domain, service, names in entries:
+        assert service in ("backend", "support-pro")
+        if service == "support-pro":
+            assert domain == "`support`"
+        actual.update((service, name.strip("`")) for name in names.split(", "))
+    models = Counter()
+    for service in ("backend", "support-pro"):
+        for path in (ROOT / "services" / service / "app").rglob("*.py"):
+            source = path.read_text()
+            if "__tablename__" not in source:
+                continue
+            for node in ast.walk(ast.parse(source)):
+                if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                    targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                    if any(getattr(t, "id", None) == "__tablename__" for t in targets):
+                        models[service, ast.literal_eval(node.value)] += 1
+    assert actual == models
+    assert set(actual.values()) == {1}

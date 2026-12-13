@@ -86,3 +86,30 @@ class ProjectMatricesTest(unittest.TestCase):
             self.assertIn("PROJECT_WORKLOAD_MATRIX.md", result.stderr)
             self.assertEqual((checkout / "docs/PROJECT_COMPLETION_MATRIX.md").read_text(), "stale\n")
             self.assertFalse((checkout / "docs/PROJECT_WORKLOAD_MATRIX.md").exists())
+
+
+def test_every_open_item_names_the_reason_in_the_workload_report():
+    from scripts.audit.project_matrices import CLOSED
+    status = json.loads((ROOT / "docs/requirements/status.json").read_text())
+    workload = (ROOT / "docs/PROJECT_WORKLOAD_MATRIX.md").read_text()
+    rows = [line for line in workload.splitlines() if line.startswith("| [REQ-")]
+    expected = {key: record for key, record in status.items() if record["status"] not in CLOSED}
+    assert len(rows) == len(expected)
+    for line in rows:
+        identity, section, label, reason = line[2:-2].split(" | ")
+        key = identity.split("]")[0][1:]
+        record = expected.pop(key)
+        assert section and label == "`" + record["status"] + "`"
+        source = " ".join(record["note"].strip().splitlines())
+        assert reason and reason == source.replace("|", r"\|").replace("<", "&lt;").replace(">", "&gt;")
+        assert not re.fullmatch(r"То же, что REQ-[A-Z]+-\d+\.", reason)
+    assert not expected
+
+
+def test_workload_renders_a_multiline_reason_in_one_cell():
+    from scripts.audit.project_matrices import render
+    key = "REQ-QA-0001"
+    item = {"product": "Все три", "prefix": "QA", "id": key, "lines": [10, 10]}
+    status = {key: {"status": "NOT_TESTED", "note": "A | B\n<test>"}}
+    workload, _ = render([item], status)
+    assert r"A \| B &lt;test&gt;" in workload

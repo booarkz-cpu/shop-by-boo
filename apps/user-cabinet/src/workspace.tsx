@@ -33,6 +33,25 @@ export function Workspace({onLoginChange, syncRevision = 0,paymentId,compact,wit
  const [supportTicket,setSupportTicket]=useState<number|null>(null);
  const serial=useRef(0), locked=useRef(false), keys=useRef<Record<string,string>>({});
  useEffect(()=>{setAgent(providers.includes(provider)?provider:providers[0]||"")},[provider,providers.join(",")]);
+ const securityHeading = useRef<HTMLHeadingElement>(null);
+ const securityRetry = useRef<HTMLButtonElement>(null);
+ const focusAfterRetry = useRef(false);
+ useEffect(() => {
+  if (kind !== "security") {
+   focusAfterRetry.current = false;
+   return;
+  }
+  if (!focusAfterRetry.current || loading) return;
+  focusAfterRetry.current = false;
+  // A refresh unmounts its button. Leave focus alone if the user moved elsewhere.
+  if (document.activeElement === document.body) {
+   (error ? securityRetry : securityHeading).current?.focus();
+  }
+ }, [kind, loading, error, data]);
+ function retryLoad() {
+  focusAfterRetry.current = kind === "security";
+  void load();
+ }
  async function load(showLoading = true) {
   const requestNumber = ++serial.current;
   if (showLoading) setLoading(true);
@@ -58,7 +77,8 @@ export function Workspace({onLoginChange, syncRevision = 0,paymentId,compact,wit
  function refreshLogin(provider: UnlinkProvider, showLoading: boolean) {
   const emailChanged = provider === "replace";
   onLoginChange?.(emailChanged);
-  void load(showLoading);
+  if (showLoading) retryLoad();
+  else void load(false);
   if (emailChanged) void reload().catch(() => setError("Не удалось загрузить настройки безопасности."));
  }
  const securityRevision = kind === "security" ? syncRevision : 0;
@@ -107,8 +127,8 @@ export function Workspace({onLoginChange, syncRevision = 0,paymentId,compact,wit
  const paymentChoice=<label className="field">Способ оплаты<select value={agent} onChange={e=>setAgent(e.target.value)}>{providers.map(p=><option key={p} value={p}>{AGENTS[p]||p}</option>)}</select>{!providers.length&&<small>Платёжные агенты временно недоступны</small>}</label>;
  return <div className="workspace-section">
   {kind === "notifications" && <AccountPushPreference request={request} revision={syncRevision}/>}
-  {error&&<div className="workspace-alert error" role="alert">{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, error) : error}<button className="btn-ghost" onClick={() => void load()}>{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" || kind === "security" ? translate(lang, notice) : notice}</div>}
-  {kind === "security" && !loading && !error && <LoginMethodInventory inventory={data[0]?.login_methods} retained={data[0]?.retained_logins}
+  {error&&<div className="workspace-alert error" role="alert">{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, error) : error}<button ref={securityRetry} className="btn-ghost" onClick={retryLoad}>{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" || kind === "security" ? translate(lang, notice) : notice}</div>}
+  {kind === "security" && !loading && !error && <LoginMethodInventory heading={securityHeading} inventory={data[0]?.login_methods} retained={data[0]?.retained_logins}
     request={request} onRefresh={provider => {
       refreshLogin(provider, true);
     }} onUnlinked={provider => {
@@ -429,12 +449,12 @@ function isRetainedLink(value: unknown): value is RetainedLink {
     typeof item.provider === "string" && isRevision(item.revision);
 }
 
-function LoginMethodInventory({inventory, retained, request, onRefresh, onUnlinked}: {
+function LoginMethodInventory({heading, inventory, retained, request, onRefresh, onUnlinked}: {
+  heading: React.RefObject<HTMLHeadingElement | null>;
   retained: unknown;
   inventory: unknown; request: RequestFn; onRefresh: (provider: UnlinkProvider) => void; onUnlinked: (provider: UnlinkProvider) => void;
 }) {
   const {lang} = useLang();
-  const heading = useRef<HTMLHeadingElement>(null);
   const [active, setActive] = useState<string | null>(null);
   const {dateTime} = useServerDates();
   const links = Array.isArray(retained) ? retained.filter(isRetainedLink) : [];
