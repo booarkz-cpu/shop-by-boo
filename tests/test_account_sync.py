@@ -107,3 +107,25 @@ async def test_a_committed_change_wakes_the_waiting_client_at_once(signed_in, mo
     assert asyncio.get_running_loop().time() - started < 5, "woken by the commit, not by a poll"
     assert json.loads(answer.body)["wallet"]["balance"] in {"700", "700.00"}
     assert "sync:user:1" in published
+
+
+@pytest.mark.asyncio
+async def test_push_choice_invalidates_only_its_own_account_version(signed_in):
+    db = signed_in
+    first = json.loads((await account_sync.my_sync(req(), db=db)).body)
+    assert first["push_enabled"] is True
+
+    other = await db.get(User, 2)
+    other.push_enabled = False
+    await db.commit()
+    assert (await account_sync.my_sync(req(), since=first["version"], db=db)).status_code == 304
+
+    owner = await db.get(User, 1)
+    owner.push_enabled = False
+    await db.commit()
+    updated = await account_sync.my_sync(req(), since=first["version"], db=db)
+    assert updated.status_code == 200
+    state = json.loads(updated.body)
+    assert state["push_enabled"] is False
+    assert state["version"] != first["version"]
+    assert (await account_sync.my_sync(req(), since=state["version"], db=db)).status_code == 304

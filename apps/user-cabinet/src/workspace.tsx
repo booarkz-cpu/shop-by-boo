@@ -15,7 +15,7 @@ import {translate, useLang} from "./i18n";
 import {useServerDates} from "./use-server-dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
-type Props = {key?:string;paymentId?:number;compact?:boolean;withdraw?:boolean;ticketForm?:boolean;kind: string; request: RequestFn; reload: () => Promise<void>; plans: any[]; provider: string; providers: string[]; currency: string; api: string; botUsername?:string};
+type Props = {syncRevision?:number;key?:string;paymentId?:number;compact?:boolean;withdraw?:boolean;ticketForm?:boolean;kind: string; request: RequestFn; reload: () => Promise<void>; plans: any[]; provider: string; providers: string[]; currency: string; api: string; botUsername?:string};
 const LABELS: Record<string,string> = {pending:"Ожидает оплаты",creating:"Создаётся",creation_unknown:"Требует сверки",paid:"Оплачен",fulfilled:"Доступ выдан",failed:"Ошибка",completed:"Завершено",processing:"Обрабатывается",queued:"В очереди",refunded:"Возвращён",active:"Активна",cancel_scheduled:"Отмена запланирована",frozen:"Заморожена",expired:"Истекла",ready:"Готов к передаче",used:"Активирован",requested:"Запрошено",approved:"Одобрено",rejected:"Отклонено",disabled:"Отключено",open:"Открыто",closed:"Закрыто",resolved:"Решено",survey_reward:"Награда за опрос",wallet_import:"Перенос начального баланса",wallet_topup:"Пополнение",wallet_spend:"Покупка подписки",gift_purchase:"Покупка подарка",wallet_topup_refund:"Возврат пополнения",gift_card:"Подарочная карта",wallet_purchase_refund:"Возврат покупки"};
 const label = (v:string = "") => /^reward_level_[2-5]$/.test(v)?`Награда, уровень ${v.slice(-1)}`:/^refund_level_[2-5]$/.test(v)?`Отмена награды, уровень ${v.slice(-1)}`:v==="reward"?"Реферальная награда":v.startsWith("refund_reversal:")?"Отмена реферальной награды":LABELS[v] || v || "—";
 const CANCEL_REASONS:[string,string][]=[["price","Дорого"],["speed","Низкая скорость"],["stability","Нестабильно работает"],["not_needed","Больше не нужен VPN"],["other_service","Перешёл к другому сервису"],["other","Другое"]];
@@ -23,7 +23,7 @@ const partnerSlug=()=>typeof location==="undefined"?"":new URLSearchParams(locat
 const AGENTS:Record<string,string>={yookassa:"YooKassa",rollypay:"RollyPay",platega:"Platega",cryptobot:"Криптовалюта (CryptoBot)",freekassa:"Карта или СБП (Freekassa)",cloudpayments:"Карта или СБП (CloudPayments)",lava:"Карта или СБП (Lava)",pal24:"Карта или СБП (Pal24)",mulenpay:"Карта или СБП (Mulen Pay)",wata:"Карта или СБП (WATA)",antilopay:"Карта или СБП (Antilopay)",aurapay:"Карта или СБП (AuraPay)",anore:"Карта или СБП (Anore)",cashera:"Карта или СБП (Cashera)",paritypay:"Карта или СБП (ParityPay)",sandbox:"Тестовый платёж"};
 const PATHS:Record<string,string[]>={wallet:["/api/me/wallet/history"],payments:["/api/me/billing-center"],subscription:["/api/me/billing-center","/api/me/auto-renew"],gifts:["/api/me/gifts"],referral:["/api/me/referral","/api/me/referral/ledger","/api/me/referral/withdrawals","/api/me/referral/network"],security:["/api/me/security-center"],notifications:["/api/me/notifications"],support:["/api/me/support/tickets"]};
 
-export function Workspace({paymentId,compact,withdraw=true,ticketForm=true,kind,request,reload,plans,provider,providers,currency,api,botUsername}:Props) {
+export function Workspace({syncRevision = 0,paymentId,compact,withdraw=true,ticketForm=true,kind,request,reload,plans,provider,providers,currency,api,botUsername}:Props) {
  const {dateTime: date} = useServerDates();
  const {lang}=useLang();
  const [data,setData]=useState<any[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
@@ -98,7 +98,7 @@ export function Workspace({paymentId,compact,withdraw=true,ticketForm=true,kind,
  const sub=data[0]?.subscription,renew=data[1]||{},ref=data[0]||{};
  const paymentChoice=<label className="field">Способ оплаты<select value={agent} onChange={e=>setAgent(e.target.value)}>{providers.map(p=><option key={p} value={p}>{AGENTS[p]||p}</option>)}</select>{!providers.length&&<small>Платёжные агенты временно недоступны</small>}</label>;
  return <div className="workspace-section">
-  {kind === "notifications" && <AccountPushPreference request={request}/>}
+  {kind === "notifications" && <AccountPushPreference request={request} revision={syncRevision}/>}
   {error&&<div className="workspace-alert error" role="alert">{(kind === "support" || kind === "notifications") ? translate(lang, error) : error}<button className="btn-ghost" onClick={() => void load()}>{(kind === "support" || kind === "notifications") ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" ? translate(lang, notice) : notice}</div>}
   {loading?<p role="status">Загрузка…</p>:<>
    {kind==="wallet"&&<>{!compact&&<><div className="workspace-balance"><span>Баланс кошелька</span><strong>{data[0]?.balance||"0.00"} {currency}</strong><p>Пополните баланс для покупки подписки или подарка.</p></div><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/wallet/topup",{amount:Number(amount),provider:agent},"POST",true)}}><label className="field">Сумма пополнения<input type="number" min="50" max="100000" step="0.01" required value={amount} onChange={e=>setAmount(e.target.value)}/></label>{paymentChoice}<button className="btn-primary" disabled={busy||!agent}>Пополнить</button></form><TributeTopUp url={data[0]?.tribute?.url} telegramLinked={!!data[0]?.tribute?.telegram_linked}/><h3>Активировать подарочную карту</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/payment/gift-card/redeem",{code:code.trim()})}}><label className="field">Код карты<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={128}/></label><button className="btn-primary" disabled={busy}>Зачислить на баланс</button></form></>}<History title="Операции кошелька" rows={data[0]?.items} columns={[["created_at","Дата"],["kind","Операция"],["direction","Направление"],["amount","Сумма"],["currency","Валюта"]]}/></>}
@@ -137,7 +137,7 @@ async function readPushPreference(request: RequestFn): Promise<boolean | null> {
 }
 
 // The account setting is independent of the inbox and each phone's permissions.
-function AccountPushPreference({request}: {request: RequestFn}) {
+function AccountPushPreference({request, revision}: {request: RequestFn; revision: number}) {
   const {lang} = useLang();
   const t = (source: string) => translate(lang, source);
   const description = useId();
@@ -145,15 +145,22 @@ function AccountPushPreference({request}: {request: RequestFn}) {
   const [phase, setPhase] = useState<"loading" | "ready" | "saving" | "checking" | "rejected">("loading");
   const pending = useRef(false);
 
+  const busy = phase === "saving" || phase === "checking";
+  const checkedRevision = useRef(-1);
+
+  // A sync event is a hint. Re-read only the preference, never reset inbox pagination.
+  // A local write supersedes a pending read. Process any newer revision after the write.
   useEffect(() => {
+    if (busy || checkedRevision.current === revision) return;
     let active = true;
     void readPushPreference(request).then(value => {
-      if (!active) return;
+      if (!active || pending.current) return;
+      checkedRevision.current = revision;
       setEnabled(value);
-      setPhase("ready");
+      setPhase(current => current === "rejected" && value === enabled && value !== null ? current : "ready");
     });
     return () => { active = false; };
-  }, [request]);
+  }, [request, revision, busy, enabled]);
 
   async function change() {
     if (pending.current) return;
@@ -188,7 +195,6 @@ function AccountPushPreference({request}: {request: RequestFn}) {
     }
   }
 
-  const busy = phase === "saving" || phase === "checking";
   const label = t("Push-уведомления аккаунта");
   return <section className="account-push" aria-label={label}>
     {phase === "loading" ? <span role="status">{t("Загружаем настройку push…")}</span> : <>

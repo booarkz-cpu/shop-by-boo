@@ -253,6 +253,35 @@ test('account push preference survives a lost reply, reload and a rejected save'
   expect(await (await page.request.get(path)).json()).toEqual({enabled});
 });
 
+test('a change from another session updates the open push switch without reloading the inbox', async ({page, browser}) => {
+  const sync = page.waitForResponse(r => r.url().endsWith('/api/me/sync') && r.status() === 200);
+  await signIn(page);
+  await sync;
+  await page.locator('nav.side-nav').getByRole('button', {name: 'Уведомления', exact: true}).click();
+  const toggle = page.getByRole('switch', {name: 'Push-уведомления аккаунта'});
+  await expect(toggle).toHaveAttribute('aria-checked', /^(true|false)$/);
+  const initial = await toggle.isChecked();
+  const other = await browser.newPage({baseURL: new URL(page.url()).origin});
+  let reads = 0;
+  page.on('request', req => {
+    if (new URL(req.url()).pathname === '/api/me/notifications') reads++;
+  });
+  try {
+    await signIn(other);
+    await other.locator('nav.side-nav').getByRole('button', {name: 'Уведомления', exact: true}).click();
+    const remote = other.getByRole('switch', {name: 'Push-уведомления аккаунта'});
+    await expect(remote).toBeChecked({checked: initial});
+    await remote.click();
+    await expect(remote).toBeChecked({checked: !initial});
+    await expect(toggle).toBeChecked({checked: !initial, timeout: 10000});
+    await toggle.click();
+    await expect(remote).toBeChecked({checked: initial, timeout: 10000});
+    expect(reads).toBe(0);
+  } finally {
+    await other.close();
+  }
+});
+
 test('marking a notification preserves keyboard focus and the selected language', async ({page}) => {
   let writes = 0;
   let reads = 0;

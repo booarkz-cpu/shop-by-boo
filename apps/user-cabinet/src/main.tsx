@@ -450,9 +450,13 @@ function App() {
   }, [authed, dash, lang]);
 
   // Payment, renewal or an admin change made in the bot, an app or another tab shows up here too.
+  const [syncRevision, setSyncRevision] = useState(0);
   const reloadSession = useRef<() => void>(() => {});
   reloadSession.current = () => { loadSession().catch(() => {}); };
-  useEffect(() => authed ? watchAccount(API, () => reloadSession.current()) : undefined, [authed]);
+  useEffect(() => authed ? watchAccount(API, () => {
+    setSyncRevision(value => value + 1);
+    reloadSession.current();
+  }) : undefined, [authed]);
 
   useEffect(() => {
     const tg = (window as any).Telegram?.WebApp;
@@ -1082,7 +1086,7 @@ function App() {
                   {activeItem.kind==="wallet"&&<><ConsentGate request={req} force={needConsent} onAccepted={()=>setNeedConsent(false)}/><WalletTopup request={req} balance={String(dash?.user?.wallet_balance ?? "0.00")} reload={loadSession} flash={flash} onConsentRequired={()=>setNeedConsent(true)}/></>}
                   {activeItem.kind==="referral"&&<ReferralTerms code={dash?.user?.referral_code||""} flash={flash}/>}
                   {activeItem.kind==="support"&&<SupportButtons go={goLink}/>}
-                  <Workspace compact={["wallet","referral"].includes(activeItem.kind)} withdraw={config.referral?.withdraw_enabled!==false} ticketForm={config.support?.ticket_form!==false} key={[activeItem.kind, dash?.user?.id, sub?.id, paymentId].join(":")} paymentId={paymentId} kind={activeItem.kind} request={req} reload={loadSession} plans={plans} provider={provider} botUsername={cfg.bot_username||""} providers={(cfg.payment_providers||[]).filter((p:string)=>["yookassa","rollypay","platega","sandbox"].includes(p))} currency={currency} api={API}/>
+                  <Workspace syncRevision={syncRevision} compact={["wallet","referral"].includes(activeItem.kind)} withdraw={config.referral?.withdraw_enabled!==false} ticketForm={config.support?.ticket_form!==false} key={[activeItem.kind, dash?.user?.id, sub?.id, paymentId].join(":")} paymentId={paymentId} kind={activeItem.kind} request={req} reload={loadSession} plans={plans} provider={provider} botUsername={cfg.bot_username||""} providers={(cfg.payment_providers||[]).filter((p:string)=>["yookassa","rollypay","platega","sandbox"].includes(p))} currency={currency} api={API}/>
                 </>}
 
                 {activeItem?.kind === "family" && <FamilySection request={req} flash={flash} reload={loadSession} />}

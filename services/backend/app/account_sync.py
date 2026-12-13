@@ -1,6 +1,6 @@
 """One account state for every client: bot, Mini App, web cabinet, Android and iOS.
 
-``GET /api/me/sync`` returns the customer's subscriptions, wallet, pending payments and the
+``GET /api/me/sync`` returns the customer's subscriptions, wallet, push preference, pending payments and the
 public server list together with ``version``, a hash of exactly that state. Clients keep the
 last version and ask again with ``?since=<version>``:
 
@@ -186,6 +186,7 @@ async def account_state(db: AsyncSession, user_id: int) -> dict:
         "subscriptions": subscriptions,
         "active": any(s["status"] in {"active", "cancel_scheduled", "grace"} for s in subscriptions),
         "wallet": {"balance": str(user.wallet_balance or 0), "referral_balance": str(user.referral_balance or 0)},
+        "push_enabled": user.push_enabled,
         "pending_payments": int(pending),
         "servers": await _servers(),
     }

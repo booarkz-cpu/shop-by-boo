@@ -466,3 +466,29 @@ it("keeps the inbox usable when the push setting is unknown and retries only the
   expect(inbox).to.equal(1);
   expect(writes).to.equal(1);
 });
+
+it("does not let a delayed sync response undo a newer push choice", async () => {
+  let finish!: (value: {enabled: boolean}) => void;
+  const delayed = new Promise<{enabled: boolean}>(resolve => { finish = resolve; });
+  let reads = 0;
+  let inbox = 0;
+  const request = async (path: string, options?: RequestInit) => {
+    if (path !== preferencePath) { inbox++; return []; }
+    if (options?.method === "PUT") return {enabled: false};
+    reads++;
+    if (reads === 2) return delayed;
+    return {enabled: reads === 1};
+  };
+  const view = (revision: number) => <Workspace {...base} kind="notifications" request={request} syncRevision={revision}/>;
+  const {rerender} = render(view(0));
+  const toggle = await screen.findByRole("switch", {checked: true});
+  rerender(view(1));
+  expect(reads).to.equal(2);
+  fireEvent.click(toggle);
+  await screen.findByRole("switch", {checked: false});
+  await waitFor(() => expect(reads).to.equal(3));
+  finish({enabled: true});
+  await delayed;
+  await screen.findByRole("switch", {checked: false});
+  expect(inbox).to.equal(1);
+});
