@@ -9,26 +9,83 @@ A cart lives 24 hours; one per customer.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from datetime import datetime, timedelta
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .db import get_db
+from .models import FinancialLedger, Payment
 
 logger = logging.getLogger("vpnshop.cart")
 router = APIRouter()
 LIFETIME = timedelta(hours=24)
 PRICE_REVIEW = "_price_review_amount"
+CART_CHECKOUT_VERSION = "_checkout_version"
+CART_PAYMENT_PREFIX = "cart-v2-"
+CART_CHANGED = "Корзина изменилась. Обновите её перед подтверждением."
 
 
 class CartConfirmation(BaseModel):
     revision: str = Field(min_length=1, max_length=40)
     amount: Decimal = Field(gt=0, decimal_places=2, max_digits=12)
+
+
+def cart_payment_key(user_id: int, created_at: datetime, version: int | None) -> str:
+    if version == 2:
+        return f"{CART_PAYMENT_PREFIX}{user_id}-{created_at.isoformat()}"
+    return f"cart-{user_id}-{int(created_at.timestamp())}"
+
+
+async def wallet_cart_receipt(
+    db: AsyncSession, payment: Payment, revision: str, amount: Decimal | None,
+) -> dict | None:
+    if payment.provider != "wallet" or payment.purpose != "subscription" or payment.status != "paid":
+        return None
+    if amount is not None and payment.amount != amount:
+        return None
+    debit = await db.scalar(select(FinancialLedger).where(
+        FinancialLedger.operation_key == f"wallet-spend:{payment.id}",
+        FinancialLedger.user_id == payment.user_id,
+        FinancialLedger.payment_id == payment.id,
+        FinancialLedger.kind == "wallet_spend",
+        FinancialLedger.direction == "debit",
+        FinancialLedger.amount == payment.amount,
+        FinancialLedger.currency == payment.currency,
+    ))
+    if debit is None:
+        return None
+    try:
+        metadata = json.loads(debit.metadata_json or "{}")
+    except ValueError:
+        return None
+    if not isinstance(metadata, dict) or metadata.get("cart_revision") != revision:
+        return None
+    return {"ok": True, "payment_id": payment.id, "status": payment.status,
+            "fulfillment_status": payment.fulfillment_status}
+
+
+async def recover_cart_payment(db: AsyncSession, user_id: int, confirmation: CartConfirmation) -> dict | None:
+    try:
+        created_at = datetime.fromisoformat(confirmation.revision)
+        if created_at.tzinfo is not None or created_at.isoformat() != confirmation.revision:
+            return None
+        keys = [cart_payment_key(user_id, created_at, version) for version in (2, None)]
+    except (ValueError, OverflowError, OSError):
+        return None
+    payments = await db.scalars(select(Payment).where(
+        Payment.user_id == user_id, Payment.idempotency_key.in_(keys),
+    ))
+    for payment in payments:
+        receipt = await wallet_cart_receipt(db, payment, confirmation.revision, confirmation.amount)
+        if receipt is not None:
+            return receipt
+    return None
 
 
 async def price_of(db: AsyncSession, payload: dict) -> Decimal:
@@ -56,7 +113,10 @@ async def buy_cart(
         if (cart is None or cart.expires_at < now or cart.created_at.isoformat() != confirmation.revision
                 or PRICE_REVIEW not in cart.payload
                 or Decimal(cart.payload[PRICE_REVIEW]) != confirmation.amount):
-            raise HTTPException(409, "Корзина изменилась. Обновите её перед подтверждением.")
+            receipt = await recover_cart_payment(db, user_id, confirmation)
+            if receipt is not None:
+                return receipt
+            raise HTTPException(409, CART_CHANGED)
     if cart is None:
         return None
     created_at = cart.created_at
@@ -77,16 +137,18 @@ async def buy_cart(
     # The wallet checkout checks the saved payment before inspecting the balance.
     # A confirmation retry may already have the debit it is now trying to recover.
 
-    key = f"cart-{user_id}-{int(created_at.timestamp())}"
-    payload = {k: v for k, v in cart.payload.items() if k != PRICE_REVIEW}
+    revision = created_at.isoformat()
+    key = cart_payment_key(user_id, created_at, cart.payload.get(CART_CHECKOUT_VERSION))
+    payload = {k: v for k, v in cart.payload.items() if k not in {PRICE_REVIEW, CART_CHECKOUT_VERSION}}
     try:
         if confirmation is None:
-            result = await spend_from_wallet(db, user, payload, key, max_amount=saved_amount)
+            result = await spend_from_wallet(db, user, payload, key, max_amount=saved_amount, cart_revision=revision)
         else:
-            result = await spend_from_wallet(db, user, payload, key, expected_amount=confirmation.amount)
+            result = await spend_from_wallet(db, user, payload, key, expected_amount=confirmation.amount,
+                                             cart_revision=revision)
     except CartPriceChanged as exc:
         await db.execute(update(ShopCart).where(*current_cart).values(
-            payload={**payload, PRICE_REVIEW: str(exc.amount)},
+            payload={**cart.payload, PRICE_REVIEW: str(exc.amount)},
         ))
         await db.commit()
         if confirmation is not None:
@@ -130,6 +192,7 @@ async def put_cart(payload: dict, request: Request, db: AsyncSession = Depends(g
     user = await user_from_token(request, db)
     body = {k: payload[k] for k in ("plan_id", "constructor_id", "device_option_id", "traffic_option_id", "days_option_id",
                                      "subscription_id", "new_subscription", "promo_code") if k in payload}
+    body[CART_CHECKOUT_VERSION] = 2
     amount = await price_of(db, body)
     now = datetime.utcnow()
     cart = await db.get(ShopCart, user.id)
@@ -158,6 +221,7 @@ async def get_cart(request: Request, db: AsyncSession = Depends(get_db)):
         return {"cart": None}
     from .main import settings
     payload = dict(cart.payload)
+    payload.pop(CART_CHECKOUT_VERSION, None)
     review = payload.pop(PRICE_REVIEW, None)
     data = {"payload": payload, "amount": str(cart.amount), "expires_at": cart.expires_at.isoformat()}
     if review is not None:

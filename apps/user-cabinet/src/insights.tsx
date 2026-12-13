@@ -84,6 +84,7 @@ export function CartPriceReview({request, balance, onPurchased}: {request: Reque
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [paid, setPaid] = useState(false);
+  const [pendingReceipt, setPendingReceipt] = useState<CartReview | null>(null);
   const locked = useRef(false);
   const generation = useRef(0);
 
@@ -107,43 +108,54 @@ export function CartPriceReview({request, balance, onPurchased}: {request: Reque
 
   const review = cart?.price_review;
   async function confirm() {
-    if (!review || locked.current) return;
+    const submitted = pendingReceipt ?? review;
+    if (!submitted || locked.current) return;
     locked.current = true;
     generation.current += 1;
     setBusy(true);
     setError("");
+    setPaid(false);
     try {
       const result = await request("/api/me/cart/confirm-price", {
         method: "POST",
-        body: JSON.stringify({revision: review.revision, amount: review.amount}),
+        body: JSON.stringify({revision: submitted.revision, amount: submitted.amount}),
       });
       if (!result?.ok) throw new Error("Не удалось подтвердить цену корзины.");
+      setPendingReceipt(null);
       setPaid(true);
       setCart(null);
-      onPurchased();
     } catch (failure) {
+      const status = (failure as {status?: number} | null)?.status;
+      if (!status || status >= 500) {
+        setPendingReceipt(submitted);
+        setError("Не удалось получить результат оплаты.");
+        return;
+      }
+      setPendingReceipt(null);
       setError(failure instanceof Error ? failure.message : "Не удалось подтвердить цену корзины.");
       try {
         const response = await request("/api/me/cart");
         setCart(response.cart ?? null);
       } catch { /* retain the reviewed price when refresh is unavailable */ }
+      return;
     } finally {
       locked.current = false;
       setBusy(false);
     }
+    onPurchased();
   }
 
-  if (!review && !paid && !error) return null;
+  if (!review && !pendingReceipt && !paid && !error) return null;
   const label = (source: string) => translate(lang, source);
   return <section className="form-card stack" aria-labelledby={heading} aria-busy={busy}>
     <h3 id={heading}>{label("Отложенная корзина")}</h3>
-    {review && <p role="status">{label("Цена корзины изменилась. Проверьте сумму перед оплатой с баланса.")}</p>}
-    {review && <dl className="metrics">
+    {review && !pendingReceipt && <p role="status">{label("Цена корзины изменилась. Проверьте сумму перед оплатой с баланса.")}</p>}
+    {review && !pendingReceipt && <dl className="metrics">
       <div className="metric"><dt>{label("Сохранённая сумма")}</dt><dd>{cart?.amount} {review.currency}</dd></div>
       <div className="metric"><dt>{label("Новая сумма")}</dt><dd>{review.amount} {review.currency}</dd></div>
     </dl>}
-    {review && <button type="button" className="btn-primary" disabled={busy} onClick={confirm}>
-      {label("Подтвердить оплату с баланса")}
+    {(pendingReceipt || review) && <button type="button" className="btn-primary" disabled={busy} onClick={confirm}>
+      {label(pendingReceipt ? "Повторить подтверждение оплаты" : "Подтвердить оплату с баланса")}
     </button>}
     {error && <p role="alert" className="workspace-alert error">{label(error)}</p>}
     {paid && <p role="status">{label("Оплачено с баланса")}</p>}

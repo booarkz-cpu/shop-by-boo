@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app import main as shop
-from app.models import FinancialLedger, Payment, Plan, Subscription, User
+from app.models import FinancialLedger, Payment, Plan, ShopCart, Subscription, User
 from test_subscription_commerce import database  # noqa: F401
 
 ADMIN = SimpleNamespace(email="owner@corgi.test")
@@ -520,7 +520,8 @@ async def test_smart_cart_waits_when_current_price_exceeds_saved_amount(env, mon
     fulfill.assert_awaited_once()
 
 @pytest.mark.asyncio
-async def test_cart_price_review_requires_current_amount_and_debits_only_once(env, monkeypatch):
+@pytest.mark.parametrize("legacy_cart", [False, True])
+async def test_cart_price_review_requires_current_amount_and_debits_only_once(env, monkeypatch, legacy_cart):
     from app import smart_cart
 
     db = env.db
@@ -529,6 +530,11 @@ async def test_cart_price_review_requires_current_amount_and_debits_only_once(en
     owner.wallet_balance = Decimal("40.00")
     await db.commit()
     await smart_cart.put_cart({"plan_id": 1}, req(), db)
+    saved = await db.get(ShopCart, 1)
+    original_revision = saved.created_at.replace(microsecond=100_000)
+    saved.created_at = original_revision
+    if legacy_cart:
+        saved.payload = {"plan_id": 1}
     owner.wallet_balance = Decimal("180.00")
     plan.price = Decimal("125.00")
     await db.commit()
@@ -562,9 +568,34 @@ async def test_cart_price_review_requires_current_amount_and_debits_only_once(en
     assert result["ok"] is True
     assert (await db.get(User, 1)).wallet_balance == Decimal("30.00")
     assert (await smart_cart.get_cart(req(), db))["cart"] is None
-    with pytest.raises(HTTPException) as replay:
-        await smart_cart.confirm_cart_price(current, req(), db)
-    assert replay.value.status_code == 409
+    async with AsyncSession(db.bind, expire_on_commit=False) as fresh:
+        replay = await smart_cart.confirm_cart_price(current, req(), fresh)
+        assert replay == {"ok": True, "payment_id": result["payment_id"],
+                          "status": "paid", "fulfillment_status": "pending"}
+        with pytest.raises(HTTPException) as other_account:
+            await smart_cart.buy_cart(fresh, 2, confirmation=current)
+        assert other_account.value.status_code == 409
+    with pytest.raises(HTTPException) as wrong_amount:
+        await smart_cart.confirm_cart_price(smart_cart.CartConfirmation(**initial), req(), db)
+    assert wrong_amount.value.status_code == 409
+
+    await smart_cart.put_cart({"plan_id": 1}, req(), db)
+    replacement = await db.get(ShopCart, 1)
+    replacement.created_at = original_revision.replace(microsecond=200_000)
+    await db.commit()
+    with pytest.raises(HTTPException) as wrong_revision:
+        await smart_cart.confirm_cart_price(
+            smart_cart.CartConfirmation(amount=current.amount, revision=replacement.created_at.isoformat()), req(), db,
+        )
+    assert wrong_revision.value.status_code == 409
+    assert (await smart_cart.confirm_cart_price(current, req(), db))["payment_id"] == result["payment_id"]
+    assert (await db.get(ShopCart, 1)).created_at == replacement.created_at
+    assert len(env.sent) == 1
+    with pytest.raises(HTTPException) as malformed:
+        await smart_cart.confirm_cart_price(
+            smart_cart.CartConfirmation(amount=current.amount, revision="0001-01-01T00:00:00"), req(), db,
+        )
+    assert malformed.value.status_code == 409
     ledger = (await db.scalars(select(FinancialLedger))).all()
     assert [(row.payment_id, row.amount) for row in ledger] == [(result["payment_id"], Decimal("150.00"))]
     fulfill.assert_awaited_once()
@@ -612,5 +643,6 @@ async def test_parallel_cart_price_confirmations_share_one_debit(env, monkeypatc
     ledger = (await db.scalars(select(FinancialLedger))).all()
     assert [(row.payment_id, row.amount) for row in ledger] == [(original["payment_id"], Decimal("125.00"))]
     assert (await smart_cart.get_cart(req(), db))["cart"] is None
+    assert (await confirm())["payment_id"] == original["payment_id"]
     assert len(env.sent) == 1
     fulfill.assert_awaited_once()

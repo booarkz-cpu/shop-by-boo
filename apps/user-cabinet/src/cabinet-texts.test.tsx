@@ -163,7 +163,7 @@ it("refreshes a stale cart price and confirms the displayed amount only once", a
     posted.push(JSON.parse(String(opts?.body)));
     if (posted.length === 1) {
       amount = "150.00";
-      throw new Error("Цена покупки изменилась. Подтвердите её заново.");
+      throw Object.assign(new Error("Цена покупки изменилась. Подтвердите её заново."), {status: 409});
     }
     return {ok: true};
   };
@@ -188,6 +188,45 @@ it("refreshes a stale cart price and confirms the displayed amount only once", a
     expect(purchased).to.equal(1);
     expect(host.querySelector("button")).to.be.null;
     expect(host.querySelector('[role="status"]')?.textContent).to.equal(translate("en", "Оплачено с баланса"));
+  } finally { await act(async () => { root.unmount(); }); }
+});
+
+it("retries the same payment confirmation after a lost response and a cleared cart", async () => {
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  localStorage.setItem("rw_lang", "uk");
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const review = {revision: "2030-01-01T10:00:00.123456", amount: "125.00", currency: "RUB"};
+  const posted: unknown[] = [];
+  let purchased = 0;
+  const request = async (path: string, opts?: RequestInit) => {
+    if (path === "/api/me/cart") return {cart: posted.length ? null : {amount: "100.00", price_review: review}};
+    expect(path).to.equal("/api/me/cart/confirm-price");
+    expect(opts?.method).to.equal("POST");
+    posted.push(JSON.parse(String(opts?.body)));
+    if (posted.length === 1) throw new TypeError("Failed to fetch");
+    return {ok: true, payment_id: 42, status: "paid"};
+  };
+  const onPurchased = () => { purchased += 1; };
+  try {
+    await act(async () => {
+      root.render(<LangProvider><CartPriceReview request={request} balance="180.00" onPurchased={onPurchased}/></LangProvider>);
+    });
+    await act(async () => { host.querySelector("button")!.click(); });
+    await act(async () => {
+      root.render(<LangProvider><CartPriceReview request={request} balance="55.00" onPurchased={onPurchased}/></LangProvider>);
+    });
+    expect(host.querySelector('[role="alert"]')?.textContent).to.equal("Не вдалося отримати результат оплати.");
+    expect(host.querySelector("button")?.textContent).to.equal("Повторити підтвердження оплати");
+    expect(purchased).to.equal(0);
+    await act(async () => { host.querySelector("button")!.click(); });
+    expect(posted).to.deep.equal([
+      {revision: review.revision, amount: "125.00"},
+      {revision: review.revision, amount: "125.00"},
+    ]);
+    expect(purchased).to.equal(1);
+    expect(host.querySelector("button")).to.be.null;
+    expect(host.querySelector('[role="status"]')?.textContent).to.equal("Сплачено з балансу");
   } finally { await act(async () => { root.unmount(); }); }
 });
 
