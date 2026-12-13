@@ -517,3 +517,53 @@ async def test_smart_cart_waits_when_current_price_exceeds_saved_amount(env, mon
     assert (await smart_cart.get_cart(req(), db))["cart"] is None
     assert await smart_cart.buy_cart(db, 1) is None
     fulfill.assert_awaited_once()
+
+@pytest.mark.asyncio
+async def test_cart_price_review_requires_current_amount_and_debits_only_once(env, monkeypatch):
+    from app import smart_cart
+
+    db = env.db
+    owner = await db.get(User, 1)
+    plan = await db.get(Plan, 1)
+    owner.wallet_balance = Decimal("40.00")
+    await db.commit()
+    await smart_cart.put_cart({"plan_id": 1}, req(), db)
+    owner.wallet_balance = Decimal("180.00")
+    plan.price = Decimal("125.00")
+    await db.commit()
+    fulfill = AsyncMock()
+    monkeypatch.setattr(shop, "fulfill", fulfill)
+
+    assert await smart_cart.buy_cart(db, 1) is None
+    cart = (await smart_cart.get_cart(req(), db))["cart"]
+    assert cart["payload"] == {"plan_id": 1}
+    assert cart["amount"] == "100.00"
+    review = cart["price_review"]
+    assert review["amount"] == "125.00"
+
+    initial = {"amount": review["amount"], "revision": review["revision"]}
+    plan.price = Decimal("150.00")
+    await db.commit()
+    with pytest.raises(HTTPException) as changed:
+        await smart_cart.confirm_cart_price(smart_cart.CartConfirmation(**initial), req(), db)
+    assert changed.value.status_code == 409
+    assert (await db.get(User, 1)).wallet_balance == Decimal("180.00")
+    assert (await db.scalars(select(FinancialLedger.id))).all() == []
+    updated = (await smart_cart.get_cart(req(), db))["cart"]["price_review"]
+    assert updated["amount"] == "150.00"
+    assert updated["revision"] == review["revision"]
+    with pytest.raises(HTTPException) as stale:
+        await smart_cart.confirm_cart_price(smart_cart.CartConfirmation(**initial), req(), db)
+    assert stale.value.status_code == 409
+
+    current = smart_cart.CartConfirmation(amount=updated["amount"], revision=updated["revision"])
+    result = await smart_cart.confirm_cart_price(current, req(), db)
+    assert result["ok"] is True
+    assert (await db.get(User, 1)).wallet_balance == Decimal("30.00")
+    assert (await smart_cart.get_cart(req(), db))["cart"] is None
+    with pytest.raises(HTTPException) as replay:
+        await smart_cart.confirm_cart_price(current, req(), db)
+    assert replay.value.status_code == 409
+    ledger = (await db.scalars(select(FinancialLedger))).all()
+    assert [(row.payment_id, row.amount) for row in ledger] == [(result["payment_id"], Decimal("150.00"))]
+    fulfill.assert_awaited_once()

@@ -1,4 +1,5 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useId, useRef, useState} from "react";
+import {translate, useLang} from "./i18n";
 import {SectionBanner} from "./miniapp-sections";
 import {serverDate} from "./dates";
 
@@ -67,8 +68,86 @@ export function ReferralContest({request}: {request: RequestFn}) {
 export async function topUpAndBuy(request: RequestFn, body: any, topup: (amount: string) => Promise<void>): Promise<string> {
   const cart = await request("/api/me/cart", {method: "POST", body: JSON.stringify(body)});
   if (cart.bought) return "Оплачено с баланса";
+  if (Number(cart.topup) === 0) return "Корзина сохранена. Проверьте сумму перед оплатой.";
   await topup(cart.topup);
   return `Пополните баланс на ${cart.topup} ₽ — покупка пройдёт сама сразу после пополнения`;
+}
+
+type CartReview = {amount: string; revision: string; currency: string};
+type CartSnapshot = {amount: string; price_review?: CartReview};
+
+/** A changed price is reviewed without repeating the top-up or starting an external payment. */
+export function CartPriceReview({request, balance, onPurchased}: {request: RequestFn; balance: string; onPurchased: () => void}) {
+  const {lang} = useLang();
+  const heading = useId();
+  const [cart, setCart] = useState<CartSnapshot | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [paid, setPaid] = useState(false);
+  const locked = useRef(false);
+  const generation = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    async function read() {
+      const current = generation.current;
+      try {
+        const response = await request("/api/me/cart");
+        if (!active || generation.current !== current || locked.current) return;
+        setCart(response.cart ?? null);
+        if (response.cart && !response.cart.price_review) timer = setTimeout(read, 5000);
+      } catch {
+        if (active && generation.current === current) timer = setTimeout(read, 15000);
+      }
+    }
+    void read();
+    return () => { active = false; clearTimeout(timer); };
+  }, [request, balance]);
+
+  const review = cart?.price_review;
+  async function confirm() {
+    if (!review || locked.current) return;
+    locked.current = true;
+    generation.current += 1;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await request("/api/me/cart/confirm-price", {
+        method: "POST",
+        body: JSON.stringify({revision: review.revision, amount: review.amount}),
+      });
+      if (!result?.ok) throw new Error("Не удалось подтвердить цену корзины.");
+      setPaid(true);
+      setCart(null);
+      onPurchased();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Не удалось подтвердить цену корзины.");
+      try {
+        const response = await request("/api/me/cart");
+        setCart(response.cart ?? null);
+      } catch { /* retain the reviewed price when refresh is unavailable */ }
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+
+  if (!review && !paid && !error) return null;
+  const label = (source: string) => translate(lang, source);
+  return <section className="form-card stack" aria-labelledby={heading} aria-busy={busy}>
+    <h3 id={heading}>{label("Отложенная корзина")}</h3>
+    {review && <p role="status">{label("Цена корзины изменилась. Проверьте сумму перед оплатой с баланса.")}</p>}
+    {review && <dl className="metrics">
+      <div className="metric"><dt>{label("Сохранённая сумма")}</dt><dd>{cart?.amount} {review.currency}</dd></div>
+      <div className="metric"><dt>{label("Новая сумма")}</dt><dd>{review.amount} {review.currency}</dd></div>
+    </dl>}
+    {review && <button type="button" className="btn-primary" disabled={busy} onClick={confirm}>
+      {label("Подтвердить оплату с баланса")}
+    </button>}
+    {error && <p role="alert" className="workspace-alert error">{label(error)}</p>}
+    {paid && <p role="status">{label("Оплачено с баланса")}</p>}
+  </section>;
 }
 
 /** Guest purchase by e-mail (guest_checkout.py): shown on the sign-in screen when enabled. */

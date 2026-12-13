@@ -135,9 +135,17 @@ async def wallet_spend(payload:dict, request:shop.Request, db:shop.AsyncSession=
     return await spend_from_wallet(db, user, payload, request.headers.get("Idempotency-Key"), request=request)
 
 
+class CartPriceChanged(shop.HTTPException):
+    def __init__(self, amount: shop.Decimal):
+        self.amount = amount
+        super().__init__(409, {"code": "cart_price_changed", "amount": str(amount),
+                              "message": "Цена покупки изменилась. Подтвердите её заново."})
+
+
 async def spend_from_wallet(
     db: shop.AsyncSession, user: shop.User, payload: dict, idem: str | None, *,
     request: shop.Request | None = None, max_amount: shop.Decimal | None = None,
+    expected_amount: shop.Decimal | None = None,
 ):
     """A purchase paid from the wallet; also used by the smart cart and daily plans (the same checks and ledger)."""
     from .platform_api import reject_restricted
@@ -214,8 +222,10 @@ async def spend_from_wallet(
     final_amount=shop._money(base_amount-discount_amount)
     bonus_days=int(shop.Decimal(str(promo.value))) if promo is not None and promo.kind=="days" else (int(shop.Decimal(str(promotion.value))) if promotion is not None and promotion.kind=="days" else 0)
     if final_amount <= 0: raise shop.HTTPException(400,"Amount must be positive")
+    if expected_amount is not None and final_amount != expected_amount:
+        raise CartPriceChanged(final_amount)
     if max_amount is not None and final_amount > max_amount:
-        raise shop.HTTPException(409, "Цена покупки изменилась. Подтвердите её заново.")
+        raise CartPriceChanged(final_amount)
     lock,token=await shop._acquire_user_fulfillment_lock(user.id,ttl=900)
     try:
         user=(await db.execute(shop.select(shop.User).where(shop.User.id==user.id).execution_options(populate_existing=True).with_for_update())).scalar_one()

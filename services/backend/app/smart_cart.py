@@ -14,6 +14,8 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
+from sqlalchemy import delete, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .db import get_db
@@ -21,6 +23,12 @@ from .db import get_db
 logger = logging.getLogger("vpnshop.cart")
 router = APIRouter()
 LIFETIME = timedelta(hours=24)
+PRICE_REVIEW = "_price_review_amount"
+
+
+class CartConfirmation(BaseModel):
+    revision: str = Field(min_length=1, max_length=40)
+    amount: Decimal = Field(gt=0, decimal_places=2, max_digits=12)
 
 
 async def price_of(db: AsyncSession, payload: dict) -> Decimal:
@@ -34,40 +42,69 @@ async def price_of(db: AsyncSession, payload: dict) -> Decimal:
     return Decimal(str(plan.price))
 
 
-async def buy_cart(db: AsyncSession, user_id: int, now: datetime | None = None) -> dict | None:
-    """Buy the cart from the wallet if it covers it now; returns the purchase result or None."""
-    from .customer_api import spend_from_wallet
+async def buy_cart(
+    db: AsyncSession, user_id: int, now: datetime | None = None, *,
+    confirmation: CartConfirmation | None = None,
+) -> dict | None:
+    """Buy the current cart, using a saved ceiling or an explicitly confirmed price."""
+    from .customer_api import CartPriceChanged, spend_from_wallet
     from .models import ShopCart, User
+
     now = now or datetime.utcnow()
     cart = await db.get(ShopCart, user_id)
-    if not cart:
+    if confirmation is not None:
+        if (cart is None or cart.expires_at < now or cart.created_at.isoformat() != confirmation.revision
+                or PRICE_REVIEW not in cart.payload
+                or Decimal(cart.payload[PRICE_REVIEW]) != confirmation.amount):
+            raise HTTPException(409, "Корзина изменилась. Обновите её перед подтверждением.")
+    if cart is None:
         return None
+    created_at = cart.created_at
+    current_cart = (ShopCart.user_id == user_id, ShopCart.created_at == created_at)
     if cart.expires_at < now:
-        await db.delete(cart)
+        await db.execute(delete(ShopCart).where(*current_cart))
         await db.commit()
         return None
+
     user = await db.get(User, user_id)
     saved_amount = Decimal(str(cart.amount))
-    if not user or Decimal(str(user.wallet_balance or 0)) < saved_amount:
+    needed = confirmation.amount if confirmation is not None else saved_amount
+    if not user or Decimal(str(user.wallet_balance or 0)) < needed:
+        if confirmation is not None:
+            raise HTTPException(402, "Недостаточно средств на балансе")
         return None
-    key = f"cart-{user_id}-{int(cart.created_at.timestamp())}"
-    payload = dict(cart.payload)
+
+    key = f"cart-{user_id}-{int(created_at.timestamp())}"
+    payload = {k: v for k, v in cart.payload.items() if k != PRICE_REVIEW}
     try:
-        result = await spend_from_wallet(db, user, payload, key, max_amount=saved_amount)
+        if confirmation is None:
+            result = await spend_from_wallet(db, user, payload, key, max_amount=saved_amount)
+        else:
+            result = await spend_from_wallet(db, user, payload, key, expected_amount=confirmation.amount)
+    except CartPriceChanged as exc:
+        await db.execute(update(ShopCart).where(*current_cart).values(
+            payload={**payload, PRICE_REVIEW: str(exc.amount)},
+        ))
+        await db.commit()
+        if confirmation is not None:
+            raise
+        return None
     except HTTPException as exc:
+        if confirmation is not None:
+            raise
         logger.info("cart of %s not bought: %s", user_id, exc.detail)
         return None
-    cart = await db.get(ShopCart, user_id)
-    if cart:
-        await db.delete(cart)
-    from .activity_log import record
-    record(db, user_id, "system", "cart.bought", {"payment": result.get("payment_id")})
-    await db.commit()
-    from .main import notify_user_telegram
-    await notify_user_telegram(user.telegram_id, "Баланс пополнен — покупка из корзины оплачена, подписка обновлена. "
-                                                 "Top-up received — your cart was paid and the subscription is updated.")
-    return result
 
+    removed = await db.execute(delete(ShopCart).where(*current_cart))
+    if removed.rowcount:
+        from .activity_log import record
+        record(db, user_id, "system", "cart.bought", {"payment": result.get("payment_id")})
+    await db.commit()
+    if removed.rowcount:
+        from .main import notify_user_telegram
+        await notify_user_telegram(user.telegram_id, "Баланс пополнен — покупка из корзины оплачена, подписка обновлена. "
+                                                     "Top-up received — your cart was paid and the subscription is updated.")
+    return result
 
 async def after_topup(user_id: int) -> None:
     """Called after a wallet top-up is credited (in a task: the top-up still holds the customer's lock)."""
@@ -116,7 +153,23 @@ async def get_cart(request: Request, db: AsyncSession = Depends(get_db)):
     cart = await db.get(ShopCart, user.id)
     if not cart or cart.expires_at < datetime.utcnow():
         return {"cart": None}
-    return {"cart": {"payload": cart.payload, "amount": str(cart.amount), "expires_at": cart.expires_at.isoformat()}}
+    from .main import settings
+    payload = dict(cart.payload)
+    review = payload.pop(PRICE_REVIEW, None)
+    data = {"payload": payload, "amount": str(cart.amount), "expires_at": cart.expires_at.isoformat()}
+    if review is not None:
+        data["price_review"] = {"amount": review, "revision": cart.created_at.isoformat(),
+                                "currency": settings.default_currency}
+    return {"cart": data}
+
+
+@router.post("/api/me/cart/confirm-price")
+async def confirm_cart_price(payload: CartConfirmation, request: Request, db: AsyncSession = Depends(get_db)):
+    from .main import maintenance_enabled, user_from_token
+    if await maintenance_enabled(db):
+        raise HTTPException(503, "Service is in maintenance mode")
+    user = await user_from_token(request, db)
+    return await buy_cart(db, user.id, confirmation=payload)
 
 
 @router.delete("/api/me/cart")

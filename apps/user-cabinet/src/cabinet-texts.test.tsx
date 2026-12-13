@@ -7,6 +7,7 @@ import {spyOn, restoreAllMocks} from "@vitest/spy";
 import {DomLocalizer, LangProvider, setOverrides, translate, useLang} from "./i18n";
 import {FeedbackPrompt} from "./feedback";
 import {Connection} from "./connection";
+import {CartPriceReview, topUpAndBuy} from "./insights";
 
 afterEach(() => { setOverrides({}); restoreAllMocks(); localStorage.clear(); });
 
@@ -144,4 +145,54 @@ it("announces checkout promo errors in the selected cabinet language", async () 
     await act(async () => { host.querySelector("button")!.click(); });
     expect(visibleErrors()).to.deep.equal(errors);
   } finally { await act(async () => { root.unmount(); }); }
+});
+
+it("refreshes a stale cart price and confirms the displayed amount only once", async () => {
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  localStorage.setItem("rw_lang", "en");
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const review = {revision: "2030-01-01T10:00:00", amount: "125.00", currency: "RUB"};
+  const posted: unknown[] = [];
+  let purchased = 0;
+  let amount = review.amount;
+  const request = async (path: string, opts?: RequestInit) => {
+    if (path === "/api/me/cart") return {cart: {amount: "100.00", price_review: {...review, amount}}};
+    expect(path).to.equal("/api/me/cart/confirm-price");
+    expect(opts?.method).to.equal("POST");
+    posted.push(JSON.parse(String(opts?.body)));
+    if (posted.length === 1) {
+      amount = "150.00";
+      throw new Error("Цена покупки изменилась. Подтвердите её заново.");
+    }
+    return {ok: true};
+  };
+  try {
+    await act(async () => {
+      root.render(<LangProvider><CartPriceReview request={request} balance="180.00" onPurchased={() => { purchased += 1; }}/></LangProvider>);
+    });
+    expect(host.querySelector("h3")?.textContent).to.equal("Saved cart");
+    expect(Array.from(host.querySelectorAll("dd"), item => item.textContent)).to.deep.equal(["100.00 RUB", "125.00 RUB"]);
+    await act(async () => { host.querySelector("button")!.click(); });
+    expect(host.querySelector('[role="alert"]')?.textContent).to.equal("The purchase price changed. Confirm it again.");
+    expect(Array.from(host.querySelectorAll("dd"), item => item.textContent)).to.deep.equal(["100.00 RUB", "150.00 RUB"]);
+    await act(async () => {
+      const button = host.querySelector("button")!;
+      button.click();
+      button.click();
+    });
+    expect(posted).to.deep.equal([
+      {revision: review.revision, amount: "125.00"},
+      {revision: review.revision, amount: "150.00"},
+    ]);
+    expect(purchased).to.equal(1);
+    expect(host.querySelector("button")).to.be.null;
+    expect(host.querySelector('[role="status"]')?.textContent).to.equal(translate("en", "Оплачено с баланса"));
+  } finally { await act(async () => { root.unmount(); }); }
+});
+
+it("does not start a zero-amount top-up for a saved cart awaiting review", async () => {
+  const request = async () => ({bought: false, topup: "0.00"});
+  const topup = async () => { throw new Error("Unexpected top-up"); };
+  expect(await topUpAndBuy(request, {plan_id: 1}, topup)).to.equal("Корзина сохранена. Проверьте сумму перед оплатой.");
 });

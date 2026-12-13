@@ -9,7 +9,7 @@ import {Overview, type Traffic} from "./overview";
 import {Connection} from "./connection";
 import {ConnectionKeys, MyTraffic} from "./keys";
 import {MasqueLinks} from "./masque";
-import {Avatar, GuestPurchase, MyStats, UpsellOffers, reportScreen, topUpAndBuy, RequiredChannels} from "./insights";
+import {Avatar, CartPriceReview, GuestPurchase, MyStats, UpsellOffers, reportScreen, topUpAndBuy, RequiredChannels} from "./insights";
 import {Plans} from "./plans";
 import {ProfileCard} from "./profile";
 import {Skeleton, StatusBadge} from "./ui";
@@ -943,6 +943,7 @@ function App() {
                 : order ? <PaymentResult order={order} request={req} go={goKind} onDone={() => { setOrder(""); loadSession(); }} />
                 : missingSection ? <StickerState sticker="error404" title="Раздел не найден" text="Такого раздела нет в этом магазине — возможно, ссылка устарела."><button className="btn-primary" onClick={() => go("overview")}>На главную</button></StickerState>
                 : <>
+                <CartPriceReview request={req} balance={String(dash?.user?.wallet_balance ?? "0.00")} onPurchased={() => void loadSession().catch(() => {})}/>
                 {activeItem && !["custom", "partner"].includes(activeItem.kind) && <SectionBanner kind={activeItem.kind} title={activeItem.title} />}
                 {activeItem?.kind === "overview" && (
                   <>
