@@ -761,7 +761,7 @@ export const UK: Record<string, string> = {
 
 let activeLang: Lang = "ru";
 
-Object.assign(EN, {"Открыть переписку": "Open conversation", "Закрыть переписку": "Close conversation", "Загрузка переписки…": "Loading conversation…", "Ожидает ответа поддержки": "Waiting for support", "Ответ получен": "Reply received", "Поддержка": "Support", "Вы": "You", "Клиент": "Customer", "Повторить загрузку": "Retry loading", "Загрузить следующие сообщения": "Load next messages", "Сообщение отправлено": "Message sent", "Отправить сообщение": "Send message", "Ваш ответ снова откроет обращение. Переписка сохранится.": "Your reply will reopen the ticket. The conversation is saved.", "Последний ответ поддержки": "Latest support reply"});
+Object.assign(EN, {"Открыть переписку": "Open conversation", "Закрыть переписку": "Close conversation", "Загрузка переписки…": "Loading conversation…", "Ожидает ответа поддержки": "Waiting for support", "Ответ получен": "Reply received", "Поддержка": "Support", "Вы": "You", "Клиент": "Customer", "Повторить загрузку": "Retry loading", "Загрузить следующие сообщения": "Load next messages", "Сообщение отправлено": "Message sent", "Повторить отправку": "Retry sending", "Не удалось отправить сообщение.": "Could not send the message.", "Отправить сообщение": "Send message", "Ваш ответ снова откроет обращение. Переписка сохранится.": "Your reply will reopen the ticket. The conversation is saved.", "Последний ответ поддержки": "Latest support reply"});
 Object.assign(EN, {
   "Кошелёк": "Wallet",
   "Моя подписка": "My subscription",
@@ -882,6 +882,8 @@ Object.assign(UK, {
   "Вы": "Ви",
   "Загрузить следующие сообщения": "Завантажити наступні повідомлення",
   "Сообщение отправлено": "Повідомлення надіслано",
+  "Повторить отправку": "Повторити надсилання",
+  "Не удалось отправить сообщение.": "Не вдалося надіслати повідомлення.",
   "Отправить сообщение": "Надіслати повідомлення",
   "Ваш ответ снова откроет обращение. Переписка сохранится.": "Ваша відповідь знову відкриє звернення. Листування збережеться."
 });
