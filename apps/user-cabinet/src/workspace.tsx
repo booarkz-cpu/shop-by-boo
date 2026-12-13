@@ -98,6 +98,7 @@ export function Workspace({paymentId,compact,withdraw=true,ticketForm=true,kind,
  const sub=data[0]?.subscription,renew=data[1]||{},ref=data[0]||{};
  const paymentChoice=<label className="field">Способ оплаты<select value={agent} onChange={e=>setAgent(e.target.value)}>{providers.map(p=><option key={p} value={p}>{AGENTS[p]||p}</option>)}</select>{!providers.length&&<small>Платёжные агенты временно недоступны</small>}</label>;
  return <div className="workspace-section">
+  {kind === "notifications" && <AccountPushPreference request={request}/>}
   {error&&<div className="workspace-alert error" role="alert">{(kind === "support" || kind === "notifications") ? translate(lang, error) : error}<button className="btn-ghost" onClick={() => void load()}>{(kind === "support" || kind === "notifications") ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" ? translate(lang, notice) : notice}</div>}
   {loading?<p role="status">Загрузка…</p>:<>
    {kind==="wallet"&&<>{!compact&&<><div className="workspace-balance"><span>Баланс кошелька</span><strong>{data[0]?.balance||"0.00"} {currency}</strong><p>Пополните баланс для покупки подписки или подарка.</p></div><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/wallet/topup",{amount:Number(amount),provider:agent},"POST",true)}}><label className="field">Сумма пополнения<input type="number" min="50" max="100000" step="0.01" required value={amount} onChange={e=>setAmount(e.target.value)}/></label>{paymentChoice}<button className="btn-primary" disabled={busy||!agent}>Пополнить</button></form><TributeTopUp url={data[0]?.tribute?.url} telegramLinked={!!data[0]?.tribute?.telegram_linked}/><h3>Активировать подарочную карту</h3><form className="workspace-form" onSubmit={e=>{e.preventDefault();run("/api/me/payment/gift-card/redeem",{code:code.trim()})}}><label className="field">Код карты<input value={code} onChange={e=>setCode(e.target.value)} required maxLength={128}/></label><button className="btn-primary" disabled={busy}>Зачислить на баланс</button></form></>}<History title="Операции кошелька" rows={data[0]?.items} columns={[["created_at","Дата"],["kind","Операция"],["direction","Направление"],["amount","Сумма"],["currency","Валюта"]]}/></>}
@@ -124,6 +125,92 @@ export function Workspace({paymentId,compact,withdraw=true,ticketForm=true,kind,
 }
 const TONES:Record<string,string>={paid:"ok",fulfilled:"ok",completed:"ok",active:"ok",approved:"ok",resolved:"ok",used:"ok",pending:"warn",processing:"warn",queued:"warn",creating:"warn",requested:"warn",creation_unknown:"warn",cancel_scheduled:"warn",frozen:"warn",failed:"danger",rejected:"danger",expired:"danger",refunded:"danger"};
 function toneOf(key:string,value:unknown){return key==="status"||key==="fulfillment_status"?TONES[String(value)]:undefined}
+const pushPreferencePath = "/api/me/push/preferences";
+
+async function readPushPreference(request: RequestFn): Promise<boolean | null> {
+  try {
+    const data = await request(pushPreferencePath);
+    return typeof data?.enabled === "boolean" ? data.enabled : null;
+  } catch {
+    return null;
+  }
+}
+
+// The account setting is independent of the inbox and each phone's permissions.
+function AccountPushPreference({request}: {request: RequestFn}) {
+  const {lang} = useLang();
+  const t = (source: string) => translate(lang, source);
+  const description = useId();
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [phase, setPhase] = useState<"loading" | "ready" | "saving" | "checking" | "rejected">("loading");
+  const pending = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    void readPushPreference(request).then(value => {
+      if (!active) return;
+      setEnabled(value);
+      setPhase("ready");
+    });
+    return () => { active = false; };
+  }, [request]);
+
+  async function change() {
+    if (pending.current) return;
+    pending.current = true;
+    try {
+      if (enabled === null) {
+        setPhase("checking");
+        setEnabled(await readPushPreference(request));
+        setPhase("ready");
+        return;
+      }
+      const desired = !enabled;
+      setPhase("saving");
+      try {
+        const saved = await request(pushPreferencePath, {
+          method: "PUT", body: JSON.stringify({enabled: desired}),
+        });
+        if (saved?.enabled === desired) {
+          setEnabled(desired);
+          setPhase("ready");
+          return;
+        }
+      } catch {
+        // The server might have committed the update before the connection failed.
+      }
+      setPhase("checking");
+      const actual = await readPushPreference(request);
+      setEnabled(actual);
+      setPhase(actual === enabled ? "rejected" : "ready");
+    } finally {
+      pending.current = false;
+    }
+  }
+
+  const busy = phase === "saving" || phase === "checking";
+  const label = t("Push-уведомления аккаунта");
+  return <section className="account-push" aria-label={label}>
+    {phase === "loading" ? <span role="status">{t("Загружаем настройку push…")}</span> : <>
+      {enabled === null && <strong>{label}</strong>}
+      <button key="preference" type="button" className={enabled === null ? "btn-ghost" : "push-switch"}
+        role={enabled === null ? undefined : "switch"} aria-checked={enabled ?? undefined}
+        aria-describedby={description} aria-disabled={busy} aria-busy={busy} onClick={change}>
+        {enabled === null ? t("Проверить настройку") : label}
+        {enabled !== null && <span aria-hidden="true" className="push-track" />}
+      </button>
+      <p id={description}>{t("Управляет push на всех устройствах аккаунта. Настройки отдельных устройств и история уведомлений сохраняются.")}</p>
+      {busy && <span role="status">{t(phase === "saving" ? "Сохраняем настройку…" : "Проверяем настройку…")}</span>}
+      {enabled === null && !busy && <div className="workspace-alert error" role="alert">
+        {t("Не удалось проверить, включены ли push-уведомления.")}
+      </div>}
+      {phase === "rejected" && <div className="workspace-alert error" role="alert">
+        {t("Не удалось изменить настройку. Попробуйте ещё раз.")}
+      </div>}
+    </>}
+  </section>;
+}
+
 type InboxRow = {id: number; title: string; body?: string; created_at?: string; read: boolean};
 const notificationPageSize = 100;
 

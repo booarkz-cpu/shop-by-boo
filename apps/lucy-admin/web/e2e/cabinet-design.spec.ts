@@ -197,6 +197,62 @@ test('mobile cabinet has a bottom tab bar, a drawer and no horizontal scroll', a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test('account push preference survives a lost reply, reload and a rejected save', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await signIn(page);
+  const path = '/api/me/push/preferences';
+  const writes: boolean[] = [];
+  let inboxReads = 0;
+  page.on('request', req => {
+    if (new URL(req.url()).pathname === '/api/me/notifications') inboxReads++;
+  });
+  const initial = await page.request.get(path);
+  expect(initial.ok()).toBe(true);
+  const {enabled} = await initial.json();
+  expect(typeof enabled).toBe('boolean');
+  await page.route('**' + path, async route => {
+    const req = route.request();
+    if (req.method() !== 'PUT') return route.continue();
+    writes.push(req.postDataJSON().enabled);
+    if (writes.length === 2) return route.fulfill({status: 503, json: {detail: 'private error text'}});
+    if (writes.length > 2) return route.continue();
+    // Commit the change on the fixture server, then drop the response.
+    const response = await route.fetch();
+    expect(response.ok()).toBe(true);
+    return route.abort('failed');
+  });
+  await page.getByRole('navigation', {name: 'Основные разделы'}).getByRole('button', {name: /Ещё/}).click();
+  await page.locator('nav.side-nav').getByRole('button', {name: 'Уведомления', exact: true}).click();
+  const panel = page.locator('.workspace-section');
+  const toggle = panel.getByRole('switch');
+  await expect(toggle).toHaveAccessibleName('Push-уведомления аккаунта');
+  await expect(toggle).toHaveAttribute('aria-checked', String(enabled));
+  await toggle.press('Space');
+  await expect(toggle).toHaveAttribute('aria-checked', String(!enabled));
+  await expect(toggle).toBeFocused();
+  expect(writes).toEqual([!enabled]);
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-checked', String(!enabled));
+  await page.locator('.lang-btn').click();
+  await expect(toggle).toHaveAccessibleName('Account push notifications');
+  const reads = inboxReads;
+  await toggle.press('Enter');
+  await expect(panel.getByRole('alert')).toHaveText('Could not change the setting. Try again.');
+  await expect(toggle).toHaveAttribute('aria-checked', String(!enabled));
+  await expect(toggle).toBeFocused();
+  await page.locator('.lang-btn').click();
+  await expect(toggle).toHaveAccessibleName('Push-сповіщення облікового запису');
+  await expect(panel.getByRole('alert')).toHaveText('Не вдалося змінити налаштування. Спробуйте ще раз.');
+  await expect(panel).not.toContainText('private error text');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', String(enabled));
+  await expect(panel.getByRole('alert')).toHaveCount(0);
+  expect(writes).toEqual([!enabled, enabled, enabled]);
+  expect(inboxReads).toBe(reads);
+  expect(await (await page.request.get(path)).json()).toEqual({enabled});
+});
+
 test('marking a notification preserves keyboard focus and the selected language', async ({page}) => {
   let writes = 0;
   let reads = 0;

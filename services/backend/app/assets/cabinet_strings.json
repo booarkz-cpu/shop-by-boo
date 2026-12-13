@@ -15,6 +15,10 @@
   "en": "The order request is missing its retry key",
   "uk": "У запиті замовлення відсутній ключ повторної спроби"
  },
+ "Push-уведомления аккаунта": {
+  "en": "Account push notifications",
+  "uk": "Push-сповіщення облікового запису"
+ },
  "QR-код вашей подписки": {
   "en": "Your subscription QR code",
   "uk": "QR-код вашої підписки"
@@ -439,6 +443,10 @@
   "en": "Closed",
   "uk": "Завершено"
  },
+ "Загружаем настройку push…": {
+  "en": "Loading push setting…",
+  "uk": "Завантажуємо налаштування push…"
+ },
  "Загрузить следующие сообщения": {
   "en": "Load next messages",
   "uk": "Завантажити наступні повідомлення"
@@ -815,6 +823,10 @@
   "en": "Could not load receipts.",
   "uk": "Не вдалося завантажити чеки."
  },
+ "Не удалось изменить настройку. Попробуйте ещё раз.": {
+  "en": "Could not change the setting. Try again.",
+  "uk": "Не вдалося змінити налаштування. Спробуйте ще раз."
+ },
  "Не удалось изменить состояние подписки.": {
   "en": "Could not change the subscription status.",
   "uk": "Не вдалося змінити стан підписки."
@@ -862,6 +874,10 @@
  "Не удалось проверить объединение": {
   "en": "Could not validate the merge",
   "uk": ""
+ },
+ "Не удалось проверить, включены ли push-уведомления.": {
+  "en": "Could not check whether push notifications are on.",
+  "uk": "Не вдалося перевірити, чи ввімкнено push-сповіщення."
  },
  "Не удалось прочитать файл": {
   "en": "Could not read the file.",
@@ -1459,9 +1475,17 @@
   "en": "Payment provider",
   "uk": "Провайдер оплати"
  },
+ "Проверить настройку": {
+  "en": "Check setting",
+  "uk": "Перевірити налаштування"
+ },
  "Проверьте подключение до покупки подписки.": {
   "en": "Try the connection before buying a subscription.",
   "uk": "Перевірте підключення перед покупкою підписки."
+ },
+ "Проверяем настройку…": {
+  "en": "Checking setting…",
+  "uk": "Перевіряємо налаштування…"
  },
  "Проверяем статус оплаты…": {
   "en": "Checking payment status…",
@@ -1719,6 +1743,10 @@
   "en": "Save name",
   "uk": "Зберегти назву"
  },
+ "Сохраняем настройку…": {
+  "en": "Saving setting…",
+  "uk": "Зберігаємо налаштування…"
+ },
  "Сохранённая сумма": {
   "en": "Saved amount",
   "uk": "Збережена сума"
@@ -1922,6 +1950,10 @@
  "Укажите тему и сообщение": {
   "en": "Enter a subject and a message",
   "uk": "Укажіть тему й повідомлення"
+ },
+ "Управляет push на всех устройствах аккаунта. Настройки отдельных устройств и история уведомлений сохраняются.": {
+  "en": "Controls push notifications on all devices for this account. Individual device settings and notification history stay unchanged.",
+  "uk": "Керує push-сповіщеннями на всіх пристроях облікового запису. Налаштування окремих пристроїв та історія сповіщень зберігаються."
  },
  "Управляйте подпиской, тарифами и подключением": {
   "en": "Manage your subscription, plans and connection",
