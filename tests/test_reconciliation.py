@@ -184,21 +184,23 @@ async def test_smart_cart_buys_after_topup(env, monkeypatch):
     await db.commit()
     bought = []
 
-    async def spend(session, user, payload, key, *, max_amount):
+    async def spend(session, user, payload, key, *, max_amount, cart_revision):
         assert max_amount == Decimal("100.00")
-        bought.append((user.id, payload, key))
+        bought.append((user.id, payload, key, cart_revision))
         user.wallet_balance -= Decimal("100")
         return {"ok": True, "payment_id": 99}
     monkeypatch.setattr(customer_api, "spend_from_wallet", spend)
     out = await smart_cart.put_cart({"plan_id": 1, "evil": 1}, req(), db)
     assert out == {"bought": False, "topup": "60.00", "amount": "100.00"}
     assert (await smart_cart.get_cart(req(), db))["cart"]["payload"] == {"plan_id": 1}
+    revision = (await db.get(ShopCart, 1)).created_at.isoformat()
     assert await smart_cart.buy_cart(db, 1) is None  # still not enough
     owner = await db.get(User, 1)
     owner.wallet_balance = Decimal("120")
     await db.commit()
     assert (await smart_cart.buy_cart(db, 1))["payment_id"] == 99
-    assert bought[0][2].startswith("cart-1-") and (await smart_cart.get_cart(req(), db))["cart"] is None
+    assert bought == [(1, {"plan_id": 1}, f"cart-v2-1-{revision}", revision)]
+    assert (await smart_cart.get_cart(req(), db))["cart"] is None
     assert any("корзин" in text for _, text in env.sent)
 
 
