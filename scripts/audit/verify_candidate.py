@@ -52,9 +52,10 @@ def verify_source(raw: bytes, root: Path, commit: str) -> int:
     return len(entries)
 
 
-def verify(bundle: Path, root: Path, commit: str, run_url: str, digest: str) -> dict:
-    if not re.fullmatch(RUN_URL, run_url) or not re.fullmatch(r"[a-f0-9]{40}", commit):
-        raise ValueError("Provide the complete Git SHA and Actions attempt URL")
+def release_inputs(root: Path, commit: str) -> tuple[dict, dict]:
+    """Resolve the five files from a checked-out Git tree, never from downloaded names."""
+    if not re.fullmatch(r"[a-f0-9]{40}", commit):
+        raise ValueError("Provide the complete Git SHA")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     if commit != head or subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root).returncode:
         raise ValueError("The source checkout must be clean and at the selected commit")
@@ -70,6 +71,13 @@ def verify(bundle: Path, root: Path, commit: str, run_url: str, digest: str) -> 
         raise ValueError("Distribution filenames differ from tag")
     limits = {source: ARCHIVE_LIMIT, sbom: 32 << 20, detached: 1 << 20,
               source + ".sha256": 512, sbom + ".sha256": 512}
+    return template, limits
+
+
+def verify(bundle: Path, root: Path, commit: str, run_url: str, digest: str) -> dict:
+    if not re.fullmatch(RUN_URL, run_url) or not re.fullmatch(r"[a-f0-9]{40}", commit):
+        raise ValueError("Provide the complete Git SHA and Actions attempt URL")
+    template, limits = release_inputs(root, commit)
     with bundle.open("rb") as stream:
         actual = hashlib.file_digest(stream, "sha256").hexdigest()
         if actual != digest.removeprefix("sha256:"):
@@ -81,6 +89,14 @@ def verify(bundle: Path, root: Path, commit: str, run_url: str, digest: str) -> 
             if any(info.file_size > limits[info.filename] for info in archive.infolist()):
                 raise ValueError("Candidate member exceeds size limit")
             files = {name: archive.read(name) for name in limits}
+    result = verify_files(files, root, template, commit, run_url)
+    return {**result, "artifact_sha256": actual}
+
+
+def verify_files(files: dict, root: Path, template: dict, commit: str, run_url: str) -> dict:
+    tag = template["distribution_tag"]
+    source, detached = template["artifact"], template["detached_manifest"]
+    sbom = source.removesuffix("_full_release.zip") + "_sbom.cdx.json"
     manifest = load_decisions(files[detached].decode("utf-8"))
     if not isinstance(manifest, dict) or manifest.get("commit") != commit or manifest.get("ci_run") != run_url:
         raise ValueError("Unexpected candidate commit or CI attempt")
@@ -99,7 +115,7 @@ def verify(bundle: Path, root: Path, commit: str, run_url: str, digest: str) -> 
         raise ValueError("Manifest does not describe the supplied archive and SBOM")
     count = verify_source(files[source], root, commit)
     validate_sbom(files[sbom], root)
-    return {"distribution_tag": tag, "commit": commit, "ci_run": run_url, "artifact_sha256": actual,
+    return {"distribution_tag": tag, "commit": commit, "ci_run": run_url,
             "source_files": count, "sha256": sums[source], "sbom_sha256": sums[sbom]}
 
 

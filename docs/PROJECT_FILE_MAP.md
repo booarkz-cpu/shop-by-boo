@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2921**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2922**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1920,6 +1920,7 @@
 | [scripts/audit/source_traceability.py](../scripts/audit/source_traceability.py) | Эксплуатация и релиз |
 | [scripts/audit/state_tracking.py](../scripts/audit/state_tracking.py) | Эксплуатация и релиз |
 | [scripts/audit/verify_candidate.py](../scripts/audit/verify_candidate.py) | Эксплуатация и релиз |
+| [scripts/audit/verify_publication.py](../scripts/audit/verify_publication.py) | Эксплуатация и релиз |
 | [scripts/audit_support_pro.py](../scripts/audit_support_pro.py) | Эксплуатация и релиз |
 | [scripts/auto-update.sh](../scripts/auto-update.sh) | Эксплуатация и релиз |
 | [scripts/auto_update.py](../scripts/auto_update.py) | Эксплуатация и релиз |

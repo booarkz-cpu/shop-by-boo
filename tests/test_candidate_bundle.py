@@ -11,6 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.audit import verify_candidate as check  # noqa: E402
+from scripts.audit import verify_publication as publication  # noqa: E402
 
 RUN = "https://github.com/booarkz-cpu/shop-by-boo/actions/runs/312/attempts/2"
 PREFIX = "remnawave_vpn_shop_v1_2_3"
@@ -36,11 +37,11 @@ def repo(tmp_path):
     return tmp_path, git(tmp_path, "rev-parse", "HEAD"), template
 
 
-def fixture_bundle(repo, mutation=""):
+def fixture_bundle(repo, mutation="", run=RUN):
     root, commit, template = repo
     source = io.BytesIO()
     with zipfile.ZipFile(source, "w") as archive:
-        for name in ["example.txt", "release-manifest.template.json"]:
+        for name in git(root, "ls-files").splitlines():
             item = zipfile.ZipInfo(name)
             item.external_attr = (0o100755 if mutation == "mode" else 0o100644) << 16
             data = (root / name).read_bytes()
@@ -49,7 +50,7 @@ def fixture_bundle(repo, mutation=""):
             archive.writestr(item, data)
     files = {ARCHIVE: source.getvalue(), SBOM: b'{"fixture":true}'}
     digests = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
-    manifest = dict(template, tests="Candidate", commit=commit, ci_run=RUN, sha256=digests[ARCHIVE],
+    manifest = dict(template, tests="Candidate", commit=commit, ci_run=run, sha256=digests[ARCHIVE],
                     sbom={"name": SBOM, "sha256": digests[SBOM], "size": len(files[SBOM])})
     if mutation == "commit":
         manifest["commit"] = "0"*40
@@ -111,3 +112,70 @@ def test_invalid_cyclonedx_cannot_be_accepted(repo):
     bundle, digest = fixture_bundle(repo)
     with pytest.raises(ValueError, match="SBOM"):
         check.verify(bundle, root, commit, RUN, digest)
+
+
+def asset(name, data):
+    return {"name": name, "size": len(data), "digest": "sha256:" + hashlib.sha256(data).hexdigest(),
+            "state": "uploaded", "browser_download_url": f"{publication.REPO}/releases/download/v1.2.3/{name}"}
+
+
+@pytest.mark.parametrize("change", ["duplicate", "absent", "digest", "state", "size", "browser_download_url"])
+def test_publication_requires_unique_complete_and_correct_metadata(change):
+    row = asset("archive.zip", b"archive")
+    release = {"assets": [row]}
+    if change == "duplicate":
+        release["assets"].append(row)
+    elif change == "absent":
+        release["assets"].clear()
+    else:
+        row[change] = "unexpected"
+    with pytest.raises(ValueError):
+        publication.check_assets(release, "v1.2.3", {"archive.zip": b"archive"})
+
+
+def test_published_inventory_reproduces_the_tagged_history_and_checks_notes(repo, monkeypatch):
+    root, _, template = repo
+    template.update(release_title="Example", release_notes="notes.md")
+    (root / "release-manifest.template.json").write_text(json.dumps(template))
+    (root / "notes.md").write_text("Notes from Git\n")
+    folder = root / "docs/requirements"
+    folder.mkdir(parents=True)
+    ids = [f"REQ-QA-{i:04d}" for i in range(1, 6)]
+    (folder / "register.json").write_text(json.dumps([{"id": identity} for identity in ids]))
+    statuses = folder / "status.json"
+    statuses.write_text("{}")
+    git(root, "add", ".")
+    git(root, "commit", "-qm", "Base")
+    git(root, "tag", "v1.2.2")
+    statuses.write_text(json.dumps({key: {"status": "PASS", "evidence": ["example.txt"]} for key in ids}))
+    git(root, "commit", "-qam", "Five passes")
+    git(root, "tag", "v1.2.3")
+    commit = git(root, "rev-parse", "HEAD")
+    ci = RUN.split("/attempts/")[0]
+    bundle, _ = fixture_bundle((root, commit, template), run=ci)
+    with zipfile.ZipFile(bundle) as archive:
+        rows = []
+        for name in archive.namelist():
+            data = archive.read(name)
+            (root / name).write_bytes(data)
+            rows.append(asset(name, data))
+    inventory = subprocess.check_output([
+        sys.executable, str(Path(publication.__file__).with_name("release_cadence.py")),
+        "--published-tag", "v1.2.2", "--inventory",
+    ], cwd=root)
+    release = {"draft": False, "prerelease": False, "tag_name": "v1.2.3", "name": "Example",
+               "html_url": publication.REPO + "/releases/tag/v1.2.3", "target_commitish": commit,
+               "body": "Evidence\n\nNotes from Git\n\nMobile status", "assets": [
+                   *rows, asset("client.apk", b"separate"), asset("pass-v1.2.3.json", inventory)]}
+    monkeypatch.setattr(check, "validate_sbom", lambda *_: None)
+    args = root, commit, "v1.2.2", ci
+    result = publication.verify(release, *args)
+    assert result["added"] == ids and result["lost"] == [] and result["pass_count"] == 5
+    assert len(result["matched_assets"]) == 6
+    for field, value in [("draft", True), ("prerelease", True), ("target_commitish", "main"),
+                         ("body", "Other notes"), ("tag_name", "v1.2.4")]:
+        with pytest.raises(ValueError):
+            publication.verify({**release, field: value}, *args)
+    release["assets"][-1] = asset("pass-v1.2.3.json", b"{}")
+    with pytest.raises(ValueError, match="pass-v1.2.3.json"):
+        publication.verify(release, *args)
