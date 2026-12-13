@@ -1199,6 +1199,7 @@ test('wallet checkout only requests the quoted top-up and handles a concurrent b
 });
 
 test('two owners merge, unlink only the saved Telegram and replace the primary email', async ({page}) => {
+  test.setTimeout(60_000);
   const saved = 'saved@example.test';
   const primary = 'primary@example.test';
   const password = 'primary-browser-password';
@@ -1211,9 +1212,11 @@ test('two owners merge, unlink only the saved Telegram and replace the primary e
     await page.getByLabel('Пароль', {exact:true}).fill(value);
     await page.locator('form').getByRole('button', {name:'Войти', exact:true}).click();
   }
-  async function security() {
-    await expect(page.getByRole('region', {name:'Статус подписки'})).toBeVisible();
-    await page.getByRole('navigation', {name:'Разделы кабинета'}).getByRole('button', {name:/Безопасность/}).click();
+  async function security(tab: Page = page) {
+    await expect(tab.getByRole('region', {name:'Статус подписки'})).toBeVisible();
+    const menu = tab.getByRole('button', {name:'Открыть меню'});
+    if (await menu.isVisible()) await menu.click();
+    await tab.locator('nav.side-nav').getByRole('button', {name:/Безопасность/}).click();
   }
   await login(saved, 'saved-browser-password');
   await security();
@@ -1233,6 +1236,16 @@ test('two owners merge, unlink only the saved Telegram and replace the primary e
   await expect(page.getByText('Аккаунты объединены. Перенесено подписок: 1, платежей: 0.')).toBeVisible();
   const area = page.getByRole('region', {name:'Способы входа'});
   const retained = area.getByRole('button', {name:/Отключить сохранённую привязку.*Telegram/});
+  // The second tab holds the same revision until the first one removes the saved link.
+  const other = await page.context().newPage();
+  await other.setViewportSize({width: 390, height: 844});
+  await other.goto('/cabinet/');
+  await security(other);
+  const stale = other.getByRole('region', {name:'Способы входа'});
+  const staleLink = stale.getByRole('button', {name:/Отключить сохранённую привязку.*Telegram/});
+  await staleLink.click();
+  await stale.getByLabel('Текущий пароль').fill(password);
+
   await retained.click();
   await area.getByLabel('Текущий пароль').fill(password);
   await area.getByRole('button', {name:'Подтвердить отключение привязки'}).click();
@@ -1240,9 +1253,28 @@ test('two owners merge, unlink only the saved Telegram and replace the primary e
   await expect(retained).toHaveCount(0);
   await expect(area.getByRole('button', {name:'Отключить основную привязку Telegram'})).toBeEnabled();
 
+  const conflict = other.waitForResponse(r => r.url().endsWith('/api/me/security/login-methods/retained/unlink'));
+  await stale.getByRole('button', {name:'Подтвердить отключение привязки'}).click();
+  expect((await conflict).status()).toBe(409);
+  const refresh = stale.getByRole('button', {name:'Обновить данные'});
+  await expect(refresh).toBeFocused();
+  await refresh.press('Enter');
+  await expect(staleLink).toHaveCount(0);
+  await expect(stale.getByRole('button', {name:'Отключить основную привязку Telegram'})).toBeEnabled();
+  await other.close();
+
   await area.getByRole('button', {name:/Заменить основную почту/}).click();
-  await area.getByLabel('Текущий пароль').fill(password);
+  const currentPassword = area.getByLabel('Текущий пароль');
+  await currentPassword.fill('incorrect-password');
+  const denied = page.waitForResponse(r => r.url().endsWith('/api/me/security/login-methods/email/replace'));
   await area.getByRole('button', {name:'Подтвердить замену почты'}).click();
+  expect((await denied).status()).toBe(401);
+  await expect(currentPassword).toBeFocused();
+  await expect(currentPassword).toHaveValue('');
+  await expect(currentPassword).toHaveAttribute('aria-invalid', 'true');
+  await expect(currentPassword).toHaveAccessibleDescription(/Текущий пароль неверен/);
+  await currentPassword.fill(password);
+  await currentPassword.press('Enter');
   await expect(page.getByText('Основная почта заменена. Прежний адрес отключён.')).toBeVisible();
   const profile = page.getByRole('region', {name:'Профиль'});
   await expect(profile.getByText(saved)).toBeVisible();
