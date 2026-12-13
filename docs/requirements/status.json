@@ -1909,9 +1909,10 @@
       "docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md",
       "docs/architecture/ADR/0010-client-secrets-in-android-keystore.md",
       "docs/architecture/ADR/0011-log-records-masked-at-creation.md",
-      "tests/test_architecture_docs.py"
+      "tests/test_architecture_docs.py",
+      "docs/architecture/ADR/0012-distribution-readiness-and-progress.md"
     ],
-    "note": "Одиннадцать записей по образцу (контекст, варианты, решение, последствия, риски, обратимость, дата, статус); в том числе решения владельца ноября 2026 года: перекладка папок с переходниками, только идеи из чужих проектов, копии каждый час (RPO/RTO), продолжение установки с этапа, шифрование подписок клиента, маскировка секретов в журналах. Тест проверяет состав записей и указатель. Решения до ноября 2026 года (автообновление Remnawave выключено по умолчанию, main.py короче 1000 строк и другие) записями не оформлены: их дата и варианты в журнале работ не записаны."
+    "note": "Двенадцать записей по образцу с контекстом, вариантами, решением, последствиями, рисками, обратимостью, датой и статусом. ADR 0012 фиксирует опубликованную базу, порог уникальных PASS, сверку параллельных кандидатов и отдельную готовность дистрибутива. В тесте проверяются состав записей и указатель. Решения до ноября 2026 года, в том числе исходные ограничения автообновления Remnawave и объёма main.py, ещё не оформлены по этому образцу."
   },
   "REQ-BRAND-0001": {
     "status": "PARTIAL",
@@ -2420,9 +2421,11 @@
       "tests/test_critical_startup_and_i18n.py",
       "packages/localization/user.json",
       "apps/user-cabinet/src/subscription-commerce.test.tsx",
-      "apps/user-cabinet/src/subscription-profiles.test.tsx"
+      "apps/user-cabinet/src/subscription-profiles.test.tsx",
+      "apps/user-cabinet/src/filter.test.tsx",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"
     ],
-    "note": "На русском, английском и украинском проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки оплаты из кошелька. На изолированном VPS для 13c4c965919b7d8533da4e4e3374751e26ce1aad прошли 124 из 124 тестов кабинета, проверка типов и сборки кабинета и Mini App. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram."
+    "note": "На RU, EN и UK проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки кошелька. Дополнительно проверены фильтр подписки, ручное копирование при отказе буфера и сообщение о требованиях WebAuthn. Копирование и вход проверены с эмуляцией отказа в браузере. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram."
   },
   "REQ-SHOP-0032": {
     "status": "PARTIAL",
@@ -2629,9 +2632,11 @@
       "docs/ACCESSIBILITY_AUDIT.md",
       "apps/lucy-admin/web/e2e/remna-design.spec.ts",
       "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
-      "apps/user-cabinet/src/ui-accessibility.test.tsx"
+      "apps/user-cabinet/src/ui-accessibility.test.tsx",
+      "apps/user-cabinet/src/workspace.test.tsx",
+      "apps/user-cabinet/src/filter.test.tsx"
     ],
-    "note": "A11Y-01..04 имеют исправления и профильные доказательства на873febf0:71ChromiumE2E/74unit, computedcontrast обеихтем,modal focus/close,auth-tabs иMeterunknown/границы. ПервыйTab-regression выявил отказ70/71, исправленный без ослабления теста. Новыйcombinedhead160 требует свежего полногоCI. Устройства/дикторы/всеформы/axe/всеtouch-target/reduced-motion направления не подтверждены; общийстатусPARTIAL."
+    "note": "A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion."
   },
   "REQ-UI-0008": {
     "status": "PARTIAL",
@@ -2654,9 +2659,12 @@
     "status": "PARTIAL",
     "evidence": [
       "apps/lucy-admin/web/e2e/protocol-switch.spec.ts",
-      "apps/lucy-admin/web/e2e/rw-installer.spec.ts"
+      "apps/lucy-admin/web/e2e/rw-installer.spec.ts",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
+      "apps/user-cabinet/src/workspace.test.tsx",
+      "apps/user-cabinet/src/filter.test.tsx"
     ],
-    "note": "Опасные операции с нодами идут с подтверждением, прогрессом, итогом и откатом. Единого правила для каждой операции проекта и его проверки нет."
+    "note": "Опасные операции с нодами имеют подтверждение, ход выполнения, результат и откат. В кабинете проверены подтверждение чтения уведомления при сбое сводки, повтор после отказа и один запрос при повторном нажатии, сохранение подтверждённого фильтра без второго чтения, ручное копирование и отказ входа по ключу доступа. Реакции кабинета проверены в изолированных тестах. Остаётся проверить прочие операции проекта."
   },
   "REQ-MOBILE-0001": {
     "status": "PARTIAL",
@@ -5959,5 +5967,29 @@
       "scripts/audit/check_screenshots.py"
     ],
     "note": "Для пяти кадров кабинета и веб-панели опубликованы маршрут, размер, дата, версия и SHA, проверяемое действие, наблюдаемый результат и контрольная сумма. Полнота этих данных для остального каталога изображений ещё не подтверждена."
+  },
+  "REQ-GOV-0018": {
+    "status": "PASS",
+    "evidence": [
+      "docs/REPOSITORY_AUDIT.md",
+      "docs/REFERENCE_REPOSITORIES.md",
+      "docs/CODE_REUSE_REGISTER.md",
+      "docs/MIGRATION_MAPPING.md",
+      "docs/OWNER_DECISIONS.md",
+      "docs/PROJECT_FILE_MAP.md",
+      "docs/PROJECT_ARCHITECTURE.md",
+      "docs/PROJECT_INVENTORY.md"
+    ],
+    "note": "13 декабря на b3839222 проверены Git, 171 ветка на GitHub, 2 903 файла, три README, карта и архитектурные проверки. Сверены шесть закреплённых внешних коммитов и три адреса владельца. Старое имя магазина указывает на тот же репозиторий, исходный remnawave-manager доступен на 5b83423d. Прежний lucy-vpn-android недоступен и исключён из сверки по решению владельца № 16. Исходные материалы и результаты сохранены."
+  },
+  "REQ-GOV-0019": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/ru/new/FEATURE_COMPARISON_MATRIX.md",
+      "docs/MIGRATION_MAPPING.md",
+      "docs/REFERENCE_REPOSITORIES.md"
+    ],
+    "platforms": "all products",
+    "note": "На точных снимках шести источников проверены 28 функций и связей с 23 требованиями. Отдельно сверены 33 пункта меню Remnawave Manager и 9 каталогов трёх продуктов. Канонические модули, дубли и ограничения описаны. Открыты полный перечень функций источников и поведенческая сверка частичных соответствий."
   }
 }

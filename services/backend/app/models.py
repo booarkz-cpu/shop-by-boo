@@ -1,8 +1,8 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 import secrets
 from sqlalchemy import String, Integer, BigInteger, DateTime, Boolean, Numeric, Text, UniqueConstraint, JSON, ForeignKey, Index, text, LargeBinary
-from sqlalchemy.orm import Mapped, mapped_column, synonym
+from sqlalchemy.orm import Mapped, mapped_column, synonym, validates
 from .db import Base
 
 class User(Base):
@@ -412,6 +412,13 @@ class PromoCode(Base):
     max_uses_per_user: Mapped[int|None] = mapped_column(Integer)
     min_amount: Mapped[Decimal|None] = mapped_column(Numeric(12,2))
     referral_only: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+    @validates("starts_at", "ends_at")
+    def normalize_promo_time(self, _key: str, value: datetime | None) -> datetime | None:
+        # The database stores UTC without an offset. Keep legacy naive inputs.
+        if value is not None and value.utcoffset() is not None:
+            return value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value
 
 
 class GiftCode(Base):

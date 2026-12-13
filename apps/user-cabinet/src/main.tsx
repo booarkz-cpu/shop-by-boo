@@ -9,7 +9,7 @@ import {Overview, type Traffic} from "./overview";
 import {Connection} from "./connection";
 import {ConnectionKeys, MyTraffic} from "./keys";
 import {MasqueLinks} from "./masque";
-import {Avatar, GuestPurchase, MyStats, UpsellOffers, reportScreen, topUpAndBuy, RequiredChannels} from "./insights";
+import {Avatar, CartPriceReview, GuestPurchase, MyStats, UpsellOffers, reportScreen, topUpAndBuy, RequiredChannels} from "./insights";
 import {Plans} from "./plans";
 import {ProfileCard} from "./profile";
 import {Skeleton, StatusBadge} from "./ui";
@@ -509,6 +509,24 @@ function App() {
     }
   }
 
+  async function authPasskey() {
+    setBusy(true);
+    flash("");
+    try {
+      await loginWithPasskey(req);
+      await loadSession();
+    } catch (error) {
+      const message = error instanceof DOMException && error.name === "NotAllowedError"
+        ? "Вход с ключом доступа отменён или истекло время ожидания. Повторите попытку."
+        : error instanceof Error && error.message
+          ? error.message
+          : "Не удалось войти с ключом доступа.";
+      flash(translate(lang, message), true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function authTelegram() {
     setBusy(true);
     flash("");
@@ -628,12 +646,13 @@ function App() {
 
   async function copyLink(url: string) {
     try {
-      await navigator.clipboard?.writeText(url);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       flash(t("Скопировано"));
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      flash(t("Ошибка"), true);
+      setCopied(false);
+      flash(translate(lang, "Не удалось скопировать ссылку. Скопируйте её вручную в разделе «Подключение»."), true);
     }
   }
 
@@ -668,6 +687,12 @@ function App() {
   const subUrl = connection?.subscription_url || sub?.subscription_url || "";
   const known = menu.find((m) => m.slug === tab);
   const activeItem = known || menu[0];
+  const [paymentTarget, setPaymentTarget] = useState<{accountId: number; id: number} | null>(null);
+  const paymentId = activeItem?.kind === "payments" && paymentTarget && paymentTarget.accountId === dash?.user?.id
+    ? paymentTarget.id : undefined;
+  useEffect(() => {
+    if (!paymentId) setPaymentTarget(null);
+  }, [paymentId, dash?.user?.id]);
   const reportedScreen = useRef("");
   useEffect(() => {
     const screen = activeItem?.kind || "";
@@ -845,7 +870,7 @@ function App() {
                   {authMode === "login" ? "Войти" : "Создать аккаунт"}
                 </button>
               </form>
-              {authMode==="login"&&<div className="auth-links"><button type="button" className="btn-ghost" disabled={busy} onClick={async()=>{setBusy(true);try{await loginWithPasskey(req);await loadSession()}catch(e:any){flash(e.message)}finally{setBusy(false)}}}><KeyRound aria-hidden="true"/>Войти с ключом доступа</button><button type="button" className="btn-link" onClick={()=>setAccountFlow({kind:"request",token:""})}>Забыли пароль?</button></div>}
+              {authMode==="login"&&<div className="auth-links"><button type="button" className="btn-ghost" disabled={busy} onClick={authPasskey}><KeyRound aria-hidden="true"/>Войти с ключом доступа</button><button type="button" className="btn-link" onClick={()=>setAccountFlow({kind:"request",token:""})}>Забыли пароль?</button></div>}
               <button type="button" className="btn-soft auth-toggle" onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}>
                 {authMode === "login" ? "Нет аккаунта? Зарегистрироваться" : "Уже есть аккаунт? Войти"}
               </button>
@@ -924,6 +949,12 @@ function App() {
                 : order ? <PaymentResult order={order} request={req} go={goKind} onDone={() => { setOrder(""); loadSession(); }} />
                 : missingSection ? <StickerState sticker="error404" title="Раздел не найден" text="Такого раздела нет в этом магазине — возможно, ссылка устарела."><button className="btn-primary" onClick={() => go("overview")}>На главную</button></StickerState>
                 : <>
+                {Number.isSafeInteger(dash?.user?.id) && <CartPriceReview key={dash.user.id} accountId={dash.user.id}
+                  onOpenPayment={menu.some(item => item.kind === "payments") ? id => {
+                    setPaymentTarget({accountId: dash.user.id, id});
+                    goKind("payments");
+                  } : undefined}
+                  request={req} balance={String(dash.user.wallet_balance ?? "0.00")} onPurchased={() => void loadSession().catch(() => {})}/>}
                 {activeItem && !["custom", "partner"].includes(activeItem.kind) && <SectionBanner kind={activeItem.kind} title={activeItem.title} />}
                 {activeItem?.kind === "overview" && (
                   <>
@@ -1027,7 +1058,7 @@ function App() {
                   {activeItem.kind==="wallet"&&<><ConsentGate request={req} force={needConsent} onAccepted={()=>setNeedConsent(false)}/><WalletTopup request={req} balance={String(dash?.user?.wallet_balance ?? "0.00")} reload={loadSession} flash={flash} onConsentRequired={()=>setNeedConsent(true)}/></>}
                   {activeItem.kind==="referral"&&<ReferralTerms code={dash?.user?.referral_code||""} flash={flash}/>}
                   {activeItem.kind==="support"&&<SupportButtons go={goLink}/>}
-                  <Workspace compact={["wallet","referral"].includes(activeItem.kind)} withdraw={config.referral?.withdraw_enabled!==false} ticketForm={config.support?.ticket_form!==false} key={activeItem.kind+":"+(sub?.id||"none")} kind={activeItem.kind} request={req} reload={loadSession} plans={plans} provider={provider} botUsername={cfg.bot_username||""} providers={(cfg.payment_providers||[]).filter((p:string)=>["yookassa","rollypay","platega","sandbox"].includes(p))} currency={currency} api={API}/>
+                  <Workspace compact={["wallet","referral"].includes(activeItem.kind)} withdraw={config.referral?.withdraw_enabled!==false} ticketForm={config.support?.ticket_form!==false} key={[activeItem.kind, dash?.user?.id, sub?.id, paymentId].join(":")} paymentId={paymentId} kind={activeItem.kind} request={req} reload={loadSession} plans={plans} provider={provider} botUsername={cfg.bot_username||""} providers={(cfg.payment_providers||[]).filter((p:string)=>["yookassa","rollypay","platega","sandbox"].includes(p))} currency={currency} api={API}/>
                 </>}
 
                 {activeItem?.kind === "family" && <FamilySection request={req} flash={flash} reload={loadSession} />}

@@ -1,22 +1,51 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {translate, useLang} from "./i18n";
 
 /** v28.54 «Фильтр рекламы и детский режим» на подписке клиента. */
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
+type FilterState = {
+  enabled: boolean;
+  mode: string | null;
+  subscription_id: number;
+  modes: {key: string; title: string}[];
+};
 
 export function FilterSection({request}: {request: RequestFn}) {
   const {lang} = useLang();
   const label = (source: string) => translate(lang, source);
-  const [f, setF] = useState<any>(null);
+  const [f, setF] = useState<FilterState | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const saving = useRef(false);
   const load = () => request("/api/me/filter").then(setF).catch(() => setF(null));
   useEffect(() => { load(); }, [request]);
   if (!f || !f.enabled) return null;
+  const subscriptionId = f.subscription_id;
+  const selectedMode = f.mode ?? "";
+
   async function choose(mode: string) {
-    setBusy(true); setError("");
-    try { await request("/api/me/filter", {method: "PUT", body: JSON.stringify({mode, subscription_id: f.subscription_id})}); await load(); }
-    catch (e: any) { setError(e?.message || "Не удалось изменить фильтр."); } finally { setBusy(false); }
+    if (saving.current || mode === selectedMode) return;
+    saving.current = true;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const confirmed = await request("/api/me/filter", {
+        method: "PUT",
+        body: JSON.stringify({mode, subscription_id: subscriptionId}),
+      });
+      if (confirmed?.ok !== true || (confirmed.mode !== null && typeof confirmed.mode !== "string")) {
+        throw new Error("Не удалось изменить фильтр.");
+      }
+      setF(current => current?.subscription_id === subscriptionId ? {...current, mode: confirmed.mode} : current);
+      setNotice("Фильтр сохранён.");
+    } catch (error) {
+      setError(error instanceof Error && error.message ? error.message : "Не удалось изменить фильтр.");
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
   }
   return (
     <div className="workspace-form filter-section">
@@ -24,9 +53,10 @@ export function FilterSection({request}: {request: RequestFn}) {
       <p className="section-sub">{label("Блокировка рекламы и трекеров или детский режим (без рекламы и сайтов для взрослых) работает на сервере — на всех ваших устройствах сразу.")}</p>
       <div className="btn-row" role="group" aria-label={label("Фильтр")}>
         <button type="button" aria-pressed={!f.mode} className={!f.mode ? "btn-primary" : "btn-ghost"} disabled={busy} onClick={() => choose("")}>{label("Без фильтра")}</button>
-        {f.modes.map((m: any) => <button type="button" key={m.key} aria-pressed={f.mode === m.key} className={f.mode === m.key ? "btn-primary" : "btn-ghost"} disabled={busy} onClick={() => choose(m.key)}>{label(m.title)}</button>)}
+        {f.modes.map(m => <button type="button" key={m.key} aria-pressed={f.mode === m.key} className={f.mode === m.key ? "btn-primary" : "btn-ghost"} disabled={busy} onClick={() => choose(m.key)}>{label(m.title)}</button>)}
       </div>
       {error && <p className="error" role="alert">{label(error)}</p>}
+      {notice && <p role="status">{label(notice)}</p>}
     </div>
   );
 }

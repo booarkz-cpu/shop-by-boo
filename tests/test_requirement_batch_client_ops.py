@@ -320,6 +320,20 @@ def test_source_trace_covers_every_requirement_once():
         assert item["sha"] in found[item["id"]]
 
 
+def test_playwright_specs_are_classified_as_test_evidence():
+    matrix = (ROOT / "docs/SOURCE_TRACEABILITY_MATRIX.md").read_text(encoding="utf-8")
+    expectations = {
+        "REQ-UI-0007": "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
+        "REQ-UI-0010": "apps/lucy-admin/web/e2e/rw-installer.spec.ts",
+        "REQ-QA-0068": "apps/lucy-admin/web/e2e/rw-installer.spec.ts",
+    }
+    for requirement, path in expectations.items():
+        row = next(line for line in matrix.splitlines() if line.startswith(f"| `{requirement}` |"))
+        columns = row.removeprefix("| ").removesuffix(" |").split(" | ")
+        assert f"`{path}`" in columns[4]
+        assert f"`{path}`" not in columns[3]
+
+
 def test_status_counts_match_the_register_and_untested_rows_have_no_evidence():
     register = json.loads((ROOT / "docs/requirements/register.json").read_text(encoding="utf-8"))
     status = json.loads((ROOT / "docs/requirements/status.json").read_text(encoding="utf-8"))

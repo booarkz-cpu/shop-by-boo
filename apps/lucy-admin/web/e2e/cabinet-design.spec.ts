@@ -21,6 +21,147 @@ test('customer overview shows subscription state, wallet tiles and the unified n
   await expect(page.getByLabel('Для какой подписки')).toBeVisible();
 });
 
+test('the subscription target label fits the checkout at all cabinet languages and widths', async ({page}) => {
+  await signIn(page);
+  await page.getByRole('region', {name: 'Статус подписки'}).getByRole('button', {name: 'Выбрать тариф'}).click();
+  const target = page.locator('.checkout-options select').first();
+  await expect(target).toHaveValue('current');
+
+  for (const locale of ['ru', 'en', 'uk'] as const) {
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    for (const width of [1280, 900, 390]) {
+      await page.setViewportSize({width, height: 844});
+      await expect(target).toBeVisible();
+      const spare = await target.evaluate((select: HTMLSelectElement) => {
+        const style = getComputedStyle(select);
+        const context = document.createElement('canvas').getContext('2d')!;
+        context.font = style.font;
+        const textWidth = context.measureText(select.selectedOptions[0].label).width;
+        return select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - textWidth;
+      });
+      expect.soft(spare, `selected label at ${locale} / ${width}px`).toBeGreaterThanOrEqual(0);
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), `page at ${locale} / ${width}px`).toBeLessThanOrEqual(width);
+    }
+    if (locale !== 'uk') await page.locator('.lang-btn').click();
+  }
+});
+
+async function openSubscriptionConnection(page: Page) {
+  const subscriptionUrl = 'https://subscription.example.test/demo';
+  await page.route('**/api/me/connection-info', route => route.fulfill({json: {subscription_url: subscriptionUrl}}));
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Подключение/}).click();
+  await expect(page.getByLabel('Ссылка подписки')).toHaveValue(subscriptionUrl);
+  return subscriptionUrl;
+}
+
+test('copying a subscription link without clipboard access offers manual copying in all cabinet languages', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
+  const subscriptionUrl = await openSubscriptionConnection(page);
+
+  for (const [locale, action, field, message] of [
+    ['ru', 'Копировать ссылку', 'Ссылка подписки', 'Не удалось скопировать ссылку. Скопируйте её вручную в разделе «Подключение».'],
+    ['en', 'Copy link', 'Subscription link', 'Could not copy the link. Copy it manually in Connection.'],
+    ['uk', 'Копіювати посилання', 'Посилання підписки', 'Не вдалося скопіювати посилання. Скопіюйте його вручну в розділі «Підключення».'],
+  ]) {
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await page.getByRole('button', {name: action, exact: true}).click();
+    await expect(page.locator('.toast').getByText(message, {exact: true})).toBeVisible();
+    await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
+    const manualLink = page.getByLabel(field);
+    await manualLink.focus();
+    await expect(manualLink).toHaveValue(subscriptionUrl);
+    expect(await manualLink.evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]))
+      .toEqual([0, subscriptionUrl.length]);
+    if (locale !== 'uk') await page.locator('.lang-btn').click();
+  }
+});
+
+test('copying a subscription link confirms only a successful clipboard write', async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {value: {
+      writeText: async () => { throw new DOMException('Denied by fixture', 'NotAllowedError'); },
+    }, configurable: true});
+  });
+  const subscriptionUrl = await openSubscriptionConnection(page);
+  const copy = page.getByRole('button', {name: 'Копировать ссылку', exact: true});
+  await copy.click();
+  await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
+  await expect(copy).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {value: {
+      writeText: async (value: string) => { document.documentElement.dataset.clipboardTestValue = value; },
+    }});
+  });
+  await copy.click();
+  await expect(page.locator('.toast')).toHaveAttribute('role', 'status');
+  await expect(page.locator('.toast')).toHaveText('Скопировано');
+  await expect(page.locator('html')).toHaveAttribute('data-clipboard-test-value', subscriptionUrl);
+});
+
+test('unavailable clipboard explains QR and download recovery for connection keys', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
+  await page.route('**/api/me/dashboard', async route => {
+    const response = await route.fetch();
+    const dashboard = await response.json();
+    await route.fulfill({response, json: {...dashboard, subscription: {id: 21, name: 'Тестовая подписка'}}});
+  });
+  await page.route('**/api/me/subscription/keys', route => route.fulfill({json: {
+    keys: [{name: 'Тестовый сервер', protocol: 'Demo', link: 'https://keys.example.test/demo'}], wireguard: true,
+  }}));
+  await page.route('**/api/me/wg-config', route => route.fulfill({json: {
+    name: 'Тестовый файл', filename: 'demo.conf', config: '# fixture only',
+  }}));
+  await page.route('**/api/me/masque', route => route.fulfill({json: {
+    available: true, items: [{subscription_id: 21, name: 'Тестовый MASQUE', url: 'https://masque.example.test/demo'}],
+  }}));
+  await openSubscriptionConnection(page);
+  const keys = page.getByRole('region', {name: 'Ключи подключения'});
+  await keys.getByRole('button', {name: 'Копировать', exact: true}).first().click();
+  await expect(keys.getByRole('alert')).toHaveText('Не удалось скопировать. Используйте QR-код.');
+  await expect(keys.getByRole('button', {name: 'QR', exact: true})).toBeVisible();
+
+  await keys.getByRole('button', {name: 'Получить конфиг WireGuard'}).click();
+  await expect(keys.getByRole('alert')).toHaveCount(0);
+  await keys.getByRole('button', {name: 'Копировать', exact: true}).last().click();
+  await expect(keys.getByRole('alert')).toHaveText('Не удалось скопировать. Скачайте файл .conf или используйте QR-код.');
+  await expect(keys.getByRole('button', {name: 'Скачать .conf'})).toBeVisible();
+
+  const masque = page.getByRole('region', {name: 'MASQUE'});
+  await masque.getByRole('button', {name: 'Копировать ссылку MASQUE: Тестовый MASQUE'}).click();
+  await expect(masque.getByRole('alert')).toHaveText('Не удалось скопировать. Используйте QR-код.');
+  await expect(masque.getByRole('button', {name: 'QR-код MASQUE: Тестовый MASQUE'})).toBeVisible();
+  for (const [locale, i] of [['en', 1], ['uk', 2]] as const) {
+    await page.locator('.lang-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(masque.getByRole('alert')).toHaveText(["Не удалось скопировать. Используйте QR-код.", "Could not copy. Use the QR code.", "Не вдалося скопіювати. Скористайтеся QR-кодом."][i]);
+  }
+});
+
+test('unavailable clipboard keeps the company invitation available for manual copy', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
+  await page.route('**/api/app-config*', async route => {
+    const response = await route.fetch();
+    const config = await response.json();
+    if (!config.navigation.some((item: {kind: string}) => item.kind === 'company')) {
+      config.navigation.push({slug: 'company', kind: 'company', title: 'Компания', icon: 'users'});
+    }
+    await route.fulfill({response, json: config});
+  });
+  const invitation = 'https://invitation.example.test/demo';
+  await page.route('**/api/me/company', route => route.fulfill({json: {
+    member: true, role: 'admin', joined: true, invite_link: invitation,
+    company: {name: 'Тестовая компания', active: true, seats_used: 1, seats: 2, device_pool: 2},
+  }}));
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: 'Компания', exact: true}).click();
+  await expect(page.getByText(invitation, {exact: true})).toBeVisible();
+  await page.getByRole('button', {name: 'Скопировать', exact: true}).click();
+  await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
+  await expect(page.locator('.toast')).toHaveText('Не удалось скопировать приглашение. Скопируйте видимую ссылку вручную.');
+  await expect(page.getByText(invitation, {exact: true})).toBeVisible();
+});
+
 test('mobile cabinet has a bottom tab bar, a drawer and no horizontal scroll', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await signIn(page);
@@ -52,6 +193,39 @@ test('mobile cabinet has a bottom tab bar, a drawer and no horizontal scroll', a
   await expect(page.locator('.user-sidebar')).not.toHaveClass(/drawer-open/);
   await expect(page.getByRole('heading', {name: 'История платежей'})).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('marking a notification preserves keyboard focus and the selected language', async ({page}) => {
+  let writes = 0;
+  let reads = 0;
+  await page.route('**/api/me/notifications', route => {
+    reads++;
+    return route.fulfill({json: [{id: 42, title: 'Fixture notification', body: 'Keep this message', read: false,
+      created_at: '2026-10-01T10:00:00Z'}]});
+  });
+  await page.route('**/api/me/notifications/42/read', route => {
+    expect(route.request().method()).toBe('POST');
+    writes++;
+    return route.fulfill({json: {ok: true}});
+  });
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Уведомления/}).click();
+  const article = page.getByRole('article', {name: 'Fixture notification'});
+  await expect(article).toHaveClass(/unread/);
+  const initialReads = reads;
+  await page.locator('.lang-btn').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  const action = article.getByRole('button', {name: 'Mark as read', exact: true});
+  await action.focus();
+  await action.press('Enter');
+
+  await expect(article).toBeFocused();
+  await expect(article).not.toHaveClass(/unread/);
+  await expect(article.getByRole('button')).toHaveCount(0);
+  await expect(page.locator('.workspace-section [role="status"]')).toHaveText('Notification marked as read.');
+  await expect(article.getByText('Keep this message')).toBeVisible();
+  expect(writes).toBe(1);
+  expect(reads).toBe(initialReads);
 });
 
 test('mobile payments retain history and retry a failed receipt lookup', async ({page}) => {
@@ -300,6 +474,51 @@ test('Telegram Mini App integration drives theme, haptics, BackButton and MainBu
 });
 
 
+test('passkey sign-in failure is announced and leaves the password form usable', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+  let allowReply!: () => void;
+  const reply = new Promise<void>(resolve => { allowReply = resolve; });
+  let attempts = 0;
+  await page.route('**/api/auth/passkeys/login/options', async route => {
+    attempts++;
+    await reply;
+    await route.fulfill({status: 503, json: {detail: 'Не удалось войти с ключом доступа.'}});
+  });
+  await page.goto('/cabinet/');
+  const password = page.getByLabel('Пароль', {exact: true});
+  await password.fill('fixture-kept-password');
+  const passkey = page.getByRole('button', {name: 'Войти с ключом доступа', exact: true});
+  await passkey.click();
+  await expect(passkey).toBeDisabled();
+  allowReply();
+  await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
+  await expect(page.locator('.toast')).toHaveText('Не удалось войти с ключом доступа.');
+  await expect(passkey).toBeEnabled();
+  await expect(password).toHaveValue('fixture-kept-password');
+  expect(attempts).toBe(1);
+});
+
+test('unsupported passkey sign-in offers a localized browser requirement', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('rw_lang', 'ru');
+    Object.defineProperty(window, 'PublicKeyCredential', {value: undefined});
+  });
+  await page.goto('/cabinet/');
+  for (const [locale, action, error] of [
+    ['ru', 'Войти с ключом доступа', 'Ключи доступа требуют HTTPS и браузер с поддержкой WebAuthn.'],
+    ['en', 'Sign in with a passkey', 'Passkeys require HTTPS and a browser that supports WebAuthn.'],
+    ['uk', 'Увійти з ключем доступу', 'Для ключів доступу потрібні HTTPS і браузер з підтримкою WebAuthn.'],
+  ]) {
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    const passkey = page.getByRole('button', {name: action, exact: true});
+    await passkey.click();
+    await expect(page.locator('.toast')).toHaveAttribute('role', 'alert');
+    await expect(page.locator('.toast')).toHaveText(error);
+    await expect(passkey).toBeEnabled();
+    if (locale !== 'uk') await page.locator('.lang-btn').click();
+  }
+});
+
 test('authentication tabs expose their panel and support keyboard selection without losing input', async ({page}) => {
   await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
   await page.goto('/cabinet/');
@@ -435,3 +654,160 @@ for (const width of [1440, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+test('one delayed WireGuard request stays accessible when the cabinet language changes', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.route('**/api/me/connection-info', route => route.fulfill({json: {subscription_url: 'https://subscription.example.test/demo'}}));
+  await page.route('**/api/me/dashboard', async route => {
+    const response = await route.fetch();
+    const dashboard = await response.json();
+    await route.fulfill({response, json: {...dashboard, subscription: {id: 21, name: 'Тестовая подписка'}}});
+  });
+  await page.route('**/api/me/subscription/keys', route => route.fulfill({json: {keys: [], wireguard: true}}));
+  let requests = 0;
+  let finishRequest!: () => void;
+  const response = new Promise<void>(resolve => { finishRequest = resolve; });
+  await page.route('**/api/me/wg-config', async route => {
+    requests++;
+    await response;
+    await route.fulfill({json: {name: 'Fixture device', filename: 'fixture.conf', config: '# fixture only'}});
+  });
+
+  await signIn(page);
+  await page.getByRole('navigation', {name: 'Основные разделы'}).getByRole('button', {name: /Подключение/}).click();
+  const keys = page.locator('section.form-card').filter({has: page.getByRole('heading', {name: 'WireGuard', exact: true})});
+  const waitMessage = keys.getByRole('status');
+
+  try {
+    await keys.getByRole('button', {name: 'Получить конфиг WireGuard'}).dblclick();
+    await expect.poll(() => requests).toBe(1);
+    for (const [locale, text, label] of [
+      ['ru', 'Загрузка…', 'Получить конфиг WireGuard'],
+      ['en', 'Loading…', 'Get WireGuard configuration'],
+      ['uk', 'Завантаження…', 'Отримати конфігурацію WireGuard'],
+    ]) {
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(waitMessage).toHaveText(text);
+      const button = keys.getByRole('button', {name: label});
+      await expect(button).toBeDisabled();
+      await expect(button).toHaveAttribute('aria-busy', 'true');
+      if (locale !== 'uk') await page.locator('.lang-btn').click();
+    }
+  } finally {
+    finishRequest();
+  }
+  await expect(keys.getByRole('button', {name: 'Завантажити .conf'})).toBeVisible();
+  await expect(waitMessage).toHaveCount(0);
+  expect(requests).toBe(1);
+});
+
+test('saved cart reviews the updated amount before paying from the balance', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const revision = '2030-01-01T10:00:00';
+  let amount = '125.00';
+  let completed = false;
+  const confirmations: unknown[] = [];
+  await page.route('**/api/me/cart', route => route.fulfill({json: {
+    cart: completed ? null : {amount: '100.00', price_review: {amount, revision, currency: 'RUB'}},
+  }}));
+  await page.route('**/api/me/cart/confirm-price', route => {
+    confirmations.push(route.request().postDataJSON());
+    if (confirmations.length === 1) {
+      amount = '150.00';
+      return route.fulfill({status: 409, json: {
+        detail: {code: 'cart_price_changed', message: 'Цена покупки изменилась. Подтвердите её заново.'},
+      }});
+    }
+    completed = true;
+    return route.fulfill({json: {ok: true, payment_id: 1, status: 'paid', fulfillment_status: 'pending'}});
+  });
+
+  await signIn(page);
+  await expect(page.getByRole('region', {name: 'Отложенная корзина'})).toContainText('125.00 RUB');
+  await page.locator('.lang-btn').click();
+  await expect(page.getByRole('region', {name: 'Saved cart'})).toContainText('125.00 RUB');
+  await page.locator('.lang-btn').click();
+  const cart = page.getByRole('region', {name: 'Збережений кошик'});
+  const confirm = cart.getByRole('button', {name: 'Підтвердити оплату з балансу'});
+  await expect(cart).toContainText('100.00 RUB');
+  await confirm.press('Enter');
+  await expect(cart.getByRole('alert')).toHaveText('Ціна покупки змінилася. Підтвердьте її ще раз.');
+  await expect(cart).toContainText('150.00 RUB');
+  await confirm.press('Enter');
+  await expect(confirm).toHaveCount(0);
+  await expect(cart).toContainText('Доступ до VPN очікує на видачу.');
+  await expect(cart.getByRole('button', {name: 'Відкрити платіж №1 в історії'})).toBeVisible();
+  await expect(cart.getByRole('alert')).toHaveCount(0);
+  const {user} = await (await page.request.get('/api/me/dashboard')).json();
+  expect(confirmations).toEqual([
+    {revision, amount: '125.00', account_id: user.id},
+    {revision, amount: '150.00', account_id: user.id},
+  ]);
+});
+
+test('saved cart recovers a paid receipt after reload without another confirmation', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const revision = '2030-01-01T10:00:00.123456';
+  const amount = '150.00';
+  let confirmations = 0;
+  const lookups: Record<string, string>[] = [];
+  await page.route('**/api/me/cart', route => route.fulfill({json: {
+    cart: confirmations ? null : {amount: '100.00', price_review: {amount, revision, currency: 'RUB'}},
+  }}));
+  await page.route('**/api/me/cart/confirm-price', route => {
+    confirmations += 1;
+    return route.abort('failed');
+  });
+  await page.route('**/api/me/billing-center', route => route.fulfill({json: {
+    payments: [43, 42].map(id => ({id, amount, currency: 'RUB', status: 'paid', fulfillment_status: 'completed'})),
+    imported_payments: [{id: 42, description: 'Старая операция'}],
+  }}));
+  await page.route(/\/api\/me\/cart\/receipt\?/, route => {
+    expect(route.request().method()).toBe('GET');
+    lookups.push(Object.fromEntries(new URL(route.request().url()).searchParams));
+    return route.fulfill({json: {receipt: {ok: true, payment_id: 42, status: 'paid', fulfillment_status: 'processing'}}});
+  });
+  await signIn(page);
+  const {user} = await (await page.request.get('/api/me/dashboard')).json();
+  const cart = page.getByRole('region', {name: 'Отложенная корзина'});
+  await cart.getByRole('button', {name: 'Подтвердить оплату с баланса'}).press('Enter');
+  await expect(cart.getByRole('alert')).toHaveText('Не удалось получить результат оплаты.');
+  await page.reload();
+  await expect(cart.getByRole('status')).toHaveText('Оплачено с баланса');
+  await expect(cart.getByRole('button', {name: /Подтвердить|Повторить/})).toHaveCount(0);
+  await expect(cart).toContainText('Доступ к VPN оформляется.');
+  await cart.getByRole('button', {name: 'Открыть платёж №42 в истории'}).press('Enter');
+  const target = page.getByRole('row').filter({has: page.getByRole('cell', {name: '42', exact: true})});
+  await expect(target).toBeFocused();
+  await expect(target).toHaveAttribute('aria-current', 'true');
+  await expect(target).toContainText('Выдан');
+  await expect(page.locator('tr[aria-current="true"]')).toHaveCount(1);
+  await expect(cart).toHaveCount(0);
+  expect(confirmations).toBe(1);
+  expect(lookups).toEqual([{revision, amount, account_id: String(user.id)}]);
+});
+
+test('saved cart reports a provisioning failure and never selects an unrelated payment', async ({page}) => {
+  const review = {revision: '2030-01-02T10:00:00.123456', amount: '150.00', currency: 'RUB'};
+  let confirmations = 0;
+  await page.route('**/api/me/cart', route => route.fulfill({json: {
+    cart: confirmations ? null : {amount: '100.00', price_review: review},
+  }}));
+  await page.route('**/api/me/cart/confirm-price', route => {
+    confirmations++;
+    return route.fulfill({json: {ok: true, payment_id: 17, status: 'paid', fulfillment_status: 'failed'}});
+  });
+  await page.route('**/api/me/billing-center', route => route.fulfill({json: {
+    payments: [{id: 117, amount: '150.00', currency: 'RUB', status: 'paid', fulfillment_status: 'completed'}],
+  }}));
+  await signIn(page);
+  await page.locator('.lang-btn').click();
+  const cart = page.getByRole('region', {name: 'Saved cart'});
+  await cart.getByRole('button').click();
+  await expect(cart.getByRole('status')).toHaveText('Paid from balance');
+  await expect(cart).toContainText('VPN access could not be granted. Do not pay again. Contact support.');
+  await cart.getByRole('button', {name: 'View payment #17 in history'}).click();
+  await expect(page.getByText('Payment #17 is not in your recent transactions.', {exact: true})).toBeFocused();
+  await expect(page.locator('tr[aria-current="true"]')).toHaveCount(0);
+  expect(confirmations).toBe(1);
+});

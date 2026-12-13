@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2905**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2907**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -359,6 +359,7 @@
 | [apps/user-cabinet/src/http-json.ts](../apps/user-cabinet/src/http-json.ts) | Приложения |
 | [apps/user-cabinet/src/i18n.tsx](../apps/user-cabinet/src/i18n.tsx) | Приложения |
 | [apps/user-cabinet/src/insights.tsx](../apps/user-cabinet/src/insights.tsx) | Приложения |
+| [apps/user-cabinet/src/keys.test.tsx](../apps/user-cabinet/src/keys.test.tsx) | Приложения |
 | [apps/user-cabinet/src/keys.tsx](../apps/user-cabinet/src/keys.tsx) | Приложения |
 | [apps/user-cabinet/src/loyalty.tsx](../apps/user-cabinet/src/loyalty.tsx) | Приложения |
 | [apps/user-cabinet/src/main.tsx](../apps/user-cabinet/src/main.tsx) | Приложения |
@@ -818,6 +819,7 @@
 | [docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md](../docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md) | Документация |
 | [docs/architecture/ADR/0010-client-secrets-in-android-keystore.md](../docs/architecture/ADR/0010-client-secrets-in-android-keystore.md) | Документация |
 | [docs/architecture/ADR/0011-log-records-masked-at-creation.md](../docs/architecture/ADR/0011-log-records-masked-at-creation.md) | Документация |
+| [docs/architecture/ADR/0012-distribution-readiness-and-progress.md](../docs/architecture/ADR/0012-distribution-readiness-and-progress.md) | Документация |
 | [docs/architecture/ADR/README.md](../docs/architecture/ADR/README.md) | Документация |
 | [docs/architecture/API_CATALOG.md](../docs/architecture/API_CATALOG.md) | Документация |
 | [docs/architecture/CONTAINER_DIAGRAM.md](../docs/architecture/CONTAINER_DIAGRAM.md) | Документация |

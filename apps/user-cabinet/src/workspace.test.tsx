@@ -30,8 +30,63 @@ it("preserves the support draft if delivery fails",async()=>{
  expect((screen.getByLabelText("Тема") as HTMLInputElement).value).to.equal("Помощь с VPN");expect((screen.getByLabelText("Сообщение") as HTMLInputElement).value).to.equal("Не подключается");
 });
 it("marks a notification and updates its state",async()=>{
- let read=false;const request=fn(async(p:string,o?:RequestInit)=>{if(p.endsWith("/read")){read=true;return {ok:true}}return [{id:9,title:"Ответ",body:"Проверьте настройки",read,created_at:"2026-10-01T10:00:00Z"}]});render(<Workspace {...base} kind="notifications" request={request}/>);await screen.findByText("Ответ");fireEvent.click(screen.getByRole("button",{name:"Прочитано"}));await waitFor(()=>expect(screen.queryByRole("button",{name:"Прочитано"})).to.be.null);expect(request.mock.calls).to.satisfy((calls: unknown[][]) => calls.some(args => args.length === 2 && args[0] === "/api/me/notifications/9/read" && (args[1] as RequestInit)?.method === "POST"));
+ let read=false;const request=fn(async(p:string,o?:RequestInit)=>{if(p.endsWith("/read")){read=true;return {ok:true}}return [{id:9,title:"Ответ",body:"Проверьте настройки",read,created_at:"2026-10-01T10:00:00Z"}]});render(<Workspace {...base} kind="notifications" request={request}/>);await screen.findByText("Ответ");fireEvent.click(screen.getByRole("button",{name:"Отметить прочитанным"}));await waitFor(()=>expect(screen.queryByRole("button",{name:"Отметить прочитанным"})).to.be.null);expect(request.mock.calls).to.satisfy((calls: unknown[][]) => calls.some(args => args.length === 2 && args[0] === "/api/me/notifications/9/read" && (args[1] as RequestInit)?.method === "POST"));
 });
+it("keeps a marked notification read when the account summary is unavailable", async () => {
+  const snapshot = [{id: 9, title: "Тестовое уведомление", body: "Проверьте настройки", read: false, created_at: "2026-10-01T10:00:00Z"}];
+  const request = fn(async (_path: string, options?: RequestInit) => options?.method === "POST" ? {ok: true} : snapshot);
+  const reload = fn(async () => { throw Error("Сводка аккаунта недоступна"); });
+  render(<Workspace {...base} reload={reload} kind="notifications" request={request} />);
+  const title = await screen.findByText("Тестовое уведомление");
+  const article = title.closest("article")!;
+  const button = within(article).getByRole("button");
+  button.focus();
+  fireEvent.click(button);
+
+  await waitFor(() => expect(within(article).queryByRole("button")).to.be.null);
+  expect(article.classList.contains("unread")).to.equal(false);
+  expect(document.activeElement).to.equal(article);
+  expect(screen.queryByRole("alert")).to.be.null;
+  expect(screen.getByRole("status").textContent).to.equal("Уведомление отмечено прочитанным.");
+  expect(reload.mock.calls).to.have.lengthOf(0);
+  expect(request.mock.calls.map(([path]) => path)).to.deep.equal([
+    "/api/me/notifications", "/api/me/notifications/9/read",
+  ]);
+});
+
+it("keeps an unread notification retryable when marking it fails", async () => {
+  let complete!: () => void;
+  let writes = 0;
+  const reply = new Promise<void>(resolve => { complete = resolve; });
+  const request = fn(async (_path: string, options?: RequestInit) => {
+    if (options?.method !== "POST") return [{id: 10, title: "Проверка повтора", body: "", read: false}];
+    if (++writes === 1) {
+      await reply;
+      throw new Error("Сеть недоступна");
+    }
+    return {ok: true};
+  });
+  render(<Workspace {...base} kind="notifications" request={request} />);
+  const title = await screen.findByText("Проверка повтора");
+  const article = title.closest("article")!;
+  const button = within(article).getByRole("button");
+  button.focus();
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-disabled")).to.equal("true");
+  complete();
+  await screen.findByRole("alert");
+  await waitFor(() => expect(button.getAttribute("aria-disabled")).to.equal("false"));
+  expect(article.classList.contains("unread")).to.equal(true);
+  expect(document.activeElement).to.equal(button);
+  expect(writes).to.equal(1);
+
+  fireEvent.click(button);
+  await waitFor(() => expect(within(article).queryByRole("button")).to.be.null);
+  expect(article.classList.contains("unread")).to.equal(false);
+  expect(writes).to.equal(2);
+});
+
 it("distinguishes payment confirmation from pending VPN fulfillment",async()=>{
  const request=fn(async()=>({payments:[{id:1,amount:"100.00",currency:"RUB",status:"paid",fulfillment_status:"pending",created_at:"2026-10-01T10:00:00Z"}]}));render(<Workspace {...base} kind="payments" request={request}/>);await screen.findByText("Оплачен");expect(screen.getByText("Ожидает выдачи")).to.be.ok;expect((screen.getByRole("link",{name:/Квитанция/}) as HTMLAnchorElement).getAttribute("href")).to.equal("/api/me/payments/1/invoice");
 });
@@ -43,7 +98,11 @@ it("opens a support conversation and retries the same follow-up safely",async()=
  });
  render(<Workspace {...base} kind="support" request={request}/>);await screen.findByText("Открыть переписку");fireEvent.click(screen.getByRole("button",{name:"Открыть переписку"}));await screen.findByText("Ответ получен");
  const input=screen.getByLabelText("Ответ в обращение #4");fireEvent.change(input,{target:{value:"Нужна ещё помощь"}});fireEvent.click(screen.getByRole("button",{name:"Отправить сообщение"}));await screen.findByText("Связь потеряна");
- expect((input as HTMLTextAreaElement).value).to.equal("Нужна ещё помощь");await waitFor(()=>expect((screen.getByRole("button",{name:"Отправить сообщение"}) as HTMLButtonElement).disabled).to.equal(false));fireEvent.click(screen.getByRole("button",{name:"Отправить сообщение"}));await screen.findByText("Ожидает ответа поддержки");
+ expect((input as HTMLTextAreaElement).value).to.equal("Нужна ещё помощь");
+ const retry = await screen.findByRole("button", {name: "Повторить отправку"}) as HTMLButtonElement;
+ expect(retry.disabled).to.equal(false);
+ fireEvent.click(retry);
+ await screen.findByText("Ожидает ответа поддержки");
  const calls=request.mock.calls.filter(([p,o])=>p.endsWith("messages")&&o?.method==="POST");expect(calls).to.have.lengthOf(2);expect((calls[0][1]!.headers as any)["Idempotency-Key"]).to.equal((calls[1][1]!.headers as any)["Idempotency-Key"]);expect(JSON.parse(String(calls[1][1]!.body))).to.deep.equal({message:"Нужна ещё помощь",attachment_ids:[]});expect((screen.getByLabelText("Ответ в обращение #4") as HTMLTextAreaElement).value).to.equal("");
 });
 
@@ -120,4 +179,81 @@ for(const [limit,expected] of [[null,"Лимит устройств по нас�
   render(<Workspace {...base} kind="subscription" request={request}/>);
   await screen.findByText(new RegExp("Следующее продление:.*"+expected));
  });
+}
+
+it("keeps a confirmed support ticket after a failed list refresh", async () => {
+  let reads = 0;
+  let writes = 0;
+  const path = "/api/me/support/tickets";
+  const accepted = {id: 42, subject: "Помощь с VPN", message: "Подключение не устанавливается", status: "open"};
+  const request = fn(async (url: string, options?: RequestInit) => {
+    if (url !== path) return {tickets: [], nps: false};
+    if (options?.method === "POST") {
+      writes++;
+      expect(JSON.parse(String(options.body))).to.deep.equal({subject: accepted.subject, message: accepted.message});
+      return {id: accepted.id, status: accepted.status};
+    }
+    reads++;
+    if (reads === 2) throw Error("Список обращений недоступен");
+    return reads === 1 ? [] : [accepted];
+  });
+  const reload = fn(async () => { throw Error("Сводка аккаунта недоступна"); });
+
+  render(<Workspace {...base} reload={reload} kind="support" request={request}/>);
+  await screen.findByText("Новое обращение");
+  fireEvent.change(screen.getByLabelText("Тема"), {target: {value: accepted.subject}});
+  fireEvent.change(screen.getByLabelText("Сообщение"), {target: {value: accepted.message}});
+  fireEvent.click(screen.getByRole("button", {name: "Отправить"}));
+  const alert = await screen.findByRole("alert");
+
+  expect((screen.getByLabelText("Тема") as HTMLInputElement).value).to.equal("");
+  expect((screen.getByLabelText("Сообщение") as HTMLTextAreaElement).value).to.equal("");
+  expect(screen.getByRole("status").textContent).to.equal("Обращение отправлено.");
+  expect(alert.textContent).to.include("Список обращений недоступен");
+  expect(reload.mock.calls).to.have.lengthOf(0);
+
+  fireEvent.click(within(alert).getByRole("button", {name: "Обновить данные"}));
+  await screen.findByText("#42 · Помощь с VPN");
+  expect(screen.getByRole("status").textContent).to.equal("Обращение отправлено.");
+  expect(writes).to.equal(1);
+  expect(reads).to.equal(3);
+});
+
+for (const [locale, title, subject, message, send, pending, confirmed] of [
+  ["en", "New support request", "Subject", "Message", "Send", "Sending support request…", "Support request sent."],
+  ["uk", "Нове звернення", "Тема", "Повідомлення", "Надіслати", "Надсилаємо звернення…", "Звернення надіслано."],
+]) {
+  it("announces a pending support request and prevents another submission in " + locale, async () => {
+    localStorage.setItem("rw_lang", locale);
+    let resolve!: () => void;
+    const pendingReply = new Promise<void>(done => { resolve = done; });
+    let requests = 0;
+    async function request(path: string, options?: RequestInit) {
+      if (path !== "/api/me/support/tickets") return {tickets: [], nps: false};
+      if (options?.method !== "POST") return [];
+      requests++;
+      await pendingReply;
+      return {id: 42, status: "open"};
+    }
+    try {
+      render(<LangProvider><Workspace {...base} kind="support" request={request}/></LangProvider>);
+      await screen.findByText(title);
+      fireEvent.change(screen.getByLabelText(subject), {target: {value: "VPN"}});
+      fireEvent.change(screen.getByLabelText(message), {target: {value: "Test message"}});
+      const button = screen.getByRole("button", {name: send}) as HTMLButtonElement;
+      fireEvent.click(button);
+      fireEvent.submit(button.closest("form")!);
+      expect(screen.getByRole("status").textContent).to.equal(pending);
+      expect(button.disabled).to.equal(true);
+      expect(button.getAttribute("aria-busy")).to.equal("true");
+      expect(requests).to.equal(1);
+      resolve();
+      await screen.findByText(confirmed);
+      await waitFor(() => expect(button.disabled).to.equal(false));
+      expect(requests).to.equal(1);
+    } finally {
+      resolve();
+      localStorage.removeItem("rw_lang");
+    }
+  });
 }

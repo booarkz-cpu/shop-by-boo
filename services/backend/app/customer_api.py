@@ -132,15 +132,34 @@ async def wallet_topup(payload:dict, request:shop.Request, db:shop.AsyncSession=
 async def wallet_spend(payload:dict, request:shop.Request, db:shop.AsyncSession=shop.Depends(shop.get_db)):
     if await shop.maintenance_enabled(db): raise shop.HTTPException(503,"Service is in maintenance mode")
     user=await shop.user_from_token(request,db)
-    return await spend_from_wallet(db,user,payload,request.headers.get("Idempotency-Key"))
+    return await spend_from_wallet(db, user, payload, request.headers.get("Idempotency-Key"), request=request)
 
 
-async def spend_from_wallet(db:shop.AsyncSession,user:shop.User,payload:dict,idem:str|None):
+class CartPriceChanged(shop.HTTPException):
+    def __init__(self, amount: shop.Decimal):
+        self.amount = amount
+        super().__init__(409, {"code": "cart_price_changed", "amount": str(amount),
+                              "message": "Цена покупки изменилась. Подтвердите её заново."})
+
+
+async def spend_from_wallet(
+    db: shop.AsyncSession, user: shop.User, payload: dict, idem: str | None, *,
+    request: shop.Request | None = None, max_amount: shop.Decimal | None = None,
+    expected_amount: shop.Decimal | None = None, cart_revision: str | None = None,
+):
     """A purchase paid from the wallet; also used by the smart cart and daily plans (the same checks and ledger)."""
     from .platform_api import reject_restricted
     reject_restricted(user)
     from .app_config import require_consent
+    from .smart_cart import CART_CHANGED, CART_PAYMENT_PREFIX, wallet_cart_receipt
     await require_consent(db,user)
+
+    async def cart_receipt(existing):
+        receipt = await wallet_cart_receipt(db, existing, cart_revision, expected_amount)
+        if receipt is None:
+            raise shop.HTTPException(409, CART_CHANGED)
+        return receipt
+
     constructor_requested=payload.get("constructor_id") not in (None, "", 0, "0")
     constructor_quote=None
     quote_error=None
@@ -158,8 +177,11 @@ async def spend_from_wallet(db:shop.AsyncSession,user:shop.User,payload:dict,ide
         except (TypeError, ValueError):
             raise shop.HTTPException(400,"Invalid plan_id")
     if not idem or len(idem)>128: raise shop.HTTPException(400,"Idempotency-Key is required")
+    verify_cart_receipt = cart_revision is not None and (expected_amount is not None or idem.startswith(CART_PAYMENT_PREFIX))
     existing=(await db.execute(shop.select(shop.Payment).where(shop.Payment.user_id==user.id,shop.Payment.idempotency_key==idem))).scalar_one_or_none()
     if existing:
+        if verify_cart_receipt:
+            return await cart_receipt(existing)
         shop.check_retry(existing,payload)
         from .partners import check_retry as check_partner_retry
         check_partner_retry(existing,payload)
@@ -190,7 +212,12 @@ async def spend_from_wallet(db:shop.AsyncSession,user:shop.User,payload:dict,ide
         snap_devices=int(constructor_quote["devices"])
         snap_profile=constructor_quote["profile_id"]
     else:
-        base_amount=shop.Decimal(str(plan.price))
+        from .regional_pricing import for_request, price_for
+
+        region = None
+        if request is not None:
+            region, _ = await for_request(request, db)
+        base_amount = price_for(region, plan.id, plan.price)
         snap_days=plan.duration_days
         snap_traffic=plan.traffic_limit_gb
         snap_devices=plan.device_limit
@@ -206,12 +233,18 @@ async def spend_from_wallet(db:shop.AsyncSession,user:shop.User,payload:dict,ide
     final_amount=shop._money(base_amount-discount_amount)
     bonus_days=int(shop.Decimal(str(promo.value))) if promo is not None and promo.kind=="days" else (int(shop.Decimal(str(promotion.value))) if promotion is not None and promotion.kind=="days" else 0)
     if final_amount <= 0: raise shop.HTTPException(400,"Amount must be positive")
+    if expected_amount is not None and final_amount != expected_amount:
+        raise CartPriceChanged(final_amount)
+    if max_amount is not None and final_amount > max_amount:
+        raise CartPriceChanged(final_amount)
     lock,token=await shop._acquire_user_fulfillment_lock(user.id,ttl=900)
     try:
         user=(await db.execute(shop.select(shop.User).where(shop.User.id==user.id).execution_options(populate_existing=True).with_for_update())).scalar_one()
         reject_restricted(user)
         existing=(await db.execute(shop.select(shop.Payment).where(shop.Payment.user_id==user.id,shop.Payment.idempotency_key==idem).with_for_update())).scalar_one_or_none()
         if existing:
+            if verify_cart_receipt:
+                return await cart_receipt(existing)
             shop.check_retry(existing,payload)
             from .partners import check_retry as check_partner_retry
             check_partner_retry(existing,payload)
@@ -231,7 +264,10 @@ async def spend_from_wallet(db:shop.AsyncSession,user:shop.User,payload:dict,ide
         user.wallet_balance=shop._money(balance-final_amount)
         db.add(row); await db.flush()
         if reservation:reservation.payment_id=row.id
-        await shop.record_financial_event(db,operation_key=f"wallet-spend:{row.id}",user_id=user.id,payment_id=row.id,kind="wallet_spend",direction="debit",amount=final_amount,currency=row.currency,metadata={"plan_id":plan.id})
+        metadata = {"plan_id": plan.id}
+        if cart_revision is not None:
+            metadata["cart_revision"] = cart_revision
+        await shop.record_financial_event(db,operation_key=f"wallet-spend:{row.id}",user_id=user.id,payment_id=row.id,kind="wallet_spend",direction="debit",amount=final_amount,currency=row.currency,metadata=metadata)
         await db.commit()
         try:
             await shop.fulfill(row.id, db, existing_user_lock_token=token)
