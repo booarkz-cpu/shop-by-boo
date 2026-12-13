@@ -219,6 +219,25 @@ function AppsNotice({apps, lang}: {apps: any[]; lang: string}) {
   );
 }
 
+type PaymentTarget = {accountId: number; id: number};
+const paymentTargetKey = "corgi_payment_history_target";
+
+function readPaymentTarget(): PaymentTarget | null {
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(paymentTargetKey) ?? "null");
+    if (Number.isSafeInteger(saved?.accountId) && saved.accountId > 0 &&
+        Number.isSafeInteger(saved.id) && saved.id > 0) return {accountId: saved.accountId, id: saved.id};
+  } catch { /* storage may be unavailable in an embedded webview */ }
+  return null;
+}
+
+function persistPaymentTarget(target: PaymentTarget | null) {
+  try {
+    if (target) window.sessionStorage.setItem(paymentTargetKey, JSON.stringify(target));
+    else window.sessionStorage.removeItem(paymentTargetKey);
+  } catch { /* in-memory navigation still works */ }
+}
+
 function App() {
   const {day: formatDate} = useServerDates();
   const {lang, setLang} = useLang();
@@ -262,6 +281,7 @@ function App() {
   }, [config.version, config.navigation, publicMenu]);
   const [tab, setTab] = useState(accountFlow?"overview":location.hash.slice(1)||"overview");
   const [dash, setDash] = useState<any>();
+  const [paymentTarget, setPaymentTarget] = useState(readPaymentTarget);
   const [cartVersion, setCartVersion] = useState(0);
   const [profiles,setProfiles]=useState<any[]>([]);
   const [profileTarget,setProfileTarget]=useState("current");
@@ -667,6 +687,8 @@ function App() {
   }
 
   async function logout() {
+    persistPaymentTarget(null);
+    setPaymentTarget(null);
     try {
       await req("/api/auth/logout", {method: "POST", body: "{}"});
     } catch {}
@@ -682,12 +704,17 @@ function App() {
   const subUrl = connection?.subscription_url || sub?.subscription_url || "";
   const known = menu.find((m) => m.slug === tab);
   const activeItem = known || menu[0];
-  const [paymentTarget, setPaymentTarget] = useState<{accountId: number; id: number} | null>(null);
-  const paymentId = activeItem?.kind === "payments" && paymentTarget && paymentTarget.accountId === dash?.user?.id
+  const accountId = authed ? dash?.user?.id : undefined;
+  const paymentsOpen = known?.kind === "payments";
+  const paymentId = paymentsOpen && paymentTarget && paymentTarget.accountId === accountId
     ? paymentTarget.id : undefined;
   useEffect(() => {
-    if (!paymentId) setPaymentTarget(null);
-  }, [paymentId, dash?.user?.id]);
+    if (!paymentTarget || !Number.isSafeInteger(accountId)) return;
+    if (paymentTarget.accountId !== accountId || (!paymentsOpen && configStatus !== "loading")) {
+      persistPaymentTarget(null);
+      setPaymentTarget(null);
+    }
+  }, [accountId, configStatus, paymentTarget, paymentsOpen]);
   const reportedScreen = useRef("");
   useEffect(() => {
     const screen = activeItem?.kind || "";
@@ -946,7 +973,9 @@ function App() {
                 : <>
                 {Number.isSafeInteger(dash?.user?.id) && <CartPriceReview key={dash.user.id} accountId={dash.user.id} cartVersion={cartVersion}
                   onOpenPayment={menu.some(item => item.kind === "payments") ? id => {
-                    setPaymentTarget({accountId: dash.user.id, id});
+                    const target = {accountId: dash.user.id, id};
+                    persistPaymentTarget(target);
+                    setPaymentTarget(target);
                     goKind("payments");
                   } : undefined}
                   request={req} balance={String(dash.user.wallet_balance ?? "0.00")} onPurchased={() => void loadSession().catch(() => {})}/>}

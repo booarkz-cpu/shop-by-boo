@@ -747,11 +747,12 @@ test('saved cart reviews the updated amount before paying from the balance', asy
   ]);
 });
 
-test('saved cart recovers a paid receipt after reload without another confirmation', async ({page}) => {
+test('saved cart restores its older payment in history only for the same account', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   const revision = '2030-01-01T10:00:00.123456';
   const amount = '150.00';
   let confirmations = 0;
+  const historyTargets: (string | null)[] = [];
   const lookups: Record<string, string>[] = [];
   await page.route('**/api/me/cart', route => route.fulfill({json: {
     cart: confirmations ? null : {amount: '100.00', price_review: {amount, revision, currency: 'RUB'}},
@@ -761,8 +762,10 @@ test('saved cart recovers a paid receipt after reload without another confirmati
     return route.abort('failed');
   });
   await page.route('**/api/me/billing-center*', route => {
+    const target = new URL(route.request().url()).searchParams.get('payment_id');
+    historyTargets.push(target);
     const ids = Array.from({length: 50}, (_, i) => 92 - i);
-    if (new URL(route.request().url()).searchParams.get('payment_id') === '42') ids.push(42);
+    if (target === '42') ids.push(42);
     return route.fulfill({json: {
       payments: ids.map(id => ({id, amount, currency: 'RUB', status: 'paid', fulfillment_status: 'completed'})),
       imported_payments: [{id: 42, description: 'Старая операция'}],
@@ -789,6 +792,29 @@ test('saved cart recovers a paid receipt after reload without another confirmati
   await expect(target).toContainText('Выдан');
   await expect(page.locator('tr[aria-current="true"]')).toHaveCount(1);
   await expect(cart).toHaveCount(0);
+
+  historyTargets.length = 0;
+  await page.reload();
+  await expect(target).toBeFocused();
+  await expect(target).toHaveAttribute('aria-current', 'true');
+  expect(historyTargets).toContain('42');
+
+  // Model another authenticated account in the same tab, without carrying over the original selection.
+  let accountId = user.id + 1;
+  await page.route('**/api/me/dashboard', async route => {
+    const response = await route.fetch();
+    const dashboard = await response.json();
+    await route.fulfill({response, json: {...dashboard, user: {...dashboard.user, id: accountId}}});
+  });
+  for (const id of [user.id + 1, user.id]) {
+    accountId = id;
+    historyTargets.length = 0;
+    await page.reload();
+    await expect(page.getByRole('heading', {name: 'История платежей'})).toBeVisible();
+    await expect(target).toHaveCount(0);
+    await expect(page.locator('tr[aria-current="true"]')).toHaveCount(0);
+    expect(historyTargets).toEqual([null]);
+  }
   expect(confirmations).toBe(1);
   expect(lookups).toEqual([{revision, amount, account_id: String(user.id)}]);
 });
