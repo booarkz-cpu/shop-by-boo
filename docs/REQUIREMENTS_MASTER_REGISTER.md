@@ -1646,8 +1646,8 @@
 ### REQ-SHOP-0009 — `PARTIAL`
 
 - Источник: Часть I → User Cabinet Telegram → Features (строка 694). Продукт: Магазин.
-- Доказательство: `services/backend/app/customer_api.py`; `services/backend/app/account_sync.py`; `tests/test_account_sync.py`; `tests/test_multiple_subscriptions.py`; `tests/test_subscription_portal.py`.
-- Примечание: Кабинет даёт вход, профиль, устройства, покупку, продление, подписку, QR, поддержку, уведомления и историю платежей. Построчной сверки каждого пункта с экраном не было.
+- Доказательство: `services/backend/app/customer_api.py`; `services/backend/app/account_sync.py`; `tests/test_account_sync.py`; `tests/test_multiple_subscriptions.py`; `tests/test_subscription_portal.py`; `services/backend/app/smart_cart.py`; `tests/test_reconciliation.py`; `apps/user-cabinet/src/insights.tsx`; `apps/user-cabinet/src/workspace.tsx`; `apps/user-cabinet/src/cabinet-texts.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`.
+- Примечание: Кабинет даёт вход, профиль, устройства, покупку, продление, подписку, QR, поддержку, уведомления и историю платежей. На стенде SQLite и PostgreSQL проверены сохранённая цена и восстановление результата списания. В Chromium на тестовых ответах проверены раздельные статусы оплаты и выдачи VPN, переход к точной строке истории после перезагрузки и отсутствие повторной оплаты. Ещё нужны сверка всех экранов и сквозное подтверждение выдачи доступа через действующие интеграции.
 
 > Регистрация; вход; профиль; устройства; покупка; продление; подписка; срок; тариф; трафик; конфигурация; QR; инструкции; поддержка; уведомления; история платежей.
 
