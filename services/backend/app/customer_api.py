@@ -102,7 +102,8 @@ async def unlink_primary_vk(
     request: shop.Request,
     db: shop.AsyncSession = shop.Depends(shop.get_db),
 ):
-    return await _unlink_primary("vk", payload, request, db)
+    user = await shop.user_from_token(request, db)
+    return await _unlink_primary("vk", payload, user, db)
 
 
 @shop.app.post("/api/me/security/login-methods/yandex/unlink")
@@ -111,7 +112,8 @@ async def unlink_primary_yandex(
     request: shop.Request,
     db: shop.AsyncSession = shop.Depends(shop.get_db),
 ):
-    return await _unlink_primary("yandex", payload, request, db)
+    user = await shop.user_from_token(request, db)
+    return await _unlink_primary("yandex", payload, user, db)
 
 
 @shop.app.post("/api/me/security/login-methods/telegram/unlink")
@@ -120,14 +122,14 @@ async def unlink_primary_telegram(
     request: shop.Request,
     db: shop.AsyncSession = shop.Depends(shop.get_db),
 ):
-    return await _unlink_primary("telegram", payload, request, db)
+    user = await shop.user_from_token(request, db)
+    return await _unlink_primary("telegram", payload, user, db)
 
 
 async def _unlink_primary(
-    provider: UnlinkProvider, payload: PrimaryLoginUnlinkIn, request: shop.Request, db: shop.AsyncSession,
+    provider: UnlinkProvider, payload: PrimaryLoginUnlinkIn, user: shop.User, db: shop.AsyncSession,
 ):
     column, label = UNLINK_PROVIDERS[provider]
-    user = await shop.user_from_token(request, db)
     subject = getattr(user, column.key)
     if not _has_verified_email_login(user):
         raise shop.HTTPException(409, f"Verify an email address and set a password before unlinking {label}")
