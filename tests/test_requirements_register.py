@@ -227,7 +227,11 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert {'docs/REPOSITORY_AUDIT.md', 'docs/MIGRATION_MAPPING.md', 'docs/OWNER_DECISIONS.md'} <= set(
         status['REQ-GOV-0018']['evidence']
     )
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 282
+    assert status['REQ-SHOP-0012']['status'] == 'PASS'
+    assert 'REQ-SHOP-0012' in journal
+    assert {'tests/test_account_merge.py', 'tests/test_account_sync.py', 'tests/test_push.py',
+            'apps/lucy-admin/web/e2e/cabinet-design.spec.ts'} <= set(status['REQ-SHOP-0012']['evidence'])
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 283
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():
