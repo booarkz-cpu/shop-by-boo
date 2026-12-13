@@ -12,6 +12,7 @@ import sys
 import time
 from collections import Counter
 from datetime import datetime, timezone
+from itertools import zip_longest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -120,22 +121,14 @@ def render_acceptance_inventory(requirements: list[dict]) -> str:
 def validate_acceptance_inventory(root: Path, requirements: list[dict]) -> None:
     """Reject missing, duplicated or stale acceptance inventory rows."""
     path = root / "docs/AUTONOMOUS_ACCEPTANCE_CHECKLIST.md"
-    rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.startswith("| REQ-"):
-            continue
-        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line)[1:-1]]
-        if len(cells) != 11:
-            raise ValueError("Malformed acceptance inventory row: " + cells[0])
-        rows.append(cells)
-    if [row[0] for row in rows] != [item["id"] for item in requirements]:
-        raise ValueError("Acceptance inventory identities or order differ from canonical requirements")
-    for row, item in zip(rows, requirements, strict=True):
-        if row[1] != escape(item["source"]["text"]) or row[2] != escape(item["source"]["path"]):
-            raise ValueError("Stale acceptance inventory source wording or section: " + item["id"])
-        evidence = "; ".join(item["declared_evidence"]) or "—"
-        if row[5] != item["declared_status"] or row[6] != escape(evidence):
-            raise ValueError("Stale acceptance inventory status or evidence: " + item["id"])
+    expected = render_acceptance_inventory(requirements).splitlines()
+    actual = path.read_text(encoding="utf-8").splitlines()
+    for number, (canonical, saved) in enumerate(zip_longest(expected, actual), start=1):
+        if canonical != saved:
+            raise ValueError(
+                f"Stale acceptance inventory at line {number}. "
+                "Regenerate with python scripts/audit/run_full_audit.py --write-acceptance-inventory"
+            )
 
 
 def collect(root: Path, *, validate_inventory: bool = True) -> tuple[list[dict], dict]:
