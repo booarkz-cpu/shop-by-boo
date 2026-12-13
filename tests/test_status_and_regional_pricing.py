@@ -213,3 +213,40 @@ async def test_wallet_uses_catalog_region_and_keeps_original_debit_on_retry(data
         ("wallet_spend", "debit", Decimal("72.00")),
     ]
     fulfill.assert_awaited_once()
+
+@pytest.mark.asyncio
+async def test_parallel_wallet_retries_create_one_regional_debit(database, monkeypatch):
+    from app.customer_api import wallet_spend
+    from app.node_health import _save
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    db = database
+    if db.bind.dialect.name != "postgresql":
+        pytest.skip("Requires PostgreSQL row locking")
+    await _save(db, rp.CONFIG_KEY, CFG)
+    await db.commit()
+    pricing = asyncio.Barrier(2)
+
+    async def resolve_country(request, session):
+        await pricing.wait()
+        return "KZ"
+
+    fulfill = AsyncMock()
+    monkeypatch.setattr(rp, "country_of", resolve_country)
+    monkeypatch.setattr(shop, "fulfill", fulfill)
+
+    async def buy():
+        request = Request({
+            "type": "http", "method": "POST", "path": "/api/me/wallet/spend",
+            "headers": [(b"idempotency-key", b"wallet-region-parallel")], "client": ("203.0.113.9", 1),
+        })
+        async with AsyncSession(db.bind, expire_on_commit=False) as session:
+            return await wallet_spend({"plan_id": 1}, request, session)
+
+    first, second = await asyncio.wait_for(asyncio.gather(buy(), buy()), timeout=20)
+    assert first["payment_id"] == second["payment_id"]
+    assert (await db.get(User, 1, populate_existing=True)).wallet_balance == Decimal("920.00")
+    assert (await db.scalars(select(Payment.id))).all() == [first["payment_id"]]
+    ledger = (await db.scalars(select(FinancialLedger))).all()
+    assert [(row.payment_id, row.amount) for row in ledger] == [(first["payment_id"], Decimal("80.00"))]
+    fulfill.assert_awaited_once()
