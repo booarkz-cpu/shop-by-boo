@@ -701,3 +701,57 @@ async def test_billing_center_can_include_an_older_receipt_for_its_owner_only(en
             assert [row["id"] for row in response.json()["payments"]] == expected
         for invalid in ("0", "-1", "2147483648", "invalid"):
             assert (await client.get("/billing", params={"payment_id": invalid})).status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_history_pdf_is_available_only_for_a_confirmed_payment_of_the_owner(env):
+    from app.payment_platform_api import payment_invoice
+
+    db = env.db
+    for i, owner, status in [(1, 1, "paid"), (2, 2, "paid"), (3, 1, "pending")]:
+        db.add(Payment(id=i, user_id=owner, plan_id=1, provider="wallet", order_id=f"receipt-{i}",
+                       amount=Decimal("125.00"), status=status))
+    await db.commit()
+    for payment_id, code in [(2, 404), (3, 409), (4, 404)]:
+        with pytest.raises(HTTPException) as problem:
+            await payment_invoice(payment_id, req(), db)
+        assert problem.value.status_code == code
+    copies = [await payment_invoice(1, req(), db) for _ in range(2)]
+    invoices = (await db.scalars(select(shop.PaymentInvoice))).all()
+    assert [row.payment_id for row in invoices] == [1]
+    for response in copies:
+        assert response.media_type == "application/pdf"
+        assert response.body.startswith(b"%PDF-")
+        assert response.headers["content-disposition"] == f'attachment; filename="{invoices[0].invoice_number}.pdf"'
+
+
+@pytest.mark.asyncio
+async def test_parallel_first_invoice_downloads_return_one_invoice(env, monkeypatch):
+    from app.payment_platform_api import payment_invoice
+
+    db = env.db
+    if db.bind.dialect.name != "postgresql":
+        pytest.skip("Requires independent PostgreSQL transactions")
+    db.add(Payment(id=1, user_id=1, plan_id=1, provider="wallet", order_id="parallel-pdf",
+                   amount=Decimal("125.00"), status="paid"))
+    await db.commit()
+    barrier = asyncio.Barrier(3)
+
+    async def owner(request, session):
+        user = await session.get(User, 1)
+        await asyncio.wait_for(barrier.wait(), timeout=10)
+        return user
+
+    monkeypatch.setattr(shop, "user_from_token", owner)
+
+    async def download():
+        async with AsyncSession(db.bind, expire_on_commit=False) as session:
+            return await payment_invoice(1, req(), session)
+
+    copies = await asyncio.gather(*(download() for _ in range(3)), return_exceptions=True)
+    for result in copies:
+        if isinstance(result, BaseException):
+            raise result
+        assert result.body.startswith(b"%PDF-")
+    assert len({result.headers["content-disposition"] for result in copies}) == 1
+    assert len((await db.scalars(select(shop.PaymentInvoice))).all()) == 1
