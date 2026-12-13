@@ -1,5 +1,7 @@
-> Актуальный дистрибутив: `v28.54.0`; runtime/API: `21.5.1`. Точные границы готовности указаны в текущей матрице покрытия.
+# 1. Какую версию устанавливать
 
-# Пошаговая инструкция — v21.5.1
+Откройте [страницу опубликованного выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/latest). Для сервера нужен дистрибутив магазина. У мобильных пакетов и API своя нумерация.
 
-[Текущий подробный регламент](../WORKSPACE_ARCHITECTURE.md), [все руководства](../../DOCUMENTATION.md), [рефералы](../REFERRALS_CURRENT.md), [backup](../BACKUP_CURRENT.md). Миграция магазина `0088_filter_and_regions`, Support Pro `0008`. Production-платежи закрыты до полного application E2E.
+В скачанном дистрибутиве найдите `release-manifest.template.json`. Запишите тег из `distribution_tag`, версию API из `version` и ревизии баз из `migration_head` и `support_migration_head`. Сравнивайте их с установкой той же версии. В ветке разработки уже может быть следующая миграция.
+
+[Как связаны службы](../WORKSPACE_ARCHITECTURE.md) · [Далее — локальная проверка](02-local-test.md)

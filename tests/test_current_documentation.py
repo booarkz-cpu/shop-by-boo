@@ -393,3 +393,46 @@ def test_mobile_installation_guide_uses_current_downloads_and_source_projects():
     architecture_links = set(re.findall(r'\]\(([^)\s]+)\)', architecture))
     project_links = {'../../apps/vpn-shop', '../../apps/vpn-client/android', '../../apps/lucy-admin'}
     assert project_links <= links and project_links <= architecture_links
+
+
+def test_operator_walkthrough_separates_local_checkout_from_live_payments():
+    steps = ROOT / "docs/ru/steps"
+    index = (steps / "README.md").read_text()
+    pages = sorted(steps.glob("[0-9][0-9]-*.md"))
+    assert len(pages) == 5
+    for page in pages:
+        assert f"]({page.name})" in index
+        text = page.read_text()
+        assert "Production-платежи закрыты до" not in text
+        assert not re.search(r"v\d+\.\d+\.\d+|\b00\d\d_", text), page.name
+    local, payments = pages[1].read_text(), pages[3].read_text()
+    assert "PAYMENTS_SANDBOX=true" in local and "bash scripts/test-up.sh" in local
+    assert "PAYMENTS_SANDBOX must be true" in (ROOT / "scripts/test-up.sh").read_text()
+    assert "Остановить" in payments and "STAGING_E2E_V2_IMPLEMENTATION.md" in payments
+    assert "../../wiki/ru/Payments.md" in payments
+
+
+@pytest.mark.parametrize("name", ["DEPLOYMENT_CURRENT", "WORKSPACE_PAYMENTS", "FINAL_RELEASE_READINESS"])
+def test_payment_instructions_do_not_promise_automatic_blocking(name):
+    guide = (ROOT / f"docs/ru/{name}.md").read_text()
+    assert "приём настоящих платежей пока закрыт" not in guide
+    assert "требуемую проверку допуска реальных платежей" not in guide
+    assert "PAYMENTS_SANDBOX=true" in guide
+    assert "STAGING_E2E_V2_IMPLEMENTATION.md" in guide
+
+
+def test_source_guide_manifest_matches_both_migration_heads():
+    index = json.loads((ROOT / "docs/current-guides.json").read_text())
+    manifest = json.loads((ROOT / "release-manifest.template.json").read_text())
+    for key in ("version", "migration_head", "support_migration_head"):
+        assert index[key] == manifest[key]
+
+
+def test_operator_guides_do_not_advertise_obsolete_distribution_headers():
+    root = ROOT / "docs/ru"
+    documents = [*root.glob("*.md"), *(root / "steps").glob("*.md")]
+    for page in documents:
+        text = page.read_text()
+        assert not text.startswith("> Актуальный дистрибутив: `v"), page
+        assert "Используйте текущие три агента" not in text, page
+    assert "release-manifest.template.json" in (root / "steps/01-project.md").read_text()

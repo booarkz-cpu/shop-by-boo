@@ -4,7 +4,7 @@
 
 Подготовка [v29.4.0](RELEASE_V29_4_0.md) продолжается. Команды установки привязаны к опубликованному v29.3.0.
 
-Для новой установки используйте отдельный Ubuntu 24.04 / Debian 12 сервер. Стабильный канал содержит проверенное ядро; приём настоящих платежей пока закрыт. [Границы готовности](FINAL_RELEASE_READINESS.md).
+Для новой установки используйте отдельный Ubuntu 24.04 / Debian 12 сервер. Приём платежей по умолчанию разрешён. До подключения рабочей кассы проверьте [настройки приёма платежей](steps/04-payments.md). [Границы готовности](FINAL_RELEASE_READINESS.md).
 
 ## Подготовка
 
@@ -54,6 +54,8 @@ sudo docker compose exec -T support_db psql -U support -d support -Atc 'SELECT v
 Проверьте HTTPS всех доменов, `/health/ready`, вход, worker, кабинет и Support Pro. Health не подтверждает внешние платежи, SMTP или VPN. Реальные платежи не включайте вручную в AppSetting; [порядок E2E](STAGING_E2E_V2_IMPLEMENTATION.md).
 
 ## Тест без внешних сервисов
+
+Используйте отдельный каталог без рабочих ключей. В файле `.env.test` должны быть заданы `APP_ENV=development` и `PAYMENTS_SANDBOX=true`.
 
 ```bash
 bash scripts/test-up.sh
