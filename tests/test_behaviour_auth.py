@@ -21,6 +21,7 @@ from starlette.requests import Request
 from app import main as shop  # first: main imports the moved sections at its end
 from app import admin_auth_api, auth_api, runtime_security, totp
 from app.config import settings
+from app.customer_api import PrimaryLoginUnlinkIn, security_center, unlink_primary_telegram
 from app.models import AdminSession, AdminUser, AuthExchangeCode, Base, User, UserSession
 from app.security import encrypt_secret, hash_password
 
@@ -110,6 +111,46 @@ async def test_telegram_sign_in_creates_one_account_and_a_registered_session(db)
     assert len(users) == 1, "the second sign-in reuses the account"
     sessions = (await db.execute(select(UserSession))).scalars().all()
     assert len(sessions) == 2 and all(len(s.jti_hash) == 64 for s in sessions), "only a hash of the session id is stored"
+
+
+@pytest.mark.asyncio
+async def test_unlink_primary_telegram_preserves_account_and_verified_email_access(db):
+    from app import cabinet_api
+
+    account = User(telegram_id=777, email="owner@example.test", email_password_hash=hash_password("current-password"))
+    db.add(account)
+    await db.commit()
+    account_id = account.id
+    token = await auth_api.create_user_session(db, account, request())
+    settings_request = request("/api/me/security/login-methods/telegram/unlink", token=token)
+    no_fallback = (await security_center(settings_request, db))["login_methods"]["telegram"]
+    assert no_fallback == {"primary_linked": True, "merged_links": 0}
+    with pytest.raises(HTTPException) as unavailable:
+        await unlink_primary_telegram(
+            PrimaryLoginUnlinkIn(revision="a" * 64, password="current-password"), settings_request, db,
+        )
+    assert unavailable.value.status_code == 409
+
+    account.email_verified_at = datetime.utcnow()
+    await db.commit()
+    revision = (await security_center(settings_request, db))["login_methods"]["telegram"]["unlink_revision"]
+    payload = PrimaryLoginUnlinkIn(revision=revision, password="current-password")
+    assert await unlink_primary_telegram(payload, settings_request, db) == {"ok": True}
+    with pytest.raises(HTTPException) as removed:
+        await unlink_primary_telegram(payload, settings_request, db)
+    assert removed.value.status_code == 409
+    assert (await auth_api.user_from_token(settings_request, db)).id == account_id
+
+    telegram = await auth_api.telegram_auth(
+        {"initData": init_data({"id": 777})}, request(), Response(), db,
+    )
+    assert telegram["id"] != account_id
+    email = await cabinet_api.auth_login(
+        cabinet_api.EmailAuthIn(email="owner@example.test", password="current-password"),
+        request("/api/auth/login"), Response(), db,
+    )
+    assert email["id"] == account_id
+    assert (await db.get(User, account_id)).telegram_id is None
 
 
 @pytest.mark.asyncio

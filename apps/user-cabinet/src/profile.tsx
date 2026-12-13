@@ -21,7 +21,7 @@ const PROVIDERS: [keyof Profile["providers"], string][] = [
 ];
 
 /** Display name and linked sign-in methods of the customer account. */
-export function ProfileCard({request, onSaved}: {request: RequestFn; onSaved: () => void}) {
+export function ProfileCard({request, onSaved, loginRevision = 0}: {loginRevision?: number; request: RequestFn; onSaved: () => void}) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [name, setName] = useState("");
   const [editing, setEditing] = useState(false);
@@ -35,13 +35,12 @@ export function ProfileCard({request, onSaved}: {request: RequestFn; onSaved: ()
       .then((value: Profile) => {
         if (!live) return;
         setProfile(value);
-        setName(value.username || "");
       })
       .catch((e: any) => live && setError(e.message));
     return () => {
       live = false;
     };
-  }, [request]);
+  }, [request, loginRevision]);
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -85,7 +84,7 @@ export function ProfileCard({request, onSaved}: {request: RequestFn; onSaved: ()
           </span>
         </div>
         {!editing && (
-          <button type="button" className="btn-ghost" onClick={() => setEditing(true)}>
+          <button type="button" className="btn-ghost" onClick={() => { setName(profile.username || ""); setEditing(true); }}>
             <Pencil aria-hidden="true" />
             Изменить имя
           </button>

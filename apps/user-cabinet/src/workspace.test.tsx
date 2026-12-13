@@ -5,6 +5,7 @@ import {fn, restoreAllMocks} from "@vitest/spy";
 import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {LangProvider} from "./i18n";
 import {FeedbackPrompt} from "./feedback";
+import {ProfileCard} from "./profile";
 import {Workspace} from "./workspace";
 afterEach(()=>{cleanup();restoreAllMocks()});
 const base={reload:async()=>{},plans:[{id:3,name:"Месяц",price:100}],provider:"yookassa",providers:["yookassa","rollypay","platega"],currency:"RUB",api:""};
@@ -59,51 +60,115 @@ it("hides stale login links on a failed refresh and recovers using the existing 
   expect(fetches).to.equal(3);
 });
 
-it("confirms primary VK unlink with the freshly entered password and keeps the merged alias", async () => {
-  const revision = "a".repeat(64);
-  let settle!: () => void;
-  const pending = new Promise<void>(resolve => { settle = resolve; });
-  let unlinked = false;
-  const request = fn(async (path: string, options?: RequestInit) => {
-    if (options?.method === "POST") {
-      expect(path).to.equal("/api/me/security/login-methods/vk/unlink");
-      expect(JSON.parse(String(options.body))).to.deep.equal({revision, password:"current-password"});
-      await pending;
-      unlinked = true;
-      return {ok:true};
+for (const [provider, label, name] of [
+  ["vk", "VK", "VK"], ["yandex", "Яндекс", "Яндекса"], ["telegram", "Telegram", "Telegram"],
+] as const) {
+  it(`confirms primary ${provider} unlink with the freshly entered password and keeps the merged alias`, async () => {
+    const revision = "a".repeat(64);
+    let settle!: () => void;
+    const pending = new Promise<void>(resolve => { settle = resolve; });
+    let unlinked = false;
+    const request = fn(async (path: string, options?: RequestInit) => {
+      if (options?.method === "POST") {
+        expect(path).to.equal(`/api/me/security/login-methods/${provider}/unlink`);
+        expect(JSON.parse(String(options.body))).to.deep.equal({revision, password:"current-password"});
+        await pending;
+        unlinked = true;
+        return {ok:true};
+      }
+      if (path === "/api/me/security-center") return {login_methods: {...signInLinks, vk: {primary_linked:false, merged_links:0}, [provider]: unlinked
+        ? {primary_linked:false, merged_links:2}
+        : {primary_linked:true, merged_links:2, unlink_revision:revision}}};
+      return [];
+    });
+    render(<Workspace {...base} kind="security" request={request}/>);
+    const section = within(await screen.findByRole("region", {name:"Способы входа"}));
+    const trigger = section.getByRole("button", {name:`Отключить основную привязку ${name}`});
+    fireEvent.click(trigger);
+    expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).to.have.lengthOf(0);
+    const password = section.getByLabelText("Текущий пароль");
+    expect(document.activeElement).to.equal(password);
+    if (provider === "telegram") {
+      const guidance = section.getByText("После отключения входите в этот аккаунт по подтверждённой почте и паролю.");
+      expect(password.getAttribute("aria-describedby")).to.equal(guidance.id);
     }
-    if (path === "/api/me/security-center") return {login_methods: {...signInLinks, vk: unlinked
-      ? {primary_linked:false, merged_links:2}
-      : {...signInLinks.vk, unlink_revision:revision}}};
-    return [];
-  });
-  render(<Workspace {...base} kind="security" request={request}/>);
-  const section = within(await screen.findByRole("region", {name:"Способы входа"}));
-  const trigger = section.getByRole("button", {name:"Отключить основную привязку VK"});
-  fireEvent.click(trigger);
-  expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).to.have.lengthOf(0);
-  const password = section.getByLabelText("Текущий пароль");
-  expect(document.activeElement).to.equal(password);
-  fireEvent.click(section.getByRole("button", {name:"Отмена"}));
-  expect(document.activeElement).to.equal(trigger);
+    fireEvent.click(section.getByRole("button", {name:"Отмена"}));
+    expect(document.activeElement).to.equal(trigger);
 
-  fireEvent.click(trigger);
-  fireEvent.change(section.getByLabelText("Текущий пароль"), {target:{value:"current-password"}});
-  const form = section.getByRole("button", {name:"Подтвердить отключение VK"}).closest("form")!;
-  try {
-    fireEvent.submit(form);
-    fireEvent.submit(form);
-    expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).to.have.lengthOf(1);
-    expect(section.getByRole("button", {name:"Отключаем VK…"}).hasAttribute("disabled")).to.equal(true);
-  } finally {
-    settle();
-  }
-  await screen.findByText("Основная привязка VK отключена.");
-  await waitFor(() => expect(section.getAllByText("Основная привязка")).to.have.lengthOf(1));
-  expect(section.getByText("Сохранено после объединения: 2")).to.exist;
-  expect(section.queryByRole("button", {name:"Отключить основную привязку VK"})).to.be.null;
-  expect(document.activeElement).to.equal(section.getByRole("heading", {name:"Способы входа"}));
-});
+    fireEvent.click(trigger);
+    fireEvent.change(section.getByLabelText("Текущий пароль"), {target:{value:"current-password"}});
+    const form = section.getByRole("button", {name:`Подтвердить отключение ${name}`}).closest("form")!;
+    try {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+      expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).to.have.lengthOf(1);
+      expect(section.getByRole("button", {name:`Отключаем ${label}…`}).hasAttribute("disabled")).to.equal(true);
+    } finally {
+      settle();
+    }
+    await screen.findByText(`Основная привязка ${name} отключена.`);
+    await waitFor(() => expect(section.getAllByText("Основная привязка")).to.have.lengthOf(1));
+    const row = section.getByText(label).closest<HTMLElement>(".workspace-record")!;
+    expect(within(row).getByText("Сохранено после объединения: 2")).to.exist;
+    expect(section.queryByRole("button", {name:`Отключить основную привязку ${name}`})).to.be.null;
+    expect(document.activeElement).to.equal(section.getByRole("heading", {name:"Способы входа"}));
+  });
+}
+
+for (const [locale, open, confirmLabel, success] of [
+  ["ru", "Отключить основную привязку Яндекса", "Подтвердить отключение Яндекса", "Основная привязка Яндекса отключена."],
+  ["en", "Unlink primary Yandex account", "Confirm Yandex unlinking", "The primary Yandex account was unlinked."],
+  ["uk", "Від’єднати основний обліковий запис Яндекса", "Підтвердити від’єднання Яндекса", "Основний обліковий запис Яндекса від’єднано."],
+] as const) {
+  it("unlinks only Yandex and refreshes the profile without losing a name edit in " + locale, async () => {
+    localStorage.setItem("rw_lang", locale);
+    const revision = "c".repeat(64);
+    let linked = true;
+    const request = fn(async (path: string, options?: RequestInit) => {
+      if (path === "/api/me/profile") return {username:"Initial", providers:{yandex:linked, vk:true}};
+      if (path === "/api/me/security-center") return {login_methods: {
+        ...signInLinks, vk:{...signInLinks.vk, unlink_revision:"a".repeat(64)},
+        yandex:{primary_linked:linked, merged_links:1, unlink_revision:revision},
+      }};
+      if (options?.method === "POST") {
+        expect(path).to.equal("/api/me/security/login-methods/yandex/unlink");
+        expect(JSON.parse(String(options.body))).to.deep.equal({revision, password:"current-password"});
+        linked = false;
+        return {ok:true};
+      }
+      return [];
+    });
+    function Security() {
+      const [version, setVersion] = React.useState(0);
+      return <LangProvider>
+        <ProfileCard request={request} loginRevision={version} onSaved={() => {}}/>
+        <Workspace {...base} kind="security" request={request} onLoginChange={() => setVersion(v => v + 1)}/>
+      </LangProvider>;
+    }
+    try {
+      render(<Security/>);
+      fireEvent.click(await screen.findByRole("button", {name:"Изменить имя"}));
+      const draft = screen.getByLabelText("Имя в кабинете") as HTMLInputElement;
+      fireEvent.change(draft, {target:{value:"Edited name"}});
+      const status = screen.getByText("Яндекс ID");
+      expect(status.getAttribute("data-on")).to.equal("true");
+      fireEvent.click(await screen.findByRole("button", {name:open}));
+      const vk = screen.getByRole("button", {name:/VK/});
+      expect(vk.hasAttribute("disabled")).to.equal(true);
+      const submit = screen.getByRole("button", {name:confirmLabel});
+      fireEvent.change(submit.closest("form")!.querySelector("input")!, {target:{value:"current-password"}});
+      fireEvent.click(submit);
+      await screen.findByText(success);
+      await waitFor(() => expect(status.hasAttribute("data-on")).to.equal(false));
+      expect(vk.hasAttribute("disabled")).to.equal(false);
+      expect(screen.queryByRole("button", {name:open})).to.be.null;
+      expect(draft.value).to.equal("Edited name");
+      expect(request.mock.calls.filter(([, options]) => options?.method === "POST")).to.have.lengthOf(1);
+    } finally {
+      localStorage.removeItem("rw_lang");
+    }
+  });
+}
 
 it("offers a fresh read without a second unlink request after a stale VK revision", async () => {
   let reads = 0;
