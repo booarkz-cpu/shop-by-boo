@@ -212,3 +212,21 @@ async def test_nightly_geo_lists_only_where_installed(database, fleet, notes, mo
     state["last_run_date"] = None
     await rw_autoupdate._save(db, rw_autoupdate.STATE_KEY, {**(await rw_autoupdate._load(db, rw_autoupdate.STATE_KEY, {})), "last_run_date": None})
     assert (await rw_autoupdate.tick(db, NIGHT)).get("geo") == [], "the newest build is already there"
+
+
+@pytest.mark.asyncio
+async def test_new_installation_needs_opt_in_even_during_update_window(database, fleet, notes, monkeypatch):
+    """ADR 0013. An available version alone cannot opt a new installation in."""
+    iid, _ = await installed(database, fleet)
+    monkeypatch.setattr(rw_plan, "IMAGES", {
+        **rw_plan.IMAGES, "panel": "remnawave/backend:3@sha256:" + "b" * 64,
+    })
+    [item] = await rw_autoupdate.installations(database)
+    assert item["id"] == iid and item["outdated"] == ["panel"]
+    assert (await rw_autoupdate.tick(database, NIGHT))["queued"] == []
+
+    await rw_autoupdate.put_auto_update(
+        rw_autoupdate.SettingsIn(enabled=True, time="04:30", installation_ids=[iid]), database, ADMIN,
+    )
+    assert len((await rw_autoupdate.tick(database, NIGHT))["queued"]) == 1
+    assert (await rw_autoupdate.tick(database, NIGHT))["queued"] == []

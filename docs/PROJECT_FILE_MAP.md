@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2916**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2921**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -822,6 +822,11 @@
 | [docs/architecture/ADR/0010-client-secrets-in-android-keystore.md](../docs/architecture/ADR/0010-client-secrets-in-android-keystore.md) | Документация |
 | [docs/architecture/ADR/0011-log-records-masked-at-creation.md](../docs/architecture/ADR/0011-log-records-masked-at-creation.md) | Документация |
 | [docs/architecture/ADR/0012-distribution-readiness-and-progress.md](../docs/architecture/ADR/0012-distribution-readiness-and-progress.md) | Документация |
+| [docs/architecture/ADR/0013-remnawave-update-opt-in.md](../docs/architecture/ADR/0013-remnawave-update-opt-in.md) | Документация |
+| [docs/architecture/ADR/0014-shop-entrypoint.md](../docs/architecture/ADR/0014-shop-entrypoint.md) | Документация |
+| [docs/architecture/ADR/0015-sandbox-payment-acceptance.md](../docs/architecture/ADR/0015-sandbox-payment-acceptance.md) | Документация |
+| [docs/architecture/ADR/0016-support-pro-routers.md](../docs/architecture/ADR/0016-support-pro-routers.md) | Документация |
+| [docs/architecture/ADR/0017-accept-interim-tree.md](../docs/architecture/ADR/0017-accept-interim-tree.md) | Документация |
 | [docs/architecture/ADR/README.md](../docs/architecture/ADR/README.md) | Документация |
 | [docs/architecture/API_CATALOG.md](../docs/architecture/API_CATALOG.md) | Документация |
 | [docs/architecture/CONTAINER_DIAGRAM.md](../docs/architecture/CONTAINER_DIAGRAM.md) | Документация |

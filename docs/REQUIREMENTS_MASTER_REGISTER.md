@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **288** — 43.8%.
+- Подтверждено (`PASS`): **289** — 44.0%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 288 | Проверено, доказательство указано |
-| `PARTIAL` | 309 | Сделано частично, остаток описан |
+| `PASS` | 289 | Проверено, доказательство указано |
+| `PARTIAL` | 308 | Сделано частично, остаток описан |
 | `FAIL` | 0 | Проверка не пройдена |
 | `NOT_IMPLEMENTED` | 12 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
@@ -47,7 +47,7 @@
 | Документация | 38 | 31 | 7 | 0 | 0 | 0 | 0 | 0 |
 | Аудит, тесты, скриншоты | 69 | 31 | 30 | 0 | 0 | 8 | 0 | 0 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 | 0 | 0 | 0 |
-| Архитектура | 20 | 14 | 6 | 0 | 0 | 0 | 0 | 0 |
+| Архитектура | 20 | 15 | 5 | 0 | 0 | 0 | 0 | 0 |
 | Производительность и стоимость | 7 | 2 | 5 | 0 | 0 | 0 | 0 | 0 |
 
 ## Правила работы и приёмка
@@ -5507,11 +5507,11 @@
 
 > - `docs/architecture/DEPLOYMENT_TOPOLOGY.md`
 
-### REQ-ARCH-0020 — `PARTIAL`
+### REQ-ARCH-0020 — `PASS`
 
 - Источник: Часть IV → 24. Продуктовая архитектура и границы доменов → 24.2. Архитектурные документы (строка 2154). Продукт: Все три.
-- Доказательство: `docs/architecture/ADR/README.md`; `docs/architecture/ADR/0000-template.md`; `docs/architecture/ADR/0001-audit-seals-in-settings.md`; `docs/architecture/ADR/0002-drift-check-is-read-only.md`; `docs/architecture/ADR/0003-pin-actions-and-scanner-by-digest.md`; `docs/architecture/ADR/0004-apps-self-update-from-github.md`; `docs/architecture/ADR/0005-runtime-images-without-packaging-tools.md`; `docs/architecture/ADR/0006-folder-layout-in-stages-with-shims.md`; `docs/architecture/ADR/0007-foreign-sources-ideas-only.md`; `docs/architecture/ADR/0008-hourly-backups-rpo-rto.md`; `docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md`; `docs/architecture/ADR/0010-client-secrets-in-android-keystore.md`; `docs/architecture/ADR/0011-log-records-masked-at-creation.md`; `tests/test_architecture_docs.py`; `docs/architecture/ADR/0012-distribution-readiness-and-progress.md`.
-- Примечание: Двенадцать записей по образцу с контекстом, вариантами, решением, последствиями, рисками, обратимостью, датой и статусом. ADR 0012 фиксирует опубликованную базу, порог уникальных PASS, сверку параллельных кандидатов и отдельную готовность дистрибутива. В тесте проверяются состав записей и указатель. Решения до ноября 2026 года, в том числе исходные ограничения автообновления Remnawave и объёма main.py, ещё не оформлены по этому образцу.
+- Доказательство: `docs/architecture/ADR/README.md`; `docs/architecture/ADR/0000-template.md`; `docs/architecture/ADR/0001-audit-seals-in-settings.md`; `docs/architecture/ADR/0002-drift-check-is-read-only.md`; `docs/architecture/ADR/0003-pin-actions-and-scanner-by-digest.md`; `docs/architecture/ADR/0004-apps-self-update-from-github.md`; `docs/architecture/ADR/0005-runtime-images-without-packaging-tools.md`; `docs/architecture/ADR/0006-folder-layout-in-stages-with-shims.md`; `docs/architecture/ADR/0007-foreign-sources-ideas-only.md`; `docs/architecture/ADR/0008-hourly-backups-rpo-rto.md`; `docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md`; `docs/architecture/ADR/0010-client-secrets-in-android-keystore.md`; `docs/architecture/ADR/0011-log-records-masked-at-creation.md`; `tests/test_architecture_docs.py`; `docs/architecture/ADR/0012-distribution-readiness-and-progress.md`; `docs/architecture/ADR/0013-remnawave-update-opt-in.md`; `docs/architecture/ADR/0014-shop-entrypoint.md`; `docs/architecture/ADR/0015-sandbox-payment-acceptance.md`; `docs/architecture/ADR/0016-support-pro-routers.md`; `docs/architecture/ADR/0017-accept-interim-tree.md`; `docs/OWNER_DECISIONS.md`; `tests/test_architecture_docs.py::test_every_decision_record_has_the_required_parts`; `tests/test_rw_autoupdate.py::test_new_installation_needs_opt_in_even_during_update_window`; `tests/test_main_split.py`; `tests/test_sandbox_without_gateways.py`; `services/support-pro/tests/test_router_registration.py`; `tests/test_release_readiness.py`.
+- Примечание: В реестре 17 архитектурных решений. Оформлены прежние ограничения автообновления Remnawave, размера точки входа и реальных платежей, а также решения о маршрутах Support Pro и приёмке состава файлов. Тест сверяет даты, статусы, порядковые номера, заголовки, шесть обязательных разделов, наличие двух вариантов и локальные ссылки. Решения со временем пересматриваются в новых записях.
 
 > Для значимых решений оформлять ADR: контекст, варианты, решение, последствия, риски, обратимость, дата и статус.
 
