@@ -8,7 +8,7 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
 from sqlalchemy import select
 
 from app import push
@@ -335,6 +335,72 @@ async def test_unregister_delete_and_test_push_are_owner_scoped(database, sessio
 
 
 @pytest.mark.asyncio
+async def test_unregister_folds_only_apns_tokens_and_preserves_other_fcm_deliveries(database, sessions, providers):
+    await sessions()
+    first = (await register(database, token=FCM_TOKEN.upper()))["device"]["id"]
+    second = (await register(database, token=FCM_TOKEN))["device"]["id"]
+    ios = (await register(database, platform="ios", token=APNS_TOKEN))["device"]["id"]
+    await notify(database)
+    assert await push.fanout(database) == 3
+
+    assert await push.unregister_device(push.TokenIn(token=FCM_TOKEN.upper()), None, database) == {
+        "ok": True, "revoked": 1,
+    }
+    active = await push.list_devices(None, database)
+    assert {row["id"] for row in active["items"]} == {second, ios}
+    deliveries = dict((await database.execute(select(PushDelivery.device_id, PushDelivery.status))).all())
+    assert deliveries == {first: "skipped", second: "queued", ios: "queued"}
+
+    assert await push.unregister_device(push.TokenIn(token=APNS_TOKEN.upper()), None, database) == {
+        "ok": True, "revoked": 1,
+    }
+    assert [row["id"] for row in (await push.list_devices(None, database))["items"]] == [second]
+
+
+@pytest.mark.asyncio
+async def test_account_push_preference_preserves_devices_and_skips_muted_history(database, sessions, providers):
+    await sessions(1)
+    owner_device = (await register(database))["device"]["id"]
+    retired_token = "retired-token-" + "x" * 24
+    retired = (await register(database, token=retired_token))["device"]["id"]
+    await push.unregister_device(push.TokenIn(token=retired_token), None, database)
+    response = Response()
+    assert (await push.get_preferences(None, response, database)).enabled is True
+    assert response.headers["Cache-Control"] == "private, no-store"
+    before_pause = await notify(database)
+    assert await push.fanout(database) == 1
+
+    await push.set_preferences(push.PushPreferences(enabled=False), None, database)
+    with pytest.raises(HTTPException) as blocked:
+        await push.test_push(None, database)
+    assert blocked.value.status_code == 409
+    muted = await notify(database)
+    assert (await push.get_preferences(None, Response(), database)).enabled is False
+    assert [row["id"] for row in (await push.list_devices(None, database))["items"]] == [owner_device]
+
+    await sessions(2)
+    await register(database, token="other-token-" + "y" * 24)
+    assert (await push.get_preferences(None, Response(), database)).enabled is True
+    other = await notify(database, user_id=2)
+    assert await push.fanout(database) == 1
+    assert await push.deliver_due(database) == {"skipped": 1, "sent": 1}
+
+    await sessions(1)
+    still_muted = await notify(database)
+    await push.set_preferences(push.PushPreferences(enabled=True), None, database)
+    fresh = await notify(database)
+    await push.set_preferences(push.PushPreferences(enabled=True), None, database)
+    assert await push.fanout(database) == 1
+    assert await push.deliver_due(database) == {"sent": 1}
+    assert [row["id"] for row in (await push.list_devices(None, database))["items"]] == [owner_device]
+    assert (await database.get(PushDevice, retired)).revoked_at is not None
+    deliveries = dict((await database.execute(select(PushDelivery.notification_id, PushDelivery.status))).all())
+    assert deliveries == {before_pause.id: "skipped", other.id: "sent", fresh.id: "sent"}
+    assert muted.push_fanout_at is not None and still_muted.push_fanout_at is not None
+    assert muted.read_at is None and still_muted.read_at is None
+
+
+@pytest.mark.asyncio
 async def test_admin_status_reports_configuration_and_counts_without_tokens(database, sessions, providers):
     await sessions()
     await register(database)
@@ -362,6 +428,33 @@ async def test_cleanup_removes_old_revoked_devices_and_deliveries(database, sess
     await push.cleanup(database, now=datetime.utcnow() + timedelta(days=31))
     assert (await database.execute(select(PushDevice))).scalars().all() == []
     assert (await database.execute(select(PushDelivery))).scalars().all() == []
+
+
+@pytest.mark.asyncio
+async def test_test_push_targets_only_the_current_installation(database, sessions, providers):
+    await sessions(1)
+    other_device = (await register(database, platform="ios", token=APNS_TOKEN))["device"]["id"]
+    await sessions(1)
+    older_device = (await register(database, token="older-device-" + "x" * 24))["device"]["id"]
+    current_device = (await register(database))["device"]["id"]
+    assert len({other_device, older_device, current_device}) == 3
+    legacy = await notify(database, kind="push.test")
+
+    assert await push.test_push(None, database) == {"queued": True}
+    assert await push.fanout(database) == 0
+    assert legacy.push_fanout_at is not None
+    assert await push.deliver_due(database) == {"sent": 1}
+    device_ids = (await database.scalars(select(PushDelivery.device_id))).all()
+    assert device_ids == [current_device]
+    sent = providers.sends("fcm.googleapis.com")
+    assert len(sent) == 1
+    assert json.loads(sent[0].content)["message"]["token"] == FCM_TOKEN
+    assert not providers.sends("api.sandbox.push.apple.com")
+
+    ordinary = await notify(database)
+    assert await push.fanout(database) == 3
+    recipients = await database.scalars(select(PushDelivery.device_id).where(PushDelivery.notification_id == ordinary.id))
+    assert set(recipients) == {other_device, older_device, current_device}
 
 
 def test_push_content_clips_whitespace_and_length():

@@ -2,7 +2,7 @@
 
 [Русский](README.md) · **English** · [Українська](README.uk.md)
 
-**[v29.3.0 interim release](docs/ru/RELEASE_V29_3_0.md)** preserves support drafts and keeps payout confirmations visible if the balance refresh fails. The register lists 274 of 657 requirements as PASS.
+**[Interim distribution v29.4.0](docs/ru/RELEASE_V29_4_0.md)** Manage push notifications across devices, reopen a receipt and check VPN activation without paying twice. A changed cart price requires confirmation. 283 of 657 requirements have passed. Shop migration `0096_account_push_preferences`.
 
 A VPN subscription shop for your Remnawave panel. Customers buy access in Telegram, on the web or in the app. Operators manage the shop with Lucy Admin.
 

@@ -104,7 +104,10 @@
 | Опубликованный v29.1.0 | `0094_store_subscriptions` | `0009` |
 | Опубликованный v29.2.0 | `0095_incident_workflow` | `0009` |
 | Опубликованный v29.3.0 | `0095_incident_workflow` | `0009` |
-| Текущая рабочая ветка main | `0095_incident_workflow` | `0009` |
+| Кандидат v29.4.0 | `0096_account_push_preferences` | `0009` |
+| Текущая рабочая ветка main | `0096_account_push_preferences` | `0009` |
+
+Перед переходом на v29.4.0 сохраните согласованные копии обеих баз. Ревизия `0096_account_push_preferences` хранит настройки push. Если пользователь отключил уведомления или в базе записано время включения, миграция остановит откат. См. [порядок восстановления v29.4.0](ru/RELEASE_V29_4_0.md).
 
 В `0009` PostgreSQL расширяет `operators.totp_secret` до `text`. Откат до `0008` останавливается
 при значении с префиксом `sp1:` или длиной больше 64 символов. На отдельной PostgreSQL
@@ -147,7 +150,7 @@
 | lucide-react в кабинете и Telegram Mini App | 1.89.0 | [Общий lockfile кабинета и Mini App](../apps/user-cabinet/package-lock.json) |
 | ruff | 0.17.3 | lint |
 | pytest | 9.2.0 | тесты |
-| alembic | 1.20.1 | head дистрибутива `0095_incident_workflow` |
+| alembic | 1.20.1 | Магазин v29.4.0 использует `0096_account_push_preferences` |
 | Gradle / Android SDK | `mobile/android-*` | сборка APK/AAB |
 | Xcode | `mobile/ios-*` | сборка IPA |
 

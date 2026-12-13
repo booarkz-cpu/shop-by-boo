@@ -2,20 +2,23 @@
 moderation, required channels, panel guard, error log, activity, smart cart, grace access, gift batches, ad conversions,
 referral contests, e-mail templates, guest purchase, daily plans, auto-replies, connection quality, churn, upsell,
 P&L, reseller orders, mobile admin cards."""
+import asyncio
 import json
 from datetime import datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import httpx
 import pytest
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
+from starlette.responses import Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app import main as shop
-from app.models import Payment, Plan, Subscription, User
+from app.models import FinancialLedger, Notification, Payment, Plan, ShopCart, Subscription, User
 from test_subscription_commerce import database  # noqa: F401
 
 ADMIN = SimpleNamespace(email="owner@corgi.test")
@@ -39,6 +42,41 @@ def env(database, monkeypatch):  # noqa: F811
     monkeypatch.setattr(shop, "notify_user_telegram", notify)
     monkeypatch.setattr(dbmod, "SessionLocal", lambda: AsyncSession(database.bind, expire_on_commit=False))
     return SimpleNamespace(db=database, sent=sent)
+
+
+@pytest.mark.asyncio
+async def test_notification_read_retry_keeps_first_read_time_and_is_scoped_to_owner(env, monkeypatch):
+    from app.notifications_status_api import my_notifications, read_notification
+
+    db = env.db
+    mine = Notification(user_id=1, title="Reply", body="A test reply", kind="support", dedupe_key="read:1")
+    other = Notification(user_id=2, title="Reply", body="Another test reply", kind="support", dedupe_key="read:2")
+    db.add_all([mine, other])
+    await db.commit()
+    mine_id, other_id = mine.id, other.id
+
+    class FirstRead(datetime):
+        @classmethod
+        def utcnow(cls):
+            return NOW
+
+    class RetryRead(datetime):
+        @classmethod
+        def utcnow(cls):
+            return NOW + timedelta(minutes=5)
+
+    assert [item["id"] for item in await my_notifications(req(), unread_only=True, db=db)] == [mine_id]
+    monkeypatch.setattr(shop, "datetime", FirstRead)
+    assert await read_notification(mine_id, req(), db) == {"ok": True}
+    monkeypatch.setattr(shop, "datetime", RetryRead)
+    async with AsyncSession(db.bind, expire_on_commit=False) as retry:
+        assert await read_notification(mine_id, req(), retry) == {"ok": True}
+        assert (await retry.get(Notification, mine_id)).read_at == NOW
+        assert await my_notifications(req(), unread_only=True, db=retry) == []
+        with pytest.raises(HTTPException) as unavailable:
+            await read_notification(other_id, req(), retry)
+        assert unavailable.value.status_code == 404
+        assert (await retry.get(Notification, other_id)).read_at is None
 
 
 # ------------------------------------------------------------------ moderation
@@ -182,21 +220,25 @@ async def test_smart_cart_buys_after_topup(env, monkeypatch):
     await db.commit()
     bought = []
 
-    async def spend(session, user, payload, key):
-        bought.append((user.id, payload, key))
+    async def spend(session, user, payload, key, *, max_amount, cart_revision):
+        assert max_amount == Decimal("100.00")
+        bought.append((user.id, payload, key, cart_revision))
         user.wallet_balance -= Decimal("100")
         return {"ok": True, "payment_id": 99}
     monkeypatch.setattr(customer_api, "spend_from_wallet", spend)
     out = await smart_cart.put_cart({"plan_id": 1, "evil": 1}, req(), db)
     assert out == {"bought": False, "topup": "60.00", "amount": "100.00"}
     assert (await smart_cart.get_cart(req(), db))["cart"]["payload"] == {"plan_id": 1}
+    revision = (await db.get(ShopCart, 1)).created_at.isoformat()
     assert await smart_cart.buy_cart(db, 1) is None  # still not enough
     owner = await db.get(User, 1)
     owner.wallet_balance = Decimal("120")
     await db.commit()
     assert (await smart_cart.buy_cart(db, 1))["payment_id"] == 99
-    assert bought[0][2].startswith("cart-1-") and (await smart_cart.get_cart(req(), db))["cart"] is None
+    assert bought == [(1, {"plan_id": 1}, f"cart-v2-1-{revision}", revision)]
+    assert (await smart_cart.get_cart(req(), db))["cart"] is None
     assert any("корзин" in text for _, text in env.sent)
+    assert all("подписка обновлена" not in text and "subscription is updated" not in text for _, text in env.sent)
 
 
 @pytest.mark.asyncio
@@ -481,3 +523,297 @@ async def test_postback_addresses_must_be_public(env):
             await ap.put_postbacks(ap.PostbacksIn(enabled=True, urls={"purchase": url}), env.db, ADMIN)
         assert refused.value.status_code == 400 and "публичный" in refused.value.detail
 
+@pytest.mark.asyncio
+async def test_smart_cart_waits_when_current_price_exceeds_saved_amount(env, monkeypatch):
+    from app import smart_cart
+
+    db = env.db
+    owner = await db.get(User, 1)
+    plan = await db.get(Plan, 1)
+    owner.wallet_balance = Decimal("40.00")
+    await db.commit()
+    assert await smart_cart.put_cart({"plan_id": 1}, req(), db) == {
+        "bought": False, "topup": "60.00", "amount": "100.00",
+    }
+
+    fulfill = AsyncMock()
+    monkeypatch.setattr(shop, "fulfill", fulfill)
+    owner.wallet_balance = Decimal("180.00")
+    plan.price = Decimal("125.00")
+    await db.commit()
+    assert await smart_cart.buy_cart(db, 1) is None
+    assert (await db.get(User, 1)).wallet_balance == Decimal("180.00")
+    assert (await db.scalars(select(Payment.id))).all() == []
+    assert (await db.scalars(select(FinancialLedger.id))).all() == []
+    assert (await smart_cart.get_cart(req(), db))["cart"]["amount"] == "100.00"
+    fulfill.assert_not_awaited()
+
+    plan.price = Decimal("90.00")
+    await db.commit()
+    result = await smart_cart.buy_cart(db, 1)
+    assert result is not None
+    assert (await db.get(Payment, result["payment_id"])).amount == Decimal("90.00")
+    assert (await db.get(User, 1)).wallet_balance == Decimal("90.00")
+    assert (await smart_cart.get_cart(req(), db))["cart"] is None
+    assert await smart_cart.buy_cart(db, 1) is None
+    fulfill.assert_awaited_once()
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("legacy_cart", [False, True])
+async def test_cart_price_review_requires_current_amount_and_debits_only_once(env, monkeypatch, legacy_cart):
+    from app import smart_cart
+
+    db = env.db
+    owner = await db.get(User, 1)
+    plan = await db.get(Plan, 1)
+    owner.wallet_balance = Decimal("40.00")
+    await db.commit()
+    await smart_cart.put_cart({"plan_id": 1}, req(), db)
+    saved = await db.get(ShopCart, 1)
+    original_revision = saved.created_at.replace(microsecond=100_000)
+    saved.created_at = original_revision
+    if legacy_cart:
+        saved.payload = {"plan_id": 1}
+    owner.wallet_balance = Decimal("180.00")
+    plan.price = Decimal("125.00")
+    await db.commit()
+    fulfill = AsyncMock()
+    monkeypatch.setattr(shop, "fulfill", fulfill)
+
+    assert await smart_cart.buy_cart(db, 1) is None
+    cart = (await smart_cart.get_cart(req(), db))["cart"]
+    assert cart["payload"] == {"plan_id": 1}
+    assert cart["amount"] == "100.00"
+    review = cart["price_review"]
+    assert review["amount"] == "125.00"
+
+    initial = {"amount": review["amount"], "revision": review["revision"]}
+    plan.price = Decimal("150.00")
+    await db.commit()
+    with pytest.raises(HTTPException) as changed:
+        await smart_cart.confirm_cart_price(smart_cart.CartConfirmation(**initial), req(), db)
+    assert changed.value.status_code == 409
+    assert (await db.get(User, 1)).wallet_balance == Decimal("180.00")
+    assert (await db.scalars(select(FinancialLedger.id))).all() == []
+    updated = (await smart_cart.get_cart(req(), db))["cart"]["price_review"]
+    assert updated["amount"] == "150.00"
+    assert updated["revision"] == review["revision"]
+    with pytest.raises(HTTPException) as stale:
+        await smart_cart.confirm_cart_price(smart_cart.CartConfirmation(**initial), req(), db)
+    assert stale.value.status_code == 409
+
+    current = smart_cart.CartConfirmation(amount=updated["amount"], revision=updated["revision"], account_id=1)
+    unauthorized = current.model_copy(update={"account_id": 2})
+    response = Response()
+    assert await smart_cart.get_cart_receipt(current, req(), response, db) == {"receipt": None}
+    assert response.headers["cache-control"] == "private, no-store"
+    with pytest.raises(HTTPException) as switched:
+        await smart_cart.confirm_cart_price(unauthorized, req(), db)
+    assert switched.value.status_code == 409
+    with pytest.raises(HTTPException) as switched_read:
+        await smart_cart.get_cart_receipt(unauthorized, req(), Response(), db)
+    assert switched_read.value.status_code == 409
+    assert (await db.get(User, 1)).wallet_balance == Decimal("180.00")
+    assert (await db.scalars(select(FinancialLedger.id))).all() == []
+    fulfill.assert_not_awaited()
+    result = await smart_cart.confirm_cart_price(current, req(), db)
+    assert result["ok"] is True
+    assert result["status"] == "paid" and result["fulfillment_status"] == "pending"
+    assert (await db.get(User, 1)).wallet_balance == Decimal("30.00")
+    assert (await smart_cart.get_cart(req(), db))["cart"] is None
+    async with AsyncSession(db.bind, expire_on_commit=False) as fresh:
+        replay = await smart_cart.confirm_cart_price(current, req(), fresh)
+        assert replay == {"ok": True, "payment_id": result["payment_id"],
+                          "status": "paid", "fulfillment_status": "pending"}
+        receipt_app = FastAPI()
+        receipt_app.include_router(smart_cart.router)
+        receipt_app.dependency_overrides[smart_cart.get_db] = lambda: fresh
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=receipt_app),
+                                     base_url="http://test") as client:
+            paid = await client.get("/api/me/cart/receipt", params=current.model_dump(mode="json"))
+            assert paid.status_code == 200 and paid.json() == {"receipt": replay}
+            assert paid.headers["cache-control"] == "private, no-store"
+            switched_receipt = await client.get("/api/me/cart/receipt", params=unauthorized.model_dump(mode="json"))
+            assert switched_receipt.status_code == 409
+        with pytest.raises(HTTPException) as other_account:
+            await smart_cart.buy_cart(fresh, 2, confirmation=current)
+        assert other_account.value.status_code == 409
+    with pytest.raises(HTTPException) as wrong_amount:
+        await smart_cart.confirm_cart_price(smart_cart.CartConfirmation(**initial), req(), db)
+    assert wrong_amount.value.status_code == 409
+
+    await smart_cart.put_cart({"plan_id": 1}, req(), db)
+    replacement = await db.get(ShopCart, 1)
+    replacement.created_at = original_revision.replace(microsecond=200_000)
+    await db.commit()
+    with pytest.raises(HTTPException) as wrong_revision:
+        await smart_cart.confirm_cart_price(
+            smart_cart.CartConfirmation(amount=current.amount, revision=replacement.created_at.isoformat()), req(), db,
+        )
+    assert wrong_revision.value.status_code == 409
+    assert (await smart_cart.confirm_cart_price(current, req(), db))["payment_id"] == result["payment_id"]
+    assert (await db.get(ShopCart, 1)).created_at == replacement.created_at
+    assert len(env.sent) == 1
+    with pytest.raises(HTTPException) as malformed:
+        await smart_cart.confirm_cart_price(
+            smart_cart.CartConfirmation(amount=current.amount, revision="0001-01-01T00:00:00"), req(), db,
+        )
+    assert malformed.value.status_code == 409
+    ledger = (await db.scalars(select(FinancialLedger))).all()
+    assert [(row.payment_id, row.amount) for row in ledger] == [(result["payment_id"], Decimal("150.00"))]
+    fulfill.assert_awaited_once()
+
+@pytest.mark.asyncio
+async def test_parallel_cart_price_confirmations_share_one_debit(env, monkeypatch):
+    from app import smart_cart
+
+    db = env.db
+    if db.bind.dialect.name != "postgresql":
+        pytest.skip("Requires PostgreSQL row locking")
+    owner = await db.get(User, 1)
+    plan = await db.get(Plan, 1)
+    owner.wallet_balance = Decimal("40.00")
+    await db.commit()
+    await smart_cart.put_cart({"plan_id": 1}, req(), db)
+    owner.wallet_balance = Decimal("180.00")
+    plan.price = Decimal("125.00")
+    await db.commit()
+    assert await smart_cart.buy_cart(db, 1) is None
+    review = (await smart_cart.get_cart(req(), db))["cart"]["price_review"]
+    confirmation = smart_cart.CartConfirmation(amount=review["amount"], revision=review["revision"])
+    settled, release = asyncio.Event(), asyncio.Event()
+
+    async def hold_fulfillment(*args, **kwargs):
+        settled.set()
+        await release.wait()
+
+    fulfill = AsyncMock(side_effect=hold_fulfillment)
+    monkeypatch.setattr(shop, "fulfill", fulfill)
+
+    async def confirm():
+        async with AsyncSession(db.bind, expire_on_commit=False) as session:
+            return await smart_cart.confirm_cart_price(confirmation, req(), session)
+
+    first = asyncio.create_task(confirm())
+    try:
+        await asyncio.wait_for(settled.wait(), timeout=10)
+        replay = await asyncio.wait_for(confirm(), timeout=10)
+    finally:
+        release.set()
+        original = await asyncio.wait_for(first, timeout=10)
+    assert original["payment_id"] == replay["payment_id"]
+    assert (await db.get(User, 1, populate_existing=True)).wallet_balance == Decimal("55.00")
+    ledger = (await db.scalars(select(FinancialLedger))).all()
+    assert [(row.payment_id, row.amount) for row in ledger] == [(original["payment_id"], Decimal("125.00"))]
+    assert (await smart_cart.get_cart(req(), db))["cart"] is None
+    assert (await confirm())["payment_id"] == original["payment_id"]
+    assert len(env.sent) == 1
+    fulfill.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_billing_center_can_include_an_older_receipt_for_its_owner_only(env):
+    from app.customer_api import billing_center
+
+    db = env.db
+    db.add_all([
+        Payment(id=i, user_id=2 if i == 2 else 1, plan_id=1, provider="wallet",
+                order_id=f"archived-{i}", amount=Decimal("125.00"), status="paid",
+                fulfillment_status="completed")
+        for i in range(1, 53)
+    ])
+    await db.commit()
+    api = FastAPI()
+    api.get("/billing")(billing_center)
+    api.dependency_overrides[shop.get_db] = lambda: db
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=api), base_url="http://test") as client:
+        recent = list(range(52, 2, -1))
+        for query, expected in (("", recent), ("?payment_id=1", [*recent, 1]),
+                                ("?payment_id=52", recent), ("?payment_id=2", recent),
+                                ("?payment_id=99", recent)):
+            response = await client.get("/billing" + query)
+            assert response.status_code == 200
+            assert [row["id"] for row in response.json()["payments"]] == expected
+        for invalid in ("0", "-1", "2147483648", "invalid"):
+            assert (await client.get("/billing", params={"payment_id": invalid})).status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_history_pdf_is_available_only_for_a_confirmed_payment_of_the_owner(env):
+    from app.payment_platform_api import payment_invoice
+
+    db = env.db
+    for i, owner, status in [(1, 1, "paid"), (2, 2, "paid"), (3, 1, "pending")]:
+        db.add(Payment(id=i, user_id=owner, plan_id=1, provider="wallet", order_id=f"receipt-{i}",
+                       amount=Decimal("125.00"), status=status))
+    await db.commit()
+    for payment_id, code in [(2, 404), (3, 409), (4, 404)]:
+        with pytest.raises(HTTPException) as problem:
+            await payment_invoice(payment_id, req(), db)
+        assert problem.value.status_code == code
+    copies = [await payment_invoice(1, req(), db) for _ in range(2)]
+    invoices = (await db.scalars(select(shop.PaymentInvoice))).all()
+    assert [row.payment_id for row in invoices] == [1]
+    for response in copies:
+        assert response.media_type == "application/pdf"
+        assert response.body.startswith(b"%PDF-")
+        assert response.headers["content-disposition"] == f'attachment; filename="{invoices[0].invoice_number}.pdf"'
+
+
+@pytest.mark.asyncio
+async def test_parallel_first_invoice_downloads_return_one_invoice(env, monkeypatch):
+    from app.payment_platform_api import payment_invoice
+
+    db = env.db
+    if db.bind.dialect.name != "postgresql":
+        pytest.skip("Requires independent PostgreSQL transactions")
+    payment_ids = range(1, 13)
+    db.add_all([Payment(id=i, user_id=1, plan_id=1, provider="wallet", order_id=f"parallel-pdf-{i}",
+                        amount=Decimal("125.00"), status="paid") for i in payment_ids])
+    await db.commit()
+    barrier = asyncio.Barrier(3)
+
+    async def owner(request, session):
+        user = await session.get(User, 1)
+        await asyncio.wait_for(barrier.wait(), timeout=10)
+        return user
+
+    monkeypatch.setattr(shop, "user_from_token", owner)
+
+    async def download(payment_id):
+        async with AsyncSession(db.bind, expire_on_commit=False) as session:
+            return await payment_invoice(payment_id, req(), session)
+
+    for payment_id in payment_ids:
+        copies = await asyncio.gather(*(download(payment_id) for _ in range(3)), return_exceptions=True)
+        for result in copies:
+            if isinstance(result, BaseException):
+                raise result
+            assert result.body.startswith(b"%PDF-")
+        assert len({result.headers["content-disposition"] for result in copies}) == 1
+        assert copies[0].headers["content-disposition"].endswith(f'-{payment_id:08d}.pdf"')
+    issued = await db.scalars(select(shop.PaymentInvoice.payment_id).order_by(shop.PaymentInvoice.payment_id))
+    assert issued.all() == list(payment_ids)
+
+
+@pytest.mark.asyncio
+async def test_invoice_number_collision_never_serves_another_payment(env, monkeypatch):
+    from app.payment_platform_api import payment_invoice
+
+    class Clock(datetime):
+        @classmethod
+        def utcnow(cls):
+            return NOW
+
+    monkeypatch.setattr(shop, "datetime", Clock)
+    db = env.db
+    db.add_all([Payment(id=i, user_id=i, plan_id=1, provider="wallet", order_id=f"number-{i}",
+                        amount=Decimal("125.00"), status="paid") for i in (1, 2)])
+    await db.flush()
+    other = await shop._issue_invoice(db, await db.get(Payment, 2))
+    other.invoice_number = f"CGL-{NOW:%Y%m%d}-00000001"
+    await db.commit()
+    with pytest.raises(HTTPException) as conflict:
+        await payment_invoice(1, req(), db)
+    assert conflict.value.status_code == 409
+    assert (await db.scalars(select(shop.PaymentInvoice.payment_id))).all() == [2]

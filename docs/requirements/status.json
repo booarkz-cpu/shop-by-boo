@@ -1802,14 +1802,14 @@
     "note": "С панелью, провайдерами, нодами и Support Pro магазин связан через API и webhook. Внутри магазина области вызывают функции друг друга напрямую."
   },
   "REQ-ARCH-0008": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
+      "docs/architecture/SERVICE_CONTRACTS.md",
       "docs/architecture/CONTAINER_DIAGRAM.md",
-      "docs/architecture/DOMAIN_BOUNDARIES.md",
-      "scripts/generate-architecture-docs.py",
-      "docs/AUTO_UPDATE.md"
+      "tests/test_architecture_docs.py",
+      "scripts/generate-architecture-docs.py"
     ],
-    "note": "Назначение, зависимости, проверки готовности и тома каждой службы собраны в одной таблице; остальное описано в других документах. Единой карточки на службу со всеми пунктами нет."
+    "note": "Составлены 36 карточек служб по четырём Compose-файлам. Для каждой зафиксированы роль и интерфейсы, зависимости и готовность, конфигурация и секреты, миграции и копии, наблюдаемость, развёртывание и откат. Тест сверяет полный состав и заполненность полей. Проверены наследование readiness и томов резервного API и отсутствие сети у volume_init. Это проверка контрактов по конфигурации и коду."
   },
   "REQ-ARCH-0009": {
     "status": "PASS",
@@ -1909,9 +1909,10 @@
       "docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md",
       "docs/architecture/ADR/0010-client-secrets-in-android-keystore.md",
       "docs/architecture/ADR/0011-log-records-masked-at-creation.md",
-      "tests/test_architecture_docs.py"
+      "tests/test_architecture_docs.py",
+      "docs/architecture/ADR/0012-distribution-readiness-and-progress.md"
     ],
-    "note": "Одиннадцать записей по образцу (контекст, варианты, решение, последствия, риски, обратимость, дата, статус); в том числе решения владельца ноября 2026 года: перекладка папок с переходниками, только идеи из чужих проектов, копии каждый час (RPO/RTO), продолжение установки с этапа, шифрование подписок клиента, маскировка секретов в журналах. Тест проверяет состав записей и указатель. Решения до ноября 2026 года (автообновление Remnawave выключено по умолчанию, main.py короче 1000 строк и другие) записями не оформлены: их дата и варианты в журнале работ не записаны."
+    "note": "Двенадцать записей по образцу с контекстом, вариантами, решением, последствиями, рисками, обратимостью, датой и статусом. ADR 0012 фиксирует опубликованную базу, порог уникальных PASS, сверку параллельных кандидатов и отдельную готовность дистрибутива. В тесте проверяются состав записей и указатель. Решения до ноября 2026 года, в том числе исходные ограничения автообновления Remnawave и объёма main.py, ещё не оформлены по этому образцу."
   },
   "REQ-BRAND-0001": {
     "status": "PARTIAL",
@@ -2220,9 +2221,20 @@
       "services/backend/app/account_sync.py",
       "tests/test_account_sync.py",
       "tests/test_multiple_subscriptions.py",
-      "tests/test_subscription_portal.py"
+      "tests/test_subscription_portal.py",
+      "services/backend/app/smart_cart.py",
+      "tests/test_reconciliation.py",
+      "apps/user-cabinet/src/insights.tsx",
+      "apps/user-cabinet/src/workspace.tsx",
+      "apps/user-cabinet/src/cabinet-texts.test.tsx",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
+      "apps/user-cabinet/src/workspace.test.tsx",
+      "apps/user-cabinet/src/main.tsx",
+      "services/backend/app/payment_platform_api.py",
+      "services/backend/app/notifications_status_api.py",
+      "tests/test_account_merge.py"
     ],
-    "note": "Кабинет даёт вход, профиль, устройства, покупку, продление, подписку, QR, поддержку, уведомления и историю платежей. Построчной сверки каждого пункта с экраном не было."
+    "note": "Кабинет даёт вход, профиль, устройства, покупку, продление, подписку, QR, поддержку, уведомления и историю платежей. На стенде SQLite и PostgreSQL проверены сохранённая цена и восстановление результата списания. В Chromium на тестовых ответах проверены раздельные статусы оплаты и выдачи VPN, переход к точной строке истории после перезагрузки и отсутствие повторной оплаты. После обрыва запроса кабинет повторно загружает историю, сохраняет чеки и возвращает фокус на выбранную строку. На стенде Chromium с PostgreSQL проверено скачивание PDF для самой ранней из 51 тестовой покупки после обрыва, без запроса повторной оплаты. В Chromium с PostgreSQL проверены объединение двух тестовых аккаунтов, доступ ко всем 102 уведомлениям, сохранение отметки после перезагрузки и отказ старой сессии. Ещё нужны сверка всех экранов и сквозное подтверждение выдачи доступа через действующие интеграции."
   },
   "REQ-SHOP-0011": {
     "status": "PASS",
@@ -2234,14 +2246,26 @@
     ]
   },
   "REQ-SHOP-0012": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "services/backend/app/models.py",
       "services/backend/app/account_merge.py",
       "tests/test_account_merge.py",
-      "docs/architecture/CONTEXT_MAP.md"
+      "docs/architecture/CONTEXT_MAP.md",
+      "services/backend/app/payment_platform_api.py",
+      "tests/test_reconciliation.py",
+      "services/backend/app/notifications_status_api.py",
+      "services/backend/app/push.py",
+      "services/backend/alembic/versions/0096_account_push_preferences.py",
+      "services/backend/app/account_sync.py",
+      "tests/test_account_sync.py",
+      "tests/test_push.py",
+      "apps/user-cabinet/src/workspace.tsx",
+      "apps/user-cabinet/src/workspace.test.tsx",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
+      "docs/ru/ACCOUNT_MERGE_CURRENT.md"
     ],
-    "note": "Учётная запись, способы входа, устройства, подписки, заказы, платежи и обращения связаны с одним клиентом. Отдельных сущностей счёта (invoice) и настроек уведомлений по единому образцу нет."
+    "note": "Платежи, заказы, подписки, способы входа, устройства и обращения связаны с учётной записью. Квитанция PaymentInvoice связана с платежом по уникальному payment_id. Проверены доступ владельца, отказ для чужой и неоплаченной покупки и единый номер квитанции у трёх параллельных загрузок в PostgreSQL. После объединения аккаунтов та же квитанция доступна целевой учётной записи, а исходная больше не может её скачать. Проверено на SQLite и PostgreSQL. Проверены перенос уведомлений с сохранением первого прочтения, отказ при конфликте, отзыв push-регистраций завершённых сессий и пропуск ожидающих отправок с сохранением истории доставки. Профиль, способы входа и ключи доступа связаны с основным аккаунтом. При объединении у устройства VPN, подписки, заказа и платежа сохраняется единый владелец, номер квитанции прежний. Проверены оба значения общей настройки push и сохранение времени её включения. В Chromium с PostgreSQL два независимых сеанса кабинета и Mini App синхронизируют настройку без перезагрузки истории. Проверка касается модели данных и управления настройкой. Доставка через FCM и APNs на физические устройства в эту проверку не входит."
   },
   "REQ-SHOP-0013": {
     "status": "PARTIAL",
@@ -2420,9 +2444,11 @@
       "tests/test_critical_startup_and_i18n.py",
       "packages/localization/user.json",
       "apps/user-cabinet/src/subscription-commerce.test.tsx",
-      "apps/user-cabinet/src/subscription-profiles.test.tsx"
+      "apps/user-cabinet/src/subscription-profiles.test.tsx",
+      "apps/user-cabinet/src/filter.test.tsx",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"
     ],
-    "note": "На русском, английском и украинском проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки оплаты из кошелька. На изолированном VPS для 13c4c965919b7d8533da4e4e3374751e26ce1aad прошли 124 из 124 тестов кабинета, проверка типов и сборки кабинета и Mini App. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram."
+    "note": "На RU, EN и UK проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки кошелька. Дополнительно проверены фильтр подписки, ручное копирование при отказе буфера и сообщение о требованиях WebAuthn. Копирование и вход проверены с эмуляцией отказа в браузере. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram."
   },
   "REQ-SHOP-0032": {
     "status": "PARTIAL",
@@ -2629,9 +2655,11 @@
       "docs/ACCESSIBILITY_AUDIT.md",
       "apps/lucy-admin/web/e2e/remna-design.spec.ts",
       "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
-      "apps/user-cabinet/src/ui-accessibility.test.tsx"
+      "apps/user-cabinet/src/ui-accessibility.test.tsx",
+      "apps/user-cabinet/src/workspace.test.tsx",
+      "apps/user-cabinet/src/filter.test.tsx"
     ],
-    "note": "A11Y-01..04 имеют исправления и профильные доказательства на873febf0:71ChromiumE2E/74unit, computedcontrast обеихтем,modal focus/close,auth-tabs иMeterunknown/границы. ПервыйTab-regression выявил отказ70/71, исправленный без ослабления теста. Новыйcombinedhead160 требует свежего полногоCI. Устройства/дикторы/всеформы/axe/всеtouch-target/reduced-motion направления не подтверждены; общийстатусPARTIAL."
+    "note": "A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion."
   },
   "REQ-UI-0008": {
     "status": "PARTIAL",
@@ -2654,9 +2682,12 @@
     "status": "PARTIAL",
     "evidence": [
       "apps/lucy-admin/web/e2e/protocol-switch.spec.ts",
-      "apps/lucy-admin/web/e2e/rw-installer.spec.ts"
+      "apps/lucy-admin/web/e2e/rw-installer.spec.ts",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
+      "apps/user-cabinet/src/workspace.test.tsx",
+      "apps/user-cabinet/src/filter.test.tsx"
     ],
-    "note": "Опасные операции с нодами идут с подтверждением, прогрессом, итогом и откатом. Единого правила для каждой операции проекта и его проверки нет."
+    "note": "Опасные операции с нодами имеют подтверждение, ход выполнения, результат и откат. В кабинете проверены подтверждение чтения уведомления при сбое сводки, повтор после отказа и один запрос при повторном нажатии, сохранение подтверждённого фильтра без второго чтения, ручное копирование и отказ входа по ключу доступа. Реакции кабинета проверены в изолированных тестах. Остаётся проверить прочие операции проекта."
   },
   "REQ-MOBILE-0001": {
     "status": "PARTIAL",
@@ -5381,12 +5412,15 @@
     "note": "Ключи ru/en/uk в user.json и admin.json совпадают. Вёрстка и валидация форм на экране не проверялись."
   },
   "REQ-QA-0068": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "services/backend/app/rw_api.py",
-      "tests/test_requirement_batch_client_ops.py"
+      "tests/test_requirement_batch_client_ops.py",
+      "apps/lucy-admin/web/src/rw-installer.tsx",
+      "apps/lucy-admin/web/e2e/rw-installer.spec.ts",
+      "tests/test_rw_installer.py"
     ],
-    "note": "Повторное подтверждение видит сервер, занятый другой установкой, и approve отвечает 409. Двойной щелчок в браузере не прогонялся."
+    "note": "Регрессия опасного действия в мастере установки Lucy Admin. До исправления двойной щелчок отправлял две отмены. Chromium проверяет один запрос на отмену и один на запуск, взаимную блокировку кнопок и сохранение плана после отказа. На SQLite и PostgreSQL повторное подтверждение того же плана возвращает 409 без новых шагов. В браузере ответы установщика имитируются, API проверен отдельно."
   },
   "REQ-QA-0049": {
     "status": "PASS",
@@ -5504,12 +5538,18 @@
     "note": "Внешние блокеры перечислены. Расходы на API, SMS, почту и мониторинг отдельным списком не сведены."
   },
   "REQ-GOV-0114": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/IMPLEMENTATION_STATUS.md",
+      "docs/MASTER_ROADMAP.md",
+      "scripts/audit/requirements_register.py",
+      "scripts/audit/state_tracking.py",
+      "scripts/audit/run_full_audit.py",
+      "tests/test_state_tracking.py",
+      "tests/test_full_audit.py",
       "tests/test_requirement_batch_client_ops.py"
     ],
-    "note": "Сводка содержит PASS, PARTIAL, NOT_IMPLEMENTED, NOT_TESTED, BLOCKED_EXTERNAL и BLOCKED_SECRETS и сходится с реестром. Отдельного счётчика FAIL в модели статусов нет."
+    "note": "В сводке, реестре и отчёте аудита показаны количества по всем статусам, включая нулевой FAIL. Раздел с одними FAIL остаётся в очереди. При ошибке чтения или неизвестном статусе аудит возвращает код 1 и не выдаёт нулевые значения за результат подсчёта. Итоги относятся к статусам требований, результаты команд приводятся отдельно."
   },
   "REQ-GOV-0032": {
     "status": "PARTIAL",
@@ -5950,5 +5990,29 @@
       "scripts/audit/check_screenshots.py"
     ],
     "note": "Для пяти кадров кабинета и веб-панели опубликованы маршрут, размер, дата, версия и SHA, проверяемое действие, наблюдаемый результат и контрольная сумма. Полнота этих данных для остального каталога изображений ещё не подтверждена."
+  },
+  "REQ-GOV-0018": {
+    "status": "PASS",
+    "evidence": [
+      "docs/REPOSITORY_AUDIT.md",
+      "docs/REFERENCE_REPOSITORIES.md",
+      "docs/CODE_REUSE_REGISTER.md",
+      "docs/MIGRATION_MAPPING.md",
+      "docs/OWNER_DECISIONS.md",
+      "docs/PROJECT_FILE_MAP.md",
+      "docs/PROJECT_ARCHITECTURE.md",
+      "docs/PROJECT_INVENTORY.md"
+    ],
+    "note": "13 декабря на b3839222 проверены Git, 171 ветка на GitHub, 2 903 файла, три README, карта и архитектурные проверки. Сверены шесть закреплённых внешних коммитов и три адреса владельца. Старое имя магазина указывает на тот же репозиторий, исходный remnawave-manager доступен на 5b83423d. Прежний lucy-vpn-android недоступен и исключён из сверки по решению владельца № 16. Исходные материалы и результаты сохранены."
+  },
+  "REQ-GOV-0019": {
+    "status": "PARTIAL",
+    "evidence": [
+      "docs/ru/new/FEATURE_COMPARISON_MATRIX.md",
+      "docs/MIGRATION_MAPPING.md",
+      "docs/REFERENCE_REPOSITORIES.md"
+    ],
+    "platforms": "all products",
+    "note": "На точных снимках шести источников проверены 28 функций и связей с 23 требованиями. Отдельно сверены 33 пункта меню Remnawave Manager и 9 каталогов трёх продуктов. Канонические модули, дубли и ограничения описаны. Открыты полный перечень функций источников и поведенческая сверка частичных соответствий."
   }
 }

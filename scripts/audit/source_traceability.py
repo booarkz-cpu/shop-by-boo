@@ -54,7 +54,8 @@ def render(root: Path) -> str:
                 not path.is_relative_to(root.resolve()) or not path.exists()
             ):
                 raise ValueError(f"{entry['id']}: evidence path is absent or outside the project")
-            if name.startswith(("tests/", ".github/workflows/", "scripts/audit/", "scripts/ci/")) or "/test/" in name or "/androidTest/" in name or ".test." in name or any(part.endswith(("Test", "Tests")) for part in Path(name).parts[:-1]):
+            playwright_spec = "/e2e/" in name and name.endswith((".spec.ts", ".spec.tsx", ".spec.js", ".spec.jsx"))
+            if playwright_spec or name.startswith(("tests/", ".github/workflows/", "scripts/audit/", "scripts/ci/")) or "/test/" in name or "/androidTest/" in name or ".test." in name or any(part.endswith(("Test", "Tests")) for part in Path(name).parts[:-1]):
                 tests.append(evidence)
             elif name.startswith(("apps/", "services/", "packages/", "scripts/")):
                 code.append(evidence)

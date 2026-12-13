@@ -11,40 +11,44 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **278** — 42.3%.
+- Подтверждено (`PASS`): **283** — 43.1%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 278 | Проверено, доказательство указано |
-| `PARTIAL` | 316 | Сделано частично, остаток описан |
+| `PASS` | 283 | Проверено, доказательство указано |
+| `PARTIAL` | 313 | Сделано частично, остаток описан |
+| `FAIL` | 0 | Проверка не пройдена |
 | `NOT_IMPLEMENTED` | 13 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
 | `BLOCKED_SECRETS` | 1 | Нужны ключи или токены владельца |
-| `NOT_TESTED` | 48 | Ещё не сверено с кодом |
+| `SOURCE_UNAVAILABLE` | 0 | Точный текст задачи не найден в доступных источниках |
+| `NOT_APPLICABLE` | 0 | Не относится к проекту |
+| `NOT_TESTED` | 46 | Ещё не сверено с кодом |
+| `RETIRED_BY_OWNER` | 0 | Отменено владельцем |
 
-| Раздел | Требований | PASS | PARTIAL | Блокировано | Не сверено |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Правила работы и приёмка | 125 | 41 | 43 | 0 | 40 |
-| Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 |
-| «Корги Люси: Клиент» | 33 | 13 | 19 | 0 | 0 |
-| Магазин, кабинет, Telegram | 32 | 14 | 18 | 0 | 0 |
-| Бренд и тексты | 20 | 13 | 7 | 0 | 0 |
-| Lucy Admin | 19 | 8 | 11 | 0 | 0 |
-| Платежи | 44 | 10 | 26 | 1 | 0 |
-| Remnawave | 16 | 1 | 13 | 0 | 0 |
-| MASQUE | 12 | 5 | 7 | 0 | 0 |
-| Ноды: установка, обслуживание, защита | 71 | 16 | 54 | 0 | 0 |
-| Автовыбор | 35 | 24 | 11 | 0 | 0 |
-| Инфраструктура, установщик, копии | 41 | 22 | 18 | 1 | 0 |
-| Backend, API, база | 2 | 0 | 2 | 0 | 0 |
-| Интерфейсы | 11 | 1 | 10 | 0 | 0 |
-| Мобильные приложения | 4 | 1 | 3 | 0 | 0 |
-| CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 |
-| Документация | 38 | 31 | 7 | 0 | 0 |
-| Аудит, тесты, скриншоты | 69 | 30 | 31 | 0 | 8 |
-| Безопасность | 15 | 8 | 7 | 0 | 0 |
-| Архитектура | 20 | 12 | 8 | 0 | 0 |
-| Производительность и стоимость | 7 | 1 | 5 | 0 | 0 |
+| Раздел | Требований | PASS | PARTIAL | Не сделано | Блокировано | Не сверено | FAIL | Не применимо или отменено |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Правила работы и приёмка | 125 | 43 | 43 | 1 | 0 | 38 | 0 | 0 |
+| Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 | 0 | 0 | 0 |
+| «Корги Люси: Клиент» | 33 | 13 | 19 | 1 | 0 | 0 | 0 | 0 |
+| Магазин, кабинет, Telegram | 32 | 15 | 17 | 0 | 0 | 0 | 0 | 0 |
+| Бренд и тексты | 20 | 13 | 7 | 0 | 0 | 0 | 0 | 0 |
+| Lucy Admin | 19 | 8 | 11 | 0 | 0 | 0 | 0 | 0 |
+| Платежи | 44 | 10 | 26 | 7 | 1 | 0 | 0 | 0 |
+| Remnawave | 16 | 1 | 13 | 2 | 0 | 0 | 0 | 0 |
+| MASQUE | 12 | 5 | 7 | 0 | 0 | 0 | 0 | 0 |
+| Ноды: установка, обслуживание, защита | 71 | 16 | 54 | 1 | 0 | 0 | 0 | 0 |
+| Автовыбор | 35 | 24 | 11 | 0 | 0 | 0 | 0 | 0 |
+| Инфраструктура, установщик, копии | 41 | 22 | 18 | 0 | 1 | 0 | 0 | 0 |
+| Backend, API, база | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| Интерфейсы | 11 | 1 | 10 | 0 | 0 | 0 | 0 | 0 |
+| Мобильные приложения | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 0 |
+| CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 | 0 | 0 | 0 |
+| Документация | 38 | 31 | 7 | 0 | 0 | 0 | 0 | 0 |
+| Аудит, тесты, скриншоты | 69 | 31 | 30 | 0 | 0 | 8 | 0 | 0 |
+| Безопасность | 15 | 8 | 7 | 0 | 0 | 0 | 0 | 0 |
+| Архитектура | 20 | 13 | 7 | 0 | 0 | 0 | 0 | 0 |
+| Производительность и стоимость | 7 | 1 | 5 | 1 | 0 | 0 | 0 | 0 |
 
 ## Правила работы и приёмка
 
@@ -193,16 +197,21 @@
 
 > Что проверено; реализовано; исправлено; тесты выполнены/пройдены/не пройдены; оставшиеся проблемы; внешние блокировки; подтверждения.
 
-### REQ-GOV-0018 — `NOT_TESTED`
+### REQ-GOV-0018 — `PASS`
 
 - Источник: Часть I → First Execution Sequence → Inventory (строки 956–958). Продукт: Все три.
+- Доказательство: `docs/REPOSITORY_AUDIT.md`; `docs/REFERENCE_REPOSITORIES.md`; `docs/CODE_REUSE_REGISTER.md`; `docs/MIGRATION_MAPPING.md`; `docs/OWNER_DECISIONS.md`; `docs/PROJECT_FILE_MAP.md`; `docs/PROJECT_ARCHITECTURE.md`; `docs/PROJECT_INVENTORY.md`.
+- Примечание: 13 декабря на b3839222 проверены Git, 171 ветка на GitHub, 2 903 файла, три README, карта и архитектурные проверки. Сверены шесть закреплённых внешних коммитов и три адреса владельца. Старое имя магазина указывает на тот же репозиторий, исходный remnawave-manager доступен на 5b83423d. Прежний lucy-vpn-android недоступен и исключён из сверки по решению владельца № 16. Исходные материалы и результаты сохранены.
 
 > `n` = `1`
 > Проверить shop-by-boo, Git и ветки; исходные репозитории; README; CODE_REUSE_REGISTER; REFERENCE_REPOSITORIES; структуру; карту архитектуры, технологий и зависимостей.
 
-### REQ-GOV-0019 — `NOT_TESTED`
+### REQ-GOV-0019 — `PARTIAL`
 
 - Источник: Часть I → First Execution Sequence → Feature inventory (строки 961–963). Продукт: Все три.
+- Платформы: all products.
+- Доказательство: `docs/ru/new/FEATURE_COMPARISON_MATRIX.md`; `docs/MIGRATION_MAPPING.md`; `docs/REFERENCE_REPOSITORIES.md`.
+- Примечание: На точных снимках шести источников проверены 28 функций и связей с 23 требованиями. Отдельно сверены 33 пункта меню Remnawave Manager и 9 каталогов трёх продуктов. Канонические модули, дубли и ограничения описаны. Открыты полный перечень функций источников и поведенческая сверка частичных соответствий.
 
 > `n` = `2`
 > Найти все функции; каталогизировать модули; выявить уникальное, дубли и неработающее; матрица требований; список того, что нельзя потерять.
@@ -938,11 +947,11 @@
 
 > - сколько реализовано, собрано, протестировано, подтверждено и production-verified;
 
-### REQ-GOV-0114 — `PARTIAL`
+### REQ-GOV-0114 — `PASS`
 
 - Источник: Часть IV → 40. Обязательный финальный ответ владельцу (строка 2489). Продукт: Все три.
-- Доказательство: `docs/IMPLEMENTATION_STATUS.md`; `tests/test_requirement_batch_client_ops.py`.
-- Примечание: Сводка содержит PASS, PARTIAL, NOT_IMPLEMENTED, NOT_TESTED, BLOCKED_EXTERNAL и BLOCKED_SECRETS и сходится с реестром. Отдельного счётчика FAIL в модели статусов нет.
+- Доказательство: `docs/IMPLEMENTATION_STATUS.md`; `docs/MASTER_ROADMAP.md`; `scripts/audit/requirements_register.py`; `scripts/audit/state_tracking.py`; `scripts/audit/run_full_audit.py`; `tests/test_state_tracking.py`; `tests/test_full_audit.py`; `tests/test_requirement_batch_client_ops.py`.
+- Примечание: В сводке, реестре и отчёте аудита показаны количества по всем статусам, включая нулевой FAIL. Раздел с одними FAIL остаётся в очереди. При ошибке чтения или неизвестном статусе аудит возвращает код 1 и не выдаёт нулевые значения за результат подсчёта. Итоги относятся к статусам требований, результаты команд приводятся отдельно.
 
 > - сколько FAIL, PARTIAL, NOT_IMPLEMENTED, NOT_TESTED и BLOCKED_EXTERNAL;
 
@@ -1637,8 +1646,8 @@
 ### REQ-SHOP-0009 — `PARTIAL`
 
 - Источник: Часть I → User Cabinet Telegram → Features (строка 694). Продукт: Магазин.
-- Доказательство: `services/backend/app/customer_api.py`; `services/backend/app/account_sync.py`; `tests/test_account_sync.py`; `tests/test_multiple_subscriptions.py`; `tests/test_subscription_portal.py`.
-- Примечание: Кабинет даёт вход, профиль, устройства, покупку, продление, подписку, QR, поддержку, уведомления и историю платежей. Построчной сверки каждого пункта с экраном не было.
+- Доказательство: `services/backend/app/customer_api.py`; `services/backend/app/account_sync.py`; `tests/test_account_sync.py`; `tests/test_multiple_subscriptions.py`; `tests/test_subscription_portal.py`; `services/backend/app/smart_cart.py`; `tests/test_reconciliation.py`; `apps/user-cabinet/src/insights.tsx`; `apps/user-cabinet/src/workspace.tsx`; `apps/user-cabinet/src/cabinet-texts.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/main.tsx`; `services/backend/app/payment_platform_api.py`; `services/backend/app/notifications_status_api.py`; `tests/test_account_merge.py`.
+- Примечание: Кабинет даёт вход, профиль, устройства, покупку, продление, подписку, QR, поддержку, уведомления и историю платежей. На стенде SQLite и PostgreSQL проверены сохранённая цена и восстановление результата списания. В Chromium на тестовых ответах проверены раздельные статусы оплаты и выдачи VPN, переход к точной строке истории после перезагрузки и отсутствие повторной оплаты. После обрыва запроса кабинет повторно загружает историю, сохраняет чеки и возвращает фокус на выбранную строку. На стенде Chromium с PostgreSQL проверено скачивание PDF для самой ранней из 51 тестовой покупки после обрыва, без запроса повторной оплаты. В Chromium с PostgreSQL проверены объединение двух тестовых аккаунтов, доступ ко всем 102 уведомлениям, сохранение отметки после перезагрузки и отказ старой сессии. Ещё нужны сверка всех экранов и сквозное подтверждение выдачи доступа через действующие интеграции.
 
 > Регистрация; вход; профиль; устройства; покупка; продление; подписка; срок; тариф; трафик; конфигурация; QR; инструкции; поддержка; уведомления; история платежей.
 
@@ -1657,11 +1666,11 @@
 
 > Использовать общий API, не дублировать бизнес-логику.
 
-### REQ-SHOP-0012 — `PARTIAL`
+### REQ-SHOP-0012 — `PASS`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.1. Жизненный цикл пользователя (строка 2197). Продукт: Магазин.
-- Доказательство: `services/backend/app/models.py`; `services/backend/app/account_merge.py`; `tests/test_account_merge.py`; `docs/architecture/CONTEXT_MAP.md`.
-- Примечание: Учётная запись, способы входа, устройства, подписки, заказы, платежи и обращения связаны с одним клиентом. Отдельных сущностей счёта (invoice) и настроек уведомлений по единому образцу нет.
+- Доказательство: `services/backend/app/models.py`; `services/backend/app/account_merge.py`; `tests/test_account_merge.py`; `docs/architecture/CONTEXT_MAP.md`; `services/backend/app/payment_platform_api.py`; `tests/test_reconciliation.py`; `services/backend/app/notifications_status_api.py`; `services/backend/app/push.py`; `services/backend/alembic/versions/0096_account_push_preferences.py`; `services/backend/app/account_sync.py`; `tests/test_account_sync.py`; `tests/test_push.py`; `apps/user-cabinet/src/workspace.tsx`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `docs/ru/ACCOUNT_MERGE_CURRENT.md`.
+- Примечание: Платежи, заказы, подписки, способы входа, устройства и обращения связаны с учётной записью. Квитанция PaymentInvoice связана с платежом по уникальному payment_id. Проверены доступ владельца, отказ для чужой и неоплаченной покупки и единый номер квитанции у трёх параллельных загрузок в PostgreSQL. После объединения аккаунтов та же квитанция доступна целевой учётной записи, а исходная больше не может её скачать. Проверено на SQLite и PostgreSQL. Проверены перенос уведомлений с сохранением первого прочтения, отказ при конфликте, отзыв push-регистраций завершённых сессий и пропуск ожидающих отправок с сохранением истории доставки. Профиль, способы входа и ключи доступа связаны с основным аккаунтом. При объединении у устройства VPN, подписки, заказа и платежа сохраняется единый владелец, номер квитанции прежний. Проверены оба значения общей настройки push и сохранение времени её включения. В Chromium с PostgreSQL два независимых сеанса кабинета и Mini App синхронизируют настройку без перезагрузки истории. Проверка касается модели данных и управления настройкой. Доставка через FCM и APNs на физические устройства в эту проверку не входит.
 
 > - Единая модель account, profile, credentials, linked identities, devices, subscriptions, orders, payments, invoices, support tickets и notification preferences.
 
@@ -1806,8 +1815,8 @@
 ### REQ-SHOP-0031 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2222). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot_texts.py`; `apps/user-cabinet/src/i18n.tsx`; `tests/test_bot_texts.py`; `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `apps/user-cabinet/src/subscription-commerce.test.tsx`; `apps/user-cabinet/src/subscription-profiles.test.tsx`.
-- Примечание: На русском, английском и украинском проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки оплаты из кошелька. На изолированном VPS для 13c4c965919b7d8533da4e4e3374751e26ce1aad прошли 124 из 124 тестов кабинета, проверка типов и сборки кабинета и Mini App. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram.
+- Доказательство: `services/backend/app/bot_texts.py`; `apps/user-cabinet/src/i18n.tsx`; `tests/test_bot_texts.py`; `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `apps/user-cabinet/src/subscription-commerce.test.tsx`; `apps/user-cabinet/src/subscription-profiles.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`.
+- Примечание: На RU, EN и UK проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки кошелька. Дополнительно проверены фильтр подписки, ручное копирование при отказе буфера и сообщение о требованиях WebAuthn. Копирование и вход проверены с эмуляцией отказа в браузере. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram.
 
 > - Все тексты и кнопки локализовать RU/EN/UK.
 
@@ -4049,8 +4058,8 @@
 ### REQ-UI-0007 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2368). Продукт: Все три.
-- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `apps/lucy-admin/web/e2e/masque.spec.ts`; `docs/ACCESSIBILITY_AUDIT.md`; `apps/lucy-admin/web/e2e/remna-design.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/ui-accessibility.test.tsx`.
-- Примечание: A11Y-01..04 имеют исправления и профильные доказательства на873febf0:71ChromiumE2E/74unit, computedcontrast обеихтем,modal focus/close,auth-tabs иMeterunknown/границы. ПервыйTab-regression выявил отказ70/71, исправленный без ослабления теста. Новыйcombinedhead160 требует свежего полногоCI. Устройства/дикторы/всеформы/axe/всеtouch-target/reduced-motion направления не подтверждены; общийстатусPARTIAL.
+- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `apps/lucy-admin/web/e2e/masque.spec.ts`; `docs/ACCESSIBILITY_AUDIT.md`; `apps/lucy-admin/web/e2e/remna-design.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/ui-accessibility.test.tsx`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`.
+- Примечание: A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion.
 
 > - Проверять keyboard navigation, focus management, labels, contrast, touch target sizes, screen readers, semantic headings и reduced motion.
 
@@ -4073,8 +4082,8 @@
 ### REQ-UI-0010 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2371). Продукт: Все три.
-- Доказательство: `apps/lucy-admin/web/e2e/protocol-switch.spec.ts`; `apps/lucy-admin/web/e2e/rw-installer.spec.ts`.
-- Примечание: Опасные операции с нодами идут с подтверждением, прогрессом, итогом и откатом. Единого правила для каждой операции проекта и его проверки нет.
+- Доказательство: `apps/lucy-admin/web/e2e/protocol-switch.spec.ts`; `apps/lucy-admin/web/e2e/rw-installer.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`.
+- Примечание: Опасные операции с нодами имеют подтверждение, ход выполнения, результат и откат. В кабинете проверены подтверждение чтения уведомления при сбое сводки, повтор после отказа и один запрос при повторном нажатии, сохранение подтверждённого фильтра без второго чтения, ручное копирование и отказ входа по ключу доступа. Реакции кабинета проверены в изолированных тестах. Остаётся проверить прочие операции проекта.
 
 > - Для каждой операции иметь понятные confirmation, progress, success/failure и recovery states.
 
@@ -5167,11 +5176,11 @@
 
 > - Пользователь без нужных прав не может выполнить операцию через прямой API.
 
-### REQ-QA-0068 — `PARTIAL`
+### REQ-QA-0068 — `PASS`
 
 - Источник: Часть IV → 34. Полная стратегия тестирования → 34.2. Обязательные проверки регрессии (строка 2400). Продукт: Все три.
-- Доказательство: `services/backend/app/rw_api.py`; `tests/test_requirement_batch_client_ops.py`.
-- Примечание: Повторное подтверждение видит сервер, занятый другой установкой, и approve отвечает 409. Двойной щелчок в браузере не прогонялся.
+- Доказательство: `services/backend/app/rw_api.py`; `tests/test_requirement_batch_client_ops.py`; `apps/lucy-admin/web/src/rw-installer.tsx`; `apps/lucy-admin/web/e2e/rw-installer.spec.ts`; `tests/test_rw_installer.py`.
+- Примечание: Регрессия опасного действия в мастере установки Lucy Admin. До исправления двойной щелчок отправлял две отмены. Chromium проверяет один запрос на отмену и один на запуск, взаимную блокировку кнопок и сохранение плана после отказа. На SQLite и PostgreSQL повторное подтверждение того же плана возвращает 409 без новых шагов. В браузере ответы установщика имитируются, API проверен отдельно.
 
 > - Повторное нажатие опасной кнопки не запускает дублирующую операцию.
 
@@ -5358,11 +5367,11 @@
 
 > - Интеграции должны идти через API, события или документированные application services.
 
-### REQ-ARCH-0008 — `PARTIAL`
+### REQ-ARCH-0008 — `PASS`
 
 - Источник: Часть IV → 24. Продуктовая архитектура и границы доменов → 24.1. Общие доменные принципы (строка 2138). Продукт: Все три.
-- Доказательство: `docs/architecture/CONTAINER_DIAGRAM.md`; `docs/architecture/DOMAIN_BOUNDARIES.md`; `scripts/generate-architecture-docs.py`; `docs/AUTO_UPDATE.md`.
-- Примечание: Назначение, зависимости, проверки готовности и тома каждой службы собраны в одной таблице; остальное описано в других документах. Единой карточки на службу со всеми пунктами нет.
+- Доказательство: `docs/architecture/SERVICE_CONTRACTS.md`; `docs/architecture/CONTAINER_DIAGRAM.md`; `tests/test_architecture_docs.py`; `scripts/generate-architecture-docs.py`.
+- Примечание: Составлены 36 карточек служб по четырём Compose-файлам. Для каждой зафиксированы роль и интерфейсы, зависимости и готовность, конфигурация и секреты, миграции и копии, наблюдаемость, развёртывание и откат. Тест сверяет полный состав и заполненность полей. Проверены наследование readiness и томов резервного API и отсутствие сети у volume_init. Это проверка контрактов по конфигурации и коду.
 
 > - Для каждого сервиса определить: назначение, входы/выходы, зависимости, health/readiness, конфигурацию, секреты, миграции, логирование, метрики, backup, deploy и rollback.
 
@@ -5455,8 +5464,8 @@
 ### REQ-ARCH-0020 — `PARTIAL`
 
 - Источник: Часть IV → 24. Продуктовая архитектура и границы доменов → 24.2. Архитектурные документы (строка 2154). Продукт: Все три.
-- Доказательство: `docs/architecture/ADR/README.md`; `docs/architecture/ADR/0000-template.md`; `docs/architecture/ADR/0001-audit-seals-in-settings.md`; `docs/architecture/ADR/0002-drift-check-is-read-only.md`; `docs/architecture/ADR/0003-pin-actions-and-scanner-by-digest.md`; `docs/architecture/ADR/0004-apps-self-update-from-github.md`; `docs/architecture/ADR/0005-runtime-images-without-packaging-tools.md`; `docs/architecture/ADR/0006-folder-layout-in-stages-with-shims.md`; `docs/architecture/ADR/0007-foreign-sources-ideas-only.md`; `docs/architecture/ADR/0008-hourly-backups-rpo-rto.md`; `docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md`; `docs/architecture/ADR/0010-client-secrets-in-android-keystore.md`; `docs/architecture/ADR/0011-log-records-masked-at-creation.md`; `tests/test_architecture_docs.py`.
-- Примечание: Одиннадцать записей по образцу (контекст, варианты, решение, последствия, риски, обратимость, дата, статус); в том числе решения владельца ноября 2026 года: перекладка папок с переходниками, только идеи из чужих проектов, копии каждый час (RPO/RTO), продолжение установки с этапа, шифрование подписок клиента, маскировка секретов в журналах. Тест проверяет состав записей и указатель. Решения до ноября 2026 года (автообновление Remnawave выключено по умолчанию, main.py короче 1000 строк и другие) записями не оформлены: их дата и варианты в журнале работ не записаны.
+- Доказательство: `docs/architecture/ADR/README.md`; `docs/architecture/ADR/0000-template.md`; `docs/architecture/ADR/0001-audit-seals-in-settings.md`; `docs/architecture/ADR/0002-drift-check-is-read-only.md`; `docs/architecture/ADR/0003-pin-actions-and-scanner-by-digest.md`; `docs/architecture/ADR/0004-apps-self-update-from-github.md`; `docs/architecture/ADR/0005-runtime-images-without-packaging-tools.md`; `docs/architecture/ADR/0006-folder-layout-in-stages-with-shims.md`; `docs/architecture/ADR/0007-foreign-sources-ideas-only.md`; `docs/architecture/ADR/0008-hourly-backups-rpo-rto.md`; `docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md`; `docs/architecture/ADR/0010-client-secrets-in-android-keystore.md`; `docs/architecture/ADR/0011-log-records-masked-at-creation.md`; `tests/test_architecture_docs.py`; `docs/architecture/ADR/0012-distribution-readiness-and-progress.md`.
+- Примечание: Двенадцать записей по образцу с контекстом, вариантами, решением, последствиями, рисками, обратимостью, датой и статусом. ADR 0012 фиксирует опубликованную базу, порог уникальных PASS, сверку параллельных кандидатов и отдельную готовность дистрибутива. В тесте проверяются состав записей и указатель. Решения до ноября 2026 года, в том числе исходные ограничения автообновления Remnawave и объёма main.py, ещё не оформлены по этому образцу.
 
 > Для значимых решений оформлять ADR: контекст, варианты, решение, последствия, риски, обратимость, дата и статус.
 

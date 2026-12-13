@@ -45,6 +45,7 @@ from .models import (
     PromoRedemption,
     PromoReservation,
     ProvisioningOperation,
+    PushDevice,
     ReferralLedger,
     ReferralLevelReward,
     ReferralReward,
@@ -421,6 +422,23 @@ async def _move(db: AsyncSession, model, column, source_id: int, target_id: int)
     await db.execute(update(model).where(column == source_id).values({column.key: target_id}))
 
 
+async def _retire_push_devices(db: AsyncSession, source_id: int, target_id: int,
+        preserved_session_id: int | None, now: datetime) -> None:
+    from .push import revoke_device
+
+    # Session revocation alone leaves stale devices visible until a later push.
+    # Retire them in the merge transaction, without moving tokens to another owner.
+    devices = await db.scalars(
+        select(PushDevice).where(
+            PushDevice.user_id.in_((source_id, target_id)), PushDevice.revoked_at.is_(None)
+        ).order_by(PushDevice.id).with_for_update().execution_options(populate_existing=True)
+    )
+    for device in devices:
+        if preserved_session_id is not None and device.user_id == target_id and device.session_id == preserved_session_id:
+            continue
+        await revoke_device(db, device, 'account_merged', now)
+
+
 async def _transfer(db: AsyncSession, source: User, target: User, authorization: AccountMergeAuthorization,
         preserved_session_id: int | None) -> dict:
     now = datetime.utcnow()
@@ -557,6 +575,7 @@ async def _transfer(db: AsyncSession, source: User, target: User, authorization:
     if preserved_session_id is not None:
         revoke_sessions = revoke_sessions.where(UserSession.id != preserved_session_id)
     await db.execute(revoke_sessions.values(revoked_at=now))
+    await _retire_push_devices(db, source.id, target.id, preserved_session_id, now)
     await db.execute(update(AuthExchangeCode).where(
         AuthExchangeCode.user_id.in_((source.id, target.id)),
         AuthExchangeCode.used_at.is_(None),

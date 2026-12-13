@@ -97,3 +97,46 @@ for (const [locale, restore, remove, warning] of [
     }
   });
 }
+
+
+for (const [locale, send, retry, sent] of [
+  ["en", "Send message", "Retry sending", "Message sent"],
+  ["uk", "Надіслати повідомлення", "Повторити надсилання", "Повідомлення надіслано"],
+]) {
+  it("retries a failed support reply in " + locale + " without reloading or replacing its request key", async () => {
+    localStorage.setItem("rw_lang", locale);
+    try {
+      const requests: string[] = [];
+      const posted: Array<{key: string | null; body: unknown}> = [];
+      const request = async (path: string, opts?: RequestInit) => {
+        if (path.endsWith("/drafts")) return [];
+        const method = opts?.method || "GET";
+        requests.push(method);
+        if (method === "POST") {
+          posted.push({key: new Headers(opts?.headers).get("Idempotency-Key"), body: JSON.parse(String(opts?.body))});
+          if (posted.length === 1) throw Error("HTTP 503");
+        }
+        return {status: "open", messages: [], next_cursor: null};
+      };
+      render(<LangProvider><SupportConversation ticketId={7} request={request}/></LangProvider>);
+      const draft = screen.getByRole("textbox") as HTMLTextAreaElement;
+      await waitFor(() => expect(draft.disabled).to.equal(false));
+      fireEvent.change(draft, {target: {value: "Keep my exact reply"}});
+      fireEvent.click(screen.getByRole("button", {name: send}));
+      const alert = await screen.findByRole("alert");
+      expect(alert.textContent).to.contain("HTTP 503");
+      expect(alert.querySelector("button")).to.be.null;
+      expect(draft.value).to.equal("Keep my exact reply");
+      expect(requests).to.deep.equal(["GET", "POST"]);
+      fireEvent.click(await screen.findByRole("button", {name: retry}));
+      await screen.findByText(sent);
+      expect(requests).to.deep.equal(["GET", "POST", "POST", "GET"]);
+      expect(posted[0].key).to.be.a("string").and.not.empty;
+      expect(posted[1]).to.deep.equal(posted[0]);
+      expect(posted[1].body).to.deep.equal({message: "Keep my exact reply", attachment_ids: []});
+      expect(draft.value).to.equal("");
+    } finally {
+      localStorage.removeItem("rw_lang");
+    }
+  });
+}

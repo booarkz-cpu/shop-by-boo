@@ -1,6 +1,8 @@
-# Установка v29.2.0 на VDS через SSH и Termius
+# Установка v29.3.0 на VDS через SSH и Termius
 
-Подготовка [v29.3.0](RELEASE_V29_3_0.md) продолжается. Команды установки привязаны к опубликованному v29.2.0.
+Для v29.4.0 проверьте ревизию магазина `0096_account_push_preferences`, Support Pro `0009` и runtime/API `21.5.1`. Перед обновлением сохраните копию обеих баз. Условия отката приведены в [заметках v29.4.0](RELEASE_V29_4_0.md#откат).
+
+Подготовка [v29.4.0](RELEASE_V29_4_0.md) продолжается. Команды установки привязаны к опубликованному v29.3.0.
 
 Для новой установки используйте отдельный Ubuntu 24.04 / Debian 12 сервер. Стабильный канал содержит проверенное ядро; приём настоящих платежей пока закрыт. [Границы готовности](FINAL_RELEASE_READINESS.md).
 
@@ -19,7 +21,7 @@ ssh -t root@SERVER_IP
 На новом сервере от root:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.2.0/install.sh -o /root/shop-install.sh && BRANCH=v29.2.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.3.0/install.sh -o /root/shop-install.sh && BRANCH=v29.3.0 bash /root/shop-install.sh
 ```
 
 Загрузка файла и клонирование тега выполняются автоматически; вручную распаковывать архив не нужно. Установщик ставит необходимые пакеты/Docker, запрашивает домены, email сертификата, параметры администратора и подключений, создаёт окружение и собирает сервисы. Пароли вводите в терминале и храните отдельно от GitHub/чатов. Лицензия: [LICENSE](../../LICENSE).
@@ -27,12 +29,12 @@ curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.2.0/ins
 Из уже полученного исходного тега:
 
 ```bash
-git clone --branch v29.2.0 --depth 1 https://github.com/booarkz-cpu/shop-by-boo.git
+git clone --branch v29.3.0 --depth 1 https://github.com/booarkz-cpu/shop-by-boo.git
 cd shop-by-boo
 sudo bash infrastructure/deployment/install-vps.sh
 ```
 
-Команда загрузки установщика явно задаёт `BRANCH=v29.2.0` и не заменяет другой существующий source checkout. Для нового source-каталога задайте `SOURCE_DIR`; для действующего магазина используйте обновление, а не повторную установку.
+Команда загрузки установщика явно задаёт `BRANCH=v29.3.0` и не заменяет другой существующий source checkout. Для нового source-каталога задайте `SOURCE_DIR`; для действующего магазина используйте обновление, а не повторную установку.
 
 ## Контроль после запуска
 
@@ -45,7 +47,7 @@ sudo docker compose exec -T backend alembic current
 sudo docker compose exec -T support_db psql -U support -d support -Atc 'SELECT version_num FROM alembic_version'
 ```
 
-После установки v29.2.0 ожидаемая версия API `21.5.1` (это не номер тега), head магазина `0095_incident_workflow`, Support Pro `0009`.
+После установки v29.3.0 ожидаемая версия API `21.5.1` (это не номер тега), head магазина `0095_incident_workflow`, Support Pro `0009`.
 
 [Миграция с v29.1.0 и откат](RELEASE_V29_2_0.md).
 
@@ -76,6 +78,6 @@ ssh -L 18081:127.0.0.1:18081 -L 18082:127.0.0.1:18082 root@SERVER_IP
 
 [Администратор](WORKSPACE_ADMIN_GUIDE.md), [настройки без перезапуска](RUNTIME_SETTINGS_CURRENT.md), [клиент](WORKSPACE_USER_GUIDE.md), [account merge](ACCOUNT_MERGE_CURRENT.md), [рефералы](REFERRALS_CURRENT.md), [backup](BACKUP_CURRENT.md), [обновление](WORKSPACE_UPGRADE.md), [эксплуатация](../OPERATIONS_RUNBOOK_RU.md).
 
-## Состав v29.2.0
+## Состав v29.3.0
 
 [Полный регламент production](PRODUCTION_CURRENT.md) · [live-config](RUNTIME_SETTINGS_CURRENT.md) · [партнёры](PARTNERS_CURRENT.md) · [клиентские ключи доступа](CUSTOMER_PASSKEYS_CURRENT.md) · [объединение аккаунтов](ACCOUNT_MERGE_CURRENT.md) · [merge/split обращений](SUPPORT_TOPOLOGY_CURRENT.md).

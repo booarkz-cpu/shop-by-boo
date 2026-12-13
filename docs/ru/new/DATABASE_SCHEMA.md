@@ -1,6 +1,6 @@
-# Схема базы данных — v29.3.0
+# Схема базы данных — v29.4.0
 
-Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций: `0095_incident_workflow`. Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.
+Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций: `0096_account_push_preferences`. Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.
 
 ## Сущности задания
 
@@ -189,7 +189,7 @@
 | `user_consents` | `UserConsent` | 6 | user_id+document+version | user_id | user_id → users |
 | `user_devices` | `UserDevice` | 11 | device_key | subscription_id, user_id, user_id+status | — |
 | `user_sessions` | `UserSession` | 9 | jti_hash | user_id | — |
-| `users` | `User` | 20 | email, passkey_user_handle, referral_code, telegram_id, vk_id, yandex_id | acquisition_source, merged_into_user_id, referred_by_id | merged_into_user_id → users |
+| `users` | `User` | 22 | email, passkey_user_handle, referral_code, telegram_id, vk_id, yandex_id | acquisition_source, merged_into_user_id, referred_by_id | merged_into_user_id → users |
 | `vpn_sessions` | `VpnSession` | 11 | — | last_seen, panel_user+last_seen | — |
 | `webauthn_challenges` | `WebAuthnChallenge` | 7 | — | admin_id, expires_at | admin_id → admin_users |
 | `webauthn_credentials` | `WebAuthnCredential` | 9 | credential_id | admin_id | — |

@@ -2,29 +2,55 @@
 
 Names that belong to main are read through ``shop.<name>`` at call time, so tests and
 operators that patch ``app.main`` keep affecting this code exactly as before."""
+from typing import Annotated
+
 from .db import get_db
 from .security import require_permission
-from fastapi import Depends
-from fastapi import Request
+from fastapi import Depends, Query, Request
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import main as shop
 
 # ---------- Уведомления, статус и управление развёртываниями ----------
 @shop.app.get("/api/me/notifications")
-async def my_notifications(request:Request, unread_only:bool=False, db:AsyncSession=Depends(get_db)):
-    user=await shop.user_from_token(request,db)
-    q=shop.select(shop.Notification).where(shop.Notification.user_id==user.id)
-    if unread_only: q=q.where(shop.Notification.read_at.is_(None))
-    rows=(await db.execute(q.order_by(shop.Notification.id.desc()).limit(100))).scalars().all()
-    return [{"id":n.id,"channel":n.channel,"kind":n.kind,"title":n.title,"body":n.body,"read":n.read_at is not None,"created_at":n.created_at} for n in rows]
+async def my_notifications(
+    request: Request,
+    unread_only: bool = False,
+    db: AsyncSession = Depends(get_db),
+    before_id: Annotated[int | None, Query(ge=1, le=2_147_483_647)] = None,
+):
+    user = await shop.user_from_token(request, db)
+    notification = shop.Notification
+    query = shop.select(notification).where(notification.user_id == user.id)
+    if unread_only:
+        query = query.where(notification.read_at.is_(None))
+    if before_id is not None:
+        # New arrivals and read receipts must not shift older page boundaries.
+        query = query.where(notification.id < before_id)
+    rows = (await db.scalars(query.order_by(notification.id.desc()).limit(100))).all()
+    return [
+        {"id": n.id, "channel": n.channel, "kind": n.kind, "title": n.title, "body": n.body,
+         "read": n.read_at is not None, "created_at": n.created_at}
+        for n in rows
+    ]
+
 
 @shop.app.post("/api/me/notifications/{notification_id}/read")
 async def read_notification(notification_id:int,request:Request,db:AsyncSession=Depends(get_db)):
-    user=await shop.user_from_token(request,db)
-    row=(await db.execute(shop.select(shop.Notification).where(shop.Notification.id==notification_id,shop.Notification.user_id==user.id).with_for_update())).scalar_one_or_none()
-    if not row: raise shop.HTTPException(404,"Уведомление не найдено")
-    row.read_at=shop.datetime.utcnow(); await db.commit(); return {"ok":True}
+    user = await shop.user_from_token(request, db)
+    notification = shop.Notification
+    owned = (notification.id == notification_id, notification.user_id == user.id)
+    first_read = await db.scalar(
+        update(notification)
+        .where(*owned, notification.read_at.is_(None))
+        .values(read_at=shop.datetime.utcnow())
+        .returning(notification.id)
+    )
+    if first_read is None and await db.scalar(shop.select(notification.id).where(*owned)) is None:
+        raise shop.HTTPException(404, "Уведомление не найдено")
+    await db.commit()
+    return {"ok": True}
 
 @shop.app.get("/api/public/status")
 async def public_status(db:AsyncSession=Depends(get_db)):

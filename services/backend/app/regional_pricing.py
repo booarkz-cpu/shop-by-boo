@@ -7,11 +7,10 @@
 
 Prices stay in the shop currency: payment gateways settle in it, so «local price» means the amount, not the currency.
 
-The country comes from the request: ``CF-IPCountry`` when the shop is behind Cloudflare, else the registry country of
-the client address (RIPEstat, cached in ``network_intel``). A customer already connected through one of the shop's own
-servers is not placed in that server's country: the server addresses are skipped and the base price applies. The
-plans list (cabinet, Mini App, apps) and checkout use the same calculation, so the price shown is the price charged; the
-bot (its requests come from the server) shows and charges the base price.
+The registry country is resolved from the client address (RIPEstat, cached in ``network_intel``). The client address
+comes from the shared trusted-proxy policy. Customers on the shop's own servers and requests without a resolved
+country receive the base price. The plans list, promo preview, external checkout and direct wallet checkout use
+the same regional prices. Background wallet operations without a client request use the base price.
 """
 from __future__ import annotations
 
@@ -94,9 +93,6 @@ async def _own_addresses() -> set[str]:
 async def country_of(request: Request | None, db: AsyncSession) -> str | None:
     if request is None:
         return None
-    cf = str(request.headers.get("cf-ipcountry") or "").upper()
-    if len(cf) == 2 and cf.isalpha() and cf not in {"XX", "T1"}:
-        return cf
     from . import main as shop
     try:
         ip = shop._client_ip(request)

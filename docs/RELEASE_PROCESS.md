@@ -26,6 +26,9 @@ python3 scripts/audit/release_cadence.py --published-tag v29.3.0 --candidate HEA
 3. Перед PR локально: `scripts/check-current-docs.py`, `scripts/check-doc-links.py`,
    `scripts/check-runtime-placeholders.py`, `scripts/generate-project-map.py --check`,
    `scripts/audit/requirements_register.py --check`.
+4. После повышения версии перегенерируйте схему БД, матрицу администратора и каталог API. Проверка готовности:
+   `python3 scripts/generate-db-schema.py --check`, `python3 scripts/generate-admin-matrix.py --check` и
+   `PYTHONPATH=services/backend python3 scripts/generate-api-docs.py --check`. Эти файлы подписаны версией исходного дистрибутива.
 
 ## Комплект кандидата для приёмки
 

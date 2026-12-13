@@ -1,7 +1,11 @@
 """docs/architecture: the set the master prompt names exists, and its generated parts are current."""
 import pathlib
+import re
 import subprocess
 import sys
+
+import pytest
+import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs/architecture"
@@ -33,8 +37,36 @@ def test_every_decision_record_has_the_required_parts():
 
 
 def test_every_compose_service_is_described():
-    import yaml
-
     services = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))["services"]
     text = (DOCS / "CONTAINER_DIAGRAM.md").read_text(encoding="utf-8")
     assert all(f"| `{name}` |" in text for name in services)
+
+@pytest.mark.parametrize(
+    ("heading", "compose"),
+    [
+        ("Магазин и встроенный Support Pro", "docker-compose.yml"),
+        ("Автономный Support Pro", "services/support-pro/docker-compose.yml"),
+        ("Тестовый магазин", "docker-compose.test.yml"),
+        ("Интеграционный тестовый профиль", "docker-compose.integration.yml"),
+    ],
+)
+def test_service_contracts_cover_every_compose_service(heading, compose):
+    services = yaml.safe_load((ROOT / compose).read_text(encoding="utf-8"))["services"]
+    text = (DOCS / "SERVICE_CONTRACTS.md").read_text(encoding="utf-8")
+    section = text.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+    rows = re.findall(r"^\| `([a-z_]+)` \| (.+) \|$", section, re.MULTILINE)
+    assert [name for name, _ in rows] == list(services)
+    for name, fields in rows:
+        cells = fields.split(" | ")
+        assert len(cells) == 6 and all(cell.strip() for cell in cells), name
+
+
+def test_container_diagram_shows_the_standby_inheritance_and_network_isolation():
+    text = (DOCS / "CONTAINER_DIAGRAM.md").read_text(encoding="utf-8")
+    standby = next(line for line in text.splitlines() if line.startswith("| `backend_standby` |"))
+    cells = standby.strip("|").split("|")
+    assert "services/backend/Dockerfile" in cells[2]
+    assert cells[4].strip() == "есть"
+    assert all(f"`{service}`" in cells[5] for service in ("db", "redis", "volume_init"))
+    default_network = next(line for line in text.splitlines() if line.startswith("| `default` |"))
+    assert "`volume_init`" not in default_network

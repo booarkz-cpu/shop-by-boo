@@ -187,3 +187,26 @@ Commons Clause **отзывает право продажи**: нельзя пр
 * Лицензия проекта: [../LICENSE](../LICENSE)
 * Сторонние компоненты: [../THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 * Архитектура и границы: [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md)
+
+## Повторная сверка инвентаризации · 13 декабря 2026 года
+
+В чистой копии [`main b3839222`](https://github.com/booarkz-cpu/shop-by-boo/commit/b3839222c3ff1b6699141ef3da6d7d7f45b61f90) найдено 2 903 отслеживаемых файла и 171 ветка на GitHub. Проверены три README, карта файлов, карта архитектуры и матрицы проекта. Сверены 29 подзадач фазы инвентаризации и исходники, перечисленные в мастер-промпте. [Протокол фазы 1](https://github.com/booarkz-cpu/shop-by-boo/issues/576#issuecomment-7659511526) · [Текущая сверка](https://github.com/booarkz-cpu/shop-by-boo/issues/576#issuecomment-7662183808).
+
+| Исходный адрес владельца | Результат |
+| --- | --- |
+| `booarkz-cpu/VPN-Shop-by-CorgiLusi` | GitHub возвращает `booarkz-cpu/shop-by-boo` с тем же ID `1384077622`. Это прежнее имя текущего репозитория. [Репозиторий](https://github.com/booarkz-cpu/shop-by-boo) |
+| `booarkz-cpu/remnawave-manager` | Текущая ветка `main` указывает на `5b83423d`. Состав сверки с монорепозиторием приведён в карте миграции. [Исходный коммит](https://github.com/booarkz-cpu/remnawave-manager/commit/5b83423d5be35b67340a94c97eab0e627944777b) |
+| `booarkz-cpu/lucy-vpn-android` | GitHub возвращает HTTP 404 при текущем доступе. Решение владельца № 16 фиксирует замену прежнего клиента собственным модулем `apps/vpn-client/android` и закрывает сверку прежнего кода. [Решения владельца](OWNER_DECISIONS.md) · [Карта миграции](MIGRATION_MAPPING.md) |
+
+В исходных источниках и дополнительном middleware разрешились все шесть записанных ревизий.
+
+| Референсный репозиторий | Проверенный снимок |
+| --- | --- |
+| `Case211/remnawave-admin` | [`72bf2249`](https://github.com/Case211/remnawave-admin/commit/72bf224987cf275ced01b478b2fabf7c2600debc) |
+| `eGamesAPI/remnawave-reverse-proxy` | [`93e6631a`](https://github.com/eGamesAPI/remnawave-reverse-proxy/commit/93e6631aae5f7bff28eadfc45faab43150cc22c6) |
+| `BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot` | [`1a2d3102`](https://github.com/BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot/commit/1a2d3102bbbf4d8a16c84978d6f5940e0c17e19e) |
+| `BEDOLAGA-DEV/bedolaga-cabinet` | [`c9d3e41a`](https://github.com/BEDOLAGA-DEV/bedolaga-cabinet/commit/c9d3e41a91bcae947cdd66079b5bec8fbcf6d459) |
+| `Mrvibecodic/remnawave-subscription-middleware` | [`9a8072e5`](https://github.com/Mrvibecodic/remnawave-subscription-middleware/commit/9a8072e5d0a86e7d9177b6c5fb7ea8df8a829764) |
+| `STEP-CORP/StepBot` | [`7a1fe52a`](https://github.com/STEP-CORP/StepBot/commit/7a1fe52a2f6cb37aabadbf48f140f7447d483127) |
+
+Решения о переносе и находки первой инвентаризации зафиксированы в [реестре переиспользования](CODE_REUSE_REGISTER.md), [карте файлов](PROJECT_FILE_MAP.md) и [архитектурных материалах](architecture/README.md).

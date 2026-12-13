@@ -9,7 +9,7 @@ import {Overview, type Traffic} from "./overview";
 import {Connection} from "./connection";
 import {ConnectionKeys, MyTraffic} from "./keys";
 import {MasqueLinks} from "./masque";
-import {Avatar, GuestPurchase, MyStats, UpsellOffers, reportScreen, topUpAndBuy, RequiredChannels} from "./insights";
+import {Avatar, CartPriceReview, GuestPurchase, MyStats, UpsellOffers, reportScreen, topUpAndBuy, RequiredChannels, validPaymentId} from "./insights";
 import {Plans} from "./plans";
 import {ProfileCard} from "./profile";
 import {Skeleton, StatusBadge} from "./ui";
@@ -26,7 +26,7 @@ import {AccountRecovery, AccountSecurity, accountLink} from "./account-recovery"
 import {MyData} from "./my-data";
 import {AccountMerge} from "./account-merge";
 import type {AccountLink} from "./account-recovery";
-import {DomLocalizer, LangProvider, detectLang, t, translate, useLang, type Lang} from "./i18n";
+import {DomLocalizer, LangProvider, detectLang, t, translate, useLang} from "./i18n";
 
 // The cabinet ships three locales (ru/en/uk). The topbar button steps through them in
 // order and shows the language it will switch to, not the one that is active.
@@ -40,7 +40,7 @@ import {FamilySection, StarsSubscribe, StatusSection, familyCodeFromUrl} from ".
 import {CompanySection, companyCodeFromUrl} from "./company";
 import {MAINTENANCE_EVENT, MaintenanceScreen, PaymentResult, StickerState, isMaintenance, orderFromUrl} from "./stickers";
 import {ConfigIcon, ConfigNotice, ConfigSkeleton, ConsentGate, Greeting, InfoSection, PromoCards, ReferralTerms, SectionBanner, SectionBoundary, ServerCatalog, SupportButtons, WalletTopup} from "./miniapp-sections";
-import {serverDate} from "./dates";
+import {useServerDates} from "./use-server-dates";
 import {deviceLimitLabel, durationLabel} from "./subscription-limits";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "";
@@ -139,15 +139,6 @@ function pickProvider(providers: string[] | undefined): string {
   return sandbox || list[0] || "";
 }
 
-function formatDate(value: string | null | undefined, lang: Lang) {
-  if (!value) return "—";
-  try {
-    return serverDate(value).toLocaleDateString(lang);
-  } catch {
-    return String(value);
-  }
-}
-
 function isHtml(body?: string) {
   return Boolean(body && /<\/?[a-z][\s\S]*>/i.test(body));
 }
@@ -228,7 +219,27 @@ function AppsNotice({apps, lang}: {apps: any[]; lang: string}) {
   );
 }
 
+type PaymentTarget = {accountId: number; id: number};
+const paymentTargetKey = "corgi_payment_history_target";
+
+function readPaymentTarget(): PaymentTarget | null {
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(paymentTargetKey) ?? "null");
+    if (Number.isSafeInteger(saved?.accountId) && saved.accountId > 0 &&
+        validPaymentId(saved.id)) return {accountId: saved.accountId, id: saved.id};
+  } catch { /* storage may be unavailable in an embedded webview */ }
+  return null;
+}
+
+function persistPaymentTarget(target: PaymentTarget | null) {
+  try {
+    if (target) window.sessionStorage.setItem(paymentTargetKey, JSON.stringify(target));
+    else window.sessionStorage.removeItem(paymentTargetKey);
+  } catch { /* in-memory navigation still works */ }
+}
+
 function App() {
+  const {day: formatDate} = useServerDates();
   const {lang, setLang} = useLang();
   const {config, status: configStatus} = useAppConfig();
   const [needConsent, setNeedConsent] = useState(false);
@@ -270,6 +281,8 @@ function App() {
   }, [config.version, config.navigation, publicMenu]);
   const [tab, setTab] = useState(accountFlow?"overview":location.hash.slice(1)||"overview");
   const [dash, setDash] = useState<any>();
+  const [paymentTarget, setPaymentTarget] = useState(readPaymentTarget);
+  const [cartVersion, setCartVersion] = useState(0);
   const [profiles,setProfiles]=useState<any[]>([]);
   const [profileTarget,setProfileTarget]=useState("current");
   const purchaseKeys=useRef<Record<string,string>>({});
@@ -437,9 +450,13 @@ function App() {
   }, [authed, dash, lang]);
 
   // Payment, renewal or an admin change made in the bot, an app or another tab shows up here too.
+  const [syncRevision, setSyncRevision] = useState(0);
   const reloadSession = useRef<() => void>(() => {});
   reloadSession.current = () => { loadSession().catch(() => {}); };
-  useEffect(() => authed ? watchAccount(API, () => reloadSession.current()) : undefined, [authed]);
+  useEffect(() => authed ? watchAccount(API, () => {
+    setSyncRevision(value => value + 1);
+    reloadSession.current();
+  }) : undefined, [authed]);
 
   useEffect(() => {
     const tg = (window as any).Telegram?.WebApp;
@@ -509,6 +526,24 @@ function App() {
     }
   }
 
+  async function authPasskey() {
+    setBusy(true);
+    flash("");
+    try {
+      await loginWithPasskey(req);
+      await loadSession();
+    } catch (error) {
+      const message = error instanceof DOMException && error.name === "NotAllowedError"
+        ? "Вход с ключом доступа отменён или истекло время ожидания. Повторите попытку."
+        : error instanceof Error && error.message
+          ? error.message
+          : "Не удалось войти с ключом доступа.";
+      flash(translate(lang, message), true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function authTelegram() {
     setBusy(true);
     flash("");
@@ -556,12 +591,14 @@ function App() {
           flash(t("Оплачено с баланса"));
         } catch (err: any) {
           // Not enough on the wallet: the smart cart keeps the purchase and buys it right after the top-up.
-          if (!/Недостаточно средств/.test(String(err?.message || "")) || !window.confirm("На балансе не хватает. Пополнить разницу — и покупка пройдёт сама?")) throw err;
+          if (!/Недостаточно средств/.test(String(err?.message || "")) || !window.confirm(t("Не хватает средств. Пополнить баланс минимум на 50 ₽ и автоматически завершить покупку?"))) throw err;
           flash(await topUpAndBuy(req, body, async (amount) => {
             const r = await req("/api/me/wallet/topup", {method: "POST", headers: {"Idempotency-Key": crypto.randomUUID()},
               body: JSON.stringify(payMethod ? {amount: Number(amount), pay_method: payMethod} : {amount: Number(amount), provider: provider || undefined})});
             if (r.url) location.href = r.url;
           }));
+          // A saved cart can require a new quote even if no money moved.
+          setCartVersion(version => version + 1);
         }
         await loadSession();
       } else {
@@ -628,12 +665,13 @@ function App() {
 
   async function copyLink(url: string) {
     try {
-      await navigator.clipboard?.writeText(url);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       flash(t("Скопировано"));
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      flash(t("Ошибка"), true);
+      setCopied(false);
+      flash(translate(lang, "Не удалось скопировать ссылку. Скопируйте её вручную в разделе «Подключение»."), true);
     }
   }
 
@@ -653,6 +691,8 @@ function App() {
   }
 
   async function logout() {
+    persistPaymentTarget(null);
+    setPaymentTarget(null);
     try {
       await req("/api/auth/logout", {method: "POST", body: "{}"});
     } catch {}
@@ -668,6 +708,17 @@ function App() {
   const subUrl = connection?.subscription_url || sub?.subscription_url || "";
   const known = menu.find((m) => m.slug === tab);
   const activeItem = known || menu[0];
+  const accountId = authed ? dash?.user?.id : undefined;
+  const paymentsOpen = known?.kind === "payments";
+  const paymentId = paymentsOpen && paymentTarget && paymentTarget.accountId === accountId
+    ? paymentTarget.id : undefined;
+  useEffect(() => {
+    if (!paymentTarget || !Number.isSafeInteger(accountId)) return;
+    if (paymentTarget.accountId !== accountId || (!paymentsOpen && configStatus !== "loading")) {
+      persistPaymentTarget(null);
+      setPaymentTarget(null);
+    }
+  }, [accountId, configStatus, paymentTarget, paymentsOpen]);
   const reportedScreen = useRef("");
   useEffect(() => {
     const screen = activeItem?.kind || "";
@@ -845,7 +896,7 @@ function App() {
                   {authMode === "login" ? "Войти" : "Создать аккаунт"}
                 </button>
               </form>
-              {authMode==="login"&&<div className="auth-links"><button type="button" className="btn-ghost" disabled={busy} onClick={async()=>{setBusy(true);try{await loginWithPasskey(req);await loadSession()}catch(e:any){flash(e.message)}finally{setBusy(false)}}}><KeyRound aria-hidden="true"/>Войти с ключом доступа</button><button type="button" className="btn-link" onClick={()=>setAccountFlow({kind:"request",token:""})}>Забыли пароль?</button></div>}
+              {authMode==="login"&&<div className="auth-links"><button type="button" className="btn-ghost" disabled={busy} onClick={authPasskey}><KeyRound aria-hidden="true"/>Войти с ключом доступа</button><button type="button" className="btn-link" onClick={()=>setAccountFlow({kind:"request",token:""})}>Забыли пароль?</button></div>}
               <button type="button" className="btn-soft auth-toggle" onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}>
                 {authMode === "login" ? "Нет аккаунта? Зарегистрироваться" : "Уже есть аккаунт? Войти"}
               </button>
@@ -924,12 +975,20 @@ function App() {
                 : order ? <PaymentResult order={order} request={req} go={goKind} onDone={() => { setOrder(""); loadSession(); }} />
                 : missingSection ? <StickerState sticker="error404" title="Раздел не найден" text="Такого раздела нет в этом магазине — возможно, ссылка устарела."><button className="btn-primary" onClick={() => go("overview")}>На главную</button></StickerState>
                 : <>
+                {Number.isSafeInteger(dash?.user?.id) && <CartPriceReview key={dash.user.id} accountId={dash.user.id} cartVersion={cartVersion}
+                  onOpenPayment={menu.some(item => item.kind === "payments") ? id => {
+                    const target = {accountId: dash.user.id, id};
+                    persistPaymentTarget(target);
+                    setPaymentTarget(target);
+                    goKind("payments");
+                  } : undefined}
+                  request={req} balance={String(dash.user.wallet_balance ?? "0.00")} onPurchased={() => void loadSession().catch(() => {})}/>}
                 {activeItem && !["custom", "partner"].includes(activeItem.kind) && <SectionBanner kind={activeItem.kind} title={activeItem.title} />}
                 {activeItem?.kind === "overview" && (
                   <>
                     <Greeting fallbackName={dash?.user?.username || ""} />
                     <PromoCards go={goLink} />
-                    <Overview sub={sub} user={dash?.user} traffic={traffic} subUrl={subUrl} currency={currency} api={API} copied={copied} onCopy={copyLink} go={goKind} formatDate={value => formatDate(value, lang)} />
+                    <Overview sub={sub} user={dash?.user} traffic={traffic} subUrl={subUrl} currency={currency} api={API} copied={copied} onCopy={copyLink} go={goKind} formatDate={formatDate} />
                     <RequiredChannels request={req} />
                     <UpsellOffers request={req} onChanged={() => { loadSession(); }} onCheckout={(body: any) => buySelection(body, false)} />
                     <MyStats request={req} />
@@ -997,7 +1056,7 @@ function App() {
                     <p className="section-sub">Управляйте устройствами, которым разрешён доступ к VPN.</p>
                     <div className="plan-list">
                       <p className="section-sub">Приложения магазина, в которых вы вошли, для выбранной подписки. Выбрать другой профиль можно в «Моей подписке».</p>
-                      {devices.map((device:any)=><article className="plan-item" key={device.id}><div><h3>{device.name}</h3><p className="section-sub">{device.platform || "unknown"} · {device.last_seen_at ? formatDate(device.last_seen_at, lang) : "ещё не подключалось"}</p></div><StatusBadge tone={device.status === "active" ? "ok" : "warn"}>{device.status === "active" ? "Активно" : device.status === "revoked" ? "Отключено" : device.status}</StatusBadge>{device.status === "active" && <button type="button" className="btn-ghost" disabled={busy} onClick={async()=>{if(!window.confirm("Отключить приложение на этом устройстве?"))return;try{await req(`/api/me/devices/${device.id}/revoke`,{method:"POST"});setDevices(await req("/api/me/devices"))}catch(e:any){flash(e.message||t("Ошибка"),true)}}}>Отключить</button>}</article>)}
+                      {devices.map((device:any)=><article className="plan-item" key={device.id}><div><h3>{device.name}</h3><p className="section-sub">{device.platform || "unknown"} · {device.last_seen_at ? formatDate(device.last_seen_at) : "ещё не подключалось"}</p></div><StatusBadge tone={device.status === "active" ? "ok" : "warn"}>{device.status === "active" ? "Активно" : device.status === "revoked" ? "Отключено" : device.status}</StatusBadge>{device.status === "active" && <button type="button" className="btn-ghost" disabled={busy} onClick={async()=>{if(!window.confirm("Отключить приложение на этом устройстве?"))return;try{await req(`/api/me/devices/${device.id}/revoke`,{method:"POST"});setDevices(await req("/api/me/devices"))}catch(e:any){flash(e.message||t("Ошибка"),true)}}}>Отключить</button>}</article>)}
                       {!devices.length && <p className="section-sub">Устройства появятся после первого подключения.</p>}
                     </div>
                     <HwidDevices request={req}/>
@@ -1027,7 +1086,7 @@ function App() {
                   {activeItem.kind==="wallet"&&<><ConsentGate request={req} force={needConsent} onAccepted={()=>setNeedConsent(false)}/><WalletTopup request={req} balance={String(dash?.user?.wallet_balance ?? "0.00")} reload={loadSession} flash={flash} onConsentRequired={()=>setNeedConsent(true)}/></>}
                   {activeItem.kind==="referral"&&<ReferralTerms code={dash?.user?.referral_code||""} flash={flash}/>}
                   {activeItem.kind==="support"&&<SupportButtons go={goLink}/>}
-                  <Workspace compact={["wallet","referral"].includes(activeItem.kind)} withdraw={config.referral?.withdraw_enabled!==false} ticketForm={config.support?.ticket_form!==false} key={activeItem.kind+":"+(sub?.id||"none")} kind={activeItem.kind} request={req} reload={loadSession} plans={plans} provider={provider} botUsername={cfg.bot_username||""} providers={(cfg.payment_providers||[]).filter((p:string)=>["yookassa","rollypay","platega","sandbox"].includes(p))} currency={currency} api={API}/>
+                  <Workspace syncRevision={syncRevision} compact={["wallet","referral"].includes(activeItem.kind)} withdraw={config.referral?.withdraw_enabled!==false} ticketForm={config.support?.ticket_form!==false} key={[activeItem.kind, dash?.user?.id, sub?.id, paymentId].join(":")} paymentId={paymentId} kind={activeItem.kind} request={req} reload={loadSession} plans={plans} provider={provider} botUsername={cfg.bot_username||""} providers={(cfg.payment_providers||[]).filter((p:string)=>["yookassa","rollypay","platega","sandbox"].includes(p))} currency={currency} api={API}/>
                 </>}
 
                 {activeItem?.kind === "family" && <FamilySection request={req} flash={flash} reload={loadSession} />}

@@ -29,9 +29,69 @@ it("preserves the support draft if delivery fails",async()=>{
  fireEvent.change(screen.getByLabelText("Тема"),{target:{value:"Помощь с VPN"}});fireEvent.change(screen.getByLabelText("Сообщение"),{target:{value:"Не подключается"}});fireEvent.click(screen.getByRole("button",{name:"Отправить"}));await screen.findByRole("alert");
  expect((screen.getByLabelText("Тема") as HTMLInputElement).value).to.equal("Помощь с VPN");expect((screen.getByLabelText("Сообщение") as HTMLInputElement).value).to.equal("Не подключается");
 });
+const preferencePath = "/api/me/push/preferences";
+const withPush = (inbox: (path: string, options?: RequestInit) => Promise<unknown>) =>
+  (path: string, options?: RequestInit) => path === preferencePath ? Promise.resolve({enabled: true})
+    : options ? inbox(path, options) : inbox(path);
+
 it("marks a notification and updates its state",async()=>{
- let read=false;const request=fn(async(p:string,o?:RequestInit)=>{if(p.endsWith("/read")){read=true;return {ok:true}}return [{id:9,title:"Ответ",body:"Проверьте настройки",read,created_at:"2026-10-01T10:00:00Z"}]});render(<Workspace {...base} kind="notifications" request={request}/>);await screen.findByText("Ответ");fireEvent.click(screen.getByRole("button",{name:"Прочитано"}));await waitFor(()=>expect(screen.queryByRole("button",{name:"Прочитано"})).to.be.null);expect(request.mock.calls).to.satisfy((calls: unknown[][]) => calls.some(args => args.length === 2 && args[0] === "/api/me/notifications/9/read" && (args[1] as RequestInit)?.method === "POST"));
+ let read=false;const request=fn(async(p:string,o?:RequestInit)=>{if(p.endsWith("/read")){read=true;return {ok:true}}return [{id:9,title:"Ответ",body:"Проверьте настройки",read,created_at:"2026-10-01T10:00:00Z"}]});render(<Workspace {...base} kind="notifications" request={withPush(request)}/>);await screen.findByText("Ответ");fireEvent.click(screen.getByRole("button",{name:"Отметить прочитанным"}));await waitFor(()=>expect(screen.queryByRole("button",{name:"Отметить прочитанным"})).to.be.null);expect(request.mock.calls).to.satisfy((calls: unknown[][]) => calls.some(args => args.length === 2 && args[0] === "/api/me/notifications/9/read" && (args[1] as RequestInit)?.method === "POST"));
 });
+it("keeps a marked notification read when the account summary is unavailable", async () => {
+  const snapshot = [{id: 9, title: "Тестовое уведомление", body: "Проверьте настройки", read: false, created_at: "2026-10-01T10:00:00Z"}];
+  const request = fn(async (_path: string, options?: RequestInit) => options?.method === "POST" ? {ok: true} : snapshot);
+  const reload = fn(async () => { throw Error("Сводка аккаунта недоступна"); });
+  render(<Workspace {...base} reload={reload} kind="notifications" request={withPush(request)} />);
+  const title = await screen.findByText("Тестовое уведомление");
+  const article = title.closest("article")!;
+  const button = within(article).getByRole("button");
+  button.focus();
+  fireEvent.click(button);
+
+  await waitFor(() => expect(within(article).queryByRole("button")).to.be.null);
+  expect(article.classList.contains("unread")).to.equal(false);
+  expect(document.activeElement).to.equal(article);
+  expect(screen.queryByRole("alert")).to.be.null;
+  expect(screen.getByRole("status").textContent).to.equal("Уведомление отмечено прочитанным.");
+  expect(reload.mock.calls).to.have.lengthOf(0);
+  expect(request.mock.calls.map(([path]) => path)).to.deep.equal([
+    "/api/me/notifications", "/api/me/notifications/9/read",
+  ]);
+});
+
+it("keeps an unread notification retryable when marking it fails", async () => {
+  let complete!: () => void;
+  let writes = 0;
+  const reply = new Promise<void>(resolve => { complete = resolve; });
+  const request = fn(async (_path: string, options?: RequestInit) => {
+    if (options?.method !== "POST") return [{id: 10, title: "Проверка повтора", body: "", read: false}];
+    if (++writes === 1) {
+      await reply;
+      throw new Error("Сеть недоступна");
+    }
+    return {ok: true};
+  });
+  render(<Workspace {...base} kind="notifications" request={withPush(request)} />);
+  const title = await screen.findByText("Проверка повтора");
+  const article = title.closest("article")!;
+  const button = within(article).getByRole("button");
+  button.focus();
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-disabled")).to.equal("true");
+  complete();
+  await screen.findByRole("alert");
+  await waitFor(() => expect(button.getAttribute("aria-disabled")).to.equal("false"));
+  expect(article.classList.contains("unread")).to.equal(true);
+  expect(document.activeElement).to.equal(button);
+  expect(writes).to.equal(1);
+
+  fireEvent.click(button);
+  await waitFor(() => expect(within(article).queryByRole("button")).to.be.null);
+  expect(article.classList.contains("unread")).to.equal(false);
+  expect(writes).to.equal(2);
+});
+
 it("distinguishes payment confirmation from pending VPN fulfillment",async()=>{
  const request=fn(async()=>({payments:[{id:1,amount:"100.00",currency:"RUB",status:"paid",fulfillment_status:"pending",created_at:"2026-10-01T10:00:00Z"}]}));render(<Workspace {...base} kind="payments" request={request}/>);await screen.findByText("Оплачен");expect(screen.getByText("Ожидает выдачи")).to.be.ok;expect((screen.getByRole("link",{name:/Квитанция/}) as HTMLAnchorElement).getAttribute("href")).to.equal("/api/me/payments/1/invoice");
 });
@@ -43,7 +103,11 @@ it("opens a support conversation and retries the same follow-up safely",async()=
  });
  render(<Workspace {...base} kind="support" request={request}/>);await screen.findByText("Открыть переписку");fireEvent.click(screen.getByRole("button",{name:"Открыть переписку"}));await screen.findByText("Ответ получен");
  const input=screen.getByLabelText("Ответ в обращение #4");fireEvent.change(input,{target:{value:"Нужна ещё помощь"}});fireEvent.click(screen.getByRole("button",{name:"Отправить сообщение"}));await screen.findByText("Связь потеряна");
- expect((input as HTMLTextAreaElement).value).to.equal("Нужна ещё помощь");await waitFor(()=>expect((screen.getByRole("button",{name:"Отправить сообщение"}) as HTMLButtonElement).disabled).to.equal(false));fireEvent.click(screen.getByRole("button",{name:"Отправить сообщение"}));await screen.findByText("Ожидает ответа поддержки");
+ expect((input as HTMLTextAreaElement).value).to.equal("Нужна ещё помощь");
+ const retry = await screen.findByRole("button", {name: "Повторить отправку"}) as HTMLButtonElement;
+ expect(retry.disabled).to.equal(false);
+ fireEvent.click(retry);
+ await screen.findByText("Ожидает ответа поддержки");
  const calls=request.mock.calls.filter(([p,o])=>p.endsWith("messages")&&o?.method==="POST");expect(calls).to.have.lengthOf(2);expect((calls[0][1]!.headers as any)["Idempotency-Key"]).to.equal((calls[1][1]!.headers as any)["Idempotency-Key"]);expect(JSON.parse(String(calls[1][1]!.body))).to.deep.equal({message:"Нужна ещё помощь",attachment_ids:[]});expect((screen.getByLabelText("Ответ в обращение #4") as HTMLTextAreaElement).value).to.equal("");
 });
 
@@ -121,3 +185,310 @@ for(const [limit,expected] of [[null,"Лимит устройств по нас�
   await screen.findByText(new RegExp("Следующее продление:.*"+expected));
  });
 }
+
+it("keeps a confirmed support ticket after a failed list refresh", async () => {
+  let reads = 0;
+  let writes = 0;
+  const path = "/api/me/support/tickets";
+  const accepted = {id: 42, subject: "Помощь с VPN", message: "Подключение не устанавливается", status: "open"};
+  const request = fn(async (url: string, options?: RequestInit) => {
+    if (url !== path) return {tickets: [], nps: false};
+    if (options?.method === "POST") {
+      writes++;
+      expect(JSON.parse(String(options.body))).to.deep.equal({subject: accepted.subject, message: accepted.message});
+      return {id: accepted.id, status: accepted.status};
+    }
+    reads++;
+    if (reads === 2) throw Error("Список обращений недоступен");
+    return reads === 1 ? [] : [accepted];
+  });
+  const reload = fn(async () => { throw Error("Сводка аккаунта недоступна"); });
+
+  render(<Workspace {...base} reload={reload} kind="support" request={request}/>);
+  await screen.findByText("Новое обращение");
+  fireEvent.change(screen.getByLabelText("Тема"), {target: {value: accepted.subject}});
+  fireEvent.change(screen.getByLabelText("Сообщение"), {target: {value: accepted.message}});
+  fireEvent.click(screen.getByRole("button", {name: "Отправить"}));
+  const alert = await screen.findByRole("alert");
+
+  expect((screen.getByLabelText("Тема") as HTMLInputElement).value).to.equal("");
+  expect((screen.getByLabelText("Сообщение") as HTMLTextAreaElement).value).to.equal("");
+  expect(screen.getByRole("status").textContent).to.equal("Обращение отправлено.");
+  expect(alert.textContent).to.include("Список обращений недоступен");
+  expect(reload.mock.calls).to.have.lengthOf(0);
+
+  fireEvent.click(within(alert).getByRole("button", {name: "Обновить данные"}));
+  await screen.findByText("#42 · Помощь с VPN");
+  expect(screen.getByRole("status").textContent).to.equal("Обращение отправлено.");
+  expect(writes).to.equal(1);
+  expect(reads).to.equal(3);
+});
+
+for (const [locale, title, subject, message, send, pending, confirmed] of [
+  ["en", "New support request", "Subject", "Message", "Send", "Sending support request…", "Support request sent."],
+  ["uk", "Нове звернення", "Тема", "Повідомлення", "Надіслати", "Надсилаємо звернення…", "Звернення надіслано."],
+]) {
+  it("announces a pending support request and prevents another submission in " + locale, async () => {
+    localStorage.setItem("rw_lang", locale);
+    let resolve!: () => void;
+    const pendingReply = new Promise<void>(done => { resolve = done; });
+    let requests = 0;
+    async function request(path: string, options?: RequestInit) {
+      if (path !== "/api/me/support/tickets") return {tickets: [], nps: false};
+      if (options?.method !== "POST") return [];
+      requests++;
+      await pendingReply;
+      return {id: 42, status: "open"};
+    }
+    try {
+      render(<LangProvider><Workspace {...base} kind="support" request={request}/></LangProvider>);
+      await screen.findByText(title);
+      fireEvent.change(screen.getByLabelText(subject), {target: {value: "VPN"}});
+      fireEvent.change(screen.getByLabelText(message), {target: {value: "Test message"}});
+      const button = screen.getByRole("button", {name: send}) as HTMLButtonElement;
+      fireEvent.click(button);
+      fireEvent.submit(button.closest("form")!);
+      expect(screen.getByRole("status").textContent).to.equal(pending);
+      expect(button.disabled).to.equal(true);
+      expect(button.getAttribute("aria-busy")).to.equal("true");
+      expect(requests).to.equal(1);
+      resolve();
+      await screen.findByText(confirmed);
+      await waitFor(() => expect(button.disabled).to.equal(false));
+      expect(requests).to.equal(1);
+    } finally {
+      resolve();
+      localStorage.removeItem("rw_lang");
+    }
+  });
+}
+
+it("keeps a failed history distinct from an empty result and leaves receipts mounted", async () => {
+  let reads = 0;
+  let receipts = 0;
+  const request = async (path: string) => {
+    if (path === "/api/me/receipts") {
+      receipts++;
+      return [{name: "Receipt", kind: "income", created_at: "2026-10-01T10:00:00Z", amount: "12.00"}];
+    }
+    expect(path).to.equal("/api/me/billing-center");
+    reads++;
+    if (reads === 1) return {payments: [null]};
+    if (reads === 2) return {payments: [], imported_payments: {}};
+    return {payments: []};
+  };
+  render(<Workspace {...base} kind="payments" request={request}/>);
+  await screen.findByText("Receipt");
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    await screen.findByText("Не удалось загрузить историю платежей.");
+    expect(screen.queryByText("Операций пока нет")).to.equal(null);
+    const button = screen.getByRole("button", {name: "Повторить загрузку"});
+    button.focus();
+    fireEvent.click(button);
+  }
+  await screen.findByText("Операций пока нет");
+  expect(screen.queryByRole("alert")).to.equal(null);
+  expect(reads).to.equal(3);
+  expect(receipts).to.equal(1);
+});
+
+it("localizes payment labels without translating an imported description or linking it to an invoice", async () => {
+  localStorage.setItem("rw_lang", "en");
+  try {
+    const request = async (path: string) => path === "/api/me/receipts" ? [] : {
+      payments: [{id: 42, status: "paid", fulfillment_status: "failed", amount: "125.00", currency: "RUB"}],
+      imported_payments: [{id: 42, status: "refunded", description: "Оплачен", amount: "10.00", currency: "RUB"}],
+    };
+    render(<LangProvider><Workspace {...base} kind="payments" request={request}/></LangProvider>);
+    await screen.findByText("Access delivery failed");
+    expect(screen.getByText("Paid")).to.be.ok;
+    expect(screen.getByText("Refunded")).to.be.ok;
+    expect(screen.getByText("Оплачен").getAttribute("translate")).to.equal("no");
+    expect(screen.getAllByRole("link", {name: "Receipt #42 · PDF"})).to.have.lengthOf(1);
+  } finally {
+    localStorage.removeItem("rw_lang");
+  }
+});
+
+const inboxPage = Array.from({length: 100}, (_, i) => ({
+  id: 102 - i, title: `Message ${102 - i}`, body: "Original text", read: i !== 0,
+}));
+
+it("keeps a concurrent read and ignores duplicate load requests without stealing focus", async () => {
+  let finish!: (value: typeof inboxPage) => void;
+  const pending = new Promise<typeof inboxPage>(resolve => { finish = resolve; });
+  let pages = 0;
+  const request = async (path: string) => {
+    if (path === "/api/me/notifications") return inboxPage;
+    if (path === "/api/me/notifications/102/read") return {ok: true};
+    expect(path).to.equal("/api/me/notifications?before_id=3");
+    pages++;
+    return pending;
+  };
+  render(<Workspace {...base} kind="notifications" request={withPush(request)}/>);
+  const more = await screen.findByText("Показать более ранние уведомления");
+  more.focus();
+  fireEvent.click(more);
+  fireEvent.click(more);
+  expect(pages).to.equal(1);
+  const first = screen.getByText("Message 102").closest("article")!;
+  const read = within(first).getByRole("button");
+  read.focus();
+  fireEvent.click(read);
+  await waitFor(() => expect(document.activeElement).to.equal(first));
+  finish([{...inboxPage[0], id: 2, title: "Older"}]);
+  await screen.findByText("Older");
+  expect(within(first).queryByRole("button")).to.be.null;
+  expect(document.activeElement).to.equal(first);
+});
+
+it("rejects overlapping history pages and moves focus to the end of an exact page", async () => {
+  let reads = 0;
+  const request = async (path: string) => {
+    if (path === "/api/me/notifications") return inboxPage;
+    expect(path).to.equal("/api/me/notifications?before_id=3");
+    return ++reads === 1 ? [inboxPage[99]] : [];
+  };
+  render(<Workspace {...base} kind="notifications" request={withPush(request)}/>);
+  const more = await screen.findByText("Показать более ранние уведомления");
+  more.focus();
+  fireEvent.click(more);
+  await screen.findByText("Не удалось загрузить более ранние уведомления.");
+  expect(screen.getAllByText("Message 3")).to.have.lengthOf(1);
+  expect(document.activeElement).to.equal(more);
+  fireEvent.click(more);
+  const end = await screen.findByText("Все уведомления загружены.");
+  expect(screen.queryByRole("alert")).to.be.null;
+  expect(document.activeElement).to.equal(end);
+  expect(reads).to.equal(2);
+});
+
+it("allows retry when the initial notification response cannot be displayed", async () => {
+  let reads = 0;
+  const request = async () => ++reads === 1 ? {items: []} : [];
+  render(<Workspace {...base} kind="notifications" request={withPush(request)}/>);
+  await screen.findByText(/Не удалось загрузить уведомления/);
+  expect(screen.queryByText("Уведомлений пока нет.")).to.be.null;
+  fireEvent.click(screen.getByText("Обновить данные"));
+  await screen.findByText("Уведомлений пока нет.");
+  expect(reads).to.equal(2);
+});
+
+it("waits for the saved account push value and ignores duplicate clicks", async () => {
+  let complete!: () => void;
+  const pending = new Promise<void>(resolve => { complete = resolve; });
+  const calls: string[] = [];
+  const request = async (path: string, options?: RequestInit) => {
+    calls.push((options?.method ?? "GET") + " " + path);
+    if (path === "/api/me/notifications") return [];
+    if (!options?.method) return {enabled: false};
+    expect(JSON.parse(String(options.body))).to.deep.equal({enabled: true});
+    await pending;
+    return {enabled: true};
+  };
+  render(<Workspace {...base} kind="notifications" request={request}/>);
+  const toggle = await screen.findByRole("switch", {name: "Push-уведомления аккаунта", checked: false});
+  toggle.focus();
+  fireEvent.click(toggle);
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-disabled")).to.equal("true");
+  expect(toggle.getAttribute("aria-checked")).to.equal("false");
+  complete();
+  await screen.findByRole("switch", {checked: true});
+  expect(document.activeElement).to.equal(toggle);
+  expect(calls.sort()).to.deep.equal(["GET /api/me/notifications", "GET " + preferencePath, "PUT " + preferencePath]);
+});
+
+it("recovers a lost push reply by reading the saved state without resending the update", async () => {
+  let enabled = true;
+  let writes = 0;
+  let reads = 0;
+  const request = async (path: string, options?: RequestInit) => {
+    if (path !== preferencePath) throw Error("history unavailable");
+    if (options?.method === "PUT") {
+      writes++;
+      enabled = JSON.parse(String(options.body)).enabled;
+      throw Error("reply lost");
+    }
+    reads++;
+    return {enabled};
+  };
+  render(<Workspace {...base} kind="notifications" request={request}/>);
+  fireEvent.click(await screen.findByRole("switch", {checked: true}));
+  await screen.findByRole("switch", {checked: false});
+  await screen.findByText(/Не удалось загрузить уведомления/);
+  expect(writes).to.equal(1);
+  expect(reads).to.equal(2);
+});
+
+it("shows a rejected change and retries only after a new user action", async () => {
+  let writes = 0;
+  const request = async (path: string, options?: RequestInit) => {
+    if (path !== preferencePath) return [];
+    if (options?.method === "PUT") return ++writes === 1 ? {enabled: "false"} : {enabled: false};
+    return {enabled: true};
+  };
+  render(<Workspace {...base} kind="notifications" request={request}/>);
+  const toggle = await screen.findByRole("switch", {checked: true});
+  fireEvent.click(toggle);
+  await screen.findByText("Не удалось изменить настройку. Попробуйте ещё раз.");
+  expect(toggle.getAttribute("aria-checked")).to.equal("true");
+  expect(writes).to.equal(1);
+  fireEvent.click(toggle);
+  await screen.findByRole("switch", {checked: false});
+  expect(screen.queryByRole("alert")).to.be.null;
+});
+
+it("keeps the inbox usable when the push setting is unknown and retries only the read", async () => {
+  let reads = 0, inbox = 0, writes = 0;
+  const request = async (path: string, options?: RequestInit) => {
+    if (path !== preferencePath) { inbox++; return [inboxPage[0]]; }
+    if (options?.method === "PUT") { writes++; throw Error("private diagnostic"); }
+    if (++reads === 1) return {enabled: "false"};
+    if (reads === 3) throw Error("private diagnostic");
+    return {enabled: reads === 2};
+  };
+  render(<Workspace {...base} kind="notifications" request={request}/>);
+  await screen.findByText("Message 102");
+  const retry = await screen.findByRole("button", {name: "Проверить настройку"});
+  expect(screen.queryByRole("switch")).to.be.null;
+  retry.focus();
+  fireEvent.click(retry);
+  const toggle = await screen.findByRole("switch", {checked: true});
+  expect(document.activeElement).to.equal(toggle);
+  fireEvent.click(toggle);
+  const check = await screen.findByRole("button", {name: "Проверить настройку"});
+  expect(document.activeElement).to.equal(check);
+  expect(screen.queryByText(/private diagnostic/)).to.be.null;
+  expect(screen.queryByRole("switch")).to.be.null;
+  fireEvent.click(check);
+  await screen.findByRole("switch", {checked: false});
+  expect(inbox).to.equal(1);
+  expect(writes).to.equal(1);
+});
+
+it("does not let a delayed sync response undo a newer push choice", async () => {
+  let finish!: (value: {enabled: boolean}) => void;
+  const delayed = new Promise<{enabled: boolean}>(resolve => { finish = resolve; });
+  let reads = 0;
+  let inbox = 0;
+  const request = async (path: string, options?: RequestInit) => {
+    if (path !== preferencePath) { inbox++; return []; }
+    if (options?.method === "PUT") return {enabled: false};
+    reads++;
+    if (reads === 2) return delayed;
+    return {enabled: reads === 1};
+  };
+  const view = (revision: number) => <Workspace {...base} kind="notifications" request={request} syncRevision={revision}/>;
+  const {rerender} = render(view(0));
+  const toggle = await screen.findByRole("switch", {checked: true});
+  rerender(view(1));
+  expect(reads).to.equal(2);
+  fireEvent.click(toggle);
+  await screen.findByRole("switch", {checked: false});
+  await waitFor(() => expect(reads).to.equal(3));
+  finish({enabled: true});
+  await delayed;
+  await screen.findByRole("switch", {checked: false});
+  expect(inbox).to.equal(1);
+});

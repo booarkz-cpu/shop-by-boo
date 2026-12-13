@@ -29,8 +29,8 @@ from typing import Callable, Literal
 import httpx
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import delete, func, select, update
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -325,9 +325,25 @@ async def fanout(db: AsyncSession, now: datetime | None = None, limit: int = 200
     ).scalars().all()
     created = 0
     ready = {provider for provider in ("fcm", "apns") if provider_ready(provider)}
+    enabled_since = {}
+    if ready and rows:
+        enabled_since = dict((await db.execute(
+            select(User.id, User.push_enabled_since).where(
+                User.id.in_({row.user_id for row in rows}),
+                User.push_enabled.is_(True),
+                User.deleted_at.is_(None),
+                User.merged_into_user_id.is_(None),
+            )
+        )).all())
     for row in rows:
         row.push_fanout_at = now
-        if not ready or row.read_at is not None or row.created_at < now - FANOUT_WINDOW:
+        # Test pushes are queued for one device by the API, never broadcast.
+        if row.kind == "push.test":
+            continue
+        if row.user_id not in enabled_since or row.read_at is not None or row.created_at < now - FANOUT_WINDOW:
+            continue
+        cutoff = enabled_since[row.user_id]
+        if cutoff is not None and row.created_at < cutoff:
             continue
         devices = (
             await db.execute(select(PushDevice).where(PushDevice.user_id == row.user_id, PushDevice.revoked_at.is_(None), PushDevice.provider.in_(ready)))
@@ -370,7 +386,7 @@ async def _deliver_one(db: AsyncSession, delivery_id: int, now: datetime) -> str
         return "lost"
     device = await db.get(PushDevice, delivery.device_id, populate_existing=True)
     row = await db.get(Notification, delivery.notification_id, populate_existing=True)
-    owner = await db.get(User, device.user_id) if device else None
+    owner = await db.get(User, device.user_id, populate_existing=True) if device else None
 
     def finish(status: str, error: str = "") -> str:
         delivery.status = status
@@ -385,6 +401,8 @@ async def _deliver_one(db: AsyncSession, delivery_id: int, now: datetime) -> str
     elif not await session_active(db, device, now):
         await revoke_device(db, device, "session_ended", now)
         outcome = finish("skipped", "session ended")
+    elif not owner.push_enabled or (owner.push_enabled_since is not None and row.created_at < owner.push_enabled_since):
+        outcome = finish("skipped", "account push disabled")
     elif row.read_at is not None:
         outcome = finish("skipped", "already read")
     elif row.created_at < now - DELIVERY_TTL:
@@ -468,6 +486,11 @@ class TokenIn(BaseModel):
     token: str = Field(min_length=16, max_length=4096)
 
 
+class PushPreferences(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enabled: StrictBool
+
+
 def _validate_token(platform: str, token: str) -> str:
     token = token.strip()
     if any(ch.isspace() for ch in token):
@@ -503,6 +526,29 @@ def _public(device: PushDevice, session_id: int | None) -> dict:
         "current": device.session_id == session_id,
         "provider_ready": provider_ready(device.provider),
     }
+
+
+@router.get("/api/me/push/preferences", response_model=PushPreferences)
+async def get_preferences(request: Request, response: Response, db: AsyncSession = Depends(get_db)):
+    user, _ = await _session(request, db)
+    response.headers["Cache-Control"] = "private, no-store"
+    return PushPreferences(enabled=user.push_enabled)
+
+
+@router.put("/api/me/push/preferences", response_model=PushPreferences)
+async def set_preferences(body: PushPreferences, request: Request, db: AsyncSession = Depends(get_db)):
+    user, _ = await _session(request, db)
+    owner = await db.scalar(
+        select(User).where(User.id == user.id).execution_options(populate_existing=True).with_for_update()
+    )
+    if owner is None or owner.deleted_at is not None or owner.merged_into_user_id is not None:
+        raise HTTPException(401, "Account is not active")
+    if owner.push_enabled != body.enabled:
+        owner.push_enabled = body.enabled
+        if body.enabled:
+            owner.push_enabled_since = datetime.utcnow()
+    await db.commit()
+    return body
 
 
 @router.post("/api/me/push/devices")
@@ -566,12 +612,20 @@ async def list_devices(request: Request, db: AsyncSession = Depends(get_db)):
 async def unregister_device(body: TokenIn, request: Request, db: AsyncSession = Depends(get_db)):
     user, _ = await _session(request, db)
     token = body.token.strip()
-    candidates = {token_hash(token), token_hash(token.lower())}
-    rows = (await db.execute(select(PushDevice).where(PushDevice.token_hash.in_(candidates), PushDevice.user_id == user.id))).scalars().all()
-    for row in rows:
+    exact = PushDevice.token_hash == token_hash(token)
+    # FCM tokens are case-sensitive. Only APNs registrations are normalized.
+    apns = and_(PushDevice.platform == "ios", PushDevice.token_hash == token_hash(token.lower()))
+    row = await db.scalar(
+        select(PushDevice)
+        .where(PushDevice.user_id == user.id, or_(exact, apns))
+        .order_by(exact.desc())
+        .limit(1)
+        .with_for_update()
+    )
+    if row is not None:
         await revoke_device(db, row, "unregistered")
     await db.commit()
-    return {"ok": True, "revoked": len(rows)}
+    return {"ok": True, "revoked": int(row is not None)}
 
 
 @router.delete("/api/me/push/devices/{device_id}")
@@ -588,17 +642,39 @@ async def delete_device(device_id: int, request: Request, db: AsyncSession = Dep
 @router.post("/api/me/push/test")
 async def test_push(request: Request, db: AsyncSession = Depends(get_db)):
     user, session = await _session(request, db)
-    device = await db.scalar(select(PushDevice).where(PushDevice.user_id == user.id, PushDevice.session_id == session.id, PushDevice.revoked_at.is_(None)))
+    if not user.push_enabled:
+        raise HTTPException(409, "Push is disabled for this account")
+    user_id = user.id
+    device = await db.scalar(
+        select(PushDevice)
+        .where(PushDevice.user_id == user_id, PushDevice.session_id == session.id, PushDevice.revoked_at.is_(None))
+        .order_by(PushDevice.last_seen_at.desc(), PushDevice.id.desc())
+        .limit(1)
+        .with_for_update()
+    )
     if device is None:
         raise HTTPException(409, "Push is not enabled on this device")
     if not provider_ready(device.provider):
         raise HTTPException(503, "Push provider is not configured on the server")
-    minute = datetime.utcnow().strftime("%Y%m%d%H%M")
-    key = f"push-test:{session.id}:{minute}"
-    existing = await db.scalar(select(Notification).where(Notification.user_id == user.id, Notification.dedupe_key == key))
-    if existing:
+    now = datetime.utcnow()
+    key = f"push-test:{session.id}:{now:%Y%m%d%H%M}"
+    existing = select(Notification.id).where(Notification.user_id == user_id, Notification.dedupe_key == key)
+    if await db.scalar(existing) is not None:
         raise HTTPException(429, "Test push was already sent this minute")
-    db.add(Notification(user_id=user.id, channel="in_app", kind="push.test", title="Проверка уведомлений", body="Push-уведомления на этом устройстве работают.", status="sent", sent_at=datetime.utcnow(), dedupe_key=key))
+    notification = Notification(
+        user_id=user_id, channel="in_app", kind="push.test", title="Проверка уведомлений",
+        body="Push-уведомления на этом устройстве работают.", status="sent", sent_at=now,
+        created_at=now, dedupe_key=key, push_fanout_at=now,
+    )
+    db.add(notification)
+    try:
+        await db.flush()
+    except IntegrityError:
+        await db.rollback()
+        if await db.scalar(existing) is not None:
+            raise HTTPException(429, "Test push was already sent this minute") from None
+        raise
+    db.add(PushDelivery(notification_id=notification.id, device_id=device.id, status="queued", next_attempt_at=now, created_at=now))
     await db.commit()
     return {"queued": True}
 

@@ -1,13 +1,13 @@
 import React, {useEffect, useState} from "react";
 import {StatusBadge} from "./ui";
-import {serverDate} from "./dates";
+import {useServerDates} from "./use-server-dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
-const when = (v?: string | null) => (v ? serverDate(v).toLocaleString() : "—");
 
 /** «Устройства»: devices the VPN panel counts against the subscription limit (HWID), v28.63.0.
  *  The limit itself is enforced by Remnawave; here the customer sees it and frees a slot. */
 export function HwidDevices({request}: {request: RequestFn}) {
+  const {dateTime: when} = useServerDates();
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -63,6 +63,7 @@ export function ResetSubscriptionLink({request}: {request: RequestFn}) {
 
 /** «Безопасность»: every sign-in with its own «Завершить», the current one marked (v28.63.0). */
 export function SessionsList({request, onCurrentRevoked}: {request: RequestFn; onCurrentRevoked: () => void}) {
+  const {dateTime: when} = useServerDates();
   const [rows, setRows] = useState<any[] | null>(null);
   const [error, setError] = useState("");
   const load = () => { setError(""); request("/api/me/sessions").then(setRows).catch((e: any) => setError(e.message || "Не удалось загрузить сессии")); };

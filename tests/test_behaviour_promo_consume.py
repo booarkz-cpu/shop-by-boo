@@ -3,16 +3,24 @@
 Replaces test_v15_production.test_promo_usage_is_reserved_then_consumed_safely, which looked for the lines
 ``reserve_promo(...)``, ``reserved_count=max(...)`` and ``used_count += 1`` in the source. Reserving and releasing
 run in test_v44_5_7_deep_regressions.test_promo_uses_are_reserved_and_released."""
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import func, select
 
 from app import main as shop
+from app import marketing_api, promo_generator
 from app.models import Payment, PromoCode, PromoRedemption, PromoReservation, Subscription
 from test_money_review import FakeRW
 from test_subscription_commerce import database  # noqa: F401
+
+
+class PromoClock(datetime):
+    @classmethod
+    def utcnow(cls):
+        return cls(2030, 1, 1, 9, 30)
 
 
 async def paid_payment(db, order, promo_code):
@@ -101,3 +109,71 @@ async def test_an_expired_or_limited_code_cannot_be_reserved(database):
         await shop.reserve_promo(db, once, 1, "x-4")
     assert err.value.detail == "Лимит промокода для этого клиента исчерпан"
     assert (await shop.reserve_promo(db, once, 2, "x-5")).status == "reserved", "another client still can"
+
+
+@pytest.mark.asyncio
+async def test_admin_promo_create_and_edit_preserve_utc_offsets(database, monkeypatch):
+    monkeypatch.setattr(shop, "datetime", PromoClock)
+    admin = SimpleNamespace(email="promo-admin@example.test")
+    payload = marketing_api.PromoCodeIn(
+        code="zone10",
+        value=Decimal("10"),
+        starts_at="2030-01-01T12:00:00+03:00",
+        ends_at="2030-01-01T04:45:00-05:00",
+        plan_ids=[1],
+    )
+    await marketing_api.create_promo_code(payload, database, admin)
+    promo = await database.scalar(select(PromoCode).where(PromoCode.code == "ZONE10"))
+    await database.refresh(promo)
+    assert promo.starts_at == datetime(2030, 1, 1, 9)
+    assert promo.ends_at == datetime(2030, 1, 1, 9, 45)
+    _, discount = await shop.promo_discount(database, "zone10", 1, Decimal("100"), 1)
+    assert discount == Decimal("10")
+    with pytest.raises(shop.HTTPException, match="Промокод не действует на этот тариф"):
+        await shop.promo_discount(database, "zone10", 2, Decimal("200"), 1)
+
+    updated = marketing_api.PromoCodeIn(
+        code="zone10",
+        value=Decimal("10"),
+        starts_at="2030-01-01T09:00:00",
+        ends_at="2030-01-01T12:29:00+03:00",
+    )
+    await marketing_api.update_promo_code(promo.id, updated, database, admin)
+    await database.refresh(promo)
+    assert promo.starts_at == datetime(2030, 1, 1, 9)
+    assert promo.ends_at == datetime(2030, 1, 1, 9, 29)
+    with pytest.raises(shop.HTTPException, match="Срок действия промокода истёк"):
+        await shop.promo_discount(database, "zone10", 1, Decimal("100"), 1)
+    with pytest.raises(shop.HTTPException, match="Срок промокода истёк"):
+        await shop.reserve_promo(database, promo, 1, "zone-10")
+
+
+@pytest.mark.asyncio
+async def test_generated_code_expiration_and_reservation_limits(database, monkeypatch):
+    monkeypatch.setattr(shop, "datetime", PromoClock)
+    generated = await promo_generator.generate_promo_codes(
+        promo_generator.GenerateIn(
+            count=1, prefix="limit", value=Decimal("10"),
+            ends_at="2030-01-01T12:45:00+03:00", usage_limit=2, max_uses_per_user=1,
+        ),
+        database,
+        SimpleNamespace(email="promo-admin@example.test"),
+    )
+    promo = await database.scalar(select(PromoCode).where(PromoCode.code == generated["codes"][0]))
+    await database.refresh(promo)
+    assert promo.ends_at == datetime(2030, 1, 1, 9, 45)
+
+    first = await shop.reserve_promo(database, promo, 1, "limit-first")
+    assert await counts(database, promo.id) == (1, 0, 0)
+    with pytest.raises(shop.HTTPException, match="этого клиента исчерпан"):
+        await shop.reserve_promo(database, promo, 1, "limit-same-user")
+    second = await shop.reserve_promo(database, promo, 2, "limit-second")
+    assert await counts(database, promo.id) == (2, 0, 0)
+    with pytest.raises(shop.HTTPException, match="Лимит промокода исчерпан"):
+        await shop.promo_discount(database, promo.code, 1, Decimal("100"), 2)
+    assert await shop.release_promo_reservation(database, second.id)
+    assert not await shop.release_promo_reservation(database, second.id)
+    replacement = await shop.reserve_promo(database, promo, 2, "limit-replacement")
+    assert replacement.id != second.id
+    assert (await database.get(PromoReservation, first.id)).status == "reserved"
+    assert await counts(database, promo.id) == (2, 0, 0)

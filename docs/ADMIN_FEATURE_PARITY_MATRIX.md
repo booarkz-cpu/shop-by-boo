@@ -414,7 +414,7 @@
 | Set Audience | `PUT /api/admin/promo-audiences/{promo_id}` | — | — | — | 0/3 | [Тест](../tests/test_personal_offers.py) | право `manage_marketing` |
 | Create Promo Code | `POST /api/admin/promo-codes` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | [Тест](../tests/test_admin_coverage_marketing.py) | право `manage_marketing` |
 | Export Promo Codes | `GET /api/admin/promo-codes/export.csv` | — | — | — | 0/3 | [Тест](../tests/test_csv_exports.py) | право `marketing.read` |
-| Generate Promo Codes | `POST /api/admin/promo-codes/generate` | [Вызов](../apps/lucy-admin/web/src/growthTools.tsx) | — | — | 1/3 | [Тест](../tests/test_promo_generator_and_tg_backup.py) | право `manage_marketing` |
+| Generate Promo Codes | `POST /api/admin/promo-codes/generate` | [Вызов](../apps/lucy-admin/web/src/growthTools.tsx) | — | — | 1/3 | [Тест](../tests/test_behaviour_promo_consume.py) | право `manage_marketing` |
 | Delete Promo Code | `DELETE /api/admin/promo-codes/{item_id}` | — | — | — | 0/3 | [Тест](../tests/test_admin_coverage_marketing.py) | право `manage_marketing` |
 | Update Promo Code | `PUT /api/admin/promo-codes/{item_id}` | — | — | — | 0/3 | [Тест](../tests/test_admin_coverage_marketing.py) | право `manage_marketing` |
 | Groups | `GET /api/admin/promo-groups` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | [Тест](../tests/test_personal_offers.py) | право `manage_marketing` |

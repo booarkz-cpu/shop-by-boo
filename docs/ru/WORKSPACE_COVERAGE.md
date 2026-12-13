@@ -1,4 +1,4 @@
-> Инструкция для дистрибутива v29.2.0. Runtime/API `21.5.1`, head магазина `0095_incident_workflow`, Support Pro `0009`.
+> Инструкция для дистрибутива v29.4.0. Runtime/API `21.5.1`, head магазина `0096_account_push_preferences`, Support Pro `0009`.
 
 # Карта функционального покрытия
 

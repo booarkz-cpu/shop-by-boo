@@ -54,8 +54,10 @@ async def _record_provider_metric(db, provider, *, attempt=0, success=0, failed=
     row.attempts += attempt; row.succeeded += success; row.failed += failed; row.refunded += refunded; row.gross_amount += gross; row.fees_amount += fee; row.net_amount += gross-fee
 
 async def _issue_invoice(db, payment: Payment):
-    existing=(await db.execute(shop.select(shop.PaymentInvoice).where(shop.PaymentInvoice.payment_id==payment.id))).scalar_one_or_none()
-    if existing: return existing
+    lookup = shop.select(shop.PaymentInvoice).where(shop.PaymentInvoice.payment_id == payment.id)
+    existing = await db.scalar(lookup)
+    if existing is not None:
+        return existing
     profile=(await db.execute(shop.select(shop.PaymentTaxProfile).where(shop.PaymentTaxProfile.user_id==payment.user_id))).scalar_one_or_none()
     country=(profile.country if profile else "DE").upper()
     reverse=bool(profile and profile.reverse_charge)
@@ -63,8 +65,27 @@ async def _issue_invoice(db, payment: Payment):
     total=shop.Decimal(str(payment.amount)).quantize(shop.Decimal("0.01"))
     subtotal=(total/(shop.Decimal("1")+rate/shop.Decimal("100"))).quantize(shop.Decimal("0.01")) if rate else total
     tax=(total-subtotal).quantize(shop.Decimal("0.01")) if rate else shop.Decimal("0")
-    invoice=shop.PaymentInvoice(payment_id=payment.id,invoice_number=f"CGL-{shop.datetime.utcnow():%Y%m%d}-{payment.id:08d}",subtotal=subtotal,tax_amount=tax,total=total,tax_rate=rate,currency=payment.currency,country=country)
-    db.add(invoice); await db.flush(); return invoice
+    # A provider callback and the first PDF downloads can arrive together.
+    # Either the invoice number or the payment ID can collide first. Accept
+    # a replay only when we can read the winning row by this payment's ID.
+    if db.get_bind().dialect.name == "sqlite":
+        from sqlalchemy.dialects.sqlite import insert
+    else:
+        from sqlalchemy.dialects.postgresql import insert
+    statement = insert(shop.PaymentInvoice).values(
+        payment_id=payment.id,
+        invoice_number=f"CGL-{shop.datetime.utcnow():%Y%m%d}-{payment.id:08d}",
+        subtotal=subtotal, tax_amount=tax, total=total, tax_rate=rate,
+        currency=payment.currency, country=country,
+    ).on_conflict_do_nothing()
+    invoice = await db.scalar(statement.returning(shop.PaymentInvoice))
+    if invoice is not None:
+        return invoice
+    existing = await db.scalar(lookup)
+    if existing is None:
+        raise shop.HTTPException(409, "Invoice number conflict")
+    return existing
+
 
 @shop.app.get("/api/payments/providers")
 async def payment_providers(db:AsyncSession=Depends(get_db)):

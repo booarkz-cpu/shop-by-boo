@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from "react";
-import {serverDate} from "./dates";
+import {translate, useLang} from "./i18n";
+import {useServerDates} from "./use-server-dates";
 
 /** v28.48 «Компания»: корпоративный тариф — сотрудник видит свой доступ, администратор управляет местами, устройствами и счетами. */
 type Request = (path: string, options?: RequestInit) => Promise<any>;
@@ -11,9 +12,10 @@ export function companyCodeFromUrl(search = typeof location === "undefined" ? ""
   return /^[A-Za-z0-9]{6,32}$/.test(raw) && (params.get("company") || /^company_/.test(params.get("tgWebAppStartParam") || params.get("startapp") || "")) ? raw : "";
 }
 
-const day = (v?: string | null) => (v ? serverDate(v).toLocaleDateString() : "—");
 
 export function CompanySection({request, flash, api, reload}: {request: Request; flash: Flash; api: string; reload?: () => Promise<void> | void}) {
+  const {lang} = useLang();
+  const {day} = useServerDates();
   const [d, setD] = useState<any>(null);
   const [code, setCode] = useState(companyCodeFromUrl());
   const [busy, setBusy] = useState(false);
@@ -23,6 +25,14 @@ export function CompanySection({request, flash, api, reload}: {request: Request;
     if (busy) return;
     setBusy(true);
     try { await fn(); flash(ok); await load(); await reload?.(); } catch (e: any) { flash(e.message || "Ошибка", true); } finally { setBusy(false); }
+  }
+  async function copyInvitation(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      flash(translate(lang, "Ссылка скопирована"));
+    } catch {
+      flash(translate(lang, "Не удалось скопировать приглашение. Скопируйте видимую ссылку вручную."), true);
+    }
   }
   if (!d) return <p role="status">Загрузка…</p>;
   if (!d.member || (d.role === "admin" && !d.joined && code)) {
@@ -52,7 +62,7 @@ export function CompanySection({request, flash, api, reload}: {request: Request;
         <p className="section-sub">Отправьте ссылку сотрудникам: по ней они присоединятся и получат свой доступ.</p>
         <code className="copyable">{d.invite_link}</code>
         <div className="toolbar">
-          <button className="btn-ghost" onClick={() => navigator.clipboard?.writeText(d.invite_link).then(() => flash("Ссылка скопирована"))}>Скопировать</button>
+          <button type="button" className="btn-ghost" onClick={() => copyInvitation(d.invite_link)}>Скопировать</button>
           <button className="btn-ghost" disabled={busy} onClick={() => act(() => request("/api/me/company/invite", {method: "POST"}), "Ссылка обновлена, старая больше не работает")}>Новая ссылка</button>
         </div>
       </div>

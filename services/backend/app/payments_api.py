@@ -123,6 +123,20 @@ async def _payment_provider_order(db: shop.AsyncSession, requested: str|None, me
         return [requested]+[x for x in enabled if x!=requested]
     return enabled
 
+@shop.app.get("/api/promo/validate")
+async def validate_promo(code: str, plan_id: int, request: shop.Request, db: shop.AsyncSession = shop.Depends(shop.get_db)):
+    from .regional_pricing import for_request, price_for
+
+    plan = await db.get(shop.Plan, plan_id)
+    if not plan or not plan.enabled:
+        raise shop.HTTPException(404, "Тариф не найден")
+    user = await shop.user_from_token(request, db)
+    region, _ = await for_request(request, db)
+    price = price_for(region, plan_id, plan.price)
+    promo, discount = await shop.promo_discount(db, code, plan_id, price, user.id)
+    final_price = (price - discount).quantize(shop.Decimal("0.01"), rounding=shop.ROUND_HALF_UP)
+    return {"code": promo.code, "discount": float(discount), "final_price": float(final_price)}
+
 async def reserve_promo(db:shop.AsyncSession, promo:shop.PromoCode|None, user_id:int, order_id:str):
     if not promo:
         return None
@@ -1064,7 +1078,7 @@ async def freekassa_webhook(request:shop.Request,db:shop.AsyncSession=shop.Depen
         raise
     return PlainTextResponse("YES")
 
-__all__ = ['provider_configured', '_LOCK_RENEW_TASKS', '_SAFE_LOCK_MESSAGES', '_acquire_payment_side_effect_lock', '_acquire_redis_lock', '_acquire_user_fulfillment_lock', '_advisory_lock', '_confirm_and_fulfill_payment', '_external_refund', '_ip_allowed', '_lock_conflict', '_payment_provider_order', '_release_payment_side_effect_lock', '_renew_redis_lock', 'bind_provider_payment_id', 'create_payment', 'ensure_required_channel', 'finish_provider_event', 'fulfill', 'payment_by_provider', 'payment_by_provider_or_order', 'cryptobot_webhook', 'freekassa_webhook', 'platega_webhook', 'register_provider_event', 'release_promo_reservation', 'reserve_promo', 'rollypay_webhook', 'yookassa_webhook']
+__all__ = ['provider_configured', '_LOCK_RENEW_TASKS', '_SAFE_LOCK_MESSAGES', '_acquire_payment_side_effect_lock', '_acquire_redis_lock', '_acquire_user_fulfillment_lock', '_advisory_lock', '_confirm_and_fulfill_payment', '_external_refund', '_ip_allowed', '_lock_conflict', '_payment_provider_order', '_release_payment_side_effect_lock', '_renew_redis_lock', 'bind_provider_payment_id', 'create_payment', 'ensure_required_channel', 'finish_provider_event', 'fulfill', 'payment_by_provider', 'payment_by_provider_or_order', 'cryptobot_webhook', 'freekassa_webhook', 'platega_webhook', 'register_provider_event', 'release_promo_reservation', 'reserve_promo', 'validate_promo', 'rollypay_webhook', 'yookassa_webhook']
 # Imported before main finished (``from app import payments_api`` first)? Then main's star
 # import saw a half-loaded module; hand the names over now that they exist.
 shop.__dict__.update({_n: globals()[_n] for _n in __all__})

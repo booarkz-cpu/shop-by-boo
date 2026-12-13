@@ -327,3 +327,227 @@ async def test_parallel_confirmation_commits_once_on_postgres(database, monkeypa
     database.expire_all()
     assert await database.scalar(select(func.count()).select_from(AccountMergeOperation)) == 1
     assert (await database.get(User, source_id)).merged_into_user_id == target_id
+
+
+@pytest.mark.asyncio
+async def test_merge_transfers_existing_invoice_without_issuing_another(database, monkeypatch):
+    from app.customer_api import billing_center
+    from app.payment_platform_api import payment_invoice
+
+    target, source, current, code = await prepare_accounts(database, monkeypatch)
+    target_id, source_id = target.id, source.id
+    payment_id = await database.scalar(select(Payment.id).where(Payment.order_id == 'source-order'))
+
+    with pytest.raises(HTTPException) as before:
+        await payment_invoice(payment_id, request(), database)
+    assert before.value.status_code == 404
+    current['id'] = source_id
+    original = await payment_invoice(payment_id, request(), database)
+    original_id = await database.scalar(select(shop.PaymentInvoice.id))
+
+    current['id'] = target_id
+    payload = merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True)
+    await merge.confirm_merge(payload, request('merge-with-invoice'), Response(), database)
+    database.expire_all()
+    history = await billing_center(request(), database, payment_id=payment_id)
+    assert [row['id'] for row in history['payments']] == [payment_id]
+    transferred = await payment_invoice(payment_id, request(), database)
+    assert transferred.headers['content-disposition'] == original.headers['content-disposition']
+    assert (await database.scalars(select(shop.PaymentInvoice.id))).all() == [original_id]
+
+    current['id'] = source_id
+    with pytest.raises(HTTPException) as after:
+        await payment_invoice(payment_id, request(), database)
+    assert after.value.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_notification_history_after_merge_keeps_first_read_and_reaches_older_rows(database, monkeypatch):
+    import httpx
+    from fastapi import FastAPI
+    from app.notifications_status_api import my_notifications, read_notification
+
+    target, source, current, code = await prepare_accounts(database, monkeypatch)
+    target_id, source_id = target.id, source.id
+    original = await database.scalar(select(Notification).where(Notification.user_id == source_id))
+    original_id = original.id
+    first_read = datetime(2026, 8, 2, 15, 9, 41, 123456)
+    original.read_at = first_read
+    unread = Notification(user_id=source_id, kind='support', title='Old reply', body='Keep me', dedupe_key='older')
+    database.add(unread)
+    await database.flush()
+    unread_id = unread.id
+    database.add_all([Notification(user_id=target_id, kind='support', title=f'Reply {i}', body='Recent',
+                                   dedupe_key=f'target-{i}', read_at=first_read) for i in range(100)])
+    await database.commit()
+    assert await my_notifications(request(), unread_only=True, db=database) == []
+
+    payload = merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True)
+    for _ in range(2):
+        await merge.confirm_merge(payload, request('merge-notifications'), Response(), database)
+    database.expire_all()
+    assert (await database.get(Notification, original_id)).read_at == first_read
+    assert (await database.get(Notification, unread_id)).read_at is None
+    assert await read_notification(original_id, request(), database) == {'ok': True}
+    assert await database.scalar(select(Notification.read_at).where(Notification.id == original_id)) == first_read
+    current['id'] = source_id
+    assert await my_notifications(request(), db=database) == []
+    with pytest.raises(HTTPException) as unavailable:
+        await read_notification(unread_id, request(), database)
+    assert unavailable.value.status_code == 404
+
+    current['id'] = target_id
+    api = FastAPI()
+    api.get('/notifications')(my_notifications)
+    api.dependency_overrides[shop.get_db] = lambda: database
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=api), base_url='http://test') as client:
+        recent = (await client.get('/notifications')).json()
+        assert len(recent) == 100
+        cursor = recent[-1]['id']
+        # A new arrival between requests must not shift the page boundary.
+        database.add(Notification(user_id=target_id, kind='support', title='New', body='New', dedupe_key='later'))
+        await database.commit()
+        older = (await client.get('/notifications', params={'before_id': cursor})).json()
+        assert [(row['id'], row['read']) for row in older] == [(unread_id, False), (original_id, True)]
+        params = {'before_id': cursor, 'unread_only': True}
+        assert (await client.get('/notifications', params=params)).json() == older[:1]
+        assert await read_notification(unread_id, request(), database) == {'ok': True}
+        assert (await client.get('/notifications', params=params)).json() == []
+        assert (await client.get('/notifications', params={'before_id': original_id})).json() == []
+        for invalid in (0, -1, 2147483648, 'bad'):
+            assert (await client.get('/notifications', params={'before_id': invalid})).status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_notification_identity_conflict_keeps_both_histories_intact(database, monkeypatch):
+    target, source, _, code = await prepare_accounts(database, monkeypatch)
+    target_id, source_id = target.id, source.id
+    first_read = datetime(2026, 9, 3, 10, 11)
+    database.add(Notification(user_id=target_id, kind='support', title='Target', body='Distinct',
+                              dedupe_key='source-notification', read_at=first_read))
+    await database.commit()
+    preview = await merge.preview_merge(merge.MergeCodeIn(code=code), request(), Response(), database)
+    assert preview['allowed'] is False
+    assert 'notification_identity' in {row['code'] for row in preview['conflicts']}
+    with pytest.raises(HTTPException) as blocked:
+        await merge.confirm_merge(
+            merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True),
+            request('blocked-notifications'), Response(), database,
+        )
+    assert blocked.value.status_code == 409
+    await database.rollback()
+    rows = (await database.execute(select(Notification.user_id, Notification.read_at))).all()
+    assert dict(rows) == {source_id: None, target_id: first_read}
+    assert await database.scalar(select(func.count()).select_from(AccountMergeOperation)) == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('keep_current', [True, False])
+async def test_merge_removes_stale_push_destinations_and_preserves_delivery_history(database, monkeypatch, keep_current):
+    from app import push
+    from app.models import PushDevice, PushDelivery
+
+    target, source, _, code = await prepare_accounts(database, monkeypatch)
+    now = datetime.utcnow()
+    jti = 'current-push-session'
+    target_id = target.id
+    outsider = User(email='unrelated@example.test')
+    database.add(outsider)
+    await database.flush()
+    sessions = [
+        UserSession(user_id=owner, jti_hash=hashlib.sha256(key.encode()).hexdigest(),
+                    expires_at=now + timedelta(hours=1))
+        for owner, key in [(target_id, jti), (target_id, 'other-session'), (source.id, 'original-session'),
+                           (outsider.id, 'unrelated-session')]
+    ]
+    database.add_all(sessions)
+    await database.flush()
+    devices = [PushDevice(user_id=session.user_id, session_id=session.id, platform='android', provider='fcm',
+                          token_hash=hashlib.sha256(f'test-device-{i}'.encode()).hexdigest(), token_encrypted='unused')
+               for i, session in enumerate(sessions)]
+    database.add_all(devices)
+    row = Notification(user_id=target_id, title='Target', body='Recent', kind='support', dedupe_key='recent')
+    database.add(row)
+    await database.flush()
+    original = await database.scalar(select(Notification).where(Notification.user_id == source.id))
+    deliveries = [
+        PushDelivery(device_id=devices[0].id, notification_id=row.id, status='queued'),
+        PushDelivery(device_id=devices[1].id, notification_id=row.id, status='queued'),
+        PushDelivery(device_id=devices[2].id, notification_id=original.id, status='queued'),
+        PushDelivery(device_id=devices[1].id, notification_id=original.id, status='sent', sent_at=now),
+    ]
+    database.add_all(deliveries)
+    await database.commit()
+    kept = devices[0].id
+    unrelated = devices[3].id
+    ids = [row.id for row in deliveries]
+
+    headers = [(b'authorization', f'Bearer {shop.issue_user_token(target, jti=jti)}'.encode()),
+               (b'idempotency-key', b'merge-with-push')]
+    payload = merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True)
+    req = StarletteRequest({'type': 'http', 'headers': headers}) if keep_current else request('merge-with-push')
+    response = Response()
+    await merge.confirm_merge(payload, req, response, database)
+    database.expire_all()
+    if not keep_current:
+        from http.cookies import SimpleCookie
+        cookies = SimpleCookie()
+        for value in response.headers.getlist('set-cookie'):
+            cookies.load(value)
+        cookie = 'rw_user=' + cookies['rw_user'].value
+        req = StarletteRequest({'type': 'http', 'headers': [(b'cookie', cookie.encode())]})
+    visible = await push.list_devices(req, database)
+    expected = [(kept, True)] if keep_current else []
+    assert [(item['id'], item['current']) for item in visible['items']] == expected
+    active = await database.scalars(select(PushDevice.id).where(PushDevice.revoked_at.is_(None)))
+    assert set(active) == ({kept, unrelated} if keep_current else {unrelated})
+    statuses = [(await database.get(PushDelivery, i)).status for i in ids]
+    assert statuses == ['queued' if keep_current else 'skipped', 'skipped', 'skipped', 'sent']
+    assert (await database.get(PushDelivery, ids[-1])).sent_at == now
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('target_enabled', [False, True])
+async def test_merge_keeps_target_push_choice_and_delivery_cutoff(database, monkeypatch, target_enabled):
+    from app.models import UserDevice
+    from app.payment_platform_api import payment_invoice
+
+    target, source, current, code = await prepare_accounts(database, monkeypatch)
+    payment = await database.scalar(select(Payment).where(Payment.order_id == 'source-order'))
+    payment_id, sub_id = payment.id, payment.subscription_id
+    database.add(UserDevice(user_id=source.id, subscription_id=sub_id, device_key='shop-12-device'))
+    current['id'] = source.id
+    await payment_invoice(payment_id, request(), database)
+    invoice_id = await database.scalar(select(shop.PaymentInvoice.id).where(shop.PaymentInvoice.payment_id == payment_id))
+    assert invoice_id is not None
+    current['id'] = target.id
+    cutoff = datetime.utcnow() - timedelta(minutes=10) if target_enabled else None
+    target_id = target.id
+    target.push_enabled = target_enabled
+    target.push_enabled_since = cutoff
+    source.push_enabled = not target_enabled
+    source.push_enabled_since = None if target_enabled else datetime.utcnow()
+    await database.commit()
+
+    payload = merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True)
+    await merge.confirm_merge(payload, request('preserve-push-choice'), Response(), database)
+    database.expire_all()
+    saved = await database.get(User, target_id)
+    assert saved.push_enabled is target_enabled
+    assert saved.push_enabled_since == cutoff
+    assert saved.username == 'Owner'
+    assert (await merge.identity_user(database, 'telegram', 2002)).id == target_id
+    assert (await merge.email_identity(database, 'source@example.test'))[0].id == target_id
+    assert await database.scalar(select(CustomerPasskey.user_id).where(
+        CustomerPasskey.credential_id == 'source-credential')) == target_id
+    assert await database.scalar(select(SupportTicket.user_id).where(SupportTicket.subject == 'Source ticket')) == target_id
+    # The same device, subscription, order and invoice must still resolve to one owner.
+    linked = await database.execute(
+        select(UserDevice.user_id, Subscription.user_id, Payment.user_id, Payment.order_id, shop.PaymentInvoice.id)
+        .select_from(UserDevice)
+        .join(Subscription, UserDevice.subscription_id == Subscription.id)
+        .join(Payment, Payment.subscription_id == Subscription.id)
+        .join(shop.PaymentInvoice, shop.PaymentInvoice.payment_id == Payment.id)
+        .where(UserDevice.device_key == 'shop-12-device', Subscription.id == sub_id, Payment.id == payment_id)
+    )
+    assert linked.one() == (target_id, target_id, target_id, 'source-order', invoice_id)

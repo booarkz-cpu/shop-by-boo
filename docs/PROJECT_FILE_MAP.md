@@ -1,10 +1,10 @@
 # Полная карта файлов проекта
 
-Дистрибутив `v29.3.0`; runtime/API `21.5.1`.
+Дистрибутив `v29.4.0`; runtime/API `21.5.1`.
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2903**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2909**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -359,6 +359,7 @@
 | [apps/user-cabinet/src/http-json.ts](../apps/user-cabinet/src/http-json.ts) | Приложения |
 | [apps/user-cabinet/src/i18n.tsx](../apps/user-cabinet/src/i18n.tsx) | Приложения |
 | [apps/user-cabinet/src/insights.tsx](../apps/user-cabinet/src/insights.tsx) | Приложения |
+| [apps/user-cabinet/src/keys.test.tsx](../apps/user-cabinet/src/keys.test.tsx) | Приложения |
 | [apps/user-cabinet/src/keys.tsx](../apps/user-cabinet/src/keys.tsx) | Приложения |
 | [apps/user-cabinet/src/loyalty.tsx](../apps/user-cabinet/src/loyalty.tsx) | Приложения |
 | [apps/user-cabinet/src/main.tsx](../apps/user-cabinet/src/main.tsx) | Приложения |
@@ -398,6 +399,7 @@
 | [apps/user-cabinet/src/tribute.tsx](../apps/user-cabinet/src/tribute.tsx) | Приложения |
 | [apps/user-cabinet/src/ui-accessibility.test.tsx](../apps/user-cabinet/src/ui-accessibility.test.tsx) | Приложения |
 | [apps/user-cabinet/src/ui.tsx](../apps/user-cabinet/src/ui.tsx) | Приложения |
+| [apps/user-cabinet/src/use-server-dates.ts](../apps/user-cabinet/src/use-server-dates.ts) | Приложения |
 | [apps/user-cabinet/src/workspace.test.tsx](../apps/user-cabinet/src/workspace.test.tsx) | Приложения |
 | [apps/user-cabinet/src/workspace.tsx](../apps/user-cabinet/src/workspace.tsx) | Приложения |
 | [apps/user-cabinet/tsconfig.json](../apps/user-cabinet/tsconfig.json) | Приложения |
@@ -818,6 +820,7 @@
 | [docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md](../docs/architecture/ADR/0009-installer-resumes-from-the-failed-stage.md) | Документация |
 | [docs/architecture/ADR/0010-client-secrets-in-android-keystore.md](../docs/architecture/ADR/0010-client-secrets-in-android-keystore.md) | Документация |
 | [docs/architecture/ADR/0011-log-records-masked-at-creation.md](../docs/architecture/ADR/0011-log-records-masked-at-creation.md) | Документация |
+| [docs/architecture/ADR/0012-distribution-readiness-and-progress.md](../docs/architecture/ADR/0012-distribution-readiness-and-progress.md) | Документация |
 | [docs/architecture/ADR/README.md](../docs/architecture/ADR/README.md) | Документация |
 | [docs/architecture/API_CATALOG.md](../docs/architecture/API_CATALOG.md) | Документация |
 | [docs/architecture/CONTAINER_DIAGRAM.md](../docs/architecture/CONTAINER_DIAGRAM.md) | Документация |
@@ -827,6 +830,7 @@
 | [docs/architecture/DOMAIN_BOUNDARIES.md](../docs/architecture/DOMAIN_BOUNDARIES.md) | Документация |
 | [docs/architecture/EVENT_CATALOG.md](../docs/architecture/EVENT_CATALOG.md) | Документация |
 | [docs/architecture/README.md](../docs/architecture/README.md) | Документация |
+| [docs/architecture/SERVICE_CONTRACTS.md](../docs/architecture/SERVICE_CONTRACTS.md) | Документация |
 | [docs/architecture/SYSTEM_OVERVIEW.md](../docs/architecture/SYSTEM_OVERVIEW.md) | Документация |
 | [docs/architecture/THREAT_MODEL.md](../docs/architecture/THREAT_MODEL.md) | Документация |
 | [docs/archive/API_REFERENCE_RU_BEFORE_ALPHA_6.md](../docs/archive/API_REFERENCE_RU_BEFORE_ALPHA_6.md) | Документация |
@@ -1368,6 +1372,7 @@
 | [docs/ru/RELEASE_V29_1_0.md](../docs/ru/RELEASE_V29_1_0.md) | Документация |
 | [docs/ru/RELEASE_V29_2_0.md](../docs/ru/RELEASE_V29_2_0.md) | Документация |
 | [docs/ru/RELEASE_V29_3_0.md](../docs/ru/RELEASE_V29_3_0.md) | Документация |
+| [docs/ru/RELEASE_V29_4_0.md](../docs/ru/RELEASE_V29_4_0.md) | Документация |
 | [docs/ru/RUNTIME_SETTINGS_CURRENT.md](../docs/ru/RUNTIME_SETTINGS_CURRENT.md) | Документация |
 | [docs/ru/SECURITY_AUDIT_20_0_14.md](../docs/ru/SECURITY_AUDIT_20_0_14.md) | Документация |
 | [docs/ru/SECURITY_UPGRADE_20_0_14.md](../docs/ru/SECURITY_UPGRADE_20_0_14.md) | Документация |
@@ -2143,6 +2148,7 @@
 | [services/backend/alembic/versions/0093_ssh_key_rotation.py](../services/backend/alembic/versions/0093_ssh_key_rotation.py) | API, бот, worker и Support Pro |
 | [services/backend/alembic/versions/0094_store_subscriptions.py](../services/backend/alembic/versions/0094_store_subscriptions.py) | API, бот, worker и Support Pro |
 | [services/backend/alembic/versions/0095_incident_workflow.py](../services/backend/alembic/versions/0095_incident_workflow.py) | API, бот, worker и Support Pro |
+| [services/backend/alembic/versions/0096_account_push_preferences.py](../services/backend/alembic/versions/0096_account_push_preferences.py) | API, бот, worker и Support Pro |
 | [services/backend/app/__init__.py](../services/backend/app/__init__.py) | API, бот, worker и Support Pro |
 | [services/backend/app/abuse.py](../services/backend/app/abuse.py) | API, бот, worker и Support Pro |
 | [services/backend/app/account_actions.py](../services/backend/app/account_actions.py) | API, бот, worker и Support Pro |
