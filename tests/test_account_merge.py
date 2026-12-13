@@ -15,6 +15,8 @@ from app import account_merge as merge
 from app import cabinet_api
 from app.customer_api import (
     PrimaryLoginUnlinkIn,
+    replace_primary_email,
+    unlink_retained_login,
     security_center,
     unlink_primary_telegram,
     unlink_primary_vk,
@@ -22,6 +24,8 @@ from app.customer_api import (
 )
 from app import main as shop
 from app.models import (
+    AccountAction,
+    AccountMail,
     AccountMergeAlias,
     AccountMergeAuthorization,
     AccountMergeOperation,
@@ -757,3 +761,201 @@ async def test_merge_keeps_target_push_choice_and_delivery_cutoff(database, monk
         .where(UserDevice.device_key == 'shop-12-device', Subscription.id == sub_id, Payment.id == payment_id)
     )
     assert linked.one() == (target_id, target_id, target_id, 'source-order', invoice_id)
+
+
+async def merged_logins(database, monkeypatch):
+    target, source, current, code = await prepare_accounts(database, monkeypatch)
+    target.email_verified_at = source.email_verified_at = datetime.utcnow()
+    target.vk_id, source.vk_id = 'primary-vk', 'secondary-vk'
+    target.yandex_id, source.yandex_id = 'primary-ya', 'secondary-ya'
+    await database.commit()
+    await merge.confirm_merge(
+        merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True),
+        request('merge-for-retained-logins'), Response(), database,
+    )
+    return target, source, current
+
+
+@pytest.mark.asyncio
+async def test_retained_logins_are_masked_and_scoped(database, monkeypatch):
+    target, source, current = await merged_logins(database, monkeypatch)
+    info = await security_center(request(), database)
+    links = info['retained_logins']
+    assert {item['provider'] for item in links} == {'email', 'vk', 'yandex', 'telegram'}
+    assert len({item['revision'] for item in links}) == 4
+    for secret in ('source@example.test', 'secondary-vk', 'secondary-ya', '2002', target.email_password_hash):
+        assert secret not in str([item['hint'] for item in links])
+    current['id'] = source.id
+    assert (await security_center(request(), database))['retained_logins'] == []
+
+
+def retained_payload(item, *, replace=False, password="target-password"):
+    return PrimaryLoginUnlinkIn(revision=item["replace_revision" if replace else "revision"], password=password)
+
+
+async def retained_email(db):
+    info = await security_center(request(), db)
+    return next(row for row in info['retained_logins'] if row['provider'] == 'email')
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('provider,subject', [('telegram', 2002), ('vk', 'secondary-vk'), ('yandex', 'secondary-ya')])
+async def test_retained_unlink_selects_one_link_and_keeps_history(database, monkeypatch, provider, subject):
+    target, source, _ = await merged_logins(database, monkeypatch)
+    before = await security_center(request(), database)
+    link = next(item for item in before['retained_logins'] if item['provider'] == provider)
+    assert (await merge.identity_user(database, provider, subject)).id == target.id
+    payload = retained_payload(link)
+    assert await unlink_retained_login(payload, request(), database) == {'ok': True}
+    assert await merge.identity_user(database, provider, subject) is None
+    after = await security_center(request(), database)
+    assert after['retained_logins'] == [item for item in before['retained_logins'] if item != link]
+    assert after['login_methods'][provider]['merged_links'] == 0
+    assert after['login_methods'][provider]['primary_linked']
+    assert (await merge.referral_owner(database, 'SOURCE-CODE')).id == target.id
+    assert (await database.scalar(select(Payment).where(Payment.order_id == 'source-order'))).user_id == target.id
+    assert await database.scalar(select(AccountMergeAlias.target_user_id).where(
+        AccountMergeAlias.source_user_id == source.id,
+    )) == target.id
+    with pytest.raises(HTTPException) as repeat:
+        await unlink_retained_login(payload, request(), database)
+    assert repeat.value.status_code == 409
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('replace', [False, True])
+async def test_retained_email_change_preserves_login_and_cancels_only_removed_mail(database, monkeypatch, replace):
+    target, _, _ = await merged_logins(database, monkeypatch)
+    old, new = 'target@example.test', 'source@example.test'
+    removed, kept = (old, new) if replace else (new, old)
+    pending = {}
+    for address in (old, new):
+        action = AccountAction(user_id=target.id, purpose='password_reset', email=address,
+                               token_hash=hashlib.sha256(address.encode()).hexdigest(),
+                               expires_at=datetime.utcnow() + timedelta(minutes=5))
+        database.add(action)
+        await database.flush()
+        mail = AccountMail(action_id=action.id, token_encrypted='pending')
+        database.add(mail)
+        pending[address] = action, mail
+    await database.commit()
+    item = await retained_email(database)
+    change = replace_primary_email if replace else unlink_retained_login
+    with pytest.raises(HTTPException) as mismatch:
+        await change(retained_payload(item, replace=not replace), request(), database)
+    assert mismatch.value.status_code == 409
+    payload = retained_payload(item, replace=replace)
+    assert await change(payload, request(), database) == {'ok': True}
+    assert target.email == kept and target.email_verified_at is not None
+    assert await merge.email_identity(database, removed) == (None, None, False)
+    alias = await database.scalar(select(AccountMergeAlias).where(AccountMergeAlias.target_user_id == target.id))
+    assert alias.email is alias.email_verified_at is alias.email_password_hash is None
+    assert alias.telegram_id == 2002
+    for action, mail in pending.values():
+        await database.refresh(action)
+        await database.refresh(mail)
+    assert pending[removed][0].used_at and pending[removed][1].status == 'cancelled'
+    assert pending[removed][1].token_encrypted == ''
+    assert pending[kept][0].used_at is None and pending[kept][1].status == 'queued'
+    login = await cabinet_api.auth_login(
+        cabinet_api.EmailAuthIn(email=kept, password='target-password'), request(), Response(), database,
+    )
+    assert login['id'] == target.id and login['email'] == kept
+    with pytest.raises(HTTPException) as denied:
+        await cabinet_api.auth_login(
+            cabinet_api.EmailAuthIn(email=removed, password='target-password'), request(), Response(), database,
+        )
+    assert denied.value.status_code == 401
+    with pytest.raises(HTTPException) as replay:
+        await change(payload, request(), database)
+    assert replay.value.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_retained_change_rejects_bad_password_lost_verification_and_stale_selection(database, monkeypatch):
+    target, _, _ = await merged_logins(database, monkeypatch)
+    item = await retained_email(database)
+    for change in (unlink_retained_login, replace_primary_email):
+        with pytest.raises(HTTPException) as bad_password:
+            await change(retained_payload(item, replace=change is replace_primary_email, password='bad'), request(), database)
+        assert bad_password.value.status_code == 401
+    alias = await database.scalar(select(AccountMergeAlias).where(AccountMergeAlias.target_user_id == target.id))
+    alias.email_verified_at = None
+    await database.commit()
+    assert 'replace_revision' not in await retained_email(database)
+    with pytest.raises(HTTPException) as unverified:
+        await replace_primary_email(retained_payload(item, replace=True), request(), database)
+    assert unverified.value.status_code == 409
+    alias.email = 'different@example.test'
+    await database.commit()
+    with pytest.raises(HTTPException) as stale:
+        await unlink_retained_login(retained_payload(item), request(), database)
+    assert stale.value.status_code == 409
+    current = await retained_email(database)
+    target.email_verified_at = None
+    await database.commit()
+    assert (await security_center(request(), database))['retained_logins'] == []
+    with pytest.raises(HTTPException) as no_fallback:
+        await unlink_retained_login(retained_payload(current), request(), database)
+    assert no_fallback.value.status_code == 409
+    assert alias.email == 'different@example.test' and target.email == 'target@example.test'
+
+
+@pytest.mark.asyncio
+async def test_retained_email_race_keeps_exactly_one_verified_login(database, monkeypatch):
+    if database.bind.dialect.name != 'postgresql':
+        pytest.skip('Concurrent PostgreSQL writes run in CI')
+    target, _, _ = await merged_logins(database, monkeypatch)
+    item = await retained_email(database)
+    target_id = target.id
+
+    async def perform(change):
+        async with AsyncSession(database.bind, expire_on_commit=False) as session:
+            try:
+                await change(retained_payload(item, replace=change is replace_primary_email), request(), session)
+                return 200
+            except HTTPException as error:
+                return error.status_code
+
+    results = await asyncio.gather(perform(unlink_retained_login), perform(replace_primary_email))
+    assert sorted(results) == [200, 409]
+    database.expire_all()
+    owner = await database.get(User, target_id)
+    assert owner.email == ('source@example.test' if results[1] == 200 else 'target@example.test')
+    assert owner.email_verified_at and verify_password('target-password', owner.email_password_hash)
+    assert await database.scalar(select(func.count()).select_from(AuditLog).where(
+        AuditLog.action.in_(['account.primary_email.replaced', 'account.retained_login.unlinked']),
+    )) == 1
+
+
+@pytest.mark.asyncio
+async def test_retained_change_checks_owner_and_distinguishes_two_saved_logins(database, monkeypatch):
+    target, _, current = await merged_logins(database, monkeypatch)
+    other = User(email='other@example.test', email_verified_at=datetime.utcnow(),
+                 email_password_hash=target.email_password_hash, referral_code='other-code')
+    archive = User(merged_into_user_id=target.id, referral_code='archived-code')
+    database.add_all([other, archive])
+    await database.flush()
+    database.add(AccountMergeAlias(source_user_id=archive.id, target_user_id=target.id,
+                                   telegram_id=3003, referral_code='another-saved-code'))
+    await database.commit()
+    info = await security_center(request(), database)
+    first, second = [link for link in info['retained_logins'] if link['provider'] == 'telegram']
+    address = await retained_email(database)
+    current['id'] = other.id
+    assert (await security_center(request(), database))['retained_logins'] == []
+    with pytest.raises(HTTPException) as foreign:
+        await unlink_retained_login(retained_payload(second), request(), database)
+    assert foreign.value.status_code == 409
+    with pytest.raises(HTTPException) as foreign:
+        await replace_primary_email(retained_payload(address, replace=True), request(), database)
+    assert foreign.value.status_code == 409
+    current['id'] = target.id
+    assert await unlink_retained_login(retained_payload(second), request(), database) == {'ok': True}
+    after = await security_center(request(), database)
+    assert after['login_methods']['telegram'] == {'primary_linked': True, 'merged_links': 1,
+                                                 'unlink_revision': info['login_methods']['telegram']['unlink_revision']}
+    assert first in after['retained_logins'] and second not in after['retained_logins']
+    assert (await merge.identity_user(database, 'telegram', 2002)).id == target.id
+    assert await merge.identity_user(database, 'telegram', 3003) is None
+    assert await retained_email(database) == address

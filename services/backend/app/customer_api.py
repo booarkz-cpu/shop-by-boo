@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
+from .models import AccountAction, AccountMail, AccountMergeAlias
 from .sub_proxy import client_url
 from .sub_portal import language
 from . import main as shop
@@ -35,6 +36,51 @@ def _link_revision(user: shop.User, provider: UnlinkProvider, subject: str | int
     message = f"primary-{provider}-link:{user.id}:{subject}".encode()
     return shop.hmac.new(shop.settings.app_secret.encode(), message, shop.hashlib.sha256).hexdigest()
 
+
+RETAINED_COLUMNS = {
+    "email": AccountMergeAlias.email,
+    "vk": AccountMergeAlias.vk_id,
+    "yandex": AccountMergeAlias.yandex_id,
+    "telegram": AccountMergeAlias.telegram_id,
+}
+
+
+async def _owned_aliases(db, user_id):
+    query = shop.select(AccountMergeAlias).where(
+        AccountMergeAlias.target_user_id == user_id,
+    ).order_by(AccountMergeAlias.id).execution_options(populate_existing=True)
+    return (await db.scalars(query)).all()
+
+
+def _login_hint(provider, subject):
+    value = str(subject)
+    if provider == "email":
+        local, _, domain = value.partition("@")
+        return f"{local[:1]}•••@{domain}"
+    return "•••" + value[-min(4, len(value) // 2):] if len(value) > 1 else "•••"
+
+
+def _retained_links(user, aliases):
+    for alias in aliases:
+        for provider, column in RETAINED_COLUMNS.items():
+            subject = getattr(alias, column.key)
+            if subject is None:
+                continue
+            # Revisions are scoped to one owner, fallback, merge record, provider and operation.
+            data = shop.json.dumps([user.id, user.email, alias.id, provider, subject]).encode()
+            key = shop.settings.app_secret.encode()
+            item = {
+                "provider": provider,
+                "hint": _login_hint(provider, subject),
+                "merged_at": alias.merged_at,
+                "revision": shop.hmac.new(key, b"unlink-retained:" + data, shop.hashlib.sha256).hexdigest(),
+            }
+            if (provider == "email" and subject != user.email and alias.email_verified_at
+                    and alias.email_password_hash == user.email_password_hash):
+                item["replace_revision"] = shop.hmac.new(key, b"replace-email:" + data, shop.hashlib.sha256).hexdigest()
+            yield alias, item
+
+
 # ---------- Customer account: subscription, wallet, gifts, referral, auto-renew ----------
 @shop.app.get("/api/me/subscription")
 async def my_subscription(request:shop.Request,db:shop.AsyncSession=shop.Depends(shop.get_db)):
@@ -60,25 +106,17 @@ async def billing_center(
 
 @shop.app.get("/api/me/security-center")
 async def security_center(request:shop.Request,db:shop.AsyncSession=shop.Depends(shop.get_db)):
-    from .models import AccountMergeAlias
-
     user=await shop.user_from_token(request,db)
     devices=(await db.execute(shop.select(shop.UserDevice).where(shop.UserDevice.user_id==user.id).order_by(shop.UserDevice.last_seen_at.desc().nullslast()))).scalars().all()
     events=(await db.execute(shop.select(shop.AuditLog).where(shop.AuditLog.actor==f"user:{user.id}").order_by(shop.AuditLog.id.desc()).limit(20))).scalars().all()
     sessions=(await db.execute(shop.select(shop.UserSession).where(shop.UserSession.user_id==user.id).order_by(shop.UserSession.id.desc()).limit(20))).scalars().all()
-    identity_columns = {
-        "email": AccountMergeAlias.email,
-        "vk": AccountMergeAlias.vk_id,
-        "yandex": AccountMergeAlias.yandex_id,
-        "telegram": AccountMergeAlias.telegram_id,
-    }
-    counts = (await db.execute(
-        shop.select(*(shop.func.count(column).label(provider) for provider, column in identity_columns.items()))
-        .where(AccountMergeAlias.target_user_id == user.id)
-    )).mappings().one()
+    aliases = await _owned_aliases(db, user.id)
     login_methods = {
-        provider: {"primary_linked": getattr(user, column.key) is not None, "merged_links": counts[provider]}
-        for provider, column in identity_columns.items()
+        provider: {
+            "primary_linked": getattr(user, column.key) is not None,
+            "merged_links": sum(getattr(alias, column.key) is not None for alias in aliases),
+        }
+        for provider, column in RETAINED_COLUMNS.items()
     }
     if _has_verified_email_login(user):
         for provider, (column, _) in UNLINK_PROVIDERS.items():
@@ -93,6 +131,9 @@ async def security_center(request:shop.Request,db:shop.AsyncSession=shop.Depends
                      "last_seen_at": d.last_seen_at, "status": d.status, "revoked_at": d.revoked_at} for d in devices],
         "events": [{"action": e.action, "target": e.target, "created_at": e.created_at} for e in events],
         "login_methods": login_methods,
+        "retained_logins": [
+            item for _, item in _retained_links(user, aliases)
+        ] if _has_verified_email_login(user) else [],
     }
 
 
@@ -158,6 +199,74 @@ async def _unlink_primary(
     if changed is None:
         raise shop.HTTPException(409, f"The primary {label} link or fallback login has changed")
     await shop.audit(db, "account.login_method.unlinked", f"user:{changed}", str(changed), {"provider": provider})
+    await db.commit()
+    return {"ok": True}
+
+
+@shop.app.post("/api/me/security/login-methods/retained/unlink")
+async def unlink_retained_login(
+    payload: PrimaryLoginUnlinkIn, request: shop.Request, db: shop.AsyncSession = shop.Depends(shop.get_db),
+):
+    user = await shop.user_from_token(request, db)
+    return await _change_retained_login(db, user.id, payload, replace_email=False)
+
+
+@shop.app.post("/api/me/security/login-methods/email/replace")
+async def replace_primary_email(
+    payload: PrimaryLoginUnlinkIn, request: shop.Request, db: shop.AsyncSession = shop.Depends(shop.get_db),
+):
+    user = await shop.user_from_token(request, db)
+    return await _change_retained_login(db, user.id, payload, replace_email=True)
+
+
+async def _change_retained_login(db, user_id, payload, *, replace_email):
+    # Use the same owner lock as password recovery and account merging.
+    user = await db.scalar(shop.select(shop.User).where(
+        shop.User.id == user_id, shop.User.deleted_at.is_(None), shop.User.restricted_at.is_(None),
+        shop.User.merged_into_user_id.is_(None),
+    ).execution_options(populate_existing=True).with_for_update())
+    if not user or not _has_verified_email_login(user):
+        raise shop.HTTPException(409, "Verified email login required")
+    key = "replace_revision" if replace_email else "revision"
+    aliases = await _owned_aliases(db, user.id)
+    for alias, item in _retained_links(user, aliases):
+        if key in item and shop.hmac.compare_digest(item[key], payload.revision):
+            break
+    else:
+        raise shop.HTTPException(409, "Retained login has changed")
+    password = payload.password.get_secret_value()
+    if not 1 <= len(password) <= 128 or not shop.verify_password(password, user.email_password_hash):
+        raise shop.HTTPException(401, "Current password is incorrect")
+
+    provider = item["provider"]
+    column = RETAINED_COLUMNS[provider]
+    subject = getattr(alias, column.key)
+    values = {column: None}
+    if provider == "email":
+        values.update({AccountMergeAlias.email_verified_at: None, AccountMergeAlias.email_password_hash: None})
+    verified_at = alias.email_verified_at
+    changed = await db.scalar(shop.update(AccountMergeAlias).where(
+        AccountMergeAlias.id == alias.id, AccountMergeAlias.target_user_id == user.id, column == subject,
+    ).values(values).returning(AccountMergeAlias.id))
+    if changed is None:
+        raise shop.HTTPException(409, "Retained login has changed")
+    if provider == "email":
+        removed = user.email if replace_email else subject
+        if replace_email:
+            user.email = subject
+            user.email_verified_at = verified_at
+        # A detached address must not receive or later redeem pending recovery links.
+        actions = shop.select(AccountAction.id).where(
+            AccountAction.user_id == user.id, AccountAction.email == removed,
+        )
+        await db.execute(shop.update(AccountAction).where(
+            AccountAction.id.in_(actions), AccountAction.used_at.is_(None),
+        ).values(used_at=shop.datetime.utcnow()))
+        await db.execute(shop.update(AccountMail).where(
+            AccountMail.action_id.in_(actions), AccountMail.status == "queued",
+        ).values(status="cancelled", token_encrypted=""))
+    action = "account.primary_email.replaced" if replace_email else "account.retained_login.unlinked"
+    await shop.audit(db, action, f"user:{user.id}", str(user.id), {"provider": provider, "alias_id": changed})
     await db.commit()
     return {"ok": True}
 
