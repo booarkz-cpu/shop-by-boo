@@ -51,6 +51,10 @@ CI сохраняет `sbom.cdx.json` и `sbom.cdx.json.sha256` вместе. И
 `remnawave_vpn_shop_<версия>_sbom.cdx.json` и `remnawave_vpn_shop_<версия>_sbom.cdx.json.sha256`.
 Имя JSON, размер в байтах и SHA-256 записываются также в поле `sbom` манифеста.
 Проверить скачанную пару можно командой `sha256sum -c <имя-файла>.cdx.json.sha256`.
+Перед переключением Latest задание [Promote verified distribution](../.github/workflows/promote-distribution.yml)
+скачивает архив и SBOM по публичным ссылкам конкретного тега без авторизации. Оно сверяет размер и SHA-256
+обоих файлов с данными GitHub, а контрольные суммы также с манифестом и файлами `.sha256`.
+Если хотя бы одна загрузка недоступна или проверка не прошла, предыдущая версия остаётся Latest.
 Порядок публикации описан в [RELEASE_PROCESS.md](RELEASE_PROCESS.md).
 
 ## Android
