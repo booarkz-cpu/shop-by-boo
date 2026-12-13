@@ -103,8 +103,8 @@ export function Workspace({syncRevision = 0,paymentId,compact,withdraw=true,tick
   {kind === "notifications" && <AccountPushPreference request={request} revision={syncRevision}/>}
   {error&&<div className="workspace-alert error" role="alert">{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, error) : error}<button className="btn-ghost" onClick={() => void load()}>{(kind === "support" || kind === "notifications" || kind === "security") ? translate(lang, "Обновить данные") : "Обновить данные"}</button></div>}{notice&&<div className="workspace-alert" role="status">{kind === "support" || kind === "security" ? translate(lang, notice) : notice}</div>}
   {kind === "security" && !loading && !error && <LoginMethodInventory inventory={data[0]?.login_methods}
-    request={request} onRefresh={() => void load()} onUnlinked={() => {
-      setNotice("Основная привязка VK отключена.");
+    request={request} onRefresh={() => void load()} onUnlinked={provider => {
+      setNotice(PRIMARY_UNLINK_COPY[provider].success);
       void load(false);
     }}/>}
   {loading?<p role="status">Загрузка…</p>:<>
@@ -376,8 +376,26 @@ const LOGIN_METHODS = [
   ["email", "Электронная почта"], ["vk", "VK"], ["yandex", "Яндекс"], ["telegram", "Telegram"],
 ] as const;
 
+const PRIMARY_UNLINK_COPY = {
+  vk: {
+    trigger: "Отключить основную привязку VK",
+    error: "Не удалось подтвердить отключение VK. Обновите данные.",
+    pending: "Отключаем VK…",
+    confirm: "Подтвердить отключение VK",
+    success: "Основная привязка VK отключена.",
+  },
+  yandex: {
+    trigger: "Отключить основную привязку Яндекс ID",
+    error: "Не удалось подтвердить отключение Яндекс ID. Обновите данные.",
+    pending: "Отключаем Яндекс ID…",
+    confirm: "Подтвердить отключение Яндекс ID",
+    success: "Основная привязка Яндекс ID отключена.",
+  },
+};
+type PrimaryOAuthProvider = keyof typeof PRIMARY_UNLINK_COPY;
+
 function LoginMethodInventory({inventory, request, onRefresh, onUnlinked}: {
-  inventory: unknown; request: RequestFn; onRefresh: () => void; onUnlinked: () => void;
+  inventory: unknown; request: RequestFn; onRefresh: () => void; onUnlinked: (provider: PrimaryOAuthProvider) => void;
 }) {
   const {lang} = useLang();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -389,7 +407,7 @@ function LoginMethodInventory({inventory, request, onRefresh, onUnlinked}: {
     const value = values[provider];
     if (typeof value?.primary_linked !== "boolean" || typeof value.merged_links !== "number" ||
         !Number.isSafeInteger(value.merged_links) || value.merged_links < 0) return [];
-    const revision = provider === "vk" && value.primary_linked && typeof value.unlink_revision === "string" &&
+    const revision = value.primary_linked && typeof value.unlink_revision === "string" &&
       /^[0-9a-f]{64}$/.test(value.unlink_revision) ? value.unlink_revision : undefined;
     return [{provider, name, primary: value.primary_linked, merged: value.merged_links, revision}];
   });
@@ -403,17 +421,19 @@ function LoginMethodInventory({inventory, request, onRefresh, onUnlinked}: {
         {primary && <div>{translate(lang, "Основная привязка")}</div>}
         {merged > 0 && <div>{translate(lang, "Сохранено после объединения: {count}").replace("{count}", String(merged))}</div>}
         {!primary && merged === 0 && translate(lang, "Привязок нет")}
-        {revision && <PrimaryVkUnlink key={revision} revision={revision} request={request} onRefresh={onRefresh}
-          onUnlinked={() => { heading.current?.focus(); onUnlinked(); }}/>}
+        {(provider === "vk" || provider === "yandex") && revision &&
+          <PrimaryOAuthUnlink key={revision} provider={provider} revision={revision} request={request} onRefresh={onRefresh}
+            onUnlinked={() => { heading.current?.focus(); onUnlinked(provider); }}/>}
       </dd>
     </div>)}</dl>
   </section>;
 }
 
-function PrimaryVkUnlink({revision, request, onRefresh, onUnlinked}: {
-  revision: string; request: RequestFn; onRefresh: () => void; onUnlinked: () => void;
+function PrimaryOAuthUnlink({provider, revision, request, onRefresh, onUnlinked}: {
+  provider: PrimaryOAuthProvider; revision: string; request: RequestFn; onRefresh: () => void; onUnlinked: () => void;
 }) {
   const {lang} = useLang();
+  const copy = PRIMARY_UNLINK_COPY[provider];
   const [open, setOpen] = useState(false), [password, setPassword] = useState("");
   const [phase, setPhase] = useState<"ready" | "pending" | "confirmed" | "password" | "refresh">("ready");
   const input = useRef<HTMLInputElement>(null), trigger = useRef<HTMLButtonElement>(null), pending = useRef(false);
@@ -431,7 +451,7 @@ function PrimaryVkUnlink({revision, request, onRefresh, onUnlinked}: {
     pending.current = true;
     setPhase("pending");
     try {
-      const result = await request("/api/me/security/login-methods/vk/unlink", {
+      const result = await request(`/api/me/security/login-methods/${provider}/unlink`, {
         method: "POST", body: JSON.stringify({revision, password}),
       });
       if (result?.ok !== true) throw Error("Unexpected unlink response");
@@ -448,7 +468,7 @@ function PrimaryVkUnlink({revision, request, onRefresh, onUnlinked}: {
   return <>
     <button type="button" ref={trigger} className="btn-ghost" aria-expanded={open} aria-controls={open ? formId : undefined}
       disabled={phase === "pending"} onClick={() => open ? cancel() : setOpen(true)}>
-      {translate(lang, "Отключить основную привязку VK")}
+      {translate(lang, copy.trigger)}
     </button>
     {open && <form id={formId} className="workspace-form" aria-busy={phase === "pending"} onSubmit={submit}>
       <label className="field">{translate(lang, "Текущий пароль")}
@@ -456,12 +476,12 @@ function PrimaryVkUnlink({revision, request, onRefresh, onUnlinked}: {
           value={password} disabled={phase === "pending" || phase === "refresh"} onChange={event => setPassword(event.target.value)}/>
       </label>
       {phase === "password" && <p role="alert">{translate(lang, "Текущий пароль неверен.")}</p>}
-      {phase === "refresh" && <p role="alert">{translate(lang, "Не удалось подтвердить отключение VK. Обновите данные.")}</p>}
+      {phase === "refresh" && <p role="alert">{translate(lang, copy.error)}</p>}
       <div className="btn-row">
         {phase === "refresh"
           ? <button type="button" className="btn-ghost" onClick={onRefresh}>{translate(lang, "Обновить данные")}</button>
           : <button className="btn-primary" disabled={phase === "pending" || !password}>
-            {translate(lang, phase === "pending" ? "Отключаем VK…" : "Подтвердить отключение VK")}
+            {translate(lang, phase === "pending" ? copy.pending : copy.confirm)}
           </button>}
         <button type="button" className="btn-ghost" disabled={phase === "pending"} onClick={cancel}>{translate(lang, "Отмена")}</button>
       </div>

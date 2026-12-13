@@ -2,7 +2,7 @@
 
 Names that belong to main are read through ``shop.<name>`` at call time, so tests and
 operators that patch ``app.main`` keep affecting this code exactly as before."""
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
@@ -12,7 +12,11 @@ from .sub_portal import language
 from . import main as shop
 
 
-class PrimaryVkUnlinkIn(BaseModel):
+PrimaryOAuthProvider = Literal["vk", "yandex"]
+PRIMARY_OAUTH_COLUMNS = {"vk": shop.User.vk_id, "yandex": shop.User.yandex_id}
+
+
+class PrimaryOAuthUnlinkIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     revision: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -23,8 +27,8 @@ def _has_verified_email_login(user: shop.User) -> bool:
     return bool(user.email and user.email_verified_at and user.email_password_hash)
 
 
-def _vk_link_revision(user: shop.User) -> str:
-    message = f"primary-vk-link:{user.id}:{user.vk_id}".encode()
+def _oauth_link_revision(user: shop.User, provider: PrimaryOAuthProvider, identity: str) -> str:
+    message = f"primary-{provider}-link:{user.id}:{identity}".encode()
     return shop.hmac.new(shop.settings.app_secret.encode(), message, shop.hashlib.sha256).hexdigest()
 
 # ---------- Customer account: subscription, wallet, gifts, referral, auto-renew ----------
@@ -72,8 +76,11 @@ async def security_center(request:shop.Request,db:shop.AsyncSession=shop.Depends
         provider: {"primary_linked": getattr(user, column.key) is not None, "merged_links": counts[provider]}
         for provider, column in identity_columns.items()
     }
-    if user.vk_id and _has_verified_email_login(user):
-        login_methods["vk"]["unlink_revision"] = _vk_link_revision(user)
+    if _has_verified_email_login(user):
+        for provider, column in PRIMARY_OAUTH_COLUMNS.items():
+            identity = getattr(user, column.key)
+            if identity:
+                login_methods[provider]["unlink_revision"] = _oauth_link_revision(user, provider, identity)
     return {
         "user_id": user.id,
         "sessions": [{"id": x.id, "ip": x.ip, "user_agent": x.user_agent, "created_at": x.created_at,
@@ -85,17 +92,20 @@ async def security_center(request:shop.Request,db:shop.AsyncSession=shop.Depends
     }
 
 
-@shop.app.post("/api/me/security/login-methods/vk/unlink")
-async def unlink_primary_vk(
-    payload: PrimaryVkUnlinkIn,
+@shop.app.post("/api/me/security/login-methods/{provider}/unlink")
+async def unlink_primary_oauth(
+    provider: PrimaryOAuthProvider,
+    payload: PrimaryOAuthUnlinkIn,
     request: shop.Request,
     db: shop.AsyncSession = shop.Depends(shop.get_db),
 ):
     user = await shop.user_from_token(request, db)
     if not _has_verified_email_login(user):
-        raise shop.HTTPException(409, "Verify an email address and set a password before unlinking VK")
-    if not user.vk_id or not shop.hmac.compare_digest(payload.revision, _vk_link_revision(user)):
-        raise shop.HTTPException(409, "The primary VK link has changed")
+        raise shop.HTTPException(409, "Verify an email address and set a password before unlinking")
+    column = PRIMARY_OAUTH_COLUMNS[provider]
+    identity = getattr(user, column.key)
+    if not identity or not shop.hmac.compare_digest(payload.revision, _oauth_link_revision(user, provider, identity)):
+        raise shop.HTTPException(409, "The primary login link has changed")
     password = payload.password.get_secret_value()
     if not 1 <= len(password) <= 128 or not shop.verify_password(password, user.email_password_hash):
         raise shop.HTTPException(401, "Current password is incorrect")
@@ -105,7 +115,7 @@ async def unlink_primary_vk(
         shop.update(shop.User)
         .where(
             shop.User.id == user.id,
-            shop.User.vk_id == user.vk_id,
+            column == identity,
             shop.User.email == user.email,
             shop.User.email_verified_at == user.email_verified_at,
             shop.User.email_password_hash == user.email_password_hash,
@@ -113,12 +123,12 @@ async def unlink_primary_vk(
             shop.User.restricted_at.is_(None),
             shop.User.merged_into_user_id.is_(None),
         )
-        .values(vk_id=None)
+        .values({column: None})
         .returning(shop.User.id)
     )
     if changed is None:
-        raise shop.HTTPException(409, "The primary VK link or fallback login has changed")
-    await shop.audit(db, "account.login_method.unlinked", f"user:{changed}", str(changed), {"provider": "vk"})
+        raise shop.HTTPException(409, "The primary link or fallback login has changed")
+    await shop.audit(db, "account.login_method.unlinked", f"user:{changed}", str(changed), {"provider": provider})
     await db.commit()
     return {"ok": True}
 

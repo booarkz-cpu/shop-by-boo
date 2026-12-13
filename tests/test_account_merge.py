@@ -13,7 +13,7 @@ from starlette.requests import Request as StarletteRequest
 
 from app import account_merge as merge
 from app import cabinet_api
-from app.customer_api import PrimaryVkUnlinkIn, security_center, unlink_primary_vk
+from app.customer_api import PrimaryOAuthUnlinkIn, security_center, unlink_primary_oauth
 from app import main as shop
 from app.models import (
     AccountMergeAlias,
@@ -144,27 +144,29 @@ async def test_security_center_counts_only_own_login_links_after_merge(database,
 
 
 @pytest.mark.asyncio
-async def test_unlink_primary_vk_preserves_alias_and_verified_email_login(database, monkeypatch):
+@pytest.mark.parametrize('provider', ['vk', 'yandex'])
+async def test_unlink_primary_oauth_preserves_alias_and_verified_email_login(database, monkeypatch, provider):
+    column = f"{provider}_id"
     target, source, _, code = await prepare_accounts(database, monkeypatch)
     target.email_verified_at = datetime.utcnow()
-    target.vk_id = 'primary-vk'
-    source.vk_id = 'merged-vk'
+    setattr(target, column, 'primary-id')
+    setattr(source, column, 'merged-id')
     await database.commit()
     await merge.confirm_merge(
         merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True),
         request('merge-before-vk-unlink'), Response(), database,
     )
-    info = (await security_center(request(), database))['login_methods']['vk']
+    info = (await security_center(request(), database))['login_methods'][provider]
     assert info['primary_linked'] and info['merged_links'] == 1
     revision = info['unlink_revision']
-    assert 'primary-vk' not in revision
+    assert 'primary-id' not in revision
 
-    payload = PrimaryVkUnlinkIn(revision=revision, password='target-password')
-    assert await unlink_primary_vk(payload, request(), database) == {'ok': True}
-    assert await merge.identity_user(database, 'vk', 'primary-vk') is None
-    assert (await merge.identity_user(database, 'vk', 'merged-vk')).id == target.id
+    payload = PrimaryOAuthUnlinkIn(revision=revision, password='target-password')
+    assert await unlink_primary_oauth(provider, payload, request(), database) == {'ok': True}
+    assert await merge.identity_user(database, provider, 'primary-id') is None
+    assert (await merge.identity_user(database, provider, 'merged-id')).id == target.id
     assert (await merge.identity_user(database, 'telegram', 1001)).id == target.id
-    assert (await security_center(request(), database))['login_methods']['vk'] == {
+    assert (await security_center(request(), database))['login_methods'][provider] == {
         'primary_linked': False, 'merged_links': 1,
     }
     login = await cabinet_api.auth_login(
@@ -174,7 +176,7 @@ async def test_unlink_primary_vk_preserves_alias_and_verified_email_login(databa
     assert login['id'] == target.id
 
     with pytest.raises(HTTPException) as repeat:
-        await unlink_primary_vk(payload, request(), database)
+        await unlink_primary_oauth(provider, payload, request(), database)
     assert repeat.value.status_code == 409
     assert await database.scalar(select(func.count()).select_from(AuditLog).where(
         AuditLog.action == 'account.login_method.unlinked',
@@ -182,69 +184,83 @@ async def test_unlink_primary_vk_preserves_alias_and_verified_email_login(databa
 
 
 @pytest.mark.asyncio
-async def test_unlink_primary_vk_rejects_missing_fallback_wrong_password_and_stale_link(database, monkeypatch):
+@pytest.mark.parametrize('provider', ['vk', 'yandex'])
+async def test_unlink_primary_oauth_rejects_missing_fallback_wrong_password_and_stale_link(database, monkeypatch, provider):
+    column = f"{provider}_id"
     target, source, current, _ = await prepare_accounts(database, monkeypatch)
-    target.vk_id = 'target-vk'
-    source.vk_id = 'source-vk'
+    setattr(target, column, 'target-id')
+    setattr(source, column, 'source-id')
     source.email_verified_at = datetime.utcnow()
     await database.commit()
 
-    info = (await security_center(request(), database))['login_methods']['vk']
+    info = (await security_center(request(), database))['login_methods'][provider]
     assert 'unlink_revision' not in info
     with pytest.raises(HTTPException) as no_fallback:
-        await unlink_primary_vk(PrimaryVkUnlinkIn(revision='a' * 64, password='target-password'), request(), database)
+        await unlink_primary_oauth(provider, PrimaryOAuthUnlinkIn(revision='a' * 64, password='target-password'), request(), database)
     assert no_fallback.value.status_code == 409
-    assert target.vk_id == 'target-vk'
+    assert getattr(target, column) == 'target-id'
 
     target.email_verified_at = datetime.utcnow()
+    other_provider = 'vk' if provider == 'yandex' else 'yandex'
+    setattr(target, f'{other_provider}_id', 'target-id')
     await database.commit()
-    revision = (await security_center(request(), database))['login_methods']['vk']['unlink_revision']
+    methods = (await security_center(request(), database))['login_methods']
+    with pytest.raises(HTTPException) as other_method:
+        await unlink_primary_oauth(
+            provider,
+            PrimaryOAuthUnlinkIn(revision=methods[other_provider]['unlink_revision'], password='target-password'),
+            request(), database,
+        )
+    assert other_method.value.status_code == 409
+    revision = (await security_center(request(), database))['login_methods'][provider]['unlink_revision']
     with pytest.raises(HTTPException) as wrong_password:
-        await unlink_primary_vk(PrimaryVkUnlinkIn(revision=revision, password='wrong-password'), request(), database)
+        await unlink_primary_oauth(provider, PrimaryOAuthUnlinkIn(revision=revision, password='wrong-password'), request(), database)
     assert wrong_password.value.status_code == 401
-    assert target.vk_id == 'target-vk'
+    assert getattr(target, column) == 'target-id'
 
     current['id'] = source.id
     with pytest.raises(HTTPException) as foreign:
-        await unlink_primary_vk(PrimaryVkUnlinkIn(revision=revision, password='source-password'), request(), database)
+        await unlink_primary_oauth(provider, PrimaryOAuthUnlinkIn(revision=revision, password='source-password'), request(), database)
     assert foreign.value.status_code == 409
-    assert source.vk_id == 'source-vk'
+    assert getattr(source, column) == 'source-id'
 
     current['id'] = target.id
-    target.vk_id = 'replacement-vk'
+    setattr(target, column, 'replacement-id')
     await database.commit()
     with pytest.raises(HTTPException) as stale:
-        await unlink_primary_vk(PrimaryVkUnlinkIn(revision=revision, password='target-password'), request(), database)
+        await unlink_primary_oauth(provider, PrimaryOAuthUnlinkIn(revision=revision, password='target-password'), request(), database)
     assert stale.value.status_code == 409
-    assert target.vk_id == 'replacement-vk'
+    assert getattr(target, column) == 'replacement-id'
     assert await database.scalar(select(func.count()).select_from(AuditLog).where(
         AuditLog.action == 'account.login_method.unlinked',
     )) == 0
 
 
 @pytest.mark.asyncio
-async def test_parallel_unlink_primary_vk_commits_one_audit_event_on_postgres(database, monkeypatch):
+@pytest.mark.parametrize('provider', ['vk', 'yandex'])
+async def test_parallel_unlink_primary_oauth_commits_one_audit_event_on_postgres(database, monkeypatch, provider):
+    column = f"{provider}_id"
     if database.bind.dialect.name != 'postgresql':
         pytest.skip('Concurrent PostgreSQL writes run in CI')
     target, _, _, _ = await prepare_accounts(database, monkeypatch)
-    target.vk_id = 'parallel-vk'
+    setattr(target, column, 'parallel-id')
     target.email_verified_at = datetime.utcnow()
     await database.commit()
     target_id = target.id
-    revision = (await security_center(request(), database))['login_methods']['vk']['unlink_revision']
-    payload = PrimaryVkUnlinkIn(revision=revision, password='target-password')
+    revision = (await security_center(request(), database))['login_methods'][provider]['unlink_revision']
+    payload = PrimaryOAuthUnlinkIn(revision=revision, password='target-password')
 
     async def detach():
         async with AsyncSession(database.bind, expire_on_commit=False) as session:
             try:
-                await unlink_primary_vk(payload, request(), session)
+                await unlink_primary_oauth(provider, payload, request(), session)
                 return 200
             except HTTPException as error:
                 return error.status_code
 
     assert sorted(await asyncio.gather(detach(), detach())) == [200, 409]
     database.expire_all()
-    assert (await database.get(User, target_id)).vk_id is None
+    assert getattr(await database.get(User, target_id), column) is None
     assert await database.scalar(select(func.count()).select_from(AuditLog).where(
         AuditLog.action == 'account.login_method.unlinked',
     )) == 1

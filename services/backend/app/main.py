@@ -190,6 +190,7 @@ RATE_LIMITS = {
     "/api/me/account-merge/preview": 12,
     "/api/me/account-merge/confirm": 5,
     "/api/me/security/login-methods/vk/unlink": 5,
+    "/api/me/security/login-methods/yandex/unlink": 5,
     "/api/me/surveys": 30,
     "/api/me/giveaways": 30,
     "/api/auth/exchange": 20,
