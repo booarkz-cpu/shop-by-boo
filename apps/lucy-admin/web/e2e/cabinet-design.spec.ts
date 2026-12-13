@@ -760,10 +760,14 @@ test('saved cart recovers a paid receipt after reload without another confirmati
     confirmations += 1;
     return route.abort('failed');
   });
-  await page.route('**/api/me/billing-center', route => route.fulfill({json: {
-    payments: [43, 42].map(id => ({id, amount, currency: 'RUB', status: 'paid', fulfillment_status: 'completed'})),
-    imported_payments: [{id: 42, description: 'Старая операция'}],
-  }}));
+  await page.route('**/api/me/billing-center*', route => {
+    const ids = Array.from({length: 50}, (_, i) => 92 - i);
+    if (new URL(route.request().url()).searchParams.get('payment_id') === '42') ids.push(42);
+    return route.fulfill({json: {
+      payments: ids.map(id => ({id, amount, currency: 'RUB', status: 'paid', fulfillment_status: 'completed'})),
+      imported_payments: [{id: 42, description: 'Старая операция'}],
+    }});
+  });
   await page.route(/\/api\/me\/cart\/receipt\?/, route => {
     expect(route.request().method()).toBe('GET');
     lookups.push(Object.fromEntries(new URL(route.request().url()).searchParams));
@@ -799,7 +803,7 @@ test('saved cart reports a provisioning failure and never selects an unrelated p
     confirmations++;
     return route.fulfill({json: {ok: true, payment_id: 17, status: 'paid', fulfillment_status: 'failed'}});
   });
-  await page.route('**/api/me/billing-center', route => route.fulfill({json: {
+  await page.route('**/api/me/billing-center?payment_id=17', route => route.fulfill({json: {
     payments: [{id: 117, amount: '150.00', currency: 'RUB', status: 'paid', fulfillment_status: 'completed'}],
   }}));
   await signIn(page);

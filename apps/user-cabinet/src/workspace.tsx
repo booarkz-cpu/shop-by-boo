@@ -38,7 +38,10 @@ export function Workspace({paymentId,compact,withdraw=true,ticketForm=true,kind,
   if (showLoading) setLoading(true);
   setError("");
   try {
-   const values = await Promise.all((PATHS[kind] || []).map(path => request(path)));
+   const values = await Promise.all((PATHS[kind] || []).map(path => {
+    const target = kind === "payments" && path === "/api/me/billing-center" && paymentId;
+    return request(target ? `${path}?payment_id=${target}` : path);
+   }));
    if (requestNumber === serial.current) setData(values);
   } catch (error: any) {
    if (requestNumber === serial.current) setError(error.message);
@@ -46,7 +49,7 @@ export function Workspace({paymentId,compact,withdraw=true,ticketForm=true,kind,
    if (requestNumber === serial.current) setLoading(false);
   }
  }
- useEffect(()=>{load();return()=>{serial.current++}},[kind]);
+ useEffect(()=>{load();return()=>{serial.current++}},[kind, paymentId]);
  async function run(path:string,body:any={},method="POST",idempotent=false){
   if(locked.current)return;locked.current=true;setBusy(true);setError("");setNotice("");
   const fingerprint=path+JSON.stringify(body);if(idempotent&&!keys.current[fingerprint])keys.current[fingerprint]=crypto.randomUUID();

@@ -674,3 +674,30 @@ async def test_parallel_cart_price_confirmations_share_one_debit(env, monkeypatc
     assert (await confirm())["payment_id"] == original["payment_id"]
     assert len(env.sent) == 1
     fulfill.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_billing_center_can_include_an_older_receipt_for_its_owner_only(env):
+    from app.customer_api import billing_center
+
+    db = env.db
+    db.add_all([
+        Payment(id=i, user_id=2 if i == 2 else 1, plan_id=1, provider="wallet",
+                order_id=f"archived-{i}", amount=Decimal("125.00"), status="paid",
+                fulfillment_status="completed")
+        for i in range(1, 53)
+    ])
+    await db.commit()
+    api = FastAPI()
+    api.get("/billing")(billing_center)
+    api.dependency_overrides[shop.get_db] = lambda: db
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=api), base_url="http://test") as client:
+        recent = list(range(52, 2, -1))
+        for query, expected in (("", recent), ("?payment_id=1", [*recent, 1]),
+                                ("?payment_id=52", recent), ("?payment_id=2", recent),
+                                ("?payment_id=99", recent)):
+            response = await client.get("/billing" + query)
+            assert response.status_code == 200
+            assert [row["id"] for row in response.json()["payments"]] == expected
+        for invalid in ("0", "-1", "2147483648", "invalid"):
+            assert (await client.get("/billing", params={"payment_id": invalid})).status_code == 422

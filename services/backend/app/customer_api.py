@@ -2,6 +2,10 @@
 
 Names that belong to main are read through ``shop.<name>`` at call time, so tests and
 operators that patch ``app.main`` keep affecting this code exactly as before."""
+from typing import Annotated
+
+from fastapi import Query
+
 from .sub_proxy import client_url
 from .sub_portal import language
 from . import main as shop
@@ -13,10 +17,20 @@ async def my_subscription(request:shop.Request,db:shop.AsyncSession=shop.Depends
     return {"subscription":None if not sub else {"id":sub.id,"plan_id":sub.plan_id,"expires_at":sub.expires_at,"subscription_url":client_url(sub.subscription_url),"remnawave_uuid":sub.remnawave_uuid},"auto_renew_enabled":user.auto_renew_enabled}
 
 @shop.app.get("/api/me/billing-center")
-async def billing_center(request:shop.Request,db:shop.AsyncSession=shop.Depends(shop.get_db)):
+async def billing_center(
+    request: shop.Request,
+    db: shop.AsyncSession = shop.Depends(shop.get_db),
+    payment_id: Annotated[int | None, Query(ge=1, le=2_147_483_647)] = None,
+):
     user=await shop.user_from_token(request,db)
     sub=(await db.execute(shop.select(shop.Subscription).where(shop.Subscription.user_id==user.id,shop.Subscription.is_primary.is_(True)))).scalar_one_or_none()
-    payments=(await db.execute(shop.select(shop.Payment).where(shop.Payment.user_id==user.id).order_by(shop.Payment.id.desc()).limit(50))).scalars().all()
+    owned = shop.select(shop.Payment).where(shop.Payment.user_id == user.id)
+    payments = list((await db.scalars(owned.order_by(shop.Payment.id.desc()).limit(50))).all())
+    # Keep the ordinary page intact. A receipt can predate the most recent 50 entries.
+    if payment_id is not None and all(row.id != payment_id for row in payments):
+        older = await db.scalar(owned.where(shop.Payment.id == payment_id))
+        if older is not None:
+            payments.append(older)
     return {"subscription": None if not sub else {"id":sub.id,"plan_id":sub.plan_id,"status":sub.lifecycle_status,"expires_at":sub.expires_at,"grace_until":sub.grace_until,"scheduled_cancel_at":sub.scheduled_cancel_at,"auto_renew":user.auto_renew_enabled},"payments":[{"id":p.id,"order_id":p.order_id,"amount":str(p.amount),"currency":p.currency,"status":p.status,"fulfillment_status":p.fulfillment_status,"created_at":p.created_at,"paid_at":p.paid_at} for p in payments],"imported_payments":await shop.customer_imported_payments(db,user.id)}
 
 @shop.app.get("/api/me/security-center")
