@@ -335,6 +335,29 @@ async def test_unregister_delete_and_test_push_are_owner_scoped(database, sessio
 
 
 @pytest.mark.asyncio
+async def test_unregister_folds_only_apns_tokens_and_preserves_other_fcm_deliveries(database, sessions, providers):
+    await sessions()
+    first = (await register(database, token=FCM_TOKEN.upper()))["device"]["id"]
+    second = (await register(database, token=FCM_TOKEN))["device"]["id"]
+    ios = (await register(database, platform="ios", token=APNS_TOKEN))["device"]["id"]
+    await notify(database)
+    assert await push.fanout(database) == 3
+
+    assert await push.unregister_device(push.TokenIn(token=FCM_TOKEN.upper()), None, database) == {
+        "ok": True, "revoked": 1,
+    }
+    active = await push.list_devices(None, database)
+    assert {row["id"] for row in active["items"]} == {second, ios}
+    deliveries = dict((await database.execute(select(PushDelivery.device_id, PushDelivery.status))).all())
+    assert deliveries == {first: "skipped", second: "queued", ios: "queued"}
+
+    assert await push.unregister_device(push.TokenIn(token=APNS_TOKEN.upper()), None, database) == {
+        "ok": True, "revoked": 1,
+    }
+    assert [row["id"] for row in (await push.list_devices(None, database))["items"]] == [second]
+
+
+@pytest.mark.asyncio
 async def test_admin_status_reports_configuration_and_counts_without_tokens(database, sessions, providers):
     await sessions()
     await register(database)

@@ -30,7 +30,7 @@ import httpx
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -566,12 +566,20 @@ async def list_devices(request: Request, db: AsyncSession = Depends(get_db)):
 async def unregister_device(body: TokenIn, request: Request, db: AsyncSession = Depends(get_db)):
     user, _ = await _session(request, db)
     token = body.token.strip()
-    candidates = {token_hash(token), token_hash(token.lower())}
-    rows = (await db.execute(select(PushDevice).where(PushDevice.token_hash.in_(candidates), PushDevice.user_id == user.id))).scalars().all()
-    for row in rows:
+    exact = PushDevice.token_hash == token_hash(token)
+    # FCM tokens are case-sensitive. Only APNs registrations are normalized.
+    apns = and_(PushDevice.platform == "ios", PushDevice.token_hash == token_hash(token.lower()))
+    row = await db.scalar(
+        select(PushDevice)
+        .where(PushDevice.user_id == user.id, or_(exact, apns))
+        .order_by(exact.desc())
+        .limit(1)
+        .with_for_update()
+    )
+    if row is not None:
         await revoke_device(db, row, "unregistered")
     await db.commit()
-    return {"ok": True, "revoked": len(rows)}
+    return {"ok": True, "revoked": int(row is not None)}
 
 
 @router.delete("/api/me/push/devices/{device_id}")
