@@ -451,6 +451,7 @@ function App() {
 
   // Payment, renewal or an admin change made in the bot, an app or another tab shows up here too.
   const [loginRevision, setLoginRevision] = useState(0);
+  const [emailRevision, setEmailRevision] = useState(0);
   const [syncRevision, setSyncRevision] = useState(0);
   const reloadSession = useRef<() => void>(() => {});
   reloadSession.current = () => { loadSession().catch(() => {}); };
@@ -1082,12 +1083,12 @@ function App() {
 
                 {["wallet","payments","gifts","referral","subscription","security","notifications","support"].includes(activeItem?.kind||"") && <>
                   <h2 className="section-title">{activeItem.title}</h2>
-                  {activeItem.kind==="security"&&<><ProfileCard loginRevision={loginRevision} request={req} onSaved={loadSession}/><AccountSecurity request={req} onPasswordChanged={()=>{setAuthed(false);flash("Пароль изменён. Войдите снова.")}}/><AppLogin request={req}/><CustomerPasskeys req={req}/><AccountMerge request={req} onMerged={async()=>{setSyncRevision(value => value + 1);await loadSession()}}/><MyData request={req} onDeleted={()=>{setAuthed(false);flash("Учётная запись удалена")}}/></>}
+                  {activeItem.kind==="security"&&<><ProfileCard loginRevision={loginRevision} request={req} onSaved={loadSession}/><AccountSecurity key={emailRevision} request={req} onPasswordChanged={()=>{setAuthed(false);flash("Пароль изменён. Войдите снова.")}}/><AppLogin request={req}/><CustomerPasskeys req={req}/><AccountMerge request={req} onMerged={async()=>{setSyncRevision(value => value + 1);await loadSession()}}/><MyData request={req} onDeleted={()=>{setAuthed(false);flash("Учётная запись удалена")}}/></>}
                   {activeItem.kind==="subscription"&&<SubscriptionProfiles profiles={profiles} request={req} reload={loadSession}/>}
                   {activeItem.kind==="wallet"&&<><ConsentGate request={req} force={needConsent} onAccepted={()=>setNeedConsent(false)}/><WalletTopup request={req} balance={String(dash?.user?.wallet_balance ?? "0.00")} reload={loadSession} flash={flash} onConsentRequired={()=>setNeedConsent(true)}/></>}
                   {activeItem.kind==="referral"&&<ReferralTerms code={dash?.user?.referral_code||""} flash={flash}/>}
                   {activeItem.kind==="support"&&<SupportButtons go={goLink}/>}
-                  <Workspace onLoginChange={() => setLoginRevision(value => value + 1)} syncRevision={syncRevision} compact={["wallet","referral"].includes(activeItem.kind)} withdraw={config.referral?.withdraw_enabled!==false} ticketForm={config.support?.ticket_form!==false} key={[activeItem.kind, dash?.user?.id, sub?.id, paymentId].join(":")} paymentId={paymentId} kind={activeItem.kind} request={req} reload={loadSession} plans={plans} provider={provider} botUsername={cfg.bot_username||""} providers={(cfg.payment_providers||[]).filter((p:string)=>["yookassa","rollypay","platega","sandbox"].includes(p))} currency={currency} api={API}/>
+                  <Workspace onLoginChange={emailChanged => {setLoginRevision(value => value + 1); if (emailChanged) setEmailRevision(value => value + 1)}} syncRevision={syncRevision} compact={["wallet","referral"].includes(activeItem.kind)} withdraw={config.referral?.withdraw_enabled!==false} ticketForm={config.support?.ticket_form!==false} key={[activeItem.kind, dash?.user?.id, sub?.id, paymentId].join(":")} paymentId={paymentId} kind={activeItem.kind} request={req} reload={loadSession} plans={plans} provider={provider} botUsername={cfg.bot_username||""} providers={(cfg.payment_providers||[]).filter((p:string)=>["yookassa","rollypay","platega","sandbox"].includes(p))} currency={currency} api={API}/>
                 </>}
 
                 {activeItem?.kind === "family" && <FamilySection request={req} flash={flash} reload={loadSession} />}

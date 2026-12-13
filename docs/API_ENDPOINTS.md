@@ -881,6 +881,8 @@ production gate остаётся закрытым без полного applicat
 | `POST` | `/api/me/remnawave/subscription/refresh` | Refresh My Remnawave Subscription | сессия клиента |
 | `GET` | `/api/me/routing/recommendation` | Routing Recommendation | сессия клиента |
 | `GET` | `/api/me/security-center` | Security Center | сессия клиента |
+| `POST` | `/api/me/security/login-methods/email/replace` | Replace Primary Email | сессия клиента |
+| `POST` | `/api/me/security/login-methods/retained/unlink` | Unlink Retained Login | сессия клиента |
 | `POST` | `/api/me/security/login-methods/telegram/unlink` | Unlink Primary Telegram | сессия клиента |
 | `POST` | `/api/me/security/login-methods/vk/unlink` | Unlink Primary Vk | сессия клиента |
 | `POST` | `/api/me/security/login-methods/yandex/unlink` | Unlink Primary Yandex | сессия клиента |
