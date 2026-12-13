@@ -2,7 +2,7 @@
 
 * Revenue — paid payments by month (wallet purchases are not counted twice: the top-up is the revenue), minus refunds.
 * Gateway fees — the percent the owner sets per gateway («ЮKassa 3.5 %…»).
-* Costs — entries in «Аналитика → Расходы»: month, category (servers, domains, software, staff, other), vendor and,
+* Costs — entries in «Аналитика → Расходы»: month, category, vendor and,
   for a server, its node (to see the cost per node); advertising spend comes from unit economics.
 * Result — gross profit, margin, profit per paying customer and the cost of each node per active customer.
 """
@@ -22,13 +22,14 @@ from .security import require_permission
 
 router = APIRouter()
 FEES_KEY = "pnl.fees"
-CATEGORIES = ("servers", "domains", "software", "staff", "other")
+CATEGORIES = ("servers", "domains", "software", "staff", "external_api", "sms", "email",
+              "provider_fixed", "storage", "monitoring", "ci", "other")
 EXTERNAL = ("yookassa", "platega", "rollypay", "cryptobot", "freekassa", "cloudpayments", "lava", "pal24", "mulenpay", "wata", "antilopay", "aurapay", "anore", "cashera", "paritypay", "tribute", "stars", "telegram_stars")
 
 
 class CostIn(BaseModel):
     month: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
-    category: str = Field(pattern="^(servers|domains|software|staff|other)$")
+    category: str = Field(pattern="^(" + "|".join(CATEGORIES) + ")$")
     vendor: str = Field("", max_length=80)
     node: str = Field("", max_length=120)
     amount: Decimal = Field(gt=0, le=100_000_000, max_digits=12, decimal_places=2)
@@ -51,26 +52,38 @@ async def report(db: AsyncSession, months: int = 6, now: datetime | None = None)
     now = now or datetime.utcnow()
     keys = months_back(months, now)
     fees = await _load(db, FEES_KEY, {})
-    rows = (await db.execute(select(Payment.paid_at, Payment.amount, Payment.provider).where(
-        Payment.paid_at.is_not(None), Payment.status.in_(("paid", "fulfilled", "refunded", "refunded_pending_revoke")),
-        Payment.provider != "wallet"))).all()
+    start = datetime.strptime(keys[0], "%Y-%m")
+    end = datetime(now.year + int(now.month == 12), now.month % 12 + 1, 1)
+    paid_year = func.extract("year", Payment.paid_at)
+    paid_month = func.extract("month", Payment.paid_at)
+    rows = await db.execute(select(paid_year, paid_month, Payment.provider, func.sum(Payment.amount)).where(
+        Payment.paid_at >= start, Payment.paid_at < end,
+        Payment.status.in_(("paid", "fulfilled", "refunded", "refunded_pending_revoke")),
+        Payment.provider != "wallet").group_by(paid_year, paid_month, Payment.provider))
     revenue, fee = defaultdict(Decimal), defaultdict(Decimal)
-    for paid_at, amount, provider in rows:
-        key = paid_at.strftime("%Y-%m")
-        if key in keys:
-            revenue[key] += Decimal(str(amount))
-            fee[key] += Decimal(str(amount)) * Decimal(str(fees.get(provider, 0))) / 100
+    missing_rates = defaultdict(set)
+    for year, month, provider, amount in rows:
+        key = f"{int(year):04d}-{int(month):02d}"
+        revenue[key] += amount
+        if provider not in fees:
+            missing_rates[key].add(provider)
+        else:
+            fee[key] += amount * Decimal(str(fees[provider])) / 100
     refunds = defaultdict(Decimal)
-    for created, amount in (await db.execute(select(RefundRequest.updated_at, RefundRequest.amount).where(
-            RefundRequest.status.in_(("refunded", "refunded_pending_revoke"))))).all():
-        key = created.strftime("%Y-%m")
-        if key in keys:
-            refunds[key] += Decimal(str(amount))
+    refund_year = func.extract("year", RefundRequest.updated_at)
+    refund_month = func.extract("month", RefundRequest.updated_at)
+    for year, month, amount in await db.execute(select(refund_year, refund_month, func.sum(RefundRequest.amount)).where(
+            RefundRequest.updated_at >= start, RefundRequest.updated_at < end,
+            RefundRequest.status.in_(("refunded", "refunded_pending_revoke"))).group_by(refund_year, refund_month)):
+        refunds[f"{int(year):04d}-{int(month):02d}"] = amount
     costs, by_node = defaultdict(lambda: defaultdict(Decimal)), defaultdict(Decimal)
-    for c in (await db.execute(select(InfraCost).where(InfraCost.month.in_(keys)))).scalars():
-        costs[c.month][c.category] += Decimal(str(c.amount))
-        if c.node and c.month == keys[-1]:
-            by_node[c.node] += Decimal(str(c.amount))
+    for month, category, amount in await db.execute(select(
+            InfraCost.month, InfraCost.category, func.sum(InfraCost.amount)).where(
+            InfraCost.month.in_(keys)).group_by(InfraCost.month, InfraCost.category)):
+        costs[month][category] = amount
+    for node, amount in await db.execute(select(InfraCost.node, func.sum(InfraCost.amount)).where(
+            InfraCost.month == keys[-1], InfraCost.node != "").group_by(InfraCost.node)):
+        by_node[node] = amount
     ads = await _ad_spend(db, keys)
     active = int(await db.scalar(select(func.count()).select_from(Subscription).where(
         Subscription.expires_at > now, Subscription.lifecycle_status.in_(("active", "cancel_scheduled", "grace")))) or 0)
@@ -80,6 +93,7 @@ async def report(db: AsyncSession, months: int = 6, now: datetime | None = None)
         net = revenue[key] - refunds[key] - fee[key] - cost - ads.get(key, Decimal("0"))
         income = revenue[key] - refunds[key]
         table.append({"month": key, "revenue": str(revenue[key].quantize(Decimal("0.01"))), "refunds": str(refunds[key]),
+                      "cost_total": format(cost, ".2f"), "missing_rates": sorted(missing_rates[key]),
                       "fees": str(fee[key].quantize(Decimal("0.01"))), "costs": {k: str(v) for k, v in costs[key].items()},
                       "ads": str(ads.get(key, Decimal("0"))), "profit": str(net.quantize(Decimal("0.01"))),
                       "margin": round(float(net / income * 100), 1) if income else None})

@@ -295,33 +295,80 @@ export function Churn({request, toast}: Props) {
   );
 }
 
+const expenseLabels: Record<string, string> = {
+  servers: "Серверы", domains: "Домены", software: "Программы", staff: "Персонал",
+  external_api: "Внешние API", sms: "SMS", email: "Электронная почта",
+  provider_fixed: "Фиксированные платежи кассам", storage: "Хранилище",
+  monitoring: "Мониторинг", ci: "Сборки и тесты (CI)", other: "Прочее",
+};
+
+type ExpenseMonth = {month: string; costs: Record<string, string>; cost_total: string; missing_rates?: string[]};
+
+function ExpenseHistory({months, categories}: {months: ExpenseMonth[]; categories: string[]}) {
+  const latest = [...months].reverse();
+  const names = new Set([...categories, ...months.flatMap(m => Object.keys(m.costs))]);
+  return <>
+    <h4>Расходы по статьям</h4>
+    <p className="muted">Суммы в рублях из журнала расходов. Прочерк означает, что записей нет. Процентные комиссии и реклама учитываются отдельно.</p>
+    <table className="table" aria-label="Расходы по статьям">
+      <thead><tr><th scope="col">Статья расхода</th>{latest.map(m => <th scope="col" key={m.month}>{m.month}</th>)}</tr></thead>
+      <tbody>{Array.from(names, key => <tr key={key}>
+        <th scope="row">{expenseLabels[key] ?? key}</th>
+        {latest.map(m => <td key={m.month}>{m.costs[key] ?? "—"}</td>)}
+      </tr>)}</tbody>
+      <tfoot><tr><th scope="row">Всего по журналу</th>{latest.map(m => <td key={m.month}>{m.cost_total ?? "—"}</td>)}</tr></tfoot>
+    </table>
+    {latest.filter(m => m.missing_rates?.length).map(m => <p role="status" key={m.month}>
+      <strong>Расчёт прибыли неполный.</strong>{" "}{m.month} · <span>Не указаны ставки комиссий</span> — {m.missing_rates?.join(", ")}.
+    </p>)}
+  </>;
+}
+
 /** «Аналитика → Прибыль и расходы». */
 export function Pnl({request, toast}: Props) {
   const [d, load, error, setError] = useData(request, "/api/admin/pnl?months=6");
-  const [costs, loadCosts] = useData(request, "/api/admin/pnl/costs");
+  const [costs, loadCosts, costError] = useData(request, "/api/admin/pnl/costs");
+  const [savingCost, setSavingCost] = useState(false);
   const [form, setForm] = useState<any>({month: new Date().toISOString().slice(0, 7), category: "servers", vendor: "", node: "", amount: "", note: ""});
   const [fees, setFees] = useState<any>(null);
-  if (!d || !costs) return <Card title="Прибыль и расходы" error={error}><p>Загрузка…</p></Card>;
+  if (!d || !costs) return <Card title="Прибыль и расходы" error={error || costError}>
+    {error || costError ? <button onClick={() => { load(); loadCosts(); }}>Повторить</button> : <p>Загрузка…</p>}
+  </Card>;
   const f = fees ?? d.fees;
+  async function addCost() {
+    if (savingCost) return;
+    setSavingCost(true);
+    try {
+      await act(() => request("/api/admin/pnl/costs", post(form)), toast, "Расход добавлен", setError, () => {
+        setForm({...form, amount: ""});
+        load();
+        loadCosts();
+      });
+    } finally { setSavingCost(false); }
+  }
   return (
-    <Card title="Прибыль и расходы (P&L)" error={error} hint="Выручка за вычетом возвратов, комиссий касс, расходов на серверы, домены и софт и рекламы (из юнит-экономики).">
+    <Card title="Прибыль и расходы (P&L)" error={error || costError} hint="Выручка за вычетом возвратов, комиссий касс, расходов на серверы, домены и софт и рекламы (из юнит-экономики).">
       <table className="table"><thead><tr><th>Месяц</th><th>Выручка</th><th>Возвраты</th><th>Комиссии</th><th>Расходы</th><th>Реклама</th><th>Прибыль</th><th>Маржа</th></tr></thead>
-        <tbody>{d.months.map((m: any) => <tr key={m.month}><td>{m.month}</td><td>{m.revenue}</td><td>{m.refunds}</td><td>{m.fees}</td><td>{String(Object.values(m.costs as Record<string, string>).reduce((a: number, b: string) => a + Number(b), 0))}</td><td>{m.ads}</td><td><b>{m.profit}</b></td><td>{m.margin ?? "—"} %</td></tr>)}</tbody></table>
+        <tbody>{d.months.map((m: any) => <tr key={m.month}><td>{m.month}</td><td>{m.revenue}</td><td>{m.refunds}</td><td>{m.fees}</td><td>{m.cost_total ?? "—"}</td><td>{m.ads}</td><td><b>{m.profit}</b></td><td>{m.margin ?? "—"} %</td></tr>)}</tbody></table>
       <p>Активных клиентов: {d.active_customers}; прибыль на клиента за месяц: {d.profit_per_customer ?? "—"} ₽.</p>
       {d.nodes.length ? <p className="muted">Ноды (текущий месяц): {d.nodes.map((n: any) => `${n.node} — ${n.cost} ₽ (${n.per_customer ?? "—"} ₽ на клиента)`).join("; ")}</p> : null}
+      <ExpenseHistory months={d.months} categories={costs.categories}/>
       <h4>Комиссии касс, %</h4>
       <div className="toolbar">{["yookassa", "platega", "rollypay", "cryptobot", "freekassa", "cloudpayments", "lava", "pal24", "mulenpay", "wata", "antilopay", "aurapay", "anore", "cashera", "paritypay", "tribute", "stars"].map((p) => <label key={p}>{p}<input type="number" step="0.1" min={0} max={30} value={f[p] ?? ""} onChange={(e) => setFees({...f, [p]: e.target.value})}/></label>)}
         <button onClick={() => act(() => request("/api/admin/pnl/fees", put(Object.fromEntries(Object.entries(f).filter(([, v]) => v !== "").map(([k, v]) => [k, Number(v)])))), toast, "Комиссии сохранены", setError, () => { setFees(null); load(); })}>Сохранить</button></div>
-      <h4>Расходы</h4>
-      <div className="toolbar">
-        <input type="month" value={form.month} onChange={(e) => setForm({...form, month: e.target.value})}/>
-        <select value={form.category} onChange={(e) => setForm({...form, category: e.target.value})}>{costs.categories.map((c: string) => <option key={c} value={c}>{({servers: "серверы", domains: "домены", software: "софт", staff: "люди", other: "другое"} as any)[c]}</option>)}</select>
-        <input placeholder="Поставщик" value={form.vendor} onChange={(e) => setForm({...form, vendor: e.target.value})}/>
-        <input placeholder="Нода (для серверов)" value={form.node} onChange={(e) => setForm({...form, node: e.target.value})}/>
-        <input placeholder="Сумма" value={form.amount} onChange={(e) => setForm({...form, amount: e.target.value})}/>
-        <button disabled={!form.amount} onClick={() => act(() => request("/api/admin/pnl/costs", post(form)), toast, "Расход добавлен", setError, () => { load(); loadCosts(); })}>Добавить</button>
-      </div>
-      <table className="table"><tbody>{costs.costs.map((c: any) => <tr key={c.id}><td>{c.month}</td><td>{c.category}</td><td>{c.vendor}</td><td>{c.node}</td><td>{c.amount}</td>
+      <h4>Журнал расходов</h4>
+      <p className="muted">Для касс добавляйте только фиксированную плату. Комиссии с операций рассчитываются по ставкам выше.</p>
+      <fieldset className="toolbar" disabled={savingCost} style={{minWidth: 0, border: 0, padding: 0}}>
+        <input aria-label="Месяц расхода" type="month" value={form.month} onChange={(e) => setForm({...form, month: e.target.value})}/>
+        <select aria-label="Статья расхода" value={form.category} onChange={(e) => setForm({...form, category: e.target.value, node: ""})}>
+          {costs.categories.map((c: string) => <option key={c} value={c}>{expenseLabels[c] ?? c}</option>)}
+        </select>
+        <input aria-label="Поставщик расхода" placeholder="Поставщик" maxLength={80} value={form.vendor} onChange={(e) => setForm({...form, vendor: e.target.value})}/>
+        {form.category === "servers" && <input aria-label="Нода" placeholder="Нода" maxLength={120} value={form.node} onChange={(e) => setForm({...form, node: e.target.value})}/>}
+        <input aria-label="Сумма расхода, ₽" placeholder="Сумма, ₽" inputMode="decimal" value={form.amount} onChange={(e) => setForm({...form, amount: e.target.value.replace(",", ".")})}/>
+        <button disabled={savingCost || !form.month || !/^\d+(?:\.\d{1,2})?$/.test(form.amount) || Number(form.amount) <= 0 || Number(form.amount) > 100000000} onClick={addCost}>Добавить расход</button>
+      </fieldset>
+      <table className="table"><tbody>{costs.costs.map((c: any) => <tr key={c.id} data-cost-id={c.id}><td>{c.month}</td><td>{expenseLabels[c.category] ?? c.category}</td><td>{c.vendor}</td><td>{c.node}</td><td>{c.amount}</td>
         <td><button onClick={() => act(() => request(`/api/admin/pnl/costs/${c.id}`, {method: "DELETE"}), toast, "Удалено", setError, () => { load(); loadCosts(); })}>Удалить</button></td></tr>)}</tbody></table>
     </Card>
   );

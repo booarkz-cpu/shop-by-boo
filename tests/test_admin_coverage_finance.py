@@ -88,3 +88,63 @@ async def test_free_wireguard_configs_are_dropped_given_ones_stay(database):
     left = (await database.execute(select(WgConfig))).scalars().all()
     assert [w.name for w in left] == ["given"]
     assert shop  # the app is imported, so every router is registered
+
+
+@pytest.mark.asyncio
+async def test_external_costs_are_separate_from_variable_provider_fees(database):
+    from app.models import Payment
+
+    month = "2026-01"
+    categories = ["external_api", "sms", "email", "provider_fixed", "storage", "monitoring", "ci"]
+    for category in categories:
+        await pnl.add_cost(pnl.CostIn(month=month, category=category, amount="0.10"), database, ADMIN)
+    await pnl.add_cost(pnl.CostIn(month=month, category="ci", amount="0.20"), database, ADMIN)
+    await pnl.add_cost(pnl.CostIn(month="2025-12", category="ci", amount="1.50"), database, ADMIN)
+    await pnl.add_cost(pnl.CostIn(month="2025-11", category="ci", amount="22.00"), database, ADMIN)
+    for i, provider in enumerate(("yookassa", "cloudpayments", "wallet")):
+        database.add(Payment(user_id=1, plan_id=1, provider=provider, order_id=f"pnl-check-{i}",
+                             amount=Decimal("100.00"), currency="RUB", status="paid", purpose="subscription",
+                             fulfillment_status="completed", paid_at=datetime(2026, 1, 1)))
+    await database.commit()
+    await pnl.put_fees({"yookassa": 2.5}, database, ADMIN)
+    previous, current = (await pnl.report(database, 2, datetime(2026, 1, 20)))["months"]
+    assert previous["costs"] == {"ci": "1.50"}
+    assert previous["cost_total"] == "1.50" and previous["missing_rates"] == []
+    assert current["costs"] == {c: ("0.30" if c == "ci" else "0.10") for c in categories}
+    assert current["cost_total"] == "0.90"
+    assert current["missing_rates"] == ["cloudpayments"]
+    assert current["fees"] == "2.50" and current["profit"] == "196.60"
+    assert set(categories) <= set((await pnl.list_costs(database, ADMIN))["categories"])
+    await pnl.put_fees({"yookassa": 2.5, "cloudpayments": 0}, database, ADMIN)
+    assert (await pnl.report(database, 1, datetime(2026, 1, 20)))["months"][0]["missing_rates"] == []
+
+
+@pytest.mark.parametrize("category,amount", [("unknown", "5"), ("fees", "5"), ("ci", "0.001"), ("storage", "-1")])
+def test_invalid_costs_cannot_reach_the_ledger(category, amount):
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        pnl.CostIn(month="2026-01", category=category, amount=amount)
+
+
+@pytest.mark.asyncio
+async def test_year_end_cost_report_excludes_adjacent_months_and_unpaid_orders(database):
+    from app.models import Payment, RefundRequest
+
+    for idx, (when, state) in enumerate((
+        (datetime(2025, 11, 30, 23, 59, 59), "paid"), (datetime(2025, 12, 1), "paid"),
+        (datetime(2025, 12, 31, 23, 59, 59), "fulfilled"), (datetime(2026, 1, 1), "paid"),
+        (datetime(2025, 12, 15), "pending"),
+    )):
+        payment = Payment(user_id=1, plan_id=1, provider="yookassa", order_id=f"month-{idx}",
+                          amount=Decimal("10.13"), currency="RUB", status=state, purpose="subscription",
+                          fulfillment_status="completed", paid_at=when)
+        database.add(payment)
+        await database.flush()
+        database.add(RefundRequest(user_id=1, payment_id=payment.id, amount=Decimal("1.11"),
+                                   status="requested" if idx == 4 else "refunded", updated_at=when))
+    await database.commit()
+    result = (await pnl.report(database, 1, datetime(2025, 12, 31)))["months"][0]
+    assert result["revenue"] == "20.26" and result["refunds"] == "2.22"
+    assert result["profit"] == "18.04" and result["missing_rates"] == ["yookassa"]
+    assert result["costs"] == {} and result["cost_total"] == "0.00"

@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2910**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2911**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -130,6 +130,7 @@
 | [apps/lucy-admin/web/e2e/personal-offers.spec.ts](../apps/lucy-admin/web/e2e/personal-offers.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/plans-editor.spec.ts](../apps/lucy-admin/web/e2e/plans-editor.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/plugins.spec.ts](../apps/lucy-admin/web/e2e/plugins.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/pnl-costs.spec.ts](../apps/lucy-admin/web/e2e/pnl-costs.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/preferences-help.spec.ts](../apps/lucy-admin/web/e2e/preferences-help.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/protocol-switch.spec.ts](../apps/lucy-admin/web/e2e/protocol-switch.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/remna-design.spec.ts](../apps/lucy-admin/web/e2e/remna-design.spec.ts) | Приложения |
