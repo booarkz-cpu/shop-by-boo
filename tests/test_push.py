@@ -358,6 +358,52 @@ async def test_unregister_folds_only_apns_tokens_and_preserves_other_fcm_deliver
 
 
 @pytest.mark.asyncio
+async def test_push_migration_keeps_legacy_accounts_and_protects_both_preferences(database, sessions):
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+    from sqlalchemy import inspect
+    from test_matrix_extension_migrations import migration
+
+    change = migration("0096_account_push_preferences")
+    columns = {"push_enabled", "push_enabled_since"}
+
+    def round_trip(sync):
+        with Operations.context(MigrationContext.configure(sync)):
+            change.downgrade()
+            assert columns.isdisjoint(c["name"] for c in inspect(sync).get_columns("users"))
+            change.upgrade()
+
+    def refuse_downgrade(sync):
+        with Operations.context(MigrationContext.configure(sync)):
+            with pytest.raises(RuntimeError, match="Account push preferences exist"):
+                change.downgrade()
+
+    async def accounts():
+        rows = await database.execute(
+            select(User.id, User.wallet_balance, User.push_enabled, User.push_enabled_since).order_by(User.id)
+        )
+        return rows.all()
+
+    # The fixture contains two customers before 0096 adds the preference.
+    connection = await database.connection()
+    await connection.run_sync(round_trip)
+    assert await accounts() == [(1, 1000, True, None), (2, 0, True, None)]
+    await sessions(2)
+    await push.set_preferences(push.PushPreferences(enabled=False), None, database)
+    connection = await database.connection()
+    await connection.run_sync(refuse_downgrade)
+    assert await accounts() == [(1, 1000, True, None), (2, 0, False, None)]
+
+    # Both accounts now allow push. Losing the cutoff would replay muted notifications.
+    await push.set_preferences(push.PushPreferences(enabled=True), None, database)
+    saved = await accounts()
+    assert saved[1].push_enabled is True and saved[1].push_enabled_since is not None
+    connection = await database.connection()
+    await connection.run_sync(refuse_downgrade)
+    assert await accounts() == saved
+
+
+@pytest.mark.asyncio
 async def test_account_push_preference_preserves_devices_and_skips_muted_history(database, sessions, providers):
     await sessions(1)
     owner_device = (await register(database))["device"]["id"]
