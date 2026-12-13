@@ -11,7 +11,8 @@ from unittest.mock import AsyncMock
 
 import httpx
 import pytest
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
+from starlette.responses import Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
@@ -565,7 +566,20 @@ async def test_cart_price_review_requires_current_amount_and_debits_only_once(en
         await smart_cart.confirm_cart_price(smart_cart.CartConfirmation(**initial), req(), db)
     assert stale.value.status_code == 409
 
-    current = smart_cart.CartConfirmation(amount=updated["amount"], revision=updated["revision"])
+    current = smart_cart.CartConfirmation(amount=updated["amount"], revision=updated["revision"], account_id=1)
+    unauthorized = current.model_copy(update={"account_id": 2})
+    response = Response()
+    assert await smart_cart.get_cart_receipt(current, req(), response, db) == {"receipt": None}
+    assert response.headers["cache-control"] == "private, no-store"
+    with pytest.raises(HTTPException) as switched:
+        await smart_cart.confirm_cart_price(unauthorized, req(), db)
+    assert switched.value.status_code == 409
+    with pytest.raises(HTTPException) as switched_read:
+        await smart_cart.get_cart_receipt(unauthorized, req(), Response(), db)
+    assert switched_read.value.status_code == 409
+    assert (await db.get(User, 1)).wallet_balance == Decimal("180.00")
+    assert (await db.scalars(select(FinancialLedger.id))).all() == []
+    fulfill.assert_not_awaited()
     result = await smart_cart.confirm_cart_price(current, req(), db)
     assert result["ok"] is True
     assert (await db.get(User, 1)).wallet_balance == Decimal("30.00")
@@ -574,6 +588,16 @@ async def test_cart_price_review_requires_current_amount_and_debits_only_once(en
         replay = await smart_cart.confirm_cart_price(current, req(), fresh)
         assert replay == {"ok": True, "payment_id": result["payment_id"],
                           "status": "paid", "fulfillment_status": "pending"}
+        receipt_app = FastAPI()
+        receipt_app.include_router(smart_cart.router)
+        receipt_app.dependency_overrides[smart_cart.get_db] = lambda: fresh
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=receipt_app),
+                                     base_url="http://test") as client:
+            paid = await client.get("/api/me/cart/receipt", params=current.model_dump(mode="json"))
+            assert paid.status_code == 200 and paid.json() == {"receipt": replay}
+            assert paid.headers["cache-control"] == "private, no-store"
+            switched_receipt = await client.get("/api/me/cart/receipt", params=unauthorized.model_dump(mode="json"))
+            assert switched_receipt.status_code == 409
         with pytest.raises(HTTPException) as other_account:
             await smart_cart.buy_cart(fresh, 2, confirmation=current)
         assert other_account.value.status_code == 409

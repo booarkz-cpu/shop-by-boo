@@ -943,7 +943,8 @@ function App() {
                 : order ? <PaymentResult order={order} request={req} go={goKind} onDone={() => { setOrder(""); loadSession(); }} />
                 : missingSection ? <StickerState sticker="error404" title="Раздел не найден" text="Такого раздела нет в этом магазине — возможно, ссылка устарела."><button className="btn-primary" onClick={() => go("overview")}>На главную</button></StickerState>
                 : <>
-                <CartPriceReview request={req} balance={String(dash?.user?.wallet_balance ?? "0.00")} onPurchased={() => void loadSession().catch(() => {})}/>
+                {Number.isSafeInteger(dash?.user?.id) && <CartPriceReview key={dash.user.id} accountId={dash.user.id}
+                  request={req} balance={String(dash.user.wallet_balance ?? "0.00")} onPurchased={() => void loadSession().catch(() => {})}/>}
                 {activeItem && !["custom", "partner"].includes(activeItem.kind) && <SectionBanner kind={activeItem.kind} title={activeItem.title} />}
                 {activeItem?.kind === "overview" && (
                   <>

@@ -9,7 +9,7 @@ import {FeedbackPrompt} from "./feedback";
 import {Connection} from "./connection";
 import {CartPriceReview, topUpAndBuy} from "./insights";
 
-afterEach(() => { setOverrides({}); restoreAllMocks(); localStorage.clear(); });
+afterEach(() => { setOverrides({}); restoreAllMocks(); localStorage.clear(); window.sessionStorage.clear(); });
 
 it("BACKLOG A4: the owner's text wins in every language, the rest keeps the cabinet's tables", () => {
   setOverrides({ru: {"Личный кабинет": "Кабинет корги"}, en: {"Тарифы": "Corgi plans"}});
@@ -169,7 +169,7 @@ it("refreshes a stale cart price and confirms the displayed amount only once", a
   };
   try {
     await act(async () => {
-      root.render(<LangProvider><CartPriceReview request={request} balance="180.00" onPurchased={() => { purchased += 1; }}/></LangProvider>);
+      root.render(<LangProvider><CartPriceReview accountId={1} request={request} balance="180.00" onPurchased={() => { purchased += 1; }}/></LangProvider>);
     });
     expect(host.querySelector("h3")?.textContent).to.equal("Saved cart");
     expect(Array.from(host.querySelectorAll("dd"), item => item.textContent)).to.deep.equal(["100.00 RUB", "125.00 RUB"]);
@@ -182,8 +182,8 @@ it("refreshes a stale cart price and confirms the displayed amount only once", a
       button.click();
     });
     expect(posted).to.deep.equal([
-      {revision: review.revision, amount: "125.00"},
-      {revision: review.revision, amount: "150.00"},
+      {revision: review.revision, amount: "125.00", account_id: 1},
+      {revision: review.revision, amount: "150.00", account_id: 1},
     ]);
     expect(purchased).to.equal(1);
     expect(host.querySelector("button")).to.be.null;
@@ -210,23 +210,69 @@ it("retries the same payment confirmation after a lost response and a cleared ca
   const onPurchased = () => { purchased += 1; };
   try {
     await act(async () => {
-      root.render(<LangProvider><CartPriceReview request={request} balance="180.00" onPurchased={onPurchased}/></LangProvider>);
+      root.render(<LangProvider><CartPriceReview accountId={1} request={request} balance="180.00" onPurchased={onPurchased}/></LangProvider>);
     });
     await act(async () => { host.querySelector("button")!.click(); });
     await act(async () => {
-      root.render(<LangProvider><CartPriceReview request={request} balance="55.00" onPurchased={onPurchased}/></LangProvider>);
+      root.render(<LangProvider><CartPriceReview accountId={1} request={request} balance="55.00" onPurchased={onPurchased}/></LangProvider>);
     });
     expect(host.querySelector('[role="alert"]')?.textContent).to.equal("Не вдалося отримати результат оплати.");
     expect(host.querySelector("button")?.textContent).to.equal("Повторити підтвердження оплати");
     expect(purchased).to.equal(0);
     await act(async () => { host.querySelector("button")!.click(); });
     expect(posted).to.deep.equal([
-      {revision: review.revision, amount: "125.00"},
-      {revision: review.revision, amount: "125.00"},
+      {revision: review.revision, amount: "125.00", account_id: 1},
+      {revision: review.revision, amount: "125.00", account_id: 1},
     ]);
     expect(purchased).to.equal(1);
     expect(host.querySelector("button")).to.be.null;
     expect(host.querySelector('[role="status"]')?.textContent).to.equal("Сплачено з балансу");
+  } finally { await act(async () => { root.unmount(); }); }
+});
+
+it("restores a cart receipt with a read-only request after remount and scopes it to the account", async () => {
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  localStorage.setItem("rw_lang", "en");
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const confirmation = {revision: "2030-01-01T10:00:00", amount: "125.00"};
+  const calls: string[] = [];
+  let releaseReceipt!: (value: unknown) => void;
+  const stalled = new Promise(resolve => { releaseReceipt = resolve; });
+  let checks = 0;
+  const request = async (path: string, opts?: RequestInit) => {
+    calls.push(opts?.method ?? "GET");
+    if (path === "/api/me/cart") return {cart: null};
+    const url = new URL(path, "https://shop.example.test");
+    expect(url.pathname).to.equal("/api/me/cart/receipt");
+    expect(Object.fromEntries(url.searchParams)).to.deep.equal({...confirmation, account_id: "1"});
+    if (++checks === 1) return stalled;
+    return {receipt: {ok: true, payment_id: 42, status: "paid"}};
+  };
+  const show = async (accountId: number) => {
+    await act(async () => {
+      root.render(<LangProvider><CartPriceReview key={accountId} accountId={accountId} request={request}
+        balance="55.00" onPurchased={() => { throw new Error("Unexpected payment submission"); }}/></LangProvider>);
+    });
+  };
+  const key = "corgi_cart_confirmation:1";
+  window.sessionStorage.setItem(key, JSON.stringify(confirmation));
+  try {
+    await show(1);
+    expect(host.querySelector('[role="status"]')?.textContent).to.equal("Checking payment status…");
+    expect(host.querySelector("button")?.disabled).to.equal(true);
+    await show(2);
+    await act(async () => { releaseReceipt({receipt: {ok: true, payment_id: 42}}); });
+    expect(host.textContent).to.equal("");
+    expect(window.sessionStorage.getItem(key)).to.exist;
+    expect(checks).to.equal(1);
+
+    await show(1);
+    expect(host.querySelector('[role="status"]')?.textContent).to.equal("Paid from balance");
+    expect(window.sessionStorage.getItem(key)).to.be.null;
+    expect(host.querySelector("button")).to.be.null;
+    expect(checks).to.equal(2);
+    expect(calls.every(method => method === "GET")).to.equal(true);
   } finally { await act(async () => { root.unmount(); }); }
 });
 

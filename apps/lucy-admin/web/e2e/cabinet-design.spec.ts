@@ -736,5 +736,39 @@ test('saved cart reviews the updated amount before paying from the balance', asy
   await confirm.press('Enter');
   await expect(confirm).toHaveCount(0);
   await expect(cart.getByRole('alert')).toHaveCount(0);
-  expect(confirmations).toEqual([{revision, amount: '125.00'}, {revision, amount: '150.00'}]);
+  const {user} = await (await page.request.get('/api/me/dashboard')).json();
+  expect(confirmations).toEqual([
+    {revision, amount: '125.00', account_id: user.id},
+    {revision, amount: '150.00', account_id: user.id},
+  ]);
+});
+
+test('saved cart recovers a paid receipt after reload without another confirmation', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const revision = '2030-01-01T10:00:00.123456';
+  const amount = '150.00';
+  let confirmations = 0;
+  const lookups: Record<string, string>[] = [];
+  await page.route('**/api/me/cart', route => route.fulfill({json: {
+    cart: confirmations ? null : {amount: '100.00', price_review: {amount, revision, currency: 'RUB'}},
+  }}));
+  await page.route('**/api/me/cart/confirm-price', route => {
+    confirmations += 1;
+    return route.abort('failed');
+  });
+  await page.route(/\/api\/me\/cart\/receipt\?/, route => {
+    expect(route.request().method()).toBe('GET');
+    lookups.push(Object.fromEntries(new URL(route.request().url()).searchParams));
+    return route.fulfill({json: {receipt: {ok: true, payment_id: 42, status: 'paid'}}});
+  });
+  await signIn(page);
+  const {user} = await (await page.request.get('/api/me/dashboard')).json();
+  const cart = page.getByRole('region', {name: 'Отложенная корзина'});
+  await cart.getByRole('button', {name: 'Подтвердить оплату с баланса'}).press('Enter');
+  await expect(cart.getByRole('alert')).toHaveText('Не удалось получить результат оплаты.');
+  await page.reload();
+  await expect(cart.getByRole('status')).toHaveText('Оплачено с баланса');
+  await expect(cart.getByRole('button')).toHaveCount(0);
+  expect(confirmations).toBe(1);
+  expect(lookups).toEqual([{revision, amount, account_id: String(user.id)}]);
 });

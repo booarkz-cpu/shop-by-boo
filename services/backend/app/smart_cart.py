@@ -13,8 +13,9 @@ import json
 import logging
 from datetime import datetime, timedelta
 from decimal import Decimal
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,6 +35,11 @@ CART_CHANGED = "Корзина изменилась. Обновите её пе�
 class CartConfirmation(BaseModel):
     revision: str = Field(min_length=1, max_length=40)
     amount: Decimal = Field(gt=0, decimal_places=2, max_digits=12)
+    account_id: int | None = Field(default=None, gt=0)
+
+    def require_account(self, user_id: int) -> None:
+        if self.account_id is not None and self.account_id != user_id:
+            raise HTTPException(409, CART_CHANGED)
 
 
 def cart_payment_key(user_id: int, created_at: datetime, version: int | None) -> str:
@@ -236,7 +242,20 @@ async def confirm_cart_price(payload: CartConfirmation, request: Request, db: As
     if await maintenance_enabled(db):
         raise HTTPException(503, "Service is in maintenance mode")
     user = await user_from_token(request, db)
+    payload.require_account(user.id)
     return await buy_cart(db, user.id, confirmation=payload)
+
+
+@router.get("/api/me/cart/receipt")
+async def get_cart_receipt(
+    confirmation: Annotated[CartConfirmation, Query()], request: Request, response: Response,
+    db: AsyncSession = Depends(get_db),
+):
+    from .main import user_from_token
+    user = await user_from_token(request, db)
+    confirmation.require_account(user.id)
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"receipt": await recover_cart_payment(db, user.id, confirmation)}
 
 
 @router.delete("/api/me/cart")

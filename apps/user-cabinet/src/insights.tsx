@@ -75,18 +75,72 @@ export async function topUpAndBuy(request: RequestFn, body: any, topup: (amount:
 
 type CartReview = {amount: string; revision: string; currency: string};
 type CartSnapshot = {amount: string; price_review?: CartReview};
+type CartConfirmation = Pick<CartReview, "revision" | "amount">;
+
+function readCartConfirmation(key: string): CartConfirmation | null {
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(key) ?? "null");
+    if (typeof saved?.revision === "string" && typeof saved.amount === "string") {
+      return {revision: saved.revision, amount: saved.amount};
+    }
+  } catch { /* storage can be disabled in an embedded webview */ }
+  return null;
+}
+
+function rememberCartConfirmation(key: string, confirmation: CartConfirmation) {
+  try { window.sessionStorage.setItem(key, JSON.stringify(confirmation)); }
+  catch { /* the in-memory retry still works */ }
+}
+
+function forgetCartConfirmation(key: string, confirmation: CartConfirmation) {
+  const saved = readCartConfirmation(key);
+  if (saved?.revision !== confirmation.revision || saved.amount !== confirmation.amount) return;
+  try { window.sessionStorage.removeItem(key); }
+  catch { /* storage can be disabled in an embedded webview */ }
+}
 
 /** A changed price is reviewed without repeating the top-up or starting an external payment. */
-export function CartPriceReview({request, balance, onPurchased}: {request: RequestFn; balance: string; onPurchased: () => void}) {
+export function CartPriceReview({accountId, request, balance, onPurchased}: {
+  accountId: number; request: RequestFn; balance: string; onPurchased: () => void;
+}) {
   const {lang} = useLang();
   const heading = useId();
+  const storageKey = `corgi_cart_confirmation:${accountId}`;
   const [cart, setCart] = useState<CartSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [paid, setPaid] = useState(false);
-  const [pendingReceipt, setPendingReceipt] = useState<CartReview | null>(null);
+  const [pendingReceipt, setPendingReceipt] = useState<CartConfirmation | null>(() => readCartConfirmation(storageKey));
+  const savedAtMount = useRef(pendingReceipt);
+  const [checkingReceipt, setCheckingReceipt] = useState(Boolean(pendingReceipt));
   const locked = useRef(false);
   const generation = useRef(0);
+
+  useEffect(() => {
+    const saved = savedAtMount.current;
+    if (!saved) return;
+    let active = true;
+    async function readReceipt(confirmation: CartConfirmation) {
+      const query = new URLSearchParams({...confirmation, account_id: String(accountId)});
+      try {
+        const result = await request(`/api/me/cart/receipt?${query}`);
+        if (!active) return;
+        if (result?.receipt?.ok) {
+          forgetCartConfirmation(storageKey, confirmation);
+          setPendingReceipt(null);
+          setPaid(true);
+          return;
+        }
+        setError("Не удалось получить результат оплаты.");
+      } catch {
+        if (active) setError("Не удалось получить результат оплаты.");
+      } finally {
+        if (active) setCheckingReceipt(false);
+      }
+    }
+    void readReceipt(saved);
+    return () => { active = false; };
+  }, [accountId, request, storageKey]);
 
   useEffect(() => {
     let active = true;
@@ -108,19 +162,22 @@ export function CartPriceReview({request, balance, onPurchased}: {request: Reque
 
   const review = cart?.price_review;
   async function confirm() {
-    const submitted = pendingReceipt ?? review;
-    if (!submitted || locked.current) return;
+    const selected = pendingReceipt ?? review;
+    if (!selected || locked.current || checkingReceipt) return;
+    const submitted = {revision: selected.revision, amount: selected.amount};
     locked.current = true;
     generation.current += 1;
     setBusy(true);
     setError("");
     setPaid(false);
+    rememberCartConfirmation(storageKey, submitted);
     try {
       const result = await request("/api/me/cart/confirm-price", {
         method: "POST",
-        body: JSON.stringify({revision: submitted.revision, amount: submitted.amount}),
+        body: JSON.stringify({...submitted, account_id: accountId}),
       });
       if (!result?.ok) throw new Error("Не удалось подтвердить цену корзины.");
+      forgetCartConfirmation(storageKey, submitted);
       setPendingReceipt(null);
       setPaid(true);
       setCart(null);
@@ -131,6 +188,7 @@ export function CartPriceReview({request, balance, onPurchased}: {request: Reque
         setError("Не удалось получить результат оплаты.");
         return;
       }
+      forgetCartConfirmation(storageKey, submitted);
       setPendingReceipt(null);
       setError(failure instanceof Error ? failure.message : "Не удалось подтвердить цену корзины.");
       try {
@@ -147,14 +205,15 @@ export function CartPriceReview({request, balance, onPurchased}: {request: Reque
 
   if (!review && !pendingReceipt && !paid && !error) return null;
   const label = (source: string) => translate(lang, source);
-  return <section className="form-card stack" aria-labelledby={heading} aria-busy={busy}>
+  return <section className="form-card stack" aria-labelledby={heading} aria-busy={busy || checkingReceipt}>
     <h3 id={heading}>{label("Отложенная корзина")}</h3>
     {review && !pendingReceipt && <p role="status">{label("Цена корзины изменилась. Проверьте сумму перед оплатой с баланса.")}</p>}
     {review && !pendingReceipt && <dl className="metrics">
       <div className="metric"><dt>{label("Сохранённая сумма")}</dt><dd>{cart?.amount} {review.currency}</dd></div>
       <div className="metric"><dt>{label("Новая сумма")}</dt><dd>{review.amount} {review.currency}</dd></div>
     </dl>}
-    {(pendingReceipt || review) && <button type="button" className="btn-primary" disabled={busy} onClick={confirm}>
+    {checkingReceipt && <p role="status">{label("Проверяем статус оплаты…")}</p>}
+    {(pendingReceipt || review) && <button type="button" className="btn-primary" disabled={busy || checkingReceipt} onClick={confirm}>
       {label(pendingReceipt ? "Повторить подтверждение оплаты" : "Подтвердить оплату с баланса")}
     </button>}
     {error && <p role="alert" className="workspace-alert error">{label(error)}</p>}
