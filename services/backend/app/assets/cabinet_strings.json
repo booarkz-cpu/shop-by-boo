@@ -863,6 +863,10 @@
   "en": "Could not confirm VK unlinking. Refresh to check the current status.",
   "uk": "Не вдалося підтвердити від’єднання VK. Оновіть дані."
  },
+ "Не удалось подтвердить отключение Яндекс ID. Обновите данные.": {
+  "en": "Could not confirm Yandex ID unlinking. Refresh to check the current status.",
+  "uk": "Не вдалося підтвердити від’єднання Яндекс ID. Оновіть дані."
+ },
  "Не удалось подтвердить цену корзины.": {
   "en": "Could not confirm the cart price.",
   "uk": "Не вдалося підтвердити ціну кошика."
@@ -1135,6 +1139,10 @@
   "en": "The primary VK account was unlinked.",
   "uk": "Основний обліковий запис VK від’єднано."
  },
+ "Основная привязка Яндекс ID отключена.": {
+  "en": "The primary Yandex ID was unlinked.",
+  "uk": "Основний Яндекс ID від’єднано."
+ },
  "Основной аккаунт": {
   "en": "Primary account",
   "uk": ""
@@ -1175,9 +1183,17 @@
   "en": "Unlinking VK…",
   "uk": "Від’єднуємо VK…"
  },
+ "Отключаем Яндекс ID…": {
+  "en": "Unlinking Yandex ID…",
+  "uk": "Від’єднуємо Яндекс ID…"
+ },
  "Отключить основную привязку VK": {
   "en": "Unlink primary VK account",
   "uk": "Від’єднати основний обліковий запис VK"
+ },
+ "Отключить основную привязку Яндекс ID": {
+  "en": "Unlink primary Yandex ID",
+  "uk": "Від’єднати основний Яндекс ID"
  },
  "Отключён": {
   "en": "Disabled",
@@ -1410,6 +1426,10 @@
  "Подтвердить отключение VK": {
   "en": "Confirm VK unlinking",
   "uk": "Підтвердити від’єднання VK"
+ },
+ "Подтвердить отключение Яндекс ID": {
+  "en": "Confirm Yandex ID unlinking",
+  "uk": "Підтвердити від’єднання Яндекс ID"
  },
  "Подтвердить с кошелька": {
   "en": "Confirm wallet payment",
