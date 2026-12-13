@@ -1197,3 +1197,59 @@ test('wallet checkout only requests the quoted top-up and handles a concurrent b
   expect(quotes).toHaveLength(0);
   expect(amounts).toEqual([50]);
 });
+
+test('two owners merge, unlink only the saved Telegram and replace the primary email', async ({page}) => {
+  const saved = 'saved@example.test';
+  const primary = 'primary@example.test';
+  const password = 'primary-browser-password';
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+
+  async function login(email: string, value: string) {
+    await page.context().clearCookies();
+    await page.goto('/cabinet/');
+    await page.getByLabel('Электронная почта').fill(email);
+    await page.getByLabel('Пароль', {exact:true}).fill(value);
+    await page.locator('form').getByRole('button', {name:'Войти', exact:true}).click();
+  }
+  async function security() {
+    await expect(page.getByRole('region', {name:'Статус подписки'})).toBeVisible();
+    await page.getByRole('navigation', {name:'Разделы кабинета'}).getByRole('button', {name:/Безопасность/}).click();
+  }
+  await login(saved, 'saved-browser-password');
+  await security();
+  await page.getByText('1. Создать код в исходном аккаунте').click();
+  await page.getByLabel('Текущий пароль исходного аккаунта').fill('saved-browser-password');
+  await page.getByRole('button', {name:'Создать одноразовый код'}).click();
+  const code = await page.getByLabel('Одноразовый код').inputValue();
+
+  await login(primary, password);
+  await security();
+  await page.getByLabel('Код исходного аккаунта').fill(code);
+  await page.getByRole('button', {name:'Показать план переноса'}).click();
+  await page.getByLabel('Текущий пароль основного аккаунта').fill(password);
+  await page.getByRole('checkbox', {name:/Я проверил план/}).check();
+  await page.getByRole('button', {name:'Объединить аккаунты'}).click();
+
+  const area = page.getByRole('region', {name:'Способы входа'});
+  const retained = area.getByRole('button', {name:/Отключить сохранённую привязку.*Telegram/});
+  await retained.click();
+  await area.getByLabel('Текущий пароль').fill(password);
+  await area.getByRole('button', {name:'Подтвердить отключение привязки'}).click();
+  await expect(page.getByText('Сохранённая привязка отключена.')).toBeVisible();
+  await expect(retained).toHaveCount(0);
+  await expect(area.getByRole('button', {name:'Отключить основную привязку Telegram'})).toBeEnabled();
+
+  await area.getByRole('button', {name:/Заменить основную почту/}).click();
+  await area.getByLabel('Текущий пароль').fill(password);
+  await area.getByRole('button', {name:'Подтвердить замену почты'}).click();
+  await expect(page.getByText('Основная почта заменена. Прежний адрес отключён.')).toBeVisible();
+  const profile = page.getByRole('region', {name:'Профиль'});
+  await expect(profile.getByText(saved)).toBeVisible();
+  await login(primary, password);
+  await expect(page.getByRole('alert')).toBeVisible();
+  await login(saved, password);
+  await security();
+  await expect(profile.getByText(saved)).toBeVisible();
+  await expect(area.getByRole('button', {name:'Отключить основную привязку Telegram'})).toBeEnabled();
+  await expect(retained).toHaveCount(0);
+});

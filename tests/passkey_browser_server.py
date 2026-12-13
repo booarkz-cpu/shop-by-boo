@@ -1,6 +1,7 @@
 """Loopback-only, ephemeral browser fixture. Never deploy this test server."""
 import asyncio
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 import sys
 import os
@@ -43,6 +44,13 @@ async def lifespan(app):
         db.add(AdminUser(email='browser@example.test',password_hash=hash_password('browser-only-password'),role='admin'))
         db.add(FeatureFlag(key='passkeys',enabled=True))
         db.add(User(email='customer@example.test', email_password_hash=hash_password('customer-browser-password')))
+        # Dedicated accounts for a destructive merge. Keep the shared customer intact.
+        for role, telegram in (("saved", 71001), ("primary", 71002)):
+            db.add(User(
+                email=f"{role}@example.test", email_verified_at=datetime.now(timezone.utc).replace(tzinfo=None),
+                email_password_hash=hash_password(f"{role}-browser-password"),
+                telegram_id=telegram, referral_code=f"browser-{role}",
+            ))
         # One open anti-fraud signal for the decision flow in the admin panel.
         db.add(FraudSignal(user_id=1,kind='payment_velocity',score=55,details='11 payments in 24h'))
         await db.commit()
