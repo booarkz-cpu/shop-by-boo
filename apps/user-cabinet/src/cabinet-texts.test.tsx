@@ -127,7 +127,7 @@ it("announces checkout promo errors in the selected cabinet language", async () 
       {errors.map(error => <div key={error} role="alert">{error}</div>)}
     </DomLocalizer>;
   }
-  const visibleErrors = () => [...host.querySelectorAll('[role="alert"]')].map(alert => alert.textContent);
+  const visibleErrors = () => Array.from(host.querySelectorAll('[role="alert"]'), alert => alert.textContent);
   try {
     await act(async () => { root.render(<LangProvider><CheckoutErrors /></LangProvider>); });
     expect(visibleErrors()).to.deep.equal([
@@ -144,4 +144,4 @@ it("announces checkout promo errors in the selected cabinet language", async () 
     await act(async () => { host.querySelector("button")!.click(); });
     expect(visibleErrors()).to.deep.equal(errors);
   } finally { await act(async () => { root.unmount(); }); }
-}
+});
