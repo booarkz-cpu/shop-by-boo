@@ -69,7 +69,7 @@ docker compose run --rm backend alembic current
 docker compose exec -T backend python -m pytest -q tests/test_account_merge.py
 ```
 
-Ожидаемый head — `0095_incident_workflow`. В штатном образе тесты находятся только в исходном checkout, поэтому третью команду выполняйте из CI/dev-окружения, если production-образ исключает каталог `tests`.
+Ожидаемый head для v29.4.0 — `0096_account_push_preferences`. В штатном образе тесты находятся только в исходном checkout, поэтому третью команду выполняйте из CI/dev-окружения, если production-образ исключает каталог `tests`.
 
 Для стендовой приёмки создайте два тестовых аккаунта с отдельными email и Telegram ID, добавьте остаток и подписку исходному, выполните preview и merge, затем проверьте вход обоими прежними способами, единый баланс, владельца подписок, отзыв посторонней сессии и один `account.merge.completed` в audit. Не используйте реальные персональные данные или production-платежи.
 
