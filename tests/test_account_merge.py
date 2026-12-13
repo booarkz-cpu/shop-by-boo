@@ -439,3 +439,55 @@ async def test_notification_identity_conflict_keeps_both_histories_intact(databa
     rows = (await database.execute(select(Notification.user_id, Notification.read_at))).all()
     assert dict(rows) == {source_id: None, target_id: first_read}
     assert await database.scalar(select(func.count()).select_from(AccountMergeOperation)) == 0
+
+
+@pytest.mark.asyncio
+async def test_merge_removes_stale_push_destinations_and_preserves_delivery_history(database, monkeypatch):
+    from app import push
+    from app.models import PushDevice, PushDelivery
+
+    target, source, _, code = await prepare_accounts(database, monkeypatch)
+    now = datetime.utcnow()
+    jti = 'current-push-session'
+    target_id = target.id
+    sessions = [
+        UserSession(user_id=owner, jti_hash=hashlib.sha256(key.encode()).hexdigest(),
+                    expires_at=now + timedelta(hours=1))
+        for owner, key in [(target_id, jti), (target_id, 'other-session'), (source.id, 'original-session')]
+    ]
+    database.add_all(sessions)
+    await database.flush()
+    devices = [PushDevice(user_id=session.user_id, session_id=session.id, platform='android', provider='fcm',
+                          token_hash=hashlib.sha256(f'test-device-{i}'.encode()).hexdigest(), token_encrypted='unused')
+               for i, session in enumerate(sessions)]
+    database.add_all(devices)
+    row = Notification(user_id=target_id, title='Target', body='Recent', kind='support', dedupe_key='recent')
+    database.add(row)
+    await database.flush()
+    original = await database.scalar(select(Notification).where(Notification.user_id == source.id))
+    deliveries = [
+        PushDelivery(device_id=devices[0].id, notification_id=row.id, status='queued'),
+        PushDelivery(device_id=devices[1].id, notification_id=row.id, status='queued'),
+        PushDelivery(device_id=devices[2].id, notification_id=original.id, status='queued'),
+        PushDelivery(device_id=devices[1].id, notification_id=original.id, status='sent', sent_at=now),
+    ]
+    database.add_all(deliveries)
+    await database.commit()
+    kept = devices[0].id
+    kept_session = sessions[0].id
+    ids = [row.id for row in deliveries]
+
+    async def current_session(_request, db):
+        return await db.get(User, target_id), await db.get(UserSession, kept_session)
+
+    monkeypatch.setattr(push, '_session', current_session)
+    headers = [(b'authorization', f'Bearer {shop.issue_user_token(target, jti=jti)}'.encode()),
+               (b'idempotency-key', b'merge-with-push')]
+    payload = merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True)
+    await merge.confirm_merge(payload, StarletteRequest({'type': 'http', 'headers': headers}), Response(), database)
+    database.expire_all()
+    visible = await push.list_devices(request(), database)
+    assert [(item['id'], item['current']) for item in visible['items']] == [(kept, True)]
+    assert (await database.scalars(select(PushDevice.id).where(PushDevice.revoked_at.is_(None)))).all() == [kept]
+    assert [(await database.get(PushDelivery, i)).status for i in ids] == ['queued', 'skipped', 'skipped', 'sent']
+    assert (await database.get(PushDelivery, ids[-1])).sent_at == now
