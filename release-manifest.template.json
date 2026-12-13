@@ -68,7 +68,7 @@
   "legacy_v2_0_2_contract": {
     "version": "2.0.2-audited"
   },
-  "artifact": "remnawave_vpn_shop_v29_4_0_full_release.zip",
+  "artifact": "remnawave_vpn_shop_v29_5_0_full_release.zip",
   "legacy_v3_1_5_artifact": "remnawave_vpn_shop_v3_1_5_full_release.zip",
   "legacy_v3_1_4_artifact": "remnawave_vpn_shop_v3_1_4_full_release.zip",
   "legacy_v3_1_3_artifact": "remnawave_vpn_shop_v3_1_3_full_release.zip",
@@ -98,7 +98,7 @@
   "previous_migration_head_legacy_marker": "0021_v43_hardening_docs",
   "tests": null,
   "signed": false,
-  "detached_manifest": "remnawave_vpn_shop_v29_4_0_full_release_manifest.json",
+  "detached_manifest": "remnawave_vpn_shop_v29_5_0_full_release_manifest.json",
   "legacy_v3_1_5_detached_manifest": "remnawave_vpn_shop_v3_1_5_full_release_manifest.json",
   "legacy_v3_1_4_detached_manifest": "remnawave_vpn_shop_v3_1_4_full_release_manifest.json",
   "legacy_v3_1_3_detached_manifest": "remnawave_vpn_shop_v3_1_3_full_release_manifest.json",
@@ -161,12 +161,12 @@
   "prerelease": false,
   "full_function_transfer": false,
   "production_e2e_verified": false,
-  "release_scope": "v29.4.0 Interim distribution with nine newly verified requirements since v29.3.0. Includes cabinet localization, checkout and receipt fixes, account push preferences, installer safeguards, audit reporting and Compose service contracts. Production readiness remains unverified.",
+  "release_scope": "v29.5.0 Interim distribution with five new PASS since v29.4.0. Includes linked sign-in management, expense reporting, domain ownership and evidence checks. No schema changes since v29.4.0. Full production acceptance remains open.",
   "release_channel": "stable",
   "production_ready": false,
   "upgrade_from": "21.5.0",
-  "distribution_tag": "v29.4.0",
+  "distribution_tag": "v29.5.0",
   "min_upgrade_from": "28.0.0",
-  "release_title": "v29.4.0 — Кабинет, мобильные пакеты и сопровождение",
-  "release_notes": "docs/ru/RELEASE_V29_4_0.md"
+  "release_title": "v29.5.0 — Способы входа и учёт расходов в Lucy Admin",
+  "release_notes": "docs/ru/RELEASE_V29_5_0.md"
 }

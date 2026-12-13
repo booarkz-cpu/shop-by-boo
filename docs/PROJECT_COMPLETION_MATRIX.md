@@ -4,9 +4,9 @@
 
 | Статус | Корги Люси: Клиент | VPN Shop by Corgi Lucy | Lucy Admin | Общие требования | Итого |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `PASS` | 13 | 28 | 8 | 238 | 287 |
+| `PASS` | 13 | 28 | 8 | 239 | 288 |
 | `PARTIAL` | 19 | 24 | 11 | 255 | 309 |
-| `NOT_IMPLEMENTED` | 1 | 0 | 0 | 12 | 13 |
+| `NOT_IMPLEMENTED` | 1 | 0 | 0 | 11 | 12 |
 | `BLOCKED_EXTERNAL` | 0 | 0 | 0 | 1 | 1 |
 | `BLOCKED_SECRETS` | 0 | 0 | 0 | 1 | 1 |
 | `NOT_TESTED` | 0 | 0 | 0 | 46 | 46 |

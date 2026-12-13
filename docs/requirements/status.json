@@ -2766,9 +2766,16 @@
     "note": "Заданы лимиты частоты запросов, обновления подписки и ввода кодов. Единого документа с лимитами на загрузки, тела запросов, параллельные вебхуки, SSH-задачи и массовые действия нет."
   },
   "REQ-PERF-0005": {
-    "status": "NOT_IMPLEMENTED",
-    "evidence": [],
-    "note": "Учёта стоимости внешних API, писем, касс, хранилища и CI в проекте нет."
+    "status": "PASS",
+    "evidence": [
+      "services/backend/app/pnl.py",
+      "apps/lucy-admin/web/src/reconciliation.tsx",
+      "docs/EXTERNAL_DEPENDENCIES.md",
+      "tests/test_admin_coverage_finance.py::test_external_costs_are_separate_from_variable_provider_fees",
+      "tests/test_admin_coverage_finance.py::test_year_end_cost_report_excludes_adjacent_months_and_unpaid_orders",
+      "apps/lucy-admin/web/e2e/pnl-costs.spec.ts"
+    ],
+    "note": "Lucy Admin показывает помесячные расходы на API, SMS, почту, кассы, хранилище, мониторинг и CI. Процентные комиссии отделены от фиксированных. Проверены пропущенные ставки, смена года, возвраты и добавление с удалением в браузере на двух ширинах. Счета вводятся вручную в рублях. Автоматического импорта счетов и отключения услуг нет."
   },
   "REQ-PERF-0006": {
     "status": "PASS",
