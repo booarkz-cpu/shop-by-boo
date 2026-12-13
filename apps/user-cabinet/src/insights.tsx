@@ -109,7 +109,7 @@ export function CartPriceReview({accountId, request, balance, onPurchased}: {
   const [cart, setCart] = useState<CartSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [paid, setPaid] = useState(false);
+  const [paid, setPaid] = useState<CartConfirmation | null>(null);
   const [pendingReceipt, setPendingReceipt] = useState<CartConfirmation | null>(() => readCartConfirmation(storageKey));
   const savedAtMount = useRef(pendingReceipt);
   const [checkingReceipt, setCheckingReceipt] = useState(Boolean(pendingReceipt));
@@ -128,7 +128,7 @@ export function CartPriceReview({accountId, request, balance, onPurchased}: {
         if (result?.receipt?.ok) {
           forgetCartConfirmation(storageKey, confirmation);
           setPendingReceipt(null);
-          setPaid(true);
+          setPaid(confirmation);
           return;
         }
         setError("Не удалось получить результат оплаты.");
@@ -160,7 +160,7 @@ export function CartPriceReview({accountId, request, balance, onPurchased}: {
     return () => { active = false; clearTimeout(timer); };
   }, [request, balance]);
 
-  const review = cart?.price_review;
+  const review = cart?.price_review?.revision === paid?.revision ? undefined : cart?.price_review;
   async function confirm() {
     const selected = pendingReceipt ?? review;
     if (!selected || locked.current || checkingReceipt) return;
@@ -169,7 +169,7 @@ export function CartPriceReview({accountId, request, balance, onPurchased}: {
     generation.current += 1;
     setBusy(true);
     setError("");
-    setPaid(false);
+    setPaid(null);
     rememberCartConfirmation(storageKey, submitted);
     try {
       const result = await request("/api/me/cart/confirm-price", {
@@ -179,7 +179,7 @@ export function CartPriceReview({accountId, request, balance, onPurchased}: {
       if (!result?.ok) throw new Error("Не удалось подтвердить цену корзины.");
       forgetCartConfirmation(storageKey, submitted);
       setPendingReceipt(null);
-      setPaid(true);
+      setPaid(submitted);
       setCart(null);
     } catch (failure) {
       const status = (failure as {status?: number} | null)?.status;

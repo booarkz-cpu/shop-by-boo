@@ -240,9 +240,13 @@ it("restores a cart receipt with a read-only request after remount and scopes it
   let releaseReceipt!: (value: unknown) => void;
   const stalled = new Promise(resolve => { releaseReceipt = resolve; });
   let checks = 0;
+  let visibleAccount: number;
   const request = async (path: string, opts?: RequestInit) => {
     calls.push(opts?.method ?? "GET");
-    if (path === "/api/me/cart") return {cart: null};
+    if (path === "/api/me/cart") {
+      return {cart: visibleAccount === 1 && checks
+        ? {amount: "100.00", price_review: {...confirmation, currency: "RUB"}} : null};
+    }
     const url = new URL(path, "https://shop.example.test");
     expect(url.pathname).to.equal("/api/me/cart/receipt");
     expect(Object.fromEntries(url.searchParams)).to.deep.equal({...confirmation, account_id: "1"});
@@ -250,6 +254,7 @@ it("restores a cart receipt with a read-only request after remount and scopes it
     return {receipt: {ok: true, payment_id: 42, status: "paid"}};
   };
   const show = async (accountId: number) => {
+    visibleAccount = accountId;
     await act(async () => {
       root.render(<LangProvider><CartPriceReview key={accountId} accountId={accountId} request={request}
         balance="55.00" onPurchased={() => { throw new Error("Unexpected payment submission"); }}/></LangProvider>);
