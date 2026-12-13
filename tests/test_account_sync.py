@@ -55,22 +55,36 @@ async def test_payment_changes_the_version_and_an_unchanged_state_answers_304(si
 
 
 @pytest.mark.asyncio
-async def test_a_waiting_client_is_answered_as_soon_as_the_state_changes(signed_in):
+async def test_a_waiting_client_is_answered_as_soon_as_the_state_changes(signed_in, monkeypatch):
+    from sqlalchemy.ext.asyncio import AsyncSession
+
     db = signed_in
     first = json.loads((await account_sync.my_sync(req(), db=db)).body)
+    waiting = asyncio.Event()
+    real_wait = account_sync._wait_for_change
+
+    async def signal_wait(user_id, timeout, event):
+        # my_sync has released its read transaction. In-memory SQLite shares a
+        # connection, so a concurrent reader rollback could undo the top-up.
+        waiting.set()
+        await real_wait(user_id, timeout, event)
+
+    monkeypatch.setattr(account_sync, "_wait_for_change", signal_wait)
+    if db.bind.dialect.name == "sqlite":
+        # Use the normal poll interval instead of the fixture's 20 ms loop.
+        monkeypatch.setattr(account_sync, "POLL_SECONDS", 3.0)
 
     async def top_up():
-        # Another request (its own session and connection) changes the balance while this one waits; one session
-        # shared by two tasks would run two statements on one asyncpg connection at once.
-        from sqlalchemy.ext.asyncio import AsyncSession
-        await asyncio.sleep(0.1)
+        await waiting.wait()
         async with AsyncSession(db.bind, expire_on_commit=False) as other:
             user = await other.get(User, 1)
             user.wallet_balance = 500
             await other.commit()
-    task = asyncio.create_task(top_up())
-    answer = await asyncio.wait_for(account_sync.my_sync(req(), since=first["version"], wait=10, db=db), timeout=5)
-    await task
+
+    async with asyncio.timeout(5), asyncio.TaskGroup() as group:
+        group.create_task(top_up())
+        answer = await account_sync.my_sync(req(), since=first["version"], wait=10, db=db)
+    assert answer.status_code == 200
     assert json.loads(answer.body)["wallet"]["balance"] in {"500", "500.00"}
 
 
