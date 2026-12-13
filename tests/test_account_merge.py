@@ -13,6 +13,7 @@ from starlette.requests import Request as StarletteRequest
 
 from app import account_merge as merge
 from app import cabinet_api
+from app.customer_api import security_center
 from app import main as shop
 from app.models import (
     AccountMergeAlias,
@@ -107,6 +108,38 @@ async def prepare_accounts(db, monkeypatch):
     )
     current['id'] = target.id
     return target, source, current, authorization['code']
+
+
+@pytest.mark.asyncio
+async def test_security_center_counts_only_own_login_links_after_merge(database, monkeypatch):
+    target, source, current, code = await prepare_accounts(database, monkeypatch)
+    target.vk_id = 'target-provider-vk'
+    source.vk_id = 'source-provider-vk'
+    source.yandex_id = 'source-provider-yandex'
+    await database.commit()
+
+    def fields(enabled, aliases=0):
+        return {"primary_linked": enabled, "merged_links": aliases}
+
+    assert (await security_center(request(), database))['login_methods'] == {
+        'email': fields(True), 'vk': fields(True), 'yandex': fields(False), 'telegram': fields(True),
+    }
+    current['id'] = source.id
+    assert (await security_center(request(), database))['login_methods'] == {
+        'email': fields(True), 'vk': fields(True), 'yandex': fields(True), 'telegram': fields(True),
+    }
+
+    current['id'] = target.id
+    await merge.confirm_merge(
+        merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True),
+        request('merge-login-method-counts'), Response(), database,
+    )
+    info = await security_center(request(), database)
+    assert info['user_id'] == target.id
+    assert {'sessions', 'devices', 'events'} <= info.keys()
+    assert info['login_methods'] == {
+        'email': fields(True, 1), 'vk': fields(True, 1), 'yandex': fields(True), 'telegram': fields(True, 1),
+    }
 
 
 @pytest.mark.asyncio
