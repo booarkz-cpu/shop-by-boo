@@ -1246,8 +1246,11 @@ test('two owners merge, unlink only the saved Telegram and replace the primary e
   await expect(page.getByText('Основная почта заменена. Прежний адрес отключён.')).toBeVisible();
   const profile = page.getByRole('region', {name:'Профиль'});
   await expect(profile.getByText(saved)).toBeVisible();
+  const rejected = page.waitForResponse(response =>
+    response.request().method() === 'POST' && response.url().endsWith('/api/auth/login'));
   await login(primary, password);
-  await expect(page.getByRole('alert')).toBeVisible();
+  expect((await rejected).status()).toBe(401);
+  await expect(page.locator('.toast.error[role="alert"]')).toBeVisible();
   await login(saved, password);
   await security();
   await expect(profile.getByText(saved)).toBeVisible();
