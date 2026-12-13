@@ -442,7 +442,8 @@ async def test_notification_identity_conflict_keeps_both_histories_intact(databa
 
 
 @pytest.mark.asyncio
-async def test_merge_removes_stale_push_destinations_and_preserves_delivery_history(database, monkeypatch):
+@pytest.mark.parametrize('keep_current', [True, False])
+async def test_merge_removes_stale_push_destinations_and_preserves_delivery_history(database, monkeypatch, keep_current):
     from app import push
     from app.models import PushDevice, PushDelivery
 
@@ -450,10 +451,14 @@ async def test_merge_removes_stale_push_destinations_and_preserves_delivery_hist
     now = datetime.utcnow()
     jti = 'current-push-session'
     target_id = target.id
+    outsider = User(email='unrelated@example.test')
+    database.add(outsider)
+    await database.flush()
     sessions = [
         UserSession(user_id=owner, jti_hash=hashlib.sha256(key.encode()).hexdigest(),
                     expires_at=now + timedelta(hours=1))
-        for owner, key in [(target_id, jti), (target_id, 'other-session'), (source.id, 'original-session')]
+        for owner, key in [(target_id, jti), (target_id, 'other-session'), (source.id, 'original-session'),
+                           (outsider.id, 'unrelated-session')]
     ]
     database.add_all(sessions)
     await database.flush()
@@ -474,20 +479,28 @@ async def test_merge_removes_stale_push_destinations_and_preserves_delivery_hist
     database.add_all(deliveries)
     await database.commit()
     kept = devices[0].id
-    kept_session = sessions[0].id
+    unrelated = devices[3].id
     ids = [row.id for row in deliveries]
 
-    async def current_session(_request, db):
-        return await db.get(User, target_id), await db.get(UserSession, kept_session)
-
-    monkeypatch.setattr(push, '_session', current_session)
     headers = [(b'authorization', f'Bearer {shop.issue_user_token(target, jti=jti)}'.encode()),
                (b'idempotency-key', b'merge-with-push')]
     payload = merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True)
-    await merge.confirm_merge(payload, StarletteRequest({'type': 'http', 'headers': headers}), Response(), database)
+    req = StarletteRequest({'type': 'http', 'headers': headers}) if keep_current else request('merge-with-push')
+    response = Response()
+    await merge.confirm_merge(payload, req, response, database)
     database.expire_all()
-    visible = await push.list_devices(request(), database)
-    assert [(item['id'], item['current']) for item in visible['items']] == [(kept, True)]
-    assert (await database.scalars(select(PushDevice.id).where(PushDevice.revoked_at.is_(None)))).all() == [kept]
-    assert [(await database.get(PushDelivery, i)).status for i in ids] == ['queued', 'skipped', 'skipped', 'sent']
+    if not keep_current:
+        from http.cookies import SimpleCookie
+        cookies = SimpleCookie()
+        for value in response.headers.getlist('set-cookie'):
+            cookies.load(value)
+        cookie = 'rw_user=' + cookies['rw_user'].value
+        req = StarletteRequest({'type': 'http', 'headers': [(b'cookie', cookie.encode())]})
+    visible = await push.list_devices(req, database)
+    expected = [(kept, True)] if keep_current else []
+    assert [(item['id'], item['current']) for item in visible['items']] == expected
+    active = await database.scalars(select(PushDevice.id).where(PushDevice.revoked_at.is_(None)))
+    assert set(active) == ({kept, unrelated} if keep_current else {unrelated})
+    statuses = [(await database.get(PushDelivery, i)).status for i in ids]
+    assert statuses == ['queued' if keep_current else 'skipped', 'skipped', 'skipped', 'sent']
     assert (await database.get(PushDelivery, ids[-1])).sent_at == now
