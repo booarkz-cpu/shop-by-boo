@@ -203,6 +203,7 @@ async def test_smart_cart_buys_after_topup(env, monkeypatch):
     assert bought == [(1, {"plan_id": 1}, f"cart-v2-1-{revision}", revision)]
     assert (await smart_cart.get_cart(req(), db))["cart"] is None
     assert any("корзин" in text for _, text in env.sent)
+    assert all("подписка обновлена" not in text and "subscription is updated" not in text for _, text in env.sent)
 
 
 @pytest.mark.asyncio
@@ -582,6 +583,7 @@ async def test_cart_price_review_requires_current_amount_and_debits_only_once(en
     fulfill.assert_not_awaited()
     result = await smart_cart.confirm_cart_price(current, req(), db)
     assert result["ok"] is True
+    assert result["status"] == "paid" and result["fulfillment_status"] == "pending"
     assert (await db.get(User, 1)).wallet_balance == Decimal("30.00")
     assert (await smart_cart.get_cart(req(), db))["cart"] is None
     async with AsyncSession(db.bind, expire_on_commit=False) as fresh:

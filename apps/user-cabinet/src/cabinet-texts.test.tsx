@@ -286,3 +286,30 @@ it("does not start a zero-amount top-up for a saved cart awaiting review", async
   const topup = async () => { throw new Error("Unexpected top-up"); };
   expect(await topUpAndBuy(request, {plan_id: 1}, topup)).to.equal("Корзина сохранена. Проверьте сумму перед оплатой.");
 });
+
+for (const [state, expected] of [
+  ["completed", "VPN access has been granted."],
+  ["queued", "VPN access is pending."],
+  ["unexpected", "VPN access status is not available yet."],
+] as const) {
+  it("reports " + state + " VPN provisioning independently of a paid receipt", async () => {
+    (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+    localStorage.setItem("rw_lang", "en");
+    const rootElement = document.createElement("div");
+    const root = createRoot(rootElement);
+    const review = {revision: "2030-01-01T10:00:00", amount: "125.00", currency: "RUB"};
+    const request = async (path: string) => path === "/api/me/cart"
+      ? {cart: {amount: "100.00", price_review: review}}
+      : {ok: true, status: "paid", fulfillment_status: state, payment_id: -1};
+    try {
+      await act(async () => {
+        root.render(<LangProvider><CartPriceReview accountId={1} request={request} balance="180.00"
+          onPurchased={() => {}} onOpenPayment={() => { throw new Error("Invalid payment ID"); }}/></LangProvider>);
+      });
+      await act(async () => { rootElement.querySelector("button")!.click(); });
+      expect(rootElement.querySelector('[role="status"]')?.textContent).to.equal("Paid from balance");
+      expect(rootElement.textContent).to.contain(expected);
+      expect(rootElement.querySelector("button")).to.be.null;
+    } finally { await act(async () => { root.unmount(); }); }
+  });
+}

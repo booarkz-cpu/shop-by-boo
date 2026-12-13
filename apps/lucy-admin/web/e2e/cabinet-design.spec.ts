@@ -719,7 +719,7 @@ test('saved cart reviews the updated amount before paying from the balance', asy
       }});
     }
     completed = true;
-    return route.fulfill({json: {ok: true, payment_id: 1}});
+    return route.fulfill({json: {ok: true, payment_id: 1, status: 'paid', fulfillment_status: 'pending'}});
   });
 
   await signIn(page);
@@ -735,6 +735,8 @@ test('saved cart reviews the updated amount before paying from the balance', asy
   await expect(cart).toContainText('150.00 RUB');
   await confirm.press('Enter');
   await expect(confirm).toHaveCount(0);
+  await expect(cart).toContainText('Доступ до VPN очікує на видачу.');
+  await expect(cart.getByRole('button', {name: 'Відкрити платіж №1 в історії'})).toBeVisible();
   await expect(cart.getByRole('alert')).toHaveCount(0);
   const {user} = await (await page.request.get('/api/me/dashboard')).json();
   expect(confirmations).toEqual([
@@ -756,10 +758,14 @@ test('saved cart recovers a paid receipt after reload without another confirmati
     confirmations += 1;
     return route.abort('failed');
   });
+  await page.route('**/api/me/billing-center', route => route.fulfill({json: {
+    payments: [43, 42].map(id => ({id, amount, currency: 'RUB', status: 'paid', fulfillment_status: 'completed'})),
+    imported_payments: [{id: 42, description: 'Старая операция'}],
+  }}));
   await page.route(/\/api\/me\/cart\/receipt\?/, route => {
     expect(route.request().method()).toBe('GET');
     lookups.push(Object.fromEntries(new URL(route.request().url()).searchParams));
-    return route.fulfill({json: {receipt: {ok: true, payment_id: 42, status: 'paid'}}});
+    return route.fulfill({json: {receipt: {ok: true, payment_id: 42, status: 'paid', fulfillment_status: 'processing'}}});
   });
   await signIn(page);
   const {user} = await (await page.request.get('/api/me/dashboard')).json();
@@ -768,7 +774,40 @@ test('saved cart recovers a paid receipt after reload without another confirmati
   await expect(cart.getByRole('alert')).toHaveText('Не удалось получить результат оплаты.');
   await page.reload();
   await expect(cart.getByRole('status')).toHaveText('Оплачено с баланса');
-  await expect(cart.getByRole('button')).toHaveCount(0);
+  await expect(cart.getByRole('button', {name: /Подтвердить|Повторить/})).toHaveCount(0);
+  await expect(cart).toContainText('Доступ к VPN оформляется.');
+  await cart.getByRole('button', {name: 'Открыть платёж №42 в истории'}).press('Enter');
+  const target = page.getByRole('row').filter({has: page.getByRole('cell', {name: '42', exact: true})});
+  await expect(target).toBeFocused();
+  await expect(target).toHaveAttribute('aria-current', 'true');
+  await expect(target).toContainText('Выдан');
+  await expect(page.locator('tr[aria-current="true"]')).toHaveCount(1);
+  await expect(cart).toHaveCount(0);
   expect(confirmations).toBe(1);
   expect(lookups).toEqual([{revision, amount, account_id: String(user.id)}]);
+});
+
+test('saved cart reports a provisioning failure and never selects an unrelated payment', async ({page}) => {
+  const review = {revision: '2030-01-02T10:00:00.123456', amount: '150.00', currency: 'RUB'};
+  let confirmations = 0;
+  await page.route('**/api/me/cart', route => route.fulfill({json: {
+    cart: confirmations ? null : {amount: '100.00', price_review: review},
+  }}));
+  await page.route('**/api/me/cart/confirm-price', route => {
+    confirmations++;
+    return route.fulfill({json: {ok: true, payment_id: 17, status: 'paid', fulfillment_status: 'failed'}});
+  });
+  await page.route('**/api/me/billing-center', route => route.fulfill({json: {
+    payments: [{id: 117, amount: '150.00', currency: 'RUB', status: 'paid', fulfillment_status: 'completed'}],
+  }}));
+  await signIn(page);
+  await page.locator('.lang-btn').click();
+  const cart = page.getByRole('region', {name: 'Saved cart'});
+  await cart.getByRole('button').click();
+  await expect(cart.getByRole('status')).toHaveText('Paid from balance');
+  await expect(cart).toContainText('VPN access could not be granted. Do not pay again. Contact support.');
+  await cart.getByRole('button', {name: 'View payment #17 in history'}).click();
+  await expect(page.getByText('Payment #17 is not in your recent transactions.', {exact: true})).toBeFocused();
+  await expect(page.locator('tr[aria-current="true"]')).toHaveCount(0);
+  expect(confirmations).toBe(1);
 });

@@ -77,6 +77,22 @@ type CartReview = {amount: string; revision: string; currency: string};
 type CartSnapshot = {amount: string; price_review?: CartReview};
 type CartConfirmation = Pick<CartReview, "revision" | "amount">;
 
+type CartPayment = CartConfirmation & {paymentId?: number; access: string; viewed?: boolean};
+
+function cartPayment(confirmation: CartConfirmation, result: {
+  payment_id?: number; fulfillment_status?: string; fulfillment?: string;
+}): CartPayment {
+  const id = result.payment_id;
+  const paymentId = typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? id : undefined;
+  const status = result.fulfillment_status ?? result.fulfillment;
+  let access = "Статус доступа к VPN пока неизвестен.";
+  if (status === "pending" || status === "queued") access = "Доступ к VPN ожидает выдачи.";
+  if (status === "processing") access = "Доступ к VPN оформляется.";
+  if (status === "completed") access = "Доступ к VPN выдан.";
+  if (status === "failed") access = "Не удалось выдать доступ к VPN. Не платите повторно. Обратитесь в поддержку.";
+  return {...confirmation, paymentId, access};
+}
+
 function readCartConfirmation(key: string): CartConfirmation | null {
   try {
     const saved = JSON.parse(window.sessionStorage.getItem(key) ?? "null");
@@ -100,7 +116,8 @@ function forgetCartConfirmation(key: string, confirmation: CartConfirmation) {
 }
 
 /** A changed price is reviewed without repeating the top-up or starting an external payment. */
-export function CartPriceReview({accountId, request, balance, onPurchased}: {
+export function CartPriceReview({accountId, request, balance, onPurchased, onOpenPayment}: {
+  onOpenPayment?: (id: number) => void;
   accountId: number; request: RequestFn; balance: string; onPurchased: () => void;
 }) {
   const {lang} = useLang();
@@ -109,7 +126,7 @@ export function CartPriceReview({accountId, request, balance, onPurchased}: {
   const [cart, setCart] = useState<CartSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [paid, setPaid] = useState<CartConfirmation | null>(null);
+  const [paid, setPaid] = useState<CartPayment | null>(null);
   const [pendingReceipt, setPendingReceipt] = useState<CartConfirmation | null>(() => readCartConfirmation(storageKey));
   const savedAtMount = useRef(pendingReceipt);
   const [checkingReceipt, setCheckingReceipt] = useState(Boolean(pendingReceipt));
@@ -128,7 +145,7 @@ export function CartPriceReview({accountId, request, balance, onPurchased}: {
         if (result?.receipt?.ok) {
           forgetCartConfirmation(storageKey, confirmation);
           setPendingReceipt(null);
-          setPaid(confirmation);
+          setPaid(cartPayment(confirmation, result.receipt));
           return;
         }
         setError("Не удалось получить результат оплаты.");
@@ -179,7 +196,7 @@ export function CartPriceReview({accountId, request, balance, onPurchased}: {
       if (!result?.ok) throw new Error("Не удалось подтвердить цену корзины.");
       forgetCartConfirmation(storageKey, submitted);
       setPendingReceipt(null);
-      setPaid(submitted);
+      setPaid(cartPayment(submitted, result));
       setCart(null);
     } catch (failure) {
       const status = (failure as {status?: number} | null)?.status;
@@ -203,7 +220,10 @@ export function CartPriceReview({accountId, request, balance, onPurchased}: {
     onPurchased();
   }
 
-  if (!review && !pendingReceipt && !paid && !error) return null;
+  // Once the live history is open it supersedes the older receipt snapshot.
+  const receipt = paid?.viewed ? null : paid;
+  const paymentId = receipt?.paymentId;
+  if (!review && !pendingReceipt && !receipt && !error) return null;
   const label = (source: string) => translate(lang, source);
   return <section className="form-card stack" aria-labelledby={heading} aria-busy={busy || checkingReceipt}>
     <h3 id={heading}>{label("Отложенная корзина")}</h3>
@@ -217,7 +237,16 @@ export function CartPriceReview({accountId, request, balance, onPurchased}: {
       {label(pendingReceipt ? "Повторить подтверждение оплаты" : "Подтвердить оплату с баланса")}
     </button>}
     {error && <p role="alert" className="workspace-alert error">{label(error)}</p>}
-    {paid && <p role="status">{label("Оплачено с баланса")}</p>}
+    {receipt && <>
+      <p role="status">{label("Оплачено с баланса")}</p>
+      <p aria-live="polite">{label(receipt.access)}</p>
+      {paymentId && onOpenPayment && <button className="btn-ghost" type="button" onClick={() => {
+        setPaid({...receipt, viewed: true});
+        onOpenPayment(paymentId);
+      }}>
+        {label("Открыть платёж №{id} в истории").replace("{id}", String(paymentId))}
+      </button>}
+    </>}
   </section>;
 }
 

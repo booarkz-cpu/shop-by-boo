@@ -166,6 +166,14 @@ async def buy_cart(
         logger.info("cart of %s not bought: %s", user_id, exc.detail)
         return None
 
+    if confirmation is not None and result.get("payment_id"):
+        # A committed debit is independent of the provisioning worker. Read persisted
+        # columns, not the pre-fulfillment Payment instance in the session cache.
+        states = (await db.execute(select(Payment.status, Payment.fulfillment_status).where(
+            Payment.id == result["payment_id"], Payment.user_id == user_id,
+        ))).one_or_none()
+        if states is not None:
+            result = {**result, "status": states.status, "fulfillment_status": states.fulfillment_status}
     removed = await db.execute(delete(ShopCart).where(*current_cart))
     if removed.rowcount:
         from .activity_log import record
@@ -173,8 +181,11 @@ async def buy_cart(
     await db.commit()
     if removed.rowcount:
         from .main import notify_user_telegram
-        await notify_user_telegram(user.telegram_id, "Баланс пополнен — покупка из корзины оплачена, подписка обновлена. "
-                                                     "Top-up received — your cart was paid and the subscription is updated.")
+        await notify_user_telegram(
+            user.telegram_id,
+            "Покупка из корзины оплачена. Статус выдачи VPN смотрите в разделе «Платежи». "
+            "Your cart was paid. Check VPN access status in Payments.",
+        )
     return result
 
 async def after_topup(user_id: int) -> None:
