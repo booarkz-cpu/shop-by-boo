@@ -161,7 +161,7 @@
   "prerelease": false,
   "full_function_transfer": false,
   "production_e2e_verified": false,
-  "release_scope": "v29.4.0 Prepared candidate with seven newly verified requirements since v29.3.0. Includes cabinet localization and evidence, safeguards against repeated installer actions, audit reporting and Compose service contracts. Release acceptance and production verification remain separate.",
+  "release_scope": "v29.4.0 Interim distribution with nine newly verified requirements since v29.3.0. Includes cabinet localization, checkout and receipt fixes, account push preferences, installer safeguards, audit reporting and Compose service contracts. Production readiness remains unverified.",
   "release_channel": "stable",
   "production_ready": false,
   "upgrade_from": "21.5.0",
