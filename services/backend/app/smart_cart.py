@@ -68,11 +68,14 @@ async def buy_cart(
 
     user = await db.get(User, user_id)
     saved_amount = Decimal(str(cart.amount))
-    needed = confirmation.amount if confirmation is not None else saved_amount
-    if not user or Decimal(str(user.wallet_balance or 0)) < needed:
+    if user is None:
         if confirmation is not None:
-            raise HTTPException(402, "Недостаточно средств на балансе")
+            raise HTTPException(404, "Аккаунт недоступен")
         return None
+    if confirmation is None and Decimal(str(user.wallet_balance or 0)) < saved_amount:
+        return None
+    # The wallet checkout checks the saved payment before inspecting the balance.
+    # A confirmation retry may already have the debit it is now trying to recover.
 
     key = f"cart-{user_id}-{int(created_at.timestamp())}"
     payload = {k: v for k, v in cart.payload.items() if k != PRICE_REVIEW}
