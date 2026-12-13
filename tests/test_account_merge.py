@@ -284,6 +284,38 @@ async def test_parallel_unlink_primary_login_commits_one_audit_event_on_postgres
 
 
 @pytest.mark.asyncio
+async def test_primary_telegram_unlink_keeps_merged_login_and_history(database, monkeypatch):
+    target, source, _, code = await prepare_accounts(database, monkeypatch)
+    target.email_verified_at = datetime.utcnow()
+    await database.commit()
+    await merge.confirm_merge(
+        merge.ConfirmMergeIn(code=code, password='target-password', acknowledge_data_transfer=True),
+        request('merge-before-telegram-unlink'), Response(), database,
+    )
+    telegram = (await security_center(request(), database))['login_methods']['telegram']
+    assert telegram['primary_linked'] and telegram['merged_links'] == 1
+    payload = PrimaryLoginUnlinkIn(revision=telegram['unlink_revision'], password='target-password')
+    assert await unlink_primary_telegram(payload, request(), database) == {'ok': True}
+
+    assert await merge.identity_user(database, 'telegram', 1001) is None
+    assert (await merge.identity_user(database, 'telegram', 2002)).id == target.id
+    assert (await security_center(request(), database))['login_methods']['telegram'] == {
+        'primary_linked': False, 'merged_links': 1,
+    }
+    alias = await database.scalar(select(AccountMergeAlias).where(AccountMergeAlias.source_user_id == source.id))
+    assert alias.target_user_id == target.id
+    assert alias.referral_code == 'SOURCE-CODE'
+    payment = await database.scalar(select(Payment).where(Payment.order_id == 'source-order'))
+    assert payment.user_id == target.id
+    assert payment.amount == Decimal('200.00')
+    ledger = await database.scalar(select(FinancialLedger).where(
+        FinancialLedger.operation_key == 'source-wallet-history',
+    ))
+    assert ledger.user_id == target.id
+    assert ledger.amount == Decimal('200.00')
+
+
+@pytest.mark.asyncio
 async def test_merge_transfers_money_subscriptions_history_and_login_aliases(database, monkeypatch):
     target, source, _, code = await prepare_accounts(database, monkeypatch)
     preview = await merge.preview_merge(merge.MergeCodeIn(code=code), request(), Response(), database)
