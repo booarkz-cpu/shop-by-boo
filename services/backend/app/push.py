@@ -29,7 +29,7 @@ from typing import Callable, Literal
 import httpx
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -325,9 +325,22 @@ async def fanout(db: AsyncSession, now: datetime | None = None, limit: int = 200
     ).scalars().all()
     created = 0
     ready = {provider for provider in ("fcm", "apns") if provider_ready(provider)}
+    enabled_since = {}
+    if ready and rows:
+        enabled_since = dict((await db.execute(
+            select(User.id, User.push_enabled_since).where(
+                User.id.in_({row.user_id for row in rows}),
+                User.push_enabled.is_(True),
+                User.deleted_at.is_(None),
+                User.merged_into_user_id.is_(None),
+            )
+        )).all())
     for row in rows:
         row.push_fanout_at = now
-        if not ready or row.read_at is not None or row.created_at < now - FANOUT_WINDOW:
+        if row.user_id not in enabled_since or row.read_at is not None or row.created_at < now - FANOUT_WINDOW:
+            continue
+        cutoff = enabled_since[row.user_id]
+        if cutoff is not None and row.created_at < cutoff:
             continue
         devices = (
             await db.execute(select(PushDevice).where(PushDevice.user_id == row.user_id, PushDevice.revoked_at.is_(None), PushDevice.provider.in_(ready)))
@@ -370,7 +383,7 @@ async def _deliver_one(db: AsyncSession, delivery_id: int, now: datetime) -> str
         return "lost"
     device = await db.get(PushDevice, delivery.device_id, populate_existing=True)
     row = await db.get(Notification, delivery.notification_id, populate_existing=True)
-    owner = await db.get(User, device.user_id) if device else None
+    owner = await db.get(User, device.user_id, populate_existing=True) if device else None
 
     def finish(status: str, error: str = "") -> str:
         delivery.status = status
@@ -385,6 +398,8 @@ async def _deliver_one(db: AsyncSession, delivery_id: int, now: datetime) -> str
     elif not await session_active(db, device, now):
         await revoke_device(db, device, "session_ended", now)
         outcome = finish("skipped", "session ended")
+    elif not owner.push_enabled or (owner.push_enabled_since is not None and row.created_at < owner.push_enabled_since):
+        outcome = finish("skipped", "account push disabled")
     elif row.read_at is not None:
         outcome = finish("skipped", "already read")
     elif row.created_at < now - DELIVERY_TTL:
@@ -468,6 +483,11 @@ class TokenIn(BaseModel):
     token: str = Field(min_length=16, max_length=4096)
 
 
+class PushPreferences(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enabled: StrictBool
+
+
 def _validate_token(platform: str, token: str) -> str:
     token = token.strip()
     if any(ch.isspace() for ch in token):
@@ -503,6 +523,28 @@ def _public(device: PushDevice, session_id: int | None) -> dict:
         "current": device.session_id == session_id,
         "provider_ready": provider_ready(device.provider),
     }
+
+
+@router.get("/api/me/push/preferences", response_model=PushPreferences)
+async def get_preferences(request: Request, db: AsyncSession = Depends(get_db)):
+    user, _ = await _session(request, db)
+    return PushPreferences(enabled=user.push_enabled)
+
+
+@router.put("/api/me/push/preferences", response_model=PushPreferences)
+async def set_preferences(body: PushPreferences, request: Request, db: AsyncSession = Depends(get_db)):
+    user, _ = await _session(request, db)
+    owner = await db.scalar(
+        select(User).where(User.id == user.id).execution_options(populate_existing=True).with_for_update()
+    )
+    if owner is None or owner.deleted_at is not None or owner.merged_into_user_id is not None:
+        raise HTTPException(401, "Account is not active")
+    if owner.push_enabled != body.enabled:
+        owner.push_enabled = body.enabled
+        if body.enabled:
+            owner.push_enabled_since = datetime.utcnow()
+    await db.commit()
+    return body
 
 
 @router.post("/api/me/push/devices")
@@ -596,6 +638,8 @@ async def delete_device(device_id: int, request: Request, db: AsyncSession = Dep
 @router.post("/api/me/push/test")
 async def test_push(request: Request, db: AsyncSession = Depends(get_db)):
     user, session = await _session(request, db)
+    if not user.push_enabled:
+        raise HTTPException(409, "Push is disabled for this account")
     device = await db.scalar(select(PushDevice).where(PushDevice.user_id == user.id, PushDevice.session_id == session.id, PushDevice.revoked_at.is_(None)))
     if device is None:
         raise HTTPException(409, "Push is not enabled on this device")

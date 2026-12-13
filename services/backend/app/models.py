@@ -19,6 +19,8 @@ class User(Base):
     referral_code: Mapped[str] = mapped_column(String(32), unique=True, default=lambda: secrets.token_urlsafe(8).upper())
     referred_by_id: Mapped[int|None] = mapped_column(Integer, index=True)
     auto_renew_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    push_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"), nullable=False)
+    push_enabled_since: Mapped[datetime|None] = mapped_column(DateTime)
     referral_balance: Mapped[Decimal] = mapped_column(Numeric(12,2), default=0, nullable=False)
     wallet_balance: Mapped[Decimal] = mapped_column(Numeric(12,2), default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)

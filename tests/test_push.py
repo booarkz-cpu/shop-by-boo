@@ -358,6 +358,47 @@ async def test_unregister_folds_only_apns_tokens_and_preserves_other_fcm_deliver
 
 
 @pytest.mark.asyncio
+async def test_account_push_preference_preserves_devices_and_skips_muted_history(database, sessions, providers):
+    await sessions(1)
+    owner_device = (await register(database))["device"]["id"]
+    retired_token = "retired-token-" + "x" * 24
+    retired = (await register(database, token=retired_token))["device"]["id"]
+    await push.unregister_device(push.TokenIn(token=retired_token), None, database)
+    assert (await push.get_preferences(None, database)).enabled is True
+    before_pause = await notify(database)
+    assert await push.fanout(database) == 1
+
+    await push.set_preferences(push.PushPreferences(enabled=False), None, database)
+    with pytest.raises(HTTPException) as blocked:
+        await push.test_push(None, database)
+    assert blocked.value.status_code == 409
+    muted = await notify(database)
+    assert (await push.get_preferences(None, database)).enabled is False
+    assert [row["id"] for row in (await push.list_devices(None, database))["items"]] == [owner_device]
+
+    await sessions(2)
+    await register(database, token="other-token-" + "y" * 24)
+    assert (await push.get_preferences(None, database)).enabled is True
+    other = await notify(database, user_id=2)
+    assert await push.fanout(database) == 1
+    assert await push.deliver_due(database) == {"skipped": 1, "sent": 1}
+
+    await sessions(1)
+    still_muted = await notify(database)
+    await push.set_preferences(push.PushPreferences(enabled=True), None, database)
+    fresh = await notify(database)
+    await push.set_preferences(push.PushPreferences(enabled=True), None, database)
+    assert await push.fanout(database) == 1
+    assert await push.deliver_due(database) == {"sent": 1}
+    assert [row["id"] for row in (await push.list_devices(None, database))["items"]] == [owner_device]
+    assert (await database.get(PushDevice, retired)).revoked_at is not None
+    deliveries = dict((await database.execute(select(PushDelivery.notification_id, PushDelivery.status))).all())
+    assert deliveries == {before_pause.id: "skipped", other.id: "sent", fresh.id: "sent"}
+    assert muted.push_fanout_at is not None and still_muted.push_fanout_at is not None
+    assert muted.read_at is None and still_muted.read_at is None
+
+
+@pytest.mark.asyncio
 async def test_admin_status_reports_configuration_and_counts_without_tokens(database, sessions, providers):
     await sessions()
     await register(database)
