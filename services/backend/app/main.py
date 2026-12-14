@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.requests import ClientDisconnect
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func, desc, or_, bindparam, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -354,6 +355,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
                         from fastapi.responses import JSONResponse
                         return JSONResponse({"detail": "Request body too large"}, status_code=413)
                     body_parts.append(chunk)
+            except ClientDisconnect:
+                return JSONResponse({"detail": "Client disconnected"}, status_code=400)
             except RuntimeError as exc:
                 # Request bodies that have already been consumed by an earlier middleware
                 # are left untouched.
