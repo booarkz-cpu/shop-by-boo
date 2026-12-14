@@ -5,10 +5,10 @@ name: Android client app
 # Xray server on the runner (scripts/mobile/client-vpn-e2e.sh). The customer and administrator apps are not built here.
 on:
   pull_request:
-    paths: ['apps/vpn-client/android/**', 'scripts/mobile/client-vpn-e2e.sh', 'scripts/mobile/client-ktlint.sh', 'scripts/mobile/build-xray-aar.sh', 'scripts/mobile/xray-artifact.py', 'scripts/ci/gradle-warm.sh', '.github/workflows/android-client.yml']
+    paths: ['apps/vpn-client/android/**', 'scripts/mobile/client-vpn-e2e.sh', 'scripts/mobile/client-ui-e2e.sh', 'scripts/mobile/vpn-e2e-fixture.sh', 'scripts/mobile/client-ktlint.sh', 'scripts/mobile/build-xray-aar.sh', 'scripts/mobile/xray-artifact.py', 'scripts/ci/gradle-warm.sh', '.github/workflows/android-client.yml']
   push:
     branches: [main]
-    paths: ['apps/vpn-client/android/**', 'scripts/mobile/client-vpn-e2e.sh', 'scripts/mobile/client-ktlint.sh', 'scripts/mobile/build-xray-aar.sh', 'scripts/mobile/xray-artifact.py', 'scripts/ci/gradle-warm.sh', '.github/workflows/android-client.yml']
+    paths: ['apps/vpn-client/android/**', 'scripts/mobile/client-vpn-e2e.sh', 'scripts/mobile/client-ui-e2e.sh', 'scripts/mobile/vpn-e2e-fixture.sh', 'scripts/mobile/client-ktlint.sh', 'scripts/mobile/build-xray-aar.sh', 'scripts/mobile/xray-artifact.py', 'scripts/ci/gradle-warm.sh', '.github/workflows/android-client.yml']
   workflow_dispatch:
 
 permissions:
