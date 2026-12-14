@@ -244,3 +244,19 @@ def test_autonomous_audit_checks_its_own_outputs_and_retains_failures():
     assert upload["if"] == "always()"
     assert upload["with"]["path"] == "artifacts/audit/"
     assert upload["with"]["if-no-files-found"] == "error"
+
+
+def test_client_combined_build_preserves_heap_argument_and_all_packages():
+    import shlex
+
+    path = next(p for p in WORKFLOWS if p.name == "android-client.yml")
+    steps = yaml.load(path.read_text(), Loader=yaml.BaseLoader)["jobs"]["client"]["steps"]
+    build, = [s["run"] for s in steps if ":app:assembleDebugAndroidTest" in s.get("run", "")]
+    line, = [line for line in build.replace("\\\n", "").splitlines() if "gradle-warm.sh --exec" in line]
+    args = shlex.split(line)
+    assert args[:5] == ["bash", "scripts/ci/gradle-warm.sh", "--exec", "apps/vpn-client/android", "--"]
+    assert "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" in args[5:]
+    assert "--max-workers=2" in args[5:]
+    assert {":app:testDebugUnitTest", ":app:assembleDebug", ":app:assembleRelease",
+            ":app:assembleDebugAndroidTest"} <= set(args[5:])
+    assert "build-xray-aar.sh --verify-apk" in build
