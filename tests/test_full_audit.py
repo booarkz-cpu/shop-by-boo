@@ -251,3 +251,47 @@ def test_entire_register_has_explicit_decisions_and_verifiable_references():
         for ref in row["declared_evidence"]:
             target = (ROOT / ref.split("::")[0].split("#")[0]).resolve()
             assert target.is_relative_to(ROOT) and target.exists(), (key, ref)
+
+
+@pytest.mark.parametrize("damage", [
+    "commit", "source", "totals", "exit", "path", "command", "missing-check",
+    "checksum", "missing-log", "markdown", "duplicate-key", "scope",
+])
+def test_saved_audit_detects_damage_without_replacing_evidence(tmp_path, monkeypatch, damage):
+    output = fixture_run(tmp_path, monkeypatch)
+    monkeypatch.setattr(audit, "git_value", lambda *args: "a" * 40)
+    assert audit.main([], tmp_path) == 0
+    assert audit.main(["--verify-results"], tmp_path) == 0
+    path = output / "checklist-results.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    check = report["checks"][0]
+    log = output / check["log_path"]
+    if damage == "commit":
+        report["run"]["commit"] = "b" * 40
+    elif damage == "source":
+        report["requirements"][0]["source"]["text"] = "changed"
+    elif damage == "totals":
+        report["requirement_counts"]["PASS"] += 1
+    elif damage == "exit":
+        check["exit_code"] = 1
+    elif damage == "path":
+        check["log_path"] = "../fixture.txt"
+    elif damage == "command":
+        check["command"][1] = "other.py"
+    elif damage == "missing-check":
+        report["checks"].clear()
+    elif damage == "checksum":
+        log.write_bytes(b"edited")
+    elif damage == "missing-log":
+        log.unlink()
+    elif damage == "scope":
+        report["full_product_verification"] = True
+    content = json.dumps(report)
+    if damage == "duplicate-key":
+        content = '{"audit_passed":false,' + content[1:]
+    path.write_text(content, encoding="utf-8")
+    markdown = output / "FULL_AUDIT_REPORT.md"
+    markdown.write_text("changed" if damage == "markdown" else audit.render(report), encoding="utf-8")
+    before = {p: p.read_bytes() for p in output.rglob("*") if p.is_file()}
+    assert audit.main(["--verify-results"], tmp_path) == 1
+    assert before == {p: p.read_bytes() for p in output.rglob("*") if p.is_file()}

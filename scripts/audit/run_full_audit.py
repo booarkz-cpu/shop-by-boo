@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -220,10 +221,41 @@ def render(report: dict) -> str:
     return "\n".join(rows)
 
 
+def verify_results(root: Path, output: Path) -> None:
+    """Check a successful report against this checkout without executing commands from the report."""
+    parser = module(ROOT, "requirements_register")
+    report = parser.load_decisions((output / "checklist-results.json").read_text(encoding="utf-8"))
+    commit = git_value(root, "rev-parse", "HEAD")
+    if not commit or report["run"]["commit"] != commit:
+        raise ValueError("Audit does not match the checked-out commit")
+    if (report["schema_version"] != 1 or report["audit_passed"] is not True
+            or report["checklist_complete"] is not True or report["full_product_verification"] is not False
+            or report["errors"] != [] or report["limitations"] != LIMITATIONS):
+        raise ValueError("Expected a complete, successful consistency audit")
+    rows, readiness = collect(root)
+    counts = Counter(item["declared_status"] for item in rows)
+    totals = {name: counts[name] for name in parser.STATUSES}
+    if (report["requirements"] != rows or report["release_readiness_declarations"] != readiness
+            or report["requirement_counts"] != totals or sum(totals.values()) != len(rows)):
+        raise ValueError("Audit inventory or readiness differs from source")
+    for result, (identity, *args) in zip(report["checks"], CHECKS, strict=True):
+        relative = f"logs/{identity}.txt"
+        if (result["id"] != identity or result["log_path"] != relative or result["status"] != "PASS"
+                or type(result["exit_code"]) is not int or result["exit_code"] != 0
+                or result["reason"] is not None or result["command"][1:] != args):
+            raise ValueError(f"Inconsistent audit result for {identity}")
+        if hashlib.sha256((output / relative).read_bytes()).hexdigest() != result["log_sha256"]:
+            raise ValueError(f"Audit log checksum mismatch for {identity}")
+    if (output / "FULL_AUDIT_REPORT.md").read_text(encoding="utf-8") != render(report):
+        raise ValueError("Markdown audit does not match JSON")
+
+
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-ready", action="store_true")
-    parser.add_argument("--write-acceptance-inventory", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--verify-results", action="store_true", help="Verify saved audit reports and command logs")
+    mode.add_argument("--write-acceptance-inventory", action="store_true",
                         help="Regenerate the Markdown inventory from canonical requirements")
     args = parser.parse_args(argv)
     if args.write_acceptance_inventory:
@@ -234,13 +266,25 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         print(f"Acceptance inventory generated: {len(requirements)} requirements")
         return 0
     output = root / "artifacts/audit"
+    if args.verify_results:
+        if args.require_ready:
+            parser.error("--require-ready requires a fresh audit")
+        try:
+            verify_results(root, output)
+        except (OSError, ValueError, KeyError, TypeError, ImportError, SyntaxError) as exc:
+            print("Audit verification failed:", redact(str(exc)), file=sys.stderr)
+            return 1
+        print("Audit reports and command logs match this checkout")
+        return 0
     output.mkdir(parents=True, exist_ok=True)
     (output / "logs").mkdir(exist_ok=True)
     checks = []
     for identity, script, *options in CHECKS:
         result = run_check(root, [sys.executable, script, *options])
         log_path = "logs/" + identity + ".txt"
-        (output / log_path).write_text(result.pop("output"), encoding="utf-8")
+        log = result.pop("output").encode("utf-8")
+        (output / log_path).write_bytes(log)
+        result["log_sha256"] = hashlib.sha256(log).hexdigest()
         checks.append({"id": identity, **result, "log_path": log_path})
     errors = []
     requirement_counts = None

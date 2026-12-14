@@ -107,6 +107,36 @@ class ProxyBackupSchemeTest {
         }
     }
 
+    @Test fun rejectsAmbiguousProfileIdentityBeforeReplacingAnyProviders() {
+        val profile = Profile.fromText(server.link, "home", 1)
+        val backup = Backup(listOf(profile, profile.copy(id = "office")), Settings(), "home", "0", 2)
+        for (invalid in listOf("home", "   ", 42, JSONObject.NULL)) {
+            val json = backup.toJson()
+            json.getJSONArray("profiles").getJSONObject(1).put("id", invalid)
+            checkRejected(json.toString())
+        }
+    }
+
+    @Test fun rejectsUnreadableEntriesEvenAfterAValidServer() {
+        val profile = Profile.fromText(server.link, "home", 1)
+        val backup = Backup(listOf(profile), Settings(), "home", "0", 2)
+        val config = """{"outbounds":[{"protocol":"trojan","settings":{}}]}"""
+        val broken = listOf(
+            profile.copy(links = listOf(server.link, "unsupported://broken")),
+            profile.copy(links = emptyList(), configs = listOf(config, "{}")),
+            profile.copy(links = emptyList(), configs = listOf("not JSON")),
+            profile.copy(kind = "json", links = emptyList(), json = """{"outbounds":[]}"""),
+            profile.copy(kind = "subscription", url = "https://example.invalid/sub", links = listOf("bad"))
+        )
+        for (row in broken) checkRejected(backup.copy(profiles = listOf(row)).toJson().toString())
+    }
+
+    private fun checkRejected(text: String) {
+        for (input in listOf(text, "corgi://restore/" + Backup.encode(text))) {
+            assertTrue(runCatching { Backup.parse(input) }.exceptionOrNull() is IllegalArgumentException)
+        }
+    }
+
     @Test fun restoreAcceptsLegacyLinksConfigListsAndUnrefreshedSubscriptions() {
         val linkProfile = Profile.fromText(server.link, "links", 1)
         val config = """{"outbounds":[{"protocol":"trojan","settings":{}}]}"""

@@ -39,7 +39,15 @@ data class Backup(val profiles: List<Profile>, val settings: Settings, val activ
             val settings = requireNotNull(json.optJSONObject("settings")) {
                 tr("Повреждены настройки в резервной копии", "Invalid settings in backup", "Пошкоджено налаштування в резервній копії")
             }
-            val profiles = (0 until items.length()).map { profileFromBackup(items.getJSONObject(it)) }
+            val seen = mutableSetOf<String>()
+            val profiles = (0 until items.length()).map { index ->
+                val row = items.getJSONObject(index)
+                val id = row.opt("id")
+                require(id is String && id.isNotBlank() && seen.add(id)) {
+                    tr("Некорректный или повторяющийся ID профиля", "Invalid or duplicate profile ID", "Некоректний або повторний ID профілю")
+                }
+                profileFromBackup(row)
+            }
             return Backup(profiles, Settings.of(settings), json.optString("activeProfile"), json.optString("activeServer", "auto"), json.optLong("created"))
         }
 
@@ -55,6 +63,13 @@ data class Backup(val profiles: List<Profile>, val settings: Settings, val activ
             }
             val profile = Profile.of(row)
             require(profile.kind != "links" || profile.links.isNotEmpty() || profile.configs.isNotEmpty()) { error }
+            // The picker skips unreadable entries. Skipping even one here could move a saved
+            // server index to a different endpoint after restore. Reject the entire copy instead.
+            require(profile.links.all { runCatching { Links.parse(it) }.getOrNull() != null }) { error }
+            require(profile.configs.all { Links.firstProxy(it) != null }) { error }
+            if (profile.kind == "json") {
+                require(row.opt("json") is String && runCatching { ConfigBuilder.fromJson(profile.json, Settings()) }.isSuccess) { error }
+            }
             return profile
         }
 

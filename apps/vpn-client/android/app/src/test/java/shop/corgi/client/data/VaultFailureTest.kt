@@ -361,6 +361,34 @@ class VaultFailureTest {
         assertFalse(recovered.settingsLocked)
     }
 
+    @Test fun rejectedImportsKeepAllSavedBytesAndTheManualServerAfterReopening() {
+        val store = Store(prefs)
+        val active = store.add("trojan://test@example.invalid:443#First\ntrojan://test@example.invalid:444#Second")
+        store.activeServer = "1"
+        store.settings = store.settings.copy(sort = "name")
+        val backup = store.backup()
+        val before = prefs.all
+        val broken = listOf(
+            backup.copy(profiles = listOf(active, active)),
+            backup.copy(profiles = listOf(active.copy(links = listOf("broken") + active.links))),
+            backup.copy(profiles = listOf(active.copy(kind = "json", json = "{}")))
+        )
+        for (invalid in broken) {
+            for (input in listOf(invalid.toJson().toString(), invalid.link())) {
+                assertTrue(runCatching { store.restore(Backup.parse(input)) }.isFailure)
+                assertEquals(before, prefs.all)
+            }
+        }
+        for (input in listOf("", "not a link", "{bad")) {
+            assertTrue(runCatching { store.add(input) }.isFailure)
+            assertEquals(before, prefs.all)
+        }
+        val reopened = Store(prefs)
+        assertEquals(active, reopened.active())
+        assertEquals("1", reopened.activeServer)
+        assertEquals("name", reopened.settings.sort)
+    }
+
     @Test fun restoreSealsBeforeWritingAndKeepsBytesWhenSealFails() {
         val store = Store(prefs)
         store.profiles = listOf(Profile("a", "Home", "subscription", url = "https://sub.example/secret-token"))
