@@ -3585,13 +3585,16 @@
     "note": "Маршруты проверяют право роли; без права — 403."
   },
   "REQ-QA-0023": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
-      "scripts/audit/requirements_register.py",
-      "scripts/audit/check_payment_provider_registry.py"
+      "scripts/audit/run_full_audit.py",
+      ".github/workflows/autonomous-audit.yml",
+      "tests/test_full_audit.py",
+      "docs/AUTONOMOUS_AUDIT.md",
+      "tests/test_full_audit.py::test_green_consistency_keeps_unfinished_products_and_strict_release_gate"
     ],
     "platforms": "all products",
-    "note": "В scripts/audit/ — проверка реестра требований и реестра провайдеров; остальные проверки — в scripts/check-*.py и CI."
+    "note": "В scripts/audit/ работает единая точка запуска. На проверочном слиянии 8368d949 для #676 выполнены 12 команд, включая сверку всех 657 требований, архитектуры, карты и матриц. Полный перечень отдельных скриптов учитывается в REQ-QA-0024."
   },
   "REQ-QA-0021": {
     "status": "PASS",
@@ -3605,26 +3608,28 @@
     "note": "Реестр сопоставляет сохранённые изображения с продуктами и сценариями, сверяет размеры и SHA-256, перечисляет побайтные дубликаты и ограничения. Самостоятельные требования к визуальным сценариям и метаданным каждой съёмки оцениваются отдельно."
   },
   "REQ-QA-0025": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "scripts/audit/run_full_audit.py",
       ".github/workflows/autonomous-audit.yml",
       "tests/test_full_audit.py",
-      "docs/AUTONOMOUS_AUDIT.md"
+      "docs/AUTONOMOUS_AUDIT.md",
+      "tests/test_workflows_parse.py::test_autonomous_audit_checks_its_own_outputs_and_retains_failures"
     ],
     "platforms": "all products",
-    "note": "Добавлен autonomous-audit.yml для PR, main, ручного и ежедневного запуска с read-only permissions и сохранением результатов при сбое. Область пока ограничена согласованностью исходников и документов; сборки, платежи, устройства и VPS проверяются отдельно."
+    "note": "Workflow autonomous-audit.yml с правами чтения выполнил аудит, проверил ссылки мобильного выпуска и выгрузил результат. Подтверждены запуск PR № 49330420599 и запуск main на 923e5ab. Ошибки команд не маскируются. Охват продуктовых сценариев отслеживается отдельно."
   },
   "REQ-QA-0026": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "scripts/audit/run_full_audit.py",
       ".github/workflows/autonomous-audit.yml",
       "tests/test_full_audit.py",
-      "docs/AUTONOMOUS_AUDIT.md"
+      "docs/AUTONOMOUS_AUDIT.md",
+      "tests/test_full_audit.py::test_saved_audit_detects_damage_without_replacing_evidence"
     ],
     "platforms": "all products",
-    "note": "Во время аудита формируются checklist-results.json, FULL_AUDIT_REPORT.md и отфильтрованные логи. Содержат все требования и настоящие результаты семи команд; полные продуктовые доказательства, скриншоты и все внешние связи ещё не собраны."
+    "note": "В архиве 16777396869 из запуска 49330420599 сверены SHA-256, 657 исходных записей, статусы и 12 журналов. Markdown совпал с отчётом из JSON. Повторная проверка --verify-results выявляет подмену коммита, данных и журналов. При сбое диагностика сохраняется."
   },
   "REQ-GOV-0001": {
     "status": "PASS",
@@ -5041,7 +5046,7 @@
     "platforms": "documentation, Android, CI/CD"
   },
   "REQ-QA-0061": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "platforms": [
       "Android client"
     ],
@@ -5053,7 +5058,7 @@
       "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/data/VaultTest.kt",
       "docs/ru/new/ANDROID_CLIENT_APP.md"
     ],
-    "note": "Восстановление копии v1 из JSON или ссылки проверяет версию, список профилей и настройки до записи. Явно пустой список допустим. JVM-регрессия охватывает повреждённые поля, тест Android проверяет сохранность зашифрованных данных и выбора сервера при повторном открытии хранилища. Добавлена регрессия прямого импорта ссылки и JSON для Android Keystore. Проверка на JVM воспроизводит потерю обновлённого профиля при позднем сетевом отказе и проверяет сохранность последнего списка и выбора сервера, учёт повторных попыток и отсутствие записи после удаления провайдера. Общее требование остаётся частично проверенным."
+    "note": "Неудачный импорт и восстановление не заменяют сохранённые профили. Две воспроизведённые ошибки исправлены. JVM проверяет ссылки, JSON, список серверов, повторяющиеся ID, ошибку шифрования и поздний ответ. После отказа сверены все значения хранилища и ручной выбор при повторном открытии. Реальный сетевой доступ к импортированным узлам не проверяется. Регрессия в VaultFailureTest — rejectedImportsKeepAllSavedBytesAndTheManualServerAfterReopening."
   },
   "REQ-QA-0034": {
     "status": "PASS",

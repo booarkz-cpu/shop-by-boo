@@ -258,7 +258,14 @@ def render(items: list[dict], status: dict) -> str:
             if record.get('platforms'):
                 out.append(f"- Платформы: {record['platforms']}.")
             if item['files']:
-                found = [f'`{name}` — ' + (f'есть (`{find(name)}`)' if find(name) else 'нет') for name in item['files']]
+                found = []
+                for name in item['files']:
+                    path = find(name)
+                    if name in {'artifacts/audit/checklist-results.json', 'artifacts/audit/FULL_AUDIT_REPORT.md'}:
+                        detail = 'формируется при запуске аудита'
+                    else:
+                        detail = f'есть (`{path}`)' if path else 'нет'
+                    found.append(f'`{name}` — {detail}')
                 out.append('- Названные файлы: ' + '; '.join(found) + '.')
             if record.get('evidence'):
                 out.append('- Доказательство: ' + '; '.join(f'`{path}`' for path in record['evidence']) + '.')

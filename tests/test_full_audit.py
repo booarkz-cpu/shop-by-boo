@@ -121,7 +121,10 @@ def test_runtime_report_creation_does_not_make_committed_source_metadata_stale(t
     monkeypatch.setattr(register, "ROOT", tmp_path)
     item, _ = sample()
     item.update({"prefix": "QA", "files": ["artifacts/audit/FULL_AUDIT_REPORT.md"]})
+    item["files"].extend(["artifacts/audit/checklist-results.json", "artifacts/audit/unknown.json"])
     before = register.render([item], {})
+    assert before.count("формируется при запуске аудита") == 2
+    assert "`artifacts/audit/unknown.json` — нет" in before
     artifact = tmp_path / "artifacts/audit/FULL_AUDIT_REPORT.md"
     artifact.parent.mkdir(parents=True)
     artifact.write_text("A real generated audit output.", encoding="utf-8")

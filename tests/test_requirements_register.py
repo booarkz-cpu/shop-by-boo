@@ -232,6 +232,9 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert {'tests/test_account_merge.py', 'tests/test_account_sync.py', 'tests/test_push.py',
             'apps/lucy-admin/web/e2e/cabinet-design.spec.ts'} <= set(status['REQ-SHOP-0012']['evidence'])
     for identity, test in {
+        'REQ-QA-0023': 'tests/test_full_audit.py::test_green_consistency_keeps_unfinished_products_and_strict_release_gate',
+        'REQ-QA-0025': 'tests/test_workflows_parse.py::test_autonomous_audit_checks_its_own_outputs_and_retains_failures',
+        'REQ-QA-0026': 'tests/test_full_audit.py::test_saved_audit_detects_damage_without_replacing_evidence',
         'REQ-PERF-0005': 'tests/test_admin_coverage_finance.py::test_external_costs_are_separate_from_variable_provider_fees',
         'REQ-ARCH-0020': 'tests/test_architecture_docs.py::test_every_decision_record_has_the_required_parts',
         'REQ-ARCH-0005': 'tests/test_architecture_docs.py::test_domain_contracts_cover_every_context_route_and_table',
@@ -241,7 +244,11 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     }.items():
         assert status[identity]['status'] == 'PASS'
         assert identity in journal and test in status[identity]['evidence']
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 289
+    vault = 'apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt'
+    assert status['REQ-QA-0061']['status'] == 'PASS' and 'REQ-QA-0061' in journal
+    assert vault in status['REQ-QA-0061']['evidence']
+    assert 'fun rejectedImportsKeepAllSavedBytesAndTheManualServerAfterReopening(' in (ROOT / vault).read_text()
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 293
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():
