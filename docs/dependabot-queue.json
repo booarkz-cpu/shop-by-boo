@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-14T17:18:22.063Z",
-  "active": null,
+  "updatedAt": "2026-12-14T18:31:30.600Z",
+  "active": {
+    "number": 668,
+    "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-311f0bba9e",
+    "sha": "84a1396deaaf9bc75ace68178080da3848084356",
+    "title": "Bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
+    "ecosystem": "npm_and_yarn",
+    "security": false,
+    "createdAt": "2026-12-14T03:26:29Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 564,
@@ -158,19 +170,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 668,
-      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-311f0bba9e",
-      "sha": "84a1396deaaf9bc75ace68178080da3848084356",
-      "title": "Bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
-      "ecosystem": "npm_and_yarn",
-      "security": false,
-      "createdAt": "2026-12-14T03:26:29Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 669,
@@ -1152,6 +1151,12 @@
       "number": 667,
       "sha": "8e3751c79dab2e4389a6e693e6bbaf76370c6aa1",
       "status": "manual-transfer"
+    },
+    {
+      "at": "2026-12-14T18:31:30.600Z",
+      "action": "reopen-requested",
+      "number": 668,
+      "reason": "promoted"
     }
   ]
 }
