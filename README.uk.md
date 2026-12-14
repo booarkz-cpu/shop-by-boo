@@ -2,9 +2,9 @@
 
 [Русский](README.md) · [English](README.en.md) · **Українська**
 
-**[Кандидат на випуск v29.5.0](docs/ru/RELEASE_V29_5_0.md)** Після об’єднання облікових записів можна вибрати основну адресу й від’єднати окремий спосіб входу. Lucy Admin показує щомісячні витрати на зовнішні сервіси. Схема баз даних залишається без змін.
+**[Кандидат на випуск v29.6.0](docs/ru/RELEASE_V29_6_0.md)** Плитка автоматичного вибору оновлює адресу після зміни вузла. Lucy Admin показує вибраний хост. Клієнт Android відхиляє пошкоджену копію до заміни профілів.
 
-**[Проміжний випуск v29.4.0](docs/ru/RELEASE_V29_4_0.md)** У кабінеті можна керувати push-сповіщеннями на всіх пристроях, повернутися до квитанції та перевірити надання доступу до VPN без повторної оплати. Якщо ціна змінилася, кошик запитує підтвердження. Підтверджено 283 із 657 вимог. Міграція магазину — `0096_account_push_preferences`.
+**[Проміжний випуск v29.5.0](docs/ru/RELEASE_V29_5_0.md)** Після об’єднання облікових записів можна вибрати основну адресу й від’єднати окремий спосіб входу. Lucy Admin показує щомісячні витрати на зовнішні сервіси. Схема баз даних залишається без змін.
 
 Магазин VPN-підписок на базі Remnawave. Клієнти купують доступ у Telegram, на сайті чи в застосунку. Власник керує магазином через Lucy Admin.
 
@@ -12,7 +12,7 @@
 
 | Завдання | Випуск |
 | --- | --- |
-| Установити магазин на сервер | [Дистрибутив v29.4.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.4.0) |
+| Установити магазин на сервер | [Дистрибутив v29.5.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.5.0) |
 | Придбати підписку у VPN Shop або керувати магазином через Lucy Admin | [Мобільні застосунки 3.9.5](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.5-3950-client-v1.10.5-1105) |
 | Під’єднатися на Android за наявним посиланням на підписку | [Коргі Люсі: клієнт 1.10.5](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/client-v1.10.5) |
 
@@ -78,8 +78,8 @@ done
 Виконайте команду на VPS від імені root. Інсталятор налаштує Docker Compose, запитає домени й облікові дані та покаже адресу й дані для першого входу.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.4.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v29.4.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.5.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.5.0 bash /root/shop-install.sh
 ```
 
 Перевірте API, панель адміністратора, Mini App і кабінет покупця.
@@ -118,7 +118,7 @@ bundle=shop-TIMESTAMP-RANDOM.vpb
 Після перевірки з’явиться ім’я архіву з позначкою `OK`, а в останньому рядку — повний шлях до копії в домашньому каталозі Termux. Якщо команда завершилася помилкою, збережіть оригінали на VPS, перевірте ім’я файлу й повторіть копіювання. Зберігайте пароль окремо. Запишіть тег і повний ідентифікатор коміту встановленої версії або SHA-256 інсталяційного архіву. Потім на VPS запустіть оновлення до вибраного опублікованого тегу.
 
 ```bash
-cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.4.0 bash scripts/update-from-github.sh
+cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.5.0 bash scripts/update-from-github.sh
 ```
 
 **Для відновлення** підготуйте окремий сервер тієї ж версії з порожніми томами. Звірте SHA-256, розшифруйте копію й перевірте файли за маніфестом. Відновіть оточення, базу магазину, базу Support Pro за її наявності та завантажені файли. Перед перемиканням трафіку перевірте підписки, вкладення, вхід адміністратора й `doctor.sh`. [Перевірити й розшифрувати копію](docs/wiki/uk/Backup.md#перевірити-копію-перед-відновленням) · [Команди відновлення російською](docs/ru/BACKUP_CURRENT.md) · [Оновлення та відкат](docs/wiki/uk/Updates.md).
@@ -151,14 +151,14 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.4.0 bash scripts/update-from-github
 
 ## Версії та документація
 
-| Продукт | Опублікований v29.4.0 | Вихідний код main |
+| Продукт | Опублікований v29.5.0 | Вихідний код main |
 | --- | --- | --- |
 | Магазин і Lucy Admin · Android та iOS | 3.9.5 | 3.9.5 |
 | VPN-клієнт · Android | 1.10.5 | 1.10.5 |
 | Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
 | Support Pro · Alembic | `0009` | `0009` |
 
-Версія runtime/API — `21.5.1`. У дистрибутиві v29.1.0 ревізія бази магазину — `0094_store_subscriptions`. У випуску v29.4.0 ревізія бази магазину — `0096_account_push_preferences`. Для завантаження доступні магазин і Lucy Admin 3.9.5 (3950) та клієнт 1.10.5 (1105). Їхні маніфести автооновлення вказують на тег `mobile-v3.9.5-3950-client-v1.10.5-1105`. [Маніфест випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.4.0/remnawave_vpn_shop_v29_4_0_full_release_manifest.json) · [Історія змін](CHANGELOG.md) · [Попередня редакція README](https://github.com/booarkz-cpu/shop-by-boo/blob/eae61adde18d593d455ce754a44c11bb409d86f7/README.uk.md).
+Версія runtime/API — `21.5.1`. У дистрибутиві v29.1.0 ревізія бази магазину — `0094_store_subscriptions`. У випуску v29.5.0 ревізія бази магазину — `0096_account_push_preferences`. Для завантаження доступні магазин і Lucy Admin 3.9.5 (3950) та клієнт 1.10.5 (1105). Їхні маніфести автооновлення вказують на тег `mobile-v3.9.5-3950-client-v1.10.5-1105`. [Маніфест випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.5.0/remnawave_vpn_shop_v29_5_0_full_release_manifest.json) · [Історія змін](CHANGELOG.md) · [Попередня редакція README](https://github.com/booarkz-cpu/shop-by-boo/blob/923e5ab4eb7c57bfb4ee5dd9b1169df6246874c9/README.uk.md).
 
 | Завдання | Матеріали |
 | --- | --- |

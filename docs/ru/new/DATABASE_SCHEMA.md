@@ -1,4 +1,4 @@
-# Схема базы данных — v29.5.0
+# Схема базы данных — v29.6.0
 
 Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций: `0096_account_push_preferences`. Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.
 

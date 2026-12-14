@@ -227,3 +227,36 @@ def test_android_vpn_jobs_cover_their_runner_and_shared_fixture(workflow, entryp
             source = f"scripts/mobile/{script}"
             assert any(fnmatchcase(source, pattern) for pattern in patterns), (event, source)
             assert (path.parents[2] / source).is_file()
+
+
+def test_autonomous_audit_checks_its_own_outputs_and_retains_failures():
+    path = next(p for p in WORKFLOWS if p.name == "autonomous-audit.yml")
+    workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+    assert workflow["on"]["push"]["branches"] == ["main"]
+    assert workflow["on"]["schedule"] and "workflow_dispatch" in workflow["on"]
+    steps = workflow["jobs"]["audit"]["steps"]
+    commands = [step.get("run") for step in steps]
+    run = commands.index("python scripts/audit/run_full_audit.py")
+    verify = commands.index("python scripts/audit/run_full_audit.py --verify-results")
+    upload, = [s for s in steps if s.get("uses", "").startswith("actions/upload-artifact@")]
+    assert run < verify < steps.index(upload)
+    assert all("continue-on-error" not in steps[i] and "if" not in steps[i] for i in [run, verify])
+    assert upload["if"] == "always()"
+    assert upload["with"]["path"] == "artifacts/audit/"
+    assert upload["with"]["if-no-files-found"] == "error"
+
+
+def test_client_combined_build_preserves_heap_argument_and_all_packages():
+    import shlex
+
+    path = next(p for p in WORKFLOWS if p.name == "android-client.yml")
+    steps = yaml.load(path.read_text(), Loader=yaml.BaseLoader)["jobs"]["client"]["steps"]
+    build, = [s["run"] for s in steps if ":app:assembleDebugAndroidTest" in s.get("run", "")]
+    line, = [line for line in build.replace("\\\n", "").splitlines() if "gradle-warm.sh --exec" in line]
+    args = shlex.split(line)
+    assert args[:5] == ["bash", "scripts/ci/gradle-warm.sh", "--exec", "apps/vpn-client/android", "--"]
+    assert "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" in args[5:]
+    assert "--max-workers=2" in args[5:]
+    assert {":app:testDebugUnitTest", ":app:assembleDebug", ":app:assembleRelease",
+            ":app:assembleDebugAndroidTest"} <= set(args[5:])
+    assert "build-xray-aar.sh --verify-apk" in build

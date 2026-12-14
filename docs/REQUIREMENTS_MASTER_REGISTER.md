@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **289** — 44.0%.
+- Подтверждено (`PASS`): **293** — 44.6%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 289 | Проверено, доказательство указано |
-| `PARTIAL` | 308 | Сделано частично, остаток описан |
+| `PASS` | 293 | Проверено, доказательство указано |
+| `PARTIAL` | 304 | Сделано частично, остаток описан |
 | `FAIL` | 0 | Проверка не пройдена |
 | `NOT_IMPLEMENTED` | 12 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
@@ -45,7 +45,7 @@
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 0 |
 | CI/CD и выпуски | 15 | 12 | 3 | 0 | 0 | 0 | 0 | 0 |
 | Документация | 38 | 31 | 7 | 0 | 0 | 0 | 0 | 0 |
-| Аудит, тесты, скриншоты | 69 | 31 | 30 | 0 | 0 | 8 | 0 | 0 |
+| Аудит, тесты, скриншоты | 69 | 35 | 26 | 0 | 0 | 8 | 0 | 0 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 | 0 | 0 | 0 |
 | Архитектура | 20 | 15 | 5 | 0 | 0 | 0 | 0 | 0 |
 | Производительность и стоимость | 7 | 2 | 5 | 0 | 0 | 0 | 0 | 0 |
@@ -4839,12 +4839,12 @@
 
 > Приложение; модуль; маршрут; версия; дата; сценарий; ожидаемый/фактический результат; путь к скриншоту; статус.
 
-### REQ-QA-0023 — `PARTIAL`
+### REQ-QA-0023 — `PASS`
 
 - Источник: Часть I → Audit Automation → Directory (строка 881). Продукт: Все три.
 - Платформы: all products.
-- Доказательство: `scripts/audit/requirements_register.py`; `scripts/audit/check_payment_provider_registry.py`.
-- Примечание: В scripts/audit/ — проверка реестра требований и реестра провайдеров; остальные проверки — в scripts/check-*.py и CI.
+- Доказательство: `scripts/audit/run_full_audit.py`; `.github/workflows/autonomous-audit.yml`; `tests/test_full_audit.py`; `docs/AUTONOMOUS_AUDIT.md`; `tests/test_full_audit.py::test_green_consistency_keeps_unfinished_products_and_strict_release_gate`.
+- Примечание: В scripts/audit/ работает единая точка запуска. На проверочном слиянии 8368d949 для #676 выполнены 12 команд, включая сверку всех 657 требований, архитектуры, карты и матриц. Полный перечень отдельных скриптов учитывается в REQ-QA-0024.
 
 > scripts/audit/
 
@@ -4858,23 +4858,23 @@
 
 > run_full_audit.py; check_requirements.py; check_documentation.py; check_doc_links.py; check_screenshots.py; check_admin_parity.py; check_products_separation.py; check_api_contracts.py; check_runtime_placeholders.py; check_secrets.py; check_dependencies.py; check_licenses.py; check_docker.py; check_installation.py; check_mobile_builds.py; check_release_artifacts.py; check_tests.py; check_masque_support.py; check_vpn_protocols.py; check_node_provisioning.py; check_balanced_development.py; check_payments.py; check_remnawave.py; check_android_client.py; check_ios_client.py; generate_project_map.py; generate_audit_report.py; generate_checklist.py; check_auto_selection.py; check_node_maintenance.py; check_backup_restore.py; check_server_security.py; check_protocol_repair.py; check_status_page.py; check_mobile_ui.py; check_repository_monorepo.py; check_migration_integrity.py.
 
-### REQ-QA-0025 — `PARTIAL`
+### REQ-QA-0025 — `PASS`
 
 - Источник: Часть I → Audit Automation → Workflow (строка 889). Продукт: Все три.
 - Платформы: all products.
 - Названные файлы: `.github/workflows/autonomous-audit.yml` — есть (`.github/workflows/autonomous-audit.yml`).
-- Доказательство: `scripts/audit/run_full_audit.py`; `.github/workflows/autonomous-audit.yml`; `tests/test_full_audit.py`; `docs/AUTONOMOUS_AUDIT.md`.
-- Примечание: Добавлен autonomous-audit.yml для PR, main, ручного и ежедневного запуска с read-only permissions и сохранением результатов при сбое. Область пока ограничена согласованностью исходников и документов; сборки, платежи, устройства и VPS проверяются отдельно.
+- Доказательство: `scripts/audit/run_full_audit.py`; `.github/workflows/autonomous-audit.yml`; `tests/test_full_audit.py`; `docs/AUTONOMOUS_AUDIT.md`; `tests/test_workflows_parse.py::test_autonomous_audit_checks_its_own_outputs_and_retains_failures`.
+- Примечание: Workflow autonomous-audit.yml с правами чтения выполнил аудит, проверил ссылки мобильного выпуска и выгрузил результат. Подтверждены запуск PR № 49330420599 и запуск main на 923e5ab. Ошибки команд не маскируются. Охват продуктовых сценариев отслеживается отдельно.
 
 > .github/workflows/autonomous-audit.yml
 
-### REQ-QA-0026 — `PARTIAL`
+### REQ-QA-0026 — `PASS`
 
 - Источник: Часть I → Audit Automation → Artifacts (строка 893). Продукт: Все три.
 - Платформы: all products.
-- Названные файлы: `artifacts/audit/FULL_AUDIT_REPORT.md` — нет; `artifacts/audit/checklist-results.json` — нет.
-- Доказательство: `scripts/audit/run_full_audit.py`; `.github/workflows/autonomous-audit.yml`; `tests/test_full_audit.py`; `docs/AUTONOMOUS_AUDIT.md`.
-- Примечание: Во время аудита формируются checklist-results.json, FULL_AUDIT_REPORT.md и отфильтрованные логи. Содержат все требования и настоящие результаты семи команд; полные продуктовые доказательства, скриншоты и все внешние связи ещё не собраны.
+- Названные файлы: `artifacts/audit/FULL_AUDIT_REPORT.md` — формируется при запуске аудита; `artifacts/audit/checklist-results.json` — формируется при запуске аудита.
+- Доказательство: `scripts/audit/run_full_audit.py`; `.github/workflows/autonomous-audit.yml`; `tests/test_full_audit.py`; `docs/AUTONOMOUS_AUDIT.md`; `tests/test_full_audit.py::test_saved_audit_detects_damage_without_replacing_evidence`.
+- Примечание: В архиве 16777396869 из запуска 49330420599 сверены SHA-256, 657 исходных записей, статусы и 12 журналов. Markdown совпал с отчётом из JSON. Повторная проверка --verify-results выявляет подмену коммита, данных и журналов. При сбое диагностика сохраняется.
 
 > artifacts/audit/checklist-results.json; artifacts/audit/FULL_AUDIT_REPORT.md.
 
@@ -5163,12 +5163,12 @@
 
 > - Недоступность одной ноды не ломает остальные.
 
-### REQ-QA-0061 — `PARTIAL`
+### REQ-QA-0061 — `PASS`
 
 - Источник: Часть IV → 34. Полная стратегия тестирования → 34.2. Обязательные проверки регрессии (строка 2393). Продукт: Все три.
 - Платформы: ['Android client'].
 - Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Backup.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ProxyBackupSchemeTest.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt`; `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/data/VaultTest.kt`; `docs/ru/new/ANDROID_CLIENT_APP.md`.
-- Примечание: Восстановление копии v1 из JSON или ссылки проверяет версию, список профилей и настройки до записи. Явно пустой список допустим. JVM-регрессия охватывает повреждённые поля, тест Android проверяет сохранность зашифрованных данных и выбора сервера при повторном открытии хранилища. Добавлена регрессия прямого импорта ссылки и JSON для Android Keystore. Проверка на JVM воспроизводит потерю обновлённого профиля при позднем сетевом отказе и проверяет сохранность последнего списка и выбора сервера, учёт повторных попыток и отсутствие записи после удаления провайдера. Общее требование остаётся частично проверенным.
+- Примечание: Неудачный импорт и восстановление не заменяют сохранённые профили. Две воспроизведённые ошибки исправлены. JVM проверяет ссылки, JSON, список серверов, повторяющиеся ID, ошибку шифрования и поздний ответ. После отказа сверены все значения хранилища и ручной выбор при повторном открытии. Реальный сетевой доступ к импортированным узлам не проверяется. Регрессия в VaultFailureTest — rejectedImportsKeepAllSavedBytesAndTheManualServerAfterReopening.
 
 > - Неудачный импорт не повреждает действующий профиль.
 

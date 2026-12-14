@@ -89,6 +89,7 @@ def test_missing_status_record_is_not_silently_treated_as_pass(tmp_path):
     (576, "v29.2.0", "v29.3.0"),
     (656, "v29.3.0", "v29.4.0"),
     (605, "v29.4.0", "v29.5.0"),
+    (594, "v29.5.0", "v29.6.0"),
 ])
 def test_owner_approval_is_bound_to_one_distribution_transition_and_tree(tmp_path, monkeypatch, issue, previous, candidate):
     from scripts.audit import check_release_readiness as policy

@@ -295,6 +295,13 @@ test('marking a notification preserves keyboard focus and the selected language'
     writes++;
     return route.fulfill({json: {ok: true}});
   });
+  // Keep the independent push setting pending while the inbox announces success.
+  let finishPreference!: () => void;
+  const preference = new Promise<void>(resolve => { finishPreference = resolve; });
+  await page.route('**/api/me/push/preferences', async route => {
+    await preference;
+    await route.fulfill({json: {enabled: true}});
+  });
   await signIn(page);
   await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: /Уведомления/}).click();
   const article = page.getByRole('article', {name: 'Fixture notification'});
@@ -309,7 +316,16 @@ test('marking a notification preserves keyboard focus and the selected language'
   await expect(article).toBeFocused();
   await expect(article).not.toHaveClass(/unread/);
   await expect(article.getByRole('button')).toHaveCount(0);
-  await expect(page.locator('.workspace-section [role="status"]')).toHaveText('Notification marked as read.');
+  const loading = page.getByRole('status').filter({hasText: 'Loading push setting…'});
+  try {
+    await expect(loading).toBeVisible();
+    const receipt = page.locator('.workspace-section').getByRole('status').filter({hasText: /^Notification marked as read\.$/});
+    await expect(receipt).toBeVisible();
+  } finally {
+    finishPreference();
+  }
+  await expect(loading).toHaveCount(0);
+  await expect(article).toBeFocused();
   await expect(article.getByText('Keep this message')).toBeVisible();
   expect(writes).toBe(1);
   expect(reads).toBe(initialReads);

@@ -44,8 +44,10 @@ class VaultTest {
         val damagedServers = backup.toJson().apply {
             getJSONArray("profiles").getJSONObject(0).put("links", org.json.JSONObject())
         }.toString()
+        val unreadable = backup.copy(profiles = listOf(profile.copy(links = profile.links + "broken"))).toJson().toString()
+        val duplicate = backup.copy(profiles = listOf(profile, profile.copy(name = "Duplicate"))).toJson().toString()
         val before = prefs.all.toMap()
-        for (damaged in listOf(missingProfiles, damagedServers)) {
+        for (damaged in listOf(missingProfiles, damagedServers, unreadable, duplicate)) {
             for (input in listOf(damaged, "corgi://restore/" + Backup.encode(damaged))) {
                 val error = runCatching { store.restore(Backup.parse(input)) }.exceptionOrNull()
                 assertTrue(error is IllegalArgumentException)

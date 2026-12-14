@@ -34,6 +34,8 @@ jobs:
           python-version: "3.15"
       - name: Check source and documentation conditions
         run: python scripts/audit/run_full_audit.py
+      - name: Cross-check reports and logs against this checkout
+        run: python scripts/audit/run_full_audit.py --verify-results
       - name: Verify published mobile download links
         env:
           GITHUB_TOKEN: ${{ github.token }}

@@ -61,10 +61,10 @@ jobs:
         run: |
           set -euo pipefail
           df -h
-          # --stacktrace: packageRelease has failed here with an empty
-          # IncrementalSplitterRunnable message. The trace names the cause
-          # (disk, heap, signing) instead of hiding it.
+          # Zipflinger reads the native engine into the Gradle heap during packaging.
+          # Limit concurrent work and give this combined build more room than the local default.
           bash scripts/ci/gradle-warm.sh --exec apps/vpn-client/android -- \
+            "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" --max-workers=2 \
             :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest --no-daemon --stacktrace
           bash scripts/mobile/build-xray-aar.sh --verify-apk \
             apps/vpn-client/android/app/build/outputs/apk/debug/app-debug.apk \

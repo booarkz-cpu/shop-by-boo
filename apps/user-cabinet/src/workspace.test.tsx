@@ -767,7 +767,7 @@ it("returns focus to the password or refresh after a saved login change is rejec
   confirmation.focus();
   fireEvent.click(confirmation);
   const error = await inventory.findByText("Текущий пароль неверен.");
-  expect(document.activeElement).to.equal(password);
+  await waitFor(() => expect(document.activeElement === password).to.be.true);
   expect(password.value).to.equal("");
   expect(password.getAttribute("aria-invalid")).to.equal("true");
   expect(password.getAttribute("aria-describedby")?.split(" ")).to.include(error.id);
@@ -776,7 +776,7 @@ it("returns focus to the password or refresh after a saved login change is rejec
   confirmation.focus();
   fireEvent.click(confirmation);
   const refresh = await inventory.findByRole("button", {name:"Обновить данные"});
-  expect(document.activeElement).to.equal(refresh);
+  await waitFor(() => expect(document.activeElement === refresh).to.be.true);
   fireEvent.click(refresh);
   const updated = await screen.findByRole("heading", {name:"Способы входа"});
   await waitFor(() => expect(document.activeElement === updated).to.be.true);
