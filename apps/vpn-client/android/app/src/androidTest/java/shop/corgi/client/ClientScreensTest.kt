@@ -179,6 +179,35 @@ class ClientScreensTest {
         shot("apps")  // N13: README
     }
 
+    @Test fun settingsArtworkFollowsTheChosenLanguage() {
+        val store = Store(context)
+        val saved = store.settings
+        val previous = Locale.getDefault()
+        try {
+            for ((lang, tab, heading) in listOf(
+                Triple("ru", "Настройки", "Всё под вашим контролем"),
+                Triple("uk", "Налаштування", "Усе під вашим контролем"),
+                Triple("en", "Settings", "Everything under your control"),
+            )) {
+                store.settings = saved.copy(lang = lang)
+                launch()
+                compose.onNodeWithText(tab).tap()
+                exists(heading)
+                val style = if (lang == "ru") "full" else "local"
+                assertEquals(1, compose.onAllNodesWithTag("banner-$style-client-settings", useUnmergedTree = true)
+                    .fetchSemanticsNodes().size)
+                shot("settings-$lang")
+                scenario?.close()
+                scenario = null
+            }
+        } finally {
+            scenario?.close()
+            scenario = null
+            store.settings = saved
+            Locale.setDefault(previous)
+        }
+    }
+
     @Test fun everySettingsPageOpensAndSaves() {
         launch()
         compose.onNodeWithText("Settings").tap()
