@@ -8,7 +8,7 @@
 
 REQ-CLIENT-0021 остаётся в статусе `PARTIAL`. После отмены запоздалый результат запроса разрешения не должен запускать VPN. Запуск и остановка ядра выполняются последовательно. Если за время подключения изменились профиль или выбранный сервер, клиент прерывает запуск. Поздний результат автоматического переключения не должен менять ручной выбор.
 
-Добавлены [проверки отмены](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/ConnectionRequestsTest.kt), [быстрых нажатий](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt) и [выбора сервера](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt). Для полной приёмки нужны повторные циклы со сменой профиля во время подключения и отзывом разрешения на устройстве.
+Добавлены [проверки отмены](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/ConnectionRequestsTest.kt), [быстрых нажатий](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt) и [выбора сервера](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt). [Тест на Android](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ConnectionRaceTest.kt) подаёт запоздалые ответы разрешения при отмене, смене профиля и сервера. [Системный сценарий](../scripts/mobile/client-vpn-e2e.sh) останавливает VPN во время проверки, подключает другой профиль и контролирует состояние и трафик после истечения срока первой проверки. Для полной приёмки остаются системный диалог VPN и отзыв разрешения на устройстве.
 
 ## 2026-12-14 · обновление подписок Android
 
