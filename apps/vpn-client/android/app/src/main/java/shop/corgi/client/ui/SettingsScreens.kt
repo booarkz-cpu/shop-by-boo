@@ -1,13 +1,10 @@
 package shop.corgi.client.ui
 
 import android.app.Activity
-import android.app.StatusBarManager
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Icon as AndroidIcon
 import android.os.Build
 import android.provider.Settings as AndroidSettings
 import androidx.compose.foundation.border
@@ -70,6 +67,8 @@ import shop.corgi.client.core.tr
 import shop.corgi.client.data.Store
 import shop.corgi.client.engine.Xray
 import shop.corgi.client.vpn.QuickTile
+import shop.corgi.client.vpn.QuickTileAdd
+import shop.corgi.client.vpn.QuickTileAddOutcome
 import shop.corgi.client.vpn.UpdateJob
 import kotlin.concurrent.thread
 
@@ -291,14 +290,21 @@ private fun AppearancePage(s: Settings, save: (Settings) -> Unit) {
 private fun ConnectionPage(s: Settings, save: (Settings) -> Unit) {
     val context = LocalContext.current
     val tileName = androidx.compose.ui.res.stringResource(R.string.app_short)
+    var tilePending by remember { mutableStateOf(false) }
+    var tileResult by remember { mutableStateOf<Int?>(null) }
+    var manualTileHelp by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Section(tr("Плитка в шторке", "Quick settings tile", "Плитка в шторці")) {
             NavRow(Icons.Filled.Bolt, tr("Добавить плитку в шторку", "Add the tile to quick settings", "Додати плитку в шторку"),
+                value = if (tilePending) "…" else "",
                 hint = tr("Подключение и отключение без открытия приложения", "Connect and disconnect without opening the app", "Підключення без відкриття застосунку")) {
-                if (Build.VERSION.SDK_INT >= 33) context.getSystemService(StatusBarManager::class.java)?.requestAddTileService(
-                    ComponentName(context, QuickTile::class.java), tileName, AndroidIcon.createWithResource(context, R.drawable.corgi_logo),
-                    context.mainExecutor) { }
-                else context.startActivity(Intent(AndroidSettings.ACTION_SETTINGS))
+                if (Build.VERSION.SDK_INT >= 33 && !tilePending) {
+                    tilePending = true
+                    QuickTileAdd.request(context, tileName) { result ->
+                        tilePending = false
+                        tileResult = result
+                    }
+                } else if (Build.VERSION.SDK_INT < 33) manualTileHelp = true
             }
         }
         Section(tr("Автоподключение", "Auto connect", "Автопідключення")) {
@@ -351,6 +357,62 @@ private fun ConnectionPage(s: Settings, save: (Settings) -> Unit) {
             ToggleRow("IPv6", tr("Адреса IPv6 через туннель", "IPv6 through the tunnel", "Адреси IPv6 через тунель"), s.ipv6) { save(s.copy(ipv6 = it)) }
         }
     }
+    tileResult?.let { result ->
+        val outcome = QuickTileAdd.outcome(result)
+        val (title, message) = when (outcome) {
+            QuickTileAddOutcome.ADDED -> tr("Плитка добавлена", "Tile added", "Плитку додано") to
+                tr("Корги VPN теперь доступен в быстрых настройках.", "Corgi VPN is now available in Quick Settings.", "Коргі VPN тепер доступний у швидких налаштуваннях.")
+            QuickTileAddOutcome.ALREADY_ADDED -> tr("Плитка уже в шторке", "Tile is already in Quick Settings", "Плитка вже у шторці") to
+                tr("Можно открыть быстрые настройки и пользоваться ею.", "Open Quick Settings to use it.", "Відкрийте швидкі налаштування, щоб користуватися нею.")
+            QuickTileAddOutcome.NOT_ADDED -> tr("Плитка не добавлена", "Tile was not added", "Плитку не додано") to
+                tr("Android сообщила, что плитка не добавлена. Повторите запрос или добавьте её вручную.", "Android reported that the tile was not added. Try again or add it manually.", "Android повідомила, що плитку не додано. Повторіть запит або додайте її вручну.")
+            QuickTileAddOutcome.REQUEST_IN_PROGRESS -> tr("Запрос уже выполняется", "Request already in progress", "Запит уже виконується") to
+                tr("Завершите открытый системный запрос, затем повторите попытку.", "Finish the open system request, then try again.", "Завершіть відкритий системний запит, потім повторіть спробу.")
+            QuickTileAddOutcome.NOT_IN_FOREGROUND -> tr("Приложение не на переднем плане", "App is not in the foreground", "Застосунок не на передньому плані") to
+                tr("Вернитесь в Корги Люси и повторите добавление: Android ограничивает этот запрос фоновым приложениям.", "Return to Corgi Lusi and try again: Android does not allow this request from background apps.", "Поверніться до Коргі Люсі та повторіть додавання: Android не дозволяє цей запит фоновим застосункам.")
+            QuickTileAddOutcome.UNAVAILABLE -> tr("Служба шторки недоступна", "Quick Settings is unavailable", "Служба шторки недоступна") to
+                tr("Системная служба Quick Settings не ответила. Перезапустите устройство или добавьте плитку вручную.", "The Quick Settings system service did not respond. Restart the device or add the tile manually.", "Системна служба швидких налаштувань не відповіла. Перезапустіть пристрій або додайте плитку вручну.")
+            QuickTileAddOutcome.ERROR -> tr("Не удалось добавить плитку", "Could not add the tile", "Не вдалося додати плитку") to
+                tr("Android не смогла выполнить запрос. Проверьте компонент плитки, повторите попытку или добавьте её вручную.", "Android could not complete the request. Check the tile component, try again or add it manually.", "Android не змогла виконати запит. Перевірте компонент плитки, повторіть спробу або додайте її вручну.")
+        }
+        AlertDialog(
+            onDismissRequest = { tileResult = null },
+            modifier = Modifier.testTag("quick-tile-${outcome.name.lowercase()}"),
+            title = { Text(title) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(message)
+                    Text(tr("Код ответа Android", "Android result", "Код відповіді Android") + ": $result",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = { TextButton(onClick = { tileResult = null }) { Text("OK") } },
+            dismissButton = if (outcome == QuickTileAddOutcome.ADDED || outcome == QuickTileAddOutcome.ALREADY_ADDED) null else ({
+                TextButton(onClick = { tileResult = null; manualTileHelp = true }) {
+                    Text(tr("Вручную", "Add manually", "Вручну"))
+                }
+            }),
+        )
+    }
+    if (manualTileHelp) AlertDialog(
+        onDismissRequest = { manualTileHelp = false },
+        modifier = Modifier.testTag("quick-tile-manual"),
+        title = { Text(tr("Добавление вручную", "Add the tile manually", "Додавання вручну")) },
+        text = {
+            Text(tr("1. Проведите вниз по экрану дважды.\n2. Нажмите карандаш или «Изменить».\n3. Найдите «$tileName» и перетащите плитку в активную область.",
+                "1. Swipe down twice.\n2. Tap the pencil or Edit.\n3. Find $tileName and drag its tile into the active area.",
+                "1. Проведіть униз по екрану двічі.\n2. Натисніть олівець або «Редагувати».\n3. Знайдіть «$tileName» і перетягніть плитку в активну область."))
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                manualTileHelp = false
+                runCatching { context.startActivity(Intent("android.settings.QUICK_SETTINGS_SETTINGS")) }
+                    .recoverCatching { context.startActivity(Intent(AndroidSettings.ACTION_SETTINGS)) }
+                    .onFailure { tileResult = QuickTileAdd.ERROR }
+            }) { Text(tr("Открыть шторку", "Open Quick Settings", "Відкрити шторку")) }
+        },
+        dismissButton = { TextButton(onClick = { manualTileHelp = false }) { Text(tr("Отмена", "Cancel", "Скасувати")) } },
+    )
 }
 
 @Composable
