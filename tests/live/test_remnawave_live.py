@@ -335,3 +335,59 @@ async def test_renewal_block_and_reactivation_on_the_real_panel(panel):
     assert str((await panel.get_user(uid))["status"]).upper() == "DISABLED"
     await panel.enable_user(uid)  # a later purchase re-enables
     assert str((await panel.get_user(uid))["status"]).upper() == "ACTIVE"
+
+
+@pytest.mark.asyncio
+async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch):
+    """Use only the disposable panel's test hosts, with separate shop state and template."""
+    from uuid import uuid4
+
+    from app import rw_autoselect as auto
+
+    stamp = uuid4().hex[:12]
+    monkeypatch.setattr(auto, "TEMPLATE_NAME", f"ci-pool-{stamp}")
+    saved = {}
+
+    async def load(db):
+        return {**auto.DEFAULT, **saved}
+
+    async def save(db, config):
+        saved.update(config)
+
+    monkeypatch.setattr(auto, "_config", load)
+    monkeypatch.setattr(auto, "_store", save)
+    profile = (await panel._request("GET", "/api/config-profiles"))["configProfiles"][0]
+    inbound = {"configProfileUuid": profile["uuid"], "configProfileInboundUuid": profile["inbounds"][0]["uuid"]}
+    created = []
+    try:
+        for index in (1, 2):
+            body = {"remark": f"ci-{stamp}-{index}", "address": f"host{index}.example.test",
+                    "inbound": inbound, "port": 443 if index == 1 else 8443}
+            if index == 1:
+                body.update(sni="old.example.test", path="/previous")
+            host = await panel._request("POST", "/api/hosts", json=body)
+            created.append(host["uuid"])
+        db = _Db()
+        name = f"pool-{stamp}"
+        await auto.apply_pool(db, auto.PoolIn(name=name, hosts=created), "ci")
+        tile_id = saved["tile_uuid"]
+
+        async def read_tile():
+            hosts = await panel._request("GET", "/api/hosts")
+            return next(h for h in hosts if h["uuid"] == tile_id)
+
+        original = await read_tile()
+        assert original["address"] == "host1.example.test" and original["sni"] == "old.example.test"
+        await auto.apply_pool(db, auto.PoolIn(name=name, hosts=[created[1]]), "ci")
+        updated = await read_tile()
+        assert saved["tile_uuid"] == tile_id and updated["address"] == "host2.example.test"
+        assert updated["port"] == 8443 and updated["inbound"] == inbound
+        assert updated["sni"] is None and updated["path"] is None
+        assert updated["xrayJsonTemplateUuid"] == original["xrayJsonTemplateUuid"] == saved["template_uuid"]
+    finally:
+        if saved.get("tile_uuid"):
+            await panel._request("DELETE", f"/api/hosts/{saved['tile_uuid']}")
+        if saved.get("template_uuid"):
+            await panel._request("DELETE", f"/api/subscription-templates/{saved['template_uuid']}")
+        for uuid in created:
+            await panel._request("DELETE", f"/api/hosts/{uuid}")

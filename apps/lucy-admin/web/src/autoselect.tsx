@@ -10,6 +10,7 @@ type View = {
   name: string;
   algorithm: string;
   hide_nodes: boolean;
+  tile_host?: string | null;
   applied_at: string | null;
   checked_at: string;
   algorithms: Record<string, string>;
@@ -90,6 +91,7 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
   );
   if (!view) return <p className="muted card">Загрузка…</p>;
   const s = view.stats;
+  const target = view.hosts.find((h) => h.uuid === view.tile_host);
   const selectable = view.hosts.filter((h) => !h.disabled);
   const toggle = (uuid: string) => setPicked((p) => (p.includes(uuid) ? p.filter((u) => u !== uuid) : [...p, uuid]));
 
@@ -105,6 +107,15 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
           <li><StatusBadge tone={view.enabled && view.tile.visible ? "ok" : "idle"}>{view.enabled && view.tile.visible ? "Плитка включена" : "Плитки нет"}</StatusBadge> {view.applied_at ? `Применено ${when(view.applied_at)}.` : "Пул ещё не включали."} Данные панели на {when(view.checked_at)}.</li>
           <li data-stat="subscription"><strong>Видны в подписке: {s.in_subscription}/{s.hosts_total}</strong> — включённые хосты, которые клиент видит в списке.</li>
           <li data-stat="pool"><strong>В пуле: {s.pool_served}/{s.pool_total}</strong> — на связи {s.pool_online}, не на связи {s.pool_offline}{s.pool_unknown ? `, нет данных ${s.pool_unknown}` : ""}; вне пула {s.excluded}.</li>
+          {view.enabled && view.hide_nodes && view.tile.visible && (
+            <li data-stat="tile-host">
+              <strong>Узел для форматов без балансировщика</strong>{" "}
+              {target ? target.name || target.address : "не определён"}.{" "}
+              {!target || target.disabled || target.online === false
+                ? <StatusBadge tone="warn">Проверьте узлы и обновите пул</StatusBadge>
+                : target.online === null && <StatusBadge tone="warn">Нет данных о связи с панелью</StatusBadge>}
+            </li>
+          )}
           {s.missing.length > 0 && <li><StatusBadge tone="warn">Удалены в панели: {s.missing.length}</StatusBadge> Нажмите «Обновить пул», чтобы убрать их из пула.</li>}
           {view.json_at_base === false && <li><StatusBadge tone="warn">Формат Xray JSON не основной</StatusBadge> В настройках подписки панели выключено «JSON по основной ссылке»: плитку увидят только приложения, которые сами запрашивают Xray JSON.</li>}
         </ul>
@@ -123,7 +134,7 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
         <label className="checkbox"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} /> Скрыть узлы пула из списка приложения</label>
         <p className="muted">
           {hide
-            ? "Клиент увидит только плитку. Настоящий выбор узла есть лишь в формате Xray JSON. В Clash, Mihomo, sing-box и Base64 балансировщика нет: там плитка ведёт на первый узел пула."
+            ? "Клиент увидит только плитку. Настоящий выбор узла есть лишь в формате Xray JSON. В Clash, Mihomo, Stash, sing-box и Base64 балансировщика нет. При сохранении или обновлении пула плитка получает адрес первого узла на связи с панелью. Если таких узлов нет, возможен выбор узла без данных о связи. Чтобы получить новый адрес, обновите подписку."
             : "Клиент увидит плитку и обычные узлы. В Clash, Mihomo, sing-box и Base64 плитка не показывается: в этих форматах нет балансировщика, клиент выбирает узел сам."}
           {" "}После выключения скрытия узлы возвращаются, когда клиент обновит подписку.
         </p>

@@ -4,6 +4,7 @@ The panel here is an in-memory stand-in that keeps hosts and templates the way t
 check the resulting state of the panel, not the text of the code. The real panel needs a VPS (O1 in BACKLOG.md).
 """
 import copy
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -170,6 +171,7 @@ async def test_separate_tile_next_to_the_nodes(env):
     # Figures come from the panel: three hosts in the pool, the Czech node is off-line.
     stats = view["stats"]
     assert (stats["pool_total"], stats["pool_online"], stats["pool_offline"], stats["in_subscription"], stats["hosts_total"]) == (3, 2, 1, 3, 3)
+    assert view["tile_host"] is None
     assert view["tile"] == {"exists": True, "name": "⚡ Автовыбор", "visible": True, "formats_excluded": auto.NON_JSON_TYPES}
     de = next(h for h in view["hosts"] if h["uuid"] == DE)
     assert de == {"uuid": DE, "name": "Германия №1", "address": "de1.example.com", "country": "DE", "in_pool": True, "hidden": False,
@@ -237,6 +239,7 @@ async def test_a_failure_while_hiding_is_remembered_so_the_nodes_can_be_brought_
         await auto.put_pool(pool(hide_nodes=True), db, ADMIN)
     # The German node was hidden before the panel failed: the shop knows it and «убрать плитку» restores it.
     assert stored["hidden_by_us"] == [DE] and panel.hosts[DE]["isHidden"] is True
+    assert db.rows[-1].action == "rw.autoselect.partial"
     panel.fail_on = None
     await auto.delete_pool(db, ADMIN)
     assert panel.listed() == sorted(["Германия №1", "Нидерланды №2", "Чехия №1"])
@@ -268,6 +271,7 @@ async def test_removing_the_tile_restores_the_list_and_leaves_nothing_behind(env
     view = await auto.delete_pool(db, ADMIN)
     assert (panel.hosts, panel.templates) == before
     assert view["enabled"] is False and view["tile"]["exists"] is False
+    assert view["tile_host"] is None and not stored["tile_host"]
     assert stored["tile_uuid"] == "" and stored["template_uuid"] == "" and stored["hidden_by_us"] == []
     assert stored["hosts"] == [DE, CZ, NL]  # the choice is kept for the next «включить»
     await auto.delete_pool(db, ADMIN)  # a second click is harmless
@@ -374,3 +378,82 @@ def test_the_ready_made_balancer_fragment_is_a_whole_xray_balancer():
     assert fragment["observatory"]["subjectSelector"] == balancer["selector"]
     assert fragment["observatory"]["probeUrl"].startswith("https://")
     assert fragment["routing"]["rules"][-1]["balancerTag"] == balancer["tag"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("algorithm", auto.ALGORITHMS)
+async def test_hidden_tile_tracks_online_host_on_refresh_without_reordering_xray(env, algorithm):
+    panel, stored, db = env
+    panel.hosts[DE].update(path="/old", host="old.example.test", fingerprint="chrome", alpn="h2")
+    panel.hosts[NL].update(port=8443, inbound={"configProfileUuid": uid(61), "configProfileInboundUuid": uid(51)})
+    await auto.put_pool(pool(algorithm=algorithm, hide_nodes=True), db, ADMIN)
+    tile_uuid = panel.tile()["uuid"]
+    panel.nodes[0]["isConnected"] = False
+    refreshed = await auto.refresh_pool(db, ADMIN)
+    assert refreshed["tile_host"] == NL
+    tile = panel.tile()
+    assert tile["uuid"] == tile_uuid and tile["address"] == "nl2.example.com"
+    assert tile["port"] == 8443 and tile["inbound"] == panel.hosts[NL]["inbound"]
+    assert tile["sni"] == "nl2.example.com"
+    assert all(tile.get(key) is None for key in ("host", "path", "fingerprint", "alpn"))
+    assert tile["excludeFromSubscriptionTypes"] == []
+    assert stored["hosts"] == [DE, CZ, NL]
+    assert panel.pool_template()["remnawave"]["injectHosts"][0]["selector"]["values"] == stored["hosts"]
+    event = json.loads(db.rows[-1].details)
+    assert event["tile_host"] == NL and event["previous_tile_host"] == DE
+    assert "example.com" not in db.rows[-1].details
+    panel.nodes[0]["isConnected"] = True
+    await auto.refresh_pool(db, ADMIN)
+    assert panel.tile()["address"] == "de1.example.com" and panel.tile()["path"] == "/old"
+
+
+@pytest.mark.asyncio
+async def test_replacing_or_deleting_the_first_host_rebinds_the_same_tile(env):
+    panel, stored, db = env
+    await auto.put_pool(pool(hide_nodes=True), db, ADMIN)
+    original = panel.tile()["uuid"]
+    await auto.put_pool(pool(hide_nodes=True, hosts=[NL, DE]), db, ADMIN)
+    assert panel.tile()["address"] == "nl2.example.com"
+    del panel.hosts[NL]
+    panel.hosts[DE]["address"] = "new.example.test"
+    await auto.refresh_pool(db, ADMIN)
+    assert panel.tile()["uuid"] == original and panel.tile()["address"] == "new.example.test"
+    assert stored["hosts"] == [DE]
+
+
+@pytest.mark.asyncio
+async def test_all_offline_cannot_overwrite_a_working_hidden_pool(env):
+    panel, stored, db = env
+    await auto.put_pool(pool(hide_nodes=True), db, ADMIN)
+    previous = copy.deepcopy(stored)
+    panel.nodes[0]["isConnected"] = False
+    panel.nodes[2]["isDisabled"] = True
+    panel.calls.clear()
+    with pytest.raises(HTTPException) as error:
+        await auto.refresh_pool(db, ADMIN)
+    assert error.value.status_code == 409
+    assert all(method == "GET" for method, _, _ in panel.calls)
+    assert stored == previous and len(db.rows) == 1
+
+
+@pytest.mark.asyncio
+async def test_unknown_node_is_not_preferred_to_a_connected_one_or_reported_online(env):
+    panel, stored, db = env
+    panel.hosts[DE]["nodes"] = [uid(999)]
+    await auto.put_pool(pool(hide_nodes=True), db, ADMIN)
+    assert panel.tile()["address"] == "nl2.example.com"
+    view = await auto.put_pool(pool(hide_nodes=True, hosts=[CZ, DE]), db, ADMIN)
+    assert panel.tile()["address"] == "de1.example.com"
+    assert view["stats"]["pool_unknown"] == 1 and view["stats"]["pool_online"] == 0
+    assert json.loads(db.rows[-1].details)["tile_host_status"] == "unknown"
+
+
+@pytest.mark.asyncio
+async def test_unusable_inbound_is_rejected_before_writing_a_template(env):
+    panel, stored, db = env
+    panel.hosts[DE]["inbound"]["configProfileInboundUuid"] = None
+    with pytest.raises(HTTPException) as error:
+        await auto.put_pool(pool(hosts=[DE], hide_nodes=True), db, ADMIN)
+    assert error.value.status_code == 409
+    assert all(method == "GET" for method, _, _ in panel.calls)
+    assert not stored
