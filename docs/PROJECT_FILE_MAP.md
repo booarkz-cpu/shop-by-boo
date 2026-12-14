@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2933**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2934**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1578,6 +1578,7 @@
 | [docs/tasks/closed/555.json](../docs/tasks/closed/555.json) | Документация |
 | [docs/tasks/closed/558.json](../docs/tasks/closed/558.json) | Документация |
 | [docs/tasks/closed/599.json](../docs/tasks/closed/599.json) | Документация |
+| [docs/tasks/closed/600.json](../docs/tasks/closed/600.json) | Документация |
 | [docs/tasks/closed/602.json](../docs/tasks/closed/602.json) | Документация |
 | [docs/tasks/closed/603.json](../docs/tasks/closed/603.json) | Документация |
 | [docs/tasks/closed/664.json](../docs/tasks/closed/664.json) | Документация |
