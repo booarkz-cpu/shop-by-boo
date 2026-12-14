@@ -181,7 +181,13 @@ async def auth_exchange(payload:ExchangeIn,request:shop.Request,response: shop.R
     from .account_merge import canonical_user
     user=await canonical_user(db,user)
     row.used_at=shop.datetime.utcnow(); await db.commit()
-    token=await shop.create_user_session(db,user,request); await shop.audit(db,"auth.user.login",f"user:{user.id}",None,{"method":"yandex","ip":shop._client_ip(request)}); await db.commit(); response.set_cookie("rw_user",token,httponly=True,secure=shop.settings.cookie_secure,samesite=shop.settings.cookie_samesite,max_age=3600); shop._set_auth_cookies(response,token)
+    # A shared one-use code carries no provider. Do not attribute VK and other exchanges to Yandex.
+    token = await shop.create_user_session(db, user, request)
+    await shop.audit(db, "auth.user.login", f"user:{user.id}", None, {"method": "code_exchange", "ip": shop._client_ip(request)})
+    await db.commit()
+    response.set_cookie("rw_user", token, httponly=True, secure=shop.settings.cookie_secure,
+                        samesite=shop.settings.cookie_samesite, max_age=3600)
+    shop._set_auth_cookies(response, token)
     return {"id":user.id,"telegram_id":user.telegram_id,"yandex_id":user.yandex_id,"username":user.username,"referral_code":user.referral_code,"auto_renew_enabled":user.auto_renew_enabled}
 
 

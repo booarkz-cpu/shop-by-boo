@@ -354,6 +354,89 @@ async def test_yandex_callback_resolves_retained_identity_after_primary_unlink(d
     assert original.yandex_id is None
 
 
+# ---------------------------------------------------------------- VK
+
+@pytest_asyncio.fixture(params=["sqlite", "postgres"])
+async def vk_db(request, monkeypatch):
+    from test_subscription_commerce import commerce_engine
+
+    monkeypatch.setattr(settings, "mobile_require_proof", False)
+    async with commerce_engine(request.param) as engine, AsyncSession(engine, expire_on_commit=False) as session:
+        if engine.dialect.name == "sqlite":
+            # SQLite has no transaction advisory locks. The PostgreSQL variant uses the real function.
+            connection = await session.connection()
+            raw = await connection.get_raw_connection()
+            await raw.driver_connection.create_function("pg_advisory_xact_lock", 1, lambda key: None)
+        yield session
+
+
+@pytest.mark.asyncio
+async def test_vk_callback_resolves_retained_identity_after_primary_unlink(vk_db, monkeypatch):
+    import httpx
+
+    from app import cabinet_api
+    from app.customer_api import unlink_primary_vk
+    from app.models import AuditLog
+
+    db = vk_db
+    owner = User(
+        vk_id="42", email="owner@example.test", email_verified_at=datetime.utcnow(),
+        email_password_hash=hash_password("current-password"),
+    )
+    source = User()
+    db.add_all([owner, source])
+    await db.flush()
+    source.merged_into_user_id = owner.id
+    db.add(AccountMergeAlias(
+        source_user_id=source.id, target_user_id=owner.id, referral_code="SAVED-VK", vk_id="43",
+    ))
+    await db.commit()
+    owner_id = owner.id
+    monkeypatch.setattr(settings, "vk_client_id", "test-client")
+    monkeypatch.setattr(settings, "vk_client_secret", "test-secret")
+    monkeypatch.setattr(settings, "vk_redirect_uri", "https://api.corgi.test/api/auth/vk/callback")
+
+    async def sign_in(identity, email="owner@example.test"):
+        def reply(outgoing):
+            assert outgoing.url.host == "oauth.vk.com"
+            assert outgoing.url.path == "/access_token"
+            assert outgoing.url.params["code"] == "test-code"
+            return httpx.Response(200, json={"user_id": identity, "email": email})
+
+        monkeypatch.setattr(shop, "_pinned_public_http_client", lambda timeout: httpx.AsyncClient(
+            transport=httpx.MockTransport(reply), timeout=timeout,
+        ))
+        start = await cabinet_api.vk_login(request("/api/auth/vk", method="GET"))
+        state = urllib.parse.parse_qs(urllib.parse.urlparse(start.headers["location"]).query)["state"][0]
+        callback = request("/api/auth/vk/callback", method="GET", cookie=f"vk_oauth_state={state}".encode())
+        result = await cabinet_api.vk_callback("test-code", state, callback, db)
+        code = urllib.parse.parse_qs(urllib.parse.urlparse(result.headers["location"]).query)["code"][0]
+        return await auth_api.auth_exchange(auth_api.ExchangeIn(code=code), request("/api/auth/exchange"), Response(), db)
+
+    assert (await sign_in(42))["id"] == owner_id
+    token = await auth_api.create_user_session(db, owner, request())
+    unlink = request("/api/me/security/login-methods/vk/unlink", token=token)
+    revision = (await security_center(unlink, db))["login_methods"]["vk"]["unlink_revision"]
+    payload = PrimaryLoginUnlinkIn(revision=revision, password="current-password")
+    assert await unlink_primary_vk(payload, unlink, db) == {"ok": True}
+
+    assert (await sign_in(43))["id"] == owner_id
+    with pytest.raises(HTTPException) as conflict:
+        await sign_in(42)
+    assert conflict.value.status_code == 409
+    detached = await sign_in(42, None)
+    assert detached["id"] != owner_id
+    assert (await sign_in(42, None))["id"] == detached["id"]
+    original = await auth_api.user_from_token(unlink, db)
+    assert original.id == owner_id and original.email == "owner@example.test"
+    assert original.vk_id is None
+    assert (await db.get(User, detached["id"])).vk_id == "42"
+    events = (await db.execute(select(AuditLog.details).where(AuditLog.action == "auth.user.login"))).scalars()
+    methods = [json.loads(details)["method"] for details in events]
+    assert methods.count("vk") == methods.count("code_exchange") == 4
+    assert "yandex" not in methods
+
+
 # ---------------------------------------------------------------- admin
 
 @pytest.fixture

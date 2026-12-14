@@ -1715,8 +1715,8 @@
 ### REQ-SHOP-0013 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.1. Жизненный цикл пользователя (строка 2198). Продукт: Магазин.
-- Доказательство: `services/backend/app/account_merge.py`; `tests/test_account_merge.py`; `tests/test_audit_v2009_runtime.py`; `tests/test_behaviour_auth.py`; `services/backend/app/customer_api.py`; `apps/user-cabinet/src/workspace.tsx`; `apps/user-cabinet/src/workspace.test.tsx`.
-- Примечание: Кабинет и Mini App позволяют отключить основную привязку VK, Яндекса или Telegram и отдельно выбрать сохранённую после объединения привязку любого из четырёх типов. Нужны подтверждённая основная почта и текущий пароль. Основную почту можно заменить подтверждённым сохранённым адресом с тем же паролем. Проверка полного цикла привязки и повторного входа через внешних провайдеров остаётся открытой.
+- Доказательство: `services/backend/app/account_merge.py`; `tests/test_account_merge.py`; `tests/test_audit_v2009_runtime.py`; `tests/test_behaviour_auth.py`; `services/backend/app/customer_api.py`; `apps/user-cabinet/src/workspace.tsx`; `apps/user-cabinet/src/workspace.test.tsx`; `services/backend/app/auth_api.py`; `services/backend/app/cabinet_api.py`.
+- Примечание: Кабинет и Mini App позволяют отключить основную привязку VK, Яндекса или Telegram и отдельно выбрать сохранённую после объединения привязку любого из четырёх типов. Нужны подтверждённая основная почта и текущий пароль. Основную почту можно заменить подтверждённым сохранённым адресом с тем же паролем. Для VK и Яндекса есть сценарии повторного входа с тестовыми ответами провайдеров. Проверка полного цикла привязки и повторного входа через внешних провайдеров остаётся открытой.
 
 > - Поддерживать безопасную привязку/отвязку email, VK, Yandex и Telegram identity.
 
