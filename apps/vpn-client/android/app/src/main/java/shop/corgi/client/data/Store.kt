@@ -171,7 +171,7 @@ class Store private constructor(
     var activeProfile: String
         get() = prefs.getString("active_profile", "").orEmpty()
         set(value) {
-            prefs.edit().putString("active_profile", value).putBoolean("choose_server", false).apply()
+            synchronized(prefs) { setSelection(value, if (value == activeProfile) activeServer else "auto", false) }
         }
 
     /** v1.6.0 (N10): the active server was removed — nothing is connected until the user picks another one. */
@@ -180,10 +180,41 @@ class Store private constructor(
     var activeServer: String
         get() = prefs.getString("active_server", "auto").orEmpty()
         set(value) {
-            prefs.edit().putString("active_server", value).putBoolean("choose_server", false).apply()
+            synchronized(prefs) { setSelection(activeProfile, value, false) }
         }
 
-    fun active(): Profile? = profiles.firstOrNull { it.id == activeProfile } ?: profiles.firstOrNull()
+    internal data class ConnectionSelection(val profile: Profile?, val server: String, val mustChoose: Boolean)
+
+    internal fun connectionSelection(): ConnectionSelection = synchronized(prefs) {
+        val saved = profiles
+        val id = activeProfile
+        ConnectionSelection(saved.firstOrNull { it.id == id } ?: saved.firstOrNull(), activeServer, mustChoose)
+    }
+
+    fun active(): Profile? = connectionSelection().profile
+
+    /** Never apply a row index from a picker whose subscription changed behind it. */
+    internal fun select(profile: Profile, server: String): Boolean = synchronized(prefs) {
+        val current = profiles.firstOrNull { it.id == profile.id } ?: return@synchronized false
+        if (current.kind != profile.kind || current.configs != profile.configs ||
+            current.links != profile.links || current.json != profile.json) return@synchronized false
+        if (server != "auto") {
+            val index = server.toIntOrNull() ?: return@synchronized false
+            if (index !in current.configs.ifEmpty { current.links }.indices) return@synchronized false
+        }
+        setSelection(current.id, server, false)
+        true
+    }
+
+    internal fun selectIfCurrent(expected: ConnectionSelection, server: String): Boolean = synchronized(prefs) {
+        val profile = expected.profile ?: return@synchronized false
+        connectionSelection() == expected && select(profile, server)
+    }
+
+    private fun setSelection(id: String, server: String, choose: Boolean) {
+        prefs.edit().putString("active_profile", id).putString("active_server", server)
+            .putBoolean("choose_server", choose).apply()
+    }
 
     fun add(text: String): Profile {
         val debuggable = app?.let { (it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 } == true
@@ -195,8 +226,7 @@ class Store private constructor(
             val saved = readableProfiles()
             profiles = saved + profile
             if (saved.isEmpty() || activeProfile.isBlank()) {
-                activeProfile = profile.id
-                activeServer = "auto"
+                setSelection(profile.id, "auto", false)
             }
         }
         return profile
@@ -214,9 +244,7 @@ class Store private constructor(
             val remaining = saved.filterNot { it.id in ids }
             profiles = remaining
             if (wasActive) {
-                activeProfile = remaining.firstOrNull()?.id.orEmpty()
-                activeServer = "auto"
-                if (remaining.isNotEmpty()) prefs.edit().putBoolean("choose_server", true).apply()
+                setSelection(remaining.firstOrNull()?.id.orEmpty(), "auto", remaining.isNotEmpty())
             }
             wasActive
         }
@@ -351,6 +379,7 @@ class Store private constructor(
             .putString("settings", settingsBytes)
             .putString("active_profile", activeId)
             .putString("active_server", backup.activeServer.ifBlank { "auto" })
+            .putBoolean("choose_server", false)
             .apply()
         profilesLocked = false
         settingsLocked = false
@@ -466,12 +495,14 @@ class Store private constructor(
 
     /** The config the tunnel would start with now, without Geek Mode (for «Взять текущий»). */
     fun generatedConfig(): String? {
-        val profile = active() ?: return null
+        val selection = connectionSelection()
+        val profile = selection.profile ?: return null
+        if (selection.mustChoose) return null
         val s = settings
         return when {
             profile.kind == "json" -> shop.corgi.client.core.ConfigBuilder.fromJson(profile.json, s, geoReady())
-            profile.configs.isNotEmpty() -> shop.corgi.client.core.ConfigBuilder.fromJson(profile.configFor(activeServer)!!, s, geoReady())
-            else -> shop.corgi.client.core.ConfigBuilder.build(profile.servers(), activeServer, s, geoReady())
+            profile.configs.isNotEmpty() -> shop.corgi.client.core.ConfigBuilder.fromJson(profile.configFor(selection.server)!!, s, geoReady())
+            else -> shop.corgi.client.core.ConfigBuilder.build(profile.servers(), selection.server, s, geoReady())
         }
     }
 

@@ -4722,9 +4722,18 @@
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ConfigGate.kt",
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ConfigGateTest.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/VpnViewModel.kt",
-      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt"
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/HomeScreen.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/ClientApp.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/engine/Xray.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ConnectionRequests.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/ConnectionRequestsTest.kt"
     ],
-    "note": "Кнопка недоступна, пока меняется конфигурация; модель экрана покрыта тестами. Отдельного теста на серию быстрых нажатий нет.",
+    "note": "Повторное нажатие учитывает текущее состояние VPN. Отмена делает устаревшие ответы Android и ядра недействительными. Запуск и остановка ядра выполняются последовательно. Профиль и сервер читаются вместе, смена сервера проверяет актуальность списка. Нужна проверка быстрых переключений с системным запросом разрешения, сменой профиля и отзывом разрешения на устройстве.",
     "platforms": "Android client"
   },
   "REQ-CLIENT-0022": {

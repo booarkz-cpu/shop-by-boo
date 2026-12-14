@@ -24,6 +24,7 @@ import kotlin.concurrent.thread
 
 class MainActivity : ComponentActivity() {
     private companion object {
+        const val PERMISSION_TICKET = "shop.corgi.client.permission_ticket"
         const val HANDLED = "shop.corgi.client.handled"
         const val TILE_PREFERENCES = "android.service.quicksettings.action.QS_TILE_PREFERENCES"
     }
@@ -31,12 +32,27 @@ class MainActivity : ComponentActivity() {
     /** Text waiting in «Добавить» (shared, scanned, a link or corgi://import) — confirmed by the user. */
     val incoming = androidx.compose.runtime.mutableStateOf<String?>(null)
 
-    private val permission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (VpnService.prepare(this) == null) ClientVpnService.start(this)
+    private var permissionTicket = 0L
+    private val permission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val ticket = permissionTicket
+        permissionTicket = 0L
+        val granted = result.resultCode == RESULT_OK && runCatching { VpnService.prepare(this) == null }.getOrDefault(false)
+        ClientVpnService.finishPermission(this, ticket, granted)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putLong(PERMISSION_TICKET, permissionTicket)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) ClientVpnService.finishPermission(this, permissionTicket, false)
+        super.onDestroy()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        permissionTicket = savedInstanceState?.getLong(PERMISSION_TICKET) ?: 0L
         val store = Store(this)
         I18n.apply(store.settings.lang)
         UpdateJob.schedule(this)
@@ -180,7 +196,19 @@ class MainActivity : ComponentActivity() {
     fun connect() {
         if (Store(this).settings.tunnelMode == "proxy") { ClientVpnService.start(this); return }
         val ask = VpnService.prepare(this)
-        if (ask != null) permission.launch(ask) else ClientVpnService.start(this)
+        if (ask == null) {
+            ClientVpnService.start(this)
+            return
+        }
+        // Never attach a second request to a result still in flight on this launcher.
+        if (permissionTicket != 0L) return
+        permissionTicket = ClientVpnService.beginPermission(this)
+        try {
+            permission.launch(ask)
+        } catch (_: Exception) {
+            ClientVpnService.finishPermission(this, permissionTicket, false)
+            permissionTicket = 0L
+        }
     }
 
     /** A link or text shared to the app, a vless:// … link opened from the browser, or corgiclient://import?url=… */

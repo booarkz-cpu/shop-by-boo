@@ -267,10 +267,10 @@ private fun ServerPicker(store: Store, profile: Profile, refresh: () -> Unit, op
         if (open) {
             Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (servers.size > 1) ServerRow("⚡", tr("Автовыбор", "Auto select", "Автовибір"), listOf(tr("самый быстрый", "fastest", "найшвидший")), null,
-                    s.pingDisplay, auto) { store.activeProfile = profile.id; store.activeServer = ConfigBuilder.AUTO; open = false; refresh() }
+                    s.pingDisplay, auto) { store.select(profile, ConfigBuilder.AUTO); open = false; refresh() }
                 servers.forEachIndexed { i, server ->
                     ServerRow(flagOf(server.name), server.name.removePrefix(flagOf(server.name)).trim(), server.labels, pings[Ping.key(server)], s.pingDisplay,
-                        store.activeServer == i.toString()) { store.activeProfile = profile.id; store.activeServer = i.toString(); open = false; refresh() }
+                        store.activeServer == i.toString()) { store.select(profile, i.toString()); open = false; refresh() }
                 }
                 TextButton(onClick = openServers, Modifier.align(Alignment.End)) { Text(tr("Все провайдеры и пинг", "All providers and ping", "Усі провайдери й пінг")) }
             }
@@ -480,7 +480,7 @@ private fun ServersScreen(store: Store, refresh: () -> Unit, add: () -> Unit) {
             if (profile.kind == "json") {
                 item(key = profile.id + "-json") {
                     ServerCard("📄", profile.title, listOf("Xray JSON"), null, s.pingDisplay, store.activeProfile == profile.id) {
-                        store.activeProfile = profile.id; refresh()
+                        store.select(profile, ConfigBuilder.AUTO); refresh()
                     }
                 }
                 continue
@@ -489,14 +489,14 @@ private fun ServersScreen(store: Store, refresh: () -> Unit, add: () -> Unit) {
             if (query.isBlank() && family == null && servers.size > 1) item(key = profile.id + "-auto") {
                 ServerCard("⚡", tr("Автовыбор", "Auto select", "Автовибір"), listOf(tr("самый быстрый", "fastest", "найшвидший")), null, s.pingDisplay,
                     store.activeProfile == profile.id && store.activeServer == ConfigBuilder.AUTO) {
-                    store.activeProfile = profile.id; store.activeServer = ConfigBuilder.AUTO; refresh()
+                    store.select(profile, ConfigBuilder.AUTO); refresh()
                 }
             }
             val arranged = ServerList.arrange(servers, s.sort, pings, query, family)
             for ((i, server) in arranged) item(key = profile.id + "-" + i) {
                 ServerCard(flagOf(server.name), server.name.removePrefix(flagOf(server.name)).trim(), server.labels, pings[Ping.key(server)], s.pingDisplay,
                     store.activeProfile == profile.id && store.activeServer == i.toString()) {
-                    store.activeProfile = profile.id; store.activeServer = i.toString(); refresh()
+                    store.select(profile, i.toString()); refresh()
                 }
             }
         }

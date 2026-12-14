@@ -154,6 +154,41 @@ class VaultFailureTest {
         assertTrue(Store(prefs).mustChoose)
     }
 
+    @Test fun oldPickerCannotSelectAReorderedServerOrRestoreARemovedProfile() {
+        val saved = savedSubscription()
+        val other = Store(prefs)
+        other.replace(saved.copy(links = saved.links.reversed()))
+        assertFalse(other.select(saved, "0"))
+        assertEquals("1", other.connectionSelection().server)
+        assertTrue(other.remove(saved.id))
+        assertFalse(other.select(saved, "auto"))
+        assertEquals(null, other.connectionSelection().profile)
+    }
+
+    @Test fun lateFailoverCannotOverrideAManualSwitch() {
+        savedSubscription()
+        val store = Store(prefs)
+        val previous = store.connectionSelection()
+        store.activeServer = "auto"
+        assertFalse(store.selectIfCurrent(previous, "0"))
+        assertEquals("auto", store.activeServer)
+        assertTrue(store.selectIfCurrent(store.connectionSelection(), "0"))
+        assertEquals("0", store.activeServer)
+    }
+
+    @Test fun selectingAnotherProfileWritesBothFieldsTogether() {
+        val saved = savedSubscription()
+        val store = Store(prefs)
+        val other = store.add(firstLink)
+        assertTrue(store.select(other, "0"))
+        val selected = Store(prefs).connectionSelection()
+        assertEquals(other, selected.profile)
+        assertEquals("0", selected.server)
+        assertFalse(selected.mustChoose)
+        assertFalse(store.select(saved, "99"))
+        assertEquals(selected, store.connectionSelection())
+    }
+
     @Test fun aLateFailedRefreshKeepsTheLatestSavedServers() {
         val store = Store(prefs)
         store.settings = store.settings.copy(sendHwid = false)

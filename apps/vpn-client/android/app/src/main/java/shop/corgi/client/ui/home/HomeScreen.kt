@@ -103,7 +103,6 @@ fun HomeScreen(
     val context = LocalContext.current
     val model: VpnViewModel = viewModel { VpnViewModel(AndroidVpnEngine(context)) }
     val state by model.state.collectAsState()
-    LaunchedEffect(model) { model.events.collect { if (it is HomeEvent.Connect) connect() } }
     // The tab may come back after the settings changed (ad blocking, profiles): read everything again.
     LaunchedEffect(Unit) { model.refresh() }
     HomeContent(
@@ -111,7 +110,7 @@ fun HomeScreen(
         version = BuildConfig.VERSION_NAME,
         compact = compact,
         mascot = mascot,
-        onToggle = model::toggleVpn,
+        onToggle = { model.toggleVpn(connect) },
         onAdBlock = model::toggleAdBlock,
         onShare = { share(context) },
         server = server,

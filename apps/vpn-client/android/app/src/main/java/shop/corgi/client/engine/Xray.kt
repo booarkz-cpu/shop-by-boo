@@ -8,7 +8,7 @@ import java.lang.reflect.Proxy
  * the customer app. Reached by reflection, so the app also compiles without the library (it then says so).
  */
 object Xray {
-    private var controller: Any? = null
+    @Volatile private var controller: Any? = null
 
     fun available(): Boolean = try { Class.forName("libv2ray.Libv2ray"); true } catch (_: Throwable) { false }
 

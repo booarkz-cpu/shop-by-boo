@@ -3,8 +3,6 @@ package shop.corgi.client.ui.home
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
@@ -124,10 +122,9 @@ class VpnViewModelTest {
         val model = VpnViewModel(engine, { clock }, dispatcher)
         assertEquals(VpnStatus.Idle, model.state.value.status)
         assertEquals("boom", model.state.value.error)
-        val event = async { model.events.first() }
-        runCurrent()
-        model.toggleVpn()
-        assertEquals(HomeEvent.Connect, event.await())
+        var calls = 0
+        model.toggleVpn { calls++ }
+        assertEquals(1, calls)
         engine.set("connecting")
         assertEquals(VpnStatus.Connecting, model.state.value.status)
         assertEquals("", model.state.value.error)
@@ -141,11 +138,28 @@ class VpnViewModelTest {
         assertEquals(3L, model.state.value.sessionSeconds)
         assertEquals(500L, model.state.value.downSpeed)
         assertEquals(10L, model.state.value.upTotal)
-        model.toggleVpn()
+        model.toggleVpn { error("unexpected second start") }
         assertEquals(1, engine.disconnects)
         assertEquals(VpnStatus.Idle, model.state.value.status)
         assertEquals(0L, model.state.value.sessionSeconds)
         advanceTimeBy(5 * VpnViewModel.TICK_MS)
+    }
+
+    @Test fun fastDoubleTapStartsOnceThenCancelsWithoutWaitingForAListener() = runTest(dispatcher) {
+        val engine = FakeEngine()
+        val model = VpnViewModel(engine, { clock }, dispatcher)
+        var starts = 0
+        repeat(2) {
+            model.toggleVpn {
+                starts++
+                // Android posts its listener later. The service already knows about this request.
+                engine.state = "connecting"
+            }
+        }
+        runCurrent()
+        assertEquals(1, starts)
+        assertEquals(1, engine.disconnects)
+        assertEquals(VpnStatus.Idle, model.state.value.status)
     }
 
     @Test fun adBlockNeedsGeoFilesAndAppliesOnTheNextConnection() = runTest(dispatcher) {
@@ -171,26 +185,25 @@ class VpnViewModelTest {
     @Test fun theButtonWaitsWhileServersChangeAndAfterTheActiveOneIsRemoved() = runTest(dispatcher) {
         val engine = FakeEngine()
         val model = VpnViewModel(engine, { clock }, dispatcher)
-        val events = mutableListOf<HomeEvent>()
-        val collecting = async { model.events.collect { events += it } }
+        var starts = 0
         runCurrent()
         engine.config(busy = true)
         assertTrue(model.state.value.configBusy)
         assertFalse(model.state.value.canConnect)
         assertFalse(buttonEnabled(model.state.value))
-        model.toggleVpn()
+        model.toggleVpn { starts++ }
         runCurrent()
-        assertTrue("no connection on a configuration being changed", events.isEmpty())
+        assertTrue("no connection on a configuration being changed", starts == 0)
         engine.config(busy = false, choose = true)
         assertFalse("the removed server is not replaced silently", buttonEnabled(model.state.value))
-        model.toggleVpn()
+        model.toggleVpn { starts++ }
         runCurrent()
-        assertTrue(events.isEmpty())
+        assertTrue(starts == 0)
         engine.config(choose = false)
         assertTrue(buttonEnabled(model.state.value))
-        model.toggleVpn()
+        model.toggleVpn { starts++ }
         runCurrent()
-        assertEquals(listOf<HomeEvent>(HomeEvent.Connect), events)
+        assertEquals(1, starts)
         engine.set("on")
         engine.config(busy = true)
         assertFalse("stopping waits for the change too", buttonEnabled(model.state.value))
@@ -198,7 +211,6 @@ class VpnViewModelTest {
         assertTrue(buttonEnabled(model.state.value))
         // Disconnected, so the once-a-second ticker ends and the test scheduler becomes idle.
         engine.set("off")
-        collecting.cancel()
         advanceTimeBy(VpnViewModel.TICK_MS)
     }
 
