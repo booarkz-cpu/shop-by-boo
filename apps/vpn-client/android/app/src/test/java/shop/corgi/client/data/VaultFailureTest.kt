@@ -44,7 +44,9 @@ class VaultFailureTest {
         var closed = false
         override fun connect() = Unit
         override fun usingProxy() = false
-        override fun disconnect() { closed = true }
+        override fun disconnect() {
+            closed = true
+        }
         override fun getResponseCode(): Int {
             check(!instanceFollowRedirects)
             if (tlsFailure) throw javax.net.ssl.SSLHandshakeException("private-token")
