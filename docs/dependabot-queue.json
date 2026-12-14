@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-14T15:51:36.574Z",
+  "updatedAt": "2026-12-14T15:52:15.220Z",
   "active": {
     "number": 666,
     "ref": "dependabot/docker_compose/services/support-pro/redis-8.12-alpine",
