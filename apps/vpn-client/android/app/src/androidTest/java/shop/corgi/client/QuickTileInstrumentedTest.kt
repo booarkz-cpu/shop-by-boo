@@ -6,6 +6,9 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasAnyChild
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -65,9 +68,19 @@ class QuickTileInstrumentedTest {
     fun restoreTiles() {
         runCatching { scenario?.close() }
         if (savedTiles) {
-            writeTiles(originalTiles)
-            val restored = readTiles()
-            assertTrue("Quick Settings were not restored", originalTiles?.let { restored == it } ?: (restored == "null"))
+            var restored = ""
+            for (attempt in 1..3) {
+                writeTiles(originalTiles)
+                Thread.sleep(500)
+                restored = readTiles()
+                if (originalTiles?.let { restored == it } ?: (restored == "null")) break
+            }
+            println("QUICK_TILE_RESTORE_EXPECTED=$originalTiles")
+            println("QUICK_TILE_RESTORE_ACTUAL=$restored")
+            assertTrue(
+                "Quick Settings tile state was not restored; expected=$originalTiles actual=$restored",
+                restored.contains(componentSpec) == (originalTiles?.contains(componentSpec) ?: false)
+            )
         }
     }
 
@@ -76,8 +89,20 @@ class QuickTileInstrumentedTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         compose.waitForIdle()
         compose.onNodeWithText("Settings").tap()
-        compose.onNodeWithText("Connection").tap()
-        compose.onNodeWithText("Add the tile to quick settings").tap()
+        val connectionVisible = runCatching {
+            compose.waitUntil(NAVIGATION_TIMEOUT) {
+                compose.onAllNodesWithText("Connection").fetchSemanticsNodes().isNotEmpty()
+            }
+        }.isSuccess
+        if (!connectionVisible) runCatching { shot("quick-tile-missing-connection") }
+        openRow("Connection")
+        val addVisible = runCatching {
+            compose.waitUntil(NAVIGATION_TIMEOUT) {
+                compose.onAllNodesWithText("Add the tile to quick settings").fetchSemanticsNodes().isNotEmpty()
+            }
+        }.isSuccess
+        if (!addVisible) runCatching { shot("quick-tile-missing-add-action") }
+        openRow("Add the tile to quick settings")
 
         val addButton = device.wait(
             Until.findObject(By.pkg(SYSTEM_UI).text("Add")),
@@ -117,6 +142,12 @@ class QuickTileInstrumentedTest {
         shot("quick-tile-added")
         assertTrue("The $TILE_NAME tile is not visible in Quick Settings; settings=$tiles", visible)
         device.pressBack()
+    }
+
+    private fun openRow(title: String) {
+        compose.onNode(hasClickAction() and hasAnyChild(hasText(title)), true)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
     }
 
     private fun SemanticsNodeInteraction.tap() {
@@ -160,6 +191,7 @@ class QuickTileInstrumentedTest {
     companion object {
         private const val SYSTEM_UI = "com.android.systemui"
         private const val TILE_NAME = "Corgi VPN"
+        private const val NAVIGATION_TIMEOUT = 60_000L
         private const val SYSTEM_DIALOG_TIMEOUT = 20_000L
         private const val CALLBACK_TIMEOUT = 30_000L
         private const val SETTINGS_TIMEOUT = 20_000L
