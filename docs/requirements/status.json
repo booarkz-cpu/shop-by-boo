@@ -1574,9 +1574,15 @@
       "apps/lucy-admin/web/src/sections.ts",
       "docs/ru/new/ADMIN_CONTROL_MATRIX.md",
       "docs/ru/new/ADMIN_MODULES.md",
-      "scripts/verify-admin-matrix.py"
+      "scripts/verify-admin-matrix.py",
+      "apps/lucy-admin/web/src/install-hub.tsx",
+      "apps/lucy-admin/web/e2e/install-hub.spec.ts",
+      "docs/ADMIN_MODULE_COVERAGE.md",
+      "tests/test_admin_module_coverage.py",
+      "apps/lucy-admin/web/e2e/masque-panel.spec.ts",
+      "services/backend/app/install_catalogue.py"
     ],
-    "note": "Разделы веб-панели покрывают перечень; построчной сверки каждого названного раздела не было. MASQUE и Hysteria 2 в панели не сверены."
+    "note": "Все 54 пункта сопоставлены с разделами или отмечены как неподтверждённые. MASQUE встроен в смену протокола. Hysteria 2 входит в общий план установки. Остаются проверка прав, отдельных экранов аудита, покрытия снимками и согласования PR, а также мобильные сценарии."
   },
   "REQ-ADMIN-0004": {
     "status": "PASS",

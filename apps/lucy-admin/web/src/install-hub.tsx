@@ -22,9 +22,18 @@ export function InstallHub({request, toast, navigate}: {request: Request; toast:
   const [error, setError] = useState("");
   useEffect(() => { request("/api/admin/rw/servers").then((x: any) => { setServers(x.servers); if (x.servers[0]) setServer(String(x.servers[0].id)); })
     .catch((e: any) => setError(e.message)); }, []);
-  useEffect(() => { setActive(null); request(`/api/admin/install/catalogue${server ? `?server_id=${server}` : ""}`).then(setData).catch((e: any) => setError(e.message)); }, [server]);
+  useEffect(() => {
+    if (!servers) return;
+    // A slow response for the previous server must never repopulate the current plan.
+    let current = true;
+    setActive(null);
+    request(`/api/admin/install/catalogue${server ? `?server_id=${server}` : ""}`)
+      .then(result => { if (current) setData(result); })
+      .catch((e: any) => { if (current) setError(e.message); });
+    return () => { current = false; };
+  }, [server, servers]);
   if (!data || !servers) return <section className="card"><LoadState error={error} label="Загрузка каталога…"/></section>;
-  const q = query.trim().toLowerCase();
+  const q = query.trim().toLowerCase().replace(/\bhysteria\s+2\b/g, "hysteria2");
   const ops = data.operations.filter((o: any) => (mode === "expert" || o.simple) && (!q || `${o.title} ${o.text}`.toLowerCase().includes(q)));
   const state = data.state;
   function open(op: any) {
@@ -47,7 +56,7 @@ export function InstallHub({request, toast, navigate}: {request: Request; toast:
         «без SSH» работает через панель или магазин. Модули ставятся в установку, где есть выбранный сервер.</p>
       {error && <div role="alert" className="error">{error}</div>}
       <div className="toolbar">
-        <label>Сервер<select value={server} onChange={e => setServer(e.target.value)} data-install-server>
+        <label>Сервер<select value={server} onChange={e => { setActive(null); setData(null); setError(""); setServer(e.target.value); }} data-install-server>
           {servers.length === 0 && <option value="">— серверов нет —</option>}
           {servers.map(s => <option key={s.id} value={s.id}>{s.name} ({s.host})</option>)}</select></label>
         <div className="segmented" role="group" aria-label="Режим">
@@ -63,9 +72,9 @@ export function InstallHub({request, toast, navigate}: {request: Request; toast:
       {state && !state.installation_id && <p className="muted">На этом сервере ещё нет установки мастера: модули станут доступны после неё.</p>}
     </section>
     {active && state && active.action.name === "change_domain" && <DomainChange state={state} request={request} toast={toast} onClose={() => setActive(null)}/>}
-    {active && state && active.action.kind === "action" && active.action.name !== "change_domain" && <ActionPlan title={active.title} text={active.text} state={state} request={request} toast={toast}
+    {active && state && active.action.kind === "action" && active.action.name !== "change_domain" && <ActionPlan key={`${state.server.id}:${active.id}`} title={active.title} text={active.text} state={state} request={request} toast={toast}
       body={{action: active.action.name}} onClose={() => setActive(null)}/>}
-    {active && state && active.action.kind === "module" && <ModulePlan op={active} state={state} request={request} toast={toast} onClose={() => setActive(null)}/>}
+    {active && state && active.action.kind === "module" && <ModulePlan key={`${state.server.id}:${active.id}`} op={active} state={state} request={request} toast={toast} onClose={() => setActive(null)}/>}
     {Object.entries(data.groups).map(([gid, gtitle]: any) => {
       const list = ops.filter((o: any) => o.group === gid);
       if (!list.length) return null;

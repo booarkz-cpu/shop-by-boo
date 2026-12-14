@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2928**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2930**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -714,6 +714,7 @@
 | [docs/ACCESSIBILITY_AUDIT.md](../docs/ACCESSIBILITY_AUDIT.md) | Документация |
 | [docs/ADMIN_FEATURE_PARITY_MATRIX.md](../docs/ADMIN_FEATURE_PARITY_MATRIX.md) | Документация |
 | [docs/ADMIN_GUIDE_RU.md](../docs/ADMIN_GUIDE_RU.md) | Документация |
+| [docs/ADMIN_MODULE_COVERAGE.md](../docs/ADMIN_MODULE_COVERAGE.md) | Документация |
 | [docs/API_ENDPOINTS.md](../docs/API_ENDPOINTS.md) | Документация |
 | [docs/API_REFERENCE_RU.md](../docs/API_REFERENCE_RU.md) | Документация |
 | [docs/AUDIT_LOG_INTEGRITY.md](../docs/AUDIT_LOG_INTEGRITY.md) | Документация |
@@ -2603,6 +2604,7 @@
 | [tests/test_admin_coverage_security.py](../tests/test_admin_coverage_security.py) | Проверки |
 | [tests/test_admin_customer_operations.py](../tests/test_admin_customer_operations.py) | Проверки |
 | [tests/test_admin_feature_parity.py](../tests/test_admin_feature_parity.py) | Проверки |
+| [tests/test_admin_module_coverage.py](../tests/test_admin_module_coverage.py) | Проверки |
 | [tests/test_admin_passkeys.py](../tests/test_admin_passkeys.py) | Проверки |
 | [tests/test_admin_route_permissions.py](../tests/test_admin_route_permissions.py) | Проверки |
 | [tests/test_admin_ssh_ip.py](../tests/test_admin_ssh_ip.py) | Проверки |

@@ -49,9 +49,24 @@ test('Установка: catalogue, modes, search, a module plan and the danger
   await expect(hub.locator('[data-op="mss_clamp"]')).toContainText('по SSH');
   await hub.locator('[data-install-search]').fill('');
 
+  // Both spellings lead to the same module. Preview only, never approve a server change.
+  const transports = hub.locator('[data-op="all_protocols"]');
+  for (const term of ['Hysteria2', 'Hysteria 2']) {
+    await hub.locator('[data-install-search]').fill(term);
+    await expect(transports).toBeVisible();
+  }
+  await transports.getByRole('button', {name: 'Установить'}).click();
+  const protocols = hub.locator('[data-install-plan="transports"]');
+  await protocols.getByRole('button', {name: 'Составить план'}).click();
+  await expect(protocols.locator('[data-install-plan-steps]')).toBeVisible();
+  expect(sent.at(-1)).toEqual({action: 'module', module: {name: 'transports', enabled: true,
+    transports: ['xhttp', 'grpc', 'hysteria2', 'tls'], fingerprint: 'firefox'}});
+  await hub.locator('[data-install-search]').fill('');
+
   // A module with its own settings: the node guard.
   await hub.locator('[data-op="node_guard"]').getByRole('button', {name: 'Установить'}).click();
   const plan = hub.locator('[data-install-plan="node_guard"]');
+  await expect(plan.getByRole('button', {name: 'Запустить'})).toHaveCount(0);
   await plan.getByLabel('Новых соединений в секунду с одного адреса', {exact: true}).fill('80');
   await plan.getByLabel('Режим', {exact: true}).selectOption('observe');
   await plan.getByRole('button', {name: 'Составить план'}).click();
