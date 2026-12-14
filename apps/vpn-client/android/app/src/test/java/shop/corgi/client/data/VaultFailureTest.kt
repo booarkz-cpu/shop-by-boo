@@ -1,8 +1,10 @@
 package shop.corgi.client.data
 
 import android.content.SharedPreferences
+import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.net.URL
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
@@ -29,6 +31,125 @@ class VaultFailureTest {
 
     @After fun restore() {
         Vault.cipher = Vault.androidCipher
+    }
+
+    private class Reply(
+        url: URL,
+        val status: Int = 200,
+        val body: String = "",
+        val expiry: Long = 0,
+        val location: String? = null,
+        val tlsFailure: Boolean = false
+    ) : HttpURLConnection(url) {
+        var closed = false
+        override fun connect() = Unit
+        override fun usingProxy() = false
+        override fun disconnect() { closed = true }
+        override fun getResponseCode(): Int {
+            check(!instanceFollowRedirects)
+            if (tlsFailure) throw javax.net.ssl.SSLHandshakeException("private-token")
+            return status
+        }
+        override fun getHeaderField(name: String?): String? = when (name?.lowercase()) {
+            "location" -> location
+            "subscription-userinfo" -> "expire=$expiry"
+            else -> null
+        }
+        override fun getContentLengthLong() = -1L
+        override fun getInputStream() = body.byteInputStream()
+    }
+
+    private val firstLink = "trojan://demo@one.example.invalid:443#First"
+    private val secondLink = "trojan://demo@two.example.invalid:443#Second"
+
+    private fun savedSubscription(): Profile {
+        val store = Store(prefs)
+        store.settings = store.settings.copy(sendHwid = false)
+        val saved = store.add("https://provider.example.invalid/private-token")
+            .copy(links = listOf(firstLink, secondLink), updatedAt = 12345, failures = 2)
+        store.replace(saved)
+        store.activeServer = "1"
+        return saved
+    }
+
+    @Test fun expiredPartialAndUnsafeResponsesNeverReplaceWorkingServers() {
+        val saved = savedSubscription()
+        val url = URL(saved.url)
+        val cases = listOf(
+            Reply(url, body = firstLink, expiry = 1),
+            Reply(url, 206, body = firstLink),
+            Reply(url, 503),
+            Reply(url, body = "not a subscription"),
+            Reply(url, 302, location = "https://other.example.invalid/private-token"),
+            Reply(url, 307, location = "http://provider.example.invalid/private-token"),
+            Reply(url, 308, location = "https://provider.example.invalid:444/sub"),
+            Reply(url, 301, location = "https://user@provider.example.invalid/sub"),
+            Reply(url, tlsFailure = true)
+        )
+        cases.forEachIndexed { index, reply ->
+            var calls = 0
+            val store = Store(prefs) {
+                calls++
+                reply
+            }
+            val result = store.update(saved)
+            assertEquals(1, calls)
+            assertTrue(reply.closed)
+            assertTrue(result.error.isNotBlank())
+            assertFalse(result.error.contains("private-token"))
+            assertEquals(saved.failures + index + 1, result.failures)
+            assertEquals(saved, result.copy(error = "", failures = saved.failures, triedAt = saved.triedAt))
+            assertEquals(result, Store(prefs).active())
+            assertEquals("1", store.activeServer)
+        }
+    }
+
+    @Test fun sameOriginRedirectDeduplicatesAndPreservesSelectedServer() {
+        val saved = savedSubscription()
+        val replies = mutableListOf<Reply>()
+        val store = Store(prefs) { url ->
+            val response = when (url.path) {
+                "/private-token" -> Reply(url, 302, location = "/fresh")
+                "/fresh" -> Reply(url, body = listOf(secondLink, secondLink, firstLink).joinToString("\n"), expiry = 4102444800L)
+                else -> error("Unexpected URL")
+            }
+            response.also { replies.add(it) }
+        }
+        val result = store.update(saved)
+        assertEquals(2, replies.size)
+        assertTrue(replies.all { it.closed })
+        assertEquals(listOf(secondLink, firstLink), result.links)
+        assertEquals(0, result.skipped)
+        assertEquals(0, result.failures)
+        assertEquals("", result.error)
+        assertEquals(saved.url, result.url)
+        assertEquals("0", Store(prefs).activeServer)
+        assertEquals(result, Store(prefs).active())
+    }
+
+    @Test fun redirectLoopIsBoundedAndEveryConnectionCloses() {
+        val saved = savedSubscription()
+        val replies = mutableListOf<Reply>()
+        val store = Store(prefs) { url ->
+            check(replies.size < 10)
+            Reply(url, 307, location = "/again").also { replies.add(it) }
+        }
+        val result = store.update(saved)
+        assertTrue(replies.size in 1..6)
+        assertTrue(replies.all { it.closed })
+        assertTrue(result.error.isNotBlank())
+        assertEquals(saved.links, result.links)
+    }
+
+    @Test fun repeatedJsonConfigurationsAreStoredOnce() {
+        val saved = savedSubscription()
+        val server = """{"address":"one.example.invalid","port":443,"password":"demo"}"""
+        val entry = """{"remarks":"One","outbounds":[{"protocol":"trojan","settings":{"servers":[$server]}}]}"""
+        val result = Store(prefs) { Reply(it, body = "[$entry,$entry]") }.update(saved)
+        assertEquals("", result.error)
+        assertEquals(1, result.configs.size)
+        assertTrue(result.links.isEmpty())
+        assertTrue(Store(prefs).mustChoose)
     }
 
     @Test fun aLateFailedRefreshKeepsTheLatestSavedServers() {
