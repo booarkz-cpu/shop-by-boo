@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-14T03:29:18.679Z",
+  "updatedAt": "2026-12-14T03:56:30.222Z",
   "active": null,
   "deferred": [
     {
@@ -232,6 +232,19 @@
       "ecosystem": "gradle",
       "security": false,
       "createdAt": "2026-12-14T03:29:10Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 674,
+      "ref": "dependabot/gradle/apps/lucy-admin/android/android-admin-minor-79d3bfba12",
+      "sha": "b34efa5b09f7a80f27592e0ca6774810322b7331",
+      "title": "Bump the android-admin-minor group in /apps/lucy-admin/android with 5 updates",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-14T03:29:38Z",
       "status": "waiting",
       "attempts": 0,
       "conflicts": 0,
@@ -1081,6 +1094,12 @@
       "at": "2026-12-14T03:29:18.679Z",
       "action": "defer",
       "number": 673,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-14T03:56:30.222Z",
+      "action": "defer",
+      "number": 674,
       "reason": "another pull request is open"
     }
   ]
