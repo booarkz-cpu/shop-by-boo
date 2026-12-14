@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-14T16:47:45.691Z",
-  "active": null,
+  "updatedAt": "2026-12-14T16:48:34.848Z",
+  "active": {
+    "number": 667,
+    "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-68df3cf1d1",
+    "sha": "8e3751c79dab2e4389a6e693e6bbaf76370c6aa1",
+    "title": "Bump the admin-minor group in /apps/lucy-admin/web with 2 updates",
+    "ecosystem": "npm_and_yarn",
+    "security": false,
+    "createdAt": "2026-12-14T03:26:28Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 564,
@@ -134,17 +146,17 @@
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     },
     {
-      "number": 667,
-      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-68df3cf1d1",
-      "sha": "8e3751c79dab2e4389a6e693e6bbaf76370c6aa1",
-      "title": "Bump the admin-minor group in /apps/lucy-admin/web with 2 updates",
-      "ecosystem": "npm_and_yarn",
+      "number": 666,
+      "ref": "dependabot/docker_compose/services/support-pro/redis-8.12-alpine",
+      "sha": "1d0a7d4b264e8e49b13e78905521f7c7eb303249",
+      "title": "Bump redis from 8.12-alpine to 8.12-alpine in /services/support-pro",
+      "ecosystem": "docker_compose",
       "security": false,
-      "createdAt": "2026-12-14T03:26:28Z",
-      "status": "waiting",
+      "createdAt": "2026-12-14T03:25:58Z",
+      "status": "manual-transfer",
       "attempts": 0,
       "conflicts": 0,
-      "note": "deferred while another pull request is open"
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     },
     {
       "number": 668,
@@ -236,19 +248,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
-    },
-    {
-      "number": 666,
-      "ref": "dependabot/docker_compose/services/support-pro/redis-8.12-alpine",
-      "sha": "1d0a7d4b264e8e49b13e78905521f7c7eb303249",
-      "title": "Bump redis from 8.12-alpine to 8.12-alpine in /services/support-pro",
-      "ecosystem": "docker_compose",
-      "security": false,
-      "createdAt": "2026-12-14T03:25:58Z",
-      "status": "manual-transfer",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1139,6 +1138,12 @@
       "number": 666,
       "sha": "1d0a7d4b264e8e49b13e78905521f7c7eb303249",
       "status": "manual-transfer"
+    },
+    {
+      "at": "2026-12-14T16:48:34.848Z",
+      "action": "reopen-requested",
+      "number": 667,
+      "reason": "promoted"
     }
   ]
 }
