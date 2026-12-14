@@ -260,3 +260,46 @@ def test_client_combined_build_preserves_heap_argument_and_all_packages():
     assert {":app:testDebugUnitTest", ":app:assembleDebug", ":app:assembleRelease",
             ":app:assembleDebugAndroidTest"} <= set(args[5:])
     assert "build-xray-aar.sh --verify-apk" in build
+
+@pytest.mark.parametrize("shallow", [True, False])
+@pytest.mark.parametrize("stale", [True, False])
+def test_pr_release_cadence_checks_the_fetched_merge_identity(tmp_path, monkeypatch, shallow, stale):
+    import os
+    import subprocess
+
+    workflow = next(path for path in WORKFLOWS if path.name == "ci.yml")
+    jobs = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]
+    step, = [s for s in jobs["backend"]["steps"] if s.get("name") == "Require a new distribution at five new PASS"]
+    origin, checkout, bin_path = (tmp_path / name for name in ("origin", "checkout", "bin"))
+
+    def git(cwd, *args):
+        return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
+
+    git(tmp_path, "init", "-q", str(origin))
+    git(origin, "-c", "user.name=CI", "-c", "user.email=ci@example.com", "commit", "-qm", "Published", "--allow-empty")
+    git(origin, "tag", "v29.6.0")
+    depth = ["--depth=1"] if shallow else []
+    git(tmp_path, "clone", "-q", *depth, origin.as_uri(), str(checkout))
+    checked_out = git(checkout, "rev-parse", "HEAD")
+    if stale:
+        git(origin, "-c", "user.name=CI", "-c", "user.email=ci@example.com", "commit", "-qm", "Fresh merge", "--allow-empty")
+    ref = "refs/pull/668/merge"
+    git(origin, "update-ref", ref, "HEAD")
+    bin_path.mkdir()
+    for name, output in {"gh": "v29.6.0", "python": "cadence invoked"}.items():
+        executable = bin_path / name
+        executable.write_text(f"#!/bin/sh\nprintf '%s\\n' '{output}'\n", encoding="utf-8")
+        executable.chmod(0o755)
+    monkeypatch.setenv("PATH", str(bin_path) + os.pathsep + os.environ["PATH"])
+    monkeypatch.setenv("GITHUB_REF", ref)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "booarkz-cpu/shop-by-boo")
+
+    result = subprocess.run(["bash", "-c", step["run"]], cwd=checkout, text=True, capture_output=True)
+    assert git(checkout, "rev-parse", "HEAD") == checked_out
+    assert result.returncode == int(stale), result.stderr
+    if stale:
+        assert "Stale PR merge checkout " + checked_out in result.stdout
+        assert git(origin, "rev-parse", ref) in result.stdout
+        assert "cadence invoked" not in result.stdout
+    else:
+        assert "cadence invoked" in result.stdout

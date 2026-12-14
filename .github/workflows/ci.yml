@@ -242,8 +242,16 @@ jobs:
           set -euo pipefail
           published=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq 'select(.draft == false and .prerelease == false) | .tag_name')
           [[ "$published" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          history=()
           if [[ "$(git rev-parse --is-shallow-repository)" == true ]]; then
-            git fetch --no-tags --unshallow origin "$GITHUB_REF"
+            history+=(--unshallow)
+          fi
+          git fetch --no-tags "${history[@]}" origin "$GITHUB_REF"
+          checkout_sha=$(git rev-parse HEAD)
+          merge_sha=$(git rev-parse FETCH_HEAD)
+          if [[ "$checkout_sha" != "$merge_sha" ]]; then
+            echo "::error::Stale PR merge checkout $checkout_sha. Current $GITHUB_REF is $merge_sha. A new PR run is required; retrying this run keeps the old checkout."
+            exit 1
           fi
           git fetch --no-tags origin "refs/tags/$published:refs/tags/$published"
           python scripts/audit/release_cadence.py --published-tag "$published" --candidate HEAD --check-version
