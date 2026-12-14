@@ -105,6 +105,13 @@ through() {  # through <client name> <url>: HTTP code of the url fetched through
   kill "$pid" >/dev/null 2>&1 || true; wait "$pid" 2>/dev/null || true
 }
 URL=https://www.gstatic.com/generate_204
+probe_device() {  # phase, SOCKS port, expected status, client PID
+  local phase=$1 socks=$2 expected=$3 pid=$4 status rc=0 running=no
+  status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 --socks5-hostname "127.0.0.1:$socks" "$URL") || rc=$?
+  if kill -0 "$pid" 2>/dev/null; then running=yes; fi
+  printf 'device probe %s: HTTP=%s curl_exit=%s client_running=%s\n' "$phase" "${status:-missing}" "$rc" "$running" >&2
+  [ "$running" = yes ] && [ "$status" = "$expected" ]
+}
 client u1 u1 pass-one; client bad u1 wrong; client u2 u2 pass-two; client private u1 pass-one private
 "$W/xray" run -test -c "$W/client-u1.json" >/dev/null 2>&1 && ok "the subscription config is accepted by a real Xray client" || fail "client config refused"
 [ "$(through u1 $URL)" = 204 ] && ok "a page is fetched through the tunnel behind the site" || { tail -n 5 "$W/client-u1.log"; docker logs --tail 10 corgi-masque-xray; docker logs --tail 10 corgi-masque-haproxy; fail "tunnel"; }
@@ -162,11 +169,11 @@ out=$(node sync "$W/b5.tgz"); [ "$(echo "$out" | tail -1)" = "masque=sync users=
 client u2-b u2 pass-two
 "$W/xray" run -c "$W/client-u2.json" > "$W/hold.log" 2>&1 & hold=$!
 sleep 2
-[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 --socks5-hostname 127.0.0.1:10808 $URL)" = 204 ] || fail "the first device has no tunnel"
+probe_device first-before-limit-check 10808 204 "$hold" || fail "the first device has no tunnel"
 "$W/xray" run -c "$W/client-u2-b.json" > "$W/second.log" 2>&1 & second=$!
 sleep 2
-[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 --socks5-hostname 127.0.0.1:10818 $URL || true)" = 000 ] && ok "a second device over the limit gets no tunnel" || fail "the tunnel limit is not enforced"
-[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 --socks5-hostname 127.0.0.1:10808 $URL)" = 204 ] && ok "the first device keeps working" || fail "the first device lost its tunnel"
+probe_device second-over-limit 10818 000 "$second" && ok "a second device over the limit gets no tunnel" || fail "the second device did not demonstrate refusal by the tunnel limit"
+probe_device first-after-refusal 10808 204 "$hold" && ok "the first device keeps working" || fail "the first device lost its tunnel"
 kill "$hold" "$second" >/dev/null 2>&1 || true; wait "$hold" "$second" 2>/dev/null || true
 sleep 2
 [ "$(through u2-b $URL)" = 204 ] && ok "when the first device leaves, the second one gets in" || fail "the place was not freed"

@@ -1,10 +1,47 @@
 """MASQUE: the version a node needs, the inbound of the official schema, port conflicts, and no pretended switch."""
+import subprocess
+from pathlib import Path
+
 import pytest
 
 from app import masque, rw_plan, rw_steps
 
 CERT, KEY = "/var/lib/corgi-hysteria/cert.pem", "/var/lib/corgi-hysteria/key.pem"
 USERS = [{"email": "u1@shop", "pass": "p1"}, {"email": "u2@shop", "pass": "p2", "level": 1}]
+
+
+@pytest.mark.parametrize(
+    ("expected", "http_status", "curl_status", "client", "exit_status"),
+    [
+        ("204", "204", 0, "yes", 0),
+        ("000", "000", 97, "yes", 0),
+        ("204", "000", 28, "yes", 1),
+        ("000", "000", 97, "no", 1),
+        ("204", "503", 0, "yes", 1),
+    ],
+)
+def test_ci_device_probe_checks_client_and_records_failure(expected, http_status, curl_status, client, exit_status):
+    script = Path(__file__).resolve().parents[1] / "scripts/ci/masque-check.sh"
+    # Execute only the probe function. The full script requires a disposable Docker runner.
+    _, marker, remainder = script.read_text(encoding="utf-8").partition("\nprobe_device() {")
+    assert marker
+    probe = marker + remainder.split("\n}\n", 1)[0] + "\n}\n"
+    # The curl stub reads fixture values independent of the actual curl flags.
+    shell = probe + """
+URL=https://example.test/
+http_status=$2 curl_status=$3
+curl() { printf '%s' "$http_status"; return "$curl_status"; }
+pid=$$
+if [ "$4" = no ]; then pid=not-running; fi
+probe_device test 10808 "$1" "$pid"
+"""
+    result = subprocess.run(
+        ["bash", "-c", shell, "test-device-probe", expected, http_status, str(curl_status), client],
+        capture_output=True, text=True, timeout=5,
+    )
+    assert result.returncode == exit_status
+    assert result.stdout == ""
+    assert result.stderr == f"device probe test: HTTP={http_status} curl_exit={curl_status} client_running={client}\n"
 
 
 def test_version_is_read_from_what_a_node_reports():
