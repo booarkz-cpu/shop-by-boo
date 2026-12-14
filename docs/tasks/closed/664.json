@@ -1,0 +1,145 @@
+{
+  "number": 664,
+  "title": "Клиент Android: «Добавить плитку в шторку» не добавляет Quick Tile",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/664",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-13T22:05:24Z",
+  "updated_at": "2026-12-14T15:15:41Z",
+  "closed_at": "2026-12-14T15:15:41Z",
+  "body": "## Симптом\n\nВ «Корги Люси: Клиент» путь «Настройки → Соединение → Добавить плитку в шторку» не приводит к появлению приложения в системных быстрых настройках Android.\n\n## Подтверждено при первичном аудите\n\n- `QuickTile` объявлен в `AndroidManifest.xml` как exported `TileService` с `BIND_QUICK_SETTINGS_TILE` и `QS_TILE`.\n- На Android 13+ вызывается `StatusBarManager.requestAddTileService`, но callback результата пуст: добавление, наличие плитки, отказ и ошибка не различаются.\n- Если `StatusBarManager` недоступен, пользователь не получает результата.\n- На Android ниже 13 открываются общие настройки вместо сценария ручного добавления Quick Settings.\n- Точная первопричина отказа на устройстве ещё не установлена; пустой callback сам по себе не доказывает, почему система не добавила плитку.\n\n## Критерии приёмки\n\n- [ ] Воспроизвести сценарий на Android 13+ и зафиксировать фактический result callback и системное состояние Quick Settings.\n- [ ] Устранить подтверждённую первопричину без отключения системных ограничений Android.\n- [ ] Показывать понятный локализованный результат: добавлено, уже добавлено, отклонено/не добавлено, ошибка или недоступно.\n- [ ] Для старых Android дать корректный путь ручного добавления и понятную инструкцию.\n- [ ] Добавить регрессионные проверки результата и ошибок; подтвердить фактическое появление плитки на устройстве/эмуляторе.\n- [ ] Прогнать Android tests, ktlint и обязательный аудит; не отмечать телефонный сценарий PASS только по unit-тесту.\n\nСвязано с реестром клиента #579. Закрытие — только после воспроизводимых доказательств и требуемого подтверждения владельца.",
+  "labels": [
+    {
+      "name": "bug",
+      "description": "Something isn't working",
+      "color": "d73a4a",
+      "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/labels/bug"
+    }
+  ],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 4,
+  "discussion": [
+    {
+      "id": 7689703014,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/664#issuecomment-7689703014",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-14T06:24:10Z",
+      "updated_at": "2026-12-14T06:24:10Z",
+      "author_association": "OWNER",
+      "body": "Промежуточное фактическое состояние (2026-12-14):\n\n- В существующий PR #663 обычными новыми коммитами опубликованы обработчик результата `StatusBarManager`, RU/EN/UK-результат в UI, unit tests и настоящий Android 34 instrumented regression. Удалённый head: `c0787804b686633a7c29951302a4c323790e9e74`.\n- Все пять опубликованных файлов независимо сверены с локальным коммитом `48fd14f`: blob SHA совпадают.\n- Исключение при получении `StatusBarManager` также перехватывается: ожидание не должно остаться активным без результата.\n- Локально `QuickTileAddTest` завершился `BUILD SUCCESSFUL`; ktlint: `OK (55 patterns)`.\n- Это ещё не PASS: системный callback, `TILE_ADDED=2`, запись компонента в `sysui_qs_tiles`, видимая плитка и реальные снимки пока не получены.\n- PR имеет конфликты с `main`, автоматический Android run не появился. Запущена подготовка изолированного локального Android 34 emulator; отсутствует `/dev/kvm`. Сборка instrumented APK превысила лимит, затем среда перестала отвечать, поэтому результат не подтверждён.\n\nIssue остаётся открытой. Никакого PASS по косвенным признакам не объявляется.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7689703014/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7691146153,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/664#issuecomment-7691146153",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-14T07:34:53Z",
+      "updated_at": "2026-12-14T07:34:53Z",
+      "author_association": "OWNER",
+      "body": "Промежуточная фактическая фиксация по кандидату `48fd14fc3591d941fd2daaf7513fb7630dae41fb` (14.12.2026):\n\n- Точная копия HEAD собрана в `/tmp`; два незакоммиченных diagnostics-изменения (`ClientScreensTest.kt`, `ktlint-files.txt`) исключены по известным HEAD blob SHA. Они не относятся к Quick Tile и не были отправлены.\n- `requirements_register.py --check`: PASS, 657 записей, 289 PASS; `state_tracking.py --check`: PASS.\n- `tests/test_requirements_register.py tests/test_project_matrices.py tests/test_current_documentation.py`: **472 passed, 6 warnings**; после установления зависимостей прогон повторён после сброса среды: **472 passed** повторно.\n- `bash scripts/mobile/client-ktlint.sh`: **ktlint: OK (55 patterns)**.\n- Cadence относительно опубликованного v29.5.0: baseline 288, candidate 289; added = `REQ-ARCH-0020`, lost = `[]`; порог выпуска **1/5 не достигнут**.\n- Полный Gradle `testDebugUnitTest assembleDebug assembleDebugAndroidTest` дошёл до `compileDebugKotlin` и `mergeExtDexDebug`, но среда затем перестала отвечать даже на простой shell-вызов. Итоговых JVM XML, APK и `BUILD SUCCESSFUL` в этом прогоне нет; это не засчитывается как PASS или продуктовый FAIL.\n- Реальный Android 13+ системный диалог, callback `TILE_ADDED=2`, component в `sysui_qs_tiles`, видимая плитка и новые screenshots всё ещё не получены. Issue остаётся открытой.\n- Локальный обычный merge-commit `e05277520ee5bd49d7e04cefdbc1b28a28dcd0ae` имеет родителей `48fd14fc` и remote `c0787804`; merge-tree выполнен без конфликтов. Push не выполнен: после повторной TLS-попытки HTTPS сообщил об отсутствии GitHub-учётных данных. Remote PR #663 по-прежнему `c0787804`; force-push не применялся.\n\nСледующий технический шаг после восстановления среды: завершить Android JVM/APK прогон без параллельного emulator, затем отдельно запустить Android 34 `default` и `QuickTileInstrumentedTest`.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7691146153/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7694638453,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/664#issuecomment-7694638453",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-14T09:58:12Z",
+      "updated_at": "2026-12-14T09:58:12Z",
+      "author_association": "OWNER",
+      "body": "Получен воспроизводимый системный результат на локальном SHA `39cc12c510d826351dc8daeccc70c158f783df3a` (Android 34 AOSP x86_64):\n\n- Ручной сценарий `MainActivity → Settings → Connection → Add the tile to quick settings` открыл настоящий `TileRequestDialog`; после `ADD TILE` получен `Quick Settings add result=2`.\n- `sysui_qs_tiles` содержит `custom(shop.corgi.client.preview/shop.corgi.client.vpn.QuickTile)`; реальный Quick Settings UI показывает `Corgi VPN`.\n- Автоматический `QuickTileInstrumentedTest` затем прошёл: `OK (1 test)`, 88,96 с; `QUICK_TILE_RESULT=2`, настройки, видимость и два настоящих PNG подтверждены. Cleanup восстановил отсутствие тестируемой плитки.\n- Дополнительно: Android JVM suite — 139/139; обе APK собраны; ktlint OK; registry/documentation/audit — 549 passed, 1 skipped.\n\nПоследняя версия regression-теста опубликована в PR #663 коммитом `66608d7ee51d09e2020a1641ce199f183945ad1d`. PR CI пока не запущен (`total_count=0`). Это эмулятор, не физический телефон. Issue не закрываю без явного подтверждения владельца.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7694638453/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7702928175,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/664#issuecomment-7702928175",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-14T14:47:14Z",
+      "updated_at": "2026-12-14T14:47:14Z",
+      "author_association": "OWNER",
+      "body": "### Приёмка Android Quick Settings · 14 декабря 2026 г.\n\nПроверена ветка [#663 на 5b5c381](https://github.com/booarkz-cpu/shop-by-boo/commit/5b5c38106a7326eb5821d371d40bee8b1f051b40). В прежнем интерфейсе результат системного запроса терялся. Теперь клиент различает успешное добавление, уже добавленную плитку, отказ, занятый запрос, отсутствие активного окна или системной службы и неизвестную ошибку. Для Android до 13 предусмотрена инструкция. Сообщения есть на русском, английском и украинском языках.\n\n- [Android CI, эмулятор API 34](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49301768531/job/151695651507) прошёл, включая ktlint и connectedDebugAndroidTest. [Системный тест](https://github.com/booarkz-cpu/shop-by-boo/blob/5b5c38106a7326eb5821d371d40bee8b1f051b40/apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt) требует код 2, запись компонента в sysui_qs_tiles и видимость Corgi VPN в System UI.\n- В [архиве снимков](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49301768531/artifacts/16760515206) визуально проверены quick-tile-system-request.png и quick-tile-added.png. После подтверждения плитка Corgi VPN видна на второй странице. В [отчёте Gradle](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49301768531/artifacts/16760575584) у QuickTileAddTest прошли все три проверки без пропусков. CRC и SHA-256 обоих архивов сверены.\n- [Аудит](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49301768466) прошёл. Воспроизведены локально полный аудит и проверка реестра.\n\nПриёмка относится к эмулятору. Причина первоначального отказа на конкретном телефоне не установлена. Изменения ожидают интеграции с main через #663. Публикация APK и новые PASS реестра этим результатом не заявляются.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7702928175/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}
