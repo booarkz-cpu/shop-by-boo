@@ -84,8 +84,9 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Each parallel image owns one cache. The default scope is shared by the whole matrix.
+          cache-from: type=gha,scope=shop-${{ matrix.name }}
+          cache-to: type=gha,scope=shop-${{ matrix.name }},mode=max
 
   security:
     name: Dependency security audit

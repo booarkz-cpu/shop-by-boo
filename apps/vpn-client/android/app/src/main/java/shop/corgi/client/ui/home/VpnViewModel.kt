@@ -4,11 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -50,11 +47,6 @@ data class VpnUiState(
 
     /** The main button can start the tunnel (it can always stop it). */
     val canConnect: Boolean get() = hasProfile && !configBusy && !mustChoose
-}
-
-/** One-off actions the screen carries out for the view model (the VPN permission dialog belongs to the activity). */
-sealed interface HomeEvent {
-    data object Connect : HomeEvent
 }
 
 /** What the view model needs from the tunnel and the settings — the real service in the app, a fake in tests and previews. */
@@ -102,9 +94,6 @@ class VpnViewModel(
     private val mutableState = MutableStateFlow(read(VpnUiState()))
     val state: StateFlow<VpnUiState> = mutableState.asStateFlow()
 
-    private val mutableEvents = MutableSharedFlow<HomeEvent>(extraBufferCapacity = 4)
-    val events: SharedFlow<HomeEvent> = mutableEvents.asSharedFlow()
-
     private var ticker: Job? = null
     private val stopListening = engine.listen { refresh() }
     private val stopConfig = engine.listenConfig { refresh() }
@@ -135,12 +124,14 @@ class VpnViewModel(
         }
     }
 
-    /** Idle → asks the screen to connect (the permission dialog, then the service); otherwise disconnects. */
-    fun toggleVpn() {
-        when (mutableState.value.status) {
-            VpnStatus.Idle -> if (read(mutableState.value).canConnect) mutableEvents.tryEmit(HomeEvent.Connect)
+    /** Handle the tap now. A delayed connect event must never run after a second tap stopped it. */
+    fun toggleVpn(connect: () -> Unit) {
+        val latest = read(mutableState.value)
+        when (latest.status) {
+            VpnStatus.Idle -> if (latest.canConnect) connect()
             VpnStatus.Connecting, VpnStatus.Connected -> engine.disconnect()
         }
+        refresh()
     }
 
     fun toggleAdBlock() {

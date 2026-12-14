@@ -103,3 +103,9 @@ def test_new_edge_between_known_routes_and_stale_exceptions_fail(tmp_path, monke
     (shop / "a.py").write_text("")
     assert checker.main() == 1
     assert "устаревшее исключение" in capsys.readouterr().err
+
+
+def test_support_pro_has_no_import_cycles_or_exceptions():
+    checker = load()
+    assert not checker.known_edges("support-pro")
+    assert not checker.find_cycles(checker.modules(checker.TREES["support-pro"]))

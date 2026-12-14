@@ -25,6 +25,9 @@ import kotlin.concurrent.thread
 
 /** The tunnel: VpnService + Xray-core with the active profile's config; apps included or left out as the user chose. */
 class ClientVpnService : VpnService() {
+    // Native start/stop and TUN ownership are confined to coreWorker. UI state belongs to the main looper.
+    private val requests = ConnectionRequests()
+    private val main by lazy { android.os.Handler(mainLooper) }
     private var tun: ParcelFileDescriptor? = null
     private var wake: PowerManager.WakeLock? = null
     @Volatile private var speedThread: Thread? = null
@@ -33,18 +36,23 @@ class ClientVpnService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) { shutdown(); return START_NOT_STICKY }
-        if (!Xray.available()) { error(this, tr("В этой сборке нет движка Xray", "This build has no Xray engine", "У цій збірці немає рушія Xray")); stopSelf(startId); return START_NOT_STICKY }
+        // Repeated service starts must not create another core or replace a working tunnel.
+        if (requests.hasCurrent()) return START_STICKY
+        if (!Xray.available()) { error(this, tr("В этой сборке нет движка Xray", "This build has no Xray engine", "У цій збірці немає рушія Xray")); state(this, STATE_OFF); stopSelf(startId); return START_NOT_STICKY }
         try { foreground() } catch (exc: Exception) {
             // Android refuses a foreground service it does not allow (e.g. a type the system rejects): say why instead of crashing.
-            error(this, exc.message ?: exc.javaClass.simpleName); Logs(filesDir).app("[VPN] foreground refused: $exc"); stopSelf(startId)
+            error(this, exc.message ?: exc.javaClass.simpleName); Logs(filesDir).app("[VPN] foreground refused: $exc"); state(this, STATE_OFF); stopSelf(startId)
             return START_NOT_STICKY
         }
+        val ticket = requests.begin()
         state(this, STATE_CONNECTING)
-        thread {
+        coreWorker.execute {
+            if (!requests.isCurrent(ticket)) return@execute
             try {
                 val store = Store(this)
                 val s = store.settings
-                val profile = store.active()
+                val selection = store.connectionSelection()
+                val profile = selection.profile
                 if (store.profilesLocked || store.settingsLocked) {
                     throw VaultUnavailable(tr(
                         "Хранилище недоступно, профили не изменены",
@@ -53,6 +61,7 @@ class ClientVpnService : VpnService() {
                     ))
                 }
                 if (profile == null) throw IllegalStateException(tr("Добавьте подписку или сервер", "Add a subscription or a server", "Додайте підписку або сервер"))
+                check(!selection.mustChoose) { tr("Выберите сервер", "Choose a server", "Виберіть сервер") }
                 val logs = Logs(filesDir)
                 logs.rotate(s.logHours)
                 // v1.8.1 (N12): Geek Mode — the hand-edited JSON, only when it still passes the checks.
@@ -61,8 +70,8 @@ class ClientVpnService : VpnService() {
                 val raw = when {
                     geek != null -> ConfigBuilder.fromJson(geek, s, store.geoReady())
                     profile.kind == "json" -> ConfigBuilder.fromJson(profile.json, s, store.geoReady())
-                    profile.configs.isNotEmpty() -> ConfigBuilder.fromJson(profile.configFor(store.activeServer)!!, s, store.geoReady())
-                    else -> ConfigBuilder.build(profile.servers(), store.activeServer, s, store.geoReady())
+                    profile.configs.isNotEmpty() -> ConfigBuilder.fromJson(profile.configFor(selection.server)!!, s, store.geoReady())
+                    else -> ConfigBuilder.build(profile.servers(), selection.server, s, store.geoReady())
                 }
                 // v1.6.0 (N10): a SOCKS inbound of this connection only, for the external address on the main screen.
                 val check = shop.corgi.client.core.IpCheck.random(java.net.ServerSocket(0).use { it.localPort })
@@ -70,15 +79,35 @@ class ClientVpnService : VpnService() {
                     ConfigBuilder.extras(it, s, logs.xray.absolutePath, logs.access.absolutePath)
                     (it.optJSONArray("inbounds") ?: org.json.JSONArray().also { a -> it.put("inbounds", a) }).put(check.inbound())
                 }.toString()
-                ipCheck = check
                 val tags = org.json.JSONObject(config).optJSONArray("outbounds")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
                     ?.filter { it.optString("protocol") !in listOf("freedom", "blackhole", "dns") }?.map { it.optString("tag") }?.filter { it.isNotBlank() } ?: emptyList()
-                logs.app("[VPN] connect ${profile.title} / ${store.activeServer} mode=${s.tunnelMode}")
+                if (!requests.isCurrent(ticket)) return@execute
+                logs.app("[VPN] connect ${profile.title} / ${selection.server} mode=${s.tunnelMode}")
+                fun startCore(fd: Int) {
+                    if (!requests.isCurrent(ticket)) return
+                    requireSelection(store, selection)
+                    Xray.start(this, config, fd) {
+                        main.post { if (requests.isCurrent(ticket)) shutdown() }
+                    }
+                    // Stop or a profile switch can arrive while the native start is running.
+                    if (!requests.isCurrent(ticket)) return
+                    requireSelection(store, selection)
+                    main.post {
+                        if (requests.isCurrent(ticket)) {
+                            try {
+                                ipCheck = check
+                                afterStart(s, tags, check, ticket, selection)
+                            } catch (exc: Exception) {
+                                error(this, exc.message ?: exc.javaClass.simpleName)
+                                shutdown()
+                            }
+                        }
+                    }
+                }
                 if (s.tunnelMode == "proxy") {
                     // «Только прокси»: no VPN interface and no key icon — apps that support a proxy use 127.0.0.1 (or this phone's address).
-                    Xray.start(this, config, 0) { state(this, STATE_OFF) }
-                    afterStart(s, tags, check)
-                    return@thread
+                    startCore(0)
+                    return@execute
                 }
                 if (ConfigBuilder.needsGeo(config) && !store.geoReady()) throw IllegalStateException(tr("Нужны geo-файлы: «Маршруты → Скачать geo-файлы»", "Geo files needed: «Routing → Download geo files»", "Потрібні geo-файли: «Маршрути → Завантажити geo-файли»"))
                 val builder = Builder().setSession(getString(R.string.app_name)).setMtu(s.mtu)
@@ -94,27 +123,36 @@ class ClientVpnService : VpnService() {
                     }
                 }
                 if (Build.VERSION.SDK_INT >= 29) builder.setMetered(false)
+                if (!requests.isCurrent(ticket)) return@execute
+                requireSelection(store, selection)
                 val fd = builder.establish() ?: throw IllegalStateException(tr("Нет разрешения на VPN", "No VPN permission", "Немає дозволу на VPN"))
                 tun = fd
-                Xray.start(this, config, fd.fd) { state(this, STATE_OFF) }
-                afterStart(s, tags, check)
+                startCore(fd.fd)
             } catch (exc: Exception) {
-                error(this, exc.message ?: exc.javaClass.simpleName)
-                Logs(filesDir).app("[VPN] error ${exc.message ?: exc.javaClass.simpleName}")
-                // A vault failure must not tear down a tunnel that is already up; a failed new start still stops.
-                if (exc is VaultUnavailable && Xray.running) state(this, STATE_ON) else shutdown()
+                main.post {
+                    if (!requests.isCurrent(ticket)) return@post
+                    error(this, exc.message ?: exc.javaClass.simpleName)
+                    Logs(filesDir).app("[VPN] error ${exc.message ?: exc.javaClass.simpleName}")
+                    shutdown()
+                }
             }
         }
         return START_STICKY
     }
 
-    private fun afterStart(s: Settings, tags: List<String>, check: shop.corgi.client.core.IpCheck) {
+    private fun requireSelection(store: Store, expected: Store.ConnectionSelection) {
+        check(store.connectionSelection() == expected && !store.profilesLocked) {
+            tr("Выбор сервера изменился. Подключитесь снова", "Server selection changed. Connect again", "Вибір сервера змінився. Підключіться знову")
+        }
+    }
+
+    private fun afterStart(s: Settings, tags: List<String>, check: shop.corgi.client.core.IpCheck, ticket: Long, selection: Store.ConnectionSelection) {
         session = Session(System.currentTimeMillis())
         // v1.10.0: «подключён» only after a page answered through the tunnel; a silent server gives a warning after
         // Verify.WARN_MS, the VPN stays up and the check goes on (owner's decision № 22).
         state(this, STATE_CHECKING)
         QuickTile.refresh(this)
-        verifyThread = thread {
+        val verifyWorker = thread(start = false) {
             val started = System.currentTimeMillis()
             var shown = STATE_CHECKING
             while (Xray.running && verifyThread == Thread.currentThread()) {
@@ -124,16 +162,22 @@ class ClientVpnService : VpnService() {
                 val next = shop.corgi.client.core.Verify.state(answered, since)
                 if (next != shown) {
                     shown = next
-                    state(this, next)
-                    QuickTile.refresh(this)
+                    main.post {
+                        if (requests.isCurrent(ticket)) {
+                            state(this, next)
+                            QuickTile.refresh(this)
+                        }
+                    }
                     if (next == STATE_NO_ANSWER) Logs(filesDir).app("[VPN] the server does not answer through the tunnel (${s.pingUrl})")
                 }
                 if (answered) break
                 try { Thread.sleep(shop.corgi.client.core.Verify.pause(since)) } catch (_: InterruptedException) { break }
             }
         }
+        verifyThread = verifyWorker
+        verifyWorker.start()
         if (s.wakelock) wake = getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "corgi:vpn")?.apply { acquire() }
-        speedThread = thread {
+        val speedWorker = thread(start = false) {
             // Once a second: bytes through the proxy outbounds since the previous second — for the main screen
             // (v1.5.0) and, when chosen, the notification. Xray's counters reset on reading: this is the only reader.
             // v1.7.3 (N12): the traffic by day — through the VPN and direct — saved every 10 seconds.
@@ -144,6 +188,7 @@ class ClientVpnService : VpnService() {
             while (Xray.running && speedThread == Thread.currentThread()) {
                 val up = tags.sumOf { Xray.traffic(it, "uplink") }
                 val down = tags.sumOf { Xray.traffic(it, "downlink") }
+                if (!requests.isCurrent(ticket)) break
                 session = session.add(up, down)
                 vpn += up + down
                 direct += Xray.traffic("direct", "uplink") + Xray.traffic("direct", "downlink")
@@ -160,15 +205,17 @@ class ClientVpnService : VpnService() {
                 try { Thread.sleep(1000) } catch (_: InterruptedException) { break }
             }
         }
-        if (s.smartFailover) watch(s, check)
+        speedThread = speedWorker
+        speedWorker.start()
+        if (s.smartFailover) watch(s, check, ticket, selection)
     }
 
     /**
      * v1.7.1 (N12): Smart Failover — the page of «URL проверки» through the tunnel every 10 s; no answer for the chosen
      * time → the fastest other server of the provider, and the tunnel comes back up on it.
      */
-    private fun watch(s: Settings, check: shop.corgi.client.core.IpCheck) {
-        failoverThread = thread {
+    private fun watch(s: Settings, check: shop.corgi.client.core.IpCheck, ticket: Long, selection: Store.ConnectionSelection) {
+        val failoverWorker = thread(start = false) {
             val failover = shop.corgi.client.core.Failover(s.failoverSeconds * 1000L)
             while (Xray.running && failoverThread == Thread.currentThread()) {
                 try { Thread.sleep(shop.corgi.client.core.Failover.PROBE_MS) } catch (_: InterruptedException) { break }
@@ -176,37 +223,46 @@ class ClientVpnService : VpnService() {
                 val ok = shop.corgi.client.core.ExternalIp.probe(check, s.pingUrl)
                 if (!failover.record(ok, System.currentTimeMillis())) continue
                 val store = Store(this)
-                val profile = store.active()
+                if (!requests.isCurrent(ticket) || store.connectionSelection() != selection) break
+                val profile = selection.profile
                 // Unreadable profiles are not "no profiles": keep this server and do not stop the tunnel.
                 if (store.profilesLocked) continue
                 if (profile == null || profile.kind == "json" || profile.configs.isNotEmpty()) break
                 val keys = profile.servers().map { shop.corgi.client.core.Ping.key(it) }
-                val next = shop.corgi.client.core.Failover.next(keys, store.activeServer, store.pings) ?: break
-                Logs(filesDir).app("[VPN] failover ${store.activeServer} -> $next: no answer for ${s.failoverSeconds} s")
-                store.activeServer = next
-                failoverThread = null
-                android.os.Handler(mainLooper).post { restart() }
+                val next = shop.corgi.client.core.Failover.next(keys, selection.server, store.pings) ?: break
+                main.post {
+                    if (requests.isCurrent(ticket) && store.selectIfCurrent(selection, next)) {
+                        Logs(filesDir).app("[VPN] failover ${selection.server} -> $next: no answer for ${s.failoverSeconds} s")
+                        restart()
+                    }
+                }
                 break
             }
         }
+        failoverThread = failoverWorker
+        failoverWorker.start()
     }
 
     /** The tunnel again with the server now chosen, without leaving the foreground. */
     private fun restart() {
-        speedThread = null
-        failoverThread = null
-        verifyThread = null
-        Xray.stop()
-        try { tun?.close() } catch (_: Exception) { }
-        tun = null
-        start(this)
+        releaseSession()
+        runCatching { start(this) }.onFailure { shutdown() }
     }
 
-    override fun onRevoke() { shutdown() }
+    override fun onRevoke() {
+        main.post { shutdown() }
+    }
 
-    override fun onDestroy() { shutdown(); super.onDestroy() }
+    override fun onDestroy() {
+        if (requests.hasCurrent()) {
+            releaseSession()
+            state(this, STATE_OFF)
+        }
+        super.onDestroy()
+    }
 
-    private fun shutdown() {
+    private fun releaseSession() {
+        requests.cancel()
         speedThread = null
         failoverThread = null
         verifyThread = null
@@ -214,10 +270,15 @@ class ClientVpnService : VpnService() {
         session = Session()
         runCatching { wake?.takeIf { it.isHeld }?.release() }
         wake = null
-        if (Xray.running) Logs(filesDir).app("[VPN] disconnect")
-        Xray.stop()
-        try { tun?.close() } catch (_: Exception) { }
-        tun = null
+        coreWorker.execute {
+            Xray.stop()
+            try { tun?.close() } catch (_: Exception) { }
+            tun = null
+        }
+    }
+
+    private fun shutdown() {
+        if (requests.hasCurrent()) releaseSession()
         state(this, STATE_OFF)
         QuickTile.refresh(this)
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
@@ -258,7 +319,10 @@ class ClientVpnService : VpnService() {
         /** v1.10.0: the core runs, the tunnel has not answered yet / has not answered for Verify.WARN_MS. */
         const val STATE_CHECKING = "checking"
         const val STATE_NO_ANSWER = "no_answer"
-        val listeners = mutableListOf<(String) -> Unit>()
+        private val coreWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
+        private val permissions = ConnectionRequests()
+        private var pendingSelection: Store.ConnectionSelection? = null
+        val listeners = java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>()
 
         /** v1.5.0: the running session for the main screen — when it began and the traffic of its last second and in all. */
         @Volatile var session: Session = Session()
@@ -274,17 +338,51 @@ class ClientVpnService : VpnService() {
 
         private fun error(context: Context, value: String) { prefs(context).edit().putString("error", value).apply() }
 
-        fun current(context: Context): String = prefs(context).getString("state", STATE_OFF) ?: STATE_OFF
+        fun current(context: Context): String = if (permissions.hasCurrent()) STATE_CONNECTING
+            else prefs(context).getString("state", STATE_OFF) ?: STATE_OFF
+
+        internal fun beginPermission(context: Context): Long {
+            pendingSelection = Store(context).connectionSelection()
+            val ticket = permissions.begin()
+            listeners.forEach { it(current(context)) }
+            return ticket
+        }
+
+        internal fun finishPermission(context: Context, ticket: Long, granted: Boolean) {
+            if (!permissions.complete(ticket)) return
+            val original = pendingSelection
+            pendingSelection = null
+            if (granted && original?.profile != null && !original.mustChoose && Store(context).connectionSelection() == original) {
+                runCatching { start(context) }.onFailure {
+                    error(context, tr("Не удалось запустить VPN", "Could not start VPN", "Не вдалося запустити VPN"))
+                    state(context, STATE_OFF)
+                }
+            } else {
+                if (granted) error(context, tr("Выберите сервер заново", "Select the server again", "Виберіть сервер знову"))
+                listeners.forEach { it(current(context)) }
+            }
+        }
 
         fun lastError(context: Context): String = prefs(context).getString("error", "").orEmpty()
 
         fun start(context: Context) {
+            permissions.cancel()
+            pendingSelection = null
             // A start (by the user, or after a trusted Wi-Fi) ends a pause of «Доверенные Wi-Fi».
             prefs(context).edit().remove("error").remove("paused_trusted").apply()
             val intent = Intent(context, ClientVpnService::class.java).setAction(ACTION_START)
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
+            if (current(context) == STATE_OFF) state(context, STATE_CONNECTING)
         }
 
-        fun stop(context: Context) { context.startService(Intent(context, ClientVpnService::class.java).setAction(ACTION_STOP)) }
+        fun stop(context: Context) {
+            permissions.cancel()
+            pendingSelection = null
+            if (current(context) == STATE_OFF) {
+                listeners.forEach { it(STATE_OFF) }
+                return
+            }
+            context.startService(Intent(context, ClientVpnService::class.java).setAction(ACTION_STOP))
+        }
     }
 }

@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2912**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2930**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -408,6 +408,8 @@
 | [apps/vpn-client/android/.editorconfig](../apps/vpn-client/android/.editorconfig) | Приложения |
 | [apps/vpn-client/android/app/build.gradle.kts](../apps/vpn-client/android/app/build.gradle.kts) | Приложения |
 | [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt) | Приложения |
+| [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ConnectionRaceTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ConnectionRaceTest.kt) | Приложения |
+| [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/data/VaultTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/data/VaultTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/AndroidManifest.xml](../apps/vpn-client/android/app/src/main/AndroidManifest.xml) | Приложения |
 | [apps/vpn-client/android/app/src/main/assets/banners/client-about.jpg](../apps/vpn-client/android/app/src/main/assets/banners/client-about.jpg) | Приложения |
@@ -476,8 +478,10 @@
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/BootReceiver.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/BootReceiver.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientWidget.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientWidget.kt) | Приложения |
+| [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ConnectionRequests.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ConnectionRequests.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/NetworkReceiver.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/NetworkReceiver.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/QuickTile.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/QuickTile.kt) | Приложения |
+| [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/QuickTileAdd.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/QuickTileAdd.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/Session.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/Session.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/UpdateJob.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/UpdateJob.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/res/drawable-nodpi/banner_corgi.webp](../apps/vpn-client/android/app/src/main/res/drawable-nodpi/banner_corgi.webp) | Приложения |
@@ -561,6 +565,8 @@
 | [apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/GlobeMotionTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/GlobeMotionTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt) | Приложения |
+| [apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/ConnectionRequestsTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/ConnectionRequestsTest.kt) | Приложения |
+| [apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/QuickTileAddTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/QuickTileAddTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/SessionTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/SessionTest.kt) | Приложения |
 | [apps/vpn-client/android/build.gradle.kts](../apps/vpn-client/android/build.gradle.kts) | Приложения |
 | [apps/vpn-client/android/gradle.properties](../apps/vpn-client/android/gradle.properties) | Приложения |
@@ -708,6 +714,7 @@
 | [docs/ACCESSIBILITY_AUDIT.md](../docs/ACCESSIBILITY_AUDIT.md) | Документация |
 | [docs/ADMIN_FEATURE_PARITY_MATRIX.md](../docs/ADMIN_FEATURE_PARITY_MATRIX.md) | Документация |
 | [docs/ADMIN_GUIDE_RU.md](../docs/ADMIN_GUIDE_RU.md) | Документация |
+| [docs/ADMIN_MODULE_COVERAGE.md](../docs/ADMIN_MODULE_COVERAGE.md) | Документация |
 | [docs/API_ENDPOINTS.md](../docs/API_ENDPOINTS.md) | Документация |
 | [docs/API_REFERENCE_RU.md](../docs/API_REFERENCE_RU.md) | Документация |
 | [docs/AUDIT_LOG_INTEGRITY.md](../docs/AUDIT_LOG_INTEGRITY.md) | Документация |
@@ -822,6 +829,11 @@
 | [docs/architecture/ADR/0010-client-secrets-in-android-keystore.md](../docs/architecture/ADR/0010-client-secrets-in-android-keystore.md) | Документация |
 | [docs/architecture/ADR/0011-log-records-masked-at-creation.md](../docs/architecture/ADR/0011-log-records-masked-at-creation.md) | Документация |
 | [docs/architecture/ADR/0012-distribution-readiness-and-progress.md](../docs/architecture/ADR/0012-distribution-readiness-and-progress.md) | Документация |
+| [docs/architecture/ADR/0013-remnawave-update-opt-in.md](../docs/architecture/ADR/0013-remnawave-update-opt-in.md) | Документация |
+| [docs/architecture/ADR/0014-shop-entrypoint.md](../docs/architecture/ADR/0014-shop-entrypoint.md) | Документация |
+| [docs/architecture/ADR/0015-sandbox-payment-acceptance.md](../docs/architecture/ADR/0015-sandbox-payment-acceptance.md) | Документация |
+| [docs/architecture/ADR/0016-support-pro-routers.md](../docs/architecture/ADR/0016-support-pro-routers.md) | Документация |
+| [docs/architecture/ADR/0017-accept-interim-tree.md](../docs/architecture/ADR/0017-accept-interim-tree.md) | Документация |
 | [docs/architecture/ADR/README.md](../docs/architecture/ADR/README.md) | Документация |
 | [docs/architecture/API_CATALOG.md](../docs/architecture/API_CATALOG.md) | Документация |
 | [docs/architecture/CONTAINER_DIAGRAM.md](../docs/architecture/CONTAINER_DIAGRAM.md) | Документация |
@@ -1914,6 +1926,8 @@
 | [scripts/audit/run_full_audit.py](../scripts/audit/run_full_audit.py) | Эксплуатация и релиз |
 | [scripts/audit/source_traceability.py](../scripts/audit/source_traceability.py) | Эксплуатация и релиз |
 | [scripts/audit/state_tracking.py](../scripts/audit/state_tracking.py) | Эксплуатация и релиз |
+| [scripts/audit/verify_candidate.py](../scripts/audit/verify_candidate.py) | Эксплуатация и релиз |
+| [scripts/audit/verify_publication.py](../scripts/audit/verify_publication.py) | Эксплуатация и релиз |
 | [scripts/audit_support_pro.py](../scripts/audit_support_pro.py) | Эксплуатация и релиз |
 | [scripts/auto-update.sh](../scripts/auto-update.sh) | Эксплуатация и релиз |
 | [scripts/auto_update.py](../scripts/auto_update.py) | Эксплуатация и релиз |
@@ -2522,6 +2536,7 @@
 | [services/support-pro/app/templates/webhook_secret.html](../services/support-pro/app/templates/webhook_secret.html) | API, бот, worker и Support Pro |
 | [services/support-pro/app/templates/webhooks.html](../services/support-pro/app/templates/webhooks.html) | API, бот, worker и Support Pro |
 | [services/support-pro/app/totp_store.py](../services/support-pro/app/totp_store.py) | API, бот, worker и Support Pro |
+| [services/support-pro/app/web.py](../services/support-pro/app/web.py) | API, бот, worker и Support Pro |
 | [services/support-pro/app/worker.py](../services/support-pro/app/worker.py) | API, бот, worker и Support Pro |
 | [services/support-pro/docker-compose.yml](../services/support-pro/docker-compose.yml) | API, бот, worker и Support Pro |
 | [services/support-pro/install.sh](../services/support-pro/install.sh) | API, бот, worker и Support Pro |
@@ -2542,6 +2557,7 @@
 | [services/support-pro/tests/test_operations.py](../services/support-pro/tests/test_operations.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_remote_history.py](../services/support-pro/tests/test_remote_history.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_report_csv.py](../services/support-pro/tests/test_report_csv.py) | API, бот, worker и Support Pro |
+| [services/support-pro/tests/test_router_registration.py](../services/support-pro/tests/test_router_registration.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_security_audit.py](../services/support-pro/tests/test_security_audit.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_shop_bridge.py](../services/support-pro/tests/test_shop_bridge.py) | API, бот, worker и Support Pro |
 | [services/support-pro/tests/test_totp_store.py](../services/support-pro/tests/test_totp_store.py) | API, бот, worker и Support Pro |
@@ -2588,6 +2604,7 @@
 | [tests/test_admin_coverage_security.py](../tests/test_admin_coverage_security.py) | Проверки |
 | [tests/test_admin_customer_operations.py](../tests/test_admin_customer_operations.py) | Проверки |
 | [tests/test_admin_feature_parity.py](../tests/test_admin_feature_parity.py) | Проверки |
+| [tests/test_admin_module_coverage.py](../tests/test_admin_module_coverage.py) | Проверки |
 | [tests/test_admin_passkeys.py](../tests/test_admin_passkeys.py) | Проверки |
 | [tests/test_admin_route_permissions.py](../tests/test_admin_route_permissions.py) | Проверки |
 | [tests/test_admin_ssh_ip.py](../tests/test_admin_ssh_ip.py) | Проверки |
@@ -2639,6 +2656,7 @@
 | [tests/test_cabinet_stage8.py](../tests/test_cabinet_stage8.py) | Проверки |
 | [tests/test_cabinet_texts.py](../tests/test_cabinet_texts.py) | Проверки |
 | [tests/test_caddy_image_verification.py](../tests/test_caddy_image_verification.py) | Проверки |
+| [tests/test_candidate_bundle.py](../tests/test_candidate_bundle.py) | Проверки |
 | [tests/test_ci_shards.py](../tests/test_ci_shards.py) | Проверки |
 | [tests/test_client_api_contract.py](../tests/test_client_api_contract.py) | Проверки |
 | [tests/test_client_banners.py](../tests/test_client_banners.py) | Проверки |

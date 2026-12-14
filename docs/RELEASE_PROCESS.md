@@ -40,6 +40,19 @@ python3 scripts/audit/release_cadence.py --published-tag v29.4.0 --candidate HEA
 
 В разделе Artifacts успешного запуска доступен комплект `release-candidate-<тег>-<SHA>-attempt-<номер>` на 90 дней. В нём пять файлов: ZIP, его контрольная сумма, отдельный манифест, SBOM CycloneDX и её контрольная сумма. Манифест содержит SHA коммита, адрес попытки CI и контрольные суммы ZIP и SBOM. После распаковки комплекта выполните `sha256sum -c *.sha256` и сверьте `commit` и `ci_run` манифеста с проверяемым запуском. Решение о выпуске принимается отдельно по [критериям готовности](RELEASE_READINESS.md).
 
+### Независимая сверка архива GitHub Actions
+
+Скачайте ZIP артефакта целиком. Из данных **успешной** попытки GitHub Actions возьмите SHA проверенного коммита, полный URL попытки с окончанием `/attempts/N` и SHA-256 внешнего ZIP из поля `digest` артефакта. Эти значения берутся у GitHub независимо от файлов внутри архива. Проверьте, что запуск относится к нужной ветке кандидата и заданию `CI gate`.
+
+В отдельной чистой рабочей копии выберите проверяемый коммит. Укажите её каталог в `SOURCE_ROOT`, путь к скачанному ZIP в `BUNDLE`, а три значения из GitHub в `CANDIDATE_SHA`, `CI_RUN_URL` и `ARTIFACT_DIGEST`. В окружении Python 3.11 или новее установите зависимости проверки CycloneDX из задания `release-sbom`.
+
+```bash
+python3 scripts/audit/verify_candidate.py "$BUNDLE" --source-root "$SOURCE_ROOT" \
+  --commit "$CANDIDATE_SHA" --ci-run "$CI_RUN_URL" --digest "$ARTIFACT_DIGEST"
+```
+
+Команда проверяет состав пяти файлов, манифест, контрольные суммы и ведомость компонентов. Она сравнивает содержимое и права каждого файла исходного ZIP с Git. При успехе сохраните JSON с результатом. При несовпадении повторно проверьте номер попытки и версию исходников. Приёмку публикации на `main` проводите отдельно.
+
 ## 2. Pull request
 
 - `ci.yml` («Corgi Lusi CI») запускается на каждый PR; итог — задание `CI gate`, в `needs` которого перечислены все
@@ -68,6 +81,28 @@ python3 scripts/audit/release_cadence.py --published-tag v29.4.0 --candidate HEA
 и его отдельный файл SHA-256 из успешного CI того же коммита. Проверьте скачанную пару
 командой `sha256sum -c <имя-файла>.cdx.json.sha256`. Сверьте имя, размер и SHA-256 JSON
 с полем `sbom` манифеста выпуска.
+
+### Воспроизведение опубликованного дистрибутива
+
+Для версий с файлом `pass-vX.Y.Z.json` можно независимо сверить шесть основных вложений с их метаданными на GitHub. Возьмите SHA коммита и адрес успешного запуска CI на `main` из истории Actions. Укажите тег выпуска в `TAG`, предыдущий опубликованный тег дистрибутива в `PREVIOUS_TAG`, коммит в `COMMIT` и адрес запуска без окончания `/attempts/N` в `CI_RUN_URL`. Скачайте из этого запуска артефакт `sbom`, сверьте его digest с GitHub и распакуйте два файла в `SBOM_DIR`.
+
+Используйте доверенную рабочую копию со скриптом проверки и историей обоих тегов. Для сборки создайте отдельную чистую копию на проверенном коммите. Команды рассчитаны на Bash, GitHub CLI и Python с зависимостями проверки CycloneDX.
+
+```bash
+set -euo pipefail
+scratch=$(mktemp -d)
+git worktree add --detach "$scratch/source" "$COMMIT"
+gh api "repos/booarkz-cpu/shop-by-boo/releases/tags/$TAG" > "$scratch/release.json"
+( cd "$SBOM_DIR" && sha256sum -c sbom.cdx.json.sha256 )
+python3 "$scratch/source/scripts/package-distribution.py" --ci-run "$CI_RUN_URL" \
+  --sbom "$SBOM_DIR/sbom.cdx.json" --sbom-checksum "$SBOM_DIR/sbom.cdx.json.sha256"
+python3 scripts/audit/verify_publication.py "$scratch/release.json" \
+  --source-root "$scratch/source" --commit "$COMMIT" --previous-tag "$PREVIOUS_TAG" --ci-run "$CI_RUN_URL"
+```
+
+Проверка сопоставляет тег, коммит, название, текст заметок и метаданные вложений. Для четырёх файлов с данными и двух файлов контрольных сумм должны совпасть имя, адрес загрузки, размер, состояние и SHA-256. Содержимое ZIP и права сверяются с Git, SBOM проверяется по исходникам, реестр PASS строится заново по истории тегов. Список `lost` проверяйте отдельно от числа новых ID. По [ADR 0012](architecture/ADR/0012-distribution-readiness-and-progress.md) самостоятельная приёмка требует отсутствия утраченных PASS.
+
+Эта сверка подтверждает воспроизводимость файлов по данным GitHub. Доступность прямых ссылок, загрузку на устройства, подписи мобильных пакетов и развёртывание проверяйте отдельно. При расхождении сохраните вывод проверки и версию инструментов сборки. Опубликованные файлы и тег не заменяйте.
 
 ## 4. Если что-то упало
 

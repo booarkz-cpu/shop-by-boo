@@ -8,6 +8,7 @@ import java.net.URL
 import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
+import shop.corgi.client.core.Capped
 import shop.corgi.client.core.Links
 import shop.corgi.client.core.Profile
 import shop.corgi.client.core.Server
@@ -20,7 +21,11 @@ import shop.corgi.client.core.tr
  * Profiles, the chosen server and the settings in one private SharedPreferences file (no cloud backup).
  * A failed read locks the corresponding writes so an empty stand-in cannot replace the saved bytes.
  */
-class Store private constructor(private val app: Context?, private val prefs: SharedPreferences) {
+class Store private constructor(
+    private val app: Context?,
+    private val prefs: SharedPreferences,
+    private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }
+) {
     constructor(context: Context) : this(
         context.applicationContext,
         context.applicationContext.getSharedPreferences("client", 0),
@@ -28,6 +33,7 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
 
     /** Unit tests supply memory preferences and never touch a device Keystore. */
     internal constructor(prefs: SharedPreferences) : this(null, prefs)
+    internal constructor(prefs: SharedPreferences, connect: (URL) -> HttpURLConnection) : this(null, prefs, connect)
 
     /** The last read of profiles failed. [profiles] is then empty and must not be written back. */
     @Volatile var profilesLocked: Boolean = false
@@ -56,10 +62,14 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
     var profiles: List<Profile>
         get() = synchronized(prefs) { readProfiles() }
         set(value) = synchronized(prefs) {
-            if (profilesLocked) throw VaultUnavailable("profiles unreadable; refusing to overwrite")
-            val sealed = Vault.seal(JSONArray(value.map { it.toJson() }).toString())
-            prefs.edit().putString("profiles", sealed).apply()
+            editProfiles(value).apply()
         }
+
+    private fun editProfiles(value: List<Profile>): SharedPreferences.Editor {
+        if (profilesLocked) throw VaultUnavailable("profiles unreadable; refusing to overwrite")
+        val sealed = Vault.seal(JSONArray(value.map { it.toJson() }).toString())
+        return prefs.edit().putString("profiles", sealed)
+    }
 
     private fun readProfiles(): List<Profile> {
         // v1.10.0: kept encrypted (Vault); a value of an older version is plain and is re-saved encrypted.
@@ -161,7 +171,7 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
     var activeProfile: String
         get() = prefs.getString("active_profile", "").orEmpty()
         set(value) {
-            prefs.edit().putString("active_profile", value).putBoolean("choose_server", false).apply()
+            synchronized(prefs) { setSelection(value, if (value == activeProfile) activeServer else "auto", false) }
         }
 
     /** v1.6.0 (N10): the active server was removed — nothing is connected until the user picks another one. */
@@ -170,10 +180,41 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
     var activeServer: String
         get() = prefs.getString("active_server", "auto").orEmpty()
         set(value) {
-            prefs.edit().putString("active_server", value).putBoolean("choose_server", false).apply()
+            synchronized(prefs) { setSelection(activeProfile, value, false) }
         }
 
-    fun active(): Profile? = profiles.firstOrNull { it.id == activeProfile } ?: profiles.firstOrNull()
+    internal data class ConnectionSelection(val profile: Profile?, val server: String, val mustChoose: Boolean)
+
+    internal fun connectionSelection(): ConnectionSelection = synchronized(prefs) {
+        val saved = profiles
+        val id = activeProfile
+        ConnectionSelection(saved.firstOrNull { it.id == id } ?: saved.firstOrNull(), activeServer, mustChoose)
+    }
+
+    fun active(): Profile? = connectionSelection().profile
+
+    /** Never apply a row index from a picker whose subscription changed behind it. */
+    internal fun select(profile: Profile, server: String): Boolean = synchronized(prefs) {
+        val current = profiles.firstOrNull { it.id == profile.id } ?: return@synchronized false
+        if (current.kind != profile.kind || current.configs != profile.configs ||
+            current.links != profile.links || current.json != profile.json) return@synchronized false
+        if (server != "auto") {
+            val index = server.toIntOrNull() ?: return@synchronized false
+            if (index !in current.configs.ifEmpty { current.links }.indices) return@synchronized false
+        }
+        setSelection(current.id, server, false)
+        true
+    }
+
+    internal fun selectIfCurrent(expected: ConnectionSelection, server: String): Boolean = synchronized(prefs) {
+        val profile = expected.profile ?: return@synchronized false
+        connectionSelection() == expected && select(profile, server)
+    }
+
+    private fun setSelection(id: String, server: String, choose: Boolean) {
+        prefs.edit().putString("active_profile", id).putString("active_server", server)
+            .putBoolean("choose_server", choose).apply()
+    }
 
     fun add(text: String): Profile {
         val debuggable = app?.let { (it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 } == true
@@ -185,8 +226,7 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
             val saved = readableProfiles()
             profiles = saved + profile
             if (saved.isEmpty() || activeProfile.isBlank()) {
-                activeProfile = profile.id
-                activeServer = "auto"
+                setSelection(profile.id, "auto", false)
             }
         }
         return profile
@@ -204,9 +244,7 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
             val remaining = saved.filterNot { it.id in ids }
             profiles = remaining
             if (wasActive) {
-                activeProfile = remaining.firstOrNull()?.id.orEmpty()
-                activeServer = "auto"
-                if (remaining.isNotEmpty()) prefs.edit().putBoolean("choose_server", true).apply()
+                setSelection(remaining.firstOrNull()?.id.orEmpty(), "auto", remaining.isNotEmpty())
             }
             wasActive
         }
@@ -238,7 +276,20 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
             } else {
                 current.copy(error = fetched.error, failures = current.failures + 1, triedAt = now)
             }
-            profiles = saved.map { if (it.id == next.id) next else it }
+            val edit = editProfiles(saved.map { if (it.id == next.id) next else it })
+            // A reordered or deduplicated list must never silently select another server at the old index.
+            val selected = activeServer.toIntOrNull()
+            if (next.error.isBlank() && selected != null && activeProfile == next.id) {
+                val previous = current.configs.ifEmpty { current.links }.getOrNull(selected)
+                val entries = next.configs.ifEmpty { next.links }
+                val index = if (previous == null) -1 else entries.indexOf(previous)
+                if (index >= 0) {
+                    edit.putString("active_server", index.toString())
+                } else {
+                    edit.putString("active_server", "auto").putBoolean("choose_server", true)
+                }
+            }
+            edit.apply()
             next
         }
     }
@@ -247,19 +298,26 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
         val (body, info) = fetchSubscription(profile.url)
         val configs = Links.jsonConfigs(body)
         val (servers, skipped) = if (configs == null) Links.parseBody(body) else emptyList<Server>() to 0
-        require(!configs.isNullOrEmpty() || servers.isNotEmpty()) {
-            tr("В подписке нет поддерживаемых серверов", "The subscription has no supported servers", "У підписці немає підтримуваних серверів")
+        if (configs.isNullOrEmpty() && servers.isEmpty()) {
+            throw SubscriptionFailure(tr("В подписке нет поддерживаемых серверов", "The subscription has no supported servers", "У підписці немає підтримуваних серверів"))
         }
         profile.copy(
-            links = servers.map { it.link },
-            configs = configs.orEmpty().map { it.second },
+            links = servers.map { it.link }.distinct(),
+            configs = configs.orEmpty().map { it.second }.distinct(),
             skipped = skipped,
             error = "",
             updatedAt = System.currentTimeMillis(),
             info = info
         )
     } catch (exc: Exception) {
-        profile.copy(error = exc.message?.takeIf { it.isNotBlank() } ?: exc.javaClass.simpleName)
+        // Network errors may include the full subscription URL. Never persist that text in the profile.
+        val message = when (exc) {
+            is SubscriptionFailure, is Capped.TooLarge -> exc.message.orEmpty()
+            is javax.net.ssl.SSLException -> tr("Ошибка защищённого соединения TLS", "TLS connection failed", "Помилка захищеного з’єднання TLS")
+            is java.io.IOException -> tr("Сервер подписки недоступен", "Subscription server unavailable", "Сервер підписки недоступний")
+            else -> tr("Не удалось прочитать подписку", "Could not read the subscription", "Не вдалося прочитати підписку")
+        }
+        profile.copy(error = message.ifBlank { "Subscription error" })
     }
 
     /** Subscriptions whose interval passed (the subscription's own «profile-update-interval» when it is shorter). */
@@ -321,6 +379,7 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
             .putString("settings", settingsBytes)
             .putString("active_profile", activeId)
             .putString("active_server", backup.activeServer.ifBlank { "auto" })
+            .putBoolean("choose_server", false)
             .apply()
         profilesLocked = false
         settingsLocked = false
@@ -436,12 +495,14 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
 
     /** The config the tunnel would start with now, without Geek Mode (for «Взять текущий»). */
     fun generatedConfig(): String? {
-        val profile = active() ?: return null
+        val selection = connectionSelection()
+        val profile = selection.profile ?: return null
+        if (selection.mustChoose) return null
         val s = settings
         return when {
             profile.kind == "json" -> shop.corgi.client.core.ConfigBuilder.fromJson(profile.json, s, geoReady())
-            profile.configs.isNotEmpty() -> shop.corgi.client.core.ConfigBuilder.fromJson(profile.configFor(activeServer)!!, s, geoReady())
-            else -> shop.corgi.client.core.ConfigBuilder.build(profile.servers(), activeServer, s, geoReady())
+            profile.configs.isNotEmpty() -> shop.corgi.client.core.ConfigBuilder.fromJson(profile.configFor(selection.server)!!, s, geoReady())
+            else -> shop.corgi.client.core.ConfigBuilder.build(profile.servers(), selection.server, s, geoReady())
         }
     }
 
@@ -453,28 +514,62 @@ class Store private constructor(private val app: Context?, private val prefs: Sh
         ?.let { runCatching { Update(it[0].toInt(), it[1], it[2], it[3]) }.getOrNull() }
         ?.let { shop.corgi.client.core.ApkCheck.stillNewer(it, currentVersion()) }
 
-    private fun open(url: String, subscription: Boolean = false): HttpURLConnection =
+    private fun open(url: String): HttpURLConnection =
         (URL(url).openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = true
             connectTimeout = 15000
             readTimeout = 30000
-            val s = settings
-            // Remnawave and most panels answer v2ray-style clients with base64 share links or Xray JSON.
-            setRequestProperty("User-Agent", if (subscription) s.userAgent else Settings.DEFAULT_AGENT)
-            if (subscription && s.sendHwid) {
-                setRequestProperty("x-hwid", hwid)
-                setRequestProperty("x-device-os", "Android")
-                setRequestProperty("x-ver-os", android.os.Build.VERSION.RELEASE.orEmpty())
-                setRequestProperty("x-device-model", "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}".trim().take(64))
-            }
+            setRequestProperty("User-Agent", Settings.DEFAULT_AGENT)
             if (responseCode !in 200..299) throw IllegalStateException("HTTP $responseCode")
         }
 
+    private class SubscriptionFailure(message: String) : Exception(message)
+
     private fun fetchSubscription(url: String): Pair<String, SubInfo> {
-        val connection = open(url, subscription = true)
-        // v1.9.8: at most Capped.SUBSCRIPTION_BYTES — an endless answer no longer fills the memory.
-        val body = connection.inputStream.use { shop.corgi.client.core.Capped.text(it, declared = connection.contentLengthLong) }
-        return body to SubInfo.parse { name -> connection.getHeaderField(name) }
+        val origin = URL(url)
+        val s = settings
+        var target = origin
+        val redirectError = tr("Недопустимое перенаправление подписки", "Invalid subscription redirect", "Неприпустиме перенаправлення підписки")
+        // Validate every hop before sending device headers. Keep the download URL out of errors.
+        for (hop in 0..5) {
+            val connection = connect(target)
+            try {
+                connection.instanceFollowRedirects = false
+                connection.connectTimeout = 15000
+                connection.readTimeout = 30000
+                connection.setRequestProperty("User-Agent", s.userAgent)
+                if (s.sendHwid) {
+                    connection.setRequestProperty("x-hwid", hwid)
+                    connection.setRequestProperty("x-device-os", "Android")
+                    connection.setRequestProperty("x-ver-os", android.os.Build.VERSION.RELEASE.orEmpty())
+                    connection.setRequestProperty("x-device-model", "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}".trim().take(64))
+                }
+                when (val code = connection.responseCode) {
+                    301, 302, 303, 307, 308 -> {
+                        val location = connection.getHeaderField("Location")?.trim()
+                        if (location.isNullOrEmpty() || hop == 5) throw SubscriptionFailure(redirectError)
+                        val next = URL(target, location)
+                        if (next.userInfo != null || !origin.protocol.equals(next.protocol, true) ||
+                            !origin.host.equals(next.host, true) ||
+                            (origin.port.takeIf { it != -1 } ?: origin.defaultPort) != (next.port.takeIf { it != -1 } ?: next.defaultPort)
+                        ) throw SubscriptionFailure(redirectError)
+                        target = next
+                    }
+                    200 -> {
+                        val info = SubInfo.parse { name -> connection.getHeaderField(name) }
+                        if (info.expire > 0 && info.expire <= System.currentTimeMillis() / 1000) {
+                            throw SubscriptionFailure(tr("Срок подписки истёк", "Subscription expired", "Термін підписки закінчився"))
+                        }
+                        val body = connection.inputStream.use { Capped.text(it, declared = connection.contentLengthLong) }
+                        return body to info
+                    }
+                    else -> throw SubscriptionFailure("HTTP $code")
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
+        throw SubscriptionFailure(redirectError)
     }
 
     private fun fetch(url: String): String {

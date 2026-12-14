@@ -37,7 +37,8 @@ Commons Clause или без лицензии не копируется — то
 
 ```bash
 git checkout --detach v29.3.0
-base=https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.3.0
+release=https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.3.0
+base="${release/tag/download}"
 sbom=remnawave_vpn_shop_v29_3_0_sbom.cdx.json
 curl -fsSLo "$sbom" "$base/$sbom"
 curl -fsSLo "$sbom.sha256" "$base/$sbom.sha256"

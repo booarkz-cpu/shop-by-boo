@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {EmptyState, LoadState} from "./components/ui/state";
 import {stepUp} from "./stepUp";
 import {serverDate} from "../../../user-cabinet/src/dates";
@@ -22,9 +22,18 @@ export function InstallHub({request, toast, navigate}: {request: Request; toast:
   const [error, setError] = useState("");
   useEffect(() => { request("/api/admin/rw/servers").then((x: any) => { setServers(x.servers); if (x.servers[0]) setServer(String(x.servers[0].id)); })
     .catch((e: any) => setError(e.message)); }, []);
-  useEffect(() => { setActive(null); request(`/api/admin/install/catalogue${server ? `?server_id=${server}` : ""}`).then(setData).catch((e: any) => setError(e.message)); }, [server]);
+  useEffect(() => {
+    if (!servers) return;
+    // A slow response for the previous server must never repopulate the current plan.
+    let current = true;
+    setActive(null);
+    request(`/api/admin/install/catalogue${server ? `?server_id=${server}` : ""}`)
+      .then(result => { if (current) setData(result); })
+      .catch((e: any) => { if (current) setError(e.message); });
+    return () => { current = false; };
+  }, [server, servers]);
   if (!data || !servers) return <section className="card"><LoadState error={error} label="Загрузка каталога…"/></section>;
-  const q = query.trim().toLowerCase();
+  const q = query.trim().toLowerCase().replace(/\bhysteria\s+2\b/g, "hysteria2");
   const ops = data.operations.filter((o: any) => (mode === "expert" || o.simple) && (!q || `${o.title} ${o.text}`.toLowerCase().includes(q)));
   const state = data.state;
   function open(op: any) {
@@ -47,7 +56,7 @@ export function InstallHub({request, toast, navigate}: {request: Request; toast:
         «без SSH» работает через панель или магазин. Модули ставятся в установку, где есть выбранный сервер.</p>
       {error && <div role="alert" className="error">{error}</div>}
       <div className="toolbar">
-        <label>Сервер<select value={server} onChange={e => setServer(e.target.value)} data-install-server>
+        <label>Сервер<select value={server} onChange={e => { setActive(null); setData(null); setError(""); setServer(e.target.value); }} data-install-server>
           {servers.length === 0 && <option value="">— серверов нет —</option>}
           {servers.map(s => <option key={s.id} value={s.id}>{s.name} ({s.host})</option>)}</select></label>
         <div className="segmented" role="group" aria-label="Режим">
@@ -63,9 +72,9 @@ export function InstallHub({request, toast, navigate}: {request: Request; toast:
       {state && !state.installation_id && <p className="muted">На этом сервере ещё нет установки мастера: модули станут доступны после неё.</p>}
     </section>
     {active && state && active.action.name === "change_domain" && <DomainChange state={state} request={request} toast={toast} onClose={() => setActive(null)}/>}
-    {active && state && active.action.kind === "action" && active.action.name !== "change_domain" && <ActionPlan title={active.title} text={active.text} state={state} request={request} toast={toast}
+    {active && state && active.action.kind === "action" && active.action.name !== "change_domain" && <ActionPlan key={`${state.server.id}:${active.id}`} title={active.title} text={active.text} state={state} request={request} toast={toast}
       body={{action: active.action.name}} onClose={() => setActive(null)}/>}
-    {active && state && active.action.kind === "module" && <ModulePlan op={active} state={state} request={request} toast={toast} onClose={() => setActive(null)}/>}
+    {active && state && active.action.kind === "module" && <ModulePlan key={`${state.server.id}:${active.id}`} op={active} state={state} request={request} toast={toast} onClose={() => setActive(null)}/>}
     {Object.entries(data.groups).map(([gid, gtitle]: any) => {
       const list = ops.filter((o: any) => o.group === gid);
       if (!list.length) return null;
@@ -231,6 +240,8 @@ function ModulePlan({op, state, request, toast, onClose}: any) {
   const [psi, setPsi] = useState({port: "10443", protocol: "OSSH"});
   const [psiphons, setPsiphons] = useState<any[]>([]);
   const [plan, setPlan] = useState<any>(null);
+  const [preparing, setPreparing] = useState(false);
+  const planRevision = useRef(0);
   useEffect(() => {
     if (name === "mtproto") request("/api/admin/install/mtproto").then((x: any) => setProxies(x.proxies.filter((p: any) => p.server_id === state.server.id)))
       .catch(() => setProxies([]));
@@ -238,6 +249,12 @@ function ModulePlan({op, state, request, toast, onClose}: any) {
       .catch(() => setPsiphons([]));
   }, [name, state.server.id]);
   const [error, setError] = useState("");
+  function discardPlan() {
+    planRevision.current++;
+    setPlan(null);
+    setPreparing(false);
+    setError("");
+  }
   function module() {
     const m: any = {name, enabled};
     const sid = state.server.id;
@@ -258,9 +275,17 @@ function ModulePlan({op, state, request, toast, onClose}: any) {
     return m;
   }
   async function make() {
+    const revision = ++planRevision.current;
+    setPreparing(true);
     setError("");
-    try { setPlan(await request(`/api/admin/rw/installations/${state.installation_id}/actions`, post({action: "module", module: module()}))); }
-    catch (e: any) { setError(e.message); }
+    try {
+      const result = await request(`/api/admin/rw/installations/${state.installation_id}/actions`, post({action: "module", module: module()}));
+      if (revision === planRevision.current) setPlan(result);
+    } catch (e: any) {
+      if (revision === planRevision.current) setError(e.message);
+    } finally {
+      if (revision === planRevision.current) setPreparing(false);
+    }
   }
   async function run() {
     setError("");
@@ -273,27 +298,27 @@ function ModulePlan({op, state, request, toast, onClose}: any) {
     <p className="muted">{op.text}</p>
     {error && <div role="alert" className="error">{error}</div>}
     <div className="grid-form">
-      <label>Действие<select value={enabled ? "on" : "off"} onChange={e => { setEnabled(e.target.value === "on"); setPlan(null); }}>
+      <label>Действие<select value={enabled ? "on" : "off"} onChange={e => { setEnabled(e.target.value === "on"); discardPlan(); }}>
         <option value="on">Включить</option><option value="off">{name === "transports" ? "Оставить только TCP + REALITY" : "Выключить"}</option></select></label>
       {name === "node_guard" && enabled && <>
-        <label>Новых соединений в секунду с одного адреса<input type="number" min={5} max={5000} value={rate} onChange={e => { setRate(e.target.value); setPlan(null); }}/></label>
-        <label>Порты<input value={ports} onChange={e => { setPorts(e.target.value); setPlan(null); }}/></label>
-        <label>Режим<select value={guardMode} onChange={e => { setGuardMode(e.target.value); setPlan(null); }}>
+        <label>Новых соединений в секунду с одного адреса<input type="number" min={5} max={5000} value={rate} onChange={e => { setRate(e.target.value); discardPlan(); }}/></label>
+        <label>Порты<input value={ports} onChange={e => { setPorts(e.target.value); discardPlan(); }}/></label>
+        <label>Режим<select value={guardMode} onChange={e => { setGuardMode(e.target.value); discardPlan(); }}>
           <option value="enforce">Банить на 10 минут</option><option value="observe">Только считать</option></select></label></>}
       {name === "cdn" && <>
         {enabled && <>
-          <label className="check"><input type="checkbox" checked={cdn.nodes} onChange={e => { setCdn({...cdn, nodes: e.target.checked}); setPlan(null); }} data-cdn-nodes/> Трафик ноды: VLESS + XHTTP через Cloudflare (TCP 2083)</label>
-          <label className="check"><input type="checkbox" checked={cdn.subscription} onChange={e => { setCdn({...cdn, subscription: e.target.checked}); setPlan(null); }} data-cdn-sub/> Домен подписки за Cloudflare (оранжевое облако)</label>
-          {cdn.nodes && <label>Домен CDN для нод<input value={cdn.domain} placeholder="cdn.example.com" onChange={e => { setCdn({...cdn, domain: e.target.value}); setPlan(null); }} data-cdn-domain/></label>}
+          <label className="check"><input type="checkbox" checked={cdn.nodes} onChange={e => { setCdn({...cdn, nodes: e.target.checked}); discardPlan(); }} data-cdn-nodes/> Трафик ноды: VLESS + XHTTP через Cloudflare (TCP 2083)</label>
+          <label className="check"><input type="checkbox" checked={cdn.subscription} onChange={e => { setCdn({...cdn, subscription: e.target.checked}); discardPlan(); }} data-cdn-sub/> Домен подписки за Cloudflare (оранжевое облако)</label>
+          {cdn.nodes && <label>Домен CDN для нод<input value={cdn.domain} placeholder="cdn.example.com" onChange={e => { setCdn({...cdn, domain: e.target.value}); discardPlan(); }} data-cdn-domain/></label>}
         </>}
-        <label>Токен API Cloudflare<input type="password" autoComplete="off" value={cdn.token} placeholder="сохранён — оставьте пустым" onChange={e => { setCdn({...cdn, token: e.target.value}); setPlan(null); }} data-cdn-token/></label>
+        <label>Токен API Cloudflare<input type="password" autoComplete="off" value={cdn.token} placeholder="сохранён — оставьте пустым" onChange={e => { setCdn({...cdn, token: e.target.value}); discardPlan(); }} data-cdn-token/></label>
         <p className="muted wide">Токен: Cloudflare → My Profile → API Tokens → «Create Token»: Zone · DNS · Edit, Zone · Zone Settings · Read, Zone · Config Rules · Edit для зоны домена. Хранится зашифрованным у установки.
           «Выключить» возвращает домены напрямую и убирает транспорт CDN.</p></>}
       {name === "geo_files" && <p className="muted wide">Списки обновляются у источника каждые 6 часов: «Включить» ещё раз ставит последнюю сборку.
         В правилах маршрутизации — <code>ext:ru-geosite.dat:ru-blocked</code>, <code>ext:ru-geoip.dat:ru-blocked</code>, <code>ext:ru-geosite.dat:ru-available-only-inside</code>.</p>}
       {name === "psiphon" && enabled && <>
-        <label>Порт TCP<input type="number" min={1024} max={65535} value={psi.port} onChange={e => { setPsi({...psi, port: e.target.value}); setPlan(null); }}/></label>
-        <label>Протокол<select value={psi.protocol} onChange={e => { setPsi({...psi, protocol: e.target.value}); setPlan(null); }}>
+        <label>Порт TCP<input type="number" min={1024} max={65535} value={psi.port} onChange={e => { setPsi({...psi, port: e.target.value}); discardPlan(); }}/></label>
+        <label>Протокол<select value={psi.protocol} onChange={e => { setPsi({...psi, protocol: e.target.value}); discardPlan(); }}>
           <option value="OSSH">OSSH — обфусцированный SSH</option><option value="TLS-OSSH">TLS-OSSH — внутри TLS</option></select></label>
         <p className="muted wide">Это ваш сервер Psiphon, не публичная сеть Psiphon: подключаются только клиенты с его конфигом (ConsoleClient или своя сборка
           приложения Psiphon). Первое включение собирает psiphond из исходников — несколько минут.</p></>}
@@ -302,27 +327,28 @@ function ModulePlan({op, state, request, toast, onClose}: any) {
         <button className="link" onClick={() => { const url = URL.createObjectURL(new Blob([JSON.stringify(p.config, null, 2)], {type: "application/json"}));
           const a = document.createElement("a"); a.href = url; a.download = `psiphon-${p.name}.config`; a.click(); URL.revokeObjectURL(url); }}>Скачать конфиг клиента</button></p>)}</div>}
       {name === "mtproto" && enabled && <>
-        <label>Порт TCP<input type="number" min={1024} max={65535} value={mtPort} onChange={e => { setMtPort(e.target.value); setPlan(null); }}/></label>
-        <label>Маскировка под сайт<input value={mtDomain} onChange={e => { setMtDomain(e.target.value); setPlan(null); }}/></label></>}
+        <label>Порт TCP<input type="number" min={1024} max={65535} value={mtPort} onChange={e => { setMtPort(e.target.value); discardPlan(); }}/></label>
+        <label>Маскировка под сайт<input value={mtDomain} onChange={e => { setMtDomain(e.target.value); discardPlan(); }}/></label></>}
       {name === "crowdsec" && enabled && <label>Что сделать
-        <select value={csAction} onChange={e => { setCsAction(e.target.value); setPlan(null); }}>
+        <select value={csAction} onChange={e => { setCsAction(e.target.value); discardPlan(); }}>
           <option value="install">Установить или обновить настройки</option>
           <option value="status">Показать действующие блокировки</option>
           <option value="unban">Снять блокировку с адреса</option>
         </select></label>}
-      {name === "crowdsec" && enabled && csAction === "unban" && <label>Адрес<input value={csIp} placeholder="203.0.113.9" onChange={e => { setCsIp(e.target.value); setPlan(null); }}/></label>}
+      {name === "crowdsec" && enabled && csAction === "unban" && <label>Адрес<input value={csIp} placeholder="203.0.113.9" onChange={e => { setCsIp(e.target.value); discardPlan(); }}/></label>}
       {name === "crowdsec" && enabled && csAction !== "install" && <p className="muted">Список блокировок и результат появятся в журнале шага. Установка при этом не меняется.</p>}
       {name === "crowdsec" && enabled && csAction === "install" && <>
-        <label className="checkbox"><input type="checkbox" checked={community} onChange={e => { setCommunity(e.target.checked); setPlan(null); }}/> Общий список блокировок CrowdSec</label>
+        <label className="checkbox"><input type="checkbox" checked={community} onChange={e => { setCommunity(e.target.checked); discardPlan(); }}/> Общий список блокировок CrowdSec</label>
         <p className="muted">С общим списком сервер получает адреса известных атакующих и сам сообщает в CrowdSec адреса тех, кто атакует его. Без него CrowdSec работает только по журналам этого сервера и ни с кем не обменивается данными. Ваш адрес, адрес магазина и панели всегда в белом списке.</p></>}
-      {name === "swap" && enabled && <label>Размер, МБ<input type="number" min={256} max={16384} step={256} value={swap} onChange={e => { setSwap(e.target.value); setPlan(null); }}/></label>}
+      {name === "swap" && enabled && <label>Размер, МБ<input type="number" min={256} max={16384} step={256} value={swap} onChange={e => { setSwap(e.target.value); discardPlan(); }}/></label>}
     </div>
     {name === "mtproto" && proxies.length > 0 && <div data-mtproto-links>{proxies.map(p => <p key={p.server_id}>
       Прокси работает: TCP {p.port}, маскировка под {p.domain}. Ссылка для клиентов: <a href={p.https} target="_blank" rel="noreferrer">{p.https}</a>{" "}
       <button className="link" onClick={() => { navigator.clipboard?.writeText(p.tg); toast("Ссылка tg:// скопирована"); }}>Скопировать tg://</button></p>)}</div>}
-    {!plan ? <div className="toolbar"><button className="primary" onClick={make}>Составить план</button><button onClick={onClose}>Отмена</button></div>
+    {!plan ? <div className="toolbar"><button className="primary" disabled={preparing} aria-busy={preparing}
+      onClick={make}>Составить план</button><button onClick={onClose}>Отмена</button></div>
       : <div data-install-plan-steps><ol>{plan.plan.steps.map((s: any) => <li key={s.position}>{s.title}</li>)}</ol>
-        <div className="toolbar"><button className="primary" onClick={run}>Запустить</button><button onClick={() => setPlan(null)}>Изменить</button></div></div>}
+        <div className="toolbar"><button className="primary" onClick={run}>Запустить</button><button onClick={discardPlan}>Изменить</button></div></div>}
   </section>;
 }
 

@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -38,8 +38,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import shop.corgi.client.R
 import shop.corgi.client.core.Ping
 import shop.corgi.client.core.tr
 
@@ -47,23 +49,49 @@ import shop.corgi.client.core.tr
 fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape, tint: Color, border: Color = Color.White.copy(alpha = 0.08f)): Modifier =
     this.clip(shape).background(tint.copy(alpha = 0.72f)).border(1.dp, border, shape)
 
-/**
- * The brand banner (assets/banners, the shop apps' artwork): the picture alone in a rounded card — nothing is written
- * over it — and the title and hint under it.
- */
+/** Section art has Russian lettering on the left. Keep titles and hints native in other languages. */
 @Composable
 fun Banner(asset: String, title: String, subtitle: String = "") {
     val context = LocalContext.current
-    val bitmap = remember(asset) { runCatching { context.assets.open("banners/$asset.jpg").use { BitmapFactory.decodeStream(it) } }.getOrNull() }
-    val shape = RoundedCornerShape(24.dp)
-    Column(Modifier.fillMaxWidth().glass(shape, MaterialTheme.colorScheme.surface).testTag("banner-$asset")) {
-        Box(Modifier.fillMaxWidth().height(140.dp).padding(8.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
-            bitmap?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxWidth().height(140.dp), contentScale = ContentScale.Crop) }
+    val russian = java.util.Locale.getDefault().language == "ru"
+    // These two stickers also contain Cyrillic lettering on the illustration itself.
+    val icon = when {
+        russian -> null
+        asset == "client-about" -> R.drawable.mascot_happy
+        asset == "client-backup" -> R.drawable.mascot_globe
+        else -> null
+    }
+    val bitmap = remember(asset, icon) {
+        if (icon != null) null else runCatching {
+            context.assets.open("banners/$asset.jpg").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+        }.getOrNull()
+    }
+    val card = Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surface).testTag("banner-$asset")
+    val corners = RoundedCornerShape(18.dp)
+    if (russian && bitmap != null) {
+        Column(card.padding(8.dp)) {
+            Image(bitmap, null, Modifier.fillMaxWidth().aspectRatio(2.5f).clip(corners).testTag("banner-full-$asset"), contentScale = ContentScale.Fit)
+            BannerCaption(title, subtitle, Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
         }
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp, top = 2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    } else {
+        Row(card.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            BannerCaption(title, subtitle, Modifier.weight(1f).padding(end = 10.dp).testTag("banner-local-$asset"))
+            // A 1.1:1 viewport shows the illustration on the right of the 2.5:1 artwork.
+            val picture = Modifier.size(width = 110.dp, height = 100.dp).clip(corners)
+            if (icon != null) {
+                Image(painterResource(icon), null, picture, contentScale = ContentScale.Fit)
+            } else if (bitmap != null) {
+                Image(bitmap, null, picture, alignment = Alignment.CenterEnd, contentScale = ContentScale.Crop)
+            }
         }
+    }
+}
+
+@Composable
+private fun BannerCaption(title: String, subtitle: String, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

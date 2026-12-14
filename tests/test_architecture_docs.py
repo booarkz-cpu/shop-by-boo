@@ -26,14 +26,36 @@ def test_generated_documents_are_current():
 
 
 def test_every_decision_record_has_the_required_parts():
-    records = sorted(p for p in (DOCS / "ADR").glob("0*.md") if not p.name.startswith("0000"))
-    assert len(records) >= 5
-    index = (DOCS / "ADR/README.md").read_text(encoding="utf-8")
-    for path in records:
+    from datetime import date
+
+    folder = DOCS / "ADR"
+    records = sorted(p for p in folder.glob("[0-9]*.md") if not p.name.startswith("0000-"))
+    index = (folder / "README.md").read_text(encoding="utf-8")
+    rows = re.findall(
+        r"^\| \[(\d{4})\]\(([^)]+)\) \| ([^|]+) \| (\d{4}-\d{2}-\d{2}) \| ([^|]+) \|$",
+        index, re.MULTILINE,
+    )
+    assert len(records) >= 17
+    assert [row[1] for row in rows] == [path.name for path in records]
+    parts = ["Контекст", "Варианты", "Решение", "Последствия", "Риски", "Обратимость"]
+    for number, (path, row) in enumerate(zip(records, rows, strict=True), start=1):
+        key, filename, title, recorded_on, status = row
+        assert key == f"{number:04d}" and filename.startswith(key + "-")
         text = path.read_text(encoding="utf-8")
-        for part in ("- Дата: 20", "- Статус: ", "## Контекст", "## Варианты", "## Решение", "## Последствия", "## Риски", "## Обратимость"):
-            assert part in text, f"{path.name}: {part}"
-        assert f"]({path.name})" in index, f"{path.name} is not in ADR/README.md"
+        assert text.startswith(f"# {key}. {title}\n"), path
+        assert f"- Дата: {date.fromisoformat(recorded_on).isoformat()}\n" in text, path
+        assert re.fullmatch(r"принято|предложено|отменено|заменено записью \d{4}", status.lower()), path
+        assert f"- Статус: {status.lower()}\n" in text, path
+        sections = re.split(r"^## (.+)$", text, flags=re.MULTILINE)
+        assert [heading for heading in sections[1::2] if heading in parts] == parts, path
+        assert all(body.strip() for body in sections[2::2]), path
+        options = sections[sections.index("Варианты") + 1]
+        assert len(re.findall(r"^\d+\. \S", options, re.MULTILINE)) >= 2, path
+        for href in re.findall(r"\]\(([^)]+)\)", text):
+            if href.startswith(("https://", "#")):
+                continue
+            target = (folder / href.split("#")[0]).resolve()
+            assert target.is_relative_to(ROOT) and target.exists(), (path, href)
 
 
 def test_every_compose_service_is_described():

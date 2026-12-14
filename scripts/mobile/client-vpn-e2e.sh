@@ -70,6 +70,31 @@ sleep 2
 if probe | grep -q corgi-tunnel-ok; then echo "FAIL: the page still answers after disconnecting" >&2; exit 1; fi
 echo "3/3 disconnected: no answer again"
 done
+# Interrupt a real in-flight probe, then immediately replace the subscription and reconnect.
+# The stale probe must not replace the new tunnel's state, even past the old warning deadline.
+echo "— disconnect while checking, restart with another profile"
+cp sub/links.txt sub/index.html
+adb shell "am start -W -n $PKG/shop.corgi.client.ui.MainActivity --es client_test_settings '{\"pingUrl\":\"https://198.18.0.43/\"}' --es client_test_import http://10.0.2.2:18081/ --ez client_test_connect true" >/dev/null
+for i in $(seq 1 50); do [ "$(state)" = checking ] && break; sleep 0.2; done
+[ "$(state)" = checking ] || { echo "FAIL: the pending probe did not start" >&2; exit 1; }
+adb shell am start -W -n "$PKG/shop.corgi.client.ui.MainActivity" --ez client_test_stop true >/dev/null
+for i in $(seq 1 30); do [ "$(state)" = off ] && break; sleep 0.2; done
+[ "$(state)" = off ] || { echo "FAIL: stop while checking was ignored" >&2; exit 1; }
+cp sub/json.txt sub/index.html
+adb shell "am start -W -n $PKG/shop.corgi.client.ui.MainActivity --es client_test_settings '{\"pingUrl\":\"https://www.gstatic.com/generate_204\"}' --es client_test_import http://10.0.2.2:18081/ --ez client_test_connect true" >/dev/null
+for i in $(seq 1 30); do [ "$(state)" = on ] && break; sleep 2; done
+[ "$(state)" = on ] || { echo "FAIL: replacement profile did not connect" >&2; exit 1; }
+for i in $(seq 1 17); do
+  sleep 1
+  [ "$(state)" = on ] || { echo "FAIL: a late callback replaced the active state" >&2; exit 1; }
+done
+probe | grep -q corgi-tunnel-ok || { echo "FAIL: replacement tunnel does not carry traffic" >&2; exit 1; }
+adb shell am start -W -n "$PKG/shop.corgi.client.ui.MainActivity" --ez client_test_stop true >/dev/null
+for i in $(seq 1 15); do [ "$(state)" = off ] && break; sleep 1; done
+[ "$(state)" = off ] || { echo "FAIL: replacement tunnel did not stop" >&2; exit 1; }
+if probe | grep -q corgi-tunnel-ok; then echo "FAIL: the replacement tunnel leaked after stop" >&2; exit 1; fi
+echo "restart during checking: replacement tunnel stable, probe blocked after stop"
+
 # v1.10.0: «подключён» only after the tunnel answered. The check page of the app is pointed at an address nobody answers:
 # the state must not become «on» — it stays «checking» and turns into «no_answer» (a warning) after 15 seconds, while the
 # tunnel itself keeps working (the page behind it still answers) and is not dropped.

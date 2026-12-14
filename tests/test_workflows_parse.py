@@ -41,6 +41,25 @@ def test_dependency_queue_uses_a_read_only_pr_signal_and_only_trusted_main_code(
     assert 'context.payload' not in steps[1]['with']['script']
 
 
+def test_docker_matrix_uses_separate_read_and_write_cache_scopes():
+    workflow = next(path for path in WORKFLOWS if path.name == "docker.yml")
+    job = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]["build-and-push"]
+    (build,) = [step["with"] for step in job["steps"] if step.get("uses", "").startswith("docker/build-push-action@")]
+    # All builds run in parallel on a single ref. They must not overwrite each other's BuildKit cache.
+    def options(key, name):
+        value = build[key].replace("${{ matrix.name }}", name)
+        return dict(part.split("=", 1) for part in value.split(","))
+
+    scopes = set()
+    for entry in job["strategy"]["matrix"]["include"]:
+        read, write = options("cache-from", entry["name"]), options("cache-to", entry["name"])
+        assert read["type"] == write["type"] == "gha"
+        assert read.get("scope") and read["scope"] == write["scope"]
+        assert write["scope"] not in scopes
+        scopes.add(write["scope"])
+    assert scopes and build["push"] is True
+
+
 def test_promtool_uses_one_pinned_image_for_both_rule_checks():
     ci = next(path for path in WORKFLOWS if path.name == "ci.yml")
     steps = yaml.safe_load(ci.read_text(encoding="utf-8"))["jobs"]["compose"]["steps"]

@@ -1574,9 +1574,15 @@
       "apps/lucy-admin/web/src/sections.ts",
       "docs/ru/new/ADMIN_CONTROL_MATRIX.md",
       "docs/ru/new/ADMIN_MODULES.md",
-      "scripts/verify-admin-matrix.py"
+      "scripts/verify-admin-matrix.py",
+      "apps/lucy-admin/web/src/install-hub.tsx",
+      "apps/lucy-admin/web/e2e/install-hub.spec.ts",
+      "docs/ADMIN_MODULE_COVERAGE.md",
+      "tests/test_admin_module_coverage.py",
+      "apps/lucy-admin/web/e2e/masque-panel.spec.ts",
+      "services/backend/app/install_catalogue.py"
     ],
-    "note": "Разделы веб-панели покрывают перечень; построчной сверки каждого названного раздела не было. MASQUE и Hysteria 2 в панели не сверены."
+    "note": "Все 54 пункта сопоставлены с разделами или отмечены как неподтверждённые. MASQUE встроен в смену протокола. Hysteria 2 входит в общий план установки. Остаются проверка прав, отдельных экранов аудита, покрытия снимками и согласования PR, а также мобильные сценарии."
   },
   "REQ-ADMIN-0004": {
     "status": "PASS",
@@ -1790,9 +1796,10 @@
     "evidence": [
       "scripts/audit/check_architecture.py",
       "tests/test_architecture_boundaries.py",
-      "docs/architecture/DOMAIN_BOUNDARIES.md"
+      "docs/architecture/DOMAIN_BOUNDARIES.md",
+      "services/support-pro/tests/test_router_registration.py"
     ],
-    "note": "Аудит разрешает только известные взаимные импорты app.main и модулей регистрации. Строгий режим обнаружил 16 пар в магазине и 5 пар в Support Pro. Новые циклические связи запрещены. Доступ областей магазина к общим моделям пока не ограничен. Для PASS предстоит разделить регистрацию и создание приложений, устранить циклы и проверить доступ к таблицам."
+    "note": "Аудит разрешает только известные взаимные импорты app.main и модулей регистрации. В Support Pro устранены пять пар взаимных импортов. Строгий режим обнаружил 16 пар в магазине. Новые циклические связи запрещены. Доступ областей магазина к общим моделям пока не ограничен. Для PASS предстоит разделить регистрацию и создание приложений, устранить циклы и проверить доступ к таблицам."
   },
   "REQ-ARCH-0007": {
     "status": "PARTIAL",
@@ -1896,7 +1903,7 @@
     ]
   },
   "REQ-ARCH-0020": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/architecture/ADR/README.md",
       "docs/architecture/ADR/0000-template.md",
@@ -1912,9 +1919,21 @@
       "docs/architecture/ADR/0010-client-secrets-in-android-keystore.md",
       "docs/architecture/ADR/0011-log-records-masked-at-creation.md",
       "tests/test_architecture_docs.py",
-      "docs/architecture/ADR/0012-distribution-readiness-and-progress.md"
+      "docs/architecture/ADR/0012-distribution-readiness-and-progress.md",
+      "docs/architecture/ADR/0013-remnawave-update-opt-in.md",
+      "docs/architecture/ADR/0014-shop-entrypoint.md",
+      "docs/architecture/ADR/0015-sandbox-payment-acceptance.md",
+      "docs/architecture/ADR/0016-support-pro-routers.md",
+      "docs/architecture/ADR/0017-accept-interim-tree.md",
+      "docs/OWNER_DECISIONS.md",
+      "tests/test_architecture_docs.py::test_every_decision_record_has_the_required_parts",
+      "tests/test_rw_autoupdate.py::test_new_installation_needs_opt_in_even_during_update_window",
+      "tests/test_main_split.py",
+      "tests/test_sandbox_without_gateways.py",
+      "services/support-pro/tests/test_router_registration.py",
+      "tests/test_release_readiness.py"
     ],
-    "note": "Двенадцать записей по образцу с контекстом, вариантами, решением, последствиями, рисками, обратимостью, датой и статусом. ADR 0012 фиксирует опубликованную базу, порог уникальных PASS, сверку параллельных кандидатов и отдельную готовность дистрибутива. В тесте проверяются состав записей и указатель. Решения до ноября 2026 года, в том числе исходные ограничения автообновления Remnawave и объёма main.py, ещё не оформлены по этому образцу."
+    "note": "В реестре 17 архитектурных решений. Оформлены прежние ограничения автообновления Remnawave, размера точки входа и реальных платежей, а также решения о маршрутах Support Pro и приёмке состава файлов. Тест сверяет даты, статусы, порядковые номера, заголовки, шесть обязательных разделов, наличие двух вариантов и локальные ссылки. Решения со временем пересматриваются в новых записях."
   },
   "REQ-BRAND-0001": {
     "status": "PARTIAL",
@@ -2278,9 +2297,11 @@
       "tests/test_behaviour_auth.py",
       "services/backend/app/customer_api.py",
       "apps/user-cabinet/src/workspace.tsx",
-      "apps/user-cabinet/src/workspace.test.tsx"
+      "apps/user-cabinet/src/workspace.test.tsx",
+      "services/backend/app/auth_api.py",
+      "services/backend/app/cabinet_api.py"
     ],
-    "note": "Кабинет и Mini App позволяют отключить основную привязку VK, Яндекса или Telegram и отдельно выбрать сохранённую после объединения привязку любого из четырёх типов. Нужны подтверждённая основная почта и текущий пароль. Основную почту можно заменить подтверждённым сохранённым адресом с тем же паролем. Проверка полного цикла привязки и повторного входа через внешних провайдеров остаётся открытой."
+    "note": "Кабинет и Mini App позволяют отключить основную привязку VK, Яндекса или Telegram и отдельно выбрать сохранённую после объединения привязку любого из четырёх типов. Нужны подтверждённая основная почта и текущий пароль. Основную почту можно заменить подтверждённым сохранённым адресом с тем же паролем. Для VK и Яндекса есть сценарии повторного входа с тестовыми ответами провайдеров. Проверка полного цикла привязки и повторного входа через внешних провайдеров остаётся открытой."
   },
   "REQ-SHOP-0014": {
     "status": "PASS",
@@ -2632,9 +2653,11 @@
       "packages/localization/user.json",
       "packages/localization/admin.json",
       "README.en.md",
-      "README.uk.md"
+      "README.uk.md",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Components.kt",
+      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt"
     ],
-    "note": "Русский, английский и украинский есть в кабинете, боте, приложениях и README. Полнота перевода каждой ошибки, письма, строки установщика и каждого документа не проверялась; документация в основном на русском."
+    "note": "В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена."
   },
   "REQ-UI-0005": {
     "status": "PARTIAL",
@@ -4653,9 +4676,10 @@
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/CappedTest.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Links.kt",
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/LinksTest.kt",
-      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/SubInfo.kt"
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/SubInfo.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt"
     ],
-    "note": "Пустой список, неизвестный протокол, неверный формат, недоступный адрес, ошибка HTTP и TLS оставляют прежние серверы и показывают причину; с 1.9.8 ответ больше 8 МБ не читается. Истёкшая подписка показывается по заголовку подписки. Дубли серверов не убираются; отдельных тестов на редирект и ошибку TLS нет.",
+    "note": "При обновлении Android-клиент сохраняет прежний список при истёкшей подписке, ошибках HTTP и TLS, пустом или слишком большом ответе. Удаляет точные дубли ссылок и JSON, учитывает смену порядка серверов. Разрешены до пяти перенаправлений в пределах одной схемы, хоста и порта. Нужна проверка на устройстве с реальным провайдером, в том числе при смене сертификата.",
     "platforms": "Android client"
   },
   "REQ-CLIENT-0017": {
@@ -4708,9 +4732,20 @@
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ConfigGate.kt",
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ConfigGateTest.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/VpnViewModel.kt",
-      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt"
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/HomeScreen.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/ClientApp.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/engine/Xray.kt",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ConnectionRequests.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/ConnectionRequestsTest.kt",
+      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ConnectionRaceTest.kt",
+      "scripts/mobile/client-vpn-e2e.sh"
     ],
-    "note": "Кнопка недоступна, пока меняется конфигурация; модель экрана покрыта тестами. Отдельного теста на серию быстрых нажатий нет.",
+    "note": "Повторное нажатие учитывает текущее состояние VPN. Запуск и остановка ядра выполняются последовательно. Профиль и сервер читаются вместе. Добавлены сценарии отмены и замены профиля во время проверки туннеля, а также запоздалого ответа при смене сервера. Для приёмки нужны системный запрос и отзыв разрешения на устройстве.",
     "platforms": "Android client"
   },
   "REQ-CLIENT-0022": {

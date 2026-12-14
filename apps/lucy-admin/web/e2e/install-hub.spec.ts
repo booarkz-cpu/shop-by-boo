@@ -33,9 +33,18 @@ test('Установка: catalogue, modes, search, a module plan and the danger
     domain: 'www.cloudflare.com', tg: 'tg://proxy?server=93.184.216.34&port=9443&secret=ee00', https: 'https://t.me/proxy?server=93.184.216.34&port=9443&secret=ee00'}]}}));
   await page.route('**/api/admin/install/snapshots-schedule', (r: any) => r.fulfill({json: {enabled: false, time: '04:00', telegram: false, state: {}}}));
   const sent: any[] = [];
+  let releaseFirstPlan!: () => void;
+  const firstPlan = new Promise<void>(resolve => { releaseFirstPlan = resolve; });
   await page.route('**/api/admin/rw/installations/9/actions', (r: any) => {
-    sent.push(r.request().postDataJSON());
-    return r.fulfill({json: {id: 10, plan_sha256: 'c'.repeat(64), plan: {steps: [{position: 1, title: 'fi-1: план шага'}]}}});
+    const body = r.request().postDataJSON();
+    sent.push(body);
+    const respond = (title: string) => r.fulfill({json: {
+      id: 10, plan_sha256: 'c'.repeat(64), plan: {steps: [{position: 1, title}]},
+    }});
+    if (body.module?.name === 'node_guard' && body.module.guard_rate === 80) {
+      return firstPlan.then(() => respond('План для лимита 80'));
+    }
+    return respond(body.module?.name === 'node_guard' ? 'План для лимита 100' : 'fi-1: план шага');
   });
   await page.locator('.sidebar').getByRole('button', {name: 'Установка', exact: true}).click();
 
@@ -49,15 +58,49 @@ test('Установка: catalogue, modes, search, a module plan and the danger
   await expect(hub.locator('[data-op="mss_clamp"]')).toContainText('по SSH');
   await hub.locator('[data-install-search]').fill('');
 
+  // Both spellings lead to the same module. Preview only, never approve a server change.
+  const transports = hub.locator('[data-op="all_protocols"]');
+  for (const term of ['Hysteria2', 'Hysteria 2']) {
+    await hub.locator('[data-install-search]').fill(term);
+    await expect(transports).toBeVisible();
+  }
+  await transports.getByRole('button', {name: 'Установить'}).click();
+  const protocols = hub.locator('[data-install-plan="transports"]');
+  await protocols.getByRole('button', {name: 'Составить план'}).click();
+  await expect(protocols.locator('[data-install-plan-steps]')).toBeVisible();
+  expect(sent.at(-1)).toEqual({action: 'module', module: {name: 'transports', enabled: true,
+    transports: ['xhttp', 'grpc', 'hysteria2', 'tls'], fingerprint: 'firefox'}});
+  await hub.locator('[data-install-search]').fill('');
+
   // A module with its own settings: the node guard.
   await hub.locator('[data-op="node_guard"]').getByRole('button', {name: 'Установить'}).click();
   const plan = hub.locator('[data-install-plan="node_guard"]');
-  await plan.getByLabel('Новых соединений в секунду с одного адреса', {exact: true}).fill('80');
+  await expect(plan.getByRole('button', {name: 'Запустить'})).toHaveCount(0);
+  const rate = plan.getByLabel('Новых соединений в секунду с одного адреса', {exact: true});
+  await rate.fill('80');
   await plan.getByLabel('Режим', {exact: true}).selectOption('observe');
-  await plan.getByRole('button', {name: 'Составить план'}).click();
-  await expect(plan.locator('[data-install-plan-steps]')).toContainText('план шага');
-  expect(sent.at(-1)).toEqual({action: 'module', module: {name: 'node_guard', enabled: true, server_ids: [7], guard_rate: 80,
-    guard_mode: 'observe', guard_ports: [443, 4443, 8443, 2053]}});
+  const prepare = plan.getByRole('button', {name: 'Составить план'});
+  const firstRequest = page.waitForRequest(r => r.url().endsWith('/installations/9/actions') &&
+    r.method() === 'POST' && r.postDataJSON().module?.guard_rate === 80);
+  await prepare.press('Enter');
+  try {
+    await firstRequest;
+    await expect.poll(() => sent.at(-1)).toEqual({action: 'module', module: {
+      name: 'node_guard', enabled: true, server_ids: [7], guard_rate: 80,
+      guard_mode: 'observe', guard_ports: [443, 4443, 8443, 2053],
+    }});
+    await rate.fill('100');
+    await prepare.press('Enter');
+    await expect(plan.locator('[data-install-plan-steps]')).toContainText('План для лимита 100');
+  } finally {
+    releaseFirstPlan();
+  }
+  const outdatedResponse = await (await firstRequest).response();
+  expect(outdatedResponse).not.toBeNull();
+  await outdatedResponse!.finished();
+  // Let the response handler and its resulting React render finish before inspecting the plan.
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await expect(plan.locator('[data-install-plan-steps]')).toContainText('План для лимита 100');
 
   // v28.94.0: MTProto — its port and cover site; the link of the running proxy.
   await hub.locator('[data-op="mtproto"]').getByRole('button', {name: 'Установить'}).click();
