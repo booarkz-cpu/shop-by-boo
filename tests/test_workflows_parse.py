@@ -210,3 +210,20 @@ def test_security_scanners_block_the_merge():
     assert re.search(r"ghcr\.io/zaproxy/zaproxy:[\w.-]+@sha256:[0-9a-f]{64}\s", load_workflow.read_text())
     for job in ("security", "containers"):
         assert not any(step.get("continue-on-error") for step in jobs[job]["steps"]), job
+
+
+@pytest.mark.parametrize(("workflow", "entrypoints"), [
+    ("android-client.yml", ("client-ui-e2e.sh", "client-vpn-e2e.sh")),
+    ("android-vpn-e2e.yml", ("vpn-e2e.sh",)),
+])
+def test_android_vpn_jobs_cover_their_runner_and_shared_fixture(workflow, entrypoints):
+    from fnmatch import fnmatchcase
+
+    path = next(p for p in WORKFLOWS if p.name == workflow)
+    triggers = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)["on"]
+    for event in ("pull_request", "push"):
+        patterns = triggers[event]["paths"]
+        for script in (*entrypoints, "vpn-e2e-fixture.sh"):
+            source = f"scripts/mobile/{script}"
+            assert any(fnmatchcase(source, pattern) for pattern in patterns), (event, source)
+            assert (path.parents[2] / source).is_file()
