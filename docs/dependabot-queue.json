@@ -1,19 +1,7 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-14T15:52:15.220Z",
-  "active": {
-    "number": 666,
-    "ref": "dependabot/docker_compose/services/support-pro/redis-8.12-alpine",
-    "sha": "1d0a7d4b264e8e49b13e78905521f7c7eb303249",
-    "title": "Bump redis from 8.12-alpine to 8.12-alpine in /services/support-pro",
-    "ecosystem": "docker_compose",
-    "security": false,
-    "createdAt": "2026-12-14T03:25:58Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "updatedAt": "2026-12-14T15:53:19.482Z",
+  "active": null,
   "deferred": [
     {
       "number": 564,
@@ -144,6 +132,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+    },
+    {
+      "number": 666,
+      "ref": "dependabot/docker_compose/services/support-pro/redis-8.12-alpine",
+      "sha": "1d0a7d4b264e8e49b13e78905521f7c7eb303249",
+      "title": "Bump redis from 8.12-alpine to 8.12-alpine in /services/support-pro",
+      "ecosystem": "docker_compose",
+      "security": false,
+      "createdAt": "2026-12-14T03:25:58Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
     },
     {
       "number": 667,
@@ -1119,6 +1120,12 @@
       "action": "reopen-requested",
       "number": 666,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-14T15:53:19.482Z",
+      "action": "keep",
+      "number": 666,
+      "reason": "recorded candidate retained while another pull request is open"
     }
   ]
 }
