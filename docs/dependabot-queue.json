@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-13T23:50:50.558Z",
+  "updatedAt": "2026-12-14T03:29:18.679Z",
   "active": null,
   "deferred": [
     {
@@ -119,6 +119,123 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+    },
+    {
+      "number": 665,
+      "ref": "dependabot/docker_compose/redis-8.12-alpine",
+      "sha": "c212ff45749f0bc394e694497ff29920f5c949b2",
+      "title": "Bump redis from 8.12-alpine to 8.12-alpine",
+      "ecosystem": "docker_compose",
+      "security": false,
+      "createdAt": "2026-12-14T03:25:55Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 666,
+      "ref": "dependabot/docker_compose/services/support-pro/redis-8.12-alpine",
+      "sha": "1d0a7d4b264e8e49b13e78905521f7c7eb303249",
+      "title": "Bump redis from 8.12-alpine to 8.12-alpine in /services/support-pro",
+      "ecosystem": "docker_compose",
+      "security": false,
+      "createdAt": "2026-12-14T03:25:58Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 667,
+      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-68df3cf1d1",
+      "sha": "8e3751c79dab2e4389a6e693e6bbaf76370c6aa1",
+      "title": "Bump the admin-minor group in /apps/lucy-admin/web with 2 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-12-14T03:26:28Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 668,
+      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-311f0bba9e",
+      "sha": "84a1396deaaf9bc75ace68178080da3848084356",
+      "title": "Bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-12-14T03:26:29Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 669,
+      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-073a23a522",
+      "sha": "2dcffe4d0e656b9e0c4c6899a96aa3e9911c1914",
+      "title": "Bump the android-user-minor group in /apps/vpn-shop/android with 2 updates",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-14T03:26:45Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 670,
+      "ref": "dependabot/pip/services/backend/backend-minor-22d1004a96",
+      "sha": "995319bba52c027c27cb4913a0e2711c8ee88b17",
+      "title": "Bump the backend-minor group in /services/backend with 2 updates",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-12-14T03:27:04Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 671,
+      "ref": "dependabot/pip/services/support-pro/support-minor-b4eeb1d7c6",
+      "sha": "92f1d9a47190f3bf9604323dd7ea8c997fd54e13",
+      "title": "Bump the support-minor group in /services/support-pro with 5 updates",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-12-14T03:27:29Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 672,
+      "ref": "dependabot/pip/services/support-pro/magic-filter-2.0.0",
+      "sha": "f7a2039a714f68b4300d990255fe479038cf1cb9",
+      "title": "Bump magic-filter from 1.0.12 to 2.0.0 in /services/support-pro",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-12-14T03:27:37Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 673,
+      "ref": "dependabot/gradle/apps/vpn-client/android/android-client-minor-12262d4594",
+      "sha": "105c60074d0aca6a92c412a29e24a78c35d7cd9a",
+      "title": "Bump the android-client-minor group in /apps/vpn-client/android with 4 updates",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-14T03:29:10Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
     }
   ],
   "history": [
@@ -911,6 +1028,60 @@
       "number": 575,
       "sha": "1af171f1b2e754c5aca3857c9e572c6626617896",
       "status": "manual-transfer"
+    },
+    {
+      "at": "2026-12-14T03:29:18.679Z",
+      "action": "defer",
+      "number": 665,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-14T03:29:18.679Z",
+      "action": "defer",
+      "number": 666,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-14T03:29:18.679Z",
+      "action": "defer",
+      "number": 667,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-14T03:29:18.679Z",
+      "action": "defer",
+      "number": 668,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-14T03:29:18.679Z",
+      "action": "defer",
+      "number": 669,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-14T03:29:18.679Z",
+      "action": "defer",
+      "number": 670,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-14T03:29:18.679Z",
+      "action": "defer",
+      "number": 671,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-14T03:29:18.679Z",
+      "action": "defer",
+      "number": 672,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-14T03:29:18.679Z",
+      "action": "defer",
+      "number": 673,
+      "reason": "another pull request is open"
     }
   ]
 }
