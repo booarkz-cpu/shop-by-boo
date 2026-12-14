@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2922**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2925**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -408,6 +408,7 @@
 | [apps/vpn-client/android/.editorconfig](../apps/vpn-client/android/.editorconfig) | Приложения |
 | [apps/vpn-client/android/app/build.gradle.kts](../apps/vpn-client/android/app/build.gradle.kts) | Приложения |
 | [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt) | Приложения |
+| [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/data/VaultTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/data/VaultTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/AndroidManifest.xml](../apps/vpn-client/android/app/src/main/AndroidManifest.xml) | Приложения |
 | [apps/vpn-client/android/app/src/main/assets/banners/client-about.jpg](../apps/vpn-client/android/app/src/main/assets/banners/client-about.jpg) | Приложения |
@@ -478,6 +479,7 @@
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientWidget.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientWidget.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/NetworkReceiver.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/NetworkReceiver.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/QuickTile.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/QuickTile.kt) | Приложения |
+| [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/QuickTileAdd.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/QuickTileAdd.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/Session.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/Session.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/UpdateJob.kt](../apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/UpdateJob.kt) | Приложения |
 | [apps/vpn-client/android/app/src/main/res/drawable-nodpi/banner_corgi.webp](../apps/vpn-client/android/app/src/main/res/drawable-nodpi/banner_corgi.webp) | Приложения |
@@ -561,6 +563,7 @@
 | [apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/GlobeMotionTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/GlobeMotionTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt) | Приложения |
+| [apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/QuickTileAddTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/QuickTileAddTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/SessionTest.kt](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/SessionTest.kt) | Приложения |
 | [apps/vpn-client/android/build.gradle.kts](../apps/vpn-client/android/build.gradle.kts) | Приложения |
 | [apps/vpn-client/android/gradle.properties](../apps/vpn-client/android/gradle.properties) | Приложения |
