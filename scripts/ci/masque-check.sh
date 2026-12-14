@@ -110,7 +110,16 @@ probe_device() {  # phase, SOCKS port, expected status, client PID
   status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 --socks5-hostname "127.0.0.1:$socks" "$URL") || rc=$?
   if kill -0 "$pid" 2>/dev/null; then running=yes; fi
   printf 'device probe %s: HTTP=%s curl_exit=%s client_running=%s\n' "$phase" "${status:-missing}" "$rc" "$running" >&2
-  [ "$running" = yes ] && [ "$status" = "$expected" ]
+  [ "$running" = yes ] && [ "$status" = "$expected" ] || return 1
+  if [ "$expected" = 000 ]; then
+    # A missing local listener, timeout or broken curl invocation cannot prove refusal.
+    # Accept only SOCKS rejection, TLS handshake failure, empty reply or a socket I/O error.
+    case "$rc" in
+      97|35|52|55|56) return 0 ;;
+      *) return 1 ;;
+    esac
+  fi
+  [ "$rc" -eq 0 ]
 }
 client u1 u1 pass-one; client bad u1 wrong; client u2 u2 pass-two; client private u1 pass-one private
 "$W/xray" run -test -c "$W/client-u1.json" >/dev/null 2>&1 && ok "the subscription config is accepted by a real Xray client" || fail "client config refused"

@@ -14,9 +14,16 @@ USERS = [{"email": "u1@shop", "pass": "p1"}, {"email": "u2@shop", "pass": "p2", 
     ("expected", "http_status", "curl_status", "client", "exit_status"),
     [
         ("204", "204", 0, "yes", 0),
-        ("000", "000", 97, "yes", 0),
+        *(("000", "000", rc, "yes", 0) for rc in (97, 35, 52, 55, 56)),
+        ("000", "000", 28, "yes", 1),  # A timeout is inconclusive.
+        ("000", "000", 2, "yes", 1),   # curl failed to initialize.
+        ("000", "204", 0, "yes", 1),
         ("204", "000", 28, "yes", 1),
         ("000", "000", 97, "no", 1),
+        ("000", "000", 7, "yes", 1),   # No local SOCKS listener.
+        ("000", "000", 0, "yes", 1),   # No transport failure.
+        ("204", "204", 28, "yes", 1),  # A status alone cannot override a curl error.
+        ("204", "204", 0, "no", 1),
         ("204", "503", 0, "yes", 1),
     ],
 )
