@@ -1,19 +1,7 @@
 {
   "schema": 2,
   "updatedAt": "2026-12-14T15:15:52.355Z",
-  "active": {
-    "number": 665,
-    "ref": "dependabot/docker_compose/redis-8.12-alpine",
-    "sha": "c212ff45749f0bc394e694497ff29920f5c949b2",
-    "title": "Bump redis from 8.12-alpine to 8.12-alpine",
-    "ecosystem": "docker_compose",
-    "security": false,
-    "createdAt": "2026-12-14T03:25:55Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "active": null,
   "deferred": [
     {
       "number": 564,
@@ -248,6 +236,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 665,
+      "ref": "dependabot/docker_compose/redis-8.12-alpine",
+      "sha": "c212ff45749f0bc394e694497ff29920f5c949b2",
+      "title": "Bump redis from 8.12-alpine to 8.12-alpine",
+      "ecosystem": "docker_compose",
+      "security": false,
+      "createdAt": "2026-12-14T03:25:55Z",
+      "status": "manual-transfer",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1106,6 +1107,13 @@
       "action": "reopen-requested",
       "number": 665,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-14T15:15:52.355Z",
+      "action": "reopen-refused",
+      "number": 665,
+      "sha": "c212ff45749f0bc394e694497ff29920f5c949b2",
+      "status": "manual-transfer"
     }
   ]
 }
