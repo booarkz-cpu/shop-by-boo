@@ -5,8 +5,11 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
+import android.graphics.Rect
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.view.PixelCopy
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -28,7 +31,10 @@ import shop.remnawave.user.ui.BannerCache
 import shop.remnawave.user.ui.LayoutBanner
 import shop.remnawave.user.ui.LayoutStore
 import shop.remnawave.user.ui.SectionBanner
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * UI tests of the customer app on the demo mode of the debug build (fixed data, no network):
@@ -71,8 +77,7 @@ class AppScreensTest {
         compose.waitUntil(10_000) {
             compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty()
         }
-        val screenshot = compose.onNodeWithContentDescription(description).captureToImage().asAndroidBitmap()
-        val actual = requireNotNull(screenshot.copy(Bitmap.Config.ARGB_8888, false))
+        val actual = copyBannerFrame(description)
         val assets = ApplicationProvider.getApplicationContext<Context>().assets
         // Compare the lettering on screen with all three real packaged images.
         val closest = listOf("ru", "en", "uk").minBy { lang ->
@@ -90,6 +95,42 @@ class AppScreensTest {
             error
         }
         assertEquals("Displayed VPN artwork", language, closest)
+    }
+
+    // Copy the rendered window instead of asking the instrumentation thread to draw Compose.
+    private fun copyBannerFrame(description: String): Bitmap {
+        compose.waitForIdle()
+        val node = compose.onNodeWithContentDescription(description).fetchSemanticsNode()
+        val committed = CountDownLatch(1)
+        val activity = requireNotNull(scenario)
+        activity.onActivity { screen ->
+            val view = screen.window.decorView
+            if (Build.VERSION.SDK_INT >= 29 && view.isHardwareAccelerated) {
+                view.viewTreeObserver.registerFrameCommitCallback { committed.countDown() }
+                view.invalidate()
+            } else {
+                view.postOnAnimation { view.postOnAnimation { committed.countDown() } }
+            }
+        }
+        assertTrue("Banner frame was not submitted", committed.await(5, TimeUnit.SECONDS))
+
+        val copied = CountDownLatch(1)
+        lateinit var bitmap: Bitmap
+        var result = -1
+        activity.onActivity { screen ->
+            val bounds = node.boundsInWindow
+            val rect = Rect(bounds.left.roundToInt(), bounds.top.roundToInt(),
+                bounds.right.roundToInt(), bounds.bottom.roundToInt())
+            check(!rect.isEmpty) { "Empty VPN banner bounds: $rect" }
+            bitmap = Bitmap.createBitmap(rect.width(), rect.height(), Bitmap.Config.ARGB_8888)
+            PixelCopy.request(screen.window, rect, bitmap, { code ->
+                result = code
+                copied.countDown()
+            }, Handler(Looper.getMainLooper()))
+        }
+        assertTrue("Banner copy timed out", copied.await(5, TimeUnit.SECONDS))
+        assertEquals("PixelCopy of VPN banner", PixelCopy.SUCCESS, result)
+        return bitmap
     }
 
     @Test fun statusFollowsTheTunnel() {

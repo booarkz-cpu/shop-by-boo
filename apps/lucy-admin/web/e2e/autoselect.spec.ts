@@ -14,6 +14,7 @@ function view(state: any) {
     checked_at: '2026-11-10T20:00:05+00:00',
     algorithms: {leastPing: 'По задержке — узел с наименьшим временем ответа', leastLoad: 'По нагрузке — узел с самым стабильным ответом за последние замеры',
       roundRobin: 'По кругу — узлы по очереди', random: 'Случайно — любой доступный узел'},
+    tile_host: state.enabled && state.hide_nodes ? DE : null,
     tile: {exists: state.enabled, name: state.enabled ? state.name : null, visible: state.enabled, formats_excluded: []},
     stats: {hosts_total: 2, in_subscription: hosts.filter((h) => !h.disabled && !h.hidden).length, pool_total: pool.length, pool_served: pool.length,
       pool_online: pool.filter((h) => h.online).length, pool_offline: pool.filter((h) => h.online === false).length, pool_unknown: 0,
@@ -68,10 +69,11 @@ test('auto-selection pool: choose nodes, switch on, hide, refresh, reset the tem
   await expect(root.locator('[data-stat="pool"]')).toContainText('на связи 1, не на связи 1');
 
   await root.getByLabel('Скрыть узлы пула из списка приложения', {exact: true}).check();
-  await expect(root.getByText('там плитка ведёт на первый узел пула')).toBeVisible();  // the honest limit of other formats
+  await expect(root.getByText('плитка получает адрес первого узла на связи с панелью')).toBeVisible();  // the honest limit of other formats
   await root.getByRole('button', {name: 'Сохранить и обновить пул'}).click();
   await expect(root.locator('[data-stat="subscription"]')).toContainText('Видны в подписке: 0/2');
   expect(sent[1].hide_nodes).toBe(true);
+  await expect(root.locator('[data-stat="tile-host"]')).toContainText('Германия №1');
 
   await root.getByRole('button', {name: 'Обновить пул', exact: true}).click();
   await expect.poll(() => refreshed).toBe(1);
@@ -84,4 +86,5 @@ test('auto-selection pool: choose nodes, switch on, hide, refresh, reset the tem
   await root.getByRole('button', {name: 'Убрать плитку', exact: true}).click();
   await expect(root.getByText('Плитки нет')).toBeVisible();
   await expect(root.getByRole('button', {name: 'Убрать плитку', exact: true})).toHaveCount(0);
+  await expect(root.locator('[data-stat="tile-host"]')).toHaveCount(0);
 });

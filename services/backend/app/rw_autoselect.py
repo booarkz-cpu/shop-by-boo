@@ -13,7 +13,7 @@ This is the panel pool; «Автовыбор в приложении» of «Ко
 
 What is honest to promise: a real balancer exists only in the Xray JSON format. Clash, Mihomo, sing-box and Base64
 clients have no such balancer in a subscription, so the tile is kept out of those formats while the nodes are
-visible, and when the nodes are hidden it is left there as a plain entry leading to the first node of the pool
+visible, and when the nodes are hidden it is left there as a plain entry pointing to the host chosen at apply time
 (otherwise those customers would get an empty list). The admin page says so.
 
 Statistics are the panel's own data (hosts and nodes); nothing is invented when the panel does not answer.
@@ -46,7 +46,7 @@ ALGORITHMS = {
 NON_JSON_TYPES = ["XRAY_BASE64", "MIHOMO", "STASH", "CLASH", "SINGBOX"]
 PROBE_URL = "https://www.gstatic.com/generate_204"
 DEFAULT = {"enabled": False, "name": DEFAULT_NAME, "algorithm": "leastPing", "hide_nodes": False, "hosts": [],
-           "template_uuid": "", "tile_uuid": "", "hidden_by_us": [], "applied_at": ""}
+           "template_uuid": "", "tile_uuid": "", "tile_host": "", "hidden_by_us": [], "applied_at": ""}
 
 
 class PoolIn(BaseModel):
@@ -156,6 +156,14 @@ def _host_nodes(host: dict, nodes: list[dict]) -> list[dict]:
     return out
 
 
+def _online(serving: list[dict]) -> bool | None:
+    if any(n.get("isConnected") is True and not n.get("isDisabled") for n in serving):
+        return True
+    if not serving or any(n.get("isConnected") is None and not n.get("isDisabled") for n in serving):
+        return None
+    return False
+
+
 def pool_view(config: dict, hosts: list[dict], nodes: list[dict], json_at_base: bool | None) -> dict:
     """What the admin page shows: every figure is counted from the panel's hosts and nodes."""
     tile = config.get("tile_uuid")
@@ -165,13 +173,14 @@ def pool_view(config: dict, hosts: list[dict], nodes: list[dict], json_at_base: 
         if host.get("uuid") == tile:
             continue
         serving = _host_nodes(host, nodes)
-        online = [n for n in serving if n.get("isConnected") and not n.get("isDisabled")]
+        online = _online(serving)
         rows.append({
             "uuid": host.get("uuid"), "name": host.get("remark") or "", "address": host.get("address") or "",
             "country": next((n.get("countryCode") for n in serving if n.get("countryCode")), None),
             "in_pool": host.get("uuid") in pool, "hidden": bool(host.get("isHidden")), "disabled": bool(host.get("isDisabled")),
-            "online": bool(online) if serving else None,  # None: the panel does not say which node serves the host
-            "users_online": sum(int(n.get("usersOnline") or 0) for n in online) if serving else None,
+            "online": online,
+            "users_online": sum(int(n.get("usersOnline") or 0) for n in serving
+                                if n.get("isConnected") is True and not n.get("isDisabled")) if online is not None else None,
             "nodes": [n.get("name") for n in serving],
         })
     members = [r for r in rows if r["in_pool"]]
@@ -192,6 +201,7 @@ def pool_view(config: dict, hosts: list[dict], nodes: list[dict], json_at_base: 
             "excluded": len([r for r in enabled if not r["in_pool"]]),
             "missing": sorted(pool - {r["uuid"] for r in rows}),  # chosen earlier, deleted on the panel since
         },
+        "tile_host": (config.get("tile_host") or None) if tile_host and config.get("hide_nodes") else None,
         "json_at_base": json_at_base,
         "hosts": rows,
     }
@@ -254,10 +264,46 @@ async def _default_json() -> dict:
     return body if isinstance(body, dict) else {}
 
 
+def _tile_target(hosts: list[dict], nodes: list[dict], hidden: bool) -> tuple[dict, str]:
+    """Only non-JSON clients with hidden hosts depend on this single endpoint."""
+    unknown = None
+    for host in hosts:
+        inbound = host.get("inbound") or {}
+        port = host.get("port")
+        if not (isinstance(host.get("address"), str) and host["address"].strip()
+                and type(port) is int and 1 <= port <= 65535
+                and all(UUID.fullmatch(str(inbound.get(k))) for k in ("configProfileUuid", "configProfileInboundUuid"))):
+            continue
+        if not hidden:
+            return host, "json_only"
+        online = _online(_host_nodes(host, nodes))
+        if online:
+            return host, "online"
+        if unknown is None and online is None:
+            unknown = host
+    if unknown is not None:
+        return unknown, "unknown"
+    raise HTTPException(409, "Нет подходящего хоста для плитки. Проверьте связь узлов с панелью, адрес, порт и inbound.")
+
+
+def _tile_endpoint(host: dict) -> dict:
+    """Remnawave 3.4.11 accepts explicit nulls to clear old transport overrides on PATCH."""
+    endpoint = {key: host.get(key) for key in (
+        "address", "port", "sni", "host", "path", "alpn", "fingerprint", "pinnedPeerCertSha256",
+        "verifyPeerCertByName", "vlessRouteId", "mihomoIpVersion", "xhttpExtraParams", "muxParams",
+        "sockoptParams", "finalMask",
+    )}
+    endpoint["inbound"] = {key: host["inbound"][key] for key in ("configProfileUuid", "configProfileInboundUuid")}
+    endpoint["securityLayer"] = host.get("securityLayer", "DEFAULT")
+    for key in ("overrideSniFromAddress", "keepSniBlank", "shuffleHost", "mihomoX25519"):
+        endpoint[key] = host.get(key, False)
+    return endpoint
+
+
 async def apply_pool(db: AsyncSession, payload: PoolIn, actor: str) -> dict:
     from .main import audit
     config = await _config(db)
-    hosts, _, _ = await _panel_state()
+    hosts, nodes, _ = await _panel_state()
     by_uuid = {h.get("uuid"): h for h in hosts}
     tile_uuid = config.get("tile_uuid") if config.get("tile_uuid") in by_uuid else ""
     unknown = [u for u in payload.hosts if u not in by_uuid]
@@ -269,18 +315,15 @@ async def apply_pool(db: AsyncSession, payload: PoolIn, actor: str) -> dict:
     if disabled:
         raise HTTPException(422, f"Хост выключен в панели и не попадёт в пул: {disabled[0]}")
 
+    target, status = _tile_target([by_uuid[u] for u in payload.hosts], nodes, payload.hide_nodes)
+    endpoint = _tile_endpoint(target)
+    previous = config.get("tile_host") if tile_uuid else None
     template_uuid = await _template(config)
     template = build_template(await _default_json(), payload.hosts, payload.algorithm)
     await _panel("PATCH", "/api/subscription-templates", json={"uuid": template_uuid, "templateJson": template})
 
-    first = by_uuid[payload.hosts[0]]
     if not tile_uuid:
-        body = {"remark": payload.name, "address": first.get("address"), "port": first.get("port"),
-                "inbound": {"configProfileUuid": (first.get("inbound") or {}).get("configProfileUuid"),
-                            "configProfileInboundUuid": (first.get("inbound") or {}).get("configProfileInboundUuid")}}
-        for key in ("sni", "host", "path", "alpn", "fingerprint"):
-            if first.get(key):
-                body[key] = first[key]
+        body = {"remark": payload.name, **endpoint}
         created = await _panel("POST", "/api/hosts", json=body)
         tile_uuid = (created or {}).get("uuid")
         if not tile_uuid:
@@ -293,12 +336,13 @@ async def apply_pool(db: AsyncSession, payload: PoolIn, actor: str) -> dict:
     # With the nodes visible the tile lives only in the Xray JSON format (a real balancer). With the nodes hidden it
     # stays in every format, else Clash / sing-box / Base64 customers would get an empty list.
     await _panel("PATCH", "/api/hosts", json={
-        "uuid": tile_uuid, "remark": payload.name, "isHidden": False, "isDisabled": False, "xrayJsonTemplateUuid": template_uuid,
+        **endpoint, "uuid": tile_uuid, "remark": payload.name, "isHidden": False, "isDisabled": False, "xrayJsonTemplateUuid": template_uuid,
         "serverDescription": "Автовыбор узла", "excludeFromSubscriptionTypes": [] if payload.hide_nodes else NON_JSON_TYPES})
 
     ours = [u for u in config.get("hidden_by_us") or [] if u in by_uuid]
     want = [u for u in payload.hosts if not by_uuid[u].get("isHidden") or u in ours] if payload.hide_nodes else []
     done: list[str] = list(ours)
+    completed = False
     try:
         for uuid in want:
             if uuid not in done:
@@ -308,12 +352,14 @@ async def apply_pool(db: AsyncSession, payload: PoolIn, actor: str) -> dict:
             if uuid not in want:  # left the pool or hiding was switched off: back into the list
                 await _set_hidden(uuid, False)
                 done.remove(uuid)
+        completed = True
     finally:
         config.update({"enabled": True, "name": payload.name, "algorithm": payload.algorithm, "hide_nodes": payload.hide_nodes,
-                       "hosts": payload.hosts, "hidden_by_us": done, "applied_at": datetime.now(UTC).isoformat(timespec="seconds")})
+                       "hosts": payload.hosts, "tile_host": target["uuid"], "hidden_by_us": done, "applied_at": datetime.now(UTC).isoformat(timespec="seconds")})
         await _store(db, config)
-        await audit(db, "rw.autoselect.applied", actor, tile_uuid,
-                    {"algorithm": payload.algorithm, "hosts": len(payload.hosts), "hide_nodes": payload.hide_nodes, "hidden": len(done)})
+        await audit(db, "rw.autoselect.applied" if completed else "rw.autoselect.partial", actor, tile_uuid,
+                    {"algorithm": payload.algorithm, "hosts": len(payload.hosts), "hide_nodes": payload.hide_nodes, "hidden": len(done),
+                     "previous_tile_host": previous or None, "tile_host": target["uuid"], "tile_host_status": status})
         await db.commit()
     return config
 
@@ -387,6 +433,7 @@ async def delete_pool(db: AsyncSession = Depends(get_db), admin=Depends(require_
         if config.get("tile_uuid") in hosts:
             await _panel("DELETE", f"/api/hosts/{config['tile_uuid']}")
         config["tile_uuid"] = ""
+        config["tile_host"] = ""
         if config.get("template_uuid"):
             templates = {t.get("uuid") for t in _items(await _panel("GET", "/api/subscription-templates"), "templates")}
             if config["template_uuid"] in templates:
