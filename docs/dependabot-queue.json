@@ -1,19 +1,7 @@
 {
   "schema": 2,
   "updatedAt": "2026-12-14T16:48:34.848Z",
-  "active": {
-    "number": 667,
-    "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-68df3cf1d1",
-    "sha": "8e3751c79dab2e4389a6e693e6bbaf76370c6aa1",
-    "title": "Bump the admin-minor group in /apps/lucy-admin/web with 2 updates",
-    "ecosystem": "npm_and_yarn",
-    "security": false,
-    "createdAt": "2026-12-14T03:26:28Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "active": null,
   "deferred": [
     {
       "number": 564,
@@ -248,6 +236,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 667,
+      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-68df3cf1d1",
+      "sha": "8e3751c79dab2e4389a6e693e6bbaf76370c6aa1",
+      "title": "Bump the admin-minor group in /apps/lucy-admin/web with 2 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-12-14T03:26:28Z",
+      "status": "manual-transfer",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1144,6 +1145,13 @@
       "action": "reopen-requested",
       "number": 667,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-14T16:48:34.848Z",
+      "action": "reopen-refused",
+      "number": 667,
+      "sha": "8e3751c79dab2e4389a6e693e6bbaf76370c6aa1",
+      "status": "manual-transfer"
     }
   ]
 }
