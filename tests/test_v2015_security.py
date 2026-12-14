@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, Mock
 import pytest
 from fastapi import HTTPException, Response
-from starlette.requests import Request
+from starlette.requests import ClientDisconnect, Request
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -146,3 +146,21 @@ async def test_logout_database_failure_is_not_reported_as_success(shop, monkeypa
         await getattr(shop, role + '_logout')(request, Response(), db)
     assert exc.value.status_code == 503
     db.rollback.assert_awaited_once()
+
+@pytest.mark.asyncio
+async def test_middleware_stops_when_the_client_disconnects_during_body_read(shop, monkeypatch):
+    request = Request({
+        "type": "http", "method": "GET", "path": "/healthz",
+        "headers": [], "client": ("127.0.0.1", 1),
+    })
+
+    async def interrupted_stream():
+        yield b"partial body"
+        raise ClientDisconnect()
+
+    monkeypatch.setattr(request, "stream", interrupted_stream)
+    downstream = AsyncMock()
+    response = await shop.SecurityHeadersMiddleware(shop.app).dispatch(request, downstream)
+
+    assert response.status_code == 400
+    downstream.assert_not_called()
