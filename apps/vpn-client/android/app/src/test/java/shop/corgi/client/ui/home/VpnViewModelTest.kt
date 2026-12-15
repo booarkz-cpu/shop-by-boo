@@ -1,5 +1,9 @@
 package shop.corgi.client.ui.home
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -143,6 +147,45 @@ class VpnViewModelTest {
         assertEquals(VpnStatus.Idle, model.state.value.status)
         assertEquals(0L, model.state.value.sessionSeconds)
         advanceTimeBy(5 * VpnViewModel.TICK_MS)
+    }
+
+    @Test fun replacementScreenRestoresTheRunningVpnSession() = runTest(dispatcher) {
+        val engine = FakeEngine()
+        val factory = viewModelFactory { initializer { VpnViewModel(engine, { clock }, dispatcher) } }
+        val originalStore = ViewModelStore()
+        val replacementStore = ViewModelStore()
+        try {
+            val original = ViewModelProvider.create(originalStore, factory)[VpnViewModel::class]
+            engine.session = Session(startedAt = 1_000).add(100, 500)
+            clock = 4_000
+            engine.set("no_answer")
+            assertTrue(original.state.value.noAnswer)
+
+            originalStore.clear()
+            assertTrue(engine.listeners.isEmpty())
+            assertTrue(engine.configListeners.isEmpty())
+            assertEquals(0, engine.disconnects)
+
+            val replacement = ViewModelProvider.create(replacementStore, factory)[VpnViewModel::class]
+            assertTrue(replacement.state.value.isConnected)
+            assertTrue(replacement.state.value.noAnswer)
+            assertEquals(3L, replacement.state.value.sessionSeconds)
+            assertEquals(100L, replacement.state.value.upTotal)
+            assertEquals(500L, replacement.state.value.downTotal)
+
+            engine.set("on")
+            assertFalse(replacement.state.value.noAnswer)
+            engine.session = engine.session.add(50, 250)
+            clock = 5_000
+            advanceTimeBy(VpnViewModel.TICK_MS + 1)
+            assertEquals(4L, replacement.state.value.sessionSeconds)
+            assertEquals(150L, replacement.state.value.upTotal)
+            assertEquals(750L, replacement.state.value.downTotal)
+            assertEquals(0, engine.disconnects)
+        } finally {
+            originalStore.clear()
+            replacementStore.clear()
+        }
     }
 
     @Test fun fastDoubleTapStartsOnceThenCancelsWithoutWaitingForAListener() = runTest(dispatcher) {
