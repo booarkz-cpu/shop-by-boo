@@ -254,6 +254,7 @@ jobs:
             exit 1
           fi
           git fetch --no-tags origin "refs/tags/$published:refs/tags/$published"
+          python scripts/check-current-docs.py --published-tag "$published" --published-commit "$(git rev-parse "refs/tags/$published^{commit}")"
           python scripts/audit/release_cadence.py --published-tag "$published" --candidate HEAD --check-version
       - name: Require an upgrade for both apps when their shared Android engine changes
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000') || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')

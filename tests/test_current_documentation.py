@@ -436,3 +436,39 @@ def test_operator_guides_do_not_advertise_obsolete_distribution_headers():
         assert not text.startswith("> Актуальный дистрибутив: `v"), page
         assert "Используйте текущие три агента" not in text, page
     assert "release-manifest.template.json" in (root / "steps/01-project.md").read_text()
+
+
+def test_published_readmes_track_github_latest(monkeypatch):
+    import runpy
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    check = runpy.run_path(str(ROOT / "scripts/check-current-docs.py"))
+    tag = check["PUBLISHED_TAG"]
+    with pytest.raises(SystemExit, match="GitHub Latest"):
+        check["main"](["--published-tag", "v999.999.999"])
+    with pytest.raises(SystemExit, match="README.md"):
+        check["main"](["--published-tag", tag, "--published-commit", "0" * 40])
+    check["main"](["--published-tag", tag])
+
+
+@pytest.mark.parametrize("locale,page", [
+    ("ru", "README.md"), ("en", "README.en.md"), ("uk", "README.uk.md"),
+    ("ru", "docs/ru/README.md"), ("en", "docs/en/README.md"), ("uk", "docs/uk/README.md"),
+])
+def test_readme_rejects_stale_publication_even_with_correct_history(monkeypatch, locale, page):
+    import runpy
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    check = runpy.run_path(str(ROOT / "scripts/check-current-docs.py"))
+    tag = check["PUBLISHED_TAG"]
+    text = (ROOT / page).read_text()
+    verify = check["check_published_readme"]
+    verify(page, text, locale)
+    for broken in (
+        text.replace(f"/releases/tag/{tag})", "/releases/tag/v0.0.1)"),
+        text.replace(check["RELEASE_LABELS"][locale] + " " + tag, "Candidate " + tag),
+        text.replace("_full_release.zip.sha256)", "_full_release.zip.wrong)"),
+        text + "\nBRANCH=v0.0.1 bash install.sh\n",
+    ):
+        with pytest.raises(SystemExit, match=page):
+            verify(page, broken, locale)

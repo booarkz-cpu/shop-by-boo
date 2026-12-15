@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from pathlib import Path
@@ -16,6 +17,9 @@ TAG = f"v{VERSION}"
 DISTRIBUTION_TAG = "v29.6.0"
 SHOP_HEAD = "0096_account_push_preferences"
 SUPPORT_HEAD = "0009"
+RELEASE_LABELS = {"ru": "Промежуточный выпуск", "en": "Interim distribution", "uk": "Проміжний випуск"}
+TABLE_LABELS = {"ru": "Опубликованный", "en": "Published", "uk": "Опублікований"}
+REPO = "https://github.com/booarkz-cpu/shop-by-boo"
 RELEASE_SECTIONS = ("## Ломающие изменения", "## Миграции", "## Откат", "## Известные ограничения", "## Чем проверено")
 
 
@@ -30,15 +34,48 @@ def require(relative: str, *needles: str) -> None:
         raise SystemExit(f"{relative}: missing {missing!r}")
 
 
-def main() -> None:
+def check_published_readme(page: str, text: str, locale: str, commit: str | None = None) -> None:
+    """Keep operator downloads on the published tag even when main has a newer candidate."""
+    tag = PUBLISHED_TAG
+    version = tag.replace(".", "_")
+    archive = f"{REPO}/releases/download/{tag}/remnawave_vpn_shop_{version}_full_release"
+    notes = f"RELEASE_{version.upper()}.md"
+    heading = f"**[{RELEASE_LABELS[locale]} {tag}]("
+    if not any(line.startswith(heading) and f"{notes})**" in line for line in text.splitlines()):
+        raise SystemExit(f"{page}: missing published release heading for {tag}")
+    expected = [f"{REPO}/releases/tag/{tag})", archive + ".zip)", archive + ".zip.sha256)"]
+    if commit:
+        expected.append(f" {commit[:7]}]({REPO}/commit/{commit})")
+    if not page.startswith("docs/"):
+        expected.extend([
+            f"| {TABLE_LABELS[locale]} {tag} |", archive + "_manifest.json)",
+            f"https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/{tag}/install.sh ",
+            f"BRANCH={tag} ", f"RELEASE_TAG={tag} ",
+        ])
+    for pointer in expected:
+        if pointer not in text:
+            raise SystemExit(f"{page}: missing {pointer}")
+    pins = re.findall(r"(?:\b(?:BRANCH|RELEASE_TAG)=|shop-by-boo/(?=[^/\s]+/install\.sh))([^/\s]+)", text)
+    if any(pin != tag for pin in pins):
+        raise SystemExit(f"{page}: install/update commands must use {tag}")
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--published-tag", default=PUBLISHED_TAG)
+    parser.add_argument("--published-commit")
+    args = parser.parse_args(argv)
+    if args.published_tag != PUBLISHED_TAG:
+        raise SystemExit(f"GitHub Latest is {args.published_tag}, documentation still targets {PUBLISHED_TAG}")
     require("services/backend/app/main.py", f'APP_VERSION = "{VERSION}"')
     # the old path: updaters of installed servers read the version from it (layout stage 5)
     require("backend/app/main.py", f'APP_VERSION = "{VERSION}"')
     require("infrastructure/deployment/install-vps.sh", f'INSTALLER_VERSION="{VERSION}"')
     require("scripts/build-release.sh", f'VERSION="{VERSION}"')
-    for readme in ("README.md", "README.en.md", "README.uk.md",
-                   "docs/ru/README.md", "docs/en/README.md", "docs/uk/README.md"):
-        require(readme, DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD, "MATRIX_COMPLETION_21_5_1.md")
+    for locale, root in (("ru", "README.md"), ("en", "README.en.md"), ("uk", "README.uk.md")):
+        for readme in (root, f"docs/{locale}/README.md"):
+            require(readme, DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD, "MATRIX_COMPLETION_21_5_1.md")
+            check_published_readme(readme, read(readme), locale, args.published_commit)
     require(".env.example", DISTRIBUTION_TAG, "RUNTIME_SETTINGS_CURRENT.md", "REMNAWAVE_TOKEN", "YOOKASSA_SECRET_KEY")
     require("CHANGELOG.md", f"# {DISTRIBUTION_TAG}", SHOP_HEAD, "96")
     require("docs/DOCUMENTATION.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD)
