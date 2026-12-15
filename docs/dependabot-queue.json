@@ -1,19 +1,7 @@
 {
   "schema": 2,
   "updatedAt": "2026-12-15T18:34:31.247Z",
-  "active": {
-    "number": 669,
-    "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-073a23a522",
-    "sha": "2dcffe4d0e656b9e0c4c6899a96aa3e9911c1914",
-    "title": "Bump the android-user-minor group in /apps/vpn-shop/android with 2 updates",
-    "ecosystem": "gradle",
-    "security": false,
-    "createdAt": "2026-12-14T03:26:45Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "active": null,
   "deferred": [
     {
       "number": 564,
@@ -235,6 +223,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 669,
+      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-073a23a522",
+      "sha": "2dcffe4d0e656b9e0c4c6899a96aa3e9911c1914",
+      "title": "Bump the android-user-minor group in /apps/vpn-shop/android with 2 updates",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-14T03:26:45Z",
+      "status": "manual-transfer",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1195,6 +1196,13 @@
       "action": "reopen-requested",
       "number": 669,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-15T18:34:31.247Z",
+      "action": "reopen-refused",
+      "number": 669,
+      "sha": "2dcffe4d0e656b9e0c4c6899a96aa3e9911c1914",
+      "status": "manual-transfer"
     }
   ]
 }
