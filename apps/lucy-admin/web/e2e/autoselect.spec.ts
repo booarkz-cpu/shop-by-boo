@@ -88,3 +88,65 @@ test('auto-selection pool: choose nodes, switch on, hide, refresh, reset the tem
   await expect(root.getByRole('button', {name: 'Убрать плитку', exact: true})).toHaveCount(0);
   await expect(root.locator('[data-stat="tile-host"]')).toHaveCount(0);
 });
+
+test('auto-selection waits for server confirmation and keeps the last confirmed state after a failed save', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+  await page.goto('/');
+  await page.getByLabel('Email', {exact: true}).fill('browser@example.test');
+  await page.getByLabel('Пароль', {exact: true}).fill('browser-only-password');
+  await page.getByRole('button', {name: 'Войти', exact: true}).click();
+  await expect(page.locator('.hub-card').first()).toBeVisible();
+
+  const state = {enabled: false, name: '⚡ Автовыбор', algorithm: 'leastPing', hide_nodes: false, hosts: [] as string[]};
+  let reads = 0;
+  let writes = 0;
+  let readsBeforeFailure = 0;
+  let rejectFirstSave!: () => void;
+  const firstSave = new Promise<void>((resolve) => { rejectFirstSave = resolve; });
+  await page.route('**/api/admin/rw/autoselect', async (route) => {
+    if (route.request().method() === 'GET') {
+      reads += 1;
+      await route.fulfill({json: view(state)});
+      return;
+    }
+    expect(route.request().method()).toBe('PUT');
+    expect(route.request().postDataJSON().hosts).toEqual([DE]);
+    writes += 1;
+    if (writes === 1) {
+      readsBeforeFailure = reads;
+      await firstSave;
+      await route.fulfill({status: 503, json: {detail: 'Тестовый отказ сохранения'}});
+      return;
+    }
+    Object.assign(state, route.request().postDataJSON(), {enabled: true});
+    await route.fulfill({json: view(state)});
+  });
+
+  await page.locator('.sidebar').getByRole('button', {name: /Пул автовыбора/}).click();
+  const panel = page.locator('[data-autoselect]');
+  const germany = panel.getByRole('checkbox', {name: 'В пуле: Германия №1', exact: true});
+  const enable = panel.getByRole('button', {name: 'Включить leastPing', exact: true});
+  await expect(panel.getByText('Плитки нет', {exact: true})).toBeVisible();
+  await germany.press('Space');
+  await expect(germany).toBeChecked();
+  await enable.press('Enter');
+  try {
+    await expect.poll(() => writes).toBe(1);
+    await expect(panel.getByRole('button', {name: 'Выполняется…', exact: true})).toBeDisabled();
+    await expect(panel.getByText('Плитки нет', {exact: true})).toBeVisible();
+    await expect(panel.getByText('Плитка включена', {exact: true})).toHaveCount(0);
+  } finally {
+    rejectFirstSave();
+  }
+
+  await expect(page.getByRole('alert').filter({hasText: 'Тестовый отказ сохранения'})).toBeVisible();
+  await expect.poll(() => reads).toBeGreaterThan(readsBeforeFailure);
+  await expect(panel.getByText('Плитки нет', {exact: true})).toBeVisible();
+  await expect(germany).not.toBeChecked();
+  await expect(enable).toBeDisabled();
+
+  await germany.press('Space');
+  await enable.press('Enter');
+  await expect(panel.getByText('Плитка включена', {exact: true})).toBeVisible();
+  expect(writes).toBe(2);
+});
