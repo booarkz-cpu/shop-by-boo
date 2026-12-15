@@ -624,7 +624,8 @@ test('Telegram Mini App integration drives theme, haptics, BackButton and MainBu
   await page.evaluate(() => (window as any).Telegram.WebApp.MainButton.handlers.forEach((cb: () => void) => cb()));
   await expect(page.getByRole('heading', {name: 'Тарифы', level: 2})).toBeVisible();
 
-  // A new document in the same browser session restores navigation and binds the SDK once.
+  // Wait for the navigation effect to record the tab before tearing down the document.
+  await expect(page).toHaveURL(/#plans$/);
   await page.reload();
   await expect(page.getByRole('heading', {name: 'Тарифы', level: 2})).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-surface', 'miniapp');
