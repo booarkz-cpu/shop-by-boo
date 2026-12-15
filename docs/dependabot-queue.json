@@ -364,6 +364,19 @@
         "mergeCommitSha": "109c29bf76366b6d20da87a77f1d59078a5bb058"
       },
       "reason": "Support Pro cryptography was upgraded from 50.0.2 to 51.0.1 in #607, superseding the 51.0.0 pin proposed by #569."
+    },
+    {
+      "at": "2026-12-15T17:39:33Z",
+      "action": "superseded",
+      "number": 668,
+      "sha": "84a1396deaaf9bc75ace68178080da3848084356",
+      "replacement": {
+        "number": 678,
+        "headSha": "7ba41d3b5d11f00ee129551505a76a79d679d370",
+        "base": "main",
+        "mergeCommitSha": "86cb5374c75bdf00f7652119b11f2005ee2f1bf3"
+      },
+      "reason": "The reviewed cabinet dependency manifest and lockfile were integrated byte for byte through #678. The reopened #668 merge tree matches main."
     }
   ]
 }
