@@ -92,14 +92,15 @@ def test_bot_and_redis_clients_match_the_documented_backend_versions(name):
 
 def test_support_pro_python_315_runtime_dependency_contract():
     locked = pins("services/support-pro/requirements.txt")
-    assert locked["fastapi"] == "0.166.0"
+    assert locked["fastapi"] == "0.168.0"
     assert locked["sqlalchemy"] == "2.1.10"
     assert Version(locked["aiogram"]) >= Version("3.34.0")
     assert Version(locked["certifi"]) >= Version("2026.11.20")
     assert Version(locked["redis"]) >= Version("8.2.0")
     inventory = (ROOT / "docs/EXTERNAL_DEPENDENCIES.md").read_text().splitlines()
     support_row, = (line for line in inventory if line.startswith("| Support Pro runtime |"))
-    for name, label in (("aiogram", "aiogram"), ("redis", "redis-py")):
+    for name, label in (("fastapi", "FastAPI"), ("aiogram", "aiogram"),
+                        ("redis", "redis-py"), ("opentelemetry-api", "OpenTelemetry API")):
         assert f"{label} {locked[name]}" in support_row
     # Earlier fakeredis cannot construct an async client with redis-py 8.2.
     dev = pins("services/support-pro/requirements-dev.txt")
