@@ -9,6 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
+import java.util.Locale
 
 class ProxyBackupSchemeTest {
     private val server = Links.parse("trojan://secret@de.example.com:443?security=tls&sni=de.example.com#Germany")!!
@@ -207,5 +208,29 @@ class IconsProfilesLogsTest {
         assertEquals(listOf(0), lines.indices.filter { Logs.matches(lines[it], "warning") })
         assertEquals(listOf(2, 3), lines.indices.filter { Logs.matches(lines[it], "info") })
         assertEquals(4, lines.count { Logs.matches(it, "all") })
+    }
+}
+
+class LocalizedBackupTest {
+    @Test fun russianFileAndLink() = check("ru", "Неподдерживаемая версия резервной копии")
+    @Test fun englishFileAndLink() = check("en", "Unsupported backup version")
+    @Test fun ukrainianFileAndLink() = check("uk", "Непідтримувана версія резервної копії")
+
+    private fun check(language: String, expected: String) {
+        val saved = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag(language))
+            val backup = Backup(emptyList(), Settings(), "", "auto", 5)
+            val bad = JSONObject(backup.toJson().toString()).put("version", 2).toString()
+            for (input in listOf(bad, "corgi://restore/" + Backup.encode(bad))) {
+                val exception = runCatching { Backup.parse(input) }.exceptionOrNull()
+                assertTrue(exception is IllegalArgumentException)
+                assertEquals(expected, exception?.message)
+            }
+            assertEquals(backup, Backup.parse(backup.toJson().toString()))
+            assertEquals(backup, Backup.parse(backup.link()))
+        } finally {
+            Locale.setDefault(saved)
+        }
     }
 }
