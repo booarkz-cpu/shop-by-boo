@@ -1,19 +1,7 @@
 {
   "schema": 2,
   "updatedAt": "2026-12-15T22:34:42.549Z",
-  "active": {
-    "number": 672,
-    "ref": "dependabot/pip/services/support-pro/magic-filter-2.0.0",
-    "sha": "f7a2039a714f68b4300d990255fe479038cf1cb9",
-    "title": "Bump magic-filter from 1.0.12 to 2.0.0 in /services/support-pro",
-    "ecosystem": "pip",
-    "security": false,
-    "createdAt": "2026-12-14T03:27:37Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "active": null,
   "deferred": [
     {
       "number": 564,
@@ -222,6 +210,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 672,
+      "ref": "dependabot/pip/services/support-pro/magic-filter-2.0.0",
+      "sha": "f7a2039a714f68b4300d990255fe479038cf1cb9",
+      "title": "Bump magic-filter from 1.0.12 to 2.0.0 in /services/support-pro",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-12-14T03:27:37Z",
+      "status": "manual-transfer",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1238,6 +1239,13 @@
       "action": "reopen-requested",
       "number": 672,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-15T22:34:42.549Z",
+      "action": "reopen-refused",
+      "number": 672,
+      "sha": "f7a2039a714f68b4300d990255fe479038cf1cb9",
+      "status": "manual-transfer"
     }
   ]
 }
