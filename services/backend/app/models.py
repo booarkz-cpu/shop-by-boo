@@ -2177,6 +2177,13 @@ class FeedbackRating(Base):
     comment: Mapped[str|None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True, nullable=False)
 
+class FeedbackCallbackReceipt(Base):
+    """A delivered Telegram rating callback, claimed in the rating transaction."""
+    __tablename__ = "feedback_callback_receipts"
+
+    callback_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
 class SpeedTest(Base):
     """v28.53: a speed measurement from an app through the VPN (speed_test.py); kept 30 days, no IP addresses."""
     __tablename__ = "speed_tests"

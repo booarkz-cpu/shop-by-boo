@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2934**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2935**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2170,6 +2170,7 @@
 | [services/backend/alembic/versions/0094_store_subscriptions.py](../services/backend/alembic/versions/0094_store_subscriptions.py) | API, бот, worker и Support Pro |
 | [services/backend/alembic/versions/0095_incident_workflow.py](../services/backend/alembic/versions/0095_incident_workflow.py) | API, бот, worker и Support Pro |
 | [services/backend/alembic/versions/0096_account_push_preferences.py](../services/backend/alembic/versions/0096_account_push_preferences.py) | API, бот, worker и Support Pro |
+| [services/backend/alembic/versions/0097_feedback_callback_receipts.py](../services/backend/alembic/versions/0097_feedback_callback_receipts.py) | API, бот, worker и Support Pro |
 | [services/backend/app/__init__.py](../services/backend/app/__init__.py) | API, бот, worker и Support Pro |
 | [services/backend/app/abuse.py](../services/backend/app/abuse.py) | API, бот, worker и Support Pro |
 | [services/backend/app/account_actions.py](../services/backend/app/account_actions.py) | API, бот, worker и Support Pro |

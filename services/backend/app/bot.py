@@ -565,9 +565,9 @@ async def feedback_answer(query: CallbackQuery):
             return
         try:
             if kind == "csat":
-                result = await record(db, user.id, "csat", int(score), ticket_id=int(ref), include_change=True)
+                result = await record(db, user.id, "csat", int(score), ticket_id=int(ref), include_change=True, telegram_callback_id=query.id)
             else:
-                result = await record(db, user.id, "nps", int(score), wave=ref, include_change=True)
+                result = await record(db, user.id, "nps", int(score), wave=ref, include_change=True, telegram_callback_id=query.id)
         except (HTTPException, ValueError):
             await query.answer(_tr(_qlang(query), "feedback_failed"))
             return

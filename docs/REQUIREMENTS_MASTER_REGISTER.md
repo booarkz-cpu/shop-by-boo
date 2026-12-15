@@ -1815,8 +1815,8 @@
 ### REQ-SHOP-0026 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2217). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `services/backend/app/status_page.py`; `tests/test_status_and_regional_pricing.py`; `services/backend/app/feedback.py`; `tests/test_feedback_digest_cohorts.py`.
-- Примечание: На SQLite и PostgreSQL проверены повторная подписка на оповещения одновременно из бота и кабинета, а также одновременная и последовательная доставка неизменённой оценки поддержки или NPS. Оценка записывается один раз, повторы получают подтверждение без второго сообщения и оповещения. Пользователь может изменить балл или комментарий. Остальные команды и доставка старого ответа после более позднего изменения требуют отдельной проверки.
+- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `services/backend/app/status_page.py`; `tests/test_status_and_regional_pricing.py`; `services/backend/app/feedback.py`; `tests/test_feedback_digest_cohorts.py`; `services/backend/alembic/versions/0097_feedback_callback_receipts.py`.
+- Примечание: На SQLite и PostgreSQL проверены повторная подписка на оповещения одновременно из бота и кабинета, а также одновременная и последовательная доставка неизменённой оценки поддержки или NPS. Оценка записывается один раз, повторы получают подтверждение без второго сообщения и оповещения. Пользователь может изменить балл или комментарий. Повтор уже обработанного Telegram callback после изменения оценки сохраняет новый балл и не повторяет оповещение. Новое нажатие с той же оценкой остаётся доступным. Остальные команды и первое поступление разных callback вне порядка требуют отдельной проверки.
 
 > - Поддерживать идемпотентную обработку команд и callback queries.
 

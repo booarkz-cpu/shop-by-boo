@@ -13,6 +13,7 @@ and the mobile card. Ratings: ``feedback_ratings``.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 from datetime import datetime, timedelta
 
@@ -97,9 +98,9 @@ def nps_rows(wave: str) -> list[list[tuple[str, str]]]:
 
 
 async def record(db: AsyncSession, user_id: int, kind: str, score: int, *, ticket_id: int | None = None, wave: str | None = None,
-                 comment: str = "", alert=None, include_change: bool = False) -> dict:
+                 comment: str = "", alert=None, include_change: bool = False, telegram_callback_id: str | None = None) -> dict:
     """Store one rating (a repeat only updates the comment or the score of the same ticket or wave)."""
-    from .models import FeedbackRating, SupportTicket
+    from .models import FeedbackCallbackReceipt, FeedbackRating, SupportTicket
     if kind == "csat":
         if not 1 <= score <= 5:
             raise HTTPException(400, "Оценка — от 1 до 5")
@@ -130,7 +131,13 @@ async def record(db: AsyncSession, user_id: int, kind: str, score: int, *, ticke
         user_id=user_id, kind=kind, ticket_id=ticket_id, period=wave, operator=operator, score=score, comment=comment or None,
     )
     statement = statement.on_conflict_do_update(index_elements=list(key), set_=changes, where=different)
-    row = await db.scalar(statement.returning(FeedbackRating), execution_options={"populate_existing": True})
+    claimed = True
+    if telegram_callback_id is not None:
+        callback_hash = hashlib.sha256(telegram_callback_id.encode()).hexdigest()
+        receipt = insert(FeedbackCallbackReceipt).values(callback_hash=callback_hash)
+        receipt = receipt.on_conflict_do_nothing(index_elements=[FeedbackCallbackReceipt.callback_hash])
+        claimed = await db.scalar(receipt.returning(FeedbackCallbackReceipt.callback_hash)) is not None
+    row = await db.scalar(statement.returning(FeedbackRating), execution_options={"populate_existing": True}) if claimed else None
     changed = row is not None
     rating_id = row.id if row is not None else await db.scalar(select(FeedbackRating.id).filter_by(**key))
     await db.commit()
