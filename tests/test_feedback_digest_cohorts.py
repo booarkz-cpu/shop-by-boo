@@ -30,7 +30,7 @@ async def test_repeated_feedback_buttons_do_not_duplicate_ratings_or_notificatio
     alert = AsyncMock()
     monkeypatch.setattr("app.ops_alerts.send", alert)
     reply = AsyncMock()
-    query = SimpleNamespace(data=data, from_user=SimpleNamespace(id=501, language_code="ru"),
+    query = SimpleNamespace(id="first-rating-callback", data=data, from_user=SimpleNamespace(id=501, language_code="ru"),
                             answer=AsyncMock(), message=SimpleNamespace(answer=reply))
     results = await asyncio.gather(bot.feedback_answer(query), bot.feedback_answer(query), return_exceptions=True)
     assert results == [None, None]
@@ -41,10 +41,26 @@ async def test_repeated_feedback_buttons_do_not_duplicate_ratings_or_notificatio
     scores = select(FeedbackRating.score).where(FeedbackRating.user_id == 1)
     assert (await database.scalars(scores)).all() == [int(data.rsplit(":", 1)[1])]
 
+    query.id = "edited-rating-callback"
     query.data = edited
     await bot.feedback_answer(query)
     assert reply.await_count == 2
     assert (await database.scalars(scores)).all() == [int(edited.rsplit(":", 1)[1])]
+
+    query.id = "first-rating-callback"
+    query.data = data
+    await bot.feedback_answer(query)
+    assert (await database.scalars(scores)).all() == [int(edited.rsplit(":", 1)[1])]
+    assert query.answer.await_count == 5
+    assert reply.await_count == 2
+    assert alert.await_count == int(data.startswith("csat:"))
+
+    query.id = "third-rating-callback"
+    await bot.feedback_answer(query)
+    assert (await database.scalars(scores)).all() == [int(data.rsplit(":", 1)[1])]
+    assert query.answer.await_count == 6
+    assert reply.await_count == 3
+    assert alert.await_count == 2 * int(data.startswith("csat:"))
 
 
 async def _pay(db, n, user_id, amount, paid_at, provider="yookassa"):
