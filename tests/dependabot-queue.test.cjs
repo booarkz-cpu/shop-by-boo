@@ -781,6 +781,7 @@ test('the committed snapshot records reviewed replacements, including the Suppor
     [518, 518, 'e4726273f9fb0169cbe0d20a48871a334dc9acfb'],
     [517, 532, '55a49021aaba29fa704b7b4da609ccf4eaf8b4b9'],
     [569, 607, '109c29bf76366b6d20da87a77f1d59078a5bb058'],
+    [668, 678, '86cb5374c75bdf00f7652119b11f2005ee2f1bf3'],
   ]);
   for (const proof of proofs) {
     assert.match(proof.sha, /^[a-f0-9]{40}$/);
