@@ -1513,8 +1513,8 @@
 
 - Источник: Часть IV → 25. VPN-клиент — расширенные требования → 25.2. Подключение и стабильность (строка 2174). Продукт: Клиент.
 - Платформы: Android client.
-- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/VpnViewModel.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt`.
-- Примечание: VPN работает в службе переднего плана и не зависит от экрана; состояние экран берёт у службы. На JVM проверено, что новая модель экрана восстанавливает состояние, время и счётчики действующего сеанса, а закрытие прежней модели не отключает VPN. Поворот, сворачивание и блокировка устройства с действующим туннелем требуют отдельного прогона Android.
+- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/VpnViewModel.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt`; `scripts/mobile/client-vpn-e2e.sh`.
+- Примечание: VPN работает в службе переднего плана и не зависит от экрана; состояние экран берёт у службы. На JVM проверено, что новая модель экрана восстанавливает состояние, время и счётчики действующего сеанса, а закрытие прежней модели не отключает VPN. Сценарий CI проверяет состояние и доступность тестовой страницы через туннель в фоне и после возврата. До приёмки нужен прогон этого сценария на Android, а также проверки поворота и блокировки экрана.
 
 > - Сохранять состояние VPN при смене Activity/Scene, повороте экрана, сворачивании приложения и блокировке устройства.
 
