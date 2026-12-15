@@ -1,19 +1,7 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-15T22:01:06.041Z",
-  "active": {
-    "number": 672,
-    "ref": "dependabot/pip/services/support-pro/magic-filter-2.0.0",
-    "sha": "f7a2039a714f68b4300d990255fe479038cf1cb9",
-    "title": "Bump magic-filter from 1.0.12 to 2.0.0 in /services/support-pro",
-    "ecosystem": "pip",
-    "security": false,
-    "createdAt": "2026-12-14T03:27:37Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "updatedAt": "2026-12-15T22:02:45.120Z",
+  "active": null,
   "deferred": [
     {
       "number": 564,
@@ -196,6 +184,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+    },
+    {
+      "number": 672,
+      "ref": "dependabot/pip/services/support-pro/magic-filter-2.0.0",
+      "sha": "f7a2039a714f68b4300d990255fe479038cf1cb9",
+      "title": "Bump magic-filter from 1.0.12 to 2.0.0 in /services/support-pro",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-12-14T03:27:37Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
     },
     {
       "number": 673,
@@ -1226,6 +1227,12 @@
       "action": "reopen-requested",
       "number": 672,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-15T22:02:45.120Z",
+      "action": "keep",
+      "number": 672,
+      "reason": "recorded candidate retained while another pull request is open"
     }
   ]
 }
