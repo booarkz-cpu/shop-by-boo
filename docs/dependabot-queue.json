@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-15T19:57:21.598Z",
-  "active": null,
+  "updatedAt": "2026-12-15T20:31:21.845Z",
+  "active": {
+    "number": 671,
+    "ref": "dependabot/pip/services/support-pro/support-minor-b4eeb1d7c6",
+    "sha": "92f1d9a47190f3bf9604323dd7ea8c997fd54e13",
+    "title": "Bump the support-minor group in /services/support-pro with 5 updates",
+    "ecosystem": "pip",
+    "security": false,
+    "createdAt": "2026-12-14T03:27:29Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 564,
@@ -184,19 +196,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 671,
-      "ref": "dependabot/pip/services/support-pro/support-minor-b4eeb1d7c6",
-      "sha": "92f1d9a47190f3bf9604323dd7ea8c997fd54e13",
-      "title": "Bump the support-minor group in /services/support-pro with 5 updates",
-      "ecosystem": "pip",
-      "security": false,
-      "createdAt": "2026-12-14T03:27:29Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 672,
@@ -1216,6 +1215,12 @@
       "number": 670,
       "sha": "995319bba52c027c27cb4913a0e2711c8ee88b17",
       "status": "manual-transfer"
+    },
+    {
+      "at": "2026-12-15T20:31:21.845Z",
+      "action": "reopen-requested",
+      "number": 671,
+      "reason": "promoted"
     }
   ]
 }
