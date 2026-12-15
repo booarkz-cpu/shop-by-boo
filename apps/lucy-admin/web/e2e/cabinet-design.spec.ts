@@ -623,6 +623,23 @@ test('Telegram Mini App integration drives theme, haptics, BackButton and MainBu
   // MainButton opens the tariff list on a fresh account.
   await page.evaluate(() => (window as any).Telegram.WebApp.MainButton.handlers.forEach((cb: () => void) => cb()));
   await expect(page.getByRole('heading', {name: 'Тарифы', level: 2})).toBeVisible();
+
+  // Wait for the navigation effect to record the tab before tearing down the document.
+  await expect(page).toHaveURL(/#plans$/);
+  await page.reload();
+  await expect(page.getByRole('heading', {name: 'Тарифы', level: 2})).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-surface', 'miniapp');
+  await expect.poll(calls).toContain('ready');
+  await expect.poll(() => page.evaluate(() => {
+    const back = (window as any).Telegram.WebApp.BackButton;
+    return {visible: back.visible, handlers: back.handlers.length};
+  })).toEqual({visible: true, handlers: 1});
+  await page.evaluate(() => (window as any).Telegram.WebApp.BackButton.handlers[0]());
+  await expect(page.getByRole('region', {name: 'Статус подписки'})).toBeVisible();
+  await expect.poll(() => page.evaluate(() => {
+    const app = (window as any).Telegram.WebApp;
+    return {backVisible: app.BackButton.visible, mainHandlers: app.MainButton.handlers.length};
+  })).toEqual({backVisible: false, mainHandlers: 1});
 });
 
 
