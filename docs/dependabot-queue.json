@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-15T17:44:44.416Z",
-  "active": null,
+  "updatedAt": "2026-12-15T18:34:31.247Z",
+  "active": {
+    "number": 669,
+    "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-073a23a522",
+    "sha": "2dcffe4d0e656b9e0c4c6899a96aa3e9911c1914",
+    "title": "Bump the android-user-minor group in /apps/vpn-shop/android with 2 updates",
+    "ecosystem": "gradle",
+    "security": false,
+    "createdAt": "2026-12-14T03:26:45Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 564,
@@ -158,39 +170,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 668,
-      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-311f0bba9e",
-      "sha": "84a1396deaaf9bc75ace68178080da3848084356",
-      "title": "Bump the cabinet-minor group in /apps/user-cabinet with 3 updates",
-      "ecosystem": "npm_and_yarn",
-      "security": false,
-      "createdAt": "2026-12-14T03:26:29Z",
-      "status": "waiting",
-      "attempts": 1,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open",
-      "retry": {
-        "runId": 49361272897,
-        "runNumber": 2308,
-        "runAttempt": 2,
-        "phase": "confirmed",
-        "requestedAt": "2026-12-15T05:14:13.590Z"
-      }
-    },
-    {
-      "number": 669,
-      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-073a23a522",
-      "sha": "2dcffe4d0e656b9e0c4c6899a96aa3e9911c1914",
-      "title": "Bump the android-user-minor group in /apps/vpn-shop/android with 2 updates",
-      "ecosystem": "gradle",
-      "security": false,
-      "createdAt": "2026-12-14T03:26:45Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 670,
@@ -1197,6 +1176,25 @@
       "action": "keep",
       "number": 668,
       "reason": "recorded candidate retained while another pull request is open"
+    },
+    {
+      "at": "2026-12-15T17:39:33Z",
+      "action": "superseded",
+      "number": 668,
+      "sha": "84a1396deaaf9bc75ace68178080da3848084356",
+      "replacement": {
+        "number": 678,
+        "headSha": "7ba41d3b5d11f00ee129551505a76a79d679d370",
+        "base": "main",
+        "mergeCommitSha": "86cb5374c75bdf00f7652119b11f2005ee2f1bf3"
+      },
+      "reason": "The reviewed cabinet dependency manifest and lockfile were integrated byte for byte through #678. The reopened #668 merge tree matches main."
+    },
+    {
+      "at": "2026-12-15T18:34:31.247Z",
+      "action": "reopen-requested",
+      "number": 669,
+      "reason": "promoted"
     }
   ]
 }
