@@ -139,7 +139,7 @@ test('auto-selection waits for server confirmation and keeps the last confirmed 
     rejectFirstSave();
   }
 
-  await expect(page.getByRole('alert')).toContainText('Тестовый отказ сохранения');
+  await expect(page.getByRole('alert').filter({hasText: 'Тестовый отказ сохранения'})).toBeVisible();
   await expect.poll(() => reads).toBeGreaterThan(readsBeforeFailure);
   await expect(panel.getByText('Плитки нет', {exact: true})).toBeVisible();
   await expect(germany).not.toBeChecked();
