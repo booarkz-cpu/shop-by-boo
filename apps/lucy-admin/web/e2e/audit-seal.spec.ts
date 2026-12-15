@@ -1,4 +1,4 @@
-import {expect, test} from '@playwright/test';
+import {expect, test, type Page} from '@playwright/test';
 
 // v28.125.0: «Журнал действий» → «Целостность журнала». The backend is a stub shaped like services/backend/app/audit_seal.py
 // (tests/test_audit_seal.py checks the seals on a real table).
@@ -41,4 +41,75 @@ test('audit journal integrity: sealed, checked, a broken range is shown', async 
   await expect(broken.getByRole('cell', {name: '59', exact: true})).toBeVisible();
   // The journal itself is still on the page below.
   await expect(page.locator('[data-audit-log]')).toBeVisible();
+});
+
+async function signInForAuditSearch(page: Page) {
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+  await page.goto('/');
+  await page.getByLabel('Email', {exact: true}).fill('browser@example.test');
+  await page.getByLabel('Пароль', {exact: true}).fill('browser-only-password');
+  await page.getByRole('button', {name: 'Войти', exact: true}).click();
+  await expect(page.locator('.hub-card').first()).toBeVisible();
+}
+
+function auditRow(id: number, target: string) {
+  return {id, created_at: '2026-11-12T09:00:00Z', actor: 'browser@example.test', action: 'plan.update', target};
+}
+
+test('audit search paginates the submitted filters while the draft changes', async ({page}) => {
+  await signInForAuditSearch(page);
+  const calls: [string | null, string | null][] = [];
+  await page.route(/\/api\/admin\/audit\?/, route => {
+    const query = new URL(route.request().url()).searchParams;
+    calls.push([query.get('target'), query.get('page')]);
+    if (query.get('target') !== 'saved') return route.fulfill({json: []});
+    return route.fulfill({json: query.get('page') === '1'
+      ? Array.from({length: 50}, (_, index) => auditRow(index + 1, 'saved'))
+      : [auditRow(51, 'saved page two')]});
+  });
+
+  await page.locator('.sidebar').getByRole('button', {name: /Журнал действий/}).click();
+  const log = page.locator('[data-audit-log]');
+  await expect(log.getByText('Ничего не найдено.')).toBeVisible();
+  const target = log.getByLabel('Цель', {exact: true});
+  await target.fill('saved');
+  await target.press('Enter');
+  const next = log.getByRole('button', {name: 'Дальше', exact: true});
+  await expect(next).toBeEnabled();
+  await target.fill('unsent');
+  await next.press('Enter');
+  await expect(log.getByRole('cell', {name: 'saved page two'})).toBeVisible();
+  await expect(log.getByText('Страница 2')).toBeVisible();
+  await expect(target).toHaveValue('unsent');
+  expect(calls.filter(([target]) => target !== null)).toEqual([['saved', '1'], ['saved', '2']]);
+});
+
+test('audit search keeps the latest results when an old response arrives last', async ({page}) => {
+  await signInForAuditSearch(page);
+  let releaseOldResponse!: () => void;
+  const oldResponseHeld = new Promise<void>(resolve => { releaseOldResponse = resolve; });
+  await page.route(/\/api\/admin\/audit\?/, async route => {
+    const target = new URL(route.request().url()).searchParams.get('target');
+    if (target === 'slow') await oldResponseHeld;
+    await route.fulfill({json: target ? [auditRow(1, target)] : []});
+  });
+
+  await page.locator('.sidebar').getByRole('button', {name: /Журнал действий/}).click();
+  const log = page.locator('[data-audit-log]');
+  await expect(log.getByText('Ничего не найдено.')).toBeVisible();
+  const target = log.getByLabel('Цель', {exact: true});
+  await target.fill('slow');
+  const oldRequest = page.waitForRequest(request => request.url().includes('target=slow'));
+  await target.press('Enter');
+  await oldRequest;
+  try {
+    await target.fill('latest');
+    await target.press('Enter');
+    await expect(log.getByRole('cell', {name: 'latest', exact: true})).toBeVisible();
+  } finally {
+    releaseOldResponse();
+  }
+  await page.waitForLoadState('networkidle');
+  await expect(log.getByRole('cell', {name: 'latest', exact: true})).toBeVisible();
+  await expect(log.getByRole('cell', {name: 'slow', exact: true})).toHaveCount(0);
 });

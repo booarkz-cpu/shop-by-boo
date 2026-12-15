@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {EmptyState, LoadState} from "./components/ui/state";
 import {t} from "./i18n";
 import {sectionInfo} from "./sections";
@@ -66,23 +66,40 @@ export function RolesMatrix({request}: {request: Request}) {
 /** «Безопасность → Журнал действий»: search by administrator, action, target and period, page by page. */
 export function AuditLog({request}: {request: Request}) {
   const [filters, setFilters] = useState({actor: "", action: "", target: "", since: "", until: ""});
-  const [page, setPage] = useState(1);
-  const [rows, setRows] = useState<any[]>([]);
+  const [{page, rows, appliedFilters}, setResults] = useState({page: 1, rows: [] as any[], appliedFilters: filters});
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(true);
+  const lastRequest = useRef(0);
   const size = 50;
-  async function load(nextPage = page) {
+
+  async function load(requestedFilters: typeof filters, nextPage: number) {
+    const requestId = ++lastRequest.current;
     setError("");
+    setPending(true);
     const query = new URLSearchParams({page: String(nextPage), page_size: String(size)});
-    for (const [key, value] of Object.entries(filters)) if (value.trim()) query.set(key, value.trim());
+    for (const [key, value] of Object.entries(requestedFilters)) {
+      if (value.trim()) query.set(key, value.trim());
+    }
     try {
       const result = await request(`/api/admin/audit?${query}`);
-      setRows(result); setPage(nextPage);
-    } catch (e: any) { setError(e.message); }
+      if (requestId === lastRequest.current) {
+        setResults({page: nextPage, rows: result, appliedFilters: requestedFilters});
+      }
+    } catch (e: any) {
+      if (requestId === lastRequest.current) setError(e.message);
+    } finally {
+      if (requestId === lastRequest.current) setPending(false);
+    }
   }
-  useEffect(() => { load(1); }, []);
+
+  useEffect(() => {
+    void load(filters, 1);
+    return () => { lastRequest.current++; };
+  }, []);
+  const search = () => { void load(filters, 1); };
   const field = (key: keyof typeof filters, label: string, type = "text", placeholder = "") =>
     <label className="field">{label}<input type={type} value={filters[key]} placeholder={placeholder}
-      onChange={(e) => setFilters({...filters, [key]: e.target.value})} onKeyDown={(e) => { if (e.key === "Enter") load(1); }}/></label>;
+      onChange={(e) => setFilters({...filters, [key]: e.target.value})} onKeyDown={(e) => { if (e.key === "Enter") search(); }}/></label>;
   return <div className="card table-card" data-audit-log>
     <h3>Журнал действий</h3>
     <p className="muted">{t("Каждое изменение администратора: кто, когда, что и над чем. Если действие записало изменения, видны результат и поля «было → стало». Записи не изменяются и не удаляются.")}</p>
@@ -92,20 +109,20 @@ export function AuditLog({request}: {request: Request}) {
       {field("target", "Цель", "text", "ID или ключ")}
       {field("since", "С", "date")}
       {field("until", "По (не включая)", "date")}
-      <button className="primary" onClick={() => load(1)}>Найти</button>
+      <button className="primary" onClick={search}>Найти</button>
     </div>
     {error && <div role="alert" className="error">{error}</div>}
-    <div className="table-wrap">
+    <div className="table-wrap" aria-busy={pending}>
       <table>
         <thead><tr><th>Время</th><th>Администратор</th><th>Действие</th><th>Цель</th><th>{t("Результат")}</th><th>{t("Изменения")}</th><th>{t("Запрос")}</th></tr></thead>
         <tbody>{rows.map((x: any) => <tr key={x.id}><td>{x.created_at}</td><td>{x.actor}</td><td><code>{x.action}</code></td><td>{x.target || "—"}</td><td>{x.result === "ok" ? t("выполнено") : x.result === "failed" ? t("не выполнено") : "—"}</td><td>{Array.isArray(x.changes) && x.changes.length ? x.changes.map((c: any) => `${c.field}: ${c.before ?? "—"} → ${c.after ?? "—"}`).join("; ") : "—"}</td><td>{x.request_id || "—"}</td></tr>)}</tbody>
       </table>
     </div>
-    {!rows.length && !error && <EmptyState title="Ничего не найдено." hint="Измените условия поиска или очистите поля."/>}
+    {!pending && !rows.length && !error && <EmptyState title="Ничего не найдено." hint="Измените условия поиска или очистите поля."/>}
     <div className="btn-row">
-      <button disabled={page <= 1} onClick={() => load(page - 1)}>Назад</button>
-      <span className="muted">Страница {page}</span>
-      <button disabled={rows.length < size} onClick={() => load(page + 1)}>Дальше</button>
+      <button disabled={pending || page <= 1} onClick={() => load(appliedFilters, page - 1)}>Назад</button>
+      <span className="muted" role="status">Страница {page}</span>
+      <button disabled={pending || rows.length < size} onClick={() => load(appliedFilters, page + 1)}>Дальше</button>
     </div>
   </div>;
 }

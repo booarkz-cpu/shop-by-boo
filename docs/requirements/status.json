@@ -1580,9 +1580,11 @@
       "docs/ADMIN_MODULE_COVERAGE.md",
       "tests/test_admin_module_coverage.py",
       "apps/lucy-admin/web/e2e/masque-panel.spec.ts",
-      "services/backend/app/install_catalogue.py"
+      "services/backend/app/install_catalogue.py",
+      "apps/lucy-admin/web/e2e/audit-seal.spec.ts",
+      "tests/test_admin_route_permissions.py"
     ],
-    "note": "Все 54 пункта сопоставлены с разделами или отмечены как неподтверждённые. MASQUE встроен в смену протокола. Hysteria 2 входит в общий план установки. Остаются проверка прав, отдельных экранов аудита, покрытия снимками и согласования PR, а также мобильные сценарии."
+    "note": "Все 54 пункта сопоставлены с разделами или отмечены как неподтверждённые. MASQUE встроен в смену протокола. Hysteria 2 входит в общий план установки. Проверены поиск и разбивка на страницы журнала действий, его целостность и декларации прав маршрутов. Остаются проверка прав по ролям во всех разделах, охват снимками, согласование PR и мобильные сценарии."
   },
   "REQ-ADMIN-0004": {
     "status": "PASS",
