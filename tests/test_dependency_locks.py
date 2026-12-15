@@ -136,6 +136,11 @@ def test_web_dependency_contracts_are_synchronized():
         rows = [row.split("|")[2].strip() for row in inventory.splitlines() if row.startswith(f"| {label} |")]
         assert rows == [resolved], label
 
-    assert cabinet_manifest["devDependencies"]["jsdom"] == "31.0.1"
-    assert cabinet_lock["packages"][""]["devDependencies"]["jsdom"] == "31.0.1"
-    assert cabinet_lock["packages"]["node_modules/jsdom"]["version"] == "31.0.1"
+    jsdom = cabinet_lock["packages"]["node_modules/jsdom"]["version"]
+    assert re.fullmatch(r"\d+\.\d+\.\d+", jsdom)
+    assert cabinet_manifest["devDependencies"]["jsdom"] == jsdom
+    assert cabinet_lock["packages"][""]["devDependencies"]["jsdom"] == jsdom
+    web_row, = (row for row in inventory.splitlines() if row.startswith("| Web runtime и тесты |"))
+    assert f"jsdom {jsdom}" in web_row.split("|")[2].strip().split(", ")
+    notices = (ROOT / "docs/THIRD_PARTY_NOTICES.md").read_text()
+    assert f"`jsdom` {jsdom} (MIT)" in notices
