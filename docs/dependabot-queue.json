@@ -1,18 +1,18 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-15T22:46:48.554Z",
+  "updatedAt": "2026-12-15T23:31:35.920Z",
   "active": {
-    "number": 673,
-    "ref": "dependabot/gradle/apps/vpn-client/android/android-client-minor-12262d4594",
-    "sha": "d14268bdc4423648953f830cb170a3ea405cfe7f",
-    "title": "Bump the android-client-minor group in /apps/vpn-client/android with 4 updates",
+    "number": 674,
+    "ref": "dependabot/gradle/apps/lucy-admin/android/android-admin-minor-79d3bfba12",
+    "sha": "b34efa5b09f7a80f27592e0ca6774810322b7331",
+    "title": "Bump the android-admin-minor group in /apps/lucy-admin/android with 5 updates",
     "ecosystem": "gradle",
     "security": false,
-    "createdAt": "2026-12-14T03:29:10Z",
+    "createdAt": "2026-12-14T03:29:38Z",
     "status": "active",
     "attempts": 0,
     "conflicts": 0,
-    "note": ""
+    "note": "deferred while another pull request is open"
   },
   "deferred": [
     {
@@ -209,19 +209,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 674,
-      "ref": "dependabot/gradle/apps/lucy-admin/android/android-admin-minor-79d3bfba12",
-      "sha": "b34efa5b09f7a80f27592e0ca6774810322b7331",
-      "title": "Bump the android-admin-minor group in /apps/lucy-admin/android with 5 updates",
-      "ecosystem": "gradle",
-      "security": false,
-      "createdAt": "2026-12-14T03:29:38Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     }
   ],
   "history": [
@@ -1250,6 +1237,12 @@
       "at": "2026-12-15T22:35:08.378Z",
       "action": "reopen-requested",
       "number": 673,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-12-15T23:31:35.920Z",
+      "action": "reopen-requested",
+      "number": 674,
       "reason": "promoted"
     }
   ]
