@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record the source commit in the AAR and verify the actual JNI payload of assembled APKs."""
+"""Record the source commit in the AAR and verify the JNI payload of APKs and app bundles."""
 import argparse
 import hashlib
 import json
@@ -72,9 +72,14 @@ def stamp(aar: Path, commit: str) -> None:
 def payload(path: Path, prefix: str, expected: bytes) -> dict[str, str]:
     with ZipFile(path) as archive:
         names = archive.namelist()
-        if names.count(MARKER) != 1 or archive.read(MARKER) != expected:
+        marker = "base/" + MARKER if prefix == "base/lib" else MARKER
+        if names.count(marker) != 1 or archive.read(marker) != expected:
             raise ValueError(f"{path}: missing, ambiguous or wrong source commit")
-        entries = [name for name in names if name.startswith(prefix + "/") and name.endswith("/libgojni.so")]
+        if prefix == "base/lib":
+            # A second module must not be able to supply a different engine.
+            entries = [name for name in names if name.endswith("/libgojni.so")]
+        else:
+            entries = [name for name in names if name.startswith(prefix + "/") and name.endswith("/libgojni.so")]
         required = [f"{prefix}/{abi}/libgojni.so" for abi in ABIS]
         if sorted(entries) != sorted(required):
             raise ValueError(f"{path}: unexpected JNI entries {entries}")
@@ -96,7 +101,7 @@ def verify(aar: Path, apks: list[Path], commit: str) -> None:
     expected = revision(commit)
     original = payload(aar, "jni", expected)
     for apk in apks:
-        native = payload(apk, "lib", expected)
+        native = payload(apk, "base/lib" if apk.suffix == ".aab" else "lib", expected)
         for abi, sha in original.items():
             if native[abi] != sha:
                 raise ValueError(f"{apk}: {abi}/libgojni.so differs from {aar}")

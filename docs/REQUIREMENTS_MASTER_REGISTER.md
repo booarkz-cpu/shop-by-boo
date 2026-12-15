@@ -4139,8 +4139,8 @@
 ### REQ-MOBILE-0001 — `PARTIAL`
 
 - Источник: Часть I → Mobile → Android (строка 709). Продукт: Все три.
-- Доказательство: `docs/ru/new/VPN_ENGINE.md`; `apps/vpn-client/android`; `tests/test_v290_android_apk.py`; `.github/workflows/build-mobile.yml`.
-- Примечание: Kotlin, Compose, Material 3, VpnService, сборка APK в GitHub Actions; движки сравнены, выбран Xray-core. AAB для Google Play не собирается; производительность движков не измерялась; на устройстве не проверено.
+- Доказательство: `docs/ru/new/VPN_ENGINE.md`; `apps/vpn-client/android`; `tests/test_v290_android_apk.py`; `.github/workflows/build-mobile.yml`; `.github/workflows/android-client.yml`; `scripts/mobile/xray-artifact.py`; `tests/test_xray_artifact.py`; `tests/test_workflows_parse.py`.
+- Примечание: В Android-клиенте применяются Kotlin, Compose, Material 3, VpnService и Xray-core. В CI добавлена сборка неподписанного AAB и сверка библиотек APK и AAB по четырём архитектурам. Сравнение производительности движков и приёмка на физическом устройстве остаются открытыми.
 
 > Kotlin; Jetpack Compose; Material 3; VPNService; выбранный VPN-движок; GitHub Actions; APK/AAB. Сравнить sing-box и Xray по VLESS, REALITY, Hysteria 2, производительности, лицензиям, ограничениям, стабильности и интеграции.
 
