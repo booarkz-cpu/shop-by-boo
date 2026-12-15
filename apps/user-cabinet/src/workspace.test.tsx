@@ -3,6 +3,7 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn, restoreAllMocks} from "@vitest/spy";
 import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import {LangProvider} from "./i18n";
 import {FeedbackPrompt} from "./feedback";
 import {ProfileCard} from "./profile";
@@ -784,6 +785,7 @@ it("returns focus to the password or refresh after a saved login change is rejec
 });
 
 it("keeps security refresh keyboard-accessible through a failed reload and a retry", async () => {
+  const user = userEvent.setup();
   let reads = 0;
   let writes = 0;
   const links = {...signInLinks, vk:{...signInLinks.vk, unlink_revision:"f".repeat(64)}};
@@ -802,13 +804,15 @@ it("keeps security refresh keyboard-accessible through a failed reload and a ret
   fireEvent.click(open);
   fireEvent.change(screen.getByLabelText("Текущий пароль"), {target:{value:"current-password"}});
   fireEvent.click(screen.getByRole("button", {name:"Подтвердить отключение VK"}));
-  fireEvent.click(await screen.findByRole("button", {name:"Обновить данные"}));
+  const refresh = await screen.findByRole("button", {name:"Обновить данные"});
+  await waitFor(() => expect(document.activeElement === refresh).to.be.true);
+  await user.keyboard("{Enter}");
   const alert = await screen.findByText("Не удалось загрузить настройки безопасности.");
   const retry = within(alert).getByRole("button", {name:"Обновить данные"});
-  expect(document.activeElement === retry).to.be.true;
-  fireEvent.click(retry);
+  await waitFor(() => expect(document.activeElement === retry).to.be.true);
+  await user.keyboard("{Enter}");
   const updated = await screen.findByRole("heading", {name:"Способы входа"});
-  expect(document.activeElement === updated).to.be.true;
+  await waitFor(() => expect(document.activeElement === updated).to.be.true);
   expect(reads).to.equal(3);
   expect(writes).to.equal(1);
 });

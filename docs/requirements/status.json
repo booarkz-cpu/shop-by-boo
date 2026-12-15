@@ -2723,9 +2723,13 @@
       "docs/ru/new/VPN_ENGINE.md",
       "apps/vpn-client/android",
       "tests/test_v290_android_apk.py",
-      ".github/workflows/build-mobile.yml"
+      ".github/workflows/build-mobile.yml",
+      ".github/workflows/android-client.yml",
+      "scripts/mobile/xray-artifact.py",
+      "tests/test_xray_artifact.py",
+      "tests/test_workflows_parse.py"
     ],
-    "note": "Kotlin, Compose, Material 3, VpnService, сборка APK в GitHub Actions; движки сравнены, выбран Xray-core. AAB для Google Play не собирается; производительность движков не измерялась; на устройстве не проверено."
+    "note": "В Android-клиенте применяются Kotlin, Compose, Material 3, VpnService и Xray-core. В CI добавлена сборка неподписанного AAB и сверка библиотек APK и AAB по четырём архитектурам. Сравнение производительности движков и приёмка на физическом устройстве остаются открытыми."
   },
   "REQ-MOBILE-0002": {
     "status": "PARTIAL",

@@ -34,7 +34,7 @@ jobs:
           packages: "platform-tools platforms;android-35 platforms;android-37.1 build-tools;35.0.0"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
       - name: Identify the Android engine toolchain
         id: xray_toolchain

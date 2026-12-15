@@ -1,6 +1,6 @@
 # Внешние зависимости
 
-Опубликованный дистрибутив `v29.5.0` использует runtime/API `21.5.1`.
+Опубликованный дистрибутив `v29.6.0` использует runtime/API `21.5.1`.
 
 Перечень всего, без чего часть функций не работает. Для каждой зависимости: зачем нужна, что
 происходит без неё, где брать. Пошаговое тестирование — в
@@ -106,6 +106,7 @@
 | Опубликованный v29.3.0 | `0095_incident_workflow` | `0009` |
 | Опубликованный v29.4.0 | `0096_account_push_preferences` | `0009` |
 | Опубликованный v29.5.0 | `0096_account_push_preferences` | `0009` |
+| Опубликованный v29.6.0 | `0096_account_push_preferences` | `0009` |
 | Текущая рабочая ветка main | `0096_account_push_preferences` | `0009` |
 
 Перед переходом на v29.4.0 сохраните согласованные копии обеих баз. Ревизия `0096_account_push_preferences` хранит настройки push. Если пользователь отключил уведомления или в базе записано время включения, миграция остановит откат. См. [порядок восстановления v29.4.0](ru/RELEASE_V29_4_0.md).
@@ -146,12 +147,12 @@
 | Python | backend production — 3.15.3-slim с digest; backend CI — 3.14 + 3.15; Support Pro production — 3.15; lint, audit, Docker, docs и живые проверки — 3.15 | production переключён после полного matrix gate; 3.14 сохранён только в матрице backend-тестов для обратной совместимости и отката |
 | Support Pro runtime | FastAPI 0.166.0, SQLAlchemy 2.1.10, aiogram 3.34.0, redis-py 8.2.0, Pydantic 2.14.4 / core 2.50.5, OpenTelemetry API 1.45.2 | Проверки Python 3.15, миграций Alembic, PostgreSQL, Redis и запуска контейнеров |
 | Node.js | 26 LTS (CI и образы) | admin, cabinet, miniapp |
-| Web runtime и тесты | Next.js 16.5.1, React 19.3.1, TypeScript 7.0.2, Playwright 1.65.1, jsdom 31.0.1 | Lucy Admin, кабинет и Telegram Mini App |
+| Web runtime и тесты | Next.js 16.5.1, React 19.3.1, TypeScript 7.0.2, Playwright 1.65.1, jsdom 31.2.0 | Lucy Admin, кабинет и Telegram Mini App |
 | lucide-react в Lucy Admin Web | 1.89.0 | [Lockfile панели](../apps/lucy-admin/web/package-lock.json) |
 | lucide-react в кабинете и Telegram Mini App | 1.89.0 | [Общий lockfile кабинета и Mini App](../apps/user-cabinet/package-lock.json) |
 | ruff | 0.17.3 | lint |
 | pytest | 9.2.0 | тесты |
-| alembic | 1.20.1 | Магазин v29.5.0 использует `0096_account_push_preferences` |
+| alembic | 1.20.1 | Магазин v29.6.0 использует `0096_account_push_preferences` |
 | Gradle / Android SDK | `mobile/android-*` | сборка APK/AAB |
 | Xcode | `mobile/ios-*` | сборка IPA |
 

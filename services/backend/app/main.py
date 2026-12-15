@@ -5,11 +5,12 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from io import BytesIO
 from fastapi import FastAPI, Depends, Request, HTTPException, UploadFile, File, Form, Response, Query
-from fastapi.responses import RedirectResponse, FileResponse
+from fastapi.responses import RedirectResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.requests import ClientDisconnect
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func, desc, or_, bindparam, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -310,7 +311,6 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             _REQUEST_ID.reset(token)
 
     async def _dispatch(self, request, call_next):
-        from fastapi.responses import JSONResponse
         rate_path = "/sub" if request.url.path.startswith("/sub") else request.url.path
         if request.method == "POST" and rate_path.startswith("/api/me/support/tickets/"):
             rate_path = "/api/me/support/tickets"
@@ -322,12 +322,10 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         if limit is None and request.url.path.startswith("/api/admin/"):
             limit = 120 if request.method == "GET" else 40
         if limit and not await _redis_allowed(f"rl:{_client_ip(request)}:{rate_path}", limit, RATE_WINDOW):
-            from fastapi.responses import JSONResponse
             return JSONResponse({"detail": "Too many requests"}, status_code=429, headers={"Retry-After": str(RATE_WINDOW)})
         try:
             _require_csrf(request)
         except HTTPException as exc:
-            from fastapi.responses import JSONResponse
             return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
         if request.url.path in {"/api/payments/create"} and settings.maintenance_mode:
             return _maintenance_response()
@@ -339,7 +337,6 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             except ValueError:
                 return JSONResponse({"detail": "Invalid Content-Length"}, status_code=400)
             if declared > limit:
-                from fastapi.responses import JSONResponse
                 return JSONResponse({"detail": "Request body too large"}, status_code=413)
         else:
             # Content-Length is optional for chunked HTTP requests. Without a streaming
@@ -351,9 +348,10 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
                 async for chunk in request.stream():
                     total += len(chunk)
                     if total > MAX_REQUEST_BYTES:
-                        from fastapi.responses import JSONResponse
                         return JSONResponse({"detail": "Request body too large"}, status_code=413)
                     body_parts.append(chunk)
+            except ClientDisconnect:
+                return JSONResponse({"detail": "Client disconnected"}, status_code=400)
             except RuntimeError as exc:
                 # Request bodies that have already been consumed by an earlier middleware
                 # are left untouched.
@@ -527,7 +525,6 @@ async def maintenance_enabled(db: AsyncSession) -> bool:
     return (await setting_value(db, "maintenance_mode", "0")) == "1"
 
 def _maintenance_response():
-    from fastapi.responses import JSONResponse
     return JSONResponse({"detail":"Service is in maintenance mode","message":brand_copy.public_copy(settings)["maintenance"]}, status_code=503, headers={"Retry-After":"60"})
 
 @app.on_event("startup")

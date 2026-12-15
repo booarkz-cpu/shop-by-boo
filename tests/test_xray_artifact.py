@@ -23,8 +23,9 @@ def archive(path, prefix, *, commit=COMMIT, omit=None, change=None, wrong_arch=N
             header[18:20] = (0 if abi == wrong_arch else machine).to_bytes(2, "little")
             data = header + (b"changed" if abi == change else b"library")
             output.writestr(ZipInfo(f"{prefix}/{abi}/libgojni.so"), data)
-        if prefix == "lib" and commit:
-            output.writestr(ZipInfo("assets/corgi-xray.commit"), commit + "\n")
+        if prefix in {"lib", "base/lib"} and commit:
+            assets = "base/assets" if prefix == "base/lib" else "assets"
+            output.writestr(ZipInfo(f"{assets}/corgi-xray.commit"), commit + "\n")
     return path
 
 
@@ -36,9 +37,23 @@ def test_two_builds_have_the_same_marker_and_verify_both_apks(tmp_path):
     assert first.read_bytes() == second.read_bytes()
     shop = archive(tmp_path / "shop.apk", "lib")
     client = archive(tmp_path / "client.apk", "lib")
-    artifact.verify(first, [shop, client], COMMIT)
+    bundle = archive(tmp_path / "client.aab", "base/lib")
+    artifact.verify(first, [shop, client, bundle], COMMIT)
 
 
+def test_bundle_rejects_extra_native_module_or_apk_layout(tmp_path):
+    aar = archive(tmp_path / "xray.aar", "jni")
+    artifact.stamp(aar, COMMIT)
+    bundle = archive(tmp_path / "client.aab", "base/lib")
+    with ZipFile(bundle, "a") as output:
+        output.writestr("feature/lib/x86/libgojni.so", b"unexpected")
+    with pytest.raises(ValueError, match="JNI entries"):
+        artifact.verify(aar, [bundle], COMMIT)
+    with pytest.raises(ValueError, match="source commit"):
+        artifact.verify(aar, [archive(bundle, "lib")], COMMIT)
+
+
+@pytest.mark.parametrize(("filename", "prefix"), [("client.apk", "lib"), ("client.aab", "base/lib")])
 @pytest.mark.parametrize(("options", "message"), [
     ({"commit": None}, "source commit"),
     ({"commit": "b" * 40}, "source commit"),
@@ -46,10 +61,10 @@ def test_two_builds_have_the_same_marker_and_verify_both_apks(tmp_path):
     ({"change": "arm64-v8a"}, "differs"),
     ({"wrong_arch": "x86_64"}, "ELF architecture"),
 ])
-def test_rejects_an_inconsistent_package(tmp_path, options, message):
+def test_rejects_an_inconsistent_package(tmp_path, filename, prefix, options, message):
     aar = archive(tmp_path / "xray.aar", "jni")
     artifact.stamp(aar, COMMIT)
-    apk = archive(tmp_path / "client.apk", "lib", **options)
+    apk = archive(tmp_path / filename, prefix, **options)
     with pytest.raises(ValueError, match=message):
         artifact.verify(aar, [apk], COMMIT)
 

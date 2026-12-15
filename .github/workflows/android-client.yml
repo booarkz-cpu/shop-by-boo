@@ -35,7 +35,7 @@ jobs:
           packages: "platform-tools platforms;android-35 platforms;android-37.1 build-tools;35.0.0"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
       # The same engine as the customer app (same cache): consumed directly from apps/vpn-shop/android/app/libs.
       - name: Identify the Android engine toolchain
@@ -65,10 +65,18 @@ jobs:
           # Limit concurrent work and give this combined build more room than the local default.
           bash scripts/ci/gradle-warm.sh --exec apps/vpn-client/android -- \
             "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" --max-workers=2 \
-            :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest --no-daemon --stacktrace
+            :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:bundleRelease :app:assembleDebugAndroidTest --no-daemon --stacktrace
+          bundle=apps/vpn-client/android/app/build/outputs/bundle/release/app-release.aab
           bash scripts/mobile/build-xray-aar.sh --verify-apk \
             apps/vpn-client/android/app/build/outputs/apk/debug/app-debug.apk \
-            apps/vpn-client/android/app/build/outputs/apk/release/*.apk
+            apps/vpn-client/android/app/build/outputs/apk/release/*.apk "$bundle"
+          (cd "$(dirname "$bundle")" && sha256sum app-release.aab > app-release.aab.sha256)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: android-client-unsigned-bundle
+          path: apps/vpn-client/android/app/build/outputs/bundle/release/app-release.aab*
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

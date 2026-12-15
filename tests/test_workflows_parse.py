@@ -258,5 +258,80 @@ def test_client_combined_build_preserves_heap_argument_and_all_packages():
     assert "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" in args[5:]
     assert "--max-workers=2" in args[5:]
     assert {":app:testDebugUnitTest", ":app:assembleDebug", ":app:assembleRelease",
-            ":app:assembleDebugAndroidTest"} <= set(args[5:])
+            ":app:bundleRelease", ":app:assembleDebugAndroidTest"} <= set(args[5:])
     assert "build-xray-aar.sh --verify-apk" in build
+    assert 'apk/release/*.apk "$bundle"' in build
+    assert 'sha256sum app-release.aab > app-release.aab.sha256' in build
+    bundle, = [s for s in steps if s.get("with", {}).get("name") == "android-client-unsigned-bundle"]
+    assert bundle["with"]["if-no-files-found"] == "error"
+    assert bundle["with"]["path"].endswith("/bundle/release/app-release.aab*")
+    assert steps.index(bundle) > next(i for i, step in enumerate(steps) if step.get("run") == build)
+
+@pytest.mark.parametrize("shallow", [True, False])
+@pytest.mark.parametrize("stale", [True, False])
+def test_pr_release_cadence_checks_the_fetched_merge_identity(tmp_path, monkeypatch, shallow, stale):
+    import os
+    import subprocess
+
+    workflow = next(path for path in WORKFLOWS if path.name == "ci.yml")
+    jobs = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]
+    step, = [s for s in jobs["backend"]["steps"] if s.get("name") == "Require a new distribution at five new PASS"]
+    origin, checkout, bin_path = (tmp_path / name for name in ("origin", "checkout", "bin"))
+
+    def git(cwd, *args):
+        return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
+
+    git(tmp_path, "init", "-q", str(origin))
+    git(origin, "-c", "user.name=CI", "-c", "user.email=ci@example.com", "commit", "-qm", "Published", "--allow-empty")
+    git(origin, "tag", "v29.6.0")
+    depth = ["--depth=1"] if shallow else []
+    git(tmp_path, "clone", "-q", *depth, origin.as_uri(), str(checkout))
+    checked_out = git(checkout, "rev-parse", "HEAD")
+    if stale:
+        git(origin, "-c", "user.name=CI", "-c", "user.email=ci@example.com", "commit", "-qm", "Fresh merge", "--allow-empty")
+    ref = "refs/pull/668/merge"
+    git(origin, "update-ref", ref, "HEAD")
+    bin_path.mkdir()
+    for name, output in {"gh": "v29.6.0", "python": "cadence invoked"}.items():
+        executable = bin_path / name
+        executable.write_text(f"#!/bin/sh\nprintf '%s\\n' '{output}'\n", encoding="utf-8")
+        executable.chmod(0o755)
+    monkeypatch.setenv("PATH", str(bin_path) + os.pathsep + os.environ["PATH"])
+    monkeypatch.setenv("GITHUB_REF", ref)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "booarkz-cpu/shop-by-boo")
+
+    result = subprocess.run(["bash", "-c", step["run"]], cwd=checkout, text=True, capture_output=True)
+    assert git(checkout, "rev-parse", "HEAD") == checked_out
+    assert result.returncode == int(stale), result.stderr
+    if stale:
+        assert "Stale PR merge checkout " + checked_out in result.stdout
+        assert git(origin, "rev-parse", ref) in result.stdout
+        assert "cadence invoked" not in result.stdout
+    else:
+        assert "cadence invoked" in result.stdout
+
+
+def test_android_engine_builds_and_sbom_share_one_pinned_go_toolchain():
+    jobs = {
+        "android-client.yml": "client", "android-vpn-e2e.yml": "vpn", "ci.yml": "android-engine",
+        "mobile-release.yml": "android", "build-mobile.yml": "android", "mobile-screenshots.yml": "client",
+    }
+    versions = set()
+    for name, job in jobs.items():
+        path = next(p for p in WORKFLOWS if p.name == name)
+        workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+        steps = workflow["jobs"][job]["steps"]
+        setup, = [s for s in steps if s.get("uses", "").startswith("actions/setup-go@")]
+        versions.add(setup["with"]["go-version"])
+        key, = [s for s in steps if s.get("id") == "xray_toolchain"]
+        cache, = [s for s in steps if s.get("id") == "xray"]
+        assert steps.index(setup) < steps.index(key) < steps.index(cache)
+        assert "build-xray-aar.sh --toolchain-key" in key["run"]
+        assert "steps.xray_toolchain.outputs.key" in cache["with"]["key"]
+        if name in {"build-mobile.yml", "mobile-release.yml"}:
+            verify, = [line for s in steps for line in s.get("run", "").splitlines() if "--verify-apk" in line]
+            assert "corgi_lusi_android_user_*.apk" in verify and "corgi_lusi_android_user_*.aab" in verify
+        if name == "ci.yml":
+            sbom_steps = workflow["jobs"]["release-sbom"]["steps"]
+            versions.update(s["with"]["go-version"] for s in sbom_steps if s.get("uses", "").startswith("actions/setup-go@"))
+    assert len(versions) == 1 and re.fullmatch(r"\d+\.\d+\.\d+", versions.pop())

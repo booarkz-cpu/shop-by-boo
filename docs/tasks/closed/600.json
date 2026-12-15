@@ -1,0 +1,197 @@
+{
+  "number": 600,
+  "title": "Уборка: дубли scripts/ и мёртвые ветки",
+  "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/600",
+  "state": "closed",
+  "state_reason": "completed",
+  "created_at": "2026-12-08T06:09:37Z",
+  "updated_at": "2026-12-14T15:52:42Z",
+  "closed_at": "2026-12-14T15:52:42Z",
+  "body": "**Родительская задача:** #576 · **Фаза 3. Генеральная уборка**\n\n## Задача\n\n- Устранить дубли в `scripts/` (одинаковые или почти одинаковые скрипты в разных каталогах).\n- Удалить мёртвые (слитые/устаревшие) ветки на GitHub.\n\n## Порядок действий\n\n- [ ] Составить список кандидатов на дубли в `scripts/`; для каждого проверить все упоминания (`rg`), workflows и документацию.\n- [ ] Оставить один канонический скрипт, переключить ссылки, удалить дубль.\n- [ ] Составить список веток; удалять только ветки, слитые в `main`, без открытых PR. Ветку активного PR (`work/pass-no-stand-batch1` у PR #563) не трогать до мерджа. Без force push и удаления чужой истории.\n\n## Критерии закрытия\n\n- [ ] Дублей в `scripts/` нет; все ссылки рабочие.\n- [ ] Мёртвые ветки удалены (список зафиксирован в отчёте).\n- [ ] Тесты и workflows зелёные.\n",
+  "labels": [
+    {
+      "name": "cleanup",
+      "description": "Уборка репозитория: дубли, legacy, мёртвые ветки",
+      "color": "fbca04",
+      "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/labels/cleanup"
+    }
+  ],
+  "assignees": [],
+  "milestone": null,
+  "user": {
+    "login": "booarkz-cpu",
+    "id": 312669322,
+    "html_url": "https://github.com/booarkz-cpu",
+    "type": "User"
+  },
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "comments": 6,
+  "discussion": [
+    {
+      "id": 7604539806,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/600#issuecomment-7604539806",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-10T23:53:57Z",
+      "updated_at": "2026-12-10T23:53:57Z",
+      "author_association": "OWNER",
+      "body": "Промежуточная приёмка [main `13c9262c`](https://github.com/booarkz-cpu/shop-by-boo/commit/13c9262c5b59e11a87cbb372b1b20c20aa3584e0).\n\nНа main в `scripts/` учтены 150 файлов под Git. Сравнение SHA-256 непустых файлов дало 0 групп точных дублей. Удалённый репозиторий содержит 107 веток на момент сверки. Анализ похожих реализаций и поимённая сверка слитых веток с активными работами ещё нужны. Ветки с подготовленными изменениями переписки и теста совместимости содержат отдельные коммиты.\n\n[Общий протокол #576](https://github.com/booarkz-cpu/shop-by-boo/issues/576#issuecomment-7604516365).",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7604539806/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7610653871,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/600#issuecomment-7610653871",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-11T05:09:39Z",
+      "updated_at": "2026-12-11T05:09:39Z",
+      "author_association": "OWNER",
+      "body": "Сверка на [main `cb9fd3a3`](https://github.com/booarkz-cpu/shop-by-boo/commit/cb9fd3a361eb7376abc4c30bd73bc29965faed47). Проверены 150 файлов под Git в `scripts/`, групп точных непустых дублей по SHA-256 — 0. Семантические дубли этим сравнением не исключаются. По полному графу Git на VPS из 108 голов веток только main и `work/legacy-entry-argument-compatibility` вошли в main целиком. SHA кандидата на удаление — `0a9130d7cdbb201d6260ff367b85dd6538369cae`. Открытый PR #626 использует другую ветку. Задание Termalin `xmphrg9mv3`, код 0. Веток на сервере удалено 0: Git-транспорт рабочей среды потребовал авторизацию при предварительной проверке push, а подключение GitHub не предоставляет операцию удаления ссылки.\n\n[Подготовлено исправление скрипта очистки](https://github.com/booarkz-cpu/shop-by-boo/commit/f7d19dbe7eb48874d61a51303d54afe2f2701fda). Скрипт сохраняет неслитые ветки, очередь Dependabot и ветки открытых PR. При ошибке чтения PR выполнение останавливается; удаление проверяет исходный SHA. Временный локальный bare-репозиторий использован для сценариев предварительного просмотра и применения, недоступного списка PR и конкурентного push. На коде из main 3 теста завершились с ошибкой, на `f7d19dbe7eb48874d61a51303d54afe2f2701fda` все 3 прошли. Аудит 657 требований прошёл. Termalin `i99k64qluy`, Python 3.12.3, pytest 9.2.0, Git 2.43.0, код задания 0.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7610653871/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7612864524,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/600#issuecomment-7612864524",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-11T07:04:15Z",
+      "updated_at": "2026-12-11T07:04:15Z",
+      "author_association": "OWNER",
+      "body": "### Проверка очистки и совпадающих скриптов, 11 декабря 2026 года\n\n[Коммит 8a956664 в PR #627](https://github.com/booarkz-cpu/shop-by-boo/commit/8a956664b077b7c91368761abc63f93c81b0e159) включает изменения из `work/merged-branch-cleanup-guards` и дополнительную защиту `mobile-updates`. Эта ветка публикует манифесты приложений. На подготовленной ранее версии тест с каналом обновлений, полностью влитым в main, обнаружил его удаление. Исправленная версия сохраняет канал при предварительном просмотре и применении. Три регрессии на временном bare Git-репозитории проверяют также обе ветки открытого PR, очередь Dependabot, неслитую историю, отказ API и конкурентный push. На VPS прошли 49/49 тестов пакета.\n\n**Реальные ветки.** В полном графе 110 удалённых веток. `git for-each-ref --merged=refs/heads/main` на main `771c9430` вернул main и `work/legacy-entry-argument-compatibility` (`0a9130d7cdbb201d6260ff367b85dd6538369cae`). GitHub показал один открытый PR #627 с другой веткой. Проверка возможности операции через `git push --dry-run` завершилась ошибкой аутентификации. Реальных удалений — 0.\n\n**Дубли.** Проверены все 150 отслеживаемых файлов в `scripts/`, побайтовых совпадений нет. Среди 143 файлов Python, shell, JavaScript и Gradle сравнили пары одного расширения по строкам без пустых строк и полнострочных комментариев. Порог — 8 последовательных одинаковых строк либо ≥60% совпадающих строк меньшего файла (минимум 10 строк). Выделились две пары: `mobile/client-vpn-e2e.sh` и `mobile/vpn-e2e.sh` (27 последовательных строк общей подготовки, разные приложения и заключительные проверки), а также `upgrade-postgres.sh` и `upgrade-postgres19.sh` (10 строк общего запуска, разные сочетания версий и проверки миграции). Это самостоятельные точки входа, используемые Android workflows и Corgi Lusi CI. У двух файлов с именем `render.py` разные входные и выходные материалы: баннеры бота и изображения магазина. Сходство строк не исчерпывает семантический аудит. Подзадача остаётся открытой.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7612864524/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7629507511,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/600#issuecomment-7629507511",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-11T17:51:00Z",
+      "updated_at": "2026-12-11T17:51:00Z",
+      "author_association": "OWNER",
+      "body": "Проверка принятого [`d180fc3f`](https://github.com/booarkz-cpu/shop-by-boo/commit/d180fc3f592ce5b565cd575b1839a6e23e973495). В `scripts/` 151 файл под Git, совпадающих blob SHA — 0. Дополнительно сравнил 142 текстовых скрипта длиной от 75 токенов попарно внутри одного расширения (коэффициент Жаккара по последовательностям из пяти токенов). Три ближайшие пары проверил по содержимому и вызовам CI.\n\n| Пара | Совпадение | Причина сохранения путей |\n| --- | ---: | --- |\n| `mobile/client-vpn-e2e.sh`, `mobile/vpn-e2e.sh` | 0,553 | Работают с разными Android-приложениями: отдельным клиентом и приложением покупателя. Оба пути участвуют в мобильных workflow. |\n| `ci/panel-gate-live.sh`, `ci/tinyauth-live.sh` | 0,496 | Запускают разные интеграционные тесты и передают разные флаги; обе проверки входят в `remnawave-live.yml`. |\n| `upgrade-postgres.sh`, `upgrade-postgres19.sh` | 0,304 | Покрывают последовательные переходы PostgreSQL 16 → 18 и 18 → 19. CI проверяет оба. |\n\nОдноимённые `bot-banners/render.py` и `store/render.py` также имеют разные исходники. Подтверждённых кандидатов на удаление целого скрипта среди этих пар нет. Проверка не закрывает пункт очистки удалённых веток.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7629507511/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7703102502,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/600#issuecomment-7703102502",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-14T14:53:12Z",
+      "updated_at": "2026-12-14T14:53:12Z",
+      "author_association": "OWNER",
+      "body": "### Проверка на 14 декабря 2026 года\n\nСопоставил 227 ссылок `refs/heads/` с полной историей [main 923e5ab](https://github.com/booarkz-cpu/shop-by-boo/commit/923e5ab4eb7c57bfb4ee5dd9b1169df6246874c9) из 1107 коммитов. Перед удалением каждой рабочей ветки GitHub показывал 0 опережающих коммитов и отсутствие открытого PR. Повторный `git ls-remote --heads` вернул 221 ветку. Все шесть удалённых вершин остаются в истории main.\n\n| Ветка | Сохранённый коммит |\n|---|---|\n| `work/customer-receipt-locales` | [e95f403a](https://github.com/booarkz-cpu/shop-by-boo/commit/e95f403aaa413f7cf793e082a47ffcb38dce75a3) |\n| `work/customer-receipt-retry` | [317b20ea](https://github.com/booarkz-cpu/shop-by-boo/commit/317b20eac5fd7ebbc1e7d377dd4da7da33c62672) |\n| `work/idempotent-status-subscription` | [19af0cf9](https://github.com/booarkz-cpu/shop-by-boo/commit/19af0cf95c239e4bcf4eae913092857beab9017d) |\n| `work/legacy-entry-argument-compatibility` | [0a9130d7](https://github.com/booarkz-cpu/shop-by-boo/commit/0a9130d7cdbb201d6260ff367b85dd6538369cae) |\n| `work/merged-branch-cleanup-guards` | [f7d19dbe](https://github.com/booarkz-cpu/shop-by-boo/commit/f7d19dbe7eb48874d61a51303d54afe2f2701fda) |\n| `work/termux-offsite-backup-guide` | [0c934675](https://github.com/booarkz-cpu/shop-by-boo/commit/0c934675f351b726b31c4e5a92656413a9f731ac) |\n\nИз остальных веток на этом срезе только сама main входит в её историю по SHA. Совпадение названий или squash-слияние без подтверждённого родства не использовались для удаления.\n\nВ 153 непустых файлах scripts/ на 5b5c381 нет попарных совпадений SHA-256. Сравнил также 142 сценария по последовательности непустых строк без комментариев. Наиболее близки два сценария Android (52,5%). [В общей части](https://github.com/booarkz-cpu/shop-by-boo/commit/c255b6345aa8481d662750bea61b06f98828f917) теперь один стенд, два формата подписки и единая проверка страницы. Подстановка общей части воспроизводит оба исходных сценария побайтно. Исправлены фильтры CI для изменений общей части и client-ui-e2e.sh. Два новых теста падали до изменений. После них прошли 150 проверок, Bash, Ruff и полный аудит.\n\nДва render.py создают разные изображения. Обновления PostgreSQL 16 → 18 и 18 → 19 выполняют разные этапы миграции. Сохранены обе пары. Задача остаётся открытой до интеграции и прогона на обоих эмуляторах.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7703102502/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    },
+    {
+      "id": 7704931652,
+      "html_url": "https://github.com/booarkz-cpu/shop-by-boo/issues/600#issuecomment-7704931652",
+      "user": {
+        "login": "booarkz-cpu",
+        "id": 312669322,
+        "html_url": "https://github.com/booarkz-cpu",
+        "type": "User"
+      },
+      "created_at": "2026-12-14T15:52:41Z",
+      "updated_at": "2026-12-14T15:52:41Z",
+      "author_association": "OWNER",
+      "body": "### Итоговая проверка #600\n\nИзменения из #675 вошли в [58a072e](https://github.com/booarkz-cpu/shop-by-boo/commit/58a072e61e75dbd4c335c0d752498443739bba58). Содержимое совпадает с проверенным 88914bc, дерево `09350d5e038db091612babba83acd5ee7d023792`.\n\n- У 154 отслеживаемых файлов в scripts/ разные идентификаторы содержимого. После выделения общего стенда сходство двух сценариев Android по непустым строкам без комментариев снизилось с 52,5% до 33,1%. Отдельные точки входа нужны для разных приложений. Две разные миграции PostgreSQL и однозначно различающиеся генераторы графики сохранены.\n- [Магазин](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49319693616/job/151759189937) и [клиент](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49319693529/job/151759179681) на эмуляторах прошли оба формата подписки. Для каждого формата страница доступна только при активном соединении. [Основной CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49319693594) прошёл 28/28, [аудит](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49319693712) успешен. В 691 актуальном Markdown-файле проверены ссылки и якоря. Локальный полный аудит на 58a072e прошёл.\n- [Шесть удалённых веток и их коммиты](https://github.com/booarkz-cpu/shop-by-boo/issues/600#issuecomment-7703102502). По повторной сверке 220 ссылок на ветки GitHub после слияния в истории main присутствует только сама main. Ветки с неподтверждённым слиянием сохранены. Отдельные push-проверки нового main ещё идут.\n\nКритерии задачи проверены на принятом составе файлов.",
+      "reactions": {
+        "url": "https://api.github.com/repos/booarkz-cpu/shop-by-boo/issues/comments/7704931652/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      }
+    }
+  ]
+}

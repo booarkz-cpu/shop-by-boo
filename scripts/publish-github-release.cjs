@@ -22,6 +22,18 @@ function matchesFile(asset, file) {
   return asset?.state === 'uploaded' && asset.size === file.data.length && asset.digest === file.digest;
 }
 
+// On a GitHub Release, relative paths resolve from the tag, not the notes directory.
+function pinDocumentLinks(notes, root, notesPath, repo, sha) {
+  const url = `https://github.com/${repo.owner}/${repo.repo}/blob/${sha}/`;
+  return notes.replace(/\]\(([\w./-]+\.md)(#[^\s)]*)?\)/gi, (match, file, anchor = '') => {
+    if (file.startsWith('/')) return match;
+    const target = path.resolve(path.dirname(notesPath), file);
+    if (!target.startsWith(path.resolve(root) + path.sep) || !fs.statSync(target, {throwIfNoEntry: false})?.isFile())
+      throw new Error('Invalid release documentation link: ' + file);
+    return '](' + url + path.relative(root, target).split(path.sep).join('/') + anchor + ')';
+  });
+}
+
 async function publish({github, context, core, root = process.cwd(), inventoryPath}) {
   const repo = {owner: context.repo.owner, repo: context.repo.repo};
   const sha = context.payload.workflow_run.head_sha;
@@ -55,7 +67,7 @@ async function publish({github, context, core, root = process.cwd(), inventoryPa
   if (await main() !== sha) throw new Error('Verified commit is no longer current main');
   const notesPath = path.resolve(root, template.release_notes);
   if (!notesPath.startsWith(path.resolve(root) + path.sep)) throw new Error('Release notes path escapes checkout');
-  let body = fs.readFileSync(notesPath, 'utf8');
+  let body = pinDocumentLinks(fs.readFileSync(notesPath, 'utf8'), root, notesPath, repo, sha);
   if (inventoryPath) {
     const data = fs.readFileSync(inventoryPath);
     const inventory = JSON.parse(data);
