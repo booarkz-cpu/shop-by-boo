@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-15T17:37:14.548Z",
+  "updatedAt": "2026-12-15T17:37:48.760Z",
   "active": {
     "number": 668,
     "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-311f0bba9e",
@@ -10,14 +10,14 @@
     "security": false,
     "createdAt": "2026-12-14T03:26:29Z",
     "status": "active",
-    "attempts": 0,
+    "attempts": 1,
     "conflicts": 0,
     "note": "deferred while another pull request is open",
     "retry": {
       "runId": 49361272897,
       "runNumber": 2308,
       "runAttempt": 2,
-      "phase": "accepted",
+      "phase": "confirmed",
       "requestedAt": "2026-12-15T05:14:13.590Z"
     }
   },
@@ -1183,6 +1183,13 @@
       "action": "reopen-requested",
       "number": 668,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-15T17:37:48.760Z",
+      "action": "retry-confirmed",
+      "number": 668,
+      "runId": 49361272897,
+      "runAttempt": 3
     }
   ]
 }
