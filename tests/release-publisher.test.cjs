@@ -162,6 +162,32 @@ function fixture(t) {
   return {state, args};
 }
 
+test('release links use the notes directory and verified commit, preserving anchors and external URLs', async t => {
+  const {state, args} = fixture(t);
+  const manifest = path.join(args.root, 'release-manifest.template.json');
+  const template = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  template.release_notes = 'docs/ru/notes.md';
+  fs.writeFileSync(manifest, JSON.stringify(template));
+  fs.mkdirSync(path.join(args.root, 'docs/ru'), {recursive: true});
+  for (const file of ['docs/ru/recovery.md', 'docs/install.md'])
+    fs.writeFileSync(path.join(args.root, file), 'Guide');
+  const unchanged = '[web](https://example.org/doc.md) [section](#top) [root](/doc.md)';
+  fs.writeFileSync(path.join(args.root, template.release_notes),
+    '[local](recovery.md) [parent](../install.md#linux) ' + unchanged);
+  await publish(args);
+  const url = `https://github.com/test/shop/blob/${SHA}/docs/`;
+  assert.equal(state.release.body, `[local](${url}ru/recovery.md) [parent](${url}install.md#linux) ` + unchanged);
+});
+
+for (const file of ['../outside.md', 'missing.md']) {
+  test('invalid documentation link blocks publishing before tag creation: ' + file, async t => {
+    const {state, args} = fixture(t);
+    fs.writeFileSync(path.join(args.root, 'notes.md'), '[guide](' + file + ')');
+    await assert.rejects(publish(args), /Invalid release documentation link/);
+    assert.ok(!state.ref && !state.release);
+  });
+}
+
 test('uploads and verifies all files before publishing and dispatches tagged images', async t => {
   const {state,args} = fixture(t); await publish(args);
   assert.equal(state.uploads,5);assert.equal(state.publications,1);assert.equal(state.dispatches,1);
