@@ -1513,8 +1513,8 @@
 
 - Источник: Часть IV → 25. VPN-клиент — расширенные требования → 25.2. Подключение и стабильность (строка 2174). Продукт: Клиент.
 - Платформы: Android client.
-- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/VpnViewModel.kt`.
-- Примечание: VPN работает в службе переднего плана и не зависит от экрана; состояние экран берёт у службы. Поворот, сворачивание и блокировка устройства на телефоне не проверялись; в CI — запуск на эмуляторе.
+- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/VpnViewModel.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt`; `scripts/mobile/client-vpn-e2e.sh`.
+- Примечание: VPN работает в службе переднего плана и не зависит от экрана; состояние экран берёт у службы. На JVM проверено, что новая модель экрана восстанавливает состояние, время и счётчики действующего сеанса, а закрытие прежней модели не отключает VPN. Сценарий CI проверяет состояние и доступность тестовой страницы через туннель в фоне и после возврата. До приёмки нужен прогон этого сценария на Android, а также проверки поворота и блокировки экрана.
 
 > - Сохранять состояние VPN при смене Activity/Scene, повороте экрана, сворачивании приложения и блокировке устройства.
 
@@ -1815,8 +1815,8 @@
 ### REQ-SHOP-0026 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2217). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `services/backend/app/status_page.py`; `tests/test_status_and_regional_pricing.py`; `services/backend/app/feedback.py`; `tests/test_feedback_digest_cohorts.py`.
-- Примечание: На SQLite и PostgreSQL проверены повторная подписка на оповещения одновременно из бота и кабинета, а также одновременная и последовательная доставка неизменённой оценки поддержки или NPS. Оценка записывается один раз, повторы получают подтверждение без второго сообщения и оповещения. Пользователь может изменить балл или комментарий. Остальные команды и доставка старого ответа после более позднего изменения требуют отдельной проверки.
+- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `services/backend/app/status_page.py`; `tests/test_status_and_regional_pricing.py`; `services/backend/app/feedback.py`; `tests/test_feedback_digest_cohorts.py`; `services/backend/alembic/versions/0097_feedback_callback_receipts.py`.
+- Примечание: На SQLite и PostgreSQL проверены повторная подписка на оповещения одновременно из бота и кабинета, а также одновременная и последовательная доставка неизменённой оценки поддержки или NPS. Оценка записывается один раз, повторы получают подтверждение без второго сообщения и оповещения. Пользователь может изменить балл или комментарий. Повтор уже обработанного Telegram callback после изменения оценки сохраняет новый балл и не повторяет оповещение. Новое нажатие с той же оценкой остаётся доступным. Остальные команды и первое поступление разных callback вне порядка требуют отдельной проверки.
 
 > - Поддерживать идемпотентную обработку команд и callback queries.
 
@@ -2044,8 +2044,8 @@
 ### REQ-ADMIN-0003 — `PARTIAL`
 
 - Источник: Часть I → Products → Lucy Admin → Modules (строка 193). Продукт: Админка.
-- Доказательство: `apps/lucy-admin/web/src/sections.ts`; `docs/ru/new/ADMIN_CONTROL_MATRIX.md`; `docs/ru/new/ADMIN_MODULES.md`; `scripts/verify-admin-matrix.py`; `apps/lucy-admin/web/src/install-hub.tsx`; `apps/lucy-admin/web/e2e/install-hub.spec.ts`; `docs/ADMIN_MODULE_COVERAGE.md`; `tests/test_admin_module_coverage.py`; `apps/lucy-admin/web/e2e/masque-panel.spec.ts`; `services/backend/app/install_catalogue.py`.
-- Примечание: Все 54 пункта сопоставлены с разделами или отмечены как неподтверждённые. MASQUE встроен в смену протокола. Hysteria 2 входит в общий план установки. Остаются проверка прав, отдельных экранов аудита, покрытия снимками и согласования PR, а также мобильные сценарии.
+- Доказательство: `apps/lucy-admin/web/src/sections.ts`; `docs/ru/new/ADMIN_CONTROL_MATRIX.md`; `docs/ru/new/ADMIN_MODULES.md`; `scripts/verify-admin-matrix.py`; `apps/lucy-admin/web/src/install-hub.tsx`; `apps/lucy-admin/web/e2e/install-hub.spec.ts`; `docs/ADMIN_MODULE_COVERAGE.md`; `tests/test_admin_module_coverage.py`; `apps/lucy-admin/web/e2e/masque-panel.spec.ts`; `services/backend/app/install_catalogue.py`; `apps/lucy-admin/web/e2e/audit-seal.spec.ts`; `tests/test_admin_route_permissions.py`.
+- Примечание: Все 54 пункта сопоставлены с разделами или отмечены как неподтверждённые. MASQUE встроен в смену протокола. Hysteria 2 входит в общий план установки. Проверены поиск и разбивка на страницы журнала действий, его целостность и декларации прав маршрутов. Остаются проверка прав по ролям во всех разделах, охват снимками, согласование PR и мобильные сценарии.
 
 > Dashboard; Users; Roles; Tariffs; Subscriptions; Payments; Payment Providers; Remnawave; VPN Nodes; Node Provisioning; MASQUE; VLESS/REALITY; Hysteria 2; Server Monitoring; Network Monitoring; Telegram Bot; Telegram Mini App; User Cabinet; VPN Client Management; Commercial App Management; Android Builds; iOS Builds; GitHub; CI/CD; Pull Requests; Releases; Docker; Installer; Database; Backup/Restore/Rollback; Updates; Security Center; Audit Logs; API Management; Notifications; Support; Localization; Documentation; System Settings; Automation Center; Autonomous Audit; Checklist Dashboard; Screenshot Coverage; Admin Feature Parity; Payment Testing; Protocol Compatibility; Infrastructure Diagnostics; Node Installation and Maintenance; Auto-selection Management; Subscription Status Page; Server Protection; Dangerous Operations; Repair and Recovery; Migration Tools.
 
@@ -2123,8 +2123,8 @@
 ### REQ-ADMIN-0013 — `PARTIAL`
 
 - Источник: Часть IV → 27. Lucy Admin — расширение требований → 27.2. Административные списки и операции (строка 2238). Продукт: Админка.
-- Доказательство: `services/backend/app/admin_api.py`; `apps/lucy-admin/web/src/control-center.tsx`; `docs/ru/new/ADMIN_CONTROL_MATRIX.md`.
-- Примечание: Поиск, фильтры и серверная постраничная выдача есть в основных таблицах. Сохранённых представлений и предпросмотра массовых действий во всех таблицах нет; построчной сверки семи таблиц не было.
+- Доказательство: `services/backend/app/admin_api.py`; `apps/lucy-admin/web/src/control-center.tsx`; `docs/ru/new/ADMIN_CONTROL_MATRIX.md`; `apps/lucy-admin/web/e2e/audit-seal.spec.ts`.
+- Примечание: Поиск, фильтры и серверная постраничная выдача есть в основных таблицах. В журнале действий проверена постраничная выдача с фильтром и клавиатурным управлением на русском и английском языках. Сохранённых представлений и предпросмотра массовых действий во всех таблицах нет; построчной сверки семи таблиц не было.
 
 > Для таблиц Users, Nodes, Payments, Subscriptions, Orders, Tickets и Audit Logs реализовать поиск, фильтры, сортировку, пагинацию, сохранённые представления, экспорт с RBAC, bulk actions с preview, подтверждением и журналом. Обеспечить серверную пагинацию и устойчивость к большим наборам данных.
 

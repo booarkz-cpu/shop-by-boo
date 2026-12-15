@@ -1,6 +1,6 @@
 # Каталог API — v29.6.0 / API v21.5.1
 
-Сгенерирован из OpenAPI текущих исходников. Миграция: `0096_account_push_preferences`.
+Сгенерирован из OpenAPI текущих исходников. Миграция: `0097_feedback_callback_receipts`.
 Авторизация, права, CSRF и принадлежность записей проверяются сервером; схема маршрута не заменяет права роли.
 Сценарии: [руководство](ru/WORKSPACE_USER_GUIDE.md), [рефералы](ru/REFERRALS_CURRENT.md), [HTTP API](API_REFERENCE_RU.md).
 

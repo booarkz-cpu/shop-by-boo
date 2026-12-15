@@ -27,6 +27,6 @@
 
 ## Выпуск и история
 
-У опубликованного v29.6.0 ревизия магазина `0096_account_push_preferences`, ревизия Support Pro `0009` и версия runtime/API `21.5.1`. [Файлы выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.6.0) · [Заметки выпуска](RELEASE_V29_6_0.md) · [Матрица готовности](MATRIX_COMPLETION_21_5_1.md).
+У опубликованного v29.6.0 ревизия магазина `0096_account_push_preferences`, ревизия Support Pro `0009` и версия runtime/API `21.5.1`. В исходниках main ревизия магазина `0097_feedback_callback_receipts`. [Файлы выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.6.0) · [Заметки выпуска](RELEASE_V29_6_0.md) · [Матрица готовности](MATRIX_COMPLETION_21_5_1.md).
 
 [Все инструкции](../DOCUMENTATION.md) · [История выпусков](../../CHANGELOG.md) · [Предыдущий каталог со ссылками по версиям](https://github.com/booarkz-cpu/shop-by-boo/blob/923e5ab4eb7c57bfb4ee5dd9b1169df6246874c9/docs/ru/README.md).

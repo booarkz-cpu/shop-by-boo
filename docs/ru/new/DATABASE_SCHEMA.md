@@ -1,6 +1,6 @@
 # Схема базы данных — v29.6.0
 
-Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций: `0096_account_push_preferences`. Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.
+Сгенерировано из моделей `services/backend/app/models.py` командой `python scripts/generate-db-schema.py`. Head миграций: `0097_feedback_callback_receipts`. Модели и миграции описывают одну схему: это проверяет `tests/test_schema_matches_migrations.py`.
 
 ## Сущности задания
 
@@ -30,7 +30,7 @@
 
 ## Таблицы
 
-Всего таблиц: 162, внешних ключей: 58. Связи без внешнего ключа держит код; записи без связи показывает «Аналитика → Запуск и оповещения → Целостность данных» (`GET /api/admin/integrity`).
+Всего таблиц: 163, внешних ключей: 58. Связи без внешнего ключа держит код; записи без связи показывает «Аналитика → Запуск и оповещения → Целостность данных» (`GET /api/admin/integrity`).
 
 | Таблица | Модель | Колонок | Уникальные | Индексы | Внешние ключи |
 | --- | --- | --- | --- | --- | --- |
@@ -84,6 +84,7 @@
 | `family_groups` | `FamilyGroup` | 5 | invite_code, owner_subscription_id | owner_user_id | — |
 | `family_members` | `FamilyMember` | 9 | group_id+user_id | group_id, subscription_id, user_id | group_id → family_groups |
 | `feature_flags` | `FeatureFlag` | 5 | key | — | — |
+| `feedback_callback_receipts` | `FeedbackCallbackReceipt` | 1 | — | — | — |
 | `feedback_ratings` | `FeedbackRating` | 9 | kind+ticket_id, kind+user_id+period | created_at, user_id | — |
 | `financial_ledger` | `FinancialLedger` | 11 | operation_key | created_at, payment_id, user_id | — |
 | `first_connect_waits` | `FirstConnectWait` | 6 | subscription_id | deadline | — |

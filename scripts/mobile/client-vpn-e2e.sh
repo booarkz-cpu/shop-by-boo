@@ -17,6 +17,43 @@ WORK="${RUNNER_TEMP:-/tmp}/client-vpn-e2e"
 source "$(dirname "${BASH_SOURCE[0]}")/vpn-e2e-fixture.sh"
 state() { adb shell "run-as $PKG cat shared_prefs/client_vpn.xml 2>/dev/null" | sed -n 's/.*name="state">\([a-z_]*\)<.*/\1/p'; }
 
+check_tunnel_after_activity_change() {
+  local stage="$1" current
+  current="$(state)"
+  if [[ "$current" != on ]]; then
+    echo "FAIL: $stage left the VPN in state $current" >&2
+    return 1
+  fi
+  if ! probe | grep -q corgi-tunnel-ok; then
+    echo "FAIL: $stage left the VPN without traffic" >&2
+    return 1
+  fi
+  current="$(state)"
+  if [[ "$current" != on ]]; then
+    echo "FAIL: $stage changed the VPN state during the probe to $current" >&2
+    return 1
+  fi
+  echo "$stage: VPN state and data path retained"
+}
+
+check_background_and_resume() {
+  local result
+  result="$(adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME)" || return 1
+  if ! grep -q '^Status: ok$' <<< "${result//$'\r'/}"; then
+    echo "FAIL: Android launcher did not open: $result" >&2
+    return 1
+  fi
+  check_tunnel_after_activity_change "in background" || return 1
+
+  # No test connect or import extras: the running session must be available after returning.
+  result="$(adb shell am start -W -n "$PKG/shop.corgi.client.ui.MainActivity")" || return 1
+  if ! grep -q '^Status: ok$' <<< "${result//$'\r'/}"; then
+    echo "FAIL: Android client did not resume: $result" >&2
+    return 1
+  fi
+  check_tunnel_after_activity_change "after resume"
+}
+
 adb install -r "$APK" >/dev/null
 adb shell appops set "$PKG" ACTIVATE_VPN allow
 for fmt in links json; do
@@ -32,6 +69,9 @@ adb shell dumpsys connectivity | grep -q "VPN" || echo "note: dumpsys shows no V
 ok=""; for i in $(seq 1 10); do if probe | grep -q corgi-tunnel-ok; then ok=1; break; fi; sleep 2; done
 [ -n "$ok" ] || { echo "FAIL: connected, but the check page does not answer through the tunnel" >&2; exit 1; }
 echo "2/3 connected: the page answers only the tunnel can reach"
+if [[ "$fmt" = links ]]; then
+  check_background_and_resume
+fi
 
 adb shell am start -W -n "$PKG/shop.corgi.client.ui.MainActivity" --ez client_test_stop true >/dev/null
 for i in $(seq 1 15); do [ "$(state)" = off ] && break; sleep 2; done
