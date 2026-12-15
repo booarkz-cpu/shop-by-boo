@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-15T21:59:00.785Z",
+  "updatedAt": "2026-12-15T22:01:06.041Z",
   "active": {
     "number": 672,
     "ref": "dependabot/pip/services/support-pro/magic-filter-2.0.0",
@@ -1211,6 +1211,18 @@
     },
     {
       "at": "2026-12-15T21:58:26.252Z",
+      "action": "reopen-requested",
+      "number": 672,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-12-15T22:01:06.041Z",
+      "action": "keep",
+      "number": 672,
+      "reason": "recorded candidate was not open"
+    },
+    {
+      "at": "2026-12-15T22:01:06.041Z",
       "action": "reopen-requested",
       "number": 672,
       "reason": "promoted"
