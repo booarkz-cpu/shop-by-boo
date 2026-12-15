@@ -494,3 +494,24 @@ def test_localized_operator_guides_reject_stale_installer_and_schema(monkeypatch
     ):
         with pytest.raises(SystemExit, match=page):
             verify(page, broken)
+
+
+@pytest.mark.parametrize("locale", ("ru", "en", "uk"))
+@pytest.mark.parametrize("guide,variable", [("Installation", "BRANCH"), ("Updates", "RELEASE_TAG")])
+def test_wiki_release_commands_reject_stale_tags(monkeypatch, locale, guide, variable):
+    import runpy
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    check = runpy.run_path(str(ROOT / "scripts/check-current-docs.py"))
+    tag = check["PUBLISHED_TAG"]
+    page = f"docs/wiki/{locale}/{guide}.md"
+    text = (ROOT / page).read_text()
+    command = f"{variable}={tag} "
+    verify = check["check_wiki_release_commands"]
+    verify(page, text, command)
+    for stale in (
+        text.replace(command, f"{variable}=v0.0.1 "),
+        text + f"\n{variable}=v0.0.1 bash script.sh\n",
+    ):
+        with pytest.raises(SystemExit, match=page):
+            verify(page, stale, command)

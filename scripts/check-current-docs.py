@@ -20,6 +20,7 @@ SUPPORT_HEAD = "0009"
 RELEASE_LABELS = {"ru": "Промежуточный выпуск", "en": "Interim distribution", "uk": "Проміжний випуск"}
 TABLE_LABELS = {"ru": "Опубликованный", "en": "Published", "uk": "Опублікований"}
 REPO = "https://github.com/booarkz-cpu/shop-by-boo"
+RELEASE_PINS = re.compile(r"(?:\b(?:BRANCH|RELEASE_TAG)=|shop-by-boo/(?=[^/\s]+/install\.sh))([^/\s]+)")
 RELEASE_SECTIONS = ("## Ломающие изменения", "## Миграции", "## Откат", "## Известные ограничения", "## Чем проверено")
 
 
@@ -55,7 +56,7 @@ def check_published_readme(page: str, text: str, locale: str, commit: str | None
     for pointer in expected:
         if pointer not in text:
             raise SystemExit(f"{page}: missing {pointer}")
-    pins = re.findall(r"(?:\b(?:BRANCH|RELEASE_TAG)=|shop-by-boo/(?=[^/\s]+/install\.sh))([^/\s]+)", text)
+    pins = RELEASE_PINS.findall(text)
     if any(pin != tag for pin in pins):
         raise SystemExit(f"{page}: install/update commands must use {tag}")
 
@@ -69,9 +70,14 @@ def check_localized_operator_guide(page: str, text: str) -> None:
         f"BRANCH={tag} ",
         f"`{SHOP_HEAD}`; Support Pro: `{SUPPORT_HEAD}`.",
     )
-    pins = re.findall(r"(?:\bBRANCH=|shop-by-boo/(?=[^/\s]+/install\.sh))([^/\s]+)", text)
+    pins = RELEASE_PINS.findall(text)
     if f"`{tag}`" not in header or any(pointer not in text for pointer in pointers) or set(pins) != {tag}:
         raise SystemExit(f"{page}: operator guide must match published distribution {tag}")
+
+
+def check_wiki_release_commands(page: str, text: str, *pointers: str) -> None:
+    if any(pointer not in text for pointer in pointers) or set(RELEASE_PINS.findall(text)) != {PUBLISHED_TAG}:
+        raise SystemExit(f"{page}: commands must target published distribution {PUBLISHED_TAG}")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -90,7 +96,14 @@ def main(argv: list[str] | None = None) -> None:
         for readme in (root, f"docs/{locale}/README.md"):
             require(readme, DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD, "MATRIX_COMPLETION_21_5_1.md")
             check_published_readme(readme, read(readme), locale, args.published_commit)
+        installation = f"docs/wiki/{locale}/Installation.md"
+        check_wiki_release_commands(installation, read(installation),
+                                    f"{PUBLISHED_TAG}/install.sh ", f"BRANCH={PUBLISHED_TAG} ")
+        updates = f"docs/wiki/{locale}/Updates.md"
+        check_wiki_release_commands(updates, read(updates),
+                                    f"RELEASE_TAG={PUBLISHED_TAG} ", f"`{SHOP_HEAD}`", f"`{SUPPORT_HEAD}`")
     for locale in ("en", "uk"):
+        require(f"docs/{locale}/TESTING.md", f"`{PUBLISHED_TAG}`; runtime/API: `{VERSION}`.")
         for guide in ("DEPLOYMENT", "DOCUMENTATION", "PAYMENTS"):
             page = f"docs/{locale}/{guide}.md"
             check_localized_operator_guide(page, read(page))
