@@ -43,12 +43,12 @@ test('audit journal integrity: sealed, checked, a broken range is shown', async 
   await expect(page.locator('[data-audit-log]')).toBeVisible();
 });
 
-async function signInForAuditSearch(page: Page) {
-  await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+async function signInForAuditSearch(page: Page, lang: 'ru' | 'en' = 'ru') {
+  await page.addInitScript(language => localStorage.setItem('rw_lang', language), lang);
   await page.goto('/');
   await page.getByLabel('Email', {exact: true}).fill('browser@example.test');
-  await page.getByLabel('Пароль', {exact: true}).fill('browser-only-password');
-  await page.getByRole('button', {name: 'Войти', exact: true}).click();
+  await page.getByLabel(lang === 'en' ? 'Password' : 'Пароль', {exact: true}).fill('browser-only-password');
+  await page.getByRole('button', {name: lang === 'en' ? 'Sign in' : 'Войти', exact: true}).click();
   await expect(page.locator('.hub-card').first()).toBeVisible();
 }
 
@@ -112,4 +112,36 @@ test('audit search keeps the latest results when an old response arrives last', 
   await page.waitForLoadState('networkidle');
   await expect(log.getByRole('cell', {name: 'latest', exact: true})).toBeVisible();
   await expect(log.getByRole('cell', {name: 'slow', exact: true})).toHaveCount(0);
+});
+test('audit journal localizes asynchronous search and pagination in English', async ({page}) => {
+  await signInForAuditSearch(page, 'en');
+  await page.route(/\/api\/admin\/audit\?/, route => {
+    const query = new URL(route.request().url()).searchParams;
+    if (query.get('target') !== 'Действие') return route.fulfill({json: []});
+    return route.fulfill({json: query.get('page') === '1'
+      ? Array.from({length: 50}, (_, index) => auditRow(index + 1, 'Действие'))
+      : [{...auditRow(51, 'Действие'), result: 'ok'}]});
+  });
+  await page.locator('.sidebar').getByRole('button', {name: /Activity log/}).click();
+  const log = page.locator('[data-audit-log]');
+  await expect(log.getByRole('heading', {name: 'Activity log'})).toBeVisible();
+  await expect(log.getByText('No results found.')).toBeVisible();
+  await expect(log.getByText('Change the search filters or clear the fields.')).toBeVisible();
+  await expect(log.getByLabel('Administrator', {exact: true})).toHaveAttribute('placeholder', 'Email or part of it');
+  await expect(log.getByLabel('Action starts with', {exact: true})).toHaveAttribute('placeholder', 'For example, payment.');
+  await expect(log.getByLabel('From date', {exact: true})).toBeVisible();
+  await expect(log.getByLabel('Before date', {exact: true})).toBeVisible();
+  await expect(log.getByRole('button', {name: 'Search', exact: true})).toBeVisible();
+  await expect(log.getByRole('status')).toHaveText('Page 1');
+  const target = log.getByLabel('Target', {exact: true});
+  await expect(target).toHaveAttribute('placeholder', 'ID or key');
+  await target.fill('Действие');
+  await target.press('Enter');
+  const next = log.getByRole('button', {name: 'Next', exact: true});
+  await expect(next).toBeEnabled();
+  await next.press('Enter');
+  await expect(log.getByRole('status')).toHaveText('Page 2');
+  await expect(log.getByRole('cell', {name: 'Действие', exact: true})).toBeVisible();
+  await expect(log.getByRole('cell', {name: 'done', exact: true})).toBeVisible();
+  await expect(log.getByRole('button', {name: 'Back', exact: true})).toBeEnabled();
 });

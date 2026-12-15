@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from "react";
 import {EmptyState, LoadState} from "./components/ui/state";
-import {t} from "./i18n";
+import {t, translate, useLang} from "./i18n";
 import {sectionInfo} from "./sections";
 
 type Request = (path: string, options?: RequestInit) => Promise<any>;
@@ -65,6 +65,8 @@ export function RolesMatrix({request}: {request: Request}) {
 
 /** «Безопасность → Журнал действий»: search by administrator, action, target and period, page by page. */
 export function AuditLog({request}: {request: Request}) {
+  const {lang} = useLang();
+  const tr = (value: string) => translate(lang, value);
   const [filters, setFilters] = useState({actor: "", action: "", target: "", since: "", until: ""});
   const [{page, rows, appliedFilters}, setResults] = useState({page: 1, rows: [] as any[], appliedFilters: filters});
   const [error, setError] = useState("");
@@ -98,31 +100,31 @@ export function AuditLog({request}: {request: Request}) {
   }, []);
   const search = () => { void load(filters, 1); };
   const field = (key: keyof typeof filters, label: string, type = "text", placeholder = "") =>
-    <label className="field">{label}<input type={type} value={filters[key]} placeholder={placeholder}
+    <label className="field">{tr(label)}<input type={type} value={filters[key]} placeholder={tr(placeholder)}
       onChange={(e) => setFilters({...filters, [key]: e.target.value})} onKeyDown={(e) => { if (e.key === "Enter") search(); }}/></label>;
-  return <div className="card table-card" data-audit-log>
-    <h3>Журнал действий</h3>
-    <p className="muted">{t("Каждое изменение администратора: кто, когда, что и над чем. Если действие записало изменения, видны результат и поля «было → стало». Записи не изменяются и не удаляются.")}</p>
+  return <div className="card table-card" data-audit-log translate="no">
+    <h3>{tr("Журнал действий")}</h3>
+    <p className="muted">{tr("Каждое изменение администратора: кто, когда, что и над чем. Если действие записало изменения, видны результат и поля «было → стало». Записи не изменяются и не удаляются.")}</p>
     <div className="filters">
       {field("actor", "Администратор", "text", "email или часть")}
       {field("action", "Действие начинается с", "text", "например, payment.")}
       {field("target", "Цель", "text", "ID или ключ")}
-      {field("since", "С", "date")}
+      {field("since", "С даты", "date")}
       {field("until", "По (не включая)", "date")}
-      <button className="primary" onClick={search}>Найти</button>
+      <button className="primary" onClick={search}>{tr("Найти")}</button>
     </div>
     {error && <div role="alert" className="error">{error}</div>}
     <div className="table-wrap" aria-busy={pending}>
       <table>
-        <thead><tr><th>Время</th><th>Администратор</th><th>Действие</th><th>Цель</th><th>{t("Результат")}</th><th>{t("Изменения")}</th><th>{t("Запрос")}</th></tr></thead>
-        <tbody>{rows.map((x: any) => <tr key={x.id}><td>{x.created_at}</td><td>{x.actor}</td><td><code>{x.action}</code></td><td>{x.target || "—"}</td><td>{x.result === "ok" ? t("выполнено") : x.result === "failed" ? t("не выполнено") : "—"}</td><td>{Array.isArray(x.changes) && x.changes.length ? x.changes.map((c: any) => `${c.field}: ${c.before ?? "—"} → ${c.after ?? "—"}`).join("; ") : "—"}</td><td>{x.request_id || "—"}</td></tr>)}</tbody>
+        <thead><tr><th>{tr("Время")}</th><th>{tr("Администратор")}</th><th>{tr("Действие")}</th><th>{tr("Цель")}</th><th>{tr("Результат")}</th><th>{tr("Изменения")}</th><th>{tr("Запрос")}</th></tr></thead>
+        <tbody>{rows.map((x: any) => <tr key={x.id}><td>{x.created_at}</td><td>{x.actor}</td><td><code>{x.action}</code></td><td>{x.target || "—"}</td><td>{x.result === "ok" ? tr("выполнено") : x.result === "failed" ? tr("не выполнено") : "—"}</td><td>{Array.isArray(x.changes) && x.changes.length ? x.changes.map((c: any) => `${c.field}: ${c.before ?? "—"} → ${c.after ?? "—"}`).join("; ") : "—"}</td><td>{x.request_id || "—"}</td></tr>)}</tbody>
       </table>
     </div>
-    {!pending && !rows.length && !error && <EmptyState title="Ничего не найдено." hint="Измените условия поиска или очистите поля."/>}
+    {!pending && !rows.length && !error && <EmptyState title={tr("Ничего не найдено.")} hint={tr("Измените условия поиска или очистите поля.")}/>}
     <div className="btn-row">
-      <button disabled={pending || page <= 1} onClick={() => load(appliedFilters, page - 1)}>Назад</button>
-      <span className="muted" role="status">Страница {page}</span>
-      <button disabled={pending || rows.length < size} onClick={() => load(appliedFilters, page + 1)}>Дальше</button>
+      <button disabled={pending || page <= 1} onClick={() => load(appliedFilters, page - 1)}>{tr("Назад")}</button>
+      <span className="muted" role="status">{tr("Страница {page}").replace("{page}", String(page))}</span>
+      <button disabled={pending || rows.length < size} onClick={() => load(appliedFilters, page + 1)}>{tr("Дальше")}</button>
     </div>
   </div>;
 }
