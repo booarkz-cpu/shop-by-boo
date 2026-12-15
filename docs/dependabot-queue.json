@@ -377,6 +377,14 @@
         "mergeCommitSha": "86cb5374c75bdf00f7652119b11f2005ee2f1bf3"
       },
       "reason": "The reviewed cabinet dependency manifest and lockfile were integrated byte for byte through #678. The reopened #668 merge tree matches main."
+    },
+    {
+      "at": "2026-12-15T22:34:11Z",
+      "action": "reject-incompatible",
+      "number": 672,
+      "sha": "f7a2039a714f68b4300d990255fe479038cf1cb9",
+      "reason": "magic-filter 2.0.0 conflicts with the tested aiogram 3.34.0 constraint >=1.0.12,<1.1",
+      "evidence": "https://github.com/booarkz-cpu/shop-by-boo/pull/672#issuecomment-7750917560"
     }
   ]
 }

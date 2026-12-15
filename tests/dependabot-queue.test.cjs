@@ -702,6 +702,36 @@ test('a direct merged PR needs an explicit reviewed old-head to final-head mappi
   }
 });
 
+test('closed incompatible revision remains recorded and the next dependency can run', async () => {
+  const {api, source, sourceRecord, retained, proof} = reconciliationApi();
+  api.mock.open = [];
+  api.mock.closed.set(retained.number, {...batch[1], state: 'closed', merged: false});
+  api.state().active = sourceRecord;
+  api.state().deferred = [{...retained, status: 'waiting'}];
+  proof.action = 'reject-incompatible';
+  delete proof.replacement;
+  proof.reason = 'Resolver rejected incompatible package constraints';
+  proof.evidence = `https://github.com/${repo.owner}/${repo.repo}/pull/${source.number}#issuecomment-42`;
+  await api.run();
+  assert.equal(api.state().active.number, retained.number);
+  assert.deepEqual(api.state().deferred.map(row => [row.number, row.status, row.evidence]),
+    [[source.number, 'incompatible', proof.evidence]]);
+  assert.deepEqual(api.mock.reopenNumbers, [retained.number]);
+});
+
+test('a different upstream revision does not inherit a trusted rejection', async () => {
+  const {api, source, sourceRecord, retained, proof} = reconciliationApi();
+  proof.action = 'reject-incompatible';
+  delete proof.replacement;
+  proof.reason = 'Resolver rejected incompatible package constraints';
+  proof.evidence = `https://github.com/${repo.owner}/${repo.repo}/pull/${source.number}#issuecomment-42`;
+  api.mock.closed.set(source.number, {...source, head: {...source.head, sha: 'f'.repeat(40)},
+    state: 'closed', merged: false});
+  await assert.rejects(api.run(), /identity/);
+  assert.deepEqual(api.writes, []);
+  assert.deepEqual(api.state().deferred, [sourceRecord, retained]);
+});
+
 test('an unreadable trusted snapshot cannot be replaced by stale runtime data', async () => {
   const {api} = reconciliationApi();
   api.mock.mainReadError = new Error('trusted main unavailable');
