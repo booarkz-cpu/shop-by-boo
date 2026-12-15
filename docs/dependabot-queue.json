@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-15T18:34:59.283Z",
+  "updatedAt": "2026-12-15T18:39:00.907Z",
   "active": null,
   "deferred": [
     {
@@ -173,6 +173,19 @@
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     },
     {
+      "number": 670,
+      "ref": "dependabot/pip/services/backend/backend-minor-22d1004a96",
+      "sha": "995319bba52c027c27cb4913a0e2711c8ee88b17",
+      "title": "Bump the backend-minor group in /services/backend with 2 updates",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-12-14T03:27:04Z",
+      "status": "manual-transfer",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+    },
+    {
       "number": 671,
       "ref": "dependabot/pip/services/support-pro/support-minor-b4eeb1d7c6",
       "sha": "92f1d9a47190f3bf9604323dd7ea8c997fd54e13",
@@ -223,19 +236,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
-    },
-    {
-      "number": 670,
-      "ref": "dependabot/pip/services/backend/backend-minor-22d1004a96",
-      "sha": "995319bba52c027c27cb4913a0e2711c8ee88b17",
-      "title": "Bump the backend-minor group in /services/backend with 2 updates",
-      "ecosystem": "pip",
-      "security": false,
-      "createdAt": "2026-12-14T03:27:04Z",
-      "status": "manual-transfer",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
