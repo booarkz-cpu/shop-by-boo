@@ -158,6 +158,7 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.6.0 bash scripts/update-from-github
 | Магазин і Lucy Admin · Android та iOS | 3.9.5 | 3.9.5 |
 | VPN-клієнт · Android | 1.10.5 | 1.10.5 |
 | Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
+| VPN Shop · Alembic | `0096_account_push_preferences` | `0097_feedback_callback_receipts` |
 | Support Pro · Alembic | `0009` | `0009` |
 
 Версія runtime/API — `21.5.1`. У дистрибутиві v29.1.0 ревізія бази магазину — `0094_store_subscriptions`. У випуску v29.6.0 ревізія бази магазину — `0096_account_push_preferences`. Для завантаження доступні магазин і Lucy Admin 3.9.5 (3950) та клієнт 1.10.5 (1105). Їхні маніфести автооновлення вказують на тег `mobile-v3.9.5-3950-client-v1.10.5-1105`. [Маніфест випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.6.0/remnawave_vpn_shop_v29_6_0_full_release_manifest.json) · [Історія змін](CHANGELOG.md) · [Попередня редакція README](https://github.com/booarkz-cpu/shop-by-boo/blob/923e5ab4eb7c57bfb4ee5dd9b1169df6246874c9/README.uk.md).

@@ -28,6 +28,6 @@
 
 ## Випуск і довідкові матеріали
 
-В опублікованому v29.6.0 використовуються міграція магазину `0096_account_push_preferences`, ревізія Support Pro `0009` і версія runtime/API `21.5.1`. [Файли випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.6.0) · [Примітки до випуску (російською)](../ru/RELEASE_V29_6_0.md) · [Матриця готовності (російською)](../ru/MATRIX_COMPLETION_21_5_1.md).
+В опублікованому v29.6.0 використовуються міграція магазину `0096_account_push_preferences`, ревізія Support Pro `0009` і версія runtime/API `21.5.1`. У вихідному коді main ревізія магазину `0097_feedback_callback_receipts`. [Файли випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.6.0) · [Примітки до випуску (російською)](../ru/RELEASE_V29_6_0.md) · [Матриця готовності (російською)](../ru/MATRIX_COMPLETION_21_5_1.md).
 
 [Усі українські посібники](guides/README.md) · [Каталог API](../API_ENDPOINTS.md) · [Ліцензія](../../LICENSE) · [Історія змін](../../CHANGELOG.md) · [Попередній каталог](https://github.com/booarkz-cpu/shop-by-boo/blob/923e5ab4eb7c57bfb4ee5dd9b1169df6246874c9/docs/uk/README.md).
