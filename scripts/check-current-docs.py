@@ -60,6 +60,20 @@ def check_published_readme(page: str, text: str, locale: str, commit: str | None
         raise SystemExit(f"{page}: install/update commands must use {tag}")
 
 
+def check_localized_operator_guide(page: str, text: str) -> None:
+    header = text.split("\n\n", 1)[0]
+    tag = PUBLISHED_TAG
+    pointers = (
+        f"# VPN Shop — {tag} (runtime {VERSION})",
+        f"https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/{tag}/install.sh ",
+        f"BRANCH={tag} ",
+        f"`{SHOP_HEAD}`; Support Pro: `{SUPPORT_HEAD}`.",
+    )
+    pins = re.findall(r"(?:\bBRANCH=|shop-by-boo/(?=[^/\s]+/install\.sh))([^/\s]+)", text)
+    if f"`{tag}`" not in header or any(pointer not in text for pointer in pointers) or set(pins) != {tag}:
+        raise SystemExit(f"{page}: operator guide must match published distribution {tag}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--published-tag", default=PUBLISHED_TAG)
@@ -76,6 +90,10 @@ def main(argv: list[str] | None = None) -> None:
         for readme in (root, f"docs/{locale}/README.md"):
             require(readme, DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD, "MATRIX_COMPLETION_21_5_1.md")
             check_published_readme(readme, read(readme), locale, args.published_commit)
+    for locale in ("en", "uk"):
+        for guide in ("DEPLOYMENT", "DOCUMENTATION", "PAYMENTS"):
+            page = f"docs/{locale}/{guide}.md"
+            check_localized_operator_guide(page, read(page))
     require(".env.example", DISTRIBUTION_TAG, "RUNTIME_SETTINGS_CURRENT.md", "REMNAWAVE_TOKEN", "YOOKASSA_SECRET_KEY")
     require("CHANGELOG.md", f"# {DISTRIBUTION_TAG}", SHOP_HEAD, "96")
     require("docs/DOCUMENTATION.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD)
