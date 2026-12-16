@@ -102,6 +102,12 @@ DEFAULTS: dict[str, tuple[str, str, str, str]] = {
     # ---- filter
     "filter_unavailable": ("Фильтр", "Фильтр сейчас недоступен.", "The filter is not available right now.", "Фільтр зараз недоступний."),
     "filter_none": ("Фильтр", "Без фильтра", "No filter", "Без фільтра"),
+    "filter_ads": ("Фильтр", "Без рекламы", "Ad blocking", "Без реклами"),
+    "filter_kids": ("Фильтр", "Детский режим", "Kids mode", "Дитячий режим"),
+    "filter_retry": ("Фильтр", "Панель не ответила. Попробуйте ещё раз.", "The panel did not respond. Please try again.",
+                     "Панель не відповіла. Спробуйте ще раз."),
+    "filter_inactive": ("Фильтр", "Фильтр доступен только при активной подписке.", "You need an active subscription to use the filter.",
+                        "Фільтр доступний лише за активної підписки."),
     "filter_current": ("Фильтр", "Сейчас: {mode}. Фильтр работает на сервере — на всех ваших устройствах.",
                        "Now: {mode}. The filter works on the server — on all your devices.",
                        "Зараз: {mode}. Фільтр працює на сервері — на всіх ваших пристроях."),

@@ -118,11 +118,12 @@ async def test_filter_callback_can_retry_panel_error(database, monkeypatch):  # 
     panel = Panel()
     monkeypatch.setattr(df, "_panel", lambda: panel)
     monkeypatch.setattr(bot, "engine", database.bind)
-    query = SimpleNamespace(id="retry", data="filter:kids", answer=AsyncMock(), from_user=SimpleNamespace(id=user.telegram_id))
+    query = SimpleNamespace(id="retry", data="filter:kids", answer=AsyncMock(),
+                            from_user=SimpleNamespace(id=user.telegram_id, language_code="en-US"))
     with monkeypatch.context() as patch:
         patch.setattr(panel, "patch_user", AsyncMock(side_effect=TimeoutError()))
         await bot.filter_choose(query)
-    assert query.answer.await_args.kwargs["show_alert"]
+    query.answer.assert_awaited_once_with("The panel did not respond. Please try again.", show_alert=True)
 
     if database.bind.dialect.name == "postgresql":
         await asyncio.gather(bot.filter_choose(query), bot.filter_choose(query))

@@ -598,18 +598,26 @@ async def filter_command(message: Message):
     if not v or not v["enabled"]:
         await message.answer(_tr(lang, "filter_unavailable"))
         return
-    current = next((m["title"] for m in v["modes"] if m["key"] == v["mode"]), _tr(lang, "filter_none"))
-    rows = [[InlineKeyboardButton(text=("✅ " if not v["mode"] else "") + _tr(lang, "filter_none"), callback_data="filter:off")]]
-    rows += [[InlineKeyboardButton(text=("✅ " if v["mode"] == m["key"] else "") + m["title"], callback_data=f"filter:{m['key']}")] for m in v["modes"]]
+    labels = {"off": _tr(lang, "filter_none")}
+    for mode in v["modes"]:
+        key = mode["key"]
+        labels[key] = _tr(lang, f"filter_{key}")
+    selected = v["mode"] or "off"
+    current = labels.get(selected, _tr(lang, "filter_unavailable"))
+    rows = [[InlineKeyboardButton(text=("✅ " if key == selected else "") + label, callback_data=f"filter:{key}")]
+            for key, label in labels.items()]
     await message.answer(_tr(lang, "filter_current", mode=current), reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
 
 
 @router.callback_query(lambda query: bool(query.data and query.data.startswith("filter:")))
 async def filter_choose(query: CallbackQuery):
     from fastapi import HTTPException
-    from .dns_filter import set_filter
+    from .dns_filter import LIVE, MODES, set_filter
     from .subscriptions import is_family_subscription, owned
     mode = query.data.split(":", 1)[1]
+    if mode != "off" and mode not in MODES:
+        await query.answer(_tr(_qlang(query), "filter_unavailable"), show_alert=True)
+        return
     mode = "" if mode == "off" else mode
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
@@ -624,7 +632,12 @@ async def filter_choose(query: CallbackQuery):
         try:
             await set_filter(db, sub, mode, "bot")
         except HTTPException as exc:
-            await query.answer(str(exc.detail)[:190], show_alert=True)
+            key = "filter_unavailable"
+            if exc.status_code == 502:
+                key = "filter_retry"
+            elif sub.lifecycle_status not in LIVE:
+                key = "filter_inactive"
+            await query.answer(_tr(_qlang(query), key)[:190], show_alert=True)
             return
     await query.answer(_tr(_qlang(query), "filter_on" if mode else "filter_off"))
 
