@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-16T00:35:30.376Z",
+  "updatedAt": "2026-12-16T01:31:42.994Z",
   "active": null,
   "deferred": [
     {
@@ -193,10 +193,11 @@
       "ecosystem": "pip",
       "security": false,
       "createdAt": "2026-12-14T03:27:37Z",
-      "status": "manual-transfer",
+      "status": "incompatible",
       "attempts": 0,
       "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+      "note": "magic-filter 2.0.0 conflicts with the tested aiogram 3.34.0 constraint >=1.0.12,<1.1",
+      "evidence": "https://github.com/booarkz-cpu/shop-by-boo/pull/672#issuecomment-7750917560"
     }
   ],
   "history": [
@@ -1232,6 +1233,14 @@
       "action": "reopen-requested",
       "number": 674,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-15T22:34:11Z",
+      "action": "reject-incompatible",
+      "number": 672,
+      "sha": "f7a2039a714f68b4300d990255fe479038cf1cb9",
+      "reason": "magic-filter 2.0.0 conflicts with the tested aiogram 3.34.0 constraint >=1.0.12,<1.1",
+      "evidence": "https://github.com/booarkz-cpu/shop-by-boo/pull/672#issuecomment-7750917560"
     }
   ]
 }
