@@ -4628,8 +4628,8 @@
 - Источник: Часть IV → 37. Полный каталог документов и артефактов (строка 2455). Продукт: Все три.
 - Платформы: all products.
 - Названные файлы: `docs/SBOM_AND_LICENSES.md` — есть (`docs/SBOM_AND_LICENSES.md`).
-- Доказательство: `docs/SBOM_AND_LICENSES.md`; `docs/THIRD_PARTY_NOTICES.md`; `scripts/ci/check-licenses.py`; `.github/workflows/ci.yml`; `.github/workflows/publish-release.yml`; `scripts/ci/android-sbom.gradle`; `scripts/ci/android-sbom.py`; `scripts/ci/check-sbom.py`; `scripts/package-distribution.py`; `scripts/ci/merge-cyclonedx.py`; `scripts/publish-github-release.cjs`; `tests/test_sbom_release.py`; `tests/test_android_sbom.py`.
-- Примечание: Кандидат объединяет Trivy, проверенные Gradle-графы трёх Android-приложений и встроенные Xray AAR, JNI и Go. Для JSON проверяются коммит, размер и SHA-256. Статус PARTIAL до успешной приёмки CI, публикации и проверки обоих SBOM-файлов следующего выпуска и условий распространения именованных лицензий.
+- Доказательство: `docs/SBOM_AND_LICENSES.md`; `docs/THIRD_PARTY_NOTICES.md`; `scripts/ci/check-licenses.py`; `.github/workflows/ci.yml`; `.github/workflows/publish-release.yml`; `scripts/ci/android-sbom.gradle`; `scripts/ci/android-sbom.py`; `scripts/ci/check-sbom.py`; `scripts/package-distribution.py`; `scripts/ci/merge-cyclonedx.py`; `scripts/publish-github-release.cjs`; `tests/test_sbom_release.py`; `tests/test_android_sbom.py`; `.github/workflows/build-mobile.yml`; `scripts/mobile/xray-artifact.py`; `tests/test_xray_artifact.py`.
+- Примечание: Кандидат объединяет Trivy, проверенные Gradle-графы трёх Android-приложений и встроенные Xray AAR, JNI и Go. Для JSON проверяются коммит, размер и SHA-256. Статус PARTIAL до успешной приёмки CI, публикации и проверки обоих SBOM-файлов следующего выпуска и условий распространения именованных лицензий. Опубликованные SBOM, манифест и подписи v29.6.0 проверены. VPN Shop APK и AAB из вложений основного тега собраны Go 1.27.5, тогда как SBOM описывает Go 1.27.4. SHA-256 четырёх ABI различаются. Добавлена проверка фактических JNI-хешей перед прикреплением APK и AAB. На артефактах main ebd339b все хеши совпали.
 
 > - `docs/SBOM_AND_LICENSES.md`
 

@@ -108,3 +108,27 @@ def test_elf_must_embed_one_canonical_wrapper_and_the_resolved_checksum():
                  [{**dep, "Version": "v1.0.0"}], [{**dep, "Sum": "h1:different"}]):
         with pytest.raises(ValueError, match="linked"):
             artifact.check_linked_module({"Deps": deps}, info)
+
+
+def test_distribution_matches_the_published_sbom_for_apk_and_bundle(tmp_path):
+    release_commit = "b" * 40
+    shop = archive(tmp_path / "shop.apk", "lib")
+    bundle = archive(tmp_path / "shop.aab", "base/lib")
+    hashes = artifact.payload(shop, "lib", artifact.revision(COMMIT))
+    sbom = {
+        "metadata": {"component": {"version": release_commit}},
+        "components": [
+            {"bom-ref": "corgi:android:libv2ray.aar", "version": COMMIT},
+            *({"bom-ref": f"corgi:android:libv2ray.aar/{abi}",
+               "hashes": [{"alg": "SHA-256", "content": digest}]} for abi, digest in hashes.items()),
+        ],
+    }
+
+    artifact.verify_distribution(sbom, release_commit, [shop, bundle])
+    with pytest.raises(ValueError, match="release commit"):
+        artifact.verify_distribution(sbom, "c" * 40, [shop, bundle])
+    with pytest.raises(ValueError, match="arm64-v8a/libgojni.so differs from release SBOM"):
+        artifact.verify_distribution(sbom, release_commit, [shop, archive(bundle, "base/lib", change="arm64-v8a")])
+    sbom["components"].pop()
+    with pytest.raises(ValueError, match="x86_64"):
+        artifact.verify_distribution(sbom, release_commit, [shop])
