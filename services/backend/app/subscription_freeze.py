@@ -106,7 +106,7 @@ async def _rejection(db: AsyncSession, user, sub, days: int, cfg: dict | None = 
         return FreezeRejected("Подписка не найдена", "subscription_not_found")
     if sub.lifecycle_status == "frozen":
         return FreezeRejected("Подписка уже заморожена", "freeze_already_frozen")
-    if sub.lifecycle_status != "active" or sub.scheduled_cancel_at or not sub.expires_at:
+    if sub.lifecycle_status != "active" or sub.scheduled_cancel_at or not sub.expires_at or sub.expires_at <= now:
         return FreezeRejected("Заморозить можно только действующую подписку", "freeze_inactive")
     if user.restricted_at:
         return FreezeRejected("Аккаунт ограничен", "freeze_restricted")
@@ -265,6 +265,19 @@ async def status_for(db: AsyncSession, user, sub, *, bot_lang: str | None = None
             "reason": reason}
 
 
+async def pause_target(db: AsyncSession, user, subscription_id: int | None = None):
+    """Lock the account before the subscription, as in subscriptions.reserve_target.
+
+    Annual limits cover all subscriptions. A second pause must read usage only
+    after the first transaction has committed or rolled back.
+    """
+    from .models import User
+    owner = await db.get(User, user.id, populate_existing=True, with_for_update=True)
+    if not owner or owner.deleted_at or owner.merged_into_user_id is not None:
+        return None
+    return await _target(db, owner, subscription_id)
+
+
 async def _target(db, user, subscription_id):
     from .subscriptions import owned
     return await owned(db, user.id, subscription_id, lock=True)
@@ -303,7 +316,7 @@ async def my_freeze(request: Request, subscription_id: int | None = None, db: As
 async def freeze_mine(payload: FreezeIn, request: Request, db: AsyncSession = Depends(get_db)):
     from .main import user_from_token
     user = await user_from_token(request, db)
-    return await freeze(db, user, await _target(db, user, payload.subscription_id), payload.days)
+    return await freeze(db, user, await pause_target(db, user, payload.subscription_id), payload.days)
 
 
 @router.post("/api/me/freeze/thaw")
