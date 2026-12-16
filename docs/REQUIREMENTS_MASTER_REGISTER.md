@@ -2131,8 +2131,8 @@
 ### REQ-ADMIN-0014 — `PARTIAL`
 
 - Источник: Часть IV → 27. Lucy Admin — расширение требований → 27.3. Dashboard и мониторинг (строка 2242). Продукт: Админка.
-- Доказательство: `apps/lucy-admin/web/src/control-center.tsx`; `docs/ru/new/ADMIN_CONTROL_MATRIX.md`.
-- Примечание: Показатели берутся из базы и панели. Источник, период и время обновления подписаны не у каждого показателя; сверки по списку не было.
+- Доказательство: `apps/lucy-admin/web/src/control-center.tsx`; `docs/ru/new/ADMIN_CONTROL_MATRIX.md`; `apps/lucy-admin/web/src/dashboard.tsx`; `apps/lucy-admin/web/src/main.tsx`; `apps/lucy-admin/web/e2e/all-sections.spec.ts`.
+- Примечание: На главной странице Lucy Admin отделены нулевые значения от отсутствующих данных, указаны источники и время получения сводки. Четыре сценария Chromium с тестовыми ответами API проверяют неполные данные, обновление, недоступность Remnawave и ошибочные счётчики. Для остальных показателей, включая отток, задержку очереди и сбои вебхуков, ещё нужна сверка с источниками и периодами.
 
 > Показывать только реальные метрики с указанием источника, периода и времени последнего обновления: revenue, paid orders, conversion, active/expired subscriptions, churn, node health, latency, traffic, service health, payment provider health, queue lag, failed jobs, webhook failures и incidents. Не подменять отсутствующие данные нулями или фиктивными графиками.
 
