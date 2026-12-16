@@ -74,16 +74,18 @@ export function AdminHub<T extends string>({d, navigate, icon}: {d: any; navigat
           <h2>Все функции панели</h2>
           <p>{total} разделов в {SECTION_GROUPS.length} группах. Откройте нужный или найдите его по названию или задаче.</p>
         </div>
-        <label className="hub-search" data-no-field-help="">
-          <span className="sr-only">Найти функцию</span>
+        <div className="hub-search" data-no-field-help="">
           <Search aria-hidden="true" />
-          <input ref={input} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Например: промокод, возврат, логотип" />
+          <input ref={input} type="search" aria-label="Найти функцию" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Например: промокод, возврат, логотип" />
           {query && (
-            <button type="button" aria-label="Очистить поиск" onClick={() => setQuery("")}>
+            <button type="button" aria-label="Очистить поиск" onClick={() => {
+              setQuery("");
+              input.current?.focus();
+            }}>
               <X aria-hidden="true" />
             </button>
           )}
-        </label>
+        </div>
       </div>
       {groups.length ? (
         <div className="hub-grid">

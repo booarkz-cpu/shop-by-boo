@@ -16,10 +16,12 @@ export function SearchInput({
   className,
   ...props
 }: SearchInputProps) {
+  const inputRef = React.useRef<HTMLInputElement>(null);
   return (
     <div className={cn("ui-search", className)}>
       <Search aria-hidden="true" />
       <input
+        ref={inputRef}
         type="search"
         aria-label={label}
         value={value}
@@ -31,7 +33,10 @@ export function SearchInput({
           type="button"
           className="ui-search-clear"
           aria-label="Очистить поиск"
-          onClick={() => onValueChange("")}
+          onClick={() => {
+            onValueChange("");
+            inputRef.current?.focus();
+          }}
         >
           <X aria-hidden="true" />
         </button>
