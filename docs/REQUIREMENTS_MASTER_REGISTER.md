@@ -5545,8 +5545,8 @@
 ### REQ-PERF-0004 — `PARTIAL`
 
 - Источник: Часть IV → 36. Управление производительностью и стоимостью (строка 2424). Продукт: Все три.
-- Доказательство: `docs/ru/new/PERFORMANCE_AUDIT.md`; `tests/test_code_entry_rate_limits.py`.
-- Примечание: Заданы лимиты частоты запросов, обновления подписки и ввода кодов. Единого документа с лимитами на загрузки, тела запросов, параллельные вебхуки, SSH-задачи и массовые действия нет.
+- Доказательство: `docs/ru/new/PERFORMANCE_AUDIT.md`; `tests/test_code_entry_rate_limits.py`; `services/backend/app/remnawave_shop_api.py`; `tests/test_subscription_refresh_limits.py`; `tests/test_v300_realise.py`; `tests/test_support_attachments.py`; `tests/test_payment_load.py`; `tests/test_rw_installer.py`; `tests/test_admin_customer_operations.py`.
+- Примечание: Описаны лимиты запросов и загрузок, ручного обновления подписки, выдачи по платежу, установок через SSH и массовых операций. Обновление ограничено 10 попытками за 60 секунд на аккаунт. Общего лимита параллельных обработчиков вебхуков для разных платежей пока нет.
 
 > - Определить лимиты на uploads, request bodies, subscription refresh, webhook concurrency, SSH jobs и bulk actions.
 

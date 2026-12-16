@@ -2841,9 +2841,16 @@
     "status": "PARTIAL",
     "evidence": [
       "docs/ru/new/PERFORMANCE_AUDIT.md",
-      "tests/test_code_entry_rate_limits.py"
+      "tests/test_code_entry_rate_limits.py",
+      "services/backend/app/remnawave_shop_api.py",
+      "tests/test_subscription_refresh_limits.py",
+      "tests/test_v300_realise.py",
+      "tests/test_support_attachments.py",
+      "tests/test_payment_load.py",
+      "tests/test_rw_installer.py",
+      "tests/test_admin_customer_operations.py"
     ],
-    "note": "Заданы лимиты частоты запросов, обновления подписки и ввода кодов. Единого документа с лимитами на загрузки, тела запросов, параллельные вебхуки, SSH-задачи и массовые действия нет."
+    "note": "Описаны лимиты запросов и загрузок, ручного обновления подписки, выдачи по платежу, установок через SSH и массовых операций. Обновление ограничено 10 попытками за 60 секунд на аккаунт. Общего лимита параллельных обработчиков вебхуков для разных платежей пока нет."
   },
   "REQ-PERF-0005": {
     "status": "PASS",
