@@ -129,6 +129,7 @@ DEFAULTS: dict[str, tuple[str, str, str, str]] = {
     "freeze_offer": ("Заморозка", "Поставить подписку на паузу? VPN выключится, оплаченные дни сохранятся, срок сдвинется. В этом году доступно ещё {days} дн.",
                      "Pause the subscription? VPN turns off, paid days are kept and the term moves. {days} days are left this year.",
                      "Поставити підписку на паузу? VPN вимкнеться, оплачені дні збережуться, термін зсунеться. Цього року доступно ще {days} дн."),
+    "freeze_already_frozen": ("Заморозка", "Подписка уже заморожена", "The subscription is already paused", "Підписку вже заморожено"),
     "freeze_not_frozen": ("Заморозка", "Подписка не заморожена", "The subscription is not paused", "Підписку не заморожено"),
     "freeze_thawed": ("Заморозка", "VPN снова работает. Подписка действует до {date}.", "VPN works again. The subscription is valid until {date}.",
                       "VPN знову працює. Підписка діє до {date}."),

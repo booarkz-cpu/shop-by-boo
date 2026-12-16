@@ -77,6 +77,79 @@ async def test_freeze_rules_then_freeze_and_early_thaw(database, panel):  # noqa
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("action", ["7", "thaw"])
+async def test_replayed_freeze_button_preserves_later_cabinet_choice(database, panel, monkeypatch, action):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from app import bot
+    from app.models import UserActivity
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    await _enable(database, year_times=4)
+    await _paid(database)
+    monkeypatch.setattr(bot, "engine", database.bind)
+    if action == "thaw":
+        await fz.freeze_mine(fz.FreezeIn(days=7), SimpleNamespace(), database)
+
+    query = SimpleNamespace(id="first", data="freeze:" + action, answer=AsyncMock(),
+                            message=SimpleNamespace(answer=AsyncMock()), from_user=SimpleNamespace(id=user.telegram_id))
+    await bot.freeze_action(query)
+    query.message.answer.assert_awaited_once()
+    expected = "subscription.thawed" if action == "thaw" else "subscription.frozen"
+    events = select(UserActivity.action).filter_by(surface="bot")
+    assert (await database.scalars(events)).all() == [expected]
+
+    # Another real click while already in the requested state is also final.
+    query.id = "already-in-state"
+    await bot.freeze_action(query)
+    assert query.answer.await_args.args
+    if action == "thaw":
+        await fz.freeze_mine(fz.FreezeIn(days=5), SimpleNamespace(), database)
+    else:
+        await fz.thaw_mine(fz.ThawIn(), SimpleNamespace(), database)
+
+    sub = await database.get(Subscription, 1)
+    before = sub.lifecycle_status, sub.expires_at, await fz.usage(database, 1)
+    calls = panel.calls.copy()
+    await database.commit()
+    for query.id in ("first", "already-in-state"):
+        await bot.freeze_action(query)
+        query.answer.assert_awaited_with()
+    await database.refresh(sub)
+    assert (sub.lifecycle_status, sub.expires_at, await fz.usage(database, 1)) == before
+    assert panel.calls == calls
+    query.message.answer.assert_awaited_once()
+    assert query.answer.await_count == 4
+    assert (await database.scalars(events)).all() == [expected]
+
+    await database.commit()
+    query.id = "another-click"
+    await bot.freeze_action(query)
+    await database.refresh(sub)
+    assert sub.lifecycle_status == ("active" if action == "thaw" else "frozen")
+    assert query.message.answer.await_count == 2
+    assert (await database.scalars(events)).all() == [expected, expected]
+
+
+@pytest.mark.asyncio
+async def test_bad_freeze_button_does_not_change_the_subscription(database, panel, monkeypatch):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from app import bot
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    await _enable(database)
+    await _paid(database)
+    monkeypatch.setattr(bot, "engine", database.bind)
+    query = SimpleNamespace(id="malformed", data="freeze:invalid", answer=AsyncMock(), from_user=SimpleNamespace(id=user.telegram_id))
+    await bot.freeze_action(query)
+    assert query.answer.await_args.kwargs["show_alert"]
+    assert not panel.calls
+
+
+@pytest.mark.asyncio
 async def test_yearly_limits_and_planned_thaw(database, panel):  # noqa: F811
     db = database
     await _enable(db, year_times=1)
