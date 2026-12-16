@@ -150,3 +150,38 @@ test('auto-selection waits for server confirmation and keeps the last confirmed 
   await expect(panel.getByText('Плитка включена', {exact: true})).toBeVisible();
   expect(writes).toBe(2);
 });
+
+test('auto-selection node table localizes controls and distinguishes zero from unavailable counts', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'en'));
+  const base = view({enabled: false, name: 'Auto', algorithm: 'leastPing', hide_nodes: false, hosts: []});
+  const fixture = {...base, hosts: base.hosts.map(row => row.uuid === DE ? {...row, users_online: null} : row)};
+  await page.route('**/api/admin/rw/autoselect', route => route.fulfill({json:fixture}));
+  await page.goto('/');
+  await page.locator('input[type="email"]').fill('browser@example.test');
+  await page.locator('input[type="password"]').fill('browser-only-password');
+  await page.locator('form button[type="submit"]').click();
+  await expect(page.locator('.hub-card').first()).toBeVisible();
+  await page.evaluate(() => { location.hash = '#autoselect'; });
+
+  const pool = page.locator('[data-autoselect]');
+  const germany = pool.locator(`[data-host="${DE}"]`);
+  const czechia = pool.locator(`[data-host="${CZ}"]`);
+  await expect(pool.getByRole('columnheader', {name:'Connected clients', exact:true})).toBeVisible();
+  await expect(germany.getByRole('cell').nth(3)).toHaveText('—');
+  await expect(czechia.getByRole('cell').nth(3)).toHaveText('0');
+  await expect(germany.getByRole('cell').nth(2)).toHaveText('Connected');
+  await expect(czechia.getByRole('cell').nth(2)).toHaveText('Disconnected');
+  const pick = germany.getByRole('checkbox', {name:'In pool: Германия №1', exact:true});
+  await pick.focus();
+  await pick.press('Space');
+  await expect(pick).toBeChecked();
+  await expect(pick).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+
+  await page.getByRole('button', {name:'Choose language'}).click();
+  await page.getByRole('menuitemradio', {name:/Russian|Русский/}).click();
+  await expect(pool.getByRole('columnheader', {name:'Клиентов', exact:true})).toBeVisible();
+  await expect(germany.getByRole('checkbox', {name:'В пуле: Германия №1', exact:true})).toBeChecked();
+  await expect(germany.getByRole('cell').nth(3)).toHaveText('—');
+});
