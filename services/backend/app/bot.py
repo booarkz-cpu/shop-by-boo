@@ -7,11 +7,11 @@ from html import escape
 from aiogram import Bot,Dispatcher,Router
 from aiogram.filters import CommandStart, Command
 from aiogram.types import CallbackQuery,Message,InlineKeyboardMarkup,InlineKeyboardButton,PreCheckoutQuery,WebAppInfo
-from sqlalchemy import select, update
+from sqlalchemy import select, text as sql_text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from .sub_proxy import client_url
 from .config import settings
-from .db import engine, lock_telegram_registration
+from .db import engine, telegram_registration_key
 from . import brand_copy
 from .bot_banners import send_section
 from .models import AppSetting,BotMenuItem,CustomField,Promotion,Advertisement,Plan,Broadcast,User,Subscription,AbuseViolation,NodeAgent
@@ -268,7 +268,8 @@ async def start(message:Message):
         async with AsyncSession(engine, expire_on_commit=False) as db:
             tg_id = int(message.from_user.id)
             from .account_merge import identity_user
-            await lock_telegram_registration(db, tg_id)
+            if db.bind.dialect.name == "postgresql":
+                await db.execute(sql_text("SELECT pg_advisory_xact_lock(:key)"), {"key": telegram_registration_key(tg_id)})
             user = await identity_user(db, "telegram", tg_id)
             created_now = not user
             if user:
