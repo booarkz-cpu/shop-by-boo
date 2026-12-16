@@ -340,6 +340,7 @@ async def test_renewal_block_and_reactivation_on_the_real_panel(panel):
 @pytest.mark.asyncio
 async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch):
     """Use only the disposable panel's test hosts, with separate shop state and template."""
+    from types import SimpleNamespace
     from uuid import uuid4
 
     from app import rw_autoselect as auto
@@ -384,6 +385,26 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
         assert updated["port"] == 8443 and updated["inbound"] == inbound
         assert updated["sni"] is None and updated["path"] is None
         assert updated["xrayJsonTemplateUuid"] == original["xrayJsonTemplateUuid"] == saved["template_uuid"]
+
+        # The owner hid one host before enabling the pool. Only the other host belongs to the shop.
+        manual, managed = created
+        await panel._request("PATCH", "/api/hosts", json={"uuid": manual, "isHidden": True})
+        await auto.apply_pool(db, auto.PoolIn(name=name, hosts=created, hide_nodes=True), "ci")
+        assert saved["hidden_by_us"] == [managed]
+
+        async def visibility():
+            hosts = await panel._request("GET", "/api/hosts")
+            return {h["uuid"]: h["isHidden"] for h in hosts if h["uuid"] in created}
+
+        assert await visibility() == {manual: True, managed: True}
+        await panel._request("PATCH", "/api/hosts", json={"uuid": managed, "isHidden": False})
+        assert await visibility() == {manual: True, managed: False}
+        view = await auto.refresh_pool(db, SimpleNamespace(email="ci@corgi.test"))
+        assert await visibility() == {manual: True, managed: True}
+        assert view["tile"]["visible"] and view["tile"]["formats_excluded"] == []
+        await auto.apply_pool(db, auto.PoolIn(name=name, hosts=created, hide_nodes=False), "ci")
+        assert await visibility() == {manual: True, managed: False}
+        assert (await read_tile())["uuid"] == tile_id
     finally:
         if saved.get("tile_uuid"):
             await panel._request("DELETE", f"/api/hosts/{saved['tile_uuid']}")
