@@ -4,6 +4,7 @@ import {expect} from "chai";
 import {fn, spyOn, restoreAllMocks} from "@vitest/spy";
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {AttachmentUpload,AttachmentFiles} from './support-attachments';
+import {translate} from './i18n';
 afterEach(()=>{cleanup();restoreAllMocks()});
 it('reuses the upload key after an uncertain response',async(t)=>{
  t.mock.method(globalThis.crypto.subtle, 'digest', async () => new Uint8Array(32).buffer);
@@ -37,4 +38,62 @@ it('recovers lost draft ids and allows removing excess files',async()=>{
  fireEvent.click(screen.getByRole('button',{name:'Убрать из сообщения log3.txt'}));
  await waitFor(()=>expect(screen.queryByText(/log3.txt/)).to.be.null);
  expect(request.mock.calls).to.deep.include(['/api/me/support/attachments/3',{method:'DELETE'}]);
+});
+
+const attachment = {id: 8, name: 'log.txt', size: 3};
+
+for (const [lang, remove, recover, error] of [
+ ['ru', 'Убрать из сообщения', 'Восстановить загруженные файлы', 'Ответ потерян'],
+ ['en', 'Remove from message', 'Restore uploaded files', 'Response lost'],
+ ['uk', 'Прибрати з повідомлення', 'Відновити завантажені файли', 'Відповідь втрачено'],
+] as const) {
+ it(`returns attachment focus after a successful removal (${lang})`, async () => {
+  let complete!: () => void;
+  const request = fn(async (_path: string, _options?: RequestInit) => new Promise<void>(resolve => { complete = resolve; }));
+  function Host() {
+   const [value, setValue] = useState([attachment]);
+   return <AttachmentUpload ticketId={4} request={request} value={value} onChange={setValue} label={text => translate(lang, text)}/>;
+  }
+  render(<Host/>);
+  const control = screen.getByRole('button', {name: `${remove} log.txt`});
+  control.focus();
+  fireEvent.click(control);
+  expect(document.activeElement).to.equal(control);
+  const pendingAvailability = control.getAttribute('aria-disabled');
+  fireEvent.click(control);
+  complete();
+  await waitFor(() => expect(document.activeElement).to.equal(screen.getByRole('button', {name: recover})));
+  expect(control.isConnected).to.equal(false);
+  expect(pendingAvailability).to.equal('true');
+  expect(request.mock.calls).to.deep.equal([['/api/me/support/attachments/8', {method: 'DELETE'}]]);
+ });
+
+ it(`keeps attachment focus available for retry after a failure (${lang})`, async () => {
+  const request = fn(async () => { throw Error(error); });
+  render(<AttachmentUpload ticketId={4} request={request} value={[attachment]} onChange={fn()} label={text => translate(lang, text)}/>);
+  const control = screen.getByRole('button', {name: `${remove} log.txt`});
+  control.focus();
+  fireEvent.click(control);
+  expect((await screen.findByRole('alert')).textContent).to.equal(error);
+  expect(document.activeElement).to.equal(control);
+  expect(control.getAttribute('aria-disabled')).to.equal(null);
+ });
+}
+
+it('leaves focus with the user if they move away while deletion is pending', async () => {
+ let complete!: () => void;
+ const request = fn(async () => new Promise<void>(resolve => { complete = resolve; }));
+ function Host() {
+  const [value, setValue] = useState([attachment]);
+  return <><AttachmentUpload ticketId={4} request={request} value={value} onChange={setValue}/><button type="button">Другой элемент</button></>;
+ }
+ render(<Host/>);
+ const control = screen.getByRole('button', {name: 'Убрать из сообщения log.txt'});
+ control.focus();
+ fireEvent.click(control);
+ const other = screen.getByRole('button', {name: 'Другой элемент'});
+ other.focus();
+ complete();
+ await waitFor(() => expect(control.isConnected).to.equal(false));
+ expect(document.activeElement).to.equal(other);
 });

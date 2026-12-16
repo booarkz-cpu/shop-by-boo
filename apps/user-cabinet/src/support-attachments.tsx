@@ -1,4 +1,4 @@
-import React,{useRef,useState} from 'react';
+import React,{useLayoutEffect,useRef,useState} from 'react';
 type Label=(source:string)=>string;
 const originalLabel:Label=source=>source;
 
@@ -7,6 +7,15 @@ type RequestFn=(path:string,options?:RequestInit)=>Promise<any>;
 export function AttachmentUpload({ticketId,prefix='me',request,value,onChange,onBusyChange,disabled=false,label=originalLabel}:{label?:Label;key?:string|number;ticketId:number;prefix?:string;request:RequestFn;value:any[];onChange:(items:any[])=>void;onBusyChange?:(busy:boolean)=>void;disabled?:boolean}){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  const keys=useRef<Record<string,string>>({}),locked=useRef(false);
+ const recoverButton=useRef<HTMLButtonElement>(null);
+ const restoreFocus=useRef(false);
+ useLayoutEffect(()=>{
+  if(busy||!restoreFocus.current)return;
+  restoreFocus.current=false;
+  const target=recoverButton.current;
+  if(target&&!target.disabled&&document.activeElement===document.body)target.focus();
+ },[busy,disabled,value]);
+
  async function upload(files:FileList|null){
   if(!files||locked.current)return;locked.current=true;setBusy(true);onBusyChange?.(true);setError('');const next=[...value];
   try{for(const file of Array.from(files)){
@@ -25,8 +34,23 @@ export function AttachmentUpload({ticketId,prefix='me',request,value,onChange,on
    onChange(items);
   }catch(e:any){setError(e.message)}finally{locked.current=false;setBusy(false);onBusyChange?.(false)}
  }
- async function remove(id:number){if(busy)return;setBusy(true);onBusyChange?.(true);setError('');try{await request(`/api/${prefix}/support/attachments/${id}`,{method:'DELETE'});onChange(value.filter(v=>v.id!==id))}catch(e:any){setError(e.message)}finally{setBusy(false);onBusyChange?.(false)}}
- return <div className="support-attachments"><button type="button" disabled={disabled||busy} onClick={recover}>{label("Восстановить загруженные файлы")}</button><label>{label("Вложения · PNG, JPEG, PDF, TXT · до 2 МБ")}<input type="file" accept=".png,.jpg,.jpeg,.pdf,.txt" multiple disabled={disabled||busy||value.length>=MAX_MESSAGE_ATTACHMENTS} onChange={e=>{upload(e.target.files);e.target.value=''}}/></label>{busy&&<p role="status">{label("Загрузка вложений…")}</p>}{error&&<p role="alert">{label(error)}</p>}{value.length>MAX_MESSAGE_ATTACHMENTS&&<p role="alert">{label("Удалите лишние файлы: к сообщению можно прикрепить до трёх вложений")}</p>}{value.map(x=><div key={x.id}>{x.name} · {Math.ceil(x.size/1024)} {label("КБ")} <button type="button" disabled={disabled||busy} aria-label={label("Убрать из сообщения")+" "+x.name} onClick={()=>remove(x.id)}>{label("Убрать из сообщения")}</button></div>)}</div>;
+ async function remove(id:number,control:HTMLButtonElement){
+  if(disabled||locked.current)return;
+  locked.current=true;setBusy(true);onBusyChange?.(true);setError('');
+  try{
+   await request(`/api/${prefix}/support/attachments/${id}`,{method:'DELETE'});
+   restoreFocus.current=document.activeElement===control;
+   onChange(value.filter(v=>v.id!==id));
+  }catch(e:any){setError(e.message)}finally{locked.current=false;setBusy(false);onBusyChange?.(false)}
+ }
+ return <div className="support-attachments">
+  <button ref={recoverButton} type="button" disabled={disabled||busy} onClick={recover}>{label("Восстановить загруженные файлы")}</button>
+  <label>{label("Вложения · PNG, JPEG, PDF, TXT · до 2 МБ")}<input type="file" accept=".png,.jpg,.jpeg,.pdf,.txt" multiple disabled={disabled||busy||value.length>=MAX_MESSAGE_ATTACHMENTS} onChange={e=>{upload(e.target.files);e.target.value=''}}/></label>
+  {busy&&<p role="status">{label("Загрузка вложений…")}</p>}
+  {error&&<p role="alert">{label(error)}</p>}
+  {value.length>MAX_MESSAGE_ATTACHMENTS&&<p role="alert">{label("Удалите лишние файлы: к сообщению можно прикрепить до трёх вложений")}</p>}
+  {value.map(x=><div key={x.id}>{x.name} · {Math.ceil(x.size/1024)} {label("КБ")} <button type="button" disabled={disabled} aria-disabled={busy||undefined} aria-label={label("Убрать из сообщения")+" "+x.name} onClick={e=>remove(x.id,e.currentTarget)}>{label("Убрать из сообщения")}</button></div>)}
+ </div>;
 }
 export function AttachmentFiles({files=[],prefix='me',request,label=originalLabel}:{label?:Label;files?:any[];prefix?:string;request:RequestFn}){
  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
