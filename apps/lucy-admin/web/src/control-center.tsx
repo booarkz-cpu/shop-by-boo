@@ -73,6 +73,8 @@ export function AuditLog({request}: {request: Request}) {
   const [pending, setPending] = useState(true);
   const lastRequest = useRef(0);
   const size = 50;
+  const canGoBack = !pending && page > 1;
+  const canGoNext = !pending && rows.length === size;
 
   async function load(requestedFilters: typeof filters, nextPage: number) {
     const requestId = ++lastRequest.current;
@@ -122,9 +124,11 @@ export function AuditLog({request}: {request: Request}) {
     </div>
     {!pending && !rows.length && !error && <EmptyState title={tr("Ничего не найдено.")} hint={tr("Измените условия поиска или очистите поля.")}/>}
     <div className="btn-row">
-      <button disabled={pending || page <= 1} onClick={() => load(appliedFilters, page - 1)}>{tr("Назад")}</button>
-      <span className="muted" role="status">{tr("Страница {page}").replace("{page}", String(page))}</span>
-      <button disabled={pending || rows.length < size} onClick={() => load(appliedFilters, page + 1)}>{tr("Дальше")}</button>
+      <button aria-disabled={!canGoBack} onClick={() => { if (canGoBack) void load(appliedFilters, page - 1); }}>{tr("Назад")}</button>
+      <span className="muted" role="status">{pending
+        ? tr("Загрузка журнала…")
+        : tr("Страница {page}").replace("{page}", String(page))}</span>
+      <button aria-disabled={!canGoNext} onClick={() => { if (canGoNext) void load(appliedFilters, page + 1); }}>{tr("Дальше")}</button>
     </div>
   </div>;
 }

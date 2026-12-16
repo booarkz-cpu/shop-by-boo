@@ -1052,6 +1052,7 @@ Object.assign(EN, {
   "Измените условия поиска или очистите поля.": "Change the search filters or clear the fields.",
   "Назад": "Back",
   "Страница {page}": "Page {page}",
+  "Загрузка журнала…": "Loading activity log…",
   "Дальше": "Next",
   "Открытые": "Open",
   "Решённые": "Resolved",
