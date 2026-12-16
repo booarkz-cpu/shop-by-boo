@@ -15,6 +15,7 @@ from .db import engine, telegram_registration_key
 from . import brand_copy
 from .bot_banners import send_section
 from .bot_polling import PollingUpdates
+from .telegram_callbacks import claim_callback
 from .models import AppSetting,BotMenuItem,CustomField,Promotion,Advertisement,Plan,Broadcast,User,Subscription,AbuseViolation,NodeAgent
 
 logger = logging.getLogger("remnawave.broadcast")
@@ -597,18 +598,26 @@ async def filter_command(message: Message):
     if not v or not v["enabled"]:
         await message.answer(_tr(lang, "filter_unavailable"))
         return
-    current = next((m["title"] for m in v["modes"] if m["key"] == v["mode"]), _tr(lang, "filter_none"))
-    rows = [[InlineKeyboardButton(text=("✅ " if not v["mode"] else "") + _tr(lang, "filter_none"), callback_data="filter:off")]]
-    rows += [[InlineKeyboardButton(text=("✅ " if v["mode"] == m["key"] else "") + m["title"], callback_data=f"filter:{m['key']}")] for m in v["modes"]]
+    labels = {"off": _tr(lang, "filter_none")}
+    for mode in v["modes"]:
+        key = mode["key"]
+        labels[key] = _tr(lang, f"filter_{key}")
+    selected = v["mode"] or "off"
+    current = labels.get(selected, _tr(lang, "filter_unavailable"))
+    rows = [[InlineKeyboardButton(text=("✅ " if key == selected else "") + label, callback_data=f"filter:{key}")]
+            for key, label in labels.items()]
     await message.answer(_tr(lang, "filter_current", mode=current), reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
 
 
 @router.callback_query(lambda query: bool(query.data and query.data.startswith("filter:")))
 async def filter_choose(query: CallbackQuery):
     from fastapi import HTTPException
-    from .dns_filter import set_filter
+    from .dns_filter import LIVE, MODES, set_filter
     from .subscriptions import is_family_subscription, owned
     mode = query.data.split(":", 1)[1]
+    if mode != "off" and mode not in MODES:
+        await query.answer(_tr(_qlang(query), "filter_unavailable"), show_alert=True)
+        return
     mode = "" if mode == "off" else mode
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
@@ -617,10 +626,18 @@ async def filter_choose(query: CallbackQuery):
         if not sub or await is_family_subscription(db, sub.id):
             await query.answer(_tr(_qlang(query), "filter_family" if sub else "subscription_not_found"), show_alert=True)
             return
+        if not await claim_callback(db, query.id):
+            await query.answer()
+            return
         try:
             await set_filter(db, sub, mode, "bot")
         except HTTPException as exc:
-            await query.answer(str(exc.detail)[:190], show_alert=True)
+            key = "filter_unavailable"
+            if exc.status_code == 502:
+                key = "filter_retry"
+            elif sub.lifecycle_status not in LIVE:
+                key = "filter_inactive"
+            await query.answer(_tr(_qlang(query), key)[:190], show_alert=True)
             return
     await query.answer(_tr(_qlang(query), "filter_on" if mode else "filter_off"))
 
@@ -661,12 +678,12 @@ async def freeze_command(message: Message):
         return
     from .subscription_freeze import status_for
     from .subscriptions import owned
+    lang = _lang(message)
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
         user = await identity_user(db, "telegram", int(message.from_user.id))
         sub = await owned(db, user.id) if user else None
-        s = await status_for(db, user, sub) if user else None
-    lang = _lang(message)
+        s = await status_for(db, user, sub, bot_lang=lang) if user else None
     if not s or not s["enabled"] or not sub:
         await message.answer(_tr(lang, "freeze_unavailable"))
         return
@@ -685,7 +702,7 @@ async def freeze_command(message: Message):
 @router.callback_query(lambda query: bool(query.data and query.data.startswith("freeze:")))
 async def freeze_action(query: CallbackQuery):
     from fastapi import HTTPException
-    from .subscription_freeze import freeze, thaw
+    from .subscription_freeze import FreezeRejected, freeze, thaw
     from .subscriptions import owned
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
@@ -696,17 +713,33 @@ async def freeze_action(query: CallbackQuery):
             await query.answer(_tr(lang, "subscription_not_found"))
             return
         value = query.data.split(":", 1)[1]
+        if value != "thaw" and not re.fullmatch(r"[1-9][0-9]*", value):
+            await query.answer(_tr(lang, "freeze_unavailable"), show_alert=True)
+            return
+        if not await claim_callback(db, query.id):
+            await query.answer()
+            return
         try:
             if value == "thaw":
-                if not await thaw(db, sub, commit=True):
+                if not await thaw(db, sub, actor="bot", commit=True):
+                    # A delivered no-op must not resume a future pause.
+                    await db.commit()
                     await query.answer(_tr(lang, "freeze_not_frozen"))
                     return
                 text = _tr(lang, "freeze_thawed", date=f"{sub.expires_at:%d.%m.%Y}")
             else:
-                result = await freeze(db, user, sub, int(value))
+                if sub.lifecycle_status == "frozen":
+                    # Preserve the existing rejection without allowing a replay after thaw.
+                    await db.commit()
+                    await query.answer(_tr(lang, "freeze_already_frozen"), show_alert=True)
+                    return
+                result = await freeze(db, user, sub, int(value), actor="bot")
                 text = _tr(lang, "freeze_done", date=result["until"][:10])
-        except HTTPException as exc:
-            await query.answer(str(exc.detail)[:190], show_alert=True)
+        except FreezeRejected as exc:
+            await query.answer(exc.bot_text(lang)[:190], show_alert=True)
+            return
+        except HTTPException:
+            await query.answer(_tr(lang, "freeze_unavailable")[:190], show_alert=True)
             return
     await query.answer()
     if query.message:

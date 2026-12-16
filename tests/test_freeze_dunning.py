@@ -77,6 +77,79 @@ async def test_freeze_rules_then_freeze_and_early_thaw(database, panel):  # noqa
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("action", ["7", "thaw"])
+async def test_replayed_freeze_button_preserves_later_cabinet_choice(database, panel, monkeypatch, action):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from app import bot
+    from app.models import UserActivity
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    await _enable(database, year_times=4)
+    await _paid(database)
+    monkeypatch.setattr(bot, "engine", database.bind)
+    if action == "thaw":
+        await fz.freeze_mine(fz.FreezeIn(days=7), SimpleNamespace(), database)
+
+    query = SimpleNamespace(id="first", data="freeze:" + action, answer=AsyncMock(),
+                            message=SimpleNamespace(answer=AsyncMock()), from_user=SimpleNamespace(id=user.telegram_id))
+    await bot.freeze_action(query)
+    query.message.answer.assert_awaited_once()
+    expected = "subscription.thawed" if action == "thaw" else "subscription.frozen"
+    events = select(UserActivity.action).filter_by(surface="bot")
+    assert (await database.scalars(events)).all() == [expected]
+
+    # Another real click while already in the requested state is also final.
+    query.id = "already-in-state"
+    await bot.freeze_action(query)
+    assert query.answer.await_args.args
+    if action == "thaw":
+        await fz.freeze_mine(fz.FreezeIn(days=5), SimpleNamespace(), database)
+    else:
+        await fz.thaw_mine(fz.ThawIn(), SimpleNamespace(), database)
+
+    sub = await database.get(Subscription, 1)
+    before = sub.lifecycle_status, sub.expires_at, await fz.usage(database, 1)
+    calls = panel.calls.copy()
+    await database.commit()
+    for query.id in ("first", "already-in-state"):
+        await bot.freeze_action(query)
+        query.answer.assert_awaited_with()
+    await database.refresh(sub)
+    assert (sub.lifecycle_status, sub.expires_at, await fz.usage(database, 1)) == before
+    assert panel.calls == calls
+    query.message.answer.assert_awaited_once()
+    assert query.answer.await_count == 4
+    assert (await database.scalars(events)).all() == [expected]
+
+    await database.commit()
+    query.id = "another-click"
+    await bot.freeze_action(query)
+    await database.refresh(sub)
+    assert sub.lifecycle_status == ("active" if action == "thaw" else "frozen")
+    assert query.message.answer.await_count == 2
+    assert (await database.scalars(events)).all() == [expected, expected]
+
+
+@pytest.mark.asyncio
+async def test_bad_freeze_button_does_not_change_the_subscription(database, panel, monkeypatch):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from app import bot
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    await _enable(database)
+    await _paid(database)
+    monkeypatch.setattr(bot, "engine", database.bind)
+    query = SimpleNamespace(id="malformed", data="freeze:invalid", answer=AsyncMock(), from_user=SimpleNamespace(id=user.telegram_id))
+    await bot.freeze_action(query)
+    assert query.answer.await_args.kwargs["show_alert"]
+    assert not panel.calls
+
+
+@pytest.mark.asyncio
 async def test_yearly_limits_and_planned_thaw(database, panel):  # noqa: F811
     db = database
     await _enable(db, year_times=1)
@@ -97,6 +170,160 @@ async def test_yearly_limits_and_planned_thaw(database, panel):  # noqa: F811
     assert "не больше 1 раз" in await fz.check(db, user, sub, 5)
     status = await fz.my_freeze(SimpleNamespace(), None, db)
     assert status["enabled"] and status["times_left"] == 0 and status["frozen"] is None
+
+
+def _pause(sub, now, *, due=True):
+    return SubscriptionFreeze(subscription_id=sub.id, user_id=sub.user_id, days=3, expires_before=sub.expires_at,
+                              started_at=now - timedelta(days=4 if due else 1),
+                              until=now + timedelta(days=-1 if due else 2))
+
+
+@pytest.mark.asyncio
+async def test_planned_thaw_retries_only_the_failed_subscription(database, panel, monkeypatch):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from app.models import UserActivity
+
+    now = datetime.utcnow()
+    for uid in (1, 2):
+        user = await database.get(User, uid)
+        user.telegram_id = 100 + uid
+        sub = await database.get(Subscription, uid)
+        if sub is None:
+            sub = Subscription(id=uid, user_id=uid, plan_id=1, remnawave_uuid=f"remote-{uid}", expires_at=now + timedelta(days=7))
+            database.add(sub)
+        sub.lifecycle_status = "frozen"
+        database.add(_pause(sub, now))
+    await database.commit()
+
+    notify = AsyncMock()
+    enable = panel.enable_user
+    failed = []
+
+    async def fail_once(remote):
+        if not failed:
+            failed.append(remote)
+            raise TimeoutError("panel timeout")
+        await enable(remote)
+
+    monkeypatch.setattr(panel, "enable_user", fail_once)
+    first = await fz.thaw_due(database, panel, notify)
+    assert len(first) == 1
+    pending = 3 - first[0]
+    assert failed == [f"remote-{pending}"]
+    assert (await database.get(Subscription, pending)).lifecycle_status == "frozen"
+    assert (await database.get(Subscription, first[0])).lifecycle_status == "active"
+    assert notify.await_count == 1 and notify.await_args.args[0] == 100 + first[0]
+    assert await fz.thaw_due(database, panel, notify) == [pending]
+    assert await fz.thaw_due(database, panel, notify) == []
+    assert [call.args[0] for call in notify.await_args_list] == [100 + first[0], 100 + pending]
+    assert sorted(await database.scalars(select(UserActivity.user_id).filter_by(action="subscription.thawed"))) == [1, 2]
+
+
+@pytest.mark.asyncio
+async def test_planned_thaw_never_ends_a_newer_pause(database, panel):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    sub = await database.get(Subscription, 1)
+    sub.lifecycle_status = "frozen"
+    before = sub.expires_at
+    now = datetime.utcnow()
+    old = _pause(sub, now)
+    current = _pause(sub, now, due=False)
+    database.add_all([old, current])
+    await database.commit()
+    notify = AsyncMock()
+    assert await fz.thaw_due(database, panel, notify) == []
+    await database.refresh(sub)
+    assert sub.lifecycle_status == "frozen" and sub.expires_at == before
+    assert old.ended_at is not None and current.ended_at is None
+    assert not panel.calls
+    notify.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_planned_thaw_skips_subscription_locked_by_cabinet(database, panel):  # noqa: F811
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    if database.bind.dialect.name != "postgresql":
+        pytest.skip("Concurrent subscription locks require PostgreSQL")
+    sub = await database.get(Subscription, 1)
+    sub.lifecycle_status = "frozen"
+    database.add(_pause(sub, datetime.utcnow()))
+    await database.commit()
+    await database.get(Subscription, 1, with_for_update=True)
+    async with AsyncSession(database.bind, expire_on_commit=False) as worker:
+        notify = AsyncMock()
+        assert await asyncio.wait_for(fz.thaw_due(worker, panel, notify), timeout=5) == []
+        assert not panel.calls
+        await database.commit()
+        assert await fz.thaw_due(worker, panel, notify) == [1]
+        assert panel.calls[-1] == ("enable", "remote-1")
+
+
+@pytest.mark.asyncio
+async def test_planned_thaw_closes_orphans_and_ignores_already_resumed_subscription(database, panel):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    sub = await database.get(Subscription, 1)
+    now = datetime.utcnow()
+    closed = _pause(sub, now)
+    orphan = _pause(sub, now)
+    orphan.subscription_id = 9999
+    database.add_all([closed, orphan])
+    await database.commit()
+    notify = AsyncMock()
+    assert await fz.thaw_due(database, panel, notify) == []
+    assert closed.ended_at is not None and orphan.ended_at is not None
+    assert not panel.calls
+    notify.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_admin_thaw_rechecks_cached_state_after_customer_resumes(database, panel):  # noqa: F811
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    sub = await database.get(Subscription, 1)
+    sub.lifecycle_status = "frozen"
+    database.add(_pause(sub, datetime.utcnow(), due=False))
+    await database.commit()
+    async with AsyncSession(database.bind, expire_on_commit=False) as customer:
+        await fz.thaw_mine(fz.ThawIn(), SimpleNamespace(), customer)
+    assert sub.lifecycle_status == "frozen"  # cached before the customer resumed
+    with pytest.raises(HTTPException) as error:
+        await fz.admin_thaw(1, database, ADMIN)
+    assert error.value.status_code == 404
+    assert panel.calls.count(("enable", "remote-1")) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("language", "expected"), [
+    ("ru", "Заморозка закончилась"),
+    ("en", "Your pause has ended"),
+    ("uk", "Заморожування завершено"),
+])
+async def test_planned_thaw_notice_uses_shop_language_without_a_telegram_update(database, panel, monkeypatch, language, expected):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "default_language", language)
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    sub = await database.get(Subscription, 1)
+    sub.lifecycle_status = "frozen"
+    database.add(_pause(sub, datetime.utcnow()))
+    await database.commit()
+    notify = AsyncMock(side_effect=TimeoutError("delivery error"))
+    assert await fz.thaw_due(database, panel, notify) == [1]
+    chat, text = notify.await_args.args
+    assert chat == 5550001 and text.startswith(expected) and f"{sub.expires_at:%d.%m.%Y}" in text
+    assert await fz.thaw_due(database, panel, notify) == []
+    notify.assert_awaited_once()
+    assert panel.calls.count(("enable", "remote-1")) == 1
 
 
 @pytest.mark.asyncio

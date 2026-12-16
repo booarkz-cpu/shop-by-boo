@@ -1768,8 +1768,8 @@
 ### REQ-SHOP-0020 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.2. Подписки и entitlement (строка 2208). Продукт: Магазин.
-- Доказательство: `services/backend/app/grace_access.py`; `services/backend/app/subscription_freeze.py`; `tests/test_behaviour_refund_revoke.py`; `tests/test_behaviour_webhooks_refunded.py`; `tests/test_reconciliation.py`.
-- Примечание: Ожидание оплаты, активная, льготный период, истёкшая, замороженная и возвращённая подписки обрабатываются. Состояния past_due, chargeback и migration отдельно не выделены.
+- Доказательство: `services/backend/app/grace_access.py`; `services/backend/app/subscription_freeze.py`; `tests/test_behaviour_refund_revoke.py`; `tests/test_behaviour_webhooks_refunded.py`; `tests/test_reconciliation.py`; `tests/test_freeze_dunning.py::test_planned_thaw_retries_only_the_failed_subscription`; `tests/test_freeze_dunning.py::test_planned_thaw_never_ends_a_newer_pause`; `tests/test_freeze_dunning.py::test_planned_thaw_skips_subscription_locked_by_cabinet`; `tests/test_freeze_dunning.py::test_admin_thaw_rechecks_cached_state_after_customer_resumes`; `apps/user-cabinet/src/workspace.tsx`; `apps/user-cabinet/src/workspace.test.tsx`.
+- Примечание: Ожидание оплаты, активная, льготный период, истёкшая, замороженная и возвращённая подписки обрабатываются. На SQLite и PostgreSQL проверены возобновление после ошибки панели и защита новой паузы от старой записи. На PostgreSQL фоновая задача пропускает подписку, которую меняет кабинет. Кабинет запрашивает паузу и DNS-фильтр по ID открытой подписки. Если ответ относится к другой подписке, кнопки скрыты. Состояния past_due, chargeback и migration отдельно не выделены.
 
 > - Обработать pending, active, grace period, past_due, expired, canceled, suspended, refunded, chargeback и migration states.
 
@@ -1815,8 +1815,8 @@
 ### REQ-SHOP-0026 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2217). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `services/backend/app/status_page.py`; `tests/test_status_and_regional_pricing.py`; `services/backend/app/telegram_callbacks.py`; `tests/test_status_and_regional_pricing.py::test_old_status_callback_cannot_undo_a_cabinet_change`; `services/backend/app/feedback.py`; `tests/test_feedback_digest_cohorts.py`; `services/backend/alembic/versions/0097_feedback_callback_receipts.py`.
-- Примечание: На SQLite и PostgreSQL проверены повторная подписка на оповещения одновременно из бота и кабинета, а также одновременная и последовательная доставка неизменённой оценки поддержки или NPS. Оценка записывается один раз, повторы получают подтверждение без второго сообщения и оповещения. Пользователь может изменить балл или комментарий. Повтор уже обработанного Telegram callback после изменения оценки сохраняет новый балл и не повторяет оповещение. Новое нажатие с той же оценкой остаётся доступным. После смены настройки в кабинете повтор уже обработанного нажатия в Telegram не меняет выбор. Проверены оба направления, новое нажатие и повтор после отката транзакции. Остальные команды и первое поступление разных callback вне порядка требуют отдельной проверки.
+- Доказательство: `services/backend/app/bot.py`; `tests/test_bot_api_rules.py`; `services/backend/app/status_page.py`; `tests/test_status_and_regional_pricing.py`; `services/backend/app/telegram_callbacks.py`; `tests/test_status_and_regional_pricing.py::test_old_status_callback_cannot_undo_a_cabinet_change`; `services/backend/app/feedback.py`; `tests/test_feedback_digest_cohorts.py`; `services/backend/alembic/versions/0097_feedback_callback_receipts.py`; `tests/test_freeze_dunning.py::test_replayed_freeze_button_preserves_later_cabinet_choice`; `tests/test_filter_geo_ripe.py::test_replayed_filter_button_preserves_later_cabinet_choice`; `tests/test_filter_geo_ripe.py::test_filter_callback_can_retry_panel_error`.
+- Примечание: На SQLite и PostgreSQL проверены оценки поддержки и NPS, оповещения о сбоях, заморозка и возобновление подписки, смена и отключение DNS-фильтра. Повтор обработанного нажатия после изменения в кабинете не отменяет новый выбор. Повтор не меняет срок и лимит заморозок, не дублирует запись в журнале или обращение к панели. Новое нажатие с другим ID доступно. При откате транзакции возможна повторная обработка. Одновременная доставка после ошибки панели проверена на PostgreSQL. Остальные команды и первое поступление разных нажатий вне порядка требуют отдельной проверки.
 
 > - Поддерживать идемпотентную обработку команд и callback queries.
 
@@ -1853,8 +1853,8 @@
 ### REQ-SHOP-0031 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2222). Продукт: Магазин.
-- Доказательство: `services/backend/app/bot_texts.py`; `apps/user-cabinet/src/i18n.tsx`; `tests/test_bot_texts.py`; `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `apps/user-cabinet/src/subscription-commerce.test.tsx`; `apps/user-cabinet/src/subscription-profiles.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`.
-- Примечание: На RU, EN и UK проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки кошелька. Дополнительно проверены фильтр подписки, ручное копирование при отказе буфера и сообщение о требованиях WebAuthn. Копирование и вход проверены с эмуляцией отказа в браузере. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram.
+- Доказательство: `services/backend/app/bot_texts.py`; `apps/user-cabinet/src/i18n.tsx`; `tests/test_bot_texts.py`; `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `apps/user-cabinet/src/subscription-commerce.test.tsx`; `apps/user-cabinet/src/subscription-profiles.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `tests/test_bot_texts.py::test_filter_menu_uses_customer_language`; `tests/test_bot_texts.py::test_filter_rejects_empty_action_without_disabling_kids_mode`; `tests/test_bot_texts.py::test_freeze_command_and_buttons_explain_limits_in_the_customers_language`; `docs/ru/new/TELEGRAM_GUIDE.md`; `tests/test_freeze_dunning.py::test_planned_thaw_notice_uses_shop_language_without_a_telegram_update`.
+- Примечание: На RU, EN и UK проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки кошелька. Дополнительно проверены фильтр подписки, ручное копирование при отказе буфера и сообщение о требованиях WebAuthn. Копирование и вход проверены с эмуляцией отказа в браузере. В Telegram проверены названия режимов DNS-фильтра, выбранный режим и кнопки /filter на трёх языках. Проверены ошибки при пустом действии, неактивной подписке и тайм-ауте панели. На трёх языках проверены отказ для неоплаченной подписки и допустимый диапазон дней в /freeze. Язык уведомления о плановом возобновлении берётся из настроек магазина. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram.
 
 > - Все тексты и кнопки локализовать RU/EN/UK.
 
@@ -4096,8 +4096,8 @@
 ### REQ-UI-0007 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2368). Продукт: Все три.
-- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `apps/lucy-admin/web/e2e/masque.spec.ts`; `docs/ACCESSIBILITY_AUDIT.md`; `apps/lucy-admin/web/e2e/remna-design.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/ui-accessibility.test.tsx`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`.
-- Примечание: A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion.
+- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `apps/lucy-admin/web/e2e/masque.spec.ts`; `docs/ACCESSIBILITY_AUDIT.md`; `apps/lucy-admin/web/e2e/remna-design.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/ui-accessibility.test.tsx`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`; `apps/user-cabinet/src/support-conversation.test.tsx`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`.
+- Примечание: При отправке ответа в поддержку кнопка сохраняет фокус. После ошибки Enter повторяет отправку, а после успешного ответа фокус переходит к подтверждению, если пользователь остался на кнопке. A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion.
 
 > - Проверять keyboard navigation, focus management, labels, contrast, touch target sizes, screen readers, semantic headings и reduced motion.
 
@@ -4112,8 +4112,8 @@
 ### REQ-UI-0009 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2370). Продукт: Все три.
-- Доказательство: `apps/lucy-admin/web/e2e/masque.spec.ts`; `apps/lucy-admin/web/e2e/plans-editor.spec.ts`; `tests/test_error_format.py`.
-- Примечание: Серверная проверка и единый формат ошибок есть везде; в новых формах есть проверка в браузере, состояние отправки и сообщение у поля. По каждой форме проекта проверка не проводилась.
+- Доказательство: `apps/lucy-admin/web/e2e/masque.spec.ts`; `apps/lucy-admin/web/e2e/plans-editor.spec.ts`; `tests/test_error_format.py`; `apps/user-cabinet/src/support-attachments.test.tsx`; `apps/user-cabinet/src/support-conversation.test.tsx`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`.
+- Примечание: В переписке повтор после потери подтверждения сохраняет черновик и ключ запроса. Для того же файла в следующем сообщении создаётся новое вложение. Серверная проверка и единый формат ошибок есть везде; в новых формах есть проверка в браузере, состояние отправки и сообщение у поля. По каждой форме проекта проверка не проводилась.
 
 > - Для каждой формы проверять client-side и server-side validation, field-level errors, submit loading, duplicate submit и сохранение данных при ошибке.
 
@@ -4765,8 +4765,8 @@
 
 - Источник: Часть I → Screenshot Coverage → Coverage → Lucy Admin Web (строка 811). Продукт: Все три.
 - Платформы: Lucy Admin Web.
-- Доказательство: `docs/screenshots/README.md`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`; `scripts/audit/check_screenshots.py`.
-- Примечание: Для обращений проверены доступное имя кнопки удаления, ограничение числа файлов, повтор загрузки после HTTP 503 и сохранение черновика. Для настроек есть снимки выбора языка и подсказки входа. Для остальных разделов нужны проверки действий и состояний на целевом выпуске.
+- Доказательство: `docs/screenshots/README.md`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`; `scripts/audit/check_screenshots.py`; `apps/user-cabinet/src/support-attachments.test.tsx`.
+- Примечание: Для Lucy Admin добавлена проверка восстановления файла после потери ответа и повторного выбора файла для следующего сообщения. Для обращений проверены доступное имя кнопки удаления, ограничение числа файлов, повтор загрузки после HTTP 503 и сохранение черновика. Для настроек есть снимки выбора языка и подсказки входа. Для остальных разделов нужны проверки действий и состояний на целевом выпуске.
 
 > Dashboard; Users; Roles; Tariffs; Subscriptions; Payments; Payment Providers; Remnawave; VPN Nodes; Node Provisioning; MASQUE; Monitoring; Docker; Installer; Backup; Security; Logs; Automation; GitHub; Documentation и все дополнительные модули.
 

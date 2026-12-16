@@ -65,6 +65,78 @@ async def test_customer_switches_filter_and_reconcile_restores_it(database, monk
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("action", ["kids", "off"])
+async def test_replayed_filter_button_preserves_later_cabinet_choice(database, monkeypatch, action):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from app import bot
+    from app.models import User
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    sub = await database.get(Subscription, 1)
+    sub.remnawave_profile_id_snapshot = "plan-a"
+    panel = Panel(["plan-a"])
+    monkeypatch.setattr(df, "_panel", lambda: panel)
+    monkeypatch.setattr(bot, "engine", database.bind)
+    await df.admin_filter_config(df.FilterConfigIn(enabled=True, squads={"*": {"kids": "x-kids", "ads": "x-ads"}}), database, ADMIN)
+    if action == "off":
+        await df.put_my_filter(df.FilterIn(mode="kids"), SimpleNamespace(), database)
+    query = SimpleNamespace(id="first", data="filter:" + action, answer=AsyncMock(), from_user=SimpleNamespace(id=user.telegram_id))
+    await bot.filter_choose(query)
+    selected = ["plan-a"] if action == "off" else ["x-kids"]
+    assert panel.squads == selected
+    await df.put_my_filter(df.FilterIn(mode="ads"), SimpleNamespace(), database)
+    patches = panel.patches.copy()
+
+    await bot.filter_choose(query)
+    await database.refresh(sub)
+    assert sub.dns_filter == "ads" and panel.squads == ["x-ads"]
+    assert panel.patches == patches
+    query.answer.assert_awaited_with()
+
+    await database.commit()
+    query.id = "another-click"
+    await bot.filter_choose(query)
+    assert panel.squads == selected
+    assert query.answer.await_count == 3
+
+
+@pytest.mark.asyncio
+async def test_filter_callback_can_retry_panel_error(database, monkeypatch):  # noqa: F811
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    from sqlalchemy import select
+
+    from app import bot
+    from app.models import User, UserActivity
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    await df.admin_filter_config(df.FilterConfigIn(enabled=True, squads={"*": {"kids": "x-kids"}}), database, ADMIN)
+    panel = Panel()
+    monkeypatch.setattr(df, "_panel", lambda: panel)
+    monkeypatch.setattr(bot, "engine", database.bind)
+    query = SimpleNamespace(id="retry", data="filter:kids", answer=AsyncMock(),
+                            from_user=SimpleNamespace(id=user.telegram_id, language_code="en-US"))
+    with monkeypatch.context() as patch:
+        patch.setattr(panel, "patch_user", AsyncMock(side_effect=TimeoutError()))
+        await bot.filter_choose(query)
+    query.answer.assert_awaited_once_with("The panel did not respond. Please try again.", show_alert=True)
+
+    if database.bind.dialect.name == "postgresql":
+        await asyncio.gather(bot.filter_choose(query), bot.filter_choose(query))
+    else:
+        await bot.filter_choose(query)
+        await bot.filter_choose(query)
+    assert query.answer.await_count == 3
+    assert panel.patches == [{"activeInternalSquads": ["x-kids"]}]
+    actions = await database.scalars(select(UserActivity.action).filter_by(surface="bot"))
+    assert actions.all() == ["subscription.dns_filter"]
+
+
+@pytest.mark.asyncio
 async def test_panel_error_keeps_the_old_choice(database, monkeypatch):  # noqa: F811
     db = database
     await df.admin_filter_config(df.FilterConfigIn(enabled=True, squads={"*": {"ads": "x-ads"}}), db, ADMIN)

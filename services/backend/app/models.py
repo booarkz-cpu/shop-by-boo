@@ -2178,7 +2178,7 @@ class FeedbackRating(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True, nullable=False)
 
 class FeedbackCallbackReceipt(Base):
-    """A Telegram callback claimed with its rating or notification preference change."""
+    """A Telegram callback claimed in the same transaction as the user action."""
     __tablename__ = "feedback_callback_receipts"
 
     callback_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
