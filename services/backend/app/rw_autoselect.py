@@ -339,7 +339,8 @@ async def apply_pool(db: AsyncSession, payload: PoolIn, actor: str) -> dict:
         **endpoint, "uuid": tile_uuid, "remark": payload.name, "isHidden": False, "isDisabled": False, "xrayJsonTemplateUuid": template_uuid,
         "serverDescription": "Автовыбор узла", "excludeFromSubscriptionTypes": [] if payload.hide_nodes else NON_JSON_TYPES})
 
-    ours = [u for u in config.get("hidden_by_us") or [] if u in by_uuid]
+    # A panel edit can make a host visible again. Reapply hiding only if it is still requested.
+    ours = [u for u in config.get("hidden_by_us") or [] if u in by_uuid and by_uuid[u].get("isHidden") is not False]
     want = [u for u in payload.hosts if not by_uuid[u].get("isHidden") or u in ours] if payload.hide_nodes else []
     done: list[str] = list(ours)
     completed = False

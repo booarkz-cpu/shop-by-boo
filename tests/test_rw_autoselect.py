@@ -457,3 +457,68 @@ async def test_unusable_inbound_is_rejected_before_writing_a_template(env):
     assert error.value.status_code == 409
     assert all(method == "GET" for method, _, _ in panel.calls)
     assert not stored
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("algorithm", auto.ALGORITHMS)
+async def test_refresh_repairs_visibility_drift_without_claiming_manually_hidden_hosts(env, algorithm):
+    panel, stored, db = env
+    panel.hosts[NL]["isHidden"] = True
+    await auto.put_pool(pool(hide_nodes=True, algorithm=algorithm), db, ADMIN)
+    panel.hosts[DE]["isHidden"] = False  # changed outside the shop
+    panel.calls.clear()
+
+    view = await auto.refresh_pool(db, ADMIN)
+
+    assert panel.listed() == ["⚡ Автовыбор"]
+    assert view["stats"]["in_subscription"] == 0
+    assert set(stored["hidden_by_us"]) == {DE, CZ}
+    assert len(stored["hidden_by_us"]) == 2
+    assert [body for method, path, body in panel.calls
+            if (method, path) == ("PATCH", "/api/hosts") and body["uuid"] != stored["tile_uuid"]] == [
+        {"uuid": DE, "isHidden": True}
+    ]
+    await auto.delete_pool(db, ADMIN)
+    assert panel.listed() == ["Германия №1", "Чехия №1"]
+    assert panel.hosts[NL]["isHidden"] is True
+
+
+@pytest.mark.asyncio
+async def test_failed_visibility_repair_can_be_retried_without_duplication(env):
+    panel, stored, db = env
+    await auto.put_pool(pool(hide_nodes=True), db, ADMIN)
+    panel.hosts[CZ]["isHidden"] = False
+    panel.fail_on = lambda method, path, body: method == "PATCH" and path == "/api/hosts" and body["uuid"] == CZ
+    with pytest.raises(HTTPException) as error:
+        await auto.refresh_pool(db, ADMIN)
+    assert error.value.status_code == 502
+    assert db.rows[-1].action == "rw.autoselect.partial"
+    assert panel.hosts[CZ]["isHidden"] is False
+    panel.fail_on = None
+    await auto.refresh_pool(db, ADMIN)
+    assert panel.listed() == ["⚡ Автовыбор"]
+    assert sorted(stored["hidden_by_us"]) == [DE, CZ, NL]
+    assert db.rows[-1].action == "rw.autoselect.applied"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("algorithm", auto.ALGORITHMS)
+async def test_hidden_tile_uses_pool_order_on_ties_and_ignores_offline_counters(env, algorithm):
+    panel, stored, db = env
+    # The panel controls the plain endpoint, not the Xray client's latency measurements.
+    panel.nodes[0]["usersOnline"] = panel.nodes[2]["usersOnline"] = 4
+    members = [NL, DE]
+    view = await auto.put_pool(pool(hosts=members, algorithm=algorithm, hide_nodes=True), db, ADMIN)
+    assert view["tile_host"] == NL
+    panel.nodes.reverse()
+    panel.hosts = dict(reversed(panel.hosts.items()))
+    assert (await auto.refresh_pool(db, ADMIN))["tile_host"] == NL
+
+    offline = next(node for node in panel.nodes if node["uuid"] == uid(13))
+    offline["isConnected"] = False  # usersOnline still contains the previous sample
+    refreshed = await auto.refresh_pool(db, ADMIN)
+    assert refreshed["tile_host"] == DE
+    assert next(host for host in refreshed["hosts"] if host["uuid"] == NL)["users_online"] == 0
+    assert stored["hosts"] == members
+    assert panel.pool_template()["remnawave"]["injectHosts"][0]["selector"]["values"] == members
+    assert panel.pool_template()["routing"]["balancers"][0]["strategy"]["type"] == algorithm
