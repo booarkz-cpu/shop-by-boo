@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2941**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2942**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -336,6 +336,7 @@
 | [apps/user-cabinet/src/app-config.tsx](../apps/user-cabinet/src/app-config.tsx) | Приложения |
 | [apps/user-cabinet/src/app-login.test.tsx](../apps/user-cabinet/src/app-login.test.tsx) | Приложения |
 | [apps/user-cabinet/src/app-login.tsx](../apps/user-cabinet/src/app-login.tsx) | Приложения |
+| [apps/user-cabinet/src/app/error.test.tsx](../apps/user-cabinet/src/app/error.test.tsx) | Приложения |
 | [apps/user-cabinet/src/app/error.tsx](../apps/user-cabinet/src/app/error.tsx) | Приложения |
 | [apps/user-cabinet/src/app/layout.tsx](../apps/user-cabinet/src/app/layout.tsx) | Приложения |
 | [apps/user-cabinet/src/app/page.tsx](../apps/user-cabinet/src/app/page.tsx) | Приложения |
