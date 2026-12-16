@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-16T02:38:04.247Z",
+  "updatedAt": "2026-12-16T03:30:43.604Z",
   "active": null,
   "deferred": [
     {
@@ -95,32 +95,6 @@
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     },
     {
-      "number": 574,
-      "ref": "dependabot/gradle/apps/lucy-admin/android/android-admin-minor-d7b9b8311a",
-      "sha": "b39b2c722076875f233eb2f547d75140080020e6",
-      "title": "build(deps): bump the android-admin-minor group in /apps/lucy-admin/android with 5 updates",
-      "ecosystem": "gradle",
-      "security": false,
-      "createdAt": "2026-12-07T03:33:57Z",
-      "status": "manual-transfer",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 575,
-      "ref": "dependabot/gradle/apps/vpn-client/android/android-client-minor-abee22dd5c",
-      "sha": "1af171f1b2e754c5aca3857c9e572c6626617896",
-      "title": "build(deps): bump the android-client-minor group in /apps/vpn-client/android with 4 updates",
-      "ecosystem": "gradle",
-      "security": false,
-      "createdAt": "2026-12-07T03:34:46Z",
-      "status": "manual-transfer",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
       "number": 665,
       "ref": "dependabot/docker_compose/redis-8.12-alpine",
       "sha": "c212ff45749f0bc394e694497ff29920f5c949b2",
@@ -154,19 +128,6 @@
       "ecosystem": "npm_and_yarn",
       "security": false,
       "createdAt": "2026-12-14T03:26:28Z",
-      "status": "manual-transfer",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 669,
-      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-073a23a522",
-      "sha": "2dcffe4d0e656b9e0c4c6899a96aa3e9911c1914",
-      "title": "Bump the android-user-minor group in /apps/vpn-shop/android with 2 updates",
-      "ecosystem": "gradle",
-      "security": false,
-      "createdAt": "2026-12-14T03:26:45Z",
       "status": "manual-transfer",
       "attempts": 0,
       "conflicts": 0,
@@ -1241,6 +1202,45 @@
       "sha": "f7a2039a714f68b4300d990255fe479038cf1cb9",
       "reason": "magic-filter 2.0.0 conflicts with the tested aiogram 3.34.0 constraint >=1.0.12,<1.1",
       "evidence": "https://github.com/booarkz-cpu/shop-by-boo/pull/672#issuecomment-7750917560"
+    },
+    {
+      "at": "2026-12-16T01:34:40Z",
+      "action": "superseded",
+      "number": 574,
+      "sha": "b39b2c722076875f233eb2f547d75140080020e6",
+      "replacement": {
+        "number": 674,
+        "headSha": "08224452276c79cdf1c589fd148565f201615fc7",
+        "base": "main",
+        "mergeCommitSha": "46db2ca0db5135151d60532cd90b7e388f78be3c"
+      },
+      "reason": "PR #674 accepted the same Kotlin and Compose updates and the same AndroidX Biometric update, with the newer verified Gradle 9.9.4 pin in place of 9.9.3."
+    },
+    {
+      "at": "2026-12-16T01:34:40Z",
+      "action": "superseded",
+      "number": 575,
+      "sha": "1af171f1b2e754c5aca3857c9e572c6626617896",
+      "replacement": {
+        "number": 673,
+        "headSha": "d14268bdc4423648953f830cb170a3ea405cfe7f",
+        "base": "main",
+        "mergeCommitSha": "c3abd67c8246dfac9a91f441d2b3f00e9a99dcbd"
+      },
+      "reason": "PR #673 accepted the same Kotlin and Compose updates, with the newer verified Gradle 9.9.4 pin in place of 9.9.3."
+    },
+    {
+      "at": "2026-12-16T02:31:57Z",
+      "action": "superseded",
+      "number": 669,
+      "sha": "2dcffe4d0e656b9e0c4c6899a96aa3e9911c1914",
+      "replacement": {
+        "number": 683,
+        "headSha": "04bbd3a045fc4d4554f74d3a91c2929011d772a4",
+        "base": "main",
+        "mergeCommitSha": "e3563e2f320ab838f05aa460e91ece4dc514befb"
+      },
+      "reason": "Both VPN Shop Android dependency files from #669 were accepted byte for byte in #683 (Gradle 9.9.4 and Firebase Messaging 26.0.3)."
     }
   ]
 }
