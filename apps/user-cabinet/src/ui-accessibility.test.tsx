@@ -26,6 +26,29 @@ it('translates tooltip titles and preserves their source across language switche
   expect(account.getAttribute("title")).to.equal("Выйти");
 });
 
+it('localizes known and unknown subscription meter labels when the language changes', () => {
+  localStorage.setItem("rw_lang", "ru");
+  render(<LangProvider><DomLocalizer><LocalizedTitle/>
+    <Meter label="Оставшийся срок" value={0.5}/>
+    <Meter label="Оставшийся срок" value={null}/>
+    <Meter label="Использованный трафик" value={0.25}/>
+    <Meter label="Использованный трафик" value={null}/>
+  </DomLocalizer></LangProvider>);
+  for (const [language, period, unknownPeriod, traffic, unknownTraffic] of [
+    ["Русский", "Оставшийся срок", "Оставшийся срок: нет данных", "Использованный трафик", "Использованный трафик: нет данных"],
+    ["English", "Time remaining", "Time remaining: no data", "Traffic used", "Traffic used: no data"],
+    ["Українська", "Залишок терміну", "Залишок терміну: немає даних", "Використаний трафік", "Використаний трафік: немає даних"],
+    ["Русский", "Оставшийся срок", "Оставшийся срок: нет данных", "Использованный трафик", "Использованный трафик: нет данных"],
+  ]) {
+    fireEvent.click(screen.getByRole("button", {name: language}));
+    expect(screen.getByRole("meter", {name: period}).getAttribute("aria-valuenow")).to.equal("50");
+    expect(screen.getByRole("meter", {name: traffic}).getAttribute("aria-valuenow")).to.equal("25");
+    for (const name of [unknownPeriod, unknownTraffic]) {
+      expect(screen.getByRole("img", {name}).hasAttribute("aria-valuenow")).to.equal(false);
+    }
+  }
+});
+
 it('announces missing data without claiming a numerical measurement', () => {
   const view = render(<Meter label="Использованный трафик" value={null}/>);
   expect(screen.queryByRole('meter')).to.be.null;
