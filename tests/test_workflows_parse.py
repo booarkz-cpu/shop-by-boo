@@ -343,3 +343,49 @@ def test_android_engine_builds_and_sbom_share_one_pinned_go_toolchain():
             sbom_steps = workflow["jobs"]["release-sbom"]["steps"]
             versions.update(s["with"]["go-version"] for s in sbom_steps if s.get("uses", "").startswith("actions/setup-go@"))
     assert len(versions) == 1 and re.fullmatch(r"\d+\.\d+\.\d+", versions.pop())
+
+
+@pytest.mark.parametrize(("scenario", "expected_calls", "expected_code"), [
+    ("ok", 1, 0), ("archive", 2, 0), ("timeout", 3, 7), ("license", 1, 7), ("incomplete", 3, 1),
+])
+def test_android_ui_prepares_only_the_selected_image(tmp_path, monkeypatch, scenario, expected_calls, expected_code):
+    import os
+    import subprocess
+
+    workflow = next(path for path in WORKFLOWS if path.name == "ci.yml")
+    steps = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["jobs"]["android-ui"]["steps"]
+    prepare, = [s for s in steps if s.get("name") == "Prepare Android emulator image"]
+    runner, = [s for s in steps if s.get("uses", "").startswith("reactivecircus/android-emulator-runner@")]
+    assert steps.index(prepare) < steps.index(runner)
+    assert not prepare.get("continue-on-error") and not runner.get("continue-on-error")
+    options = runner["with"]
+    image = f"system-images;android-{options['api-level']};{options['target']};{options['arch']}"
+    monkeypatch.setenv("ANDROID_HOME", str(tmp_path))
+    monkeypatch.setenv("SCENARIO", scenario)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    sdk = tmp_path / "sdkmanager"
+    sdk.write_text(r"""#!/bin/bash
+set -eu
+[[ "$1" == --install && "$3" == --channel=0 && $# == 3 ]]
+echo "$2" >> calls
+case "$SCENARIO" in
+  license) echo "License not accepted" >&2; exit 7 ;;
+  timeout) echo "java.net.SocketTimeoutException: Read timed out" >&2; exit 7 ;;
+  archive) if [[ $(wc -l < calls) == 1 ]]; then echo "Error on ZipFile unknown archive" >&2; exit 7; fi ;;
+  incomplete) exit 0 ;;
+esac
+dir="$ANDROID_HOME/${2//;/\/}"
+mkdir -p "$dir"
+echo metadata > "$dir/package.xml"
+echo contents > "$dir/system.img"
+""")
+    sdk.chmod(0o755)
+    sleep = tmp_path / "sleep"
+    sleep.write_text('#!/bin/sh\necho "$1" >> delays\n')
+    sleep.chmod(0o755)
+    result = subprocess.run(["bash", "-eo", "pipefail", "-c", prepare["run"]], cwd=tmp_path,
+                            text=True, capture_output=True, timeout=5)
+    assert result.returncode == expected_code, result.stderr
+    assert (tmp_path / "calls").read_text().splitlines() == [image] * expected_calls
+    delays = tmp_path / "delays"
+    assert (delays.read_text().splitlines() if delays.exists() else []) == ["2", "4"][:expected_calls - 1]

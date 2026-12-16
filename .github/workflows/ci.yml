@@ -1033,6 +1033,28 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: "platform-tools platforms;android-35 platforms;android-37.1 build-tools;35.0.0"
+      - name: Prepare Android emulator image
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          image='system-images;android-34;google_apis;x86_64'
+          directory="${ANDROID_HOME:?}/${image//;/\/}"
+          for attempt in 1 2 3; do
+            if output=$(sdkmanager --install "$image" --channel=0 2>&1); then
+              if [[ -s "$directory/package.xml" && -s "$directory/system.img" ]]; then
+                exit 0
+              fi
+              echo "Incomplete SDK image after installation: $image" >&2
+              status=1
+            else
+              status=$?
+              printf '%s\n' "$output" >&2
+              grep -Eiq 'Error on ZipFile unknown archive|unexpected end of (file|stream)|read timed out|connection (reset|timed out)|HTTP response code: (429|50[0234])' <<< "$output" || exit "$status"
+            fi
+            if (( attempt == 3 )); then exit "$status"; fi
+            echo "Retrying the SDK download for $image after attempt $attempt" >&2
+            sleep "$((2 * attempt))"
+          done
       - name: Gradle distribution (retries on GitHub 504)
         run: bash scripts/ci/gradle-warm.sh apps/vpn-shop/android apps/lucy-admin/android
       - name: Build the apps and their tests
