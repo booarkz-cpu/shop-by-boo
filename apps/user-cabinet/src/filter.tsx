@@ -51,9 +51,9 @@ export function FilterSection({request}: {request: RequestFn}) {
     <div className="workspace-form filter-section">
       <h3>{label("Фильтр")}</h3>
       <p className="section-sub">{label("Блокировка рекламы и трекеров или детский режим (без рекламы и сайтов для взрослых) работает на сервере — на всех ваших устройствах сразу.")}</p>
-      <div className="btn-row" role="group" aria-label={label("Фильтр")}>
-        <button type="button" aria-pressed={!f.mode} className={!f.mode ? "btn-primary" : "btn-ghost"} disabled={busy} onClick={() => choose("")}>{label("Без фильтра")}</button>
-        {f.modes.map(m => <button type="button" key={m.key} aria-pressed={f.mode === m.key} className={f.mode === m.key ? "btn-primary" : "btn-ghost"} disabled={busy} onClick={() => choose(m.key)}>{label(m.title)}</button>)}
+      <div className="btn-row" role="group" aria-label={label("Фильтр")} aria-busy={busy}>
+        <button type="button" aria-pressed={!f.mode} className={!f.mode ? "btn-primary" : "btn-ghost"} aria-disabled={busy} onClick={() => choose("")}>{label("Без фильтра")}</button>
+        {f.modes.map(m => <button type="button" key={m.key} aria-pressed={f.mode === m.key} className={f.mode === m.key ? "btn-primary" : "btn-ghost"} aria-disabled={busy} onClick={() => choose(m.key)}>{label(m.title)}</button>)}
       </div>
       {error && <p className="error" role="alert">{label(error)}</p>}
       {notice && <p role="status">{label(notice)}</p>}

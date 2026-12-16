@@ -1,6 +1,6 @@
 import React from "react";
 import {afterEach, it} from "node:test";
-import {cleanup, render, screen, within, waitFor} from "@testing-library/react";
+import {act, cleanup, render, screen, within, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {expect} from "chai";
 import {FilterSection} from "./filter";
@@ -68,4 +68,37 @@ it("keeps the confirmed filter on screen without a second read", async () => {
   await waitFor(() => expect(controls.getByRole("button", {name: "No filter", pressed: true})).to.be.ok);
   expect(writes).to.deep.equal([{mode: "kids", subscription_id: 17}, {mode: "", subscription_id: 17}]);
   expect(reads).to.equal(1);
+});
+
+it("keeps the active keyboard control focused through a rejected pending change", async () => {
+  localStorage.setItem("rw_lang", "uk");
+  const user = userEvent.setup();
+  const writes: unknown[] = [];
+  let rejectChange!: (error: Error) => void;
+  const response = new Promise((_resolve, reject) => { rejectChange = reject; });
+  async function request(_path: string, options?: RequestInit) {
+    if (options?.method === "PUT") {
+      writes.push(JSON.parse(String(options.body)));
+      return response;
+    }
+    return {enabled: true, mode: null, subscription_id: 17,
+      modes: [{key: "kids", title: "Детский режим"}]};
+  }
+  render(<LangProvider><FilterSection request={request}/></LangProvider>);
+  const group = await screen.findByRole("group", {name: "Фільтр"});
+  const controls = within(group);
+  const target = controls.getByRole("button", {name: "Дитячий режим"});
+  target.focus();
+  await user.keyboard("{Enter}");
+  expect(group.getAttribute("aria-busy")).to.equal("true");
+  expect(target.getAttribute("aria-disabled")).to.equal("true");
+  expect(target.matches(":disabled")).to.equal(false);
+  expect(document.activeElement).to.equal(target);
+  await user.keyboard("{Enter}");
+  expect(writes).to.deep.equal([{mode: "kids", subscription_id: 17}]);
+  await act(async () => rejectChange(new Error("Этот фильтр сейчас недоступен")));
+  expect((await screen.findByRole("alert")).textContent).to.equal("Цей фільтр наразі недоступний");
+  expect(target.getAttribute("aria-disabled")).to.equal("false");
+  expect(document.activeElement).to.equal(target);
+  expect(controls.getByRole("button", {name: "Без фільтра", pressed: true})).to.be.ok;
 });
