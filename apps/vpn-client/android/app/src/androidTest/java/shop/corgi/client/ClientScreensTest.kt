@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -109,6 +110,41 @@ class ClientScreensTest {
         assertEquals("0", Store(context).activeServer)
         compose.onNodeWithText("Home").tap()
         exists("Netherlands")
+    }
+
+    @Test fun serverListToggleNamesFollowTheNextActionInEachLanguage() {
+        val store = Store(context)
+        val saved = store.settings
+        val previous = Locale.getDefault()
+        val profile = store.add(links)
+        val labels = mapOf(
+            "ru" to listOf("Серверы", "Свернуть всё", "Развернуть всё", "Свернуть серверы", "Развернуть серверы"),
+            "en" to listOf("Servers", "Collapse all", "Expand all", "Collapse servers", "Expand servers"),
+            "uk" to listOf("Сервери", "Згорнути все", "Розгорнути все", "Згорнути сервери", "Розгорнути сервери"),
+        )
+        try {
+            for ((lang, translated) in labels) {
+                val (servers, collapseAll, expandAll, collapse, expand) = translated
+                store.settings = saved.copy(lang = lang)
+                launch()
+                compose.onNodeWithText(servers).tap()
+                val collapseProvider = compose.onNodeWithContentDescription("$collapse: ${profile.title}")
+                val expandProvider = compose.onNodeWithContentDescription("$expand: ${profile.title}")
+                collapseProvider.assertExists()
+                compose.onNodeWithContentDescription(collapseAll).tap()
+                compose.onNodeWithContentDescription(expandAll).assertExists()
+                expandProvider.tap()
+                collapseProvider.assertExists()
+                compose.onNodeWithContentDescription(collapseAll).assertExists()
+                scenario?.close()
+                scenario = null
+            }
+        } finally {
+            scenario?.close()
+            scenario = null
+            store.settings = saved
+            Locale.setDefault(previous)
+        }
     }
 
     @Test fun routingRulesAreAddedFromTheSettingsMenu() {
