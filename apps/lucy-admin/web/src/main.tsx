@@ -1,3 +1,5 @@
+import {AdminRecovery} from "./admin-recovery";
+import type {Lang} from "./i18n";
 import {Button} from "./components/ui/button";
 import {list} from "./safe";
 import {readJsonBody} from "../../../user-cabinet/src/http-json";
@@ -94,10 +96,26 @@ import {NodeTerminal} from "./node-terminal";
 import {Torrents} from "./torrents";
 import {TorrentBan} from "./torrent-ban";
 import {PlansEditor} from "./plans-editor";
-class AdminErrorBoundary extends React.Component<{children:React.ReactNode;key?:string},{error:string|null}>{
- state={error:null as string|null};
- static getDerivedStateFromError(error:any){return{error:String(error?.message||error||"Неизвестная ошибка интерфейса")}};
- render(){if(this.state.error)return <div className="loading-screen"><div className="card" style={{maxWidth:720,width:"calc(100% - 32px)"}}><h2>Раздел не удалось открыть</h2><p className="error">{this.state.error}</p><p className="muted">Проверьте доступ API и повторите открытие раздела. Панель не будет оставаться чёрной.</p><button className="primary" onClick={()=>window.location.reload()}>Перезагрузить панель</button></div></div>;return this.props.children}
+class AdminErrorBoundary extends React.Component<{children: React.ReactNode; language?: Lang}, {failed: boolean}> {
+  state = {failed: false};
+
+  static getDerivedStateFromError() {
+    return {failed: true};
+  }
+
+  componentDidCatch(error: Error) {
+    console.error("admin panel render failed", error);
+  }
+
+  retry = () => this.setState({failed: false});
+
+  render() {
+    if (this.state.failed) {
+      const {language} = this.props;
+      return <AdminRecovery retry={this.retry} scope={language ? "section" : "panel"} language={language} />;
+    }
+    return this.props.children;
+  }
 }
 const API=process.env.NEXT_PUBLIC_API_URL||"";
 const STATUS_RU:any={pending:"ожидает",processing:"обрабатывается",failed:"ошибка",completed:"завершено",running:"выполняется",queued:"в очереди",paid:"оплачен",requested:"запрошен",approved:"одобрен",rejected:"отклонён",retry:"повтор",active:"активен",disabled:"отключён"}; const ru=(v:any)=>STATUS_RU[String(v)]||v||"—";
@@ -178,7 +196,7 @@ async function load(){if(!auth)return;const number=++requestNumber.current;const
  if(boot)return <DomLocalizer><div className="loading-screen" role="status"><div className="brand-pulse"><PawPrint aria-hidden="true"/></div><b>{branding.name}</b><span>Запуск панели…</span></div></DomLocalizer>;
  if(!auth)return <DomLocalizer><Вход onAuth={()=>setAuth(true)}/></DomLocalizer>;
  async function logout(){try{await req('/api/admin/auth/logout',{method:'POST'})}catch{/* Session may already be gone; the panel returns to sign-in either way. */}setAuth(false)}
- return <DomLocalizer><AdminShell<Tab> groups={groups} tab={tab} onNavigate={navigate} icon={(x:Tab)=><NavIcon tab={x}/>} brandName={branding.name} logoUrl={branding.logo_url?API+branding.logo_url:""} theme={theme} onThemeChange={value=>{savedTheme.current=value;setTheme(value)}} loading={loading} onRefresh={load} onLogout={logout}>{msg&&!loadError&&<div className="alert" role="alert">{msg}<button type="button" aria-label="Закрыть сообщение" onClick={()=>setMsg("")}>×</button></div>}{loading&&<div className="loading-bar"/>}{loadError?<div className="card empty-state"><h2>Не удалось загрузить раздел</h2><p>Проверьте доступ и соединение. Данные не были изменены.</p>{msg&&<p className="muted">Ответ сервера: {msg}</p>}<button className="primary" onClick={load}>Повторить загрузку</button></div>:loading?<SectionSkeleton dashboard={tab==="dashboard"}/>:<AdminErrorBoundary key={tab}><Content tab={tab} d={d} reload={tab==="marketing"?reloadMarketing:load} toast={setMsg} onBranding={setBranding} navigate={navigate} brandName={branding.name}/></AdminErrorBoundary>}</AdminShell></DomLocalizer>}
+ return <DomLocalizer><AdminShell<Tab> groups={groups} tab={tab} onNavigate={navigate} icon={(x:Tab)=><NavIcon tab={x}/>} brandName={branding.name} logoUrl={branding.logo_url?API+branding.logo_url:""} theme={theme} onThemeChange={value=>{savedTheme.current=value;setTheme(value)}} loading={loading} onRefresh={load} onLogout={logout}>{msg&&!loadError&&<div className="alert" role="alert">{msg}<button type="button" aria-label="Закрыть сообщение" onClick={()=>setMsg("")}>×</button></div>}{loading&&<div className="loading-bar"/>}{loadError?<div className="card empty-state"><h2>Не удалось загрузить раздел</h2><p>Проверьте доступ и соединение. Данные не были изменены.</p>{msg&&<p className="muted">Ответ сервера: {msg}</p>}<button className="primary" onClick={load}>Повторить загрузку</button></div>:loading?<SectionSkeleton dashboard={tab==="dashboard"}/>:<AdminErrorBoundary key={tab} language={lang}><Content tab={tab} d={d} reload={tab==="marketing"?reloadMarketing:load} toast={setMsg} onBranding={setBranding} navigate={navigate} brandName={branding.name}/></AdminErrorBoundary>}</AdminShell></DomLocalizer>}
 
 function AppsDesk({d,reload,toast}:any){
   const[rows,setRows]=useState<any[]>(d?.apps||[]);
