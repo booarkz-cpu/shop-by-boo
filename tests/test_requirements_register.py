@@ -254,7 +254,10 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     polling = 'tests/test_telegram_bot.py::test_polling_replays_and_timeout_over_http'
     assert status['REQ-SHOP-0025']['status'] == 'PASS' and 'REQ-SHOP-0025' in journal
     assert {polling, 'services/backend/app/bot_polling.py'} <= set(status['REQ-SHOP-0025']['evidence'])
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 295
+    assert status['REQ-GOV-0045']['status'] == 'PASS' and 'REQ-GOV-0045' in journal
+    assert {'tests/live/test_telegram_live.py', 'apps/lucy-admin/web/e2e/cabinet-design.spec.ts',
+            'apps/lucy-admin/web/e2e/miniapp-launch.ts'} <= set(status['REQ-GOV-0045']['evidence'])
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 296
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

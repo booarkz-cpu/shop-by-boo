@@ -93,6 +93,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .filter-section button[aria-disabled="true"],
 .giveaway-entry[aria-disabled="true"],
 .support-reply-submit[aria-disabled="true"],
+.feedback-prompt button[aria-disabled="true"],
 .survey-submit[aria-disabled="true"] { cursor: progress; opacity: .5; }
 a { color: var(--primary-ink); text-decoration: none; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -236,6 +237,7 @@ label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 1
 .miniapp-banner { display: block; width: 100%; margin-bottom: 12px; border-radius: var(--radius-sm); }
 
 /* Auth */
+.auth-layout > .workspace-alert { grid-column: 1 / -1; }
 .auth-layout { display: grid; gap: 14px; width: min(980px, calc(100% - 32px)); margin: 16px auto 40px; }
 .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 16px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); }
 .tab { min-height: 40px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 650; }

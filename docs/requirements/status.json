@@ -2475,9 +2475,11 @@
     "evidence": [
       "tests/test_behaviour_auth.py",
       "tests/test_account_sync.py",
-      "apps/user-cabinet/src/stickers.tsx"
+      "apps/user-cabinet/src/stickers.tsx",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
+      "apps/lucy-admin/web/e2e/miniapp-launch.ts"
     ],
-    "note": "Повторный вход, несколько устройств и экран после оплаты покрыты. Закрытие и повторное открытие Mini App на телефоне не проверены."
+    "note": "Повторный вход, несколько устройств и экран после оплаты покрыты. В Chromium после удаления cookie повторная авторизация Mini App возвращает прежний аккаунт и сохраняет раздел тарифов. Закрытие и повторное открытие Mini App на телефоне не проверены."
   },
   "REQ-SHOP-0031": {
     "status": "PARTIAL",
@@ -2714,9 +2716,11 @@
       "apps/user-cabinet/src/workspace.test.tsx",
       "apps/user-cabinet/src/filter.test.tsx",
       "apps/user-cabinet/src/support-conversation.test.tsx",
-      "apps/lucy-admin/web/e2e/support-attachments.spec.ts"
+      "apps/lucy-admin/web/e2e/support-attachments.spec.ts",
+      "apps/user-cabinet/src/feedback.tsx",
+      "apps/user-cabinet/src/cabinet-texts.test.tsx"
     ],
-    "note": "При отправке ответа в поддержку кнопка сохраняет фокус. После ошибки Enter повторяет отправку, а после успешного ответа фокус переходит к подтверждению, если пользователь остался на кнопке. A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion."
+    "note": "В форме оценки поддержки и NPS после ошибки фокус остаётся на выбранной кнопке. После повтора с клавиатуры фокус переходит к подтверждению, если пользователь не перешёл к другому элементу. При отправке ответа в поддержку кнопка сохраняет фокус. После ошибки Enter повторяет отправку, а после успешного ответа фокус переходит к подтверждению, если пользователь остался на кнопке. A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion."
   },
   "REQ-UI-0008": {
     "status": "PARTIAL",
@@ -2734,9 +2738,12 @@
       "tests/test_error_format.py",
       "apps/user-cabinet/src/support-attachments.test.tsx",
       "apps/user-cabinet/src/support-conversation.test.tsx",
-      "apps/lucy-admin/web/e2e/support-attachments.spec.ts"
+      "apps/lucy-admin/web/e2e/support-attachments.spec.ts",
+      "apps/user-cabinet/src/feedback.tsx",
+      "apps/user-cabinet/src/cabinet-texts.test.tsx",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"
     ],
-    "note": "В переписке повтор после потери подтверждения сохраняет черновик и ключ запроса. Для того же файла в следующем сообщении создаётся новое вложение. Серверная проверка и единый формат ошибок есть везде; в новых формах есть проверка в браузере, состояние отправки и сообщение у поля. По каждой форме проекта проверка не проводилась."
+    "note": "Для оценки поддержки и NPS в Chromium проверены блокировка повтора во время запроса, сохранение комментария после HTTP 503 и повтор с тем же баллом, включая ноль. В переписке повтор после потери подтверждения сохраняет черновик и ключ запроса. Для того же файла в следующем сообщении создаётся новое вложение. Серверная проверка и единый формат ошибок есть везде; в новых формах есть проверка в браузере, состояние отправки и сообщение у поля. По каждой форме проекта проверка не проводилась."
   },
   "REQ-UI-0010": {
     "status": "PARTIAL",
@@ -5758,12 +5765,21 @@
     "note": "В CI на main успешно выполнена установка панели с нодой. Compose проверяет готовность БД и Redis через /health/ready. Полную установку магазина на новом VPS и обновление существующей установки в этом пакете не выполняли."
   },
   "REQ-GOV-0045": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "services/backend/app/auth_api.py",
-      "tests/test_requirement_batch_shop_ops.py"
+      "tests/test_requirement_batch_shop_ops.py",
+      "tests/live/test_telegram_live.py",
+      "tests/test_telegram_bot.py::test_polling_replays_and_timeout_over_http",
+      "tests/test_e2e_v2.py::test_telegram_start_to_support_and_renewal",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
+      "apps/lucy-admin/web/e2e/miniapp-launch.ts",
+      "apps/lucy-admin/web/playwright.config.ts",
+      "tests/passkey_browser_server.py",
+      "apps/user-cabinet/src/main.tsx",
+      "docs/REQUIREMENTS_CHANGELOG.md"
     ],
-    "note": "initData Mini App сверяется HMAC и отвергает подмену и просрочку. Команды бота и живой Telegram API в этом тесте не вызывались."
+    "note": "На тестовом боте проверены подключение к Telegram, опрос, меню команд на трёх языках и остановка. В Chromium сборка Mini App открывает кабинет по подписанным тестовым данным через штатный API, без входа по паролю и подмены ответа сервера. Проверены повторное открытие, кнопки Telegram, отказы при просрочке, изменении данных и ограничении аккаунта. Среда Telegram WebApp в браузере воспроизведена тестом. Проверки на телефоне и оплаты в Telegram ведутся отдельно по REQ-SHOP-0030 и REQ-QA-0030."
   },
   "REQ-GOV-0063": {
     "status": "PARTIAL",
