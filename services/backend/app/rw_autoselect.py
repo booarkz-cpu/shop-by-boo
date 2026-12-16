@@ -164,6 +164,25 @@ def _online(serving: list[dict]) -> bool | None:
     return False
 
 
+def _users_online(serving: list[dict]) -> int | None:
+    """Never present a partial total as an exact count in Lucy Admin."""
+    total = 0
+    for node in serving:
+        if node.get("isDisabled") or node.get("isConnected") is False:
+            continue
+        if node.get("isConnected") is not True:
+            return None
+        count = node.get("usersOnline")
+        if isinstance(count, str) and re.fullmatch(r"[0-9]{1,16}", count.strip()):
+            count = int(count)
+        if type(count) is not int or count < 0:
+            return None
+        total += count
+        if total > 2**53 - 1:  # JavaScript cannot represent larger counts reliably.
+            return None
+    return total if serving else None
+
+
 def pool_view(config: dict, hosts: list[dict], nodes: list[dict], json_at_base: bool | None) -> dict:
     """What the admin page shows: every figure is counted from the panel's hosts and nodes."""
     tile = config.get("tile_uuid")
@@ -179,8 +198,7 @@ def pool_view(config: dict, hosts: list[dict], nodes: list[dict], json_at_base: 
             "country": next((n.get("countryCode") for n in serving if n.get("countryCode")), None),
             "in_pool": host.get("uuid") in pool, "hidden": bool(host.get("isHidden")), "disabled": bool(host.get("isDisabled")),
             "online": online,
-            "users_online": sum(int(n.get("usersOnline") or 0) for n in serving
-                                if n.get("isConnected") is True and not n.get("isDisabled")) if online is not None else None,
+            "users_online": _users_online(serving),
             "nodes": [n.get("name") for n in serving],
         })
     members = [r for r in rows if r["in_pool"]]

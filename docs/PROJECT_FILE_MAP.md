@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2938**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2940**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2009,6 +2009,7 @@
 | [scripts/install.sh](../scripts/install.sh) | Эксплуатация и релиз |
 | [scripts/integration-test.sh](../scripts/integration-test.sh) | Эксплуатация и релиз |
 | [scripts/ios/build-tunnel-frameworks.sh](../scripts/ios/build-tunnel-frameworks.sh) | Эксплуатация и релиз |
+| [scripts/ios/download_go_modules.py](../scripts/ios/download_go_modules.py) | Эксплуатация и релиз |
 | [scripts/ios/enable-extensions.py](../scripts/ios/enable-extensions.py) | Эксплуатация и релиз |
 | [scripts/ios/verify_tunnel_frameworks.py](../scripts/ios/verify_tunnel_frameworks.py) | Эксплуатация и релиз |
 | [scripts/masque-selfcheck.sh](../scripts/masque-selfcheck.sh) | Эксплуатация и релиз |
@@ -2854,6 +2855,7 @@
 | [tests/test_subscription_commerce.py](../tests/test_subscription_commerce.py) | Проверки |
 | [tests/test_subscription_middleware.py](../tests/test_subscription_middleware.py) | Проверки |
 | [tests/test_subscription_portal.py](../tests/test_subscription_portal.py) | Проверки |
+| [tests/test_subscription_refresh_limits.py](../tests/test_subscription_refresh_limits.py) | Проверки |
 | [tests/test_support_ai.py](../tests/test_support_ai.py) | Проверки |
 | [tests/test_support_attachments.py](../tests/test_support_attachments.py) | Проверки |
 | [tests/test_support_bridge.py](../tests/test_support_bridge.py) | Проверки |

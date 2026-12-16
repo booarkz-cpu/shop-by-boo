@@ -159,7 +159,7 @@ async function load(){if(!auth)return;const number=++requestNumber.current;const
  else if(tab==="offers"){const [groups,audiences,marketing]=await Promise.all([req("/api/admin/promo-groups"),req("/api/admin/promo-audiences"),req("/api/admin/marketing")]);commit({groups,audiences,promo_codes:marketing.promo_codes})}
  else if(tab==="cabinet"){const [menu,guides]=await Promise.all([req("/api/admin/cabinet/menu"),req("/api/admin/cabinet/guides")]);commit({menu,guides})}
  else if(tab==="panel"){const [overview,analytics,health]=await Promise.all([req(u.dashboard),req("/api/admin/analytics"),req("/health")]);commit({...overview,analytics,health})}
- else if(tab==="dashboard"){const [overview,analytics,health]=await Promise.all([req(u.dashboard),req("/api/admin/analytics"),req("/health")]);commit({...overview,analytics,health})}
+ else if(tab==="dashboard"){const [overview,analytics,health]=await Promise.all([req(u.dashboard),req("/api/admin/analytics"),req("/health")]);commit({...overview,analytics,health,receivedAt:new Date().toISOString()})}
  else if(tab==="customer360")commit({});else commit(await req(u[tab]));if(number===requestNumber.current)setMsg("")}catch(x:any){if(number!==requestNumber.current)return;setMsg(x.message);setLoadError(true);if(x.status===401)setAuth(false)}finally{if(number===requestNumber.current)setLoading(false)}}
  // Keep generated codes mounted while refreshing their table. This background
  // read must neither invalidate an ordinary load nor outlive its Content epoch.

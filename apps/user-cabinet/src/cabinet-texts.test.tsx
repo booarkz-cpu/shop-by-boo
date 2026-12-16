@@ -5,7 +5,8 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {spyOn, restoreAllMocks} from "@vitest/spy";
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
-import {DomLocalizer, LangProvider, setOverrides, translate, useLang} from "./i18n";
+import {AccountMerge} from "./account-merge";
+import {DomLocalizer, EN, UK, LangProvider, setOverrides, translate, useLang} from "./i18n";
 import {FeedbackPrompt} from "./feedback";
 import {Connection} from "./connection";
 import {CartPriceReview, topUpAndBuy} from "./insights";
@@ -19,6 +20,25 @@ it("BACKLOG A4: the owner's text wins in every language, the rest keeps the cabi
   expect(translate("en", "Личный кабинет")).to.equal("Account");
   expect(translate("uk", "Личный кабинет")).to.equal("Особистий кабінет");
   expect(translate("ru", "Тарифы")).to.equal("Тарифы");
+});
+
+it("ships a complete cabinet dictionary in both languages", () => {
+  expect(Object.keys(EN).filter(key => !UK[key]?.trim())).to.deep.equal([]);
+  expect(Object.keys(UK).filter(key => !EN[key]?.trim())).to.deep.equal([]);
+});
+
+it("shows the Ukrainian transfer steps and keeps the shop's custom wording", () => {
+  localStorage.setItem("rw_lang", "uk");
+  setOverrides({uk: {"Показать план переноса": "Переглянути зміни"}});
+  render(<LangProvider><DomLocalizer>
+    <AccountMerge request={async () => ({})} onMerged={async () => {}} />
+  </DomLocalizer></LangProvider>);
+  screen.getByRole("heading", {name: "Об’єднання облікових записів"});
+  screen.getByText("1. Створити код у вихідному обліковому записі");
+  screen.getByRole("heading", {name: "2. Перевірити код в основному обліковому записі"});
+  screen.getByRole("button", {name: "Переглянути зміни"});
+  expect(translate("uk", "Открыть переписку")).to.equal("Відкрити листування");
+  expect(translate("uk", "Мои подарки")).to.equal("Мої подарунки");
 });
 
 it("loads the owner's texts once and shows them on the page; without them the page is unchanged", async () => {

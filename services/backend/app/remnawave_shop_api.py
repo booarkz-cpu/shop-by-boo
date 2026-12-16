@@ -10,6 +10,7 @@ from .config import settings
 from .db import get_db
 from .models import Plan, Subscription, User
 from .remnawave import RemnawaveClient
+from .runtime_security import rate_allowed
 from .security import require_permission
 
 router = APIRouter(prefix="/api", tags=["corgi-remnawave-shop"])
@@ -62,7 +63,12 @@ async def my_remnawave_subscription(request: Request, db: AsyncSession = Depends
 
 @router.post("/me/remnawave/subscription/refresh")
 async def refresh_my_remnawave_subscription(request: Request, db: AsyncSession = Depends(get_db)):
+    from . import main
+
     user = await _user_from_token(request, db)
+    # Share the quota across a customer's devices before locking the row for two panel calls.
+    if not await rate_allowed(main.redis_client, f"sub:refresh:{user.id}", 10, main.RATE_WINDOW):
+        raise HTTPException(429, "Too many requests", headers={"Retry-After": str(main.RATE_WINDOW)})
     sub = (await db.execute(select(Subscription).where(Subscription.user_id == user.id,Subscription.is_primary.is_(True)).with_for_update())).scalar_one_or_none()
     if not sub or not sub.remnawave_uuid:
         raise HTTPException(404, "Remnawave subscription is not provisioned yet")
