@@ -15,6 +15,7 @@ from .db import engine, telegram_registration_key
 from . import brand_copy
 from .bot_banners import send_section
 from .bot_polling import PollingUpdates
+from .telegram_callbacks import claim_callback
 from .models import AppSetting,BotMenuItem,CustomField,Promotion,Advertisement,Plan,Broadcast,User,Subscription,AbuseViolation,NodeAgent
 
 logger = logging.getLogger("remnawave.broadcast")
@@ -617,6 +618,9 @@ async def filter_choose(query: CallbackQuery):
         if not sub or await is_family_subscription(db, sub.id):
             await query.answer(_tr(_qlang(query), "filter_family" if sub else "subscription_not_found"), show_alert=True)
             return
+        if not await claim_callback(db, query.id):
+            await query.answer()
+            return
         try:
             await set_filter(db, sub, mode, "bot")
         except HTTPException as exc:
@@ -696,14 +700,27 @@ async def freeze_action(query: CallbackQuery):
             await query.answer(_tr(lang, "subscription_not_found"))
             return
         value = query.data.split(":", 1)[1]
+        if value != "thaw" and not re.fullmatch(r"[1-9][0-9]*", value):
+            await query.answer(_tr(lang, "freeze_unavailable"), show_alert=True)
+            return
+        if not await claim_callback(db, query.id):
+            await query.answer()
+            return
         try:
             if value == "thaw":
-                if not await thaw(db, sub, commit=True):
+                if not await thaw(db, sub, actor="bot", commit=True):
+                    # A delivered no-op must not resume a future pause.
+                    await db.commit()
                     await query.answer(_tr(lang, "freeze_not_frozen"))
                     return
                 text = _tr(lang, "freeze_thawed", date=f"{sub.expires_at:%d.%m.%Y}")
             else:
-                result = await freeze(db, user, sub, int(value))
+                if sub.lifecycle_status == "frozen":
+                    # Preserve the existing rejection without allowing a replay after thaw.
+                    await db.commit()
+                    await query.answer(_tr(lang, "freeze_already_frozen"), show_alert=True)
+                    return
+                result = await freeze(db, user, sub, int(value), actor="bot")
                 text = _tr(lang, "freeze_done", date=result["until"][:10])
         except HTTPException as exc:
             await query.answer(str(exc.detail)[:190], show_alert=True)

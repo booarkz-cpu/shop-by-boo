@@ -2433,9 +2433,12 @@
       "tests/test_status_and_regional_pricing.py::test_old_status_callback_cannot_undo_a_cabinet_change",
       "services/backend/app/feedback.py",
       "tests/test_feedback_digest_cohorts.py",
-      "services/backend/alembic/versions/0097_feedback_callback_receipts.py"
+      "services/backend/alembic/versions/0097_feedback_callback_receipts.py",
+      "tests/test_freeze_dunning.py::test_replayed_freeze_button_preserves_later_cabinet_choice",
+      "tests/test_filter_geo_ripe.py::test_replayed_filter_button_preserves_later_cabinet_choice",
+      "tests/test_filter_geo_ripe.py::test_filter_callback_can_retry_panel_error"
     ],
-    "note": "На SQLite и PostgreSQL проверены повторная подписка на оповещения одновременно из бота и кабинета, а также одновременная и последовательная доставка неизменённой оценки поддержки или NPS. Оценка записывается один раз, повторы получают подтверждение без второго сообщения и оповещения. Пользователь может изменить балл или комментарий. Повтор уже обработанного Telegram callback после изменения оценки сохраняет новый балл и не повторяет оповещение. Новое нажатие с той же оценкой остаётся доступным. После смены настройки в кабинете повтор уже обработанного нажатия в Telegram не меняет выбор. Проверены оба направления, новое нажатие и повтор после отката транзакции. Остальные команды и первое поступление разных callback вне порядка требуют отдельной проверки."
+    "note": "На SQLite и PostgreSQL проверены оценки поддержки и NPS, оповещения о сбоях, заморозка и возобновление подписки, смена и отключение DNS-фильтра. Повтор обработанного нажатия после изменения в кабинете не отменяет новый выбор. Повтор не меняет срок и лимит заморозок, не дублирует запись в журнале или обращение к панели. Новое нажатие с другим ID доступно. При откате транзакции возможна повторная обработка. Одновременная доставка после ошибки панели проверена на PostgreSQL. Остальные команды и первое поступление разных нажатий вне порядка требуют отдельной проверки."
   },
   "REQ-SHOP-0027": {
     "status": "PASS",
