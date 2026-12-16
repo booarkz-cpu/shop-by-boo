@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2940**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2941**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2941,6 +2941,7 @@
 | [tests/test_v44_enterprise_suite.py](../tests/test_v44_enterprise_suite.py) | Проверки |
 | [tests/test_v45_5_deep_regressions.py](../tests/test_v45_5_deep_regressions.py) | Проверки |
 | [tests/test_v45_deep_regressions.py](../tests/test_v45_deep_regressions.py) | Проверки |
+| [tests/test_webhook_capacity.py](../tests/test_webhook_capacity.py) | Проверки |
 | [tests/test_widget.py](../tests/test_widget.py) | Проверки |
 | [tests/test_wiki_export.py](../tests/test_wiki_export.py) | Проверки |
 | [tests/test_workflows_parse.py](../tests/test_workflows_parse.py) | Проверки |
