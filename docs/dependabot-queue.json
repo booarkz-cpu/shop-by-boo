@@ -385,6 +385,32 @@
       "sha": "f7a2039a714f68b4300d990255fe479038cf1cb9",
       "reason": "magic-filter 2.0.0 conflicts with the tested aiogram 3.34.0 constraint >=1.0.12,<1.1",
       "evidence": "https://github.com/booarkz-cpu/shop-by-boo/pull/672#issuecomment-7750917560"
+    },
+    {
+      "at": "2026-12-16T01:34:40Z",
+      "action": "superseded",
+      "number": 574,
+      "sha": "b39b2c722076875f233eb2f547d75140080020e6",
+      "replacement": {
+        "number": 674,
+        "headSha": "08224452276c79cdf1c589fd148565f201615fc7",
+        "base": "main",
+        "mergeCommitSha": "46db2ca0db5135151d60532cd90b7e388f78be3c"
+      },
+      "reason": "PR #674 accepted the same Kotlin and Compose updates and the same AndroidX Biometric update, with the newer verified Gradle 9.9.4 pin in place of 9.9.3."
+    },
+    {
+      "at": "2026-12-16T01:34:40Z",
+      "action": "superseded",
+      "number": 575,
+      "sha": "1af171f1b2e754c5aca3857c9e572c6626617896",
+      "replacement": {
+        "number": 673,
+        "headSha": "d14268bdc4423648953f830cb170a3ea405cfe7f",
+        "base": "main",
+        "mergeCommitSha": "c3abd67c8246dfac9a91f441d2b3f00e9a99dcbd"
+      },
+      "reason": "PR #673 accepted the same Kotlin and Compose updates, with the newer verified Gradle 9.9.4 pin in place of 9.9.3."
     }
   ]
 }
