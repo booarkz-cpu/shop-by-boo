@@ -8,7 +8,8 @@ import {translate} from './i18n';
 afterEach(()=>{cleanup();restoreAllMocks()});
 it('reuses the upload key after an uncertain response',async(t)=>{
  t.mock.method(globalThis.crypto.subtle, 'digest', async () => new Uint8Array(32).buffer);
- t.mock.method(globalThis.crypto, 'randomUUID', () => 'upload-stable-key');
+ let generated=0;
+ t.mock.method(globalThis.crypto, 'randomUUID', () => 'upload-key-'+(++generated));
  let attempts=0;
  const request=fn(async(_p:string,_o?:RequestInit)=>{if(++attempts===1)throw Error('Ответ потерян');return {id:8,name:'log.txt',size:3,sha256:'00'.repeat(32)}});
  function Host(){const [value,setValue]=useState<any[]>([]);return <AttachmentUpload ticketId={4} request={request} value={value} onChange={setValue}/>}
@@ -97,3 +98,42 @@ it('leaves focus with the user if they move away while deletion is pending', asy
  await waitFor(() => expect(control.isConnected).to.equal(false));
  expect(document.activeElement).to.equal(other);
 });
+
+for (const prefix of ["me", "admin"]) {
+ for (const recover of [false, true]) {
+  it(`${prefix}: assigns a new upload key when the next reply reuses a ${recover ? "recovered" : "confirmed"} file`, async () => {
+   const keys: string[] = [];
+   const file = new File(["abc"], "log.txt", {type: "text/plain"});
+   const item = {id: 8, name: file.name, size: 3, sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"};
+   const request = async (path: string, options?: RequestInit) => {
+    if (path.endsWith("/drafts")) return [item];
+    expect(path).to.equal(`/api/${prefix}/support/tickets/4/attachments`);
+    keys.push(new Headers(options?.headers).get("Idempotency-Key")!);
+    if (recover && keys.length === 1) throw Error("Ответ потерян");
+    return {...item, id: keys[0] === keys.at(-1) ? 8 : 9};
+   };
+   function Host() {
+    const [value, setValue] = useState<typeof item[]>([]);
+    return <>
+     <AttachmentUpload prefix={prefix} ticketId={4} request={request} value={value} onChange={setValue}/>
+     <button onClick={() => setValue([])}>Отправить ответ</button>
+     <output>{value.map(x => x.id).join(",")}</output>
+    </>;
+   }
+   render(<Host/>);
+   const choose = () => fireEvent.change(screen.getByLabelText(/Вложения/), {target: {files: [file]}});
+   choose();
+   if (recover) {
+    await screen.findByText("Ответ потерян");
+    fireEvent.click(screen.getByRole("button", {name: "Восстановить загруженные файлы"}));
+   }
+   await screen.findByText("8");
+   fireEvent.click(screen.getByRole("button", {name: "Отправить ответ"}));
+   choose();
+   await waitFor(() => expect(keys).to.have.length(2));
+   expect(keys[0]).to.be.a("string").and.not.empty;
+   expect(keys[1]).to.be.a("string").and.not.empty.and.not.equal(keys[0]);
+   await screen.findByText("9");
+  });
+ }
+}

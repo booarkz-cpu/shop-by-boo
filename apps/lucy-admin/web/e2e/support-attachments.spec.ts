@@ -252,3 +252,88 @@ test('an English ticket can retry history and identify the merged destination', 
   await form.getByRole('button', {name: 'Back to list'}).click();
   await expect(page.getByRole('row').filter({hasText: 'Ответ оператора'}).getByRole('button', {name: 'Open'})).toBeVisible();
 });
+
+test('two customer replies can attach the same file after the first confirmation is lost', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+  await page.goto('/cabinet/');
+  await page.getByLabel('Электронная почта').fill('customer@example.test');
+  await page.getByLabel('Пароль').fill('customer-browser-password');
+  await page.locator('form').getByRole('button', {name: 'Войти', exact: true}).click();
+  await page.getByRole('navigation', {name: 'Разделы кабинета'}).getByRole('button', {name: 'Поддержка', exact: true}).click();
+  const subject = 'Повторное вложение';
+  await page.getByLabel('Тема', {exact: true}).fill(subject);
+  await page.getByLabel('Сообщение', {exact: true}).fill('Проверка двух сообщений');
+  await page.getByRole('button', {name: 'Отправить', exact: true}).click();
+  const ticket = page.locator('article.workspace-record').filter({hasText: subject}).first();
+  await ticket.getByRole('button', {name: 'Открыть переписку'}).click();
+
+  const results: {id: number, created: boolean}[] = [];
+  await page.route('**/api/me/support/tickets/*/messages', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    // Commit the reply in the test database before simulating a lost acknowledgement.
+    const response = await route.fetch();
+    results.push(await response.json());
+    if (results.length === 1) return route.fulfill({status: 503, json: {detail: 'Повторите отправку'}});
+    await route.fulfill({response});
+  });
+  const reply = ticket.getByRole('textbox');
+  const submit = ticket.getByRole('button', {name: 'Отправить сообщение'});
+  for (const text of ['Первый ответ', 'Второй ответ']) {
+    await reply.fill(text);
+    await ticket.locator('input[type=file]').setInputFiles({name: 'log.txt', mimeType: 'text/plain', buffer: Buffer.from('abc')});
+    await expect(ticket.getByRole('button', {name: 'Убрать из сообщения log.txt'})).toBeVisible();
+    await submit.press('Enter');
+    if (text === 'Первый ответ') {
+      const retry = ticket.getByRole('button', {name: 'Повторить отправку'});
+      await expect(retry).toBeFocused();
+      await expect(reply).toHaveValue(text);
+      await retry.press('Enter');
+    }
+    await expect(ticket.getByText('Сообщение отправлено', {exact: true})).toBeFocused();
+    const message = ticket.locator('.support-message').filter({hasText: text});
+    await expect(message).toHaveCount(1);
+    await expect(message.getByRole('button', {name: /log\.txt/})).toBeVisible();
+  }
+  expect(results.map(x => x.created)).toEqual([true, false, true]);
+  expect(results[0].id).toBe(results[1].id);
+  expect(results[2].id).not.toBe(results[0].id);
+});
+
+test('the operator can attach a recovered file again to the next reply', async ({page}) => {
+  const keys: string[] = [];
+  const replies: number[][] = [];
+  const file = {id: 8, name: 'log.txt', size: 3, sha256: 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'};
+  const uploads = '**/api/admin/support/tickets/42/attachments';
+  await page.route(messagesUrl, route => route.fulfill({json: conversation}));
+  await page.route(uploads, route => {
+    keys.push(route.request().headers()['idempotency-key']);
+    if (keys.length === 1) return route.fulfill({status: 503, json: {detail: 'Ответ потерян'}});
+    return route.fulfill({json: {...file, id: keys[1] === keys[0] ? 8 : 9}});
+  });
+  await page.route(uploads + '/drafts', route => route.fulfill({json: [file]}));
+  await page.route(replyUrl, route => {
+    replies.push(route.request().postDataJSON().attachment_ids);
+    return route.fulfill({json: {ok: true}});
+  });
+  const form = await openReply(page);
+  const reply = form.getByRole('textbox', {name: 'Ответ', exact: true});
+  for (const text of ['Первый ответ', 'Второй ответ']) {
+    if (text === 'Второй ответ') {
+      // The inbox reloads and returns to the list after an accepted reply.
+      await page.getByRole('row').filter({hasText: 'Ответ оператора'}).getByRole('button', {name: 'Открыть'}).click();
+    }
+    await reply.fill(text);
+    await form.locator('input[type=file]').setInputFiles({name: file.name, mimeType: 'text/plain', buffer: Buffer.from('abc')});
+    if (text === 'Первый ответ') {
+      await expect(form.getByRole('alert')).toContainText('Ответ потерян');
+      await form.getByRole('button', {name: 'Восстановить загруженные файлы'}).click();
+    }
+    await expect(form.getByRole('button', {name: 'Убрать из сообщения log.txt'})).toBeVisible();
+    await form.getByRole('button', {name: 'Отправить ответ'}).click();
+    await expect(form).toBeHidden();
+  }
+  expect(keys).toHaveLength(2);
+  expect(keys.every(Boolean)).toBe(true);
+  expect(keys[1]).not.toBe(keys[0]);
+  expect(replies).toEqual([[8], [9]]);
+});

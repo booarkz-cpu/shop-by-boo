@@ -99,22 +99,25 @@ for (const [locale, restore, remove, warning] of [
 }
 
 
-for (const [locale, send, retry, sent] of [
-  ["en", "Send message", "Retry sending", "Message sent"],
-  ["uk", "Надіслати повідомлення", "Повторити надсилання", "Повідомлення надіслано"],
+for (const [locale, send, sending, retry, sent] of [
+  ["ru", "Отправить сообщение", "Отправка…", "Повторить отправку", "Сообщение отправлено"],
+  ["en", "Send message", "Submitting…", "Retry sending", "Message sent"],
+  ["uk", "Надіслати повідомлення", "Надсилання…", "Повторити надсилання", "Повідомлення надіслано"],
 ]) {
   it("retries a failed support reply in " + locale + " without reloading or replacing its request key", async () => {
     localStorage.setItem("rw_lang", locale);
     try {
       const requests: string[] = [];
       const posted: Array<{key: string | null; body: unknown}> = [];
+      let rejectFirstReply!: (error: Error) => void;
+      const firstReply = new Promise<never>((_, reject) => { rejectFirstReply = reject; });
       const request = async (path: string, opts?: RequestInit) => {
         if (path.endsWith("/drafts")) return [];
         const method = opts?.method || "GET";
         requests.push(method);
         if (method === "POST") {
           posted.push({key: new Headers(opts?.headers).get("Idempotency-Key"), body: JSON.parse(String(opts?.body))});
-          if (posted.length === 1) throw Error("HTTP 503");
+          if (posted.length === 1) return firstReply;
         }
         return {status: "open", messages: [], next_cursor: null};
       };
@@ -122,14 +125,29 @@ for (const [locale, send, retry, sent] of [
       const draft = screen.getByRole("textbox") as HTMLTextAreaElement;
       await waitFor(() => expect(draft.disabled).to.equal(false));
       fireEvent.change(draft, {target: {value: "Keep my exact reply"}});
-      fireEvent.click(screen.getByRole("button", {name: send}));
+      const submit = screen.getByRole("button", {name: send}) as HTMLButtonElement;
+      submit.focus();
+      fireEvent.click(submit);
+      try {
+        expect(screen.getByRole("button", {name: sending})).to.equal(submit);
+        expect(submit.disabled).to.equal(false);
+        expect(submit.getAttribute("aria-disabled")).to.equal("true");
+        expect(document.activeElement).to.equal(submit);
+        fireEvent.submit(draft.closest("form")!);
+        expect(posted).to.have.length(1);
+      } finally {
+        rejectFirstReply(Error("HTTP 503"));
+      }
       const alert = await screen.findByRole("alert");
       expect(alert.textContent).to.contain("HTTP 503");
       expect(alert.querySelector("button")).to.be.null;
       expect(draft.value).to.equal("Keep my exact reply");
       expect(requests).to.deep.equal(["GET", "POST"]);
-      fireEvent.click(await screen.findByRole("button", {name: retry}));
-      await screen.findByText(sent);
+      expect(document.activeElement).to.equal(submit);
+      expect(screen.getByRole("button", {name: retry})).to.equal(submit);
+      fireEvent.click(submit);
+      const notice = await screen.findByText(sent);
+      await waitFor(() => expect(document.activeElement).to.equal(notice));
       expect(requests).to.deep.equal(["GET", "POST", "POST", "GET"]);
       expect(posted[0].key).to.be.a("string").and.not.empty;
       expect(posted[1]).to.deep.equal(posted[0]);

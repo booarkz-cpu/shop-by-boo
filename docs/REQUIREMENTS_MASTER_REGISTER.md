@@ -4096,8 +4096,8 @@
 ### REQ-UI-0007 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2368). Продукт: Все три.
-- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `apps/lucy-admin/web/e2e/masque.spec.ts`; `docs/ACCESSIBILITY_AUDIT.md`; `apps/lucy-admin/web/e2e/remna-design.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/ui-accessibility.test.tsx`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`.
-- Примечание: A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion.
+- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `apps/lucy-admin/web/e2e/masque.spec.ts`; `docs/ACCESSIBILITY_AUDIT.md`; `apps/lucy-admin/web/e2e/remna-design.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/ui-accessibility.test.tsx`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`; `apps/user-cabinet/src/support-conversation.test.tsx`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`.
+- Примечание: При отправке ответа в поддержку кнопка сохраняет фокус. После ошибки Enter повторяет отправку, а после успешного ответа фокус переходит к подтверждению, если пользователь остался на кнопке. A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion.
 
 > - Проверять keyboard navigation, focus management, labels, contrast, touch target sizes, screen readers, semantic headings и reduced motion.
 
@@ -4112,8 +4112,8 @@
 ### REQ-UI-0009 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2370). Продукт: Все три.
-- Доказательство: `apps/lucy-admin/web/e2e/masque.spec.ts`; `apps/lucy-admin/web/e2e/plans-editor.spec.ts`; `tests/test_error_format.py`.
-- Примечание: Серверная проверка и единый формат ошибок есть везде; в новых формах есть проверка в браузере, состояние отправки и сообщение у поля. По каждой форме проекта проверка не проводилась.
+- Доказательство: `apps/lucy-admin/web/e2e/masque.spec.ts`; `apps/lucy-admin/web/e2e/plans-editor.spec.ts`; `tests/test_error_format.py`; `apps/user-cabinet/src/support-attachments.test.tsx`; `apps/user-cabinet/src/support-conversation.test.tsx`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`.
+- Примечание: В переписке повтор после потери подтверждения сохраняет черновик и ключ запроса. Для того же файла в следующем сообщении создаётся новое вложение. Серверная проверка и единый формат ошибок есть везде; в новых формах есть проверка в браузере, состояние отправки и сообщение у поля. По каждой форме проекта проверка не проводилась.
 
 > - Для каждой формы проверять client-side и server-side validation, field-level errors, submit loading, duplicate submit и сохранение данных при ошибке.
 
@@ -4765,8 +4765,8 @@
 
 - Источник: Часть I → Screenshot Coverage → Coverage → Lucy Admin Web (строка 811). Продукт: Все три.
 - Платформы: Lucy Admin Web.
-- Доказательство: `docs/screenshots/README.md`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`; `scripts/audit/check_screenshots.py`.
-- Примечание: Для обращений проверены доступное имя кнопки удаления, ограничение числа файлов, повтор загрузки после HTTP 503 и сохранение черновика. Для настроек есть снимки выбора языка и подсказки входа. Для остальных разделов нужны проверки действий и состояний на целевом выпуске.
+- Доказательство: `docs/screenshots/README.md`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`; `scripts/audit/check_screenshots.py`; `apps/user-cabinet/src/support-attachments.test.tsx`.
+- Примечание: Для Lucy Admin добавлена проверка восстановления файла после потери ответа и повторного выбора файла для следующего сообщения. Для обращений проверены доступное имя кнопки удаления, ограничение числа файлов, повтор загрузки после HTTP 503 и сохранение черновика. Для настроек есть снимки выбора языка и подсказки входа. Для остальных разделов нужны проверки действий и состояний на целевом выпуске.
 
 > Dashboard; Users; Roles; Tariffs; Subscriptions; Payments; Payment Providers; Remnawave; VPN Nodes; Node Provisioning; MASQUE; Monitoring; Docker; Installer; Backup; Security; Logs; Automation; GitHub; Documentation и все дополнительные модули.
 

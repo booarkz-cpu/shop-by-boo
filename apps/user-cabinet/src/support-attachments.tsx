@@ -6,7 +6,8 @@ export const MAX_MESSAGE_ATTACHMENTS=3;
 type RequestFn=(path:string,options?:RequestInit)=>Promise<any>;
 export function AttachmentUpload({ticketId,prefix='me',request,value,onChange,onBusyChange,disabled=false,label=originalLabel}:{label?:Label;key?:string|number;ticketId:number;prefix?:string;request:RequestFn;value:any[];onChange:(items:any[])=>void;onBusyChange?:(busy:boolean)=>void;disabled?:boolean}){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
- const keys=useRef<Record<string,string>>({}),locked=useRef(false);
+ // Retry only an unconfirmed upload. A sent message owns its attachments permanently.
+ const pendingKeys=useRef(new Map<string,string>()),locked=useRef(false);
  const recoverButton=useRef<HTMLButtonElement>(null);
  const restoreFocus=useRef(false);
  useLayoutEffect(()=>{
@@ -23,14 +24,20 @@ export function AttachmentUpload({ticketId,prefix='me',request,value,onChange,on
    if(next.length>=MAX_MESSAGE_ATTACHMENTS)throw Error('К сообщению можно прикрепить до трёх файлов');
    const bytes=await file.arrayBuffer();const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
    if(next.some(x=>x.sha256===digest&&x.name===file.name))continue;
-   const fingerprint=file.name+digest;keys.current[fingerprint]??=crypto.randomUUID();
+   const fingerprint=file.name+digest;
+   const key=pendingKeys.current.get(fingerprint)??crypto.randomUUID();
+   pendingKeys.current.set(fingerprint,key);
    const content=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('Не удалось прочитать файл'));reader.readAsDataURL(file)});
-   const item=await request(`/api/${prefix}/support/tickets/${ticketId}/attachments`,{method:'POST',headers:{'Idempotency-Key':keys.current[fingerprint]},body:JSON.stringify({name:file.name,content_base64:content})});next.push(item);onChange([...next]);
+   const item=await request(`/api/${prefix}/support/tickets/${ticketId}/attachments`,{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify({name:file.name,content_base64:content})});
+   pendingKeys.current.delete(fingerprint);
+   next.push(item);onChange([...next]);
   }}catch(e:any){setError(e.message)}finally{locked.current=false;setBusy(false);onBusyChange?.(false)}
  }
  async function recover(){
   if(locked.current)return;locked.current=true;setBusy(true);onBusyChange?.(true);setError('');
   try{const items=await request(`/api/${prefix}/support/tickets/${ticketId}/attachments/drafts`);
+   // A restored draft also confirms an upload whose response was lost.
+   for(const item of items)pendingKeys.current.delete(item.name+item.sha256);
    onChange(items);
   }catch(e:any){setError(e.message)}finally{locked.current=false;setBusy(false);onBusyChange?.(false)}
  }
