@@ -70,18 +70,28 @@ export function AuditLog({request}: {request: Request}) {
   const [filters, setFilters] = useState({actor: "", action: "", target: "", since: "", until: ""});
   const [{page, rows, appliedFilters}, setResults] = useState({page: 1, rows: [] as any[], appliedFilters: filters});
   const [error, setError] = useState("");
-  const [pending, setPending] = useState(true);
   const lastRequest = useRef(0);
   const size = 50;
 
-  async function load(requestedFilters: typeof filters, nextPage: number) {
-    const requestId = ++lastRequest.current;
-    setError("");
-    setPending(true);
+  function queryFor(requestedFilters: typeof filters, nextPage: number) {
     const query = new URLSearchParams({page: String(nextPage), page_size: String(size)});
     for (const [key, value] of Object.entries(requestedFilters)) {
       if (value.trim()) query.set(key, value.trim());
     }
+    return query.toString();
+  }
+
+  const [pendingQuery, setPendingQuery] = useState<string | null>(() => queryFor(filters, 1));
+  const pending = pendingQuery !== null;
+  const searchPending = pendingQuery === queryFor(filters, 1);
+  const canGoBack = !pending && page > 1;
+  const canGoNext = !pending && rows.length === size;
+
+  async function load(requestedFilters: typeof filters, nextPage: number) {
+    const requestId = ++lastRequest.current;
+    const query = queryFor(requestedFilters, nextPage);
+    setError("");
+    setPendingQuery(query);
     try {
       const result = await request(`/api/admin/audit?${query}`);
       if (requestId === lastRequest.current) {
@@ -90,7 +100,7 @@ export function AuditLog({request}: {request: Request}) {
     } catch (e: any) {
       if (requestId === lastRequest.current) setError(e.message);
     } finally {
-      if (requestId === lastRequest.current) setPending(false);
+      if (requestId === lastRequest.current) setPendingQuery(null);
     }
   }
 
@@ -98,7 +108,7 @@ export function AuditLog({request}: {request: Request}) {
     void load(filters, 1);
     return () => { lastRequest.current++; };
   }, []);
-  const search = () => { void load(filters, 1); };
+  const search = () => { if (!searchPending) void load(filters, 1); };
   const field = (key: keyof typeof filters, label: string, type = "text", placeholder = "") =>
     <label className="field">{tr(label)}<input type={type} value={filters[key]} placeholder={tr(placeholder)}
       onChange={(e) => setFilters({...filters, [key]: e.target.value})} onKeyDown={(e) => { if (e.key === "Enter") search(); }}/></label>;
@@ -111,7 +121,7 @@ export function AuditLog({request}: {request: Request}) {
       {field("target", "Цель", "text", "ID или ключ")}
       {field("since", "С даты", "date")}
       {field("until", "По (не включая)", "date")}
-      <button className="primary" onClick={search}>{tr("Найти")}</button>
+      <button className="primary" aria-disabled={searchPending} onClick={search}>{tr("Найти")}</button>
     </div>
     {error && <div role="alert" className="error">{error}</div>}
     <div className="table-wrap" aria-busy={pending}>
@@ -122,9 +132,11 @@ export function AuditLog({request}: {request: Request}) {
     </div>
     {!pending && !rows.length && !error && <EmptyState title={tr("Ничего не найдено.")} hint={tr("Измените условия поиска или очистите поля.")}/>}
     <div className="btn-row">
-      <button disabled={pending || page <= 1} onClick={() => load(appliedFilters, page - 1)}>{tr("Назад")}</button>
-      <span className="muted" role="status">{tr("Страница {page}").replace("{page}", String(page))}</span>
-      <button disabled={pending || rows.length < size} onClick={() => load(appliedFilters, page + 1)}>{tr("Дальше")}</button>
+      <button aria-disabled={!canGoBack} onClick={() => { if (canGoBack) void load(appliedFilters, page - 1); }}>{tr("Назад")}</button>
+      <span className="muted" role="status">{pending
+        ? tr("Загрузка журнала…")
+        : tr("Страница {page}").replace("{page}", String(page))}</span>
+      <button aria-disabled={!canGoNext} onClick={() => { if (canGoNext) void load(appliedFilters, page + 1); }}>{tr("Дальше")}</button>
     </div>
   </div>;
 }
