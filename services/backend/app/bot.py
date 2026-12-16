@@ -14,6 +14,7 @@ from .config import settings
 from .db import engine, telegram_registration_key
 from . import brand_copy
 from .bot_banners import send_section
+from .bot_polling import PollingUpdates
 from .models import AppSetting,BotMenuItem,CustomField,Promotion,Advertisement,Plan,Broadcast,User,Subscription,AbuseViolation,NodeAgent
 
 logger = logging.getLogger("remnawave.broadcast")
@@ -547,7 +548,11 @@ async def status_toggle(query: CallbackQuery):
         if not user:
             await query.answer(_tr(_qlang(query), "start_first"))
             return
-        await set_subscription(db, user.id, query.data == "status:on")
+        claimed = await set_subscription(db, user.id, query.data == "status:on", telegram_callback_id=query.id)
+    if not claimed:
+        # A later click or cabinet change may already have reversed this choice.
+        await query.answer()
+        return
     await query.answer(_tr(_qlang(query), "status_subscribed" if query.data == "status:on" else "status_unsubscribed"))
 
 
@@ -886,13 +891,16 @@ async def run_with_token(token: str, *, bot_factory=None, poll=True) -> str:
         dp.include_router(bot_workspace.router)
     try:
         me = await bot.get_me()
+        # This service uses long polling. Remove a stale webhook left by a previous deployment so Telegram does not
+        # route updates somewhere else.
+        if not await bot.delete_webhook(drop_pending_updates=False):
+            raise RuntimeError("Telegram did not confirm webhook removal")
         now = datetime.utcnow()
         await _report(state="running", bot_id=me.id, username=me.username, first_name=me.first_name, token_fingerprint=fingerprint(token),
                       started_at=now, last_ok_at=now, last_error=None)
         logger.info("bot @%s connected (token %s)", me.username, fingerprint(token))
-        # This service uses long polling. Remove a stale webhook left by a previous deployment so Telegram does not
-        # route updates somewhere else.
-        await bot.delete_webhook(drop_pending_updates=False)
+        if poll:
+            bot.session.middleware.register(PollingUpdates())
         broadcasts = asyncio.create_task(broadcast_worker(bot))
         polling = asyncio.create_task(dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types(), handle_signals=False)) if poll else None
         try:

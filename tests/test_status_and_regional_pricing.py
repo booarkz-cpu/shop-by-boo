@@ -93,11 +93,53 @@ async def test_repeated_outage_subscription_callbacks_and_cabinet_requests(datab
     subscribed_users = select(StatusSubscriber.user_id)
     assert (await database.scalars(subscribed_users)).all() == [1]
 
-    query.data = "status:off"
+    query.id, query.data = "disable", "status:off"
     await bot.status_toggle(query)
     await bot.status_toggle(query)
     assert query.answer.await_count == 4
     assert (await database.scalars(subscribed_users)).all() == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("first", ["on", "off"])
+async def test_old_status_callback_cannot_undo_a_cabinet_change(database, monkeypatch, first):
+    from app import bot
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    await database.commit()
+    monkeypatch.setattr(bot, "engine", database.bind)
+    req = Request({"type": "http", "headers": []})
+    if first == "off":
+        await sp.subscribe(req, database)
+
+    query = SimpleNamespace(id="old", data="status:" + first, answer=AsyncMock(),
+                            from_user=SimpleNamespace(id=user.telegram_id, language_code="en"))
+    await bot.status_toggle(query)
+    assert (await sp.my_subscription(req, database))["subscribed"] is (first == "on")
+    change = sp.unsubscribe if first == "on" else sp.subscribe
+    await change(req, database)
+
+    # Deliver the same callback directly in a new DB session, bypassing the in-memory polling window.
+    await bot.status_toggle(query)
+    assert (await sp.my_subscription(req, database))["subscribed"] is (first == "off")
+    query.answer.assert_awaited_with()
+
+    query.id = "new"
+    await bot.status_toggle(query)
+    assert (await sp.my_subscription(req, database))["subscribed"] is (first == "on")
+    assert query.answer.await_count == 3
+
+
+@pytest.mark.asyncio
+async def test_status_callback_can_be_retried_after_rollback(database):
+    from app.telegram_callbacks import claim_callback
+
+    assert await claim_callback(database, "interrupted")
+    await database.rollback()
+    assert await sp.set_subscription(database, 1, True, telegram_callback_id="interrupted")
+    assert not await sp.set_subscription(database, 1, True, telegram_callback_id="interrupted")
+    assert (await database.scalars(select(StatusSubscriber.user_id))).all() == [1]
 
 
 CFG = {"enabled": True, "regions": [{"name": "Казахстан", "countries": ["KZ"], "percent": -20, "plan_prices": {"2": "150.00"}, "providers": ["cloudpayments"]},

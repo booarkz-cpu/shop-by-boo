@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2935**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2937**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2249,6 +2249,7 @@
 | [services/backend/app/bonus_days.py](../services/backend/app/bonus_days.py) | API, бот, worker и Support Pro |
 | [services/backend/app/bot.py](../services/backend/app/bot.py) | API, бот, worker и Support Pro |
 | [services/backend/app/bot_banners.py](../services/backend/app/bot_banners.py) | API, бот, worker и Support Pro |
+| [services/backend/app/bot_polling.py](../services/backend/app/bot_polling.py) | API, бот, worker и Support Pro |
 | [services/backend/app/bot_texts.py](../services/backend/app/bot_texts.py) | API, бот, worker и Support Pro |
 | [services/backend/app/bot_workspace.py](../services/backend/app/bot_workspace.py) | API, бот, worker и Support Pro |
 | [services/backend/app/brand_copy.py](../services/backend/app/brand_copy.py) | API, бот, worker и Support Pro |
@@ -2446,6 +2447,7 @@
 | [services/backend/app/tariff_api.py](../services/backend/app/tariff_api.py) | API, бот, worker и Support Pro |
 | [services/backend/app/telegram_backup.py](../services/backend/app/telegram_backup.py) | API, бот, worker и Support Pro |
 | [services/backend/app/telegram_bot.py](../services/backend/app/telegram_bot.py) | API, бот, worker и Support Pro |
+| [services/backend/app/telegram_callbacks.py](../services/backend/app/telegram_callbacks.py) | API, бот, worker и Support Pro |
 | [services/backend/app/telegram_stars.py](../services/backend/app/telegram_stars.py) | API, бот, worker и Support Pro |
 | [services/backend/app/tg.py](../services/backend/app/tg.py) | API, бот, worker и Support Pro |
 | [services/backend/app/themes.py](../services/backend/app/themes.py) | API, бот, worker и Support Pro |
