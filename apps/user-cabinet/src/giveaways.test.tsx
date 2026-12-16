@@ -3,6 +3,7 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn} from "@vitest/spy";
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {LangProvider} from './i18n';
 import {GiveawayCard,Giveaways} from './giveaways';
 afterEach(cleanup);
@@ -120,3 +121,43 @@ it('keeps a confirmed entry when an older refresh finishes afterwards', async ()
   fireEvent.click(screen.getByRole('button', {name:'Обновить результаты'}));
   await screen.findByText('Updated campaign');
 });
+
+for (const [language, action, pendingLabel, errorLabel] of [
+  ['ru', 'Получить результат колеса', 'Отправка…', 'Сначала подтвердите email'],
+  ['en', 'Spin the prize wheel', 'Submitting…', 'Verify your email before entering.'],
+  ['uk', 'Крутити колесо призів', 'Надсилання…', 'Підтвердьте електронну адресу, щоб взяти участь.'],
+] as const) {
+  it('keeps keyboard retry available during a rejected entry in ' + language, async () => {
+    localStorage.setItem('rw_lang', language);
+    try {
+      let rejectEntry!: (error: Error) => void;
+      const request = fn()
+        .mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectEntry = reject; }))
+        .mockResolvedValueOnce({...row, my_entry:{outcome:'entered', reward_amount:'0'}});
+      const done = fn();
+      const user = userEvent.setup();
+      render(<LangProvider><GiveawayCard row={row} request={request} onDone={done}/></LangProvider>);
+      const button = screen.getByRole('button', {name: action});
+      await user.tab();
+      expect(document.activeElement).to.equal(button);
+      await user.keyboard('{Enter}');
+      expect(screen.getByRole('button', {name: pendingLabel})).to.equal(button);
+      const pending = button.getAttribute('aria-disabled');
+      const retainsKeyboardFocus = document.activeElement === button;
+      await user.keyboard('{Enter}{Space}');
+      expect(request.mock.calls).to.have.lengthOf(1);
+      rejectEntry(Error('Сначала подтвердите email'));
+      expect((await screen.findByRole('alert')).textContent).to.equal(errorLabel);
+      expect(document.activeElement).to.equal(button);
+      expect(retainsKeyboardFocus).to.equal(true);
+      expect(pending).to.equal('true');
+      expect(screen.queryByRole('status')).to.be.null;
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(done.mock.calls).to.have.lengthOf(1));
+      expect(request.mock.calls).to.have.lengthOf(2);
+      expect(request.mock.calls[0]).to.deep.equal(request.mock.calls[1]);
+    } finally {
+      localStorage.removeItem('rw_lang');
+    }
+  });
+}
