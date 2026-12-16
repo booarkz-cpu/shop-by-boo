@@ -2363,9 +2363,11 @@
       "tests/test_freeze_dunning.py::test_planned_thaw_skips_subscription_locked_by_cabinet",
       "tests/test_freeze_dunning.py::test_admin_thaw_rechecks_cached_state_after_customer_resumes",
       "apps/user-cabinet/src/workspace.tsx",
-      "apps/user-cabinet/src/workspace.test.tsx"
+      "apps/user-cabinet/src/workspace.test.tsx",
+      "tests/test_freeze_dunning.py::test_bot_and_cabinet_share_pause_budget_across_subscriptions",
+      "tests/test_freeze_dunning.py::test_zero_minimum_remaining_days_still_requires_unexpired_access"
     ],
-    "note": "Ожидание оплаты, активная, льготный период, истёкшая, замороженная и возвращённая подписки обрабатываются. На SQLite и PostgreSQL проверены возобновление после ошибки панели и защита новой паузы от старой записи. На PostgreSQL фоновая задача пропускает подписку, которую меняет кабинет. Кабинет запрашивает паузу и DNS-фильтр по ID открытой подписки. Если ответ относится к другой подписке, кнопки скрыты. Состояния past_due, chargeback и migration отдельно не выделены."
+    "note": "Ожидание оплаты, активная, льготный период, истёкшая, замороженная и возвращённая подписки обрабатываются. На SQLite и PostgreSQL проверены возобновление после ошибки панели и защита новой паузы от старой записи. На PostgreSQL фоновая задача пропускает подписку, которую меняет кабинет. Кабинет запрашивает паузу и DNS-фильтр по ID открытой подписки. Если ответ относится к другой подписке, кнопки скрыты. В PostgreSQL одновременные запросы из бота и кабинета на разные подписки одного аккаунта соблюдают общий лимит пауз и дней за 365 дней. При нулевом минимальном остатке истёкшую подписку поставить на паузу нельзя. Состояния past_due, chargeback и migration отдельно не выделены."
   },
   "REQ-SHOP-0021": {
     "status": "PASS",
@@ -2442,9 +2444,12 @@
       "services/backend/alembic/versions/0097_feedback_callback_receipts.py",
       "tests/test_freeze_dunning.py::test_replayed_freeze_button_preserves_later_cabinet_choice",
       "tests/test_filter_geo_ripe.py::test_replayed_filter_button_preserves_later_cabinet_choice",
-      "tests/test_filter_geo_ripe.py::test_filter_callback_can_retry_panel_error"
+      "tests/test_filter_geo_ripe.py::test_filter_callback_can_retry_panel_error",
+      "tests/test_freeze_dunning.py::test_rejected_pause_does_not_run_on_redelivery",
+      "tests/test_freeze_dunning.py::test_pause_redelivery_after_temporary_panel_error",
+      "tests/test_filter_geo_ripe.py::test_rejected_filter_requires_a_new_click"
     ],
-    "note": "На SQLite и PostgreSQL проверены оценки поддержки и NPS, оповещения о сбоях, заморозка и возобновление подписки, смена и отключение DNS-фильтра. Повтор обработанного нажатия после изменения в кабинете не отменяет новый выбор. Повтор не меняет срок и лимит заморозок, не дублирует запись в журнале или обращение к панели. Новое нажатие с другим ID доступно. При откате транзакции возможна повторная обработка. Одновременная доставка после ошибки панели проверена на PostgreSQL. Остальные команды и первое поступление разных нажатий вне порядка требуют отдельной проверки."
+    "note": "На SQLite и PostgreSQL проверены оценки поддержки и NPS, оповещения о сбоях, заморозка и возобновление подписки, смена и отключение DNS-фильтра. Повтор обработанного нажатия после изменения в кабинете не отменяет новый выбор. Повтор не меняет срок и лимит заморозок, не дублирует запись в журнале или обращение к панели. Новое нажатие с другим ID доступно. При откате транзакции возможна повторная обработка. Одновременная доставка после ошибки панели проверена на PostgreSQL. Отклонённая кнопка паузы не срабатывает после оплаты или появления основной подписки. При временной ошибке панели до применения изменений тот же запрос можно повторить. Отклонённый выбор фильтра не применяется после смены статуса подписки, выхода из семьи, появления основной подписки или включения режима в настройках магазина. Остальные команды и первое поступление разных нажатий вне порядка требуют отдельной проверки."
   },
   "REQ-SHOP-0027": {
     "status": "PASS",

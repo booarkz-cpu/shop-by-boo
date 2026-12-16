@@ -150,6 +150,129 @@ async def test_bad_freeze_button_does_not_change_the_subscription(database, pane
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("missing", ["payment", "primary"])
+async def test_rejected_pause_does_not_run_on_redelivery(database, panel, monkeypatch, missing):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from app import bot
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    sub = await database.get(Subscription, 1)
+    sub.is_primary = missing != "primary"
+    await _enable(database, paid_only=missing == "payment")
+    monkeypatch.setattr(bot, "engine", database.bind)
+    query = SimpleNamespace(id="rejected", data="freeze:7", answer=AsyncMock(),
+                            message=SimpleNamespace(answer=AsyncMock()), from_user=SimpleNamespace(id=user.telegram_id))
+    await bot.freeze_action(query)
+    assert query.answer.await_args.args
+    if missing == "payment":
+        await _paid(database)
+    else:
+        sub.is_primary = True
+        await database.commit()
+    await bot.freeze_action(query)
+    assert not panel.calls
+    query.answer.assert_awaited_with()
+    query.message.answer.assert_not_awaited()
+    query.id = "new-after-rejection"
+    await bot.freeze_action(query)
+    assert panel.calls[-1] == ("disable", "remote-1")
+    query.message.answer.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_pause_redelivery_after_temporary_panel_error(database, panel, monkeypatch):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from app import bot
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    await _enable(database, paid_only=False, year_times=1)
+    monkeypatch.setattr(bot, "engine", database.bind)
+    patch = AsyncMock(side_effect=[HTTPException(503, "unavailable"), None])
+    monkeypatch.setattr(panel, "patch_user", patch)
+    query = SimpleNamespace(id="retry", data="freeze:7", answer=AsyncMock(),
+                            message=SimpleNamespace(answer=AsyncMock()), from_user=SimpleNamespace(id=user.telegram_id))
+    await bot.freeze_action(query)
+    query.message.answer.assert_not_awaited()
+    assert not panel.calls
+    await bot.freeze_action(query)
+    await bot.freeze_action(query)
+    assert patch.await_count == 2
+    assert panel.calls == [("disable", "remote-1")]
+    assert await fz.usage(database, 1) == {"times": 1, "days": 7}
+    query.message.answer.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_zero_minimum_remaining_days_still_requires_unexpired_access(database, panel):  # noqa: F811
+    await _enable(database, min_left_days=0, paid_only=False)
+    sub = await database.get(Subscription, 1)
+    now = datetime.utcnow()
+    sub.expires_at = now
+    await database.commit()
+    assert await fz.check(database, await database.get(User, 1), sub, 7, now=now)
+    with pytest.raises(fz.FreezeRejected) as rejected:
+        await fz.freeze_mine(fz.FreezeIn(days=7), SimpleNamespace(), database)
+    assert rejected.value.key == "freeze_inactive"
+    assert not panel.calls
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("quota", [{"year_times": 1}, {"year_days": 10}])
+async def test_bot_and_cabinet_share_pause_budget_across_subscriptions(database, panel, monkeypatch, quota):  # noqa: F811
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from app import bot
+
+    if database.bind.dialect.name != "postgresql":
+        pytest.skip("Concurrent account locks require PostgreSQL")
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    database.add(Subscription(id=2, user_id=1, plan_id=1, is_primary=False,
+                              expires_at=datetime.utcnow() + timedelta(days=14), remnawave_uuid="remote-2"))
+    await _enable(database, paid_only=False, **quota)
+    monkeypatch.setattr(bot, "engine", database.bind)
+    query = SimpleNamespace(id="pause-primary", data="freeze:7", answer=AsyncMock(),
+                            message=SimpleNamespace(answer=AsyncMock()), from_user=SimpleNamespace(id=user.telegram_id))
+    entered, finish = asyncio.Event(), asyncio.Event()
+    disable = panel.disable_user
+
+    async def hold_first(uuid):
+        await disable(uuid)
+        if uuid == "remote-1":
+            entered.set()
+            await finish.wait()
+
+    monkeypatch.setattr(panel, "disable_user", hold_first)
+    async with AsyncSession(database.bind, expire_on_commit=False) as cabinet:
+        pid = await cabinet.scalar(text("select pg_backend_pid()"))
+        first = asyncio.create_task(bot.freeze_action(query))
+        try:
+            async with asyncio.timeout(5):
+                await entered.wait()
+                second = asyncio.create_task(fz.freeze_mine(fz.FreezeIn(subscription_id=2, days=7), SimpleNamespace(), cabinet))
+                # Release Telegram once the cabinet is blocked or has incorrectly finished.
+                while not second.done() and not await database.scalar(text("select pg_blocking_pids(:pid)"), {"pid": pid}):
+                    await asyncio.sleep(0.01)
+        finally:
+            finish.set()
+            await first
+        with pytest.raises(fz.FreezeRejected) as rejected:
+            await second
+        assert rejected.value.key == ("freeze_times" if "year_times" in quota else "freeze_days_left")
+    assert await fz.usage(database, 1) == {"times": 1, "days": 7}
+    assert [call[1] for call in panel.calls] == ["remote-1", "remote-1"]
+    assert (await database.get(Subscription, 2)).lifecycle_status == "active"
+
+
+@pytest.mark.asyncio
 async def test_yearly_limits_and_planned_thaw(database, panel):  # noqa: F811
     db = database
     await _enable(db, year_times=1)
