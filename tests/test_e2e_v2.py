@@ -1,11 +1,14 @@
 """Staging E2E v2: signed result, production admission and a full run through the shop's own routes."""
 import asyncio
+import hmac
 import json
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
+from urllib.parse import urlencode
 
 import httpx
 import pytest
@@ -13,7 +16,7 @@ import pytest_asyncio
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import HTTPException
 from sqlalchemy import select, text
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app import e2e_v2, main
 from app.config import settings
@@ -328,3 +331,128 @@ async def test_cancelled_run_stops_and_is_not_passed(shop):
     async with AsyncSession(shop, expire_on_commit=False) as db:
         run = await db.get(E2ERun, run_id)
     assert run.status == "cancelled" and run.active is None
+
+
+def _mini_app_launch(user, token):
+    """Sign the local Mini App launch with this test's disposable Telegram key."""
+    fields = {"user": json.dumps(user), "auth_date": str(int(datetime.now(timezone.utc).timestamp()))}
+    data = "\n".join(f"{key}={value}" for key, value in sorted(fields.items()))
+    secret = hmac.digest(b"WebAppData", token.encode(), "sha256")
+    return urlencode({**fields, "hash": hmac.digest(secret, data.encode(), "sha256").hex()})
+
+
+def _prepare_telegram_start(shop, monkeypatch, customer):
+    from app import ad_postbacks, bot, channel_gate, db as database
+
+    monkeypatch.setattr(bot, "engine", shop)
+    monkeypatch.setattr(database, "SessionLocal", async_sessionmaker(shop, expire_on_commit=False))
+    monkeypatch.setattr(channel_gate, "_cache", {"at": 0.0, "channels": None})
+    monkeypatch.setattr(settings, "bot_token", uuid.uuid4().hex)
+    monkeypatch.setattr(settings, "mini_app_url", "https://mini.example.test")
+    monkeypatch.setattr(bot, "send_section", AsyncMock())
+    monkeypatch.setattr(ad_postbacks, "fire", lambda *args, **kwargs: None)
+    monkeypatch.setattr(main, "notify_user_telegram", AsyncMock())
+    return SimpleNamespace(text="/start", chat=SimpleNamespace(type="private"),
+                           from_user=SimpleNamespace(**customer))
+
+
+@pytest.mark.asyncio
+async def test_telegram_start_to_support_and_renewal(shop, monkeypatch):
+    """REQ-SHOP-0032: keep the same customer, session and subscription across both orders."""
+    from app import bot
+    from app.models import User
+
+    customer = {"id": 81002468, "username": "journey_buyer", "language_code": "en"}
+    message = _prepare_telegram_start(shop, monkeypatch, customer)
+    welcome = bot.send_section
+    await bot.start(message)
+    welcome.assert_awaited_once()
+    _, section, text_sent, keyboard = welcome.await_args.args
+    assert section == "start" and "E2E" in text_sent
+    assert keyboard.inline_keyboard[0][0].web_app.url == settings.mini_app_url
+    async with AsyncSession(shop) as db:
+        buyer_id = (await db.scalars(select(User.id).where(User.telegram_id == customer["id"]))).one()
+
+    transport = httpx.ASGITransport(app=main.app, client=("192.0.2.42", 44000))
+    async with httpx.AsyncClient(transport=transport, base_url="https://localhost") as client:
+        launch = _mini_app_launch(customer, settings.bot_token)
+        login = await client.post("/api/auth/telegram", json={"initData": launch})
+        assert login.status_code == 200 and login.json()["id"] == buyer_id
+        client.headers["X-CSRF-Token"] = client.cookies["rw_csrf"]
+        plans = (await client.get("/api/plans")).raise_for_status().json()
+        plan, = [item for item in plans if item["name"] == "E2E"]
+        assert plan["final_price"] == 100 and plan["duration_days"] == 30
+
+        async def purchase():
+            FakeYooKassa.state["paid"] = False
+            key = uuid.uuid4().hex
+            order = await client.post("/api/payments/create", headers={"Idempotency-Key": key},
+                                      json={"plan_id": plan["id"], "provider": "yookassa"})
+            assert order.status_code == 200, order.text
+            async with AsyncSession(shop) as db:
+                payment = (await db.scalars(select(Payment).where(Payment.idempotency_key == key))).one()
+                assert payment.user_id == buyer_id and payment.plan_id == plan["id"]
+                assert payment.status == "pending" and payment.amount == Decimal("100")
+                assert payment.provider_payment_id == order.json()["id"]
+            await _deliver_webhook(payment.order_id)
+            issued = (await client.get("/api/me/subscription")).raise_for_status().json()["subscription"]
+            await _deliver_webhook(payment.order_id)  # a redelivery must not add another month
+            billing = (await client.get("/api/me/billing-center")).raise_for_status().json()
+            receipt, = [row for row in billing["payments"] if row["order_id"] == payment.order_id]
+            assert receipt["status"] == "paid" and receipt["fulfillment_status"] == "completed"
+            sub = (await client.get("/api/me/subscription")).raise_for_status().json()["subscription"]
+            assert billing["subscription"]["status"] == "active"
+            for field in ("id", "remnawave_uuid", "expires_at", "subscription_url"):
+                assert sub[field] == issued[field], field
+            assert sub["id"] == payment.subscription_id and sub["plan_id"] == plan["id"]
+            remote = FakeRemnawave.users[sub["remnawave_uuid"]]
+            assert sub["subscription_url"] == remote["subscriptionUrl"]
+            assert datetime.fromisoformat(sub["expires_at"]) == remote["expire"]
+            return sub
+
+        assert (await client.get("/api/me/subscription")).raise_for_status().json()["subscription"] is None
+        started = datetime.utcnow()
+        first = await purchase()
+        expiry = datetime.fromisoformat(first["expires_at"])
+        assert started + timedelta(days=30) <= expiry <= datetime.utcnow() + timedelta(days=30)
+        payload = {"subject": "Subscription", "message": "Where can I see my expiry date?"}
+        ticket = (await client.post("/api/me/support/tickets", json=payload)).raise_for_status().json()
+        assert ticket["status"] == "open"
+        path = f"/api/me/support/tickets/{ticket['id']}/messages"
+        thread = (await client.get(path)).raise_for_status().json()
+        assert thread["messages"][0]["body"] == payload["message"]
+
+        renewed = await purchase()
+        assert renewed["id"] == first["id"] and renewed["remnawave_uuid"] == first["remnawave_uuid"]
+        assert datetime.fromisoformat(renewed["expires_at"]) == expiry + timedelta(days=30)
+        assert len(FakeRemnawave.users) == 1
+        tickets = (await client.get("/api/me/support/tickets")).raise_for_status().json()
+        assert [item["id"] for item in tickets] == [ticket["id"]]
+        after = (await client.get(path)).raise_for_status().json()
+        assert after["messages"][0]["body"] == payload["message"]
+
+
+@pytest.mark.asyncio
+async def test_concurrent_start_and_mini_app_login_share_one_registration(shop, monkeypatch):
+    """Two deliveries of /start and the first Mini App login can arrive together."""
+    from app import bot, moderation
+    from app.models import User
+
+    customer = {"id": 81002469, "username": "parallel_buyer", "language_code": "en"}
+    message = _prepare_telegram_start(shop, monkeypatch, customer)
+    register = AsyncMock(wraps=moderation.registration_check)
+    monkeypatch.setattr(moderation, "registration_check", register)
+    transport = httpx.ASGITransport(app=main.app, client=("192.0.2.43", 44000))
+    async with httpx.AsyncClient(transport=transport, base_url="https://localhost") as client:
+        launch = _mini_app_launch(customer, settings.bot_token)
+        results = await asyncio.gather(bot.start(message), bot.start(message),
+                                       client.post("/api/auth/telegram", json={"initData": launch}),
+                                       return_exceptions=True)
+    for result in results:
+        if isinstance(result, BaseException):
+            raise result
+    register.assert_awaited_once()
+    login = results[-1].raise_for_status().json()
+    async with AsyncSession(shop) as db:
+        ids = (await db.scalars(select(User.id).where(User.telegram_id == customer["id"]))).all()
+        assert ids == [login["id"]]

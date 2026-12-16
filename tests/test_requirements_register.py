@@ -248,7 +248,10 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert status['REQ-QA-0061']['status'] == 'PASS' and 'REQ-QA-0061' in journal
     assert vault in status['REQ-QA-0061']['evidence']
     assert 'fun rejectedImportsKeepAllSavedBytesAndTheManualServerAfterReopening(' in (ROOT / vault).read_text()
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 293
+    journey = 'tests/test_e2e_v2.py::test_telegram_start_to_support_and_renewal'
+    assert status['REQ-SHOP-0032']['status'] == 'PASS' and 'REQ-SHOP-0032' in journal
+    assert journey in status['REQ-SHOP-0032']['evidence']
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 294
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

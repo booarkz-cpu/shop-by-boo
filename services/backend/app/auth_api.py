@@ -3,6 +3,7 @@
 Names that belong to main are read through ``shop.<name>`` at call time, so tests and
 operators that patch ``app.main`` keep affecting this code exactly as before."""
 from . import main as shop
+from .db import lock_telegram_registration
 
 # ---------- Telegram auth ----------
 def telegram_user_from_init_data(init_data:str):
@@ -30,7 +31,7 @@ def telegram_user_from_init_data(init_data:str):
 async def telegram_auth(payload:dict, request:shop.Request, response: shop.Response, db:shop.AsyncSession=shop.Depends(shop.get_db)):
     u=shop.telegram_user_from_init_data(payload.get("initData",""))
     telegram_id=int(u["id"])
-    await shop._advisory_lock(db, 1000000000 + int(shop.hashlib.sha256(str(telegram_id).encode()).hexdigest()[:8],16) % 900000000)
+    await lock_telegram_registration(db, telegram_id)
     from .account_merge import identity_user
     user=await identity_user(db,"telegram",telegram_id)
     if not user:
