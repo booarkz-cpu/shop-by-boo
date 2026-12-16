@@ -2357,9 +2357,13 @@
       "services/backend/app/subscription_freeze.py",
       "tests/test_behaviour_refund_revoke.py",
       "tests/test_behaviour_webhooks_refunded.py",
-      "tests/test_reconciliation.py"
+      "tests/test_reconciliation.py",
+      "tests/test_freeze_dunning.py::test_planned_thaw_retries_only_the_failed_subscription",
+      "tests/test_freeze_dunning.py::test_planned_thaw_never_ends_a_newer_pause",
+      "tests/test_freeze_dunning.py::test_planned_thaw_skips_subscription_locked_by_cabinet",
+      "tests/test_freeze_dunning.py::test_admin_thaw_rechecks_cached_state_after_customer_resumes"
     ],
-    "note": "Ожидание оплаты, активная, льготный период, истёкшая, замороженная и возвращённая подписки обрабатываются. Состояния past_due, chargeback и migration отдельно не выделены."
+    "note": "Ожидание оплаты, активная, льготный период, истёкшая, замороженная и возвращённая подписки обрабатываются. На SQLite и PostgreSQL проверены возобновление после ошибки панели и защита новой паузы от старой записи. На PostgreSQL фоновая задача пропускает подписку, которую меняет кабинет. Состояния past_due, chargeback и migration отдельно не выделены."
   },
   "REQ-SHOP-0021": {
     "status": "PASS",
@@ -2486,9 +2490,12 @@
       "apps/user-cabinet/src/filter.test.tsx",
       "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
       "tests/test_bot_texts.py::test_filter_menu_uses_customer_language",
-      "tests/test_bot_texts.py::test_filter_rejects_empty_action_without_disabling_kids_mode"
+      "tests/test_bot_texts.py::test_filter_rejects_empty_action_without_disabling_kids_mode",
+      "tests/test_bot_texts.py::test_freeze_command_and_buttons_explain_limits_in_the_customers_language",
+      "docs/ru/new/TELEGRAM_GUIDE.md",
+      "tests/test_freeze_dunning.py::test_planned_thaw_notice_uses_shop_language_without_a_telegram_update"
     ],
-    "note": "На RU, EN и UK проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки кошелька. Дополнительно проверены фильтр подписки, ручное копирование при отказе буфера и сообщение о требованиях WebAuthn. Копирование и вход проверены с эмуляцией отказа в браузере. В Telegram проверены названия режимов DNS-фильтра, выбранный режим и кнопки /filter на трёх языках. Проверены ошибки при пустом действии, неактивной подписке и тайм-ауте панели. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram."
+    "note": "На RU, EN и UK проверены выбор и переименование подписки, лимит устройств, расчёт доплаты, история заказа и ошибки кошелька. Дополнительно проверены фильтр подписки, ручное копирование при отказе буфера и сообщение о требованиях WebAuthn. Копирование и вход проверены с эмуляцией отказа в браузере. В Telegram проверены названия режимов DNS-фильтра, выбранный режим и кнопки /filter на трёх языках. Проверены ошибки при пустом действии, неактивной подписке и тайм-ауте панели. На трёх языках проверены отказ для неоплаченной подписки и допустимый диапазон дней в /freeze. Язык уведомления о плановом возобновлении берётся из настроек магазина. Остаётся проверить полноту перевода остальных экранов и кнопок, включая Telegram."
   },
   "REQ-SHOP-0032": {
     "status": "PASS",

@@ -208,3 +208,36 @@ async def test_filter_rejects_empty_action_without_disabling_kids_mode(database,
     await bot.filter_choose(query)
     query.answer.assert_awaited_with("Фільтр доступний лише за активної підписки.", show_alert=True)
     panel.get_user.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("code", "unpaid", "duration"), [
+    ("ru", "Заморозить можно только оплаченную подписку", "Срок заморозки — от 4 до 12 дней"),
+    ("en-US", "Only paid subscriptions can be paused.", "Choose a pause of 4 to 12 days."),
+    ("uk-UA", "Заморозити можна лише оплачену підписку.", "Виберіть тривалість заморожування від 4 до 12 днів."),
+])
+async def test_freeze_command_and_buttons_explain_limits_in_the_customers_language(database, monkeypatch, code, unpaid, duration):
+    from app import subscription_freeze as fz
+    from app.models import Subscription, User
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    await fz.admin_freeze_config(fz.FreezeConfigIn(enabled=True, min_days=4, max_days=12), database, ADMIN)
+    monkeypatch.setattr(bot, "engine", database.bind)
+    author = SimpleNamespace(id=user.telegram_id, language_code=code)
+    message = SimpleNamespace(from_user=author, chat=SimpleNamespace(type="private"), answer=AsyncMock())
+    await bot.freeze_command(message)
+    message.answer.assert_awaited_once_with(unpaid)
+
+    query = SimpleNamespace(id="unpaid", data="freeze:7", answer=AsyncMock(), from_user=author)
+    await bot.freeze_action(query)
+    query.answer.assert_awaited_once_with(unpaid, show_alert=True)
+    await fz.admin_freeze_config(fz.FreezeConfigIn(enabled=True, min_days=4, max_days=12, paid_only=False), database, ADMIN)
+    query.id, query.data = "duration", "freeze:14"
+    await bot.freeze_action(query)
+    query.answer.assert_awaited_with(duration, show_alert=True)
+    # The existing HTTP contract is independent of Telegram language and text overrides.
+    with pytest.raises(HTTPException) as rejection:
+        await fz.freeze_mine(fz.FreezeIn(days=14), SimpleNamespace(), database)
+    assert rejection.value.status_code == 409 and rejection.value.detail == "Срок заморозки — от 4 до 12 дней"
+    assert (await database.get(Subscription, 1)).lifecycle_status == "active"

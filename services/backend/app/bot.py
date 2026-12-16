@@ -678,12 +678,12 @@ async def freeze_command(message: Message):
         return
     from .subscription_freeze import status_for
     from .subscriptions import owned
+    lang = _lang(message)
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
         user = await identity_user(db, "telegram", int(message.from_user.id))
         sub = await owned(db, user.id) if user else None
-        s = await status_for(db, user, sub) if user else None
-    lang = _lang(message)
+        s = await status_for(db, user, sub, bot_lang=lang) if user else None
     if not s or not s["enabled"] or not sub:
         await message.answer(_tr(lang, "freeze_unavailable"))
         return
@@ -702,7 +702,7 @@ async def freeze_command(message: Message):
 @router.callback_query(lambda query: bool(query.data and query.data.startswith("freeze:")))
 async def freeze_action(query: CallbackQuery):
     from fastapi import HTTPException
-    from .subscription_freeze import freeze, thaw
+    from .subscription_freeze import FreezeRejected, freeze, thaw
     from .subscriptions import owned
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
@@ -735,8 +735,11 @@ async def freeze_action(query: CallbackQuery):
                     return
                 result = await freeze(db, user, sub, int(value), actor="bot")
                 text = _tr(lang, "freeze_done", date=result["until"][:10])
-        except HTTPException as exc:
-            await query.answer(str(exc.detail)[:190], show_alert=True)
+        except FreezeRejected as exc:
+            await query.answer(exc.bot_text(lang)[:190], show_alert=True)
+            return
+        except HTTPException:
+            await query.answer(_tr(lang, "freeze_unavailable")[:190], show_alert=True)
             return
     await query.answer()
     if query.message:

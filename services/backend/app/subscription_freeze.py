@@ -82,44 +82,65 @@ async def usage(db: AsyncSession, user_id: int, now: datetime | None = None) -> 
     return {"times": len(rows), "days": days}
 
 
-async def check(db: AsyncSession, user, sub, days: int, cfg: dict | None = None, now: datetime | None = None) -> str:
-    """Why this subscription cannot be frozen for ``days`` (an empty string when it can)."""
+class FreezeRejected(HTTPException):
+    """Keep the original API detail separate from editable Telegram messages."""
+
+    def __init__(self, detail: str, key: str, **values):
+        super().__init__(409, detail)
+        self.key = key
+        self.values = values
+
+    def bot_text(self, lang: str) -> str:
+        from .bot_texts import t
+        return t(lang, self.key, **self.values)
+
+
+async def _rejection(db: AsyncSession, user, sub, days: int, cfg: dict | None = None, now: datetime | None = None) -> FreezeRejected | None:
     from .models import Payment
     from .subscriptions import is_family_subscription
     cfg = cfg or await load(db)
     now = now or datetime.utcnow()
     if not cfg["enabled"]:
-        return "Заморозка подписки сейчас недоступна"
+        return FreezeRejected("Заморозка подписки сейчас недоступна", "freeze_unavailable")
     if not sub:
-        return "Подписка не найдена"
+        return FreezeRejected("Подписка не найдена", "subscription_not_found")
     if sub.lifecycle_status == "frozen":
-        return "Подписка уже заморожена"
+        return FreezeRejected("Подписка уже заморожена", "freeze_already_frozen")
     if sub.lifecycle_status != "active" or sub.scheduled_cancel_at or not sub.expires_at:
-        return "Заморозить можно только действующую подписку"
+        return FreezeRejected("Заморозить можно только действующую подписку", "freeze_inactive")
     if user.restricted_at:
-        return "Аккаунт ограничен"
+        return FreezeRejected("Аккаунт ограничен", "freeze_restricted")
     if sub.expires_at - now < timedelta(days=int(cfg["min_left_days"])):
-        return f"До конца подписки меньше {cfg['min_left_days']} дн. — заморозка не нужна"
+        return FreezeRejected(f"До конца подписки меньше {cfg['min_left_days']} дн. — заморозка не нужна",
+                              "freeze_too_late", days=cfg["min_left_days"])
     if await is_family_subscription(db, sub.id):
-        return "Семейную подписку замораживает владелец семьи"
+        return FreezeRejected("Семейную подписку замораживает владелец семьи", "freeze_family")
     if cfg["paid_only"] and not await db.scalar(select(Payment.id).where(Payment.subscription_id == sub.id, Payment.status.in_(("paid", "fulfilled"))).limit(1)):
-        return "Заморозить можно только оплаченную подписку"
+        return FreezeRejected("Заморозить можно только оплаченную подписку", "freeze_unpaid")
     if days < int(cfg["min_days"]) or days > int(cfg["max_days"]):
-        return f"Срок заморозки — от {cfg['min_days']} до {cfg['max_days']} дней"
+        return FreezeRejected(f"Срок заморозки — от {cfg['min_days']} до {cfg['max_days']} дней",
+                              "freeze_duration", minimum=cfg["min_days"], maximum=cfg["max_days"])
     used = await usage(db, user.id, now)
     if used["times"] >= int(cfg["year_times"]):
-        return f"За год можно заморозить подписку не больше {cfg['year_times']} раз"
+        return FreezeRejected(f"За год можно заморозить подписку не больше {cfg['year_times']} раз", "freeze_times", count=cfg["year_times"])
     if used["days"] + days > int(cfg["year_days"]):
-        return f"Осталось дней заморозки в этом году: {max(0, int(cfg['year_days']) - used['days'])}"
-    return ""
+        remaining = max(0, int(cfg["year_days"]) - used["days"])
+        return FreezeRejected(f"Осталось дней заморозки в этом году: {remaining}", "freeze_days_left", days=remaining)
+    return None
+
+
+async def check(db: AsyncSession, user, sub, days: int, cfg: dict | None = None, now: datetime | None = None) -> str:
+    """Why this subscription cannot be frozen for ``days`` (an empty string when it can)."""
+    rejection = await _rejection(db, user, sub, days, cfg, now)
+    return rejection.detail if rejection else ""
 
 
 async def freeze(db: AsyncSession, user, sub, days: int, panel=None, actor: str = "customer") -> dict:
     from .activity_log import record
     from .models import SubscriptionFreeze
-    reason = await check(db, user, sub, days)
-    if reason:
-        raise HTTPException(409, reason)
+    rejection = await _rejection(db, user, sub, days)
+    if rejection:
+        raise rejection
     now = datetime.utcnow()
     until = now + timedelta(days=days)
     new_expiry = sub.expires_at + timedelta(days=days)
@@ -164,46 +185,84 @@ async def thaw(db: AsyncSession, sub, panel=None, actor: str = "customer", commi
     return True
 
 
+async def _thaw_if_due(db: AsyncSession, freeze_id: int, sub_id: int, now: datetime, panel):
+    """Check the scanned pause again under the same subscription lock used by the cabinet."""
+    from .models import Subscription, SubscriptionFreeze
+
+    sub = await db.get(Subscription, sub_id, populate_existing=True, with_for_update={"skip_locked": True})
+    if sub is None and await db.scalar(select(Subscription.id).where(Subscription.id == sub_id)) is not None:
+        # The row exists but is busy. Leave the pause for the next pass.
+        return None
+    row = await db.get(SubscriptionFreeze, freeze_id, populate_existing=True)
+    if not row or row.ended_at is not None or row.until > now:
+        return None
+    current = await _current(db, sub_id)
+    if not sub or sub.lifecycle_status != "frozen" or not current or current.id != freeze_id:
+        row.ended_at = now
+        return None
+    await thaw(db, sub, panel, actor="system")
+    return sub.user_id, sub.expires_at
+
+
 async def thaw_due(db: AsyncSession, panel=None, notify=None) -> list[int]:
     """Planned ends of freezes: the subscription works again and the customer gets a message."""
-    from .models import Subscription, SubscriptionFreeze, User
+    from . import bot_texts
+    from .config import settings
+    from .models import SubscriptionFreeze, User
     now = datetime.utcnow()
-    rows = (await db.execute(select(SubscriptionFreeze).where(SubscriptionFreeze.ended_at.is_(None), SubscriptionFreeze.until <= now).limit(100))).scalars().all()
+    # Keep only scalar IDs across transactions. A rollback expires all ORM instances in the session.
+    due = (await db.execute(
+        select(SubscriptionFreeze.id, SubscriptionFreeze.subscription_id)
+        .where(SubscriptionFreeze.ended_at.is_(None), SubscriptionFreeze.until <= now)
+        .order_by(SubscriptionFreeze.until, SubscriptionFreeze.id).limit(100)
+    )).all()
     done = []
-    for row in rows:
-        sub = await db.get(Subscription, row.subscription_id)
-        if not sub or sub.lifecycle_status != "frozen":
-            row.ended_at = now
-            continue
+    for freeze_id, sub_id in due:
         try:
-            await thaw(db, sub, panel, actor="system")
-        except Exception as exc:  # noqa: BLE001 — the next pass retries
-            logger.warning("thaw of subscription %s failed: %s", sub.id, exc)
+            resumed = await _thaw_if_due(db, freeze_id, sub_id, now, panel)
+            await db.commit()
+        except Exception as exc:  # noqa: BLE001 — isolate failures and retry on the next pass
+            logger.warning("thaw of subscription %s failed: %s", sub_id, exc)
             await db.rollback()
             continue
-        await db.commit()
-        done.append(sub.id)
-        user = await db.get(User, sub.user_id)
-        if user and user.telegram_id:
+        if resumed is None:
+            continue
+        done.append(sub_id)
+        user_id, expiry = resumed
+        try:
+            chat_id = await db.scalar(select(User.telegram_id).where(User.id == user_id))
+            if not chat_id:
+                continue
             if notify is None:
                 from .main import notify_user_telegram as notify
-            try:
-                await notify(user.telegram_id, f"Заморозка закончилась — VPN снова работает. Подписка действует до {sub.expires_at:%d.%m.%Y}.")
-            except Exception as exc:  # noqa: BLE001
-                logger.debug("thaw notice for %s skipped: %s", user.id, exc)
+            # Scheduled actions have no incoming Telegram language_code.
+            await bot_texts.refresh(db)
+            message = bot_texts.t(settings.default_language, "freeze_ended", date=f"{expiry:%d.%m.%Y}")
+            await db.commit()
+            await notify(chat_id, message)
+        except Exception as exc:  # noqa: BLE001 — the subscription was already resumed
+            await db.rollback()
+            logger.debug("thaw notice for %s skipped: %s", user_id, exc)
     await db.commit()
     return done
 
 
-async def status_for(db: AsyncSession, user, sub) -> dict:
+async def status_for(db: AsyncSession, user, sub, *, bot_lang: str | None = None) -> dict:
     cfg = await load(db)
     used = await usage(db, user.id)
     row = await _current(db, sub.id) if sub else None
+    reason = ""
+    if not sub:
+        reason = "Подписка не найдена"
+    elif sub.lifecycle_status != "frozen":
+        rejection = await _rejection(db, user, sub, int(cfg["min_days"]), cfg)
+        if rejection:
+            reason = rejection.bot_text(bot_lang) if bot_lang else rejection.detail
     return {"enabled": bool(cfg["enabled"]), "min_days": cfg["min_days"], "max_days": cfg["max_days"],
             "days_left": max(0, int(cfg["year_days"]) - used["days"]), "times_left": max(0, int(cfg["year_times"]) - used["times"]),
             "subscription_id": sub.id if sub else None,
             "frozen": {"since": row.started_at.isoformat(), "until": row.until.isoformat()} if row and sub.lifecycle_status == "frozen" else None,
-            "reason": "Подписка не найдена" if not sub else ("" if sub.lifecycle_status == "frozen" else await check(db, user, sub, int(cfg["min_days"]), cfg))}
+            "reason": reason}
 
 
 async def _target(db, user, subscription_id):
@@ -284,7 +343,7 @@ async def admin_freeze_config(payload: FreezeConfigIn, db: AsyncSession = Depend
 async def admin_thaw(subscription_id: int, db: AsyncSession = Depends(get_db), admin=Depends(require_permission("users.write"))):
     from .main import audit
     from .models import Subscription
-    sub = await db.get(Subscription, subscription_id)
+    sub = await db.get(Subscription, subscription_id, populate_existing=True, with_for_update=True)
     if not await thaw(db, sub, actor=f"admin:{admin.email}"):
         raise HTTPException(404, "Подписка не заморожена")
     await audit(db, "freeze.thaw", admin.email, str(subscription_id))
