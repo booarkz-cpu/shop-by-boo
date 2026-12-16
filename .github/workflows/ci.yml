@@ -381,6 +381,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15"
+      - name: Check generated cabinet translations
+        run: python scripts/generate-cabinet-strings.py --check
       - name: ruff (ruff.toml)
         run: |
           pip install ruff==0.17.3
@@ -1182,7 +1184,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/vpn-shop/ios/Frameworks
-          key: ios-tunnel-${{ runner.arch }}-${{ steps.apple-tools.outputs.id }}-${{ hashFiles('scripts/ios/build-tunnel-frameworks.sh', 'scripts/ios/verify_tunnel_frameworks.py') }}
+          key: ios-tunnel-${{ runner.arch }}-${{ steps.apple-tools.outputs.id }}-${{ hashFiles('scripts/ios/build-tunnel-frameworks.sh', 'scripts/ios/verify_tunnel_frameworks.py', 'scripts/ios/download_go_modules.py') }}
       - name: Build LibXray and HevSocks5Tunnel
         if: steps.frameworks.outputs.cache-hit != 'true'
         run: bash scripts/ios/build-tunnel-frameworks.sh

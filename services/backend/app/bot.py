@@ -623,15 +623,19 @@ async def filter_choose(query: CallbackQuery):
         from .account_merge import identity_user
         user = await identity_user(db, "telegram", int(query.from_user.id))
         sub = await owned(db, user.id, lock=True) if user else None
-        if not sub or await is_family_subscription(db, sub.id):
-            await query.answer(_tr(_qlang(query), "filter_family" if sub else "subscription_not_found"), show_alert=True)
-            return
         if not await claim_callback(db, query.id):
             await query.answer()
+            return
+        if not sub or await is_family_subscription(db, sub.id):
+            await db.commit()
+            await query.answer(_tr(_qlang(query), "filter_family" if sub else "subscription_not_found"), show_alert=True)
             return
         try:
             await set_filter(db, sub, mode, "bot")
         except HTTPException as exc:
+            # A local rejection is final for this click. A panel failure must remain retryable.
+            if exc.status_code == 409:
+                await db.commit()
             key = "filter_unavailable"
             if exc.status_code == 502:
                 key = "filter_retry"
@@ -702,22 +706,22 @@ async def freeze_command(message: Message):
 @router.callback_query(lambda query: bool(query.data and query.data.startswith("freeze:")))
 async def freeze_action(query: CallbackQuery):
     from fastapi import HTTPException
-    from .subscription_freeze import FreezeRejected, freeze, thaw
-    from .subscriptions import owned
+    from .subscription_freeze import FreezeRejected, freeze, pause_target, thaw
+    lang = _qlang(query)
+    value = query.data.split(":", 1)[1]
+    if value != "thaw" and not re.fullmatch(r"[1-9][0-9]*", value):
+        await query.answer(_tr(lang, "freeze_unavailable"), show_alert=True)
+        return
     async with AsyncSession(engine, expire_on_commit=False) as db:
         from .account_merge import identity_user
         user = await identity_user(db, "telegram", int(query.from_user.id))
-        sub = await owned(db, user.id, lock=True) if user else None
-        lang = _qlang(query)
-        if not sub:
-            await query.answer(_tr(lang, "subscription_not_found"))
-            return
-        value = query.data.split(":", 1)[1]
-        if value != "thaw" and not re.fullmatch(r"[1-9][0-9]*", value):
-            await query.answer(_tr(lang, "freeze_unavailable"), show_alert=True)
-            return
+        sub = await pause_target(db, user) if user else None
         if not await claim_callback(db, query.id):
             await query.answer()
+            return
+        if not sub:
+            await db.commit()
+            await query.answer(_tr(lang, "subscription_not_found"))
             return
         try:
             if value == "thaw":
@@ -736,6 +740,9 @@ async def freeze_action(query: CallbackQuery):
                 result = await freeze(db, user, sub, int(value), actor="bot")
                 text = _tr(lang, "freeze_done", date=result["until"][:10])
         except FreezeRejected as exc:
+            # Final business rejection before any panel call. A later payment
+            # or quota change must not turn this old click into a new pause.
+            await db.commit()
             await query.answer(exc.bot_text(lang)[:190], show_alert=True)
             return
         except HTTPException:

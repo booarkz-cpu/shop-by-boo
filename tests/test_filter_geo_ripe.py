@@ -103,6 +103,65 @@ async def test_replayed_filter_button_preserves_later_cabinet_choice(database, m
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("reason", ["inactive", "family", "missing", "unavailable"])
+async def test_rejected_filter_requires_a_new_click(database, monkeypatch, reason):  # noqa: F811
+    from unittest.mock import AsyncMock
+
+    from sqlalchemy import select
+
+    from app import bot
+    from app.models import FamilyGroup, FamilyMember, User, UserActivity
+
+    user = await database.get(User, 1)
+    user.telegram_id = 5550001
+    sub = await database.get(Subscription, 1)
+    sub.remnawave_profile_id_snapshot = "plan-a"
+    sub.dns_filter = "kids"
+    if reason == "inactive":
+        sub.lifecycle_status = "frozen"
+    if reason == "missing":
+        sub.is_primary = False
+    if reason == "family":
+        group = FamilyGroup(owner_user_id=2, owner_subscription_id=20)
+        database.add(group)
+        await database.flush()
+        member = FamilyMember(group_id=group.id, user_id=user.id, subscription_id=sub.id)
+        database.add(member)
+    panel = Panel(["x-kids"])
+    monkeypatch.setattr(df, "_panel", lambda: panel)
+    monkeypatch.setattr(bot, "engine", database.bind)
+    modes = {"kids": "x-kids", "ads": "x-ads"}
+    cfg = df.FilterConfigIn(enabled=True, squads={"*": {"kids": "x-kids"} if reason == "unavailable" else modes})
+    await df.admin_filter_config(cfg, database, ADMIN)
+    action = "ads" if reason == "unavailable" else "off"
+    query = SimpleNamespace(id="rejected-filter", data="filter:" + action, answer=AsyncMock(),
+                            from_user=SimpleNamespace(id=user.telegram_id))
+    await bot.filter_choose(query)
+    assert query.answer.await_args.kwargs["show_alert"] and not panel.patches
+
+    # A later status or configuration change must not revive the original request.
+    sub.is_primary = True
+    sub.lifecycle_status = "active"
+    if reason == "family":
+        await database.delete(member)
+    await df.admin_filter_config(df.FilterConfigIn(enabled=True, squads={"*": modes}), database, ADMIN)
+    await bot.filter_choose(query)
+    await database.refresh(sub)
+    assert sub.dns_filter == "kids" and panel.squads == ["x-kids"] and not panel.patches
+    query.answer.assert_awaited_with()
+    events = select(UserActivity.id).filter_by(action="subscription.dns_filter")
+    assert (await database.scalars(events)).all() == []
+    await database.commit()
+
+    query.id = "new-filter"
+    await bot.filter_choose(query)
+    await database.refresh(sub)
+    assert sub.dns_filter == ("ads" if action == "ads" else None)
+    assert panel.squads == (["x-ads"] if action == "ads" else ["plan-a"])
+    assert len(panel.patches) == 1 and len((await database.scalars(events)).all()) == 1
+
+
+@pytest.mark.asyncio
 async def test_filter_callback_can_retry_panel_error(database, monkeypatch):  # noqa: F811
     import asyncio
     from unittest.mock import AsyncMock
