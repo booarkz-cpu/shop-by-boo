@@ -155,6 +155,8 @@ def test_mobile_packages_are_built_for_every_head_of_main():
         "scripts/mobile/apk-signer-digest.py",
         "scripts/mobile/build-xray-aar.sh",
         "scripts/mobile/xray-artifact.py",
+        "scripts/ios/**",
+        "scripts/build-ios-*.sh",
     }
     assert packaging_scripts.issubset(triggers["pull_request"]["paths"])
 
