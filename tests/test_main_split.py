@@ -2,6 +2,7 @@
 import ast
 import importlib
 
+import main_source as source_module
 from main_source import APP, MODULES, main_source
 
 from app import main as shop
@@ -33,6 +34,19 @@ def test_main_source_is_one_parseable_text_again():
     # v28.33.0: customer and admin sign-in moved to auth_api.py and admin_auth_api.py
     # v28.35.0: background schedulers and the customer account API moved to schedulers.py and customer_api.py
     assert len((APP / "main.py").read_text().splitlines()) < 1000
+
+
+def test_source_reader_keeps_an_import_immediately_after_the_main_import(tmp_path, monkeypatch):
+    monkeypatch.setattr(source_module, "APP", tmp_path)
+    (tmp_path / "example.py").write_text(
+        "from . import main as shop\n"
+        "from .db import get_db\n\n"
+        "def endpoint():\n    return shop.get_db()\n\n"
+        "__all__ = ['endpoint']\n",
+        encoding="utf-8",
+    )
+    body = source_module.module_body("example")
+    assert body == "from .db import get_db\n\ndef endpoint():\n    return get_db()"
 
 
 def test_a_moved_module_imported_before_main_still_fills_main():
