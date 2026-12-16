@@ -2692,9 +2692,15 @@
       "README.en.md",
       "README.uk.md",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Components.kt",
-      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt"
+      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt",
+      "apps/user-cabinet/src/i18n.tsx",
+      "apps/user-cabinet/src/account-merge.tsx",
+      "apps/user-cabinet/src/account-merge.test.tsx",
+      "apps/user-cabinet/src/cabinet-texts.test.tsx",
+      "scripts/generate-cabinet-strings.py",
+      "tests/test_cabinet_texts.py"
     ],
-    "note": "В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена."
+    "note": "Для 639 ключей кабинета проверены оба перевода и подстановки. При объединении аккаунтов кабинет переводит план, предупреждения и итог на выбранный язык. В тесте смена языка сохраняет введённый код. В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена."
   },
   "REQ-UI-0005": {
     "status": "PARTIAL",

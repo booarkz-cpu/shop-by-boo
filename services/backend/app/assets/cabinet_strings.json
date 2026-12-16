@@ -5,11 +5,11 @@
  },
  "1. Создать код в исходном аккаунте": {
   "en": "1. Create a code in the source account",
-  "uk": ""
+  "uk": "1. Створити код у вихідному обліковому записі"
  },
  "2. Проверить код в основном аккаунте": {
   "en": "2. Review the code in the primary account",
-  "uk": ""
+  "uk": "2. Перевірити код в основному обліковому записі"
  },
  "Idempotency-Key обязателен": {
   "en": "The order request is missing its retry key",
@@ -47,9 +47,21 @@
   "en": "This account is unavailable.",
   "uk": "Цей обліковий запис недоступний."
  },
+ "Аккаунт недоступен для объединения": {
+  "en": "This account cannot be merged",
+  "uk": "Цей обліковий запис недоступний для об’єднання"
+ },
  "Аккаунт ограничен": {
   "en": "Account access is restricted",
   "uk": "Доступ до облікового запису обмежено"
+ },
+ "Аккаунты объединены. Перенесено подписок: {subscriptions}, платежей: {payments}.": {
+  "en": "Accounts merged. Subscriptions transferred: {subscriptions}. Payments transferred: {payments}.",
+  "uk": "Облікові записи об’єднано. Перенесено підписок: {subscriptions}. Платежів: {payments}."
+ },
+ "Аккаунты уже находятся в одной реферальной ветке": {
+  "en": "The accounts are already in the same referral branch",
+  "uk": "Облікові записи вже належать до однієї реферальної гілки"
  },
  "Активен": {
   "en": "Active",
@@ -57,15 +69,15 @@
  },
  "Активирована": {
   "en": "Redeemed",
-  "uk": ""
+  "uk": "Активовано"
  },
  "Активировать подарок": {
   "en": "Redeem a gift",
-  "uk": ""
+  "uk": "Активувати подарунок"
  },
  "Активировать подарочную карту": {
   "en": "Redeem a gift card",
-  "uk": ""
+  "uk": "Активувати подарункову картку"
  },
  "Активировать пробный период": {
   "en": "Activate trial",
@@ -77,7 +89,7 @@
  },
  "Активные сессии": {
   "en": "Active sessions",
-  "uk": ""
+  "uk": "Активні сеанси"
  },
  "Акция ещё не началась, завершена или достигла лимита": {
   "en": "This promotion has not started yet, has ended, or has reached its entry limit.",
@@ -139,6 +151,10 @@
   "en": "Queued",
   "uk": "У черзі"
  },
+ "В реферальной сети обнаружен цикл": {
+  "en": "The referral network contains a loop",
+  "uk": "У реферальній мережі виявлено цикл"
+ },
  "Валюта": {
   "en": "Currency",
   "uk": "Валюта"
@@ -149,11 +165,11 @@
  },
  "Ваш код приглашения": {
   "en": "Your referral code",
-  "uk": ""
+  "uk": "Ваш код запрошення"
  },
  "Ваш личный кабинет": {
   "en": "Your account",
-  "uk": ""
+  "uk": "Ваш особистий кабінет"
  },
  "Ваш ответ": {
   "en": "Your answer",
@@ -171,6 +187,10 @@
   "en": "Enter your answer.",
   "uk": "Введіть текст відповіді."
  },
+ "Введите текущий пароль этого аккаунта": {
+  "en": "Enter the current password for this account",
+  "uk": "Введіть поточний пароль цього облікового запису"
+ },
  "Вложения · PNG, JPEG, PDF, TXT · до 2 МБ": {
   "en": "Attachments · PNG, JPEG, PDF, TXT · up to 2 MB",
   "uk": "Вкладення · PNG, JPEG, PDF, TXT · до 2 МБ"
@@ -186,6 +206,10 @@
  "Возвращён": {
   "en": "Refunded",
   "uk": "Повернено"
+ },
+ "Войдите в этот аккаунт заново перед объединением": {
+  "en": "Sign in to this account again before merging",
+  "uk": "Перед об’єднанням знову ввійдіть у цей обліковий запис"
  },
  "Войти": {
   "en": "Sign in",
@@ -217,7 +241,7 @@
  },
  "Все": {
   "en": "All",
-  "uk": ""
+  "uk": "Усі"
  },
  "Все уведомления загружены.": {
   "en": "All notifications loaded.",
@@ -225,7 +249,7 @@
  },
  "Вставьте код после входа в аккаунт, который должен остаться основным.": {
   "en": "Paste the code after signing in to the account that should remain primary.",
-  "uk": ""
+  "uk": "Увійдіть в обліковий запис, який має залишитися основним, і вставте код."
  },
  "Вход": {
   "en": "Sign in",
@@ -309,7 +333,7 @@
  },
  "Выйти на всех устройствах": {
   "en": "Sign out everywhere",
-  "uk": ""
+  "uk": "Вийти на всіх пристроях"
  },
  "Выплачена": {
   "en": "Paid",
@@ -329,15 +353,19 @@
  },
  "Главная": {
   "en": "Home",
-  "uk": ""
+  "uk": "Головна"
  },
  "Готов к передаче": {
   "en": "Ready to share",
-  "uk": ""
+  "uk": "Можна передати"
  },
  "Готовим файл…": {
   "en": "Preparing file…",
   "uk": "Готуємо файл…"
+ },
+ "Данные исходного аккаунта перейдут в текущий аккаунт": {
+  "en": "Data from the source account will move to the current account",
+  "uk": "Дані вихідного облікового запису перейдуть до поточного"
  },
  "Данные учётной записи уже обезличены": {
   "en": "The account data has already been anonymized",
@@ -361,11 +389,11 @@
  },
  "Для аккаунта без пароля оставьте поле пустым и войдите заново не более пяти минут назад.": {
   "en": "For an account without a password, leave this empty and make sure you signed in within the last five minutes.",
-  "uk": ""
+  "uk": "Якщо в обліковому записі немає пароля, залиште поле порожнім. Переконайтеся, що з моменту входу минуло не більше ніж п’ять хвилин."
  },
  "Для аккаунта без пароля оставьте поле пустым и используйте свежий вход.": {
   "en": "For an account without a password, leave this empty and use a recent sign-in.",
-  "uk": ""
+  "uk": "Якщо в обліковому записі немає пароля, залиште поле порожнім. Якщо ви входили давно, увійдіть знову."
  },
  "Для участия нужна действующая подписка": {
   "en": "You need an active subscription to enter.",
@@ -477,7 +505,7 @@
  },
  "Закрыть переписку": {
   "en": "Close conversation",
-  "uk": ""
+  "uk": "Закрити листування"
  },
  "Заменить основную почту": {
   "en": "Replace primary email",
@@ -509,7 +537,7 @@
  },
  "Записей пока нет": {
   "en": "No records yet",
-  "uk": ""
+  "uk": "Записів поки немає"
  },
  "Запросить выплату": {
   "en": "Request a withdrawal",
@@ -521,11 +549,11 @@
  },
  "Зачислить на баланс": {
   "en": "Credit to wallet",
-  "uk": ""
+  "uk": "Зарахувати на баланс"
  },
  "Защита и 2FA": {
   "en": "Security and 2FA",
-  "uk": ""
+  "uk": "Захист і 2FA"
  },
  "Заявка сохранена; сумма зарезервирована. Выплату проведёт оператор.": {
   "en": "Request saved. The amount is reserved. The operator will process the payout.",
@@ -537,7 +565,7 @@
  },
  "Изменения сохранены": {
   "en": "Changes saved",
-  "uk": ""
+  "uk": "Зміни збережено"
  },
  "Инструкции по устройствам": {
   "en": "Device guides",
@@ -561,7 +589,7 @@
  },
  "История входов": {
   "en": "Sign-in history",
-  "uk": ""
+  "uk": "Історія входів"
  },
  "История платежей": {
   "en": "Payment history",
@@ -569,7 +597,27 @@
  },
  "Исходный аккаунт": {
   "en": "Source account",
-  "uk": ""
+  "uk": "Вихідний обліковий запис"
+ },
+ "Исходный аккаунт не найден": {
+  "en": "Source account not found",
+  "uk": "Вихідний обліковий запис не знайдено"
+ },
+ "Исходный аккаунт уже удалён или объединён": {
+  "en": "The source account has already been deleted or merged",
+  "uk": "Вихідний обліковий запис уже видалено або об’єднано"
+ },
+ "Исходный аккаунт является потомком целевого": {
+  "en": "The source account is below the primary account in the referral network",
+  "uk": "Вихідний обліковий запис розташований нижче за основний у реферальній мережі"
+ },
+ "Итоговый баланс кошелька превышает допустимый предел": {
+  "en": "The combined wallet balance exceeds the limit",
+  "uk": "Загальний баланс гаманця перевищує ліміт"
+ },
+ "Итоговый реферальный баланс превышает допустимый предел": {
+  "en": "The combined referral balance exceeds the limit",
+  "uk": "Загальний реферальний баланс перевищує ліміт"
  },
  "К оплате:": {
   "en": "Amount due:",
@@ -581,7 +629,7 @@
  },
  "К списку": {
   "en": "Back to list",
-  "uk": ""
+  "uk": "До списку"
  },
  "КБ": {
   "en": "KB",
@@ -597,15 +645,19 @@
  },
  "Клиент": {
   "en": "Customer",
-  "uk": ""
+  "uk": "Клієнт"
  },
  "Клиенты магазина": {
   "en": "Shop customers",
-  "uk": ""
+  "uk": "Клієнти магазину"
  },
  "Клиенты не найдены": {
   "en": "No customers found",
-  "uk": ""
+  "uk": "Клієнтів не знайдено"
+ },
+ "Ключ повтора уже использован для другого объединения": {
+  "en": "The retry key has already been used for a different merge",
+  "uk": "Цей ключ повторної спроби вже використано для іншого об’єднання"
  },
  "Ключ уже использован другим заказом": {
   "en": "The retry key was used for another order",
@@ -613,7 +665,7 @@
  },
  "Ключи доступа": {
   "en": "Passkeys",
-  "uk": ""
+  "uk": "Ключі доступу"
  },
  "Ключи доступа требуют HTTPS и браузер с поддержкой WebAuthn.": {
   "en": "Passkeys require HTTPS and a browser that supports WebAuthn.",
@@ -623,13 +675,29 @@
   "en": "Code",
   "uk": "Код"
  },
+ "Код действует до {time} и не хранится в открытом виде.": {
+  "en": "The code is valid until {time} and is not stored in plain text.",
+  "uk": "Код дійсний до {time} і не зберігається у відкритому вигляді."
+ },
  "Код исходного аккаунта": {
   "en": "Source-account code",
-  "uk": ""
+  "uk": "Код вихідного облікового запису"
  },
  "Код карты": {
   "en": "Card code",
-  "uk": ""
+  "uk": "Код картки"
+ },
+ "Код объединения изменился; начните заново": {
+  "en": "The merge code has changed. Start again.",
+  "uk": "Код об’єднання змінився. Почніть спочатку."
+ },
+ "Код объединения недействителен или устарел": {
+  "en": "The merge code is invalid or has expired",
+  "uk": "Код об’єднання недійсний або термін його дії минув"
+ },
+ "Код скопирован. Войдите в аккаунт, который хотите оставить основным.": {
+  "en": "Code copied. Sign in to the account you want to keep as your primary account.",
+  "uk": "Код скопійовано. Увійдіть в обліковий запис, який хочете залишити основним."
  },
  "Колесо призов": {
   "en": "Prize wheel",
@@ -657,7 +725,7 @@
  },
  "Конфликты": {
   "en": "Conflicts",
-  "uk": ""
+  "uk": "Конфлікти"
  },
  "Копировать ссылку": {
   "en": "Copy link",
@@ -681,7 +749,7 @@
  },
  "Купить в подарок": {
   "en": "Buy as a gift",
-  "uk": ""
+  "uk": "Купити в подарунок"
  },
  "Лимит использования промокода для этого пользователя исчерпан": {
   "en": "This account has reached the promo code usage limit.",
@@ -721,7 +789,7 @@
  },
  "Мои выплаты": {
   "en": "My withdrawals",
-  "uk": ""
+  "uk": "Мої виплати"
  },
  "Мои данные": {
   "en": "My data",
@@ -733,7 +801,7 @@
  },
  "Мои подарки": {
   "en": "My gifts",
-  "uk": ""
+  "uk": "Мої подарунки"
  },
  "Мои подписки": {
   "en": "My subscriptions",
@@ -741,7 +809,7 @@
  },
  "Моя подписка": {
   "en": "My subscription",
-  "uk": ""
+  "uk": "Моя підписка"
  },
  "На сколько дней": {
   "en": "Number of days",
@@ -769,23 +837,23 @@
  },
  "Найти": {
   "en": "Search",
-  "uk": ""
+  "uk": "Знайти"
  },
  "Найти раздел": {
   "en": "Find a section",
-  "uk": ""
+  "uk": "Знайти розділ"
  },
  "Найти раздел…": {
   "en": "Find a section…",
-  "uk": ""
+  "uk": "Знайти розділ…"
  },
  "Настройка магазина": {
   "en": "Shop setup",
-  "uk": ""
+  "uk": "Налаштування магазину"
  },
  "Начисления": {
   "en": "Rewards",
-  "uk": ""
+  "uk": "Нарахування"
  },
  "Начисления появляются после выдачи подписки. Условия фиксируются при заказе; возврат отменяет комиссию. Покупки партнёра самому себе не учитываются.": {
   "en": "Commissions are credited after the subscription is issued. The terms are fixed when the order is placed. Refunds reverse the commission. Your own purchases do not earn commission.",
@@ -865,7 +933,7 @@
  },
  "Не удалось объединить аккаунты": {
   "en": "Could not merge the accounts",
-  "uk": ""
+  "uk": "Не вдалося об’єднати облікові записи"
  },
  "Не удалось отключить удалённую VPN-подписку; удаление аккаунта остановлено": {
   "en": "The VPN subscription could not be disabled. Account deletion has stopped.",
@@ -917,7 +985,7 @@
  },
  "Не удалось проверить объединение": {
   "en": "Could not validate the merge",
-  "uk": ""
+  "uk": "Не вдалося перевірити можливість об’єднання"
  },
  "Не удалось проверить, включены ли push-уведомления.": {
   "en": "Could not check whether push notifications are on.",
@@ -926,6 +994,10 @@
  "Не удалось прочитать файл": {
   "en": "Could not read the file.",
   "uk": "Не вдалося прочитати файл."
+ },
+ "Не удалось скопировать код. Выделите его и скопируйте вручную.": {
+  "en": "Could not copy the code. Select and copy it manually.",
+  "uk": "Не вдалося скопіювати код. Виділіть його та скопіюйте вручну."
  },
  "Не удалось скопировать приглашение. Скопируйте видимую ссылку вручную.": {
   "en": "Could not copy the invitation. Copy the displayed link manually.",
@@ -945,7 +1017,7 @@
  },
  "Не удалось создать код объединения": {
   "en": "Could not create a merge code",
-  "uk": ""
+  "uk": "Не вдалося створити код об’єднання"
  },
  "Не удалось удалить учётную запись": {
   "en": "Could not delete the account",
@@ -974,6 +1046,10 @@
  "Некорректные варианты ответа": {
   "en": "The selected answers are invalid.",
   "uk": "Вибрано неприпустимі варіанти відповіді."
+ },
+ "Нельзя объединить аккаунт с самим собой": {
+  "en": "You cannot merge an account with itself",
+  "uk": "Не можна об’єднати обліковий запис із самим собою"
  },
  "Нет аккаунта? Зарегистрироваться": {
   "en": "No account? Sign up",
@@ -1010,6 +1086,34 @@
  "Нужна действующая подписка с конечным сроком": {
   "en": "An active subscription with an end date is required",
   "uk": "Потрібна активна підписка з датою завершення"
+ },
+ "Оба аккаунта активировали один подарочный код": {
+  "en": "Both accounts have redeemed the same gift code",
+  "uk": "В обох облікових записах активовано той самий подарунковий код"
+ },
+ "Оба аккаунта получили многоуровневую награду за один платёж": {
+  "en": "Both accounts earned a multilevel referral reward for the same payment",
+  "uk": "Обидва облікові записи отримали багаторівневу реферальну винагороду за той самий платіж"
+ },
+ "Оба аккаунта состоят в одной ручной промогруппе": {
+  "en": "Both accounts belong to the same manually created promotion group",
+  "uk": "Обидва облікові записи належать до однієї промогрупи, створеної вручну"
+ },
+ "Оба аккаунта уже использовали пробный период": {
+  "en": "Both accounts have already used the trial period",
+  "uk": "Обидва облікові записи вже використали пробний період"
+ },
+ "Оба аккаунта уже ответили на один опрос": {
+  "en": "Both accounts have answered the same survey",
+  "uk": "З обох облікових записів уже надіслано відповіді на те саме опитування"
+ },
+ "Оба аккаунта участвуют в одном конкурсе": {
+  "en": "Both accounts are in the same giveaway",
+  "uk": "Обидва облікові записи беруть участь в одному розіграші"
+ },
+ "Оба аккаунта являются владельцами партнёрских профилей": {
+  "en": "Both accounts own partner profiles",
+  "uk": "Обидва облікові записи мають партнерські профілі"
  },
  "Обезличенный граф реферальной сети": {
   "en": "Anonymous referral network graph",
@@ -1049,23 +1153,39 @@
  },
  "Обращения клиентов": {
   "en": "Customer requests",
-  "uk": ""
+  "uk": "Звернення клієнтів"
  },
  "Обслуживание": {
   "en": "Maintenance",
-  "uk": ""
+  "uk": "Обслуговування"
  },
  "Объединение аккаунтов": {
   "en": "Merge accounts",
-  "uk": ""
+  "uk": "Об’єднання облікових записів"
+ },
+ "Объединение остановлено из-за конфликтов": {
+  "en": "Conflicts stopped the merge",
+  "uk": "Об’єднання зупинено через конфлікти"
  },
  "Объединение пока невозможно. Устраните перечисленные конфликты.": {
   "en": "The accounts cannot be merged yet. Resolve the listed conflicts first.",
-  "uk": ""
+  "uk": "Об’єднання поки неможливе. Усуньте зазначені конфлікти."
  },
  "Объединить аккаунты": {
   "en": "Merge accounts",
-  "uk": ""
+  "uk": "Об’єднати облікові записи"
+ },
+ "Один из аккаунтов не найден": {
+  "en": "One of the accounts was not found",
+  "uk": "Один з облікових записів не знайдено"
+ },
+ "Один из аккаунтов ограничен; сначала требуется проверка администратора": {
+  "en": "One account is restricted. An administrator must review it first.",
+  "uk": "Доступ до одного з облікових записів обмежено. Спочатку потрібна перевірка адміністратора."
+ },
+ "Один из аккаунтов уже объединён": {
+  "en": "One of the accounts has already been merged",
+  "uk": "Один з облікових записів уже об’єднано"
  },
  "Одна подписка для нескольких телефонов и компьютеров.": {
   "en": "One subscription for several phones and computers.",
@@ -1073,7 +1193,11 @@
  },
  "Одноразовый код": {
   "en": "One-time code",
-  "uk": ""
+  "uk": "Одноразовий код"
+ },
+ "Одноразовый код создан. Скопируйте его до выхода из исходного аккаунта.": {
+  "en": "One-time code created. Copy it before signing out of the source account.",
+  "uk": "Одноразовий код створено. Скопіюйте його, перш ніж вийти з вихідного облікового запису."
  },
  "Одобрена": {
   "en": "Approved",
@@ -1105,11 +1229,15 @@
  },
  "Операции кошелька": {
   "en": "Wallet transactions",
-  "uk": ""
+  "uk": "Операції гаманця"
  },
  "Операций пока нет": {
   "en": "No transactions yet",
   "uk": "Операцій поки немає"
+ },
+ "Операцию нельзя автоматически отменить после подтверждения": {
+  "en": "You cannot automatically undo the transfer after confirmation",
+  "uk": "Після підтвердження операцію не можна скасувати автоматично"
  },
  "Операция отклонена системой защиты": {
   "en": "The security check declined this order",
@@ -1185,7 +1313,7 @@
  },
  "Основной аккаунт": {
   "en": "Primary account",
-  "uk": ""
+  "uk": "Основний обліковий запис"
  },
  "Оставшийся срок": {
   "en": "Time remaining",
@@ -1205,7 +1333,7 @@
  },
  "Ответ поддержки": {
   "en": "Support reply",
-  "uk": ""
+  "uk": "Відповідь служби підтримки"
  },
  "Ответ получен": {
   "en": "Reply received",
@@ -1273,7 +1401,7 @@
  },
  "Открытые": {
   "en": "Open",
-  "uk": ""
+  "uk": "Відкриті"
  },
  "Открыть": {
   "en": "Open",
@@ -1281,7 +1409,7 @@
  },
  "Открыть переписку": {
   "en": "Open conversation",
-  "uk": ""
+  "uk": "Відкрити листування"
  },
  "Открыть платёж №{id} в истории": {
   "en": "View payment #{id} in history",
@@ -1313,7 +1441,7 @@
  },
  "Отправить ответ": {
   "en": "Send reply",
-  "uk": ""
+  "uk": "Надіслати відповідь"
  },
  "Отправить ответы": {
   "en": "Submit answers",
@@ -1395,6 +1523,10 @@
   "en": "Payment #{id} is not in your recent transactions.",
   "uk": "Платежу №{id} немає серед останніх операцій."
  },
+ "Платежи": {
+  "en": "Payments",
+  "uk": "Платежі"
+ },
  "Платежи прежнего сервиса": {
   "en": "Payments from the previous service",
   "uk": "Платежі попереднього сервісу"
@@ -1409,7 +1541,7 @@
  },
  "Платёжные агенты": {
   "en": "Payment agents",
-  "uk": ""
+  "uk": "Платіжні агенти"
  },
  "Победителей: не более {count}. Награда каждому: {amount} {currency}. После окончания оператор проведёт один розыгрыш среди доступных аккаунтов.": {
   "en": "Up to {count} winners. Each receives {amount} {currency}. After entries close, the operator holds one draw among eligible accounts.",
@@ -1433,15 +1565,15 @@
  },
  "Подарить подписку": {
   "en": "Give a subscription",
-  "uk": ""
+  "uk": "Подарувати підписку"
  },
  "Подарки": {
   "en": "Gifts",
-  "uk": ""
+  "uk": "Подарунки"
  },
  "Подарочный код": {
   "en": "Gift code",
-  "uk": ""
+  "uk": "Подарунковий код"
  },
  "Поддержка": {
   "en": "Support",
@@ -1487,6 +1619,14 @@
   "en": "Your subscription has expired",
   "uk": "Термін підписки минув"
  },
+ "Подписки": {
+  "en": "Subscriptions",
+  "uk": "Підписки"
+ },
+ "Подтвердите необратимый перенос данных": {
+  "en": "Confirm the irreversible data transfer",
+  "uk": "Підтвердьте незворотне перенесення даних"
+ },
  "Подтвердить замену почты": {
   "en": "Confirm email change",
   "uk": "Підтвердити зміну пошти"
@@ -1517,7 +1657,7 @@
  },
  "Показать": {
   "en": "Show",
-  "uk": ""
+  "uk": "Показати"
  },
  "Показать более ранние уведомления": {
   "en": "Show older notifications",
@@ -1529,7 +1669,7 @@
  },
  "Показать план переноса": {
   "en": "Show transfer plan",
-  "uk": ""
+  "uk": "Показати план перенесення"
  },
  "Покупка не завершена. Проверьте баланс перед повторной попыткой.": {
   "en": "Purchase incomplete. Check your balance before trying again.",
@@ -1545,7 +1685,7 @@
  },
  "Пользователи VPN": {
   "en": "VPN users",
-  "uk": ""
+  "uk": "Користувачі VPN"
  },
  "Пользовательский раздел": {
   "en": "Custom section",
@@ -1557,15 +1697,27 @@
  },
  "Пополнить": {
   "en": "Top up",
-  "uk": ""
+  "uk": "Поповнити"
  },
  "Порекомендуете нас другу?": {
   "en": "Would you recommend us to a friend?",
   "uk": "Чи порекомендуєте ви нас другу?"
  },
+ "После объединения будет больше 10 ключей доступа": {
+  "en": "Merging would leave more than 10 passkeys",
+  "uk": "Після об’єднання буде понад 10 ключів доступу"
+ },
+ "После объединения будет больше 20 подписок": {
+  "en": "Merging would leave more than 20 subscriptions",
+  "uk": "Після об’єднання буде понад 20 підписок"
+ },
  "После отключения входите в этот аккаунт по подтверждённой почте и паролю.": {
   "en": "After unlinking, sign in to this account using your verified email and password.",
   "uk": "Після від’єднання входьте в цей обліковий запис за підтвердженою електронною поштою і паролем."
+ },
+ "После переноса: {wallet} в кошельке, {referral} реферального баланса, {subscriptions} подписок и {payments} платежей.": {
+  "en": "After the transfer: wallet balance {wallet}, referral balance {referral}, subscriptions {subscriptions}, payments {payments}.",
+  "uk": "Після перенесення: {wallet} у гаманці, {referral} на реферальному балансі. Підписки: {subscriptions}. Платежі: {payments}."
  },
  "Последние начисления": {
   "en": "Recent commissions",
@@ -1573,7 +1725,7 @@
  },
  "Последний ответ поддержки": {
   "en": "Latest support reply",
-  "uk": ""
+  "uk": "Остання відповідь служби підтримки"
  },
  "При досрочной разморозке неиспользованные дни заморозки вычитаются из срока.": {
   "en": "If you resume early, the unused pause days are subtracted from the subscription term.",
@@ -1665,7 +1817,7 @@
  },
  "Прочитано": {
   "en": "Mark as read",
-  "uk": ""
+  "uk": "Позначити як прочитане"
  },
  "Разделы кабинета": {
   "en": "Account sections",
@@ -1705,7 +1857,7 @@
  },
  "Резервные копии": {
   "en": "Backups",
-  "uk": ""
+  "uk": "Резервні копії"
  },
  "Результаты": {
   "en": "Results",
@@ -1729,11 +1881,11 @@
  },
  "Решено": {
   "en": "Resolved",
-  "uk": ""
+  "uk": "Вирішено"
  },
  "Решённые": {
   "en": "Resolved",
-  "uk": ""
+  "uk": "Вирішені"
  },
  "Розыгрыш завершён": {
   "en": "Draw complete",
@@ -1741,7 +1893,7 @@
  },
  "Роли и администраторы": {
   "en": "Roles and administrators",
-  "uk": ""
+  "uk": "Ролі й адміністратори"
  },
  "С баланса": {
   "en": "Pay from balance",
@@ -1761,7 +1913,11 @@
  },
  "Сервис временно недоступен": {
   "en": "Service temporarily unavailable",
-  "uk": ""
+  "uk": "Сервіс тимчасово недоступний"
+ },
+ "Сессии исходного аккаунта и другие сессии основного аккаунта будут отозваны": {
+  "en": "All sessions of the source account and all other sessions of the primary account will end",
+  "uk": "Усі сеанси вихідного облікового запису та інші сеанси основного облікового запису завершаться"
  },
  "Сканируйте в VPN-клиенте": {
   "en": "Scan with your VPN app",
@@ -1793,11 +1949,11 @@
  },
  "Скопировать код": {
   "en": "Copy code",
-  "uk": ""
+  "uk": "Скопіювати код"
  },
  "Скопировать ссылку приглашения": {
   "en": "Copy referral link",
-  "uk": ""
+  "uk": "Скопіювати посилання на запрошення"
  },
  "Скопируйте ссылку или отсканируйте QR-код, затем импортируйте профиль из буфера обмена.": {
   "en": "Copy the link or scan the QR code, then import the profile from the clipboard.",
@@ -1822,6 +1978,10 @@
  "Сменить язык": {
   "en": "Change language",
   "uk": "Змінити мову"
+ },
+ "Сначала дождитесь завершения выдачи, подарка или возврата": {
+  "en": "Wait for access activation, gift processing or the refund to finish",
+  "uk": "Дочекайтеся завершення надання доступу, обробки подарунка або повернення коштів"
  },
  "Сначала завершите обработку покупок и подарков": {
   "en": "Wait for your purchases and gifts to finish processing",
@@ -1849,7 +2009,7 @@
  },
  "Сначала создайте код в аккаунте, данные которого нужно перенести. Затем войдите в основной аккаунт, вставьте код и проверьте план переноса. Запись выполняется только после подтверждения обеих сторон.": {
   "en": "First create a code in the account whose data you want to transfer. Then sign in to the primary account, paste the code, and review the transfer plan. Nothing is written until both sides are confirmed.",
-  "uk": ""
+  "uk": "Спочатку створіть код в обліковому записі, з якого потрібно перенести дані. Потім увійдіть в основний обліковий запис, вставте код і перевірте план перенесення. Дані буде перенесено лише після підтвердження в обох облікових записах."
  },
  "Соберите тариф: устройства, трафик и срок": {
   "en": "Build a plan: devices, traffic and duration",
@@ -1857,7 +2017,19 @@
  },
  "События безопасности": {
   "en": "Security events",
-  "uk": ""
+  "uk": "Події безпеки"
+ },
+ "Совпадают ключи повторов выплат": {
+  "en": "Withdrawal retry keys overlap",
+  "uk": "Ключі повторних спроб виплати збігаються"
+ },
+ "Совпадают ключи повторов платежей": {
+  "en": "Payment retry keys overlap",
+  "uk": "Ключі повторних спроб оплати збігаються"
+ },
+ "Совпадают постоянные идентификаторы уведомлений": {
+  "en": "The accounts share persistent notification IDs",
+  "uk": "Постійні ідентифікатори сповіщень збігаються"
  },
  "Создайте обращение в службу поддержки": {
   "en": "Create a support request",
@@ -1869,7 +2041,7 @@
  },
  "Создать одноразовый код": {
   "en": "Create one-time code",
-  "uk": ""
+  "uk": "Створити одноразовий код"
  },
  "Создать тикет": {
   "en": "Create ticket",
@@ -1919,13 +2091,21 @@
   "en": "Thank you for your rating!",
   "uk": "Дякуємо за оцінку!"
  },
+ "Способ входа уже закреплён за другим аккаунтом": {
+  "en": "This sign-in method is already linked to another account",
+  "uk": "Цей спосіб входу вже прив’язано до іншого облікового запису"
+ },
  "Способ оплаты": {
   "en": "Payment method",
-  "uk": ""
+  "uk": "Спосіб оплати"
  },
  "Способы входа": {
   "en": "Sign-in methods",
   "uk": "Способи входу"
+ },
+ "Способы входа сохранятся, но для всех email будет действовать пароль текущего аккаунта": {
+  "en": "You will keep your sign-in methods. All email addresses will use the current account’s password.",
+  "uk": "Способи входу збережуться. Для всіх електронних адрес діятиме пароль поточного облікового запису."
  },
  "Способы входа, почта и имя будут стёрты, подписка в VPN отключена, войти снова будет нельзя. Платежи остаются в учёте магазина без ваших данных. Пока подписка действует или покупка не завершена, удаление не выполнится.": {
   "en": "Your sign-in methods, email and name will be erased, your VPN subscription will be disconnected and you will lose access to this account. The shop keeps payment records without your personal details. You can delete the account once your subscription has expired and all purchases are complete.",
@@ -2009,7 +2189,7 @@
  },
  "Сумма пополнения": {
   "en": "Top-up amount",
-  "uk": ""
+  "uk": "Сума поповнення"
  },
  "Тариф": {
   "en": "Plan",
@@ -2037,7 +2217,7 @@
  },
  "Текущий пароль исходного аккаунта": {
   "en": "Current source-account password",
-  "uk": ""
+  "uk": "Поточний пароль вихідного облікового запису"
  },
  "Текущий пароль неверен.": {
   "en": "The current password is incorrect.",
@@ -2045,7 +2225,7 @@
  },
  "Текущий пароль основного аккаунта": {
   "en": "Current primary-account password",
-  "uk": ""
+  "uk": "Поточний пароль основного облікового запису"
  },
  "Тема": {
   "en": "Subject",
@@ -2066,6 +2246,18 @@
  "Требует сверки": {
   "en": "Needs review",
   "uk": "Потребує звірки"
+ },
+ "У аккаунтов разные реферальные родители": {
+  "en": "Different people referred these accounts",
+  "uk": "Ці облікові записи запросили різні користувачі"
+ },
+ "У обоих аккаунтов есть сохранённый способ автопродления": {
+  "en": "Both accounts have a saved payment method for automatic renewal",
+  "uk": "В обох облікових записах збережено спосіб оплати для автоматичного продовження"
+ },
+ "У обоих аккаунтов настроен налоговый профиль": {
+  "en": "Both accounts have a tax profile",
+  "uk": "В обох облікових записах налаштовано податковий профіль"
  },
  "У подписки безлимитный трафик": {
   "en": "Your subscription already includes unlimited data",
@@ -2229,7 +2421,15 @@
  },
  "Функции и модули": {
   "en": "Features and modules",
-  "uk": ""
+  "uk": "Функції та модулі"
+ },
+ "Целевой аккаунт уже удалён или объединён": {
+  "en": "The primary account has already been deleted or merged",
+  "uk": "Основний обліковий запис уже видалено або об’єднано"
+ },
+ "Целевой аккаунт является потомком исходного": {
+  "en": "The primary account is below the source account in the referral network",
+  "uk": "Основний обліковий запис розташований нижче за вихідний у реферальній мережі"
  },
  "Цена за срок": {
   "en": "Price for the term",
@@ -2285,7 +2485,7 @@
  },
  "Я проверил план и подтверждаю необратимый перенос данных в текущий аккаунт.": {
   "en": "I reviewed the plan and confirm the irreversible transfer into the current account.",
-  "uk": ""
+  "uk": "Я перевірив план і підтверджую незворотне перенесення даних до поточного облікового запису."
  },
  "Язык": {
   "en": "Language",
