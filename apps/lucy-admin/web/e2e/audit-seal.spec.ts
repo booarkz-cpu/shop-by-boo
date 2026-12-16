@@ -145,3 +145,45 @@ test('audit journal localizes asynchronous search and pagination in English', as
   await expect(log.getByRole('cell', {name: 'done', exact: true})).toBeVisible();
   await expect(log.getByRole('button', {name: 'Back', exact: true})).toBeEnabled();
 });
+
+test('audit search submits a normalized filter once and permits retry after failure', async ({page}) => {
+  await signInForAuditSearch(page);
+  let attempts = 0;
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/api\/admin\/audit\?/, async route => {
+    const target = new URL(route.request().url()).searchParams.get('target');
+    if (!target) return route.fulfill({json: []});
+    if (++attempts === 1) {
+      await held;
+      return route.fulfill({status: 503, json: {detail: 'Temporary outage'}});
+    }
+    await route.fulfill({json: [auditRow(1, target)]});
+  });
+
+  await page.locator('.sidebar').getByRole('button', {name: /Журнал действий/}).click();
+  const log = page.locator('[data-audit-log]');
+  await expect(log.getByText('Ничего не найдено.')).toBeVisible();
+  const input = log.getByLabel('Цель', {exact: true});
+  const search = log.getByRole('button', {name: 'Найти', exact: true});
+  await input.fill('saved');
+  try {
+    await input.press('Enter');
+    await expect.poll(() => attempts).toBe(1);
+    await input.fill(' saved ');
+    await input.press('Enter');
+    await search.press('Enter');
+    await expect(search).toBeDisabled();
+    await expect(search).toBeFocused();
+  } finally {
+    release();
+  }
+  await expect(log.getByRole('alert')).toBeVisible();
+  await expect(input).toHaveValue(' saved ');
+  expect(attempts).toBe(1);
+  await expect(search).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(log.getByRole('cell', {name: 'saved', exact: true})).toBeVisible();
+  await expect(log.getByRole('alert')).toHaveCount(0);
+  expect(attempts).toBe(2);
+});
