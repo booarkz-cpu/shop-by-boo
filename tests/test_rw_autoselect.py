@@ -522,3 +522,37 @@ async def test_hidden_tile_uses_pool_order_on_ties_and_ignores_offline_counters(
     assert stored["hosts"] == members
     assert panel.pool_template()["remnawave"]["injectHosts"][0]["selector"]["values"] == members
     assert panel.pool_template()["routing"]["balancers"][0]["strategy"]["type"] == algorithm
+
+
+@pytest.mark.parametrize("bad_count", [None, "", "n/a", -1, "-4", 1.5, True, 2**53, "9" * 5000])
+def test_unavailable_count_does_not_hide_the_pool_or_report_a_partial_total(bad_count):
+    panel = Panel()
+    panel.hosts[DE]["nodes"] = [uid(11), uid(13)]
+    panel.nodes[2]["usersOnline"] = bad_count
+    view = auto.pool_view({"hosts": [DE]}, list(panel.hosts.values()), panel.nodes, True)
+    row = next(h for h in view["hosts"] if h["uuid"] == DE)
+    assert row["online"] is True and row["users_online"] is None
+    assert view["stats"]["pool_online"] == 1
+
+
+def test_pool_counts_only_known_connected_nodes_and_preserves_a_real_zero():
+    panel = Panel()
+    host = panel.hosts[DE]
+    host["nodes"] = [node["uuid"] for node in panel.nodes]
+
+    def count():
+        return auto.pool_view({"hosts": [DE]}, [host], panel.nodes, True)["hosts"][0]["users_online"]
+
+    panel.nodes[0]["usersOnline"] = "0"
+    panel.nodes[1]["usersOnline"] = "stale"
+    panel.nodes[2]["isDisabled"] = True
+    assert count() == 0
+    panel.nodes[2]["isDisabled"] = False
+    assert count() == 3
+    panel.nodes[0]["isConnected"] = None
+    assert count() is None
+    panel.nodes[0]["isConnected"] = True
+    panel.nodes[0]["usersOnline"] = 2**53 - 1
+    assert count() is None
+    panel.nodes[0].pop("usersOnline")
+    assert count() is None
