@@ -27,10 +27,6 @@
   "en": "Remnawave is unavailable",
   "uk": "Remnawave недоступний"
  },
- "Telegram WebApp initData недоступен": {
-  "en": "Telegram WebApp initData is unavailable",
-  "uk": "Telegram WebApp initData недоступний"
- },
  "Use your compatible VPN client and import the subscription URL.": {
   "en": "Use your compatible VPN client and import the subscription URL.",
   "uk": "Використайте сумісний VPN-клієнт і імпортуйте посилання підписки."
@@ -811,6 +807,10 @@
   "en": "Could not sign in with a passkey.",
   "uk": "Не вдалося увійти з ключем доступу."
  },
+ "Не удалось войти через Telegram. Повторите попытку.": {
+  "en": "Could not sign in with Telegram. Please try again.",
+  "uk": "Не вдалося увійти через Telegram. Спробуйте ще раз."
+ },
  "Не удалось выгрузить данные": {
   "en": "Could not export your data",
   "uk": "Не вдалося експортувати ваші дані"
@@ -826,6 +826,10 @@
  "Не удалось загрузить историю платежей.": {
   "en": "Could not load payment history.",
   "uk": "Не вдалося завантажити історію платежів."
+ },
+ "Не удалось загрузить кабинет. Повторите попытку.": {
+  "en": "Could not load your account. Please try again.",
+  "uk": "Не вдалося завантажити кабінет. Спробуйте ще раз."
  },
  "Не удалось загрузить настройки безопасности.": {
   "en": "Could not load security settings.",
@@ -1263,6 +1267,10 @@
   "en": "Open the VPN client on your TV, add the subscription via link or QR, then activate the profile.",
   "uk": "Відкрийте VPN-клієнт на ТБ, додайте підписку за посиланням або QR і активуйте профіль."
  },
+ "Откройте мини-приложение заново из Telegram или выберите другой способ входа.": {
+  "en": "Reopen the mini app from Telegram or choose another sign-in method.",
+  "uk": "Знову відкрийте мінізастосунок у Telegram або виберіть інший спосіб входу."
+ },
  "Открытые": {
   "en": "Open",
   "uk": ""
@@ -1575,6 +1583,10 @@
   "en": "No links",
   "uk": "Зв’язків немає"
  },
+ "Приглашение недействительно или закончилось": {
+  "en": "The invitation is invalid or has expired",
+  "uk": "Запрошення недійсне або термін його дії минув"
+ },
  "Приложения": {
   "en": "Apps",
   "uk": "Застосунки"
@@ -1622,6 +1634,10 @@
  "Продажи временно отключены": {
   "en": "Purchases are temporarily unavailable",
   "uk": "Покупки тимчасово недоступні"
+ },
+ "Продолжить с Telegram": {
+  "en": "Continue with Telegram",
+  "uk": "Продовжити з Telegram"
  },
  "Промокод": {
   "en": "Promo code",
@@ -1678,6 +1694,14 @@
  "Регистрация": {
   "en": "Sign up",
   "uk": "Реєстрація"
+ },
+ "Регистрация недоступна": {
+  "en": "Registration is unavailable",
+  "uk": "Реєстрація недоступна"
+ },
+ "Регистрация только по приглашению": {
+  "en": "Registration is by invitation only",
+  "uk": "Реєстрація лише за запрошенням"
  },
  "Резервные копии": {
   "en": "Backups",
@@ -1786,6 +1810,10 @@
  "Скоро начнётся": {
   "en": "Starts soon",
   "uk": "Скоро почнеться"
+ },
+ "Слишком много попыток входа. Попробуйте позже.": {
+  "en": "Too many sign-in attempts. Try again later.",
+  "uk": "Забагато спроб входу. Спробуйте пізніше."
  },
  "Смена тарифа и дополнительный трафик": {
   "en": "Change plan or add data",
