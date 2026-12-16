@@ -1,3 +1,5 @@
+import hashlib
+
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 from .config import settings
@@ -11,3 +13,9 @@ class Base(DeclarativeBase):
 async def get_db():
     async with SessionLocal() as session:
         yield session
+
+
+def telegram_registration_key(telegram_id: int) -> int:
+    """Keep /start and Mini App on the same PostgreSQL transaction lock across deployments."""
+    digest = hashlib.sha256(str(telegram_id).encode()).hexdigest()
+    return 1_000_000_000 + int(digest[:8], 16) % 900_000_000

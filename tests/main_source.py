@@ -14,7 +14,10 @@ LATE = re.compile(r"(?<![\w.])shop\.(?=[A-Za-z_])")
 
 def module_body(name: str) -> str:
     text = (APP / f"{name}.py").read_text()
-    body = text.split("from . import main as shop\n\n", 1)[1]
+    _, marker, body = text.partition("from . import main as shop\n")
+    if not marker:
+        raise ValueError(f"{name}.py has no main import marker")
+    body = body.lstrip("\n")
     body = body.rsplit("\n\n__all__ = [", 1)[0]
     return LATE.sub("", body)
 
