@@ -153,3 +153,31 @@ it("clears the previous password and acknowledgement when replacing a reviewed c
   expect((next as HTMLInputElement).value).to.equal("");
   expect((screen.getByRole("checkbox") as HTMLInputElement).checked).to.equal(false);
 });
+
+it("keeps the successful receipt and retries only the refresh when loading the account fails", async () => {
+  const request = fn(async (path: string) => {
+    if (path.endsWith("preview")) return preview;
+    if (path.endsWith("confirm")) return {subscriptions_transferred: 1, payments_transferred: 0};
+    throw Error("unexpected request");
+  });
+  let attempts = 0;
+  const reload = async () => {
+    if (++attempts === 1) throw Error("offline");
+  };
+  render(<AccountMerge request={request} onMerged={reload} />);
+  fireEvent.change(screen.getByLabelText(/Код исходного аккаунта/), {target: {value: "d".repeat(48)}});
+  fireEvent.click(screen.getByRole("button", {name: "Показать план переноса"}));
+  fireEvent.click(await screen.findByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", {name: "Объединить аккаунты"}));
+  const result = "Аккаунты объединены. Перенесено подписок: 1, платежей: 0.";
+  await screen.findByText(result);
+  expect(screen.getByRole("alert").textContent).to.include("Не удалось загрузить кабинет");
+  expect(screen.queryByRole("checkbox")).to.be.null;
+  fireEvent.click(screen.getByRole("button", {name: "Обновить данные"}));
+  await waitFor(() => expect(screen.queryByRole("alert")).to.be.null);
+  screen.getByText(result);
+  expect(attempts).to.equal(2);
+  expect(request.mock.calls.map(([path]) => path)).to.deep.equal([
+    "/api/me/account-merge/preview", "/api/me/account-merge/confirm",
+  ]);
+});

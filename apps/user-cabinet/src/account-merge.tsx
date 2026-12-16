@@ -70,6 +70,7 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
   const [acknowledged, setAcknowledged] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [refreshFailed, setRefreshFailed] = useState(false);
   const [error, setError] = useState<string | string[]>("");
   const [receipt, setReceipt] = useState<{subscriptions: number; payments: number} | null>(null);
   const confirmKey = useRef(crypto.randomUUID());
@@ -88,6 +89,7 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
   function resetMessages() {
     setNotice("");
     setReceipt(null);
+    setRefreshFailed(false);
     setError("");
   }
 
@@ -144,6 +146,19 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
     }
   }
 
+  async function refreshAccount() {
+    setBusy(true);
+    try {
+      await onMerged();
+      setRefreshFailed(false);
+    } catch {
+      // The transfer already succeeded. Only the account data needs a retry.
+      setRefreshFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function confirm(event: React.FormEvent) {
     event.preventDefault();
     if (!preview?.allowed || !acknowledged) return;
@@ -164,8 +179,8 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
       setAcknowledged(false);
       setMergeCode("");
       confirmKey.current = crypto.randomUUID();
-      await onMerged();
       setReceipt({subscriptions: result.subscriptions_transferred, payments: result.payments_transferred});
+      await refreshAccount();
     } catch (reason: unknown) {
       const requestError = reason instanceof Error ? reason as RequestError : null;
       const conflicts = Array.isArray(requestError?.detail?.conflicts)
@@ -191,6 +206,15 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
       {receipt && <div className="workspace-alert" role="status">
         {label("Аккаунты объединены. Перенесено подписок: {subscriptions}, платежей: {payments}.", receipt)}
       </div>}
+
+      {refreshFailed && (
+        <div className="workspace-alert error" role="alert">
+          {label("Не удалось загрузить кабинет. Повторите попытку.")}
+          <button type="button" className="btn-ghost" disabled={busy} onClick={refreshAccount}>
+            {label("Обновить данные")}
+          </button>
+        </div>
+      )}
 
       <details className="account-merge-step">
         <summary>{label("1. Создать код в исходном аккаунте")}</summary>
@@ -235,7 +259,7 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
               maxLength={128}
               autoComplete="off"
               value={mergeCode}
-              readOnly={busy && preview !== null}
+              readOnly={busy && (preview !== null || receipt !== null)}
               onChange={(event) => changeCode(event.target.value)}
               aria-describedby="merge-code-help"
             />
