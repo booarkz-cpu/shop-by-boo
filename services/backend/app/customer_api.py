@@ -323,12 +323,27 @@ async def wallet_topup(payload:dict, request:shop.Request, db:shop.AsyncSession=
         raise shop.HTTPException(400,"Amount is outside the allowed top-up range")
     _risk,risk_decision,_signals=await shop._risk_score(db,user,amount,request)  # v28.49: top-ups pass the same antifraud rules
     if risk_decision=="block": raise shop.HTTPException(403,"Платёж отклонён системой защиты от мошенничества")
-    existing=(await db.execute(shop.select(shop.Payment).where(shop.Payment.user_id==user.id,shop.Payment.idempotency_key==idem).order_by(shop.Payment.id.desc()))).scalar_one_or_none()
+    # Replays must work even when channel membership has changed. For a new
+    # intent lock the owner after that external check and re-read the key:
+    # another request may have committed while we were waiting.
+    payment = shop.Payment
+    lookup = shop.select(payment).where(payment.user_id == user.id, payment.idempotency_key == idem)
+    existing = (await db.execute(lookup)).scalar_one_or_none()
+    if not existing:
+        await shop.ensure_required_channel(user)
+        await db.scalar(shop.select(shop.User.id).where(shop.User.id == user.id).with_for_update())
+        existing = (await db.execute(lookup)).scalar_one_or_none()
     if existing:
         if (existing.purpose or "subscription") != "topup":
             raise shop.HTTPException(409,"Idempotency-Key уже использован для другого платежа")
         return {"id":existing.provider_payment_id,"url":existing.checkout_url,"provider":existing.provider,"status":existing.status,"purpose":"topup"}
-    await shop.ensure_required_channel(user)
+    uncertain = await db.scalar(shop.select(payment.id).where(
+        payment.user_id == user.id, payment.purpose == "topup",
+        payment.amount == amount, payment.currency == shop.settings.default_currency,
+        payment.status.in_(("creating", "creation_unknown")),
+    ).limit(1))
+    if uncertain is not None:
+        raise shop.HTTPException(409, "Результат предыдущего пополнения не определён. Требуется сверка операции.")
     routed={"bank_card":"card","sbp":"sbp"}.get(method) or (str(payload.get("pay_method") or "") or None)
     provider_order=await shop._payment_provider_order(db,payload.get("provider"),*([routed] if routed else []))
     if not provider_order: raise shop.HTTPException(503,"Нет доступных платёжных провайдеров")

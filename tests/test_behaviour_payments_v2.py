@@ -425,3 +425,110 @@ async def test_retry_of_an_old_yookassa_intent_only_reads_existing_payments(data
             await shop.create_payment(payload, request, database)
         assert err.value.status_code == 503
     assert looked_up == [row.order_id] and creates == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("entry", ["subscription", "topup"])
+@pytest.mark.parametrize("unresolved", ["creation_unknown", "creating"])
+async def test_fresh_key_cannot_switch_gateway_before_reconciliation(database, monkeypatch, unresolved, entry):
+    """The short double-click window must not be the lifetime of an uncertain charge."""
+    from datetime import timedelta
+    from sqlalchemy import select
+    from app import payments_api
+    from app.models import Plan
+
+    monkeypatch.setattr(shop, "_release_payment_side_effect_lock", payments_api._release_payment_side_effect_lock)
+    order = ["yookassa", "platega"]
+    await _checkout_env(database, monkeypatch, order)
+
+    async def buy(key):
+        request = checkout([(b"idempotency-key", key)])
+        if entry == "topup":
+            return await shop.wallet_topup({"amount": "100", "provider": order[0]}, request, database)
+        return await shop.create_payment({"plan_id": 1, "provider": order[0]}, request, database)
+
+    with pytest.raises(HTTPException) as timeout:
+        await buy(b"first-attempt")
+    assert timeout.value.status_code == 503
+    first = await database.scalar(select(Payment).where(Payment.idempotency_key == "first-attempt"))
+    first.created_at -= timedelta(days=1)
+    first.status = unresolved  # also cover a process exit before recording the timeout
+    if unresolved == "creating" and entry == "subscription":
+        (await database.get(Plan, 1)).price = Decimal("125")
+    await database.commit()
+    order.reverse()
+    if entry == "topup":
+        assert (await buy(b"first-attempt"))["status"] == unresolved
+    with pytest.raises(HTTPException) as blocked:
+        await buy(b"fresh-attempt")
+    assert blocked.value.status_code == 409
+    assert Gateway.calls == ["FirstGateway"]
+    assert await database.scalar(select(Payment.id).where(Payment.idempotency_key == "fresh-attempt")) is None
+
+    first.status = "canceled"  # reconciliation confirmed that the first attempt did not settle
+    await database.commit()
+    with pytest.raises(HTTPException) as second_timeout:
+        await buy(b"fresh-attempt")
+    assert second_timeout.value.status_code == 503
+    assert Gateway.calls == ["FirstGateway", "SecondGateway"]
+
+
+@pytest.mark.asyncio
+async def test_uncertain_checkout_is_scoped_to_its_subscription(database, monkeypatch):
+    from sqlalchemy import select
+    from app import payments_api
+    from app.models import Subscription
+
+    await _checkout_env(database, monkeypatch, ["yookassa"])
+    monkeypatch.setattr(shop, "_release_payment_side_effect_lock", payments_api._release_payment_side_effect_lock)
+    other = Subscription(user_id=1, plan_id=1, is_primary=False, lifecycle_status="active")
+    database.add(other)
+    await database.commit()
+    other_id = other.id
+
+    class ReadyGateway:
+        async def create(self, amount, order_id, description, return_url):
+            Gateway.calls.append("ready")
+            return {"id": "ready-id", "url": "https://pay.test/ready", "status": "pending"}
+
+    async def buy(sub_id, key):
+        return await shop.create_payment({"plan_id": 1, "subscription_id": sub_id, "provider": "yookassa"},
+                                         checkout([(b"idempotency-key", key)]), database)
+
+    with pytest.raises(HTTPException) as timeout:
+        await buy(1, b"lost-response")
+    assert timeout.value.status_code == 503
+    monkeypatch.setattr(shop, "YooKassaProvider", ReadyGateway)
+    assert (await buy(other_id, b"separate"))["id"] == "ready-id"
+    assert (await buy(other_id, b"double-click"))["id"] == "ready-id"
+    assert Gateway.calls == ["FirstGateway", "ready"]
+    assert (await database.scalars(select(Payment.subscription_id).order_by(Payment.id))).all() == [1, other_id]
+
+
+@pytest.mark.asyncio
+async def test_concurrent_topups_reserve_only_one_uncertain_charge(database, monkeypatch):
+    import asyncio
+    from sqlalchemy import select
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    if database.bind.dialect.name != "postgresql":
+        pytest.skip("Concurrent reservations require PostgreSQL row locks")
+    await _checkout_env(database, monkeypatch, ["yookassa"])
+    barrier = asyncio.Barrier(2)
+
+    async def channel_check(user):
+        await asyncio.wait_for(barrier.wait(), timeout=5)
+
+    monkeypatch.setattr(shop, "ensure_required_channel", channel_check)
+
+    async def topup(key):
+        async with AsyncSession(database.bind, expire_on_commit=False) as session:
+            with pytest.raises(HTTPException) as result:
+                await shop.wallet_topup({"amount": "100", "provider": "yookassa"},
+                                        checkout([(b"idempotency-key", key)]), session)
+            return result.value.status_code
+
+    results = await asyncio.gather(topup(b"tab-one"), topup(b"tab-two"))
+    assert sorted(results) == [409, 503]
+    assert Gateway.calls == ["FirstGateway"]
+    assert (await database.scalars(select(Payment.status))).all() == ["creation_unknown"]
