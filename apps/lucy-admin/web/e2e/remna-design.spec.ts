@@ -109,8 +109,13 @@ test('dashboard search, segmented filter and actions menu are keyboard operable'
   await page.keyboard.press('ArrowRight');
   await expect(filter.getByRole('radio', {name: /Онлайн/})).toHaveAttribute('aria-checked', 'true');
   await expect(filter.getByRole('radio', {name: /Онлайн/})).toBeFocused();
-  await page.getByRole('searchbox', {name: 'Поиск сервера'}).fill('nl');
-  await expect(page.getByRole('button', {name: 'Очистить поиск'})).toBeVisible();
+  const search = page.getByRole('searchbox', {name: 'Поиск сервера', exact: true});
+  await search.fill('nl');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name: 'Очистить поиск'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
   await page.getByRole('button', {name: 'Действия'}).click();
   await expect(page.getByRole('menuitem', {name: 'Сверить платежи'})).toBeVisible();
   await page.getByRole('menuitem', {name: 'Журнал действий'}).click();
@@ -213,13 +218,17 @@ test('all-sections hub lists every feature with a description and finds them by 
   expect(total).toBeGreaterThanOrEqual(61);
   for (let i = 0; i < total; i += 1) await expect(items.nth(i).locator('small')).toHaveText(/\S.{20,}/);
 
-  const search = page.getByPlaceholder('Например: промокод, возврат, логотип');
+  const search = page.getByRole('searchbox', {name: 'Найти функцию', exact: true});
   await search.fill('логотип');
   await expect(items).toHaveCount(1);
   await expect(page.locator('.hub-item', {hasText: 'Оформление'})).toBeVisible();
   await search.fill('ничего такого нет');
   await expect(page.getByText('Ничего не найдено')).toBeVisible();
-  await page.getByRole('button', {name: 'Очистить поиск'}).click();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name: 'Очистить поиск'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
   await expect(items).toHaveCount(total);
 
   await page.locator('.hub-item', {hasText: 'Конструктор тарифов'}).click();
