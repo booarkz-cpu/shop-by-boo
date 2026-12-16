@@ -1,4 +1,4 @@
-import {expect, test} from '@playwright/test';
+import {expect, test, type Page} from '@playwright/test';
 import {captureDocumentation} from './documentation-capture';
 
 test('admin can send a recovered draft only after removing excess files', async ({page}) => {
@@ -40,6 +40,7 @@ test('admin can send a recovered draft only after removing excess files', async 
   await expect(remove).toBeFocused();
   await captureDocumentation(page, 'support/attachment-keyboard.png');
   await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', {name: 'Restore uploaded files', exact: true})).toBeFocused();
   const send = page.getByRole('button', {name: 'Send reply', exact: true});
   await expect(send).toBeEnabled();
   await send.click();
@@ -143,3 +144,111 @@ for (const action of ['edit', 'switch'] as const) {
     await expect(page.getByRole('textbox', {name: 'Reply', exact: true})).toHaveValue('Новый вариант');
   });
 }
+
+async function openReply(page: Page, lang: 'ru' | 'en' = 'ru') {
+  const ticket = {id: 42, subject: 'Ответ оператора', user_id: 1, status: 'open'};
+  await page.route('**/api/admin/support/tickets', route => route.fulfill({json: [ticket]}));
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+  await page.goto('/');
+  await page.getByLabel('Email', {exact: true}).fill('browser@example.test');
+  await page.getByLabel('Пароль', {exact: true}).fill('browser-only-password');
+  await page.getByRole('button', {name: 'Войти', exact: true}).click();
+  await page.getByRole('button', {name: 'Обращения клиентов', exact: true}).click();
+  if (lang === 'en') {
+    await page.getByRole('button', {name: 'Выбрать язык', exact: true}).click();
+    await page.getByRole('menuitemradio', {name: 'English', exact: true}).click();
+  }
+  await page.getByRole('row').filter({hasText: ticket.subject}).getByRole('button', {name: lang === 'en' ? 'Open' : 'Открыть'}).click();
+  return page.locator('.customer-desk form');
+}
+
+const messagesUrl = '**/api/admin/support/tickets/42/messages';
+const replyUrl = '**/api/admin/support/tickets/42/reply';
+const conversation = {status: 'open', messages: [], next_cursor: null};
+
+for (const state of ['merged', 'unavailable'] as const) {
+  test(`form submission is blocked when the conversation is ${state}`, async ({page}) => {
+    await page.route(messagesUrl, route => state === 'merged'
+      ? route.fulfill({json: {...conversation, merged_into_id: 56}})
+      : route.fulfill({status: 503, json: {detail: 'Повторите запрос'}}));
+    const replies: unknown[] = [];
+    await page.route(replyUrl, route => {
+      replies.push(route.request().postDataJSON());
+      return route.fulfill({json: {ok: true}});
+    });
+    const form = await openReply(page);
+    const reply = form.getByRole('textbox', {name: 'Ответ', exact: true});
+    await reply.fill('Не отправлять');
+    await expect(form.getByRole('button', {name: 'Отправить ответ'})).toBeDisabled();
+    await form.evaluate(node => (node as HTMLFormElement).requestSubmit());
+    await expect(reply).toBeEnabled();
+    await expect(reply).toHaveValue('Не отправлять');
+    await page.getByRole('button', {name: 'К списку', exact: true}).click();
+    expect(replies).toEqual([]);
+  });
+}
+
+test('loading history and retrying an unconfirmed reply have distinct states', async ({page}) => {
+  let loaded!: () => void;
+  let rejectReply!: () => void;
+  const loading = new Promise<void>(resolve => { loaded = resolve; });
+  const firstReply = new Promise<void>(resolve => { rejectReply = resolve; });
+  await page.route(messagesUrl, async route => {
+    await loading;
+    await route.fulfill({json: conversation});
+  });
+  const attempts: {key: string, body: unknown}[] = [];
+  await page.route(replyUrl, async route => {
+    attempts.push({key: route.request().headers()['idempotency-key'], body: route.request().postDataJSON()});
+    if (attempts.length === 1) {
+      await firstReply;
+      return route.fulfill({status: 503, json: {detail: 'Try again'}});
+    }
+    return route.fulfill({json: {ok: true}});
+  });
+  const form = await openReply(page);
+  try {
+    await expect(form.getByText('Загрузка переписки…')).toBeVisible();
+    await expect(form.getByRole('button', {name: 'Отправить ответ'})).toBeDisabled();
+  } finally { loaded(); }
+  const reply = form.getByRole('textbox', {name: 'Ответ', exact: true});
+  await reply.fill('Сообщение оператора');
+  await page.getByRole('button', {name: 'Выбрать язык', exact: true}).click();
+  await page.getByRole('menuitemradio', {name: 'English', exact: true}).click();
+  const send = form.getByRole('button', {name: 'Send reply', exact: true});
+  try {
+    await send.click();
+    await expect.poll(() => attempts.length).toBe(1);
+    await expect(form.getByRole('button', {name: 'Sending…', exact: true})).toBeDisabled();
+    await form.evaluate(node => (node as HTMLFormElement).requestSubmit());
+  } finally { rejectReply(); }
+  await expect(page.locator('.customer-desk').getByRole('alert')).toContainText('Try again');
+  await expect(form.getByRole('textbox', {name: 'Reply', exact: true})).toHaveValue('Сообщение оператора');
+  await send.click();
+  await expect.poll(() => attempts.length).toBe(2);
+  expect(attempts[0].key).toBeTruthy();
+  expect(attempts[0].body).toEqual({reply: 'Сообщение оператора', attachment_ids: []});
+  expect(attempts[1]).toEqual(attempts[0]);
+});
+
+test('an English ticket can retry history and identify the merged destination', async ({page}) => {
+  let failed = false;
+  await page.route(messagesUrl, route => {
+    if (!failed) {
+      failed = true;
+      return route.fulfill({status: 503, json: {detail: 'Try again'}});
+    }
+    return route.fulfill({json: {...conversation, merged_into_id: 56, messages: [
+      {id: 1, role: 'customer', body: 'Решено', created_at: '2026-01-01T10:00:00Z'},
+      {id: 2, role: 'admin', body: 'Спасибо', created_at: '2026-01-01T11:00:00Z'},
+    ]}});
+  });
+  const form = await openReply(page, 'en');
+  await page.locator('.customer-desk').getByRole('button', {name: 'Retry', exact: true}).click();
+  await expect(form.getByText('This ticket was merged into #56. Open it from the list.')).toBeVisible();
+  await expect(form.locator('.support-message strong')).toHaveText(['Customer', 'Support']);
+  await expect(form.locator('.support-message p')).toHaveText(['Решено', 'Спасибо']);
+  await expect(form.getByRole('button', {name: 'Send reply'})).toBeDisabled();
+  await form.getByRole('button', {name: 'Back to list'}).click();
+  await expect(page.getByRole('row').filter({hasText: 'Ответ оператора'}).getByRole('button', {name: 'Open'})).toBeVisible();
+});

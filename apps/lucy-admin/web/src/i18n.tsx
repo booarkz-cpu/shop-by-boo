@@ -1057,6 +1057,8 @@ Object.assign(EN, {
   "Решённые": "Resolved",
   "Все": "All",
   "Отправить ответ": "Send reply",
+  "Отправка…": "Sending…",
+  "Обращение объединено с #{id}. Откройте его из списка.": "This ticket was merged into #{id}. Open it from the list.",
   "Не удалось загрузить раздел": "Unable to load this section",
   "Повторить загрузку": "Retry",
   "Клиент": "Customer",
