@@ -13,9 +13,22 @@ type Node = {name: string; country: string; status: string; users_online: number
 const money = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
 const count = new Intl.NumberFormat("ru-RU");
 
-function num(value: unknown): number {
-  const n = Number(value);
-  return Number.isFinite(n) ? n : 0;
+function numeric(value: unknown): number | null {
+  if (typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value.trim())) value = Number(value);
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function quantity(value: unknown): number | null {
+  const n = numeric(value);
+  return n !== null && Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
+const formatCount = (n: number | null) => n === null ? "—" : count.format(n);
+const rubles = (n: number | null) => n === null ? "—" : `${money.format(n)} ₽`;
+
+function onlineLabel(value: unknown): string {
+  const n = quantity(value);
+  return n === null ? "—" : `${count.format(n)} онлайн`;
 }
 
 function nodeTone(status: string): Tone {
@@ -44,25 +57,32 @@ export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: 
   const [busy, setBusy] = useState(false);
   const a = d?.analytics || {};
   const health = d?.health || {};
-  const nodesAvailable = Array.isArray(d?.nodes?.nodes);
+  const nodesAvailable = !d?.nodes?.error && Array.isArray(d?.nodes?.nodes);
   const nodes: Node[] = nodesAvailable ? d.nodes.nodes : [];
-  const users = num(a?.users?.total || d?.remnawave_users?.response?.total);
-  const newUsers = num(a?.users?.new_24h);
-  const active = num(a?.subscriptions?.active);
-  const revenue = {day: num(a?.revenue?.["24h"]), week: num(a?.revenue?.["7d"]), month: num(a?.revenue?.["30d"])};
-  const failed = num(a?.payments?.fulfillment_failed);
-  const pending = num(a?.payments?.pending);
+  const users = quantity(a?.users?.total);
+  const newUsers = quantity(a?.users?.new_24h);
+  const active = quantity(a?.subscriptions?.active);
+  const revenue = {day: numeric(a?.revenue?.["24h"]), week: numeric(a?.revenue?.["7d"]), month: numeric(a?.revenue?.["30d"])};
+  const failed = quantity(a?.payments?.fulfillment_failed);
+  const pending = quantity(a?.payments?.pending);
   const online = nodes.filter((n) => n.status === "online").length;
   const offline = nodes.filter((n) => n.status === "offline").length;
   const disabled = nodes.filter((n) => n.status === "disabled").length;
-  const onlineUsers = nodes.reduce((sum, n) => sum + (typeof n.users_online === "number" ? n.users_online : 0), 0);
+  const payments = quantity(d?.payments);
+  const plans = quantity(d?.plans);
+  const onlineUsers = nodesAvailable ? nodes.reduce<number | null>((sum, node) => {
+    const n = quantity(node.users_online);
+    return sum === null || n === null ? null : quantity(sum + n);
+  }, 0) : null;
+  const incomplete = [users, newUsers, active, revenue.day, revenue.week, revenue.month,
+    failed, pending, payments, plans, onlineUsers].includes(null);
   const checks: {name: string; ok: boolean; hint: string}[] = [
     {name: "API", ok: Boolean(health.version), hint: health.version ? `v${health.version}` : "—"},
-    {name: "База данных", ok: Boolean(health.database), hint: "PostgreSQL"},
-    {name: "Redis", ok: Boolean(health.redis), hint: "Очереди и лимиты"},
-    {name: "Remnawave", ok: nodesAvailable && !d?.nodes?.error, hint: nodesAvailable ? `${online}/${nodes.length} узлов` : "Нет ответа"},
+    {name: "База данных", ok: health.database === true, hint: "PostgreSQL"},
+    {name: "Redis", ok: health.redis === true, hint: "Очереди и лимиты"},
+    {name: "Remnawave", ok: nodesAvailable, hint: nodesAvailable ? `${online}/${nodes.length} узлов` : "Нет ответа"},
   ];
-  const attention = checks.filter((x) => !x.ok).length + (failed > 0 ? 1 : 0) + (offline > 0 ? 1 : 0);
+  const attention = checks.filter((x) => !x.ok).length + (failed !== null && failed > 0 ? 1 : 0) + (offline > 0 ? 1 : 0);
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return nodes.filter((n) => (filter === "all" || n.status === filter) && (!q || n.name.toLowerCase().includes(q) || n.country.toLowerCase().includes(q)));
@@ -72,7 +92,7 @@ export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: 
     setBusy(true);
     try {
       const result = await request("/api/admin/payments/reconcile", {method: "POST"});
-      toast(typeof result?.checked === "number" ? `Сверено: ${result.checked}, подтверждено: ${result.confirmed ?? 0}` : "Сверка запущена");
+      toast(typeof result?.checked === "number" ? `Сверено: ${result.checked}, подтверждено: ${formatCount(quantity(result.confirmed))}` : "Сверка запущена");
       reload();
     } catch (error: any) {
       toast(error?.message || "Сверка не выполнена");
@@ -82,10 +102,10 @@ export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: 
   }
 
   const metrics: {key: string; label: string; value: string; hint: string; icon: React.ReactNode; tone: Tone; to: string}[] = [
-    {key: "users", label: "Пользователи", value: count.format(users), hint: newUsers ? `+${count.format(newUsers)} за 24 часа` : "Всего аккаунтов", icon: <Users aria-hidden="true" />, tone: "info", to: "crm"},
-    {key: "subs", label: "Активные подписки", value: count.format(active), hint: users ? `${Math.round((active / Math.max(users, 1)) * 100)}% от аккаунтов` : "Действующие сроки", icon: <Zap aria-hidden="true" />, tone: "ok", to: "subscriptionOperations"},
-    {key: "revenue", label: "Выручка · 30 дней", value: `${money.format(revenue.month)} ₽`, hint: `${money.format(revenue.day)} ₽ за 24 часа`, icon: <CircleDollarSign aria-hidden="true" />, tone: "info", to: "analytics"},
-    {key: "failed", label: "Ошибки выдачи", value: count.format(failed), hint: failed ? "Требуют внимания" : "Очередь чистая", icon: <TriangleAlert aria-hidden="true" />, tone: failed ? "danger" : "ok", to: "payments"},
+    {key: "users", label: "Пользователи", value: formatCount(users), hint: newUsers !== null ? `+${count.format(newUsers)} за 24 часа` : "Нет данных за 24 часа", icon: <Users aria-hidden="true" />, tone: "info", to: "crm"},
+    {key: "subs", label: "Активные подписки", value: formatCount(active), hint: active === null ? "Нет данных" : "На момент запроса", icon: <Zap aria-hidden="true" />, tone: active === null ? "idle" : "ok", to: "subscriptionOperations"},
+    {key: "revenue", label: "Выручка · 30 дней", value: rubles(revenue.month), hint: revenue.day === null ? "Нет данных за 24 часа" : `${rubles(revenue.day)} за 24 часа`, icon: <CircleDollarSign aria-hidden="true" />, tone: "info", to: "analytics"},
+    {key: "failed", label: "Ошибки выдачи", value: formatCount(failed), hint: failed === null ? "Нет данных" : failed ? "Требуют внимания" : "Очередь чистая", icon: <TriangleAlert aria-hidden="true" />, tone: failed === null ? "idle" : failed ? "danger" : "ok", to: "payments"},
   ];
 
   return (
@@ -97,12 +117,13 @@ export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: 
           </div>
           <div>
             <div className="eyebrow">{brandName} · панель управления</div>
-            <h2>{attention ? "Есть пункты, требующие внимания" : "Все системы работают штатно"}</h2>
-            <p>Продажи, подписки, узлы Remnawave и фоновые задачи — сводка в реальном времени.</p>
+            <h2>{attention ? "Есть пункты, требующие внимания" : incomplete ? "Часть данных недоступна" : "Все системы работают штатно"}</h2>
+            <p>Продажи и подписки из магазина, узлы из Remnawave. Прочерк означает, что данных нет.</p>
           </div>
         </div>
         <div className="dash-banner-meta">
-          <StatusBadge tone={attention ? "warn" : "ok"}>{attention ? `Внимание: ${attention}` : "Онлайн"}</StatusBadge>
+          <StatusBadge tone={attention || incomplete ? "warn" : "ok"}>{attention ? `Внимание: ${attention}` : incomplete ? "Неполные данные" : "Онлайн"}</StatusBadge>
+          {d?.receivedAt && <span className="dash-version"><span>Получено</span> <time dateTime={d.receivedAt}>{new Date(d.receivedAt).toLocaleString()}</time></span>}
           <span className="dash-version">API {health.version || "—"}</span>
           {d?.role && <span className="dash-version">Роль: {d.role}</span>}
         </div>
@@ -121,12 +142,12 @@ export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: 
       </div>
 
       <section className="dash-strip" aria-label="Ключевые показатели">
-        <div><span>Выручка · 24 ч</span><b>{money.format(revenue.day)} ₽</b></div>
-        <div><span>Выручка · 7 дн</span><b>{money.format(revenue.week)} ₽</b></div>
-        <div><span>Ожидают оплаты</span><b data-tone={pending ? "warn" : undefined}>{count.format(pending)}</b></div>
-        <div><span>Платежей всего</span><b>{count.format(num(d?.payments))}</b></div>
-        <div><span>Тарифов</span><b>{count.format(num(d?.plans))}</b></div>
-        <div><span>Онлайн на узлах</span><b>{count.format(onlineUsers)}</b></div>
+        <div><span>Выручка · 24 ч</span><b>{rubles(revenue.day)}</b></div>
+        <div><span>Выручка · 7 дн</span><b>{rubles(revenue.week)}</b></div>
+        <div><span>Ожидают оплаты</span><b data-tone={pending ? "warn" : undefined}>{formatCount(pending)}</b></div>
+        <div><span>Платежей всего</span><b>{formatCount(payments)}</b></div>
+        <div><span>Тарифов</span><b>{formatCount(plans)}</b></div>
+        <div><span>Онлайн на узлах</span><b>{formatCount(onlineUsers)}</b></div>
       </section>
 
       <div className="dash-controls">
@@ -181,10 +202,10 @@ export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: 
           value={filter}
           onChange={setFilter}
           options={[
-            {value: "all", label: "Все", count: nodes.length},
-            {value: "online", label: "Онлайн", count: online},
-            {value: "offline", label: "Офлайн", count: offline},
-            {value: "disabled", label: "Отключены", count: disabled},
+            {value: "all", label: "Все", count: nodesAvailable ? nodes.length : undefined},
+            {value: "online", label: "Онлайн", count: nodesAvailable ? online : undefined},
+            {value: "offline", label: "Офлайн", count: nodesAvailable ? offline : undefined},
+            {value: "disabled", label: "Отключены", count: nodesAvailable ? disabled : undefined},
           ]}
         />
       </div>
@@ -201,7 +222,7 @@ export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: 
                 </strong>
                 <small>{n.country || "—"}</small>
               </div>
-              <span className="dash-node-users">{typeof n.users_online === "number" ? `${count.format(n.users_online)} онлайн` : "—"}</span>
+              <span className="dash-node-users">{onlineLabel(n.users_online)}</span>
               <StatusBadge tone={nodeTone(n.status)}>{nodeLabel(n.status)}</StatusBadge>
             </article>
           ))}

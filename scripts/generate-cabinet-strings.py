@@ -32,15 +32,34 @@ def tables(text: str) -> dict[str, dict[str, str]]:
     return out
 
 
+def validate(found: dict[str, dict[str, str]], keys: list[str]) -> None:
+    errors = []
+    for key in keys:
+        expected = sorted(re.findall(r"\{\w+\}", key))
+        for lang, table in found.items():
+            value = table.get(key, "")
+            if not value.strip():
+                errors.append(f"{lang}: missing translation for {key!r}")
+            elif sorted(re.findall(r"\{\w+\}", value)) != expected:
+                errors.append(f"{lang}: placeholder mismatch for {key!r}")
+    if errors:
+        raise ValueError("\n".join(errors))
+
+
 def build() -> str:
     found = tables(SOURCE.read_text(encoding="utf-8"))
     keys = sorted(set(found["EN"]) | set(found["UK"]))
-    data = {key: {"en": found["EN"].get(key, ""), "uk": found["UK"].get(key, "")} for key in keys}
+    validate(found, keys)
+    data = {key: {"en": found["EN"][key], "uk": found["UK"][key]} for key in keys}
     return json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
 
 
 def main() -> int:
-    text = build()
+    try:
+        text = build()
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
     if "--check" in sys.argv:
         if not TARGET.exists() or TARGET.read_text(encoding="utf-8") != text:
             print("cabinet_strings.json is stale: run python scripts/generate-cabinet-strings.py", file=sys.stderr)

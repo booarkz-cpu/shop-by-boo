@@ -1679,9 +1679,12 @@
     "status": "PARTIAL",
     "evidence": [
       "apps/lucy-admin/web/src/control-center.tsx",
-      "docs/ru/new/ADMIN_CONTROL_MATRIX.md"
+      "docs/ru/new/ADMIN_CONTROL_MATRIX.md",
+      "apps/lucy-admin/web/src/dashboard.tsx",
+      "apps/lucy-admin/web/src/main.tsx",
+      "apps/lucy-admin/web/e2e/all-sections.spec.ts"
     ],
-    "note": "Показатели берутся из базы и панели. Источник, период и время обновления подписаны не у каждого показателя; сверки по списку не было."
+    "note": "На главной странице Lucy Admin отделены нулевые значения от отсутствующих данных, указаны источники и время получения сводки. Четыре сценария Chromium с тестовыми ответами API проверяют неполные данные, обновление, недоступность Remnawave и ошибочные счётчики. Для остальных показателей, включая отток, задержку очереди и сбои вебхуков, ещё нужна сверка с источниками и периодами."
   },
   "REQ-ADMIN-0015": {
     "status": "PARTIAL",
@@ -2689,9 +2692,15 @@
       "README.en.md",
       "README.uk.md",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Components.kt",
-      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt"
+      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt",
+      "apps/user-cabinet/src/i18n.tsx",
+      "apps/user-cabinet/src/account-merge.tsx",
+      "apps/user-cabinet/src/account-merge.test.tsx",
+      "apps/user-cabinet/src/cabinet-texts.test.tsx",
+      "scripts/generate-cabinet-strings.py",
+      "tests/test_cabinet_texts.py"
     ],
-    "note": "В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена."
+    "note": "Для 639 ключей кабинета проверены оба перевода и подстановки. При объединении аккаунтов кабинет переводит план, предупреждения и итог на выбранный язык. В тесте смена языка сохраняет введённый код. В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена."
   },
   "REQ-UI-0005": {
     "status": "PARTIAL",

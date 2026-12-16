@@ -2131,8 +2131,8 @@
 ### REQ-ADMIN-0014 — `PARTIAL`
 
 - Источник: Часть IV → 27. Lucy Admin — расширение требований → 27.3. Dashboard и мониторинг (строка 2242). Продукт: Админка.
-- Доказательство: `apps/lucy-admin/web/src/control-center.tsx`; `docs/ru/new/ADMIN_CONTROL_MATRIX.md`.
-- Примечание: Показатели берутся из базы и панели. Источник, период и время обновления подписаны не у каждого показателя; сверки по списку не было.
+- Доказательство: `apps/lucy-admin/web/src/control-center.tsx`; `docs/ru/new/ADMIN_CONTROL_MATRIX.md`; `apps/lucy-admin/web/src/dashboard.tsx`; `apps/lucy-admin/web/src/main.tsx`; `apps/lucy-admin/web/e2e/all-sections.spec.ts`.
+- Примечание: На главной странице Lucy Admin отделены нулевые значения от отсутствующих данных, указаны источники и время получения сводки. Четыре сценария Chromium с тестовыми ответами API проверяют неполные данные, обновление, недоступность Remnawave и ошибочные счётчики. Для остальных показателей, включая отток, задержку очереди и сбои вебхуков, ещё нужна сверка с источниками и периодами.
 
 > Показывать только реальные метрики с указанием источника, периода и времени последнего обновления: revenue, paid orders, conversion, active/expired subscriptions, churn, node health, latency, traffic, service health, payment provider health, queue lag, failed jobs, webhook failures и incidents. Не подменять отсутствующие данные нулями или фиктивными графиками.
 
@@ -4072,8 +4072,8 @@
 ### REQ-UI-0004 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2365). Продукт: Все три.
-- Доказательство: `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `packages/localization/admin.json`; `README.en.md`; `README.uk.md`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Components.kt`; `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt`.
-- Примечание: В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена.
+- Доказательство: `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `packages/localization/admin.json`; `README.en.md`; `README.uk.md`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Components.kt`; `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt`; `apps/user-cabinet/src/i18n.tsx`; `apps/user-cabinet/src/account-merge.tsx`; `apps/user-cabinet/src/account-merge.test.tsx`; `apps/user-cabinet/src/cabinet-texts.test.tsx`; `scripts/generate-cabinet-strings.py`; `tests/test_cabinet_texts.py`.
+- Примечание: Для 639 ключей кабинета проверены оба перевода и подстановки. При объединении аккаунтов кабинет переводит план, предупреждения и итог на выбранный язык. В тесте смена языка сохраняет введённый код. В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена.
 
 > - Полностью поддерживать русский, английский и украинский языки во всех трёх продуктах, включая ошибки, уведомления, письма, bot, Mini App, installer и документацию.
 

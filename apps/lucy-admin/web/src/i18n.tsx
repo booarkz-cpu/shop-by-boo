@@ -345,6 +345,24 @@ export const EN: Record<string, string> = {
   "Надёжность, платежи, VPN, резервные копии, безопасность и аналитика.": "Reliability, payments, VPN, backups, security and analytics.",
   "Активные VPN": "Active VPN",
   "Выручка 30д": "Revenue 30d",
+  "Часть данных недоступна": "Some data is unavailable",
+  "Неполные данные": "Incomplete data",
+  "Нет данных": "No data",
+  "Нет данных за 24 часа": "No data for the last 24 hours",
+  "Получено": "Received",
+  "Продажи и подписки из магазина, узлы из Remnawave. Прочерк означает, что данных нет.": "Sales and subscriptions come from the shop, nodes from Remnawave. A dash means no data is available.",
+  "Есть пункты, требующие внимания": "Some items need attention",
+  "Все системы работают штатно": "All systems operational",
+  "Требуют внимания": "Needs attention",
+  "Очередь чистая": "Queue is clear",
+  "На момент запроса": "At the time of the request",
+  "Выручка · 30 дней": "Revenue · 30 days",
+  "Выручка · 24 ч": "Revenue · 24 hours",
+  "Выручка · 7 дн": "Revenue · 7 days",
+  "Ожидают оплаты": "Awaiting payment",
+  "Платежей всего": "Total payments",
+  "Тарифов": "Plans",
+  "Онлайн на узлах": "Online across nodes",
   "Ошибки выдачи": "Fulfillment errors",
   "Система": "System",
   "РАБОТАЕТ": "UP",
@@ -1112,6 +1130,12 @@ Object.assign(EN, {
 export function translate(lang: Lang, value: string): string {
   if (!value || lang !== "en") return value;
   if (EN[value]) return EN[value];
+  const daily = value.match(/^([+\d\s,₽.-]+) за 24 часа$/);
+  if (daily) return `${daily[1]} in the last 24 hours`;
+  const online = value.match(/^([\d\s]+) онлайн$/);
+  if (online) return `${online[1]} online`;
+  const attention = value.match(/^Внимание: (\d+)$/);
+  if (attention) return `Needs attention: ${attention[1]}`;
   const block = value.match(/^Блок (\d+)$/);
   if (block) return `Block ${block[1]}`;
   if (value.startsWith("АДМИН / ")) return "ADMIN / " + value.slice("АДМИН / ".length);

@@ -46,6 +46,55 @@ def inspect(tmp_path, entries):
     return verifier.ios_binaries(tmp_path, "LibXray")
 
 
+class ModuleDownloadTests(unittest.TestCase):
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("download_go_modules", FILE.with_name("download_go_modules.py"))
+        self.downloader = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.downloader)
+
+    def simulate(self, results):
+        with mock.patch.object(self.downloader.subprocess, "run", side_effect=results) as run, \
+                mock.patch.object(self.downloader.time, "sleep") as sleep, mock.patch.object(sys, "stderr"):
+            status = self.downloader.download()
+        calls = [call.args[0] for call in run.call_args_list]
+        delays = [call.args[0] for call in sleep.call_args_list]
+        return status, calls, delays
+
+    def test_timeout_and_proxy_outage_retry_only_download_then_verify(self):
+        timeout = 'go: golang.org/x/time@v0.16.0: Get "https://proxy.golang.org/...": read tcp: operation timed out'
+        failures = [subprocess.CompletedProcess([], 1, stderr=timeout),
+                    subprocess.CompletedProcess([], 1, stderr="go: reading module.zip: 503 Service Unavailable")]
+        success = subprocess.CompletedProcess([], 0)
+        status, calls, delays = self.simulate([*failures, success, success])
+        self.assertEqual(status, 0)
+        self.assertEqual(calls, [["go", "mod", "download"]] * 3 + [["go", "mod", "verify"]])
+        self.assertEqual(delays, [2, 4])
+
+    def test_transient_failures_are_bounded(self):
+        failure = subprocess.CompletedProcess([], 7, stderr="go: reading module.zip: i/o timeout")
+        self.assertEqual(self.simulate([failure] * 3), (7, [["go", "mod", "download"]] * 3, [2, 4]))
+
+    def test_permanent_or_mixed_failures_are_not_retried(self):
+        for message in ("checksum mismatch", "go: read: i/o timeout\nSECURITY ERROR", "404 Not Found", ""):
+            with self.subTest(message=message):
+                failure = subprocess.CompletedProcess([], 3, stderr=message)
+                self.assertEqual(self.simulate([failure]), (3, [["go", "mod", "download"]], []))
+
+    def test_verify_failure_and_process_timeout_stop_the_build(self):
+        results = [subprocess.CompletedProcess([], 0), subprocess.CompletedProcess([], 2)]
+        self.assertEqual(self.simulate(results), (2, [["go", "mod", "download"], ["go", "mod", "verify"]], []))
+        self.assertEqual(self.simulate([subprocess.TimeoutExpired("go", 120)]), (124, [["go", "mod", "download"]], []))
+
+    def test_apple_build_and_both_cache_keys_include_the_downloader(self):
+        script = FILE.with_name("build-tunnel-frameworks.sh").read_text()
+        helper = "scripts/ios/download_go_modules.py"
+        self.assertLess(script.index(helper), script.index("python3 build/main.py apple gomobile"))
+        for filename in ("ci.yml", "mobile-release.yml"):
+            workflow = (tunnel_runtime.ROOT / ".github/workflows" / filename).read_text()
+            key, = [line for line in workflow.splitlines() if "key: ios-tunnel-" in line]
+            self.assertIn(helper, key)
+
+
 class FrameworkTests(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()

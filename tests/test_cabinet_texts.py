@@ -26,8 +26,39 @@ def test_the_list_follows_the_cabinet_source():
     texts = cabinet_texts.defaults()
     assert len(texts) > 150
     assert texts[KEY] == {"ru": KEY, "en": "Account", "uk": "Особистий кабінет"}
-    only_en = next(k for k, v in json.loads(cabinet_texts.STRINGS_FILE.read_text()).items() if not v["uk"])
-    assert texts[only_en]["uk"] == texts[only_en]["en"], "an untranslated Ukrainian text is shown in English, as in the cabinet"
+    raw = json.loads(cabinet_texts.STRINGS_FILE.read_text(encoding="utf-8"))
+    assert not [key for key, row in raw.items() if not row["uk"].strip() or not row["en"].strip()]
+    assert texts["Объединение аккаунтов"]["uk"] == "Об’єднання облікових записів"
+
+
+def test_legacy_empty_uk_default_still_falls_back_to_english(monkeypatch, tmp_path):
+    legacy = tmp_path / "legacy.json"
+    legacy.write_text(json.dumps({KEY: {"en": "Account", "uk": ""}}), encoding="utf-8")
+    monkeypatch.setattr(cabinet_texts, "STRINGS_FILE", legacy)
+    assert cabinet_texts.defaults.__wrapped__()[KEY]["uk"] == "Account"
+
+
+@pytest.mark.parametrize("uk", [None, " ", "До {date}", "До {days} {days}"])
+def test_generator_rejects_missing_translations_and_changed_placeholders(tmp_path, uk):
+    script = ROOT / "scripts/generate-cabinet-strings.py"
+    (tmp_path / "scripts").mkdir()
+    generator = tmp_path / "scripts" / script.name
+    generator.write_bytes(script.read_bytes())
+    source = tmp_path / "apps/user-cabinet/src/i18n.tsx"
+    source.parent.mkdir(parents=True)
+    key = "До {days}"
+    source.write_text(
+        f'export const EN = {json.dumps({key: "Until {days}"}, ensure_ascii=False)};\n'
+        f'export const UK = {json.dumps({} if uk is None else {key: uk}, ensure_ascii=False)};\nconst TABLES = {{}};',
+        encoding="utf-8",
+    )
+    target = tmp_path / "services/backend/app/assets/cabinet_strings.json"
+    target.parent.mkdir(parents=True)
+    target.write_text("unchanged", encoding="utf-8")
+    for args in ([], ["--check"]):
+        result = subprocess.run([sys.executable, str(generator), *args], capture_output=True, text=True)
+        assert result.returncode == 1 and key in result.stderr and "UK" in result.stderr
+        assert target.read_text(encoding="utf-8") == "unchanged"
 
 
 @pytest.mark.asyncio

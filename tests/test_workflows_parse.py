@@ -18,6 +18,14 @@ def test_there_are_workflows():
     assert len(WORKFLOWS) > 10
 
 
+def test_lint_checks_cabinet_translations_before_installing_tools():
+    ci = next(path for path in WORKFLOWS if path.name == "ci.yml")
+    steps = yaml.load(ci.read_text(), Loader=yaml.BaseLoader)["jobs"]["lint"]["steps"]
+    commands = [step for step in steps if "run" in step]
+    assert commands[0]["run"] == "python scripts/generate-cabinet-strings.py --check"
+    assert not {"if", "continue-on-error"} & commands[0].keys()
+
+
 def test_dependency_queue_uses_a_read_only_pr_signal_and_only_trusted_main_code():
     audit_file = next(path for path in WORKFLOWS if path.name == "autonomous-audit.yml")
     queue_file = audit_file.with_name("dependabot-queue.yml")
