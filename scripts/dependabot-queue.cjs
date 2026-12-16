@@ -222,7 +222,7 @@ function holdForManualTransfer(state, item) {
   state.deferred.push(held);
 }
 
-// Main contributes reviewed terminal evidence and manual-transfer decisions;
+// Main contributes reviewed terminal evidence and decisions about deferred revisions;
 // it never replaces runtime membership, retry counters, or history. Legacy
 // prose is retained but cannot retire an update. A changed SHA stays recorded.
 async function reconcileTrustedState(github, repo, state, trusted, mainSha, now) {
@@ -257,8 +257,29 @@ async function reconcileTrustedState(github, repo, state, trusted, mainSha, now)
     if (current.active?.number === item.number && current.active.sha === item.sha) current.active = null;
     current.deferred = current.deferred.filter(row => row.number !== item.number || row.sha !== item.sha);
   }
+  for (const proof of main.history) {
+    if (proof.action !== 'reject-incompatible') continue;
+    const commentPrefix = `https://github.com/${repo.owner}/${repo.repo}/pull/${proof.number}#issuecomment-`;
+    if (!Number.isSafeInteger(proof.number) || proof.number <= 0 ||
+        !/^[a-f0-9]{40}$/.test(proof.sha || '') || typeof proof.reason !== 'string' || !proof.reason.trim() ||
+        typeof proof.evidence !== 'string' || !proof.evidence.startsWith(commentPrefix) ||
+        !/^\d+$/.test(proof.evidence.slice(commentPrefix.length))) {
+      throw new Error(`Invalid dependency rejection for #${proof.number}`);
+    }
+    const item = rows().find(row => row.number === proof.number && row.sha === proof.sha);
+    if (!item || item.status === 'incompatible') continue;
+    const source = await readPull(item.number);
+    if (source.head?.sha !== proof.sha) continue;
+    assertQueuedPull(source, item);
+    if (source.state !== 'closed' || source.merged !== false) continue;
+    const deferred = {...item, status: 'incompatible', note: proof.reason, evidence: proof.evidence};
+    delete deferred.reopenAfter;
+    if (current.active === item) current.active = null;
+    current.deferred = current.deferred.filter(row => row !== item);
+    current.deferred.push(deferred);
+  }
   for (const item of rows()) {
-    if (item.status === 'manual-transfer') continue;
+    if (item.status === 'manual-transfer' || item.status === 'incompatible') continue;
     const reviewed = [main.active, ...main.deferred].filter(Boolean).some(row =>
       row.number === item.number && row.sha === item.sha && row.ref === item.ref && row.status === 'manual-transfer');
     const legacy = item.note === 'GitHub refused to reopen (HTTP 422)' && current.history.some(event =>
