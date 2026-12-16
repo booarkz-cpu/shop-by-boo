@@ -322,10 +322,31 @@ async def create_payment(payload:dict, request:shop.Request, db:shop.AsyncSessio
         raise shop.HTTPException(409,"Payment creation is already in progress") from exc
     try:
         target=await shop.reserve_target(db,user,plan.id,payload)
-        open_recent=(await db.execute(shop.select(shop.Payment).where(shop.Payment.user_id==user.id,shop.Payment.subscription_id==target.id,shop.Payment.purpose=="subscription",shop.Payment.provider!="wallet",shop.Payment.plan_id==plan.id,shop.Payment.amount==final_amount,shop.Payment.duration_days_snapshot==snap_days,shop.Payment.traffic_limit_gb_snapshot==snap_traffic,shop.Payment.device_limit_snapshot==snap_devices,shop.Payment.status.in_(["creating","pending","creation_unknown"]),shop.Payment.created_at>=shop.datetime.utcnow()-shop.timedelta(seconds=30)).order_by(shop.Payment.id.desc()))).scalars().first()
-        if open_recent:
-            if open_recent.status=="pending" and open_recent.provider_payment_id:
-                return {"id":open_recent.provider_payment_id,"url":open_recent.checkout_url,"provider":open_recent.provider,"status":open_recent.status}
+        # A timeout or crash can leave a charge at the gateway. A new key or a
+        # price change is not proof of failure. Only known pending checkouts
+        # use the short double-click window and the exact commercial snapshot.
+        payment = shop.Payment
+        recent_pending = (
+            (payment.status == "pending")
+            & (payment.created_at >= shop.datetime.utcnow() - shop.timedelta(seconds=30))
+            & (payment.amount == final_amount)
+            & (payment.duration_days_snapshot == snap_days)
+            & (payment.traffic_limit_gb_snapshot == snap_traffic)
+            & (payment.device_limit_snapshot == snap_devices)
+        )
+        open_intent = await db.scalar(
+            shop.select(payment).where(
+                payment.user_id == user.id, payment.subscription_id == target.id,
+                payment.purpose == "subscription", payment.provider != "wallet",
+                payment.plan_id == plan.id,
+                payment.status.in_(("creating", "creation_unknown")) | recent_pending,
+            ).order_by((payment.status == "pending").asc(), payment.id.desc())
+            .limit(1).execution_options(populate_existing=True)
+        )
+        if open_intent:
+            if open_intent.status == "pending" and open_intent.provider_payment_id:
+                return {"id": open_intent.provider_payment_id, "url": open_intent.checkout_url,
+                        "provider": open_intent.provider, "status": open_intent.status}
             raise shop.HTTPException(409,"Платёж создаётся/имеет неопределённый результат; повторное списание заблокировано. Требуется сверка операции.")
 
         # Idempotency lookup already happened above. The order lock below protects the

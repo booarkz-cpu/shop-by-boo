@@ -21,14 +21,14 @@
 | Tribute | `tribute` | `IMPLEMENTED` | `services/backend/app/tribute.py` | Пополнение кошелька по ссылке Tribute, вебхук с подписью | — | `test_tribute.py` |
 | CryptoBot | `cryptobot` | `IMPLEMENTED` | Касса в очереди оплаты | crypto | — | `test_cryptobot.py`, `test_e2e_journeys.py`, `test_payment_failover_chain.py` и ещё 2 |
 | Heleket | `heleket` | — | **Нет в коде** | — | — | — |
-| YooKassa | `yookassa` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp · автопродление, возврат | card; sbp | `test_admin_coverage_finance.py`, `test_admin_coverage_payments.py`, `test_admin_customer_operations.py` и ещё 70 |
+| YooKassa | `yookassa` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp · автопродление, возврат | card; sbp | `test_admin_coverage_finance.py`, `test_admin_coverage_payments.py`, `test_admin_customer_operations.py` и ещё 71 |
 | MulenPay | `mulenpay` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp | — | `test_gateway_ops.py`, `test_payment_failover_chain.py`, `test_payments_pal24_mulenpay.py` |
 | Pal24 | `pal24` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp | sbp; card | `test_gateway_ops.py`, `test_payment_failover_chain.py`, `test_payments_pal24_mulenpay.py` |
-| Platega | `platega` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp · возврат | динамические — проверить | `test_app_config.py`, `test_audit_v2009_runtime.py`, `test_behaviour_payment_guards.py` и ещё 17 |
+| Platega | `platega` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp · возврат | динамические — проверить | `test_app_config.py`, `test_audit_v2009_runtime.py`, `test_behaviour_payment_guards.py` и ещё 18 |
 | WATA | `wata` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp | — | `test_gateway_ops.py`, `test_payment_contract.py`, `test_payment_failover_chain.py` и ещё 1 |
-| FreeKassa | `freekassa` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp | sbp; card | `test_freekassa.py`, `test_payment_contract.py`, `test_payment_failover_chain.py` и ещё 2 |
-| FreeKassa SBP | `freekassa_sbp` | `IMPLEMENTED` | Способ оплаты кассы `freekassa` | sbp | — | `test_freekassa.py`, `test_payment_contract.py`, `test_payment_failover_chain.py` и ещё 2 |
-| FreeKassa Card | `freekassa_card` | `IMPLEMENTED` | Способ оплаты кассы `freekassa` | card | — | `test_freekassa.py`, `test_payment_contract.py`, `test_payment_failover_chain.py` и ещё 2 |
+| FreeKassa | `freekassa` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp | sbp; card | `test_freekassa.py`, `test_payment_contract.py`, `test_payment_failover_chain.py` и ещё 3 |
+| FreeKassa SBP | `freekassa_sbp` | `IMPLEMENTED` | Способ оплаты кассы `freekassa` | sbp | — | `test_freekassa.py`, `test_payment_contract.py`, `test_payment_failover_chain.py` и ещё 3 |
+| FreeKassa Card | `freekassa_card` | `IMPLEMENTED` | Способ оплаты кассы `freekassa` | card | — | `test_freekassa.py`, `test_payment_contract.py`, `test_payment_failover_chain.py` и ещё 3 |
 | CloudPayments | `cloudpayments` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp · автопродление, возврат | выбор на странице провайдера | `test_admin_coverage_finance.py`, `test_cloudpayments_refund_recurring.py`, `test_gateway_ops.py` и ещё 3 |
 | Kassa AI | `kassa_ai` | — | **Нет в коде** | — | sbp; card; sberpay | — |
 | RioPay | `riopay` | — | **Нет в коде** | — | — | — |
@@ -46,8 +46,8 @@
 | TabPay | `tabpay` | — | **Нет в коде** | — | card; sbp | — |
 | ParityPay | `paritypay` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp | card; sbp | `test_gateway_ops.py`, `test_payment_failover_chain.py`, `test_payments_cashera_paritypay.py` |
 | Cashera | `cashera` | `IMPLEMENTED` | Касса в очереди оплаты | card; sbp | динамические — проверить | `test_gateway_ops.py`, `test_payment_failover_chain.py`, `test_payments_cashera_paritypay.py` |
-| Stripe | `stripe` | `IMPLEMENTED` | `services/backend/app/payment_platform.py` | Класс StripePlatform | — | `test_audit_v2009_runtime.py`, `test_behaviour_store_and_webhooks.py`, `test_critical_audit_v2002.py` и ещё 5 |
-| PayPal | `paypal` | `IMPLEMENTED` | `services/backend/app/payment_platform.py` | Класс PayPalPlatform | — | `test_app_config.py`, `test_behaviour_store_and_webhooks.py`, `test_critical_audit_v2002.py` и ещё 7 |
+| Stripe | `stripe` | `IMPLEMENTED` | `services/backend/app/payment_platform.py` | Класс StripePlatform | — | `test_audit_v2009_runtime.py`, `test_behaviour_store_and_webhooks.py`, `test_critical_audit_v2002.py` и ещё 6 |
+| PayPal | `paypal` | `IMPLEMENTED` | `services/backend/app/payment_platform.py` | Класс PayPalPlatform | — | `test_app_config.py`, `test_behaviour_store_and_webhooks.py`, `test_critical_audit_v2002.py` и ещё 8 |
 | Apple StoreKit | `apple` | `IMPLEMENTED` | `services/backend/app/payment_platform.py` | Класс AppleStorePlatform: проверка покупки на сервере | — | `test_behaviour_store_and_webhooks.py`, `test_mobile_store_expiry.py`, `test_store_billing.py` |
 | Google Play Billing | `google` | `IMPLEMENTED` | `services/backend/app/payment_platform.py` | Класс GooglePlayPlatform: проверка покупки на сервере | — | `test_mobile_store_expiry.py`, `test_store_billing.py` |
 | Crypto Gateway | `crypto` | `IMPLEMENTED` | `services/backend/app/payment_platform.py` | Класс CryptoGatewayPlatform | — | `test_behaviour_payments_v2.py`, `test_critical_audit_v2003.py` |

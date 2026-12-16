@@ -235,6 +235,7 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
         'REQ-QA-0023': 'tests/test_full_audit.py::test_green_consistency_keeps_unfinished_products_and_strict_release_gate',
         'REQ-QA-0025': 'tests/test_workflows_parse.py::test_autonomous_audit_checks_its_own_outputs_and_retains_failures',
         'REQ-QA-0026': 'tests/test_full_audit.py::test_saved_audit_detects_damage_without_replacing_evidence',
+        'REQ-PERF-0004': 'tests/test_webhook_capacity.py::test_default_burst_handles_eight_now_and_eight_after_release',
         'REQ-PERF-0005': 'tests/test_admin_coverage_finance.py::test_external_costs_are_separate_from_variable_provider_fees',
         'REQ-ARCH-0020': 'tests/test_architecture_docs.py::test_every_decision_record_has_the_required_parts',
         'REQ-ARCH-0005': 'tests/test_architecture_docs.py::test_domain_contracts_cover_every_context_route_and_table',
@@ -257,7 +258,7 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert status['REQ-GOV-0045']['status'] == 'PASS' and 'REQ-GOV-0045' in journal
     assert {'tests/live/test_telegram_live.py', 'apps/lucy-admin/web/e2e/cabinet-design.spec.ts',
             'apps/lucy-admin/web/e2e/miniapp-launch.ts'} <= set(status['REQ-GOV-0045']['evidence'])
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 296
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 297
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

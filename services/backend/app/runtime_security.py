@@ -1,10 +1,13 @@
 """Explicit configuration boundaries, scoped CORS and bounded rate fallback."""
+import asyncio
 from collections import OrderedDict
 import ipaddress
 import logging
 import time
 from urllib.parse import urlsplit, unquote
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 LEGACY_MOBILE_KEY = 'b7e1c4a09f6d42e8a1c35b77d0e94f12'
 _LOCAL = OrderedDict()
@@ -139,6 +142,46 @@ async def reset_login_attempts(redis, key: str) -> None:
         logging.getLogger(__name__).warning(
             "Shared login counter reset unavailable; local counter cleared"
         )
+
+
+class WebhookCapacityMiddleware:
+    """Share one bounded admission queue across incoming webhook routes in each API worker."""
+
+    def __init__(self, app: ASGIApp, *, active: int = 8, waiting: int = 8, wait_seconds: float = 1.0):
+        self.app = app
+        self.slots = asyncio.BoundedSemaphore(active)
+        self.capacity = active + waiting
+        self.admitted = 0
+        self.wait_seconds = wait_seconds
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if (scope["type"] != "http" or scope["method"] not in {"GET", "POST"}
+                or not scope["path"].startswith(("/api/webhooks/", "/api/payments/webhooks/"))):
+            return await self.app(scope, receive, send)
+
+        # No await between checking and reserving capacity on this worker's event loop.
+        if self.admitted >= self.capacity:
+            return await self._busy(scope, receive, send)
+        self.admitted += 1
+        try:
+            try:
+                # Only bound the wait. Cancelling an admitted payment mid-transaction is unsafe.
+                async with asyncio.timeout(self.wait_seconds):
+                    await self.slots.acquire()
+            except TimeoutError:
+                return await self._busy(scope, receive, send)
+            try:
+                await self.app(scope, receive, send)
+            finally:
+                self.slots.release()
+        finally:
+            self.admitted -= 1
+
+    @staticmethod
+    async def _busy(scope: Scope, receive: Receive, send: Send) -> None:
+        response = JSONResponse({"detail": "Webhook capacity exhausted"}, status_code=503,
+                                headers={"Retry-After": "1", "Cache-Control": "no-store"})
+        await response(scope, receive, send)
 
 
 class ScopedCORSMiddleware:

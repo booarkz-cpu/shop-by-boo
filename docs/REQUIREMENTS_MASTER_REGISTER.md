@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **296** — 45.1%.
+- Подтверждено (`PASS`): **297** — 45.2%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 296 | Проверено, доказательство указано |
-| `PARTIAL` | 301 | Сделано частично, остаток описан |
+| `PASS` | 297 | Проверено, доказательство указано |
+| `PARTIAL` | 300 | Сделано частично, остаток описан |
 | `FAIL` | 0 | Проверка не пройдена |
 | `NOT_IMPLEMENTED` | 12 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
@@ -48,7 +48,7 @@
 | Аудит, тесты, скриншоты | 69 | 35 | 26 | 0 | 0 | 8 | 0 | 0 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 | 0 | 0 | 0 |
 | Архитектура | 20 | 15 | 5 | 0 | 0 | 0 | 0 | 0 |
-| Производительность и стоимость | 7 | 2 | 5 | 0 | 0 | 0 | 0 | 0 |
+| Производительность и стоимость | 7 | 3 | 4 | 0 | 0 | 0 | 0 | 0 |
 
 ## Правила работы и приёмка
 
@@ -2487,8 +2487,8 @@
 ### REQ-PAY-0039 — `PARTIAL`
 
 - Источник: Часть IV → 28. Платежи — дополнительная строгая спецификация → 28.2. Надёжность (строка 2264). Продукт: Все три.
-- Доказательство: `services/backend/app/schedulers.py`; `tests/test_requirement_batch_registry_payments.py`.
-- Примечание: Пока последняя попытка автопродления не failed или canceled, новая попытка не создаётся. Неопределённый результат уходит в creation_unknown и сверку. Это проверено по коду планировщика, не живым списанием.
+- Доказательство: `services/backend/app/schedulers.py`; `tests/test_requirement_batch_registry_payments.py`; `services/backend/app/payments_api.py`; `services/backend/app/customer_api.py`; `tests/test_behaviour_payments_v2.py`.
+- Примечание: Автопродление не создаёт новую попытку до отказа или отмены предыдущей. При оформлении того же тарифа на ту же подписку и при пополнении кошелька на ту же сумму в той же валюте статусы creating и creation_unknown блокируют новый ключ до сверки. Проверены смена кассы спустя сутки, отмена, независимость подписок, повторное использование ссылки и одновременные пополнения в PostgreSQL. Реальных списаний не было. Отдельно нужны проверка покупки новой подписки и сверка неопределённых операций у внешних провайдеров.
 
 > - Не переключать пользователя на другого провайдера после неопределённого результата первой попытки без проверки, не прошёл ли первый платёж.
 
@@ -4072,8 +4072,8 @@
 ### REQ-UI-0004 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2365). Продукт: Все три.
-- Доказательство: `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `packages/localization/admin.json`; `README.en.md`; `README.uk.md`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Components.kt`; `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt`; `apps/user-cabinet/src/i18n.tsx`; `apps/user-cabinet/src/account-merge.tsx`; `apps/user-cabinet/src/account-merge.test.tsx`; `apps/user-cabinet/src/cabinet-texts.test.tsx`; `scripts/generate-cabinet-strings.py`; `tests/test_cabinet_texts.py`.
-- Примечание: Для 639 ключей кабинета проверены оба перевода и подстановки. При объединении аккаунтов кабинет переводит план, предупреждения и итог на выбранный язык. В тесте смена языка сохраняет введённый код. В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена.
+- Доказательство: `tests/test_critical_startup_and_i18n.py`; `packages/localization/user.json`; `packages/localization/admin.json`; `README.en.md`; `README.uk.md`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Components.kt`; `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt`; `apps/user-cabinet/src/i18n.tsx`; `apps/user-cabinet/src/account-merge.tsx`; `apps/user-cabinet/src/account-merge.test.tsx`; `apps/user-cabinet/src/cabinet-texts.test.tsx`; `scripts/generate-cabinet-strings.py`; `tests/test_cabinet_texts.py`; `apps/lucy-admin/web/e2e/autoselect.spec.ts`.
+- Примечание: Для 639 ключей кабинета проверены оба перевода и подстановки. При объединении аккаунтов кабинет переводит план, предупреждения и итог на выбранный язык. В тесте смена языка сохраняет введённый код. В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. В таблице пула Lucy Admin проверены английские заголовки, состояния и доступные названия флажков выбора узлов при ширине 390 px. Смена языка сохраняет выбор, для неизвестного счётчика показан прочерк, для измеренного нуля — 0. На том же экране переведены название и поля плитки, описания алгоритмов и подсказки о скрытии узлов. Браузерный сценарий проверяет английские доступные названия и сохранение введённого имени, выбранного алгоритма и флажка при смене языка. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена.
 
 > - Полностью поддерживать русский, английский и украинский языки во всех трёх продуктах, включая ошибки, уведомления, письма, bot, Mini App, installer и документацию.
 
@@ -5542,11 +5542,11 @@
 
 > - Добавить pagination и bounded queries.
 
-### REQ-PERF-0004 — `PARTIAL`
+### REQ-PERF-0004 — `PASS`
 
 - Источник: Часть IV → 36. Управление производительностью и стоимостью (строка 2424). Продукт: Все три.
-- Доказательство: `docs/ru/new/PERFORMANCE_AUDIT.md`; `tests/test_code_entry_rate_limits.py`; `services/backend/app/remnawave_shop_api.py`; `tests/test_subscription_refresh_limits.py`; `tests/test_v300_realise.py`; `tests/test_support_attachments.py`; `tests/test_payment_load.py`; `tests/test_rw_installer.py`; `tests/test_admin_customer_operations.py`.
-- Примечание: Описаны лимиты запросов и загрузок, ручного обновления подписки, выдачи по платежу, установок через SSH и массовых операций. Обновление ограничено 10 попытками за 60 секунд на аккаунт. Общего лимита параллельных обработчиков вебхуков для разных платежей пока нет.
+- Доказательство: `docs/ru/new/PERFORMANCE_AUDIT.md`; `tests/test_code_entry_rate_limits.py`; `services/backend/app/remnawave_shop_api.py`; `tests/test_subscription_refresh_limits.py`; `tests/test_v300_realise.py`; `tests/test_support_attachments.py`; `tests/test_payment_load.py`; `tests/test_rw_installer.py`; `tests/test_admin_customer_operations.py`; `services/backend/app/main.py`; `services/backend/app/runtime_security.py`; `services/backend/app/rw_jobs.py`; `tests/test_webhook_capacity.py::test_payment_webhooks_share_capacity_before_db_and_recover`; `tests/test_webhook_capacity.py::test_default_burst_handles_eight_now_and_eight_after_release`; `tests/test_webhook_capacity.py::test_chunked_webhook_still_obeys_body_limit`; `tests/test_admin_customer_operations.py::test_bulk_action_size_boundaries`; `tests/test_support_attachments.py::test_decoded_attachment_size_boundary`; `tests/test_rw_installer.py::test_cancel_and_stale_runs`.
+- Примечание: Определены и проверены лимиты загрузок, тел запросов, обновления подписки, обработки вебхуков, установок через SSH и массовых операций. Один процесс API допускает 8 активных вебхуков и ещё 8 ожидающих до секунды. Проверены переполнение, тайм-аут, отмена и повтор после освобождения места. Пропускная способность production не измерялась.
 
 > - Определить лимиты на uploads, request bodies, subscription refresh, webhook concurrency, SSH jobs и bulk actions.
 

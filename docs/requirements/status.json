@@ -2698,9 +2698,10 @@
       "apps/user-cabinet/src/account-merge.test.tsx",
       "apps/user-cabinet/src/cabinet-texts.test.tsx",
       "scripts/generate-cabinet-strings.py",
-      "tests/test_cabinet_texts.py"
+      "tests/test_cabinet_texts.py",
+      "apps/lucy-admin/web/e2e/autoselect.spec.ts"
     ],
-    "note": "Для 639 ключей кабинета проверены оба перевода и подстановки. При объединении аккаунтов кабинет переводит план, предупреждения и итог на выбранный язык. В тесте смена языка сохраняет введённый код. В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена."
+    "note": "Для 639 ключей кабинета проверены оба перевода и подстановки. При объединении аккаунтов кабинет переводит план, предупреждения и итог на выбранный язык. В тесте смена языка сохраняет введённый код. В Android-клиенте русский текст внутри иллюстраций отделён от английских и украинских заголовков. Добавлена проверка настроек в трёх языковых режимах. В таблице пула Lucy Admin проверены английские заголовки, состояния и доступные названия флажков выбора узлов при ширине 390 px. Смена языка сохраняет выбор, для неизвестного счётчика показан прочерк, для измеренного нуля — 0. На том же экране переведены название и поля плитки, описания алгоритмов и подсказки о скрытии узлов. Браузерный сценарий проверяет английские доступные названия и сохранение введённого имени, выбранного алгоритма и флажка при смене языка. Полнота перевода всех разделов, ошибок, писем, установщика и документации не подтверждена."
   },
   "REQ-UI-0005": {
     "status": "PARTIAL",
@@ -2838,7 +2839,7 @@
     "note": "Постраничная выдача есть у больших списков и покрыта тестом; 57 справочных списков отдаются целиком."
   },
   "REQ-PERF-0004": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/ru/new/PERFORMANCE_AUDIT.md",
       "tests/test_code_entry_rate_limits.py",
@@ -2848,9 +2849,18 @@
       "tests/test_support_attachments.py",
       "tests/test_payment_load.py",
       "tests/test_rw_installer.py",
-      "tests/test_admin_customer_operations.py"
+      "tests/test_admin_customer_operations.py",
+      "services/backend/app/main.py",
+      "services/backend/app/runtime_security.py",
+      "services/backend/app/rw_jobs.py",
+      "tests/test_webhook_capacity.py::test_payment_webhooks_share_capacity_before_db_and_recover",
+      "tests/test_webhook_capacity.py::test_default_burst_handles_eight_now_and_eight_after_release",
+      "tests/test_webhook_capacity.py::test_chunked_webhook_still_obeys_body_limit",
+      "tests/test_admin_customer_operations.py::test_bulk_action_size_boundaries",
+      "tests/test_support_attachments.py::test_decoded_attachment_size_boundary",
+      "tests/test_rw_installer.py::test_cancel_and_stale_runs"
     ],
-    "note": "Описаны лимиты запросов и загрузок, ручного обновления подписки, выдачи по платежу, установок через SSH и массовых операций. Обновление ограничено 10 попытками за 60 секунд на аккаунт. Общего лимита параллельных обработчиков вебхуков для разных платежей пока нет."
+    "note": "Определены и проверены лимиты загрузок, тел запросов, обновления подписки, обработки вебхуков, установок через SSH и массовых операций. Один процесс API допускает 8 активных вебхуков и ещё 8 ожидающих до секунды. Проверены переполнение, тайм-аут, отмена и повтор после освобождения места. Пропускная способность production не измерялась."
   },
   "REQ-PERF-0005": {
     "status": "PASS",
@@ -5442,9 +5452,12 @@
     "status": "PARTIAL",
     "evidence": [
       "services/backend/app/schedulers.py",
-      "tests/test_requirement_batch_registry_payments.py"
+      "tests/test_requirement_batch_registry_payments.py",
+      "services/backend/app/payments_api.py",
+      "services/backend/app/customer_api.py",
+      "tests/test_behaviour_payments_v2.py"
     ],
-    "note": "Пока последняя попытка автопродления не failed или canceled, новая попытка не создаётся. Неопределённый результат уходит в creation_unknown и сверку. Это проверено по коду планировщика, не живым списанием."
+    "note": "Автопродление не создаёт новую попытку до отказа или отмены предыдущей. При оформлении того же тарифа на ту же подписку и при пополнении кошелька на ту же сумму в той же валюте статусы creating и creation_unknown блокируют новый ключ до сверки. Проверены смена кассы спустя сутки, отмена, независимость подписок, повторное использование ссылки и одновременные пополнения в PostgreSQL. Реальных списаний не было. Отдельно нужны проверка покупки новой подписки и сверка неопределённых операций у внешних провайдеров."
   },
   "REQ-PAY-0040": {
     "status": "PASS",

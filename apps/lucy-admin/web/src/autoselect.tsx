@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {RefreshCw, Trash2, Zap} from "lucide-react";
 import {StatusBadge} from "./components/ui/status";
+import {translate, useLang} from "./i18n";
 import {serverDate} from "../../../user-cabinet/src/dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
@@ -26,6 +27,8 @@ const flag = (code: string | null) => (code && /^[A-Z]{2}$/.test(code) ? String.
 
 /** «Пул автовыбора»: one tile in the customer's list that picks a node; every figure is the panel's own data. */
 export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: string) => void}) {
+  const {lang} = useLang();
+  const label = (source: string) => translate(lang, source);
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -121,45 +124,51 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
         </ul>
       </section>
 
-      <section className="card" aria-label="Настройки плитки">
-        <h3>Плитка</h3>
-        <label>Имя плитки
+      <section className="card" aria-label={label("Настройки плитки")}>
+        <h3>{label("Плитка")}</h3>
+        <label>{label("Имя плитки")}
           <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
         </label>
-        <label>Алгоритм
+        <label>{label("Алгоритм")}
           <select value={algorithm} onChange={(e) => setAlgorithm(e.target.value)}>
-            {Object.entries(view.algorithms).map(([key, title]) => <option key={key} value={key}>{title} ({key})</option>)}
+            {Object.entries(view.algorithms).map(([key, title]) => <option key={key} value={key}>{label(title)} ({key})</option>)}
           </select>
         </label>
-        <label className="checkbox"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} /> Скрыть узлы пула из списка приложения</label>
+        <label className="checkbox"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} /> {label("Скрыть узлы пула из списка приложения")}</label>
         <p className="muted">
-          {hide
+          {label(hide
             ? "Клиент увидит только плитку. Настоящий выбор узла есть лишь в формате Xray JSON. В Clash, Mihomo, Stash, sing-box и Base64 балансировщика нет. При сохранении или обновлении пула плитка получает адрес первого узла на связи с панелью. Если таких узлов нет, возможен выбор узла без данных о связи. Чтобы получить новый адрес, обновите подписку."
-            : "Клиент увидит плитку и обычные узлы. В Clash, Mihomo, sing-box и Base64 плитка не показывается: в этих форматах нет балансировщика, клиент выбирает узел сам."}
-          {" "}После выключения скрытия узлы возвращаются, когда клиент обновит подписку.
+            : "Клиент увидит плитку и обычные узлы. В Clash, Mihomo, sing-box и Base64 плитка не показывается: в этих форматах нет балансировщика, клиент выбирает узел сам.")}
+          {" "}{label("После выключения скрытия узлы возвращаются, когда клиент обновит подписку.")}
         </p>
       </section>
 
-      <section className="card" aria-label="Узлы пула">
-        <h3>Узлы пула</h3>
+      <section className="card" aria-label={label("Узлы пула")}>
+        <h3>{label("Узлы пула")}</h3>
         <p>
-          <button type="button" className="secondary" onClick={() => setPicked(selectable.map((h) => h.uuid))}>Выбрать все</button>{" "}
-          <button type="button" className="secondary" onClick={() => setPicked([])}>Снять все</button>
+          <button type="button" className="secondary" onClick={() => setPicked(selectable.map((h) => h.uuid))}>{label("Выбрать все")}</button>{" "}
+          <button type="button" className="secondary" onClick={() => setPicked([])}>{label("Снять все")}</button>
         </p>
         <div className="table-scroll">
           <table>
-            <thead><tr><th>В пуле</th><th>Узел</th><th>Состояние</th><th>Клиентов</th><th>В списке клиента</th></tr></thead>
+            <thead><tr>
+              <th>{label("В пуле")}</th>
+              <th>{label("Узел")}</th>
+              <th>{label("Состояние")}</th>
+              <th>{label("Клиентов")}</th>
+              <th>{label("В списке клиента")}</th>
+            </tr></thead>
             <tbody>
               {view.hosts.map((h, i) => (
                 <tr key={h.uuid} data-host={h.uuid}>
-                  <td><input type="checkbox" aria-label={`В пуле: ${h.name}`} checked={picked.includes(h.uuid)} disabled={h.disabled} onChange={() => toggle(h.uuid)} /></td>
+                  <td><input type="checkbox" aria-label={label("В пуле: {name}").replace("{name}", () => h.name)} checked={picked.includes(h.uuid)} disabled={h.disabled} onChange={() => toggle(h.uuid)} /></td>
                   <td>{i + 1}. {flag(h.country)} {h.name}<br /><small className="muted">{h.address}{h.nodes.length ? ` · ${h.nodes.join(", ")}` : ""}</small></td>
-                  <td>{h.disabled ? <StatusBadge tone="idle">выключен</StatusBadge> : h.online === null ? <StatusBadge tone="idle">нет данных</StatusBadge> : <StatusBadge tone={h.online ? "ok" : "danger"}>{h.online ? "на связи" : "не на связи"}</StatusBadge>}</td>
+                  <td>{h.disabled ? <StatusBadge tone="idle">{label("выключен")}</StatusBadge> : h.online === null ? <StatusBadge tone="idle">{label("нет данных")}</StatusBadge> : <StatusBadge tone={h.online ? "ok" : "danger"}>{label(h.online ? "на связи" : "не на связи")}</StatusBadge>}</td>
                   <td>{h.users_online ?? "—"}</td>
-                  <td>{h.hidden ? "скрыт" : "виден"}{h.in_pool ? " · раздаётся" : ""}</td>
+                  <td>{label(h.hidden ? "скрыт" : "виден")}{h.in_pool && ` · ${label("раздаётся")}`}</td>
                 </tr>
               ))}
-              {view.hosts.length === 0 && <tr><td colSpan={5} className="muted">В панели нет хостов. Сначала добавьте узел и хост.</td></tr>}
+              {view.hosts.length === 0 && <tr><td colSpan={5} className="muted">{label("В панели нет хостов. Сначала добавьте узел и хост.")}</td></tr>}
             </tbody>
           </table>
         </div>

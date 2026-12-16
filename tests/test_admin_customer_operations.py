@@ -261,3 +261,14 @@ async def test_bulk_shop_restriction_revokes_auth_disables_renew_and_restore_pre
             with pytest.raises(HTTPException) as e:await shop.create_user_session(database,user,request())
             assert e.value.status_code==403
         else:assert user.restricted_at is None
+
+
+def test_bulk_action_size_boundaries():
+    from pydantic import ValidationError
+
+    for size in (1, 200):
+        ids = list(range(1, size + 1))
+        assert operations.BulkIn(user_ids=ids, action="restore_shop", reason="Reviewed").user_ids == ids
+    for size in (0, 201):
+        with pytest.raises(ValidationError):
+            operations.BulkIn(user_ids=list(range(1, size + 1)), action="restore_shop", reason="Reviewed")

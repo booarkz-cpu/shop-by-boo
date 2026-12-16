@@ -116,3 +116,11 @@ async def test_conversation_and_draft_lists_only_read_attachment_metadata(databa
     assert len(statements) == 2
     for statement in statements:
         assert 'support_attachments.data' not in statement
+
+
+def test_decoded_attachment_size_boundary():
+    data = b"x" * (2 * 1024 * 1024)
+    assert files.decode(payload(data=data))[1] == data
+    with pytest.raises(HTTPException) as error:
+        files.decode(payload(data=data + b"x"))
+    assert error.value.status_code == 413
