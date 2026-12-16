@@ -13,7 +13,6 @@ TASK = ":app:processDebugNavigationResources"
 MIRROR = "https://maven-central.storage-download.googleapis.com/maven2/"
 
 
-GRADLE_9_9_2_SHA256 = "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b"
 GRADLE_9_9_3_SHA256 = "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
 GRADLE_9_9_4_SHA256 = "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b"
 
@@ -21,7 +20,7 @@ GRADLE_9_9_4_SHA256 = "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e33
 @pytest.mark.parametrize(("project", "version", "checksum"), [
     ("vpn-shop", "9.9.3", GRADLE_9_9_3_SHA256),
     ("vpn-client", "9.9.4", GRADLE_9_9_4_SHA256),
-    ("lucy-admin", "9.9.2", GRADLE_9_9_2_SHA256),
+    ("lucy-admin", "9.9.4", GRADLE_9_9_4_SHA256),
 ])
 def test_distribution_checksum_is_configured(project, version, checksum):
     wrapper_dir = WARM.parents[2] / "apps" / project / "android/gradle/wrapper"
@@ -49,6 +48,10 @@ def test_documented_android_versions_match_the_project(project):
     row, = [line for line in table if line.endswith(f"`{path.as_posix()}` |")]
     assert f"Android {version} |" in row
     assert f"AGP {agp}," in row
+    kotlin, = re.findall(r'id\("org\.jetbrains\.kotlin\.android"\)\s+version\s+"([^"]+)"', plugin)
+    compose_compiler, = re.findall(r'id\("org\.jetbrains\.kotlin\.plugin\.compose"\)\s+version\s+"([^"]+)"', plugin)
+    assert f"Kotlin {kotlin}," in row
+    assert compose_compiler == kotlin
 
 
 def test_lucy_admin_uses_current_stable_agp():
