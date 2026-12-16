@@ -68,12 +68,12 @@
 | VPN Shop iOS 3.9.5 | Swift 6, SwiftUI, **LibXray** + HevSocks5Tunnel | `apps/vpn-shop/ios` |
 | Lucy Admin iOS 3.9.5 | Swift 6, SwiftUI | `apps/lucy-admin/ios` |
 
-В исходниках VPN Shop использует Gradle 9.9.3, а Корги Люси Клиент и Lucy Admin используют Gradle 9.9.4. Все три приложения используют Compose BOM 2026.12.00. В VPN Shop и Lucy Admin закреплён AndroidX Biometric 1.4.0. Все три приложения собираются с API 37.1, минимальным API 26 и целевым API 36. Каждый Gradle Wrapper проверяет SHA-256 ZIP по `distributionSha256Sum`. [Контрольные суммы Gradle](https://gradle.org/release-checksums/).
+В исходниках все три Android-приложения используют Gradle 9.9.4 и Compose BOM 2026.12.00. В VPN Shop закреплён Firebase Messaging 26.0.3. В VPN Shop и Lucy Admin закреплён AndroidX Biometric 1.4.0. Все три приложения собираются с API 37.1, минимальным API 26 и целевым API 36. Каждый Gradle Wrapper проверяет SHA-256 ZIP по `distributionSha256Sum`. [Контрольные суммы Gradle](https://gradle.org/release-checksums/).
 
 | Android build chain | Проверенный upstream | Совместимость | Лицензия |
 | --- | --- | --- | --- |
 | Android Gradle Plugin | [9.5.3](https://developer.android.com/reference/tools/gradle-api) | Gradle не ниже 9.6; API 37 | Apache-2.0 |
-| Gradle | [9.9.4 и 9.9.3](https://gradle.org/releases/) | JDK 17+; проект проверяет официальный `-bin` SHA-256 | Apache-2.0 |
+| Gradle | [9.9.4](https://gradle.org/releases/) | JDK 17+; проект проверяет официальный `-bin` SHA-256 | Apache-2.0 |
 | Kotlin / Compose compiler | [2.5.0](https://github.com/JetBrains/kotlin/releases/tag/v2.5.0) | Версии плагинов Kotlin и Compose совпадают внутри каждого приложения | Apache-2.0 |
 | Jetpack Compose BOM | [2026.12.00](https://developer.android.com/develop/ui/compose/bom/bom-mapping) | согласованный набор AndroidX Compose | Apache-2.0 |
 
