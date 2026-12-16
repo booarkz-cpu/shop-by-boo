@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2937**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2938**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -124,6 +124,7 @@
 | [apps/lucy-admin/web/e2e/masque-panel.spec.ts](../apps/lucy-admin/web/e2e/masque-panel.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/masque.spec.ts](../apps/lucy-admin/web/e2e/masque.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/menu-tree.spec.ts](../apps/lucy-admin/web/e2e/menu-tree.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/miniapp-launch.ts](../apps/lucy-admin/web/e2e/miniapp-launch.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/mobile-layout.spec.ts](../apps/lucy-admin/web/e2e/mobile-layout.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/passkeys.spec.ts](../apps/lucy-admin/web/e2e/passkeys.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/payment-admission.spec.ts](../apps/lucy-admin/web/e2e/payment-admission.spec.ts) | Приложения |

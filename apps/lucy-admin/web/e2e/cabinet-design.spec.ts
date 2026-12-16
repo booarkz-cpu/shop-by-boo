@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {miniAppOrigin, signedLaunch} from './miniapp-launch';
 import {captureDocumentation} from "./documentation-capture";
 
 async function signIn(page: Page) {
@@ -567,8 +568,8 @@ test("acceptance: a customer renews the selected subscription and sees the updat
 });
 
 test('Telegram Mini App integration drives theme, haptics, BackButton and MainButton', async ({page}) => {
-  await signIn(page);
-  await page.addInitScript(() => {
+  await page.addInitScript((initData) => {
+    localStorage.setItem('rw_lang', 'ru');
     const calls: string[] = [];
     (window as any).__tgCalls = calls;
     const button = (name: string) => {
@@ -586,7 +587,7 @@ test('Telegram Mini App integration drives theme, haptics, BackButton and MainBu
       };
     };
     (window as any).Telegram = {WebApp: {
-      initData: 'query_id=browser-test', version: '8.0', platform: 'ios', colorScheme: 'light',
+      initData, version: '8.0', platform: 'ios', colorScheme: 'light',
       themeParams: {button_color: '#2481cc'}, viewportStableHeight: 700,
       safeAreaInset: {top: 0, bottom: 20}, contentSafeAreaInset: {top: 0, bottom: 0},
       isVersionAtLeast: () => true,
@@ -602,11 +603,17 @@ test('Telegram Mini App integration drives theme, haptics, BackButton and MainBu
       },
       BackButton: button('back'), MainButton: button('main'),
     }};
-  });
-  // The fixture cannot sign Telegram initData; the existing cookie session is reused.
-  await page.route('**/api/auth/telegram', (route) => route.fulfill({json: {ok: true}}));
+  }, signedLaunch());
   await page.setViewportSize({width: 390, height: 844});
-  await page.reload();
+  const dashboard = page.waitForResponse(miniAppOrigin + '/api/me/dashboard');
+  const login = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+  await page.goto(miniAppOrigin + '/cabinet/');
+  const response = await login;
+  expect(response.status()).toBe(200);
+  const account = await response.json();
+  expect(account).toMatchObject({telegram_id: 71009, username: 'miniapp_browser'});
+  expect((await (await dashboard).json()).user).toMatchObject({id: account.id, username: account.username});
+  expect((await page.context().cookies(miniAppOrigin)).some(c => c.name === 'rw_user' && c.httpOnly)).toBe(true);
   await expect(page.getByRole('region', {name: 'Статус подписки'})).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('html')).toHaveAttribute('data-surface', 'miniapp');
@@ -626,7 +633,10 @@ test('Telegram Mini App integration drives theme, haptics, BackButton and MainBu
 
   // Wait for the navigation effect to record the tab before tearing down the document.
   await expect(page).toHaveURL(/#plans$/);
+  await page.context().clearCookies();
+  const again = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
   await page.reload();
+  expect(await (await again).json()).toEqual(account);
   await expect(page.getByRole('heading', {name: 'Тарифы', level: 2})).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-surface', 'miniapp');
   await expect.poll(calls).toContain('ready');
@@ -1322,4 +1332,52 @@ test('two owners merge, unlink only the saved Telegram and replace the primary e
   await expect(profile.getByText(saved)).toBeVisible();
   await expect(area.getByRole('button', {name:'Отключить основную привязку Telegram'})).toBeEnabled();
   await expect(retained).toHaveCount(0);
+});
+
+for (const [lang, hint] of [
+  ['ru', 'Откройте мини-приложение заново из Telegram'],
+  ['en', 'Reopen the mini app from Telegram'],
+  ['uk', 'Знову відкрийте мінізастосунок у Telegram'],
+] as const) {
+  test('Telegram Mini App explains a rejected launch and allows retry in ' + lang, async ({page}) => {
+    const expired = signedLaunch(7200);
+    await page.addInitScript(({lang, expired}) => {
+      localStorage.setItem('rw_lang', lang);
+      (window as any).Telegram = {WebApp: {initData: expired}};
+    }, {lang, expired});
+    await page.setViewportSize({width: 360, height: 780});
+    const rejected = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+    await page.goto(miniAppOrigin + '/cabinet/');
+    expect((await rejected).status()).toBe(401);
+    const alert = page.locator('.auth-layout').getByRole('alert');
+    await expect(alert).toContainText(hint);
+    await expect(alert).not.toContainText('initData');
+    const retry = page.locator('button.telegram');
+    await expect(retry).toHaveAccessibleDescription(new RegExp(hint));
+    expect(await alert.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.evaluate(data => { (window as any).Telegram.WebApp.initData = data; }, signedLaunch().replace('71009', '71008'));
+    const invalid = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+    await retry.click();
+    expect((await invalid).status()).toBe(401);
+    await expect(alert).toContainText(hint);
+    expect((await page.context().cookies(miniAppOrigin)).some(c => c.name === 'rw_user')).toBe(false);
+    await page.evaluate(data => { (window as any).Telegram.WebApp.initData = data; }, signedLaunch());
+    const success = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+    await retry.click();
+    expect((await success).status()).toBe(200);
+    await expect(page.locator('.app-shell.is-authenticated')).toBeVisible();
+    await expect(alert).toHaveCount(0);
+  });
+}
+
+test('Telegram Mini App preserves the account restriction and does not issue a session', async ({page}) => {
+  await page.addInitScript(initData => {
+    localStorage.setItem('rw_lang', 'en');
+    (window as any).Telegram = {WebApp: {initData}};
+  }, signedLaunch(0, 71010));
+  const login = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+  await page.goto(miniAppOrigin + '/cabinet/');
+  expect((await login).status()).toBe(403);
+  await expect(page.locator('.auth-layout').getByRole('alert')).toHaveText('Access is restricted.');
+  expect((await page.context().cookies(miniAppOrigin)).some(c => c.name === 'rw_user')).toBe(false);
 });
