@@ -13,7 +13,7 @@ import {Avatar, CartPriceReview, GuestPurchase, MyStats, UpsellOffers, reportScr
 import {Plans} from "./plans";
 import {ProfileCard} from "./profile";
 import {Skeleton, StatusBadge} from "./ui";
-import {haptic, initTelegram, isTelegram, openExternal, setClosingGuard, useBackButton, useMainButton} from "./telegram";
+import {haptic, initTelegram, isTelegram, openExternal, setClosingGuard, telegram, useBackButton, useMainButton} from "./telegram";
 import {SubscriptionProfiles} from "./subscription-profiles";
 import {Surveys} from "./surveys";
 import {Giveaways} from "./giveaways";
@@ -245,6 +245,7 @@ function App() {
   const [needConsent, setNeedConsent] = useState(false);
   const [booting, setBooting] = useState(true);
   const [authed, setAuthed] = useState(false);
+  const [telegramError, setTelegramError] = useState("");
   const [order, setOrder] = useState(() => orderFromUrl());
   const [maintenance, setMaintenance] = useState<Partial<Record<typeof lang, string>> | null>(null);
   useEffect(() => {
@@ -416,6 +417,7 @@ function App() {
     setProfiles(Array.isArray(profileList)?profileList:[]);
     setDash(dashboard);
     setPlans(Array.isArray(planList) ? planList : []);
+    setTelegramError("");
     setAuthed(true);
     // Where the customer came from (first touch, the server keeps only the first): ?utm_source=… or a Mini App
     // link t.me/<bot>/<app>?startapp=src_<name>.
@@ -473,7 +475,7 @@ function App() {
       await loadServers(false);
       try {
         if (tg?.initData) {
-          await req("/api/auth/telegram", {method: "POST", body: JSON.stringify({initData: tg.initData, invite: inviteCode()})});
+          if (!await signInWithTelegram(tg.initData)) return;
         } else if (code) {
           await req("/api/auth/exchange", {method: "POST", body: JSON.stringify({code})});
           const url = new URL(location.href);
@@ -505,7 +507,8 @@ function App() {
         }
       } catch (e: any) {
         setAuthed(false);
-        if (code) flash(e.message || t("Ошибка"), true);
+        if (tg?.initData) setTelegramError("Не удалось загрузить кабинет. Повторите попытку.");
+        else if (code) flash(e.message || t("Ошибка"), true);
       } finally {
         setBooting(false);
       }
@@ -546,16 +549,34 @@ function App() {
     }
   }
 
+  async function signInWithTelegram(initData?: string) {
+    const reopen = "Откройте мини-приложение заново из Telegram или выберите другой способ входа.";
+    if (!initData) {
+      setTelegramError(reopen);
+      return false;
+    }
+    try {
+      await req("/api/auth/telegram", {method: "POST", body: JSON.stringify({initData, invite: inviteCode()})});
+      setTelegramError("");
+      return true;
+    } catch (error: any) {
+      const denied = ["Доступ ограничен", "Регистрация недоступна", "Регистрация только по приглашению", "Приглашение недействительно или закончилось"];
+      if (error.status === 401) setTelegramError(reopen);
+      else if (error.status === 403 && denied.includes(error.detail)) setTelegramError(error.detail);
+      else if (error.status === 429) setTelegramError("Слишком много попыток входа. Попробуйте позже.");
+      else setTelegramError("Не удалось войти через Telegram. Повторите попытку.");
+      haptic.notify("error");
+      return false;
+    }
+  }
+
   async function authTelegram() {
     setBusy(true);
     flash("");
     try {
-      const initData = (window as any).Telegram?.WebApp?.initData;
-      if (!initData) throw Error("Telegram WebApp initData недоступен");
-      await req("/api/auth/telegram", {method: "POST", body: JSON.stringify({initData, invite: inviteCode()})});
-      await loadSession();
-    } catch (err: any) {
-      flash(err.message || t("Ошибка"), true);
+      if (await signInWithTelegram(telegram()?.initData)) await loadSession();
+    } catch {
+      setTelegramError("Не удалось загрузить кабинет. Повторите попытку.");
     } finally {
       setBusy(false);
     }
@@ -841,6 +862,7 @@ function App() {
 
         {accountFlow ? <AccountRecovery link={accountFlow} request={req} onClose={reset=>{setAccountFlow(null);if(reset)setAuthed(false)}}/> : !authed ? (
           <section className="auth-layout">
+            {telegramError && <p className="workspace-alert error" id="telegram-login-error" role="alert">{translate(lang, telegramError)}</p>}
             {guestCheckout && <GuestPurchase request={req} onReady={() => loadSession()} />}
             <div className="form-card">
               <div className="auth-switch" role="tablist" aria-label="Вход и регистрация" onKeyDown={(event) => {
@@ -906,7 +928,7 @@ function App() {
 
             <div className="form-card stack">
               <div className="divider">или</div>
-              <button type="button" className="btn-oauth telegram" disabled={busy} onClick={authTelegram}>
+              <button type="button" className="btn-oauth telegram" aria-describedby={telegramError ? "telegram-login-error" : undefined} disabled={busy} onClick={authTelegram}>
                 <span className="oauth-icon">TG</span>
                 <span>Продолжить с Telegram</span>
               </button>
