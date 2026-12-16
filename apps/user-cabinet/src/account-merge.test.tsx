@@ -3,10 +3,12 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn, restoreAllMocks} from "@vitest/spy";
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {DomLocalizer, LangProvider, useLang} from "./i18n";
 import {AccountMerge} from "./account-merge";
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   restoreAllMocks();
 });
 
@@ -71,4 +73,45 @@ it("keeps the confirmation key after an uncertain response and reloads after suc
   expect(calls).to.have.lengthOf(2);
   expect((calls[0][1]!.headers as Record<string, string>)["Idempotency-Key"]).to.equal((calls[1][1]!.headers as Record<string, string>)["Idempotency-Key"]);
   expect(reload.mock.calls).to.have.lengthOf(1);
+});
+
+it("localizes asynchronous transfer details, conflicts and receipts without losing entered data", async () => {
+  localStorage.setItem("rw_lang", "uk");
+  const conflict = "Оба аккаунта уже использовали пробный период";
+  const effect = "Операцию нельзя автоматически отменить после подтверждения";
+  let blocked = true;
+  const request = async (path: string) => {
+    if (path.endsWith("authorization")) return {code: "x".repeat(48), expires_at: "2026-10-13T12:00:00Z"};
+    if (path.endsWith("preview")) return {...preview, allowed: !blocked, effects: [effect],
+      conflicts: blocked ? [{code: "trial_history", message: conflict}] : []};
+    if (path.endsWith("confirm")) return {subscriptions_transferred: 1, payments_transferred: 2};
+    throw Error("unexpected request");
+  };
+  function Form() {
+    const {setLang} = useLang();
+    return <><button onClick={() => setLang("en")}>English</button>
+      <button onClick={() => setLang("uk")}>Українська</button>
+      <AccountMerge request={request} onMerged={async () => undefined}/></>;
+  }
+  render(<LangProvider><DomLocalizer><Form/></DomLocalizer></LangProvider>);
+  fireEvent.click(screen.getByText("Створити одноразовий код"));
+  await screen.findByText(/Одноразовий код створено/);
+  expect(screen.getByText(/Код дійсний до/).textContent).to.include(new Date("2026-10-13T12:00:00Z").toLocaleTimeString("uk"));
+  const code = "x".repeat(48);
+  fireEvent.change(screen.getByLabelText(/Код вихідного облікового запису/), {target: {value: code}});
+  fireEvent.click(screen.getByRole("button", {name: "Показати план перенесення"}));
+  await screen.findByText("Обидва облікові записи вже використали пробний період");
+  screen.getByText("Після підтвердження операцію не можна скасувати автоматично");
+  screen.getByText(/Після перенесення: 125.00.*15.00.*3.*5/);
+  expect(screen.queryByRole("checkbox")).to.be.null;
+  fireEvent.click(screen.getByText("English"));
+  screen.getByText("Both accounts have already used the trial period");
+  expect((screen.getByLabelText(/Source-account code/) as HTMLInputElement).value).to.equal(code);
+  blocked = false;
+  fireEvent.click(screen.getByRole("button", {name: "Show transfer plan"}));
+  fireEvent.click(await screen.findByRole("checkbox", {name: /irreversible transfer/}));
+  fireEvent.click(screen.getByRole("button", {name: "Merge accounts"}));
+  await screen.findByText("Accounts merged. Subscriptions transferred: 1. Payments transferred: 2.");
+  fireEvent.click(screen.getByText("Українська"));
+  screen.getByText("Облікові записи об’єднано. Перенесено підписок: 1. Платежів: 2.");
 });

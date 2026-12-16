@@ -1272,11 +1272,31 @@ test('two owners merge, unlink only the saved Telegram and replace the primary e
   await security();
   await page.getByLabel('Код исходного аккаунта').fill(code);
   await page.getByRole('button', {name:'Показать план переноса'}).click();
+  const merge = page.locator('.account-merge');
+  const language = page.locator('.lang-btn');
+  await expect(merge.locator('.account-merge-effects')).toBeVisible();
+  const originalViewport = page.viewportSize();
+  await page.setViewportSize({width: 390, height: 844});
+  await language.click();
+  await expect(merge.getByRole('checkbox', {name: /irreversible transfer/})).not.toBeChecked();
+  await expect(merge.locator('.account-merge-effects')).toContainText('You cannot automatically undo the transfer after confirmation');
+  await language.click();
+  await expect(merge.getByRole('heading', {name: 'Об’єднання облікових записів'})).toBeVisible();
+  await expect(merge.locator('.account-merge-effects')).toContainText('Після підтвердження операцію не можна скасувати автоматично');
+  expect(await merge.getByLabel('Код вихідного облікового запису').inputValue() === code).toBe(true);
+  expect(await merge.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await language.click();
+  if (originalViewport) await page.setViewportSize(originalViewport);
   await page.getByLabel('Текущий пароль основного аккаунта').fill(password);
   await page.getByRole('checkbox', {name:/Я проверил план/}).check();
   await page.getByRole('button', {name:'Объединить аккаунты'}).click();
 
   await expect(page.getByText('Аккаунты объединены. Перенесено подписок: 1, платежей: 0.')).toBeVisible();
+  await language.click();
+  await expect(merge.getByRole('status')).toHaveText('Accounts merged. Subscriptions transferred: 1. Payments transferred: 0.');
+  await language.click();
+  await expect(merge.getByRole('status')).toHaveText('Облікові записи об’єднано. Перенесено підписок: 1. Платежів: 0.');
+  await language.click();
   const area = page.getByRole('region', {name:'Способы входа'});
   const retained = area.getByRole('button', {name:/Отключить сохранённую привязку.*Telegram/});
   // The second tab holds the same revision until the first one removes the saved link.
