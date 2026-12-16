@@ -1,4 +1,5 @@
 import React, {useMemo, useState} from "react";
+import {serverDate} from "../../../user-cabinet/src/dates";
 import {Activity, ArrowUpRight, ChevronDown, CircleDollarSign, CreditCard, DatabaseBackup, FileText, Gauge, RefreshCw, Server, ShieldAlert, TriangleAlert, Users, Zap} from "lucide-react";
 import {Button} from "./components/ui/button";
 import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger} from "./components/ui/dropdown-menu";
@@ -123,7 +124,7 @@ export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: 
         </div>
         <div className="dash-banner-meta">
           <StatusBadge tone={attention || incomplete ? "warn" : "ok"}>{attention ? `Внимание: ${attention}` : incomplete ? "Неполные данные" : "Онлайн"}</StatusBadge>
-          {d?.receivedAt && <span className="dash-version"><span>Получено</span> <time dateTime={d.receivedAt}>{new Date(d.receivedAt).toLocaleString()}</time></span>}
+          {d?.receivedAt && <span className="dash-version"><span>Получено</span> <time dateTime={d.receivedAt}>{serverDate(d.receivedAt).toLocaleString()}</time></span>}
           <span className="dash-version">API {health.version || "—"}</span>
           {d?.role && <span className="dash-version">Роль: {d.role}</span>}
         </div>
