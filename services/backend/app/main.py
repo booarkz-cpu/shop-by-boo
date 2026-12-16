@@ -376,6 +376,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         logger.info("http_request request_id=%s method=%s path=%s status=%s client=%s", getattr(request.state, "request_id", ""), request.method, request.url.path, response.status_code, _client_ip(request))
         return response
 
+from .runtime_security import ScopedCORSMiddleware, WebhookCapacityMiddleware
+app.add_middleware(WebhookCapacityMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 
 from .errors import register_error_handlers
@@ -385,7 +387,6 @@ if allowed_hosts:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
 pathlib.Path(settings.media_dir).mkdir(parents=True, exist_ok=True)
 app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
-from .runtime_security import ScopedCORSMiddleware
 app.add_middleware(ScopedCORSMiddleware, settings=settings)
 
 class LoginIn(BaseModel):

@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **296** — 45.1%.
+- Подтверждено (`PASS`): **297** — 45.2%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 296 | Проверено, доказательство указано |
-| `PARTIAL` | 301 | Сделано частично, остаток описан |
+| `PASS` | 297 | Проверено, доказательство указано |
+| `PARTIAL` | 300 | Сделано частично, остаток описан |
 | `FAIL` | 0 | Проверка не пройдена |
 | `NOT_IMPLEMENTED` | 12 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
@@ -48,7 +48,7 @@
 | Аудит, тесты, скриншоты | 69 | 35 | 26 | 0 | 0 | 8 | 0 | 0 |
 | Безопасность | 15 | 8 | 7 | 0 | 0 | 0 | 0 | 0 |
 | Архитектура | 20 | 15 | 5 | 0 | 0 | 0 | 0 | 0 |
-| Производительность и стоимость | 7 | 2 | 5 | 0 | 0 | 0 | 0 | 0 |
+| Производительность и стоимость | 7 | 3 | 4 | 0 | 0 | 0 | 0 | 0 |
 
 ## Правила работы и приёмка
 
@@ -5542,11 +5542,11 @@
 
 > - Добавить pagination и bounded queries.
 
-### REQ-PERF-0004 — `PARTIAL`
+### REQ-PERF-0004 — `PASS`
 
 - Источник: Часть IV → 36. Управление производительностью и стоимостью (строка 2424). Продукт: Все три.
-- Доказательство: `docs/ru/new/PERFORMANCE_AUDIT.md`; `tests/test_code_entry_rate_limits.py`; `services/backend/app/remnawave_shop_api.py`; `tests/test_subscription_refresh_limits.py`; `tests/test_v300_realise.py`; `tests/test_support_attachments.py`; `tests/test_payment_load.py`; `tests/test_rw_installer.py`; `tests/test_admin_customer_operations.py`.
-- Примечание: Описаны лимиты запросов и загрузок, ручного обновления подписки, выдачи по платежу, установок через SSH и массовых операций. Обновление ограничено 10 попытками за 60 секунд на аккаунт. Общего лимита параллельных обработчиков вебхуков для разных платежей пока нет.
+- Доказательство: `docs/ru/new/PERFORMANCE_AUDIT.md`; `tests/test_code_entry_rate_limits.py`; `services/backend/app/remnawave_shop_api.py`; `tests/test_subscription_refresh_limits.py`; `tests/test_v300_realise.py`; `tests/test_support_attachments.py`; `tests/test_payment_load.py`; `tests/test_rw_installer.py`; `tests/test_admin_customer_operations.py`; `services/backend/app/main.py`; `services/backend/app/runtime_security.py`; `services/backend/app/rw_jobs.py`; `tests/test_webhook_capacity.py::test_payment_webhooks_share_capacity_before_db_and_recover`; `tests/test_webhook_capacity.py::test_default_burst_handles_eight_now_and_eight_after_release`; `tests/test_webhook_capacity.py::test_chunked_webhook_still_obeys_body_limit`; `tests/test_admin_customer_operations.py::test_bulk_action_size_boundaries`; `tests/test_support_attachments.py::test_decoded_attachment_size_boundary`; `tests/test_rw_installer.py::test_cancel_and_stale_runs`.
+- Примечание: Определены и проверены лимиты загрузок, тел запросов, обновления подписки, обработки вебхуков, установок через SSH и массовых операций. Один процесс API допускает 8 активных вебхуков и ещё 8 ожидающих до секунды. Проверены переполнение, тайм-аут, отмена и повтор после освобождения места. Пропускная способность production не измерялась.
 
 > - Определить лимиты на uploads, request bodies, subscription refresh, webhook concurrency, SSH jobs и bulk actions.
 
