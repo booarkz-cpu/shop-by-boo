@@ -85,6 +85,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -314,8 +315,16 @@ internal fun ProviderCard(store: Store, profile: Profile, expanded: Boolean?, on
         modifier = Modifier.fillMaxWidth().testTag("provider-${profile.id}")) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (onToggle != null) Icon(if (expanded == true) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null,
-                    Modifier.clickable(onClick = onToggle).padding(end = 6.dp))
+                if (onToggle != null) {
+                    val isExpanded = expanded == true
+                    val action = if (isExpanded) tr("Свернуть серверы", "Collapse servers", "Згорнути сервери")
+                    else tr("Развернуть серверы", "Expand servers", "Розгорнути сервери")
+                    Icon(
+                        imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = "$action: ${profile.title}",
+                        modifier = Modifier.clickable(role = Role.Button, onClick = onToggle).padding(end = 6.dp),
+                    )
+                }
                 // v1.6.2: the title takes the long press too — its own click used to swallow the card's «choose for deleting».
                 Text(profile.title, Modifier.weight(1f).combinedClickable(enabled = onToggle != null || onLongClick != null, onLongClick = onLongClick) { onToggle?.invoke() }.testTag("provider-title"),
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -424,8 +433,13 @@ private fun ServersScreen(store: Store, refresh: () -> Unit, add: () -> Unit) {
         item {
             Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(tr("Серверы", "Servers", "Сервери"), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                val collapseAll = collapsed.isEmpty()
                 FilledTonalIconButton(onClick = { collapsed = if (collapsed.isEmpty()) profiles.map { it.id }.toSet() else emptySet() }) {
-                    Icon(if (collapsed.isEmpty()) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, tr("Свернуть", "Collapse", "Згорнути"))
+                    Icon(
+                        imageVector = if (collapseAll) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = if (collapseAll) tr("Свернуть всё", "Collapse all", "Згорнути все")
+                        else tr("Развернуть всё", "Expand all", "Розгорнути все"),
+                    )
                 }
                 FilledTonalIconButton(onClick = {
                     val next = Settings.SORTS[(Settings.SORTS.indexOf(s.sort) + 1) % Settings.SORTS.size]
