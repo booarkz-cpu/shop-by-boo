@@ -167,6 +167,12 @@ test('auto-selection node table localizes controls and distinguishes zero from u
   const pool = page.locator('[data-autoselect]');
   const germany = pool.locator(`[data-host="${DE}"]`);
   const czechia = pool.locator(`[data-host="${CZ}"]`);
+  const settings = pool.getByRole('region', {name:'Tile settings', exact:true});
+  await expect(settings.getByRole('heading', {name:'Tile', exact:true})).toBeVisible();
+  await settings.getByRole('textbox', {name:'Tile name', exact:true}).fill('Fast route');
+  await settings.getByRole('combobox', {name:'Algorithm', exact:true}).selectOption({label:'Round robin — use nodes in turn (roundRobin)'});
+  await settings.getByRole('checkbox', {name:'Hide pool nodes from the app list', exact:true}).check();
+  await expect(settings.getByText('The client will see only the tile.', {exact:false})).toBeVisible();
   await expect(pool.getByRole('columnheader', {name:'Connected clients', exact:true})).toBeVisible();
   await expect(germany.getByRole('cell').nth(3)).toHaveText('—');
   await expect(czechia.getByRole('cell').nth(3)).toHaveText('0');
@@ -181,6 +187,10 @@ test('auto-selection node table localizes controls and distinguishes zero from u
 
   await page.getByRole('button', {name:'Choose language'}).click();
   await page.getByRole('menuitemradio', {name:/Russian|Русский/}).click();
+  const russianSettings = pool.getByRole('region', {name:'Настройки плитки', exact:true});
+  await expect(russianSettings.getByRole('textbox', {name:'Имя плитки', exact:true})).toHaveValue('Fast route');
+  await expect(russianSettings.getByRole('combobox', {name:'Алгоритм', exact:true})).toHaveValue('roundRobin');
+  await expect(russianSettings.getByRole('checkbox', {name:'Скрыть узлы пула из списка приложения', exact:true})).toBeChecked();
   await expect(pool.getByRole('columnheader', {name:'Клиентов', exact:true})).toBeVisible();
   await expect(germany.getByRole('checkbox', {name:'В пуле: Германия №1', exact:true})).toBeChecked();
   await expect(germany.getByRole('cell').nth(3)).toHaveText('—');

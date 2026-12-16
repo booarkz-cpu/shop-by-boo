@@ -124,22 +124,22 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
         </ul>
       </section>
 
-      <section className="card" aria-label="Настройки плитки">
-        <h3>Плитка</h3>
-        <label>Имя плитки
+      <section className="card" aria-label={label("Настройки плитки")}>
+        <h3>{label("Плитка")}</h3>
+        <label>{label("Имя плитки")}
           <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
         </label>
-        <label>Алгоритм
+        <label>{label("Алгоритм")}
           <select value={algorithm} onChange={(e) => setAlgorithm(e.target.value)}>
-            {Object.entries(view.algorithms).map(([key, title]) => <option key={key} value={key}>{title} ({key})</option>)}
+            {Object.entries(view.algorithms).map(([key, title]) => <option key={key} value={key}>{label(title)} ({key})</option>)}
           </select>
         </label>
-        <label className="checkbox"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} /> Скрыть узлы пула из списка приложения</label>
+        <label className="checkbox"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} /> {label("Скрыть узлы пула из списка приложения")}</label>
         <p className="muted">
-          {hide
+          {label(hide
             ? "Клиент увидит только плитку. Настоящий выбор узла есть лишь в формате Xray JSON. В Clash, Mihomo, Stash, sing-box и Base64 балансировщика нет. При сохранении или обновлении пула плитка получает адрес первого узла на связи с панелью. Если таких узлов нет, возможен выбор узла без данных о связи. Чтобы получить новый адрес, обновите подписку."
-            : "Клиент увидит плитку и обычные узлы. В Clash, Mihomo, sing-box и Base64 плитка не показывается: в этих форматах нет балансировщика, клиент выбирает узел сам."}
-          {" "}После выключения скрытия узлы возвращаются, когда клиент обновит подписку.
+            : "Клиент увидит плитку и обычные узлы. В Clash, Mihomo, sing-box и Base64 плитка не показывается: в этих форматах нет балансировщика, клиент выбирает узел сам.")}
+          {" "}{label("После выключения скрытия узлы возвращаются, когда клиент обновит подписку.")}
         </p>
       </section>
 
