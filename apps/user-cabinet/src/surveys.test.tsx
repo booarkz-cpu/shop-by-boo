@@ -3,6 +3,7 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn} from "@vitest/spy";
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {LangProvider} from './i18n';
 import {SurveyCard,Surveys} from './surveys';
 afterEach(cleanup);
@@ -12,7 +13,8 @@ it('requires all answers and sends a single canonical payload',async()=>{
  render(<SurveyCard row={row} request={request} onDone={done}/>);
  fireEvent.click(screen.getByLabelText('Первый'));
  fireEvent.change(screen.getByRole('textbox',{name:'2. Комментарий Ваш ответ'}),{target:{value:'Мой ответ'}});
- fireEvent.click(screen.getByRole('button',{name:'Отправить ответы'}));fireEvent.click(screen.getByRole('button',{name:'Отправить ответы'}));
+ const submit=screen.getByRole('button',{name:'Отправить ответы'});
+ fireEvent.click(submit);fireEvent.click(submit);
  await waitFor(()=>expect(done.mock.calls).to.have.lengthOf(1));expect(request.mock.calls).to.have.lengthOf(1);
  expect(JSON.parse(String(request.mock.calls[0][1]?.body))).to.deep.equal({answers:[{choices:[0],text:''},{choices:[],text:'Мой ответ'}]});
 });
@@ -185,6 +187,46 @@ for (const [lang, submitLabel, errorLabel] of [
       expect(request.mock.calls).to.have.lengthOf(2);
       expect(field.value).to.equal('Черновик');
       expect(screen.queryByRole('status')).to.be.null;
+    } finally {
+      localStorage.removeItem('rw_lang');
+    }
+  });
+}
+
+for (const [locale, submitLabel, pendingLabel, errorLabel, submitFromInput] of [
+  ['ru', 'Отправить ответы', 'Отправка…', 'Сначала подтвердите email', false],
+  ['en', 'Submit answers', 'Submitting…', 'Verify your email before entering.', true],
+  ['uk', 'Надіслати відповіді', 'Надсилання…', 'Підтвердьте електронну адресу, щоб взяти участь.', false],
+] as const) {
+  it('keeps survey keyboard retry and draft available in ' + locale, async () => {
+    localStorage.setItem('rw_lang', locale);
+    try {
+      let rejectFirst!: (error: Error) => void;
+      const first = new Promise((_, reject) => { rejectFirst = reject; });
+      const second = {...row, submitted:true};
+      const request = fn().mockReturnValueOnce(first).mockResolvedValueOnce(second);
+      const done = fn(async () => {});
+      const user = userEvent.setup();
+      render(<LangProvider><SurveyCard row={row} request={request} onDone={done}/></LangProvider>);
+      await user.click(screen.getByRole('radio', {name:'Первый'}));
+      const input = screen.getByRole('textbox') as HTMLInputElement;
+      await user.type(input, 'Draft');
+      const submit = screen.getByRole('button', {name:submitLabel});
+      if (!submitFromInput) submit.focus();
+      await user.keyboard('{Enter}');
+      expect(document.activeElement).to.equal(submit);
+      expect(screen.getByRole('button', {name:pendingLabel})).to.equal(submit);
+      expect(submit.getAttribute('aria-disabled')).to.equal('true');
+      await user.keyboard('{Enter} ');
+      expect(request.mock.calls).to.have.lengthOf(1);
+      rejectFirst(new Error('Сначала подтвердите email'));
+      expect((await screen.findByRole('alert')).textContent).to.equal(errorLabel);
+      expect(document.activeElement).to.equal(submit);
+      expect(input.value).to.equal('Draft');
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(done.mock.calls).to.have.lengthOf(1));
+      expect(request.mock.calls).to.have.lengthOf(2);
+      expect(request.mock.calls[0][1].body).to.equal(request.mock.calls[1][1].body);
     } finally {
       localStorage.removeItem('rw_lang');
     }

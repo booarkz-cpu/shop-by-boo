@@ -41,6 +41,7 @@ export function SurveyCard({row,request,onDone}:{key?:string|number;row:any;requ
  const [answers,setAnswers]=useState<any[]>(()=>row.my_answers||row.questions.map(()=>({choices:[],text:''}))),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const visibleAnswers=row.submitted ? row.my_answers ?? answers : answers;
  const resultRef=useRef<HTMLParagraphElement>(null);
+ const submitRef=useRef<HTMLButtonElement>(null);
  const submittedForm=useRef<HTMLFormElement|null>(null);
  useLayoutEffect(()=>{
    if(!row.submitted || !submittedForm.current)return;
@@ -70,6 +71,7 @@ export function SurveyCard({row,request,onDone}:{key?:string|number;row:any;requ
   setInvalidQuestion(null);
   submittedForm.current=e.currentTarget.contains(document.activeElement) ? e.currentTarget : null;
   locked.current=true;
+  if(submittedForm.current)submitRef.current?.focus();
   setBusy(true);
   try{
    const surveyPath=`/api/me/surveys/${row.id}`;
@@ -95,7 +97,7 @@ export function SurveyCard({row,request,onDone}:{key?:string|number;row:any;requ
  {row.submitted&&<p role="status" tabIndex={-1} ref={resultRef}>{label('Ответ принят.')}{Number(row.my_reward)>0&&" "+label('Начислено {amount} {currency}.').replace('{amount}',String(row.my_reward)).replace('{currency}',row.currency)}</p>}{invalid!==null&&<p role="alert" id={`${questionId}-error`} className="workspace-alert">{label('Ответьте на каждый вопрос')}</p>}{error&&<p role="alert" className="workspace-alert">{label(error)}</p>}
  <form className="stack" noValidate onSubmit={submit}>{row.questions.map((q:any,i:number)=><fieldset className="stack" key={i} aria-invalid={invalid===i||undefined} aria-describedby={invalid===i?`${questionId}-error`:undefined} disabled={!canAnswer||busy}><legend id={`${questionId}-${i}`}>{i+1}. {q.text}</legend>
  {q.kind==='text'?<label className="field"><span id={`${questionId}-${i}-label`}>{label('Ваш ответ')}</span><input aria-labelledby={`${questionId}-${i} ${questionId}-${i}-label`} value={visibleAnswers[i]?.text||''} required maxLength={1000} onChange={e=>setAnswers(prev=>prev.map((a,j)=>j===i?{choices:[],text:e.target.value}:a))}/></label>:q.options.map((option:string,j:number)=><label key={j}><input type={q.kind==='multiple'?'checkbox':'radio'} name={`survey-${row.id}-question-${i}`} checked={visibleAnswers[i]?.choices.includes(j)||false} onChange={()=>choice(i,j,q.kind==='multiple')}/> {option}</label>)}
- </fieldset>)}{canAnswer&&<button className="btn-primary" disabled={busy}>{label('Отправить ответы')}</button>}</form>
+ </fieldset>)}{canAnswer&&<button ref={submitRef} type="submit" className="btn-primary survey-submit" aria-disabled={busy||undefined} aria-busy={busy||undefined}>{label(busy?'Отправка…':'Отправить ответы')}</button>}</form>
  {row.statistics&&<section aria-label={label('Результаты опроса')}><h4>{label('Результаты')}</h4>{row.questions.map((q:any,i:number)=><div key={i}><strong>{q.text}</strong>{q.kind==='text'?<p>{label('Текстовых ответов: {count}. Тексты доступны только оператору.').replace('{count}',String(row.statistics[String(i)]?.answered||0))}</p>:q.options.map((option:string,j:number)=>{const count=row.statistics[String(i)]?.[String(j)]||0;return <p key={j}>{option}: {count} ({row.response_count?Math.round(100*count/row.response_count):0}%)</p>})}</div>)}</section>}
  </article>
 }
