@@ -251,7 +251,10 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     journey = 'tests/test_e2e_v2.py::test_telegram_start_to_support_and_renewal'
     assert status['REQ-SHOP-0032']['status'] == 'PASS' and 'REQ-SHOP-0032' in journal
     assert journey in status['REQ-SHOP-0032']['evidence']
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 294
+    polling = 'tests/test_telegram_bot.py::test_polling_replays_and_timeout_over_http'
+    assert status['REQ-SHOP-0025']['status'] == 'PASS' and 'REQ-SHOP-0025' in journal
+    assert {polling, 'services/backend/app/bot_polling.py'} <= set(status['REQ-SHOP-0025']['evidence'])
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 295
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

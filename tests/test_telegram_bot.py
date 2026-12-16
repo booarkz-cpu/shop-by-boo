@@ -289,3 +289,81 @@ async def test_postgres_workers_skip_an_uncommitted_claim(database):
         # The rolled-back first claim is available again. The committed second claim is not.
         assert await bot.claim_broadcast(peer) == first_id
         assert await bot.claim_broadcast(peer) is None
+
+
+@pytest.mark.asyncio
+async def test_polling_replays_and_timeout_over_http(database, monkeypatch):
+    """Use the production dispatcher, /start handler and state row with a loopback Bot API."""
+    from aiogram import Bot
+    from aiogram.client.session.aiohttp import AiohttpSession
+    from aiogram.client.telegram import TelegramAPIServer
+    from aiogram.methods import GetUpdates
+    from aiogram.types import BotFullInfo
+    from aiohttp import web
+    from aiohttp.test_utils import TestServer
+
+    offsets, replies, deleted = [], [], []
+    release = asyncio.Event()
+    batches = {1: [103, 101, 103], 4: [101, 102], 5: [104, 103]}
+
+    def message(chat_id):
+        return {"message_id": 1, "date": 1700000000, "chat": {"id": chat_id, "type": "group"},
+                "from": {"id": 7, "first_name": "Test", "is_bot": False}, "text": "/start"}
+
+    async def api(request):
+        method = request.match_info["method"]
+        data = await request.post()
+        if method == "getMe":
+            result = {name: False for name, field in BotFullInfo.model_fields.items() if field.annotation is bool}
+            result.update(id=123456789, first_name="Test", is_bot=True, username="test_bot")
+        elif method == "deleteWebhook":
+            deleted.append(data["drop_pending_updates"])
+            result = True
+        elif method == "sendMessage":
+            replies.append(int(data["chat_id"]))
+            result = message(replies[-1])
+        elif method == "getUpdates":
+            assert deleted == ["false"]
+            offsets.append(data.get("offset"))
+            index = len(offsets)
+            if index == 3:
+                return web.json_response({"ok": False, "error_code": 429, "description": "Too Many Requests",
+                                          "parameters": {"retry_after": 1}}, status=429)
+            if index not in batches:
+                await release.wait()  # second request times out, last request ends at shutdown
+            result = [{"update_id": i, "message": message(-i)} for i in batches.get(index, [])]
+        else:
+            raise AssertionError(method)
+        return web.json_response({"ok": True, "result": result})
+
+    class LocalSession(AiohttpSession):
+        async def make_request(self, bot, method, timeout=None):
+            if isinstance(method, GetUpdates) and len(offsets) == 1:
+                timeout = 0.5
+            return await super().make_request(bot, method, timeout)
+
+    monkeypatch.setattr(bot, "engine", database.bind)
+    monkeypatch.setattr(bot, "TOKEN_CHECK", 0.05)
+    monkeypatch.setattr(settings, "bot_token", TOKEN_A)
+    monkeypatch.setattr(settings, "redis_url", "")
+    app = web.Application()
+    app.router.add_post("/bot" + TOKEN_A + "/{method}", api)
+    async with TestServer(app) as server:
+        session = LocalSession(api=TelegramAPIServer.from_base(str(server.make_url("/")).rstrip("/")))
+        task = asyncio.create_task(bot.run_with_token(TOKEN_A, bot_factory=lambda token: Bot(token, session=session)))
+        try:
+            async with asyncio.timeout(20):
+                while len(offsets) < 6 or len(replies) < 4:
+                    if task.done():
+                        pytest.fail(f"Polling stopped early: {task.result()}")
+                    await asyncio.sleep(0.01)
+                settings.bot_token = ""
+                assert await task == "changed"
+        finally:
+            release.set()
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+    assert offsets == [None, "104", "104", "104", "104", "105"]
+    assert sorted(replies) == [-104, -103, -102, -101]
+    assert (await database.get(TelegramBotState, 1)).updates_total == 4

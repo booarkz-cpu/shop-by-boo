@@ -252,18 +252,23 @@ async def my_subscription(request: Request, db: AsyncSession = Depends(get_db)):
     return {"subscribed": bool(on), "page": f"{settings.webhook_base_url.rstrip('/')}/status" if settings.webhook_base_url else "/status"}
 
 
-async def set_subscription(db: AsyncSession, user_id: int, subscribed: bool):
+async def set_subscription(db: AsyncSession, user_id: int, subscribed: bool, *, telegram_callback_id: str | None = None) -> bool:
+    """Commit a preference and its receipt together. Return False for a replay."""
     from .models import StatusSubscriber
-    if subscribed:
+    from .telegram_callbacks import claim_callback
+
+    claimed = telegram_callback_id is None or await claim_callback(db, telegram_callback_id)
+    if claimed and subscribed:
         if db.get_bind().dialect.name == "sqlite":
             from sqlalchemy.dialects.sqlite import insert
         else:
             from sqlalchemy.dialects.postgresql import insert
         statement = insert(StatusSubscriber).values(user_id=user_id)
         await db.execute(statement.on_conflict_do_nothing(index_elements=[StatusSubscriber.user_id]))
-    else:
+    elif claimed:
         await db.execute(delete(StatusSubscriber).where(StatusSubscriber.user_id == user_id))
     await db.commit()
+    return claimed
 
 
 @router.post("/api/me/status/subscription")
