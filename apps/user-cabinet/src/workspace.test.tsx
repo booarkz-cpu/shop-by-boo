@@ -2,7 +2,7 @@ import React from "react";
 import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn, restoreAllMocks} from "@vitest/spy";
-import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
+import {act, cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {LangProvider} from "./i18n";
 import {FeedbackPrompt} from "./feedback";
@@ -835,4 +835,52 @@ it("does not steal focus when a security reload finishes after the customer move
   complete();
   await screen.findByRole("heading", {name:"Способы входа"});
   expect(document.activeElement === outside).to.be.true;
+});
+
+it("keeps resume and DNS changes on the displayed subscription if another device selects a different primary", async () => {
+  const writes: unknown[] = [];
+  const reads: string[] = [];
+  async function request(path: string, options?: RequestInit) {
+    if (options?.method) {
+      writes.push([path, JSON.parse(String(options.body))]);
+      return {ok: true, mode: "kids"};
+    }
+    if (path === "/api/me/billing-center") return {subscription: {id: 12, status: "frozen"}};
+    // Unqualified requests now resolve to the other device's primary subscription.
+    const id = path.endsWith("?subscription_id=12") ? 12 : 29;
+    if (path.startsWith("/api/me/filter")) {
+      reads.push(path);
+      return {enabled: true, subscription_id: id, mode: null, modes: [{key: "kids", title: "Детский режим"}]};
+    }
+    if (path.startsWith("/api/me/freeze")) {
+      reads.push(path);
+      return {enabled: true, subscription_id: id, frozen: {until: "2027-01-03T12:00:00Z"}};
+    }
+    return {};
+  }
+  render(<Workspace {...base} kind="subscription" request={request}/>);
+  const resume = await screen.findByRole("button", {name: "Разморозить сейчас"});
+  const filter = await screen.findByRole("button", {name: "Детский режим"});
+  fireEvent.click(resume);
+  await waitFor(() => expect(reads.length).to.equal(3));
+  fireEvent.click(filter);
+  await waitFor(() => expect(writes.length).to.equal(2));
+  expect(writes).to.deep.equal([
+    ["/api/me/freeze/thaw", {subscription_id: 12}],
+    ["/api/me/filter", {mode: "kids", subscription_id: 12}],
+  ]);
+  expect(reads.sort()).to.deep.equal(["/api/me/filter?subscription_id=12", "/api/me/freeze?subscription_id=12", "/api/me/freeze?subscription_id=12"]);
+});
+
+it("does not offer actions when the filter and pause responses belong to a different subscription", async () => {
+  const request = async (path: string) => {
+    if (path === "/api/me/billing-center") return {subscription: {id: 12, status: "frozen"}};
+    if (path.startsWith("/api/me/filter")) return {enabled: true, subscription_id: 29, mode: "kids", modes: []};
+    if (path.startsWith("/api/me/freeze")) return {enabled: true, subscription_id: 29, frozen: {until: "2027-01-03T12:00:00Z"}};
+    return {};
+  };
+  await act(async () => { render(<Workspace {...base} kind="subscription" request={request}/>); });
+  screen.getByText("Ваша подписка");
+  expect(screen.queryByRole("button", {name: "Разморозить сейчас"}) === null).to.be.true;
+  expect(screen.queryByRole("button", {name: "Без фильтра"}) === null).to.be.true;
 });

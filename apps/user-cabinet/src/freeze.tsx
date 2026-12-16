@@ -35,7 +35,7 @@ export function FreezeSection({request, reload, subscriptionId}: {request: Reque
     setDays(value => String(Math.min(Math.max(Number(value), status.min_days), availableDays(status))));
   }).catch(() => setS(null));
   useEffect(() => { load(); }, [request, subscriptionId]);
-  if (!s || !s.enabled) return null;
+  if (!s || !s.enabled || (subscriptionId !== undefined && s.subscription_id !== subscriptionId)) return null;
   async function act(path: string, body: any) {
     setBusy(true); setError("");
     try { await request(path, {method: "POST", body: JSON.stringify(body)}); await load(); await reload(); }

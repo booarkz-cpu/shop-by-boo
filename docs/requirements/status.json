@@ -2361,9 +2361,11 @@
       "tests/test_freeze_dunning.py::test_planned_thaw_retries_only_the_failed_subscription",
       "tests/test_freeze_dunning.py::test_planned_thaw_never_ends_a_newer_pause",
       "tests/test_freeze_dunning.py::test_planned_thaw_skips_subscription_locked_by_cabinet",
-      "tests/test_freeze_dunning.py::test_admin_thaw_rechecks_cached_state_after_customer_resumes"
+      "tests/test_freeze_dunning.py::test_admin_thaw_rechecks_cached_state_after_customer_resumes",
+      "apps/user-cabinet/src/workspace.tsx",
+      "apps/user-cabinet/src/workspace.test.tsx"
     ],
-    "note": "Ожидание оплаты, активная, льготный период, истёкшая, замороженная и возвращённая подписки обрабатываются. На SQLite и PostgreSQL проверены возобновление после ошибки панели и защита новой паузы от старой записи. На PostgreSQL фоновая задача пропускает подписку, которую меняет кабинет. Состояния past_due, chargeback и migration отдельно не выделены."
+    "note": "Ожидание оплаты, активная, льготный период, истёкшая, замороженная и возвращённая подписки обрабатываются. На SQLite и PostgreSQL проверены возобновление после ошибки панели и защита новой паузы от старой записи. На PostgreSQL фоновая задача пропускает подписку, которую меняет кабинет. Кабинет запрашивает паузу и DNS-фильтр по ID открытой подписки. Если ответ относится к другой подписке, кнопки скрыты. Состояния past_due, chargeback и migration отдельно не выделены."
   },
   "REQ-SHOP-0021": {
     "status": "PASS",

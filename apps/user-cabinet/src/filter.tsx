@@ -10,7 +10,7 @@ type FilterState = {
   modes: {key: string; title: string}[];
 };
 
-export function FilterSection({request}: {request: RequestFn}) {
+export function FilterSection({request, subscriptionId: targetId}: {request: RequestFn; subscriptionId?: number}) {
   const {lang} = useLang();
   const label = (source: string) => translate(lang, source);
   const [f, setF] = useState<FilterState | null>(null);
@@ -18,9 +18,10 @@ export function FilterSection({request}: {request: RequestFn}) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const saving = useRef(false);
-  const load = () => request("/api/me/filter").then(setF).catch(() => setF(null));
-  useEffect(() => { load(); }, [request]);
-  if (!f || !f.enabled) return null;
+  const query = targetId === undefined ? "" : `?subscription_id=${targetId}`;
+  const load = () => request(`/api/me/filter${query}`).then(setF).catch(() => setF(null));
+  useEffect(() => { load(); }, [request, query]);
+  if (!f || !f.enabled || (targetId !== undefined && f.subscription_id !== targetId)) return null;
   const subscriptionId = f.subscription_id;
   const selectedMode = f.mode ?? "";
 
