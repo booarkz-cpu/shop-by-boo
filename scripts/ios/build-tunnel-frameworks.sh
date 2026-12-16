@@ -71,6 +71,9 @@ fetch "$WORK/libxray" https://github.com/XTLS/libXray "$LIBXRAY_COMMIT"
 (
   cd "$WORK/libxray"
   export PATH="$(go env GOPATH)/bin:$PATH"
+  # Cache verified modules before the upstream builder runs go get and go mod tidy.
+  python3 "$ROOT/scripts/ios/download_go_modules.py"
+  git diff --exit-code -- go.mod go.sum
   # Use the versions actually selected by this checkout, including an explicit commit override.
   mobile_version="$(go list -mod=readonly -m -f '{{.Version}}' golang.org/x/mobile)"
   [[ "$mobile_version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]
