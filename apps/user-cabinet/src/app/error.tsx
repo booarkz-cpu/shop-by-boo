@@ -1,31 +1,32 @@
 "use client";
-import {useEffect} from "react";
+import {useEffect, useRef, useState} from "react";
+import {detectLang, translate, type Lang} from "../i18n";
 
-/**
- * Root error boundary of the cabinet and the Telegram Mini App.
- *
- * Without this file a throw during render unmounts the whole React tree and the
- * customer sees a black page with no way out. Next.js renders this screen instead:
- * it names the failure, keeps the rest of the app reachable and offers a retry.
- */
+/** Recovery screen shared by the cabinet and Telegram Mini App. */
 export default function CabinetError({error, reset}: {error: Error & {digest?: string}; reset: () => void}) {
+  const [language, setLanguage] = useState<Lang | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const lang = language ?? "ru";
+
   useEffect(() => {
-    // The browser console is the only place a customer can copy the reason from.
+    setLanguage(detectLang());
+  }, []);
+  useEffect(() => {
+    if (language) heading.current?.focus();
+  }, [language]);
+  useEffect(() => {
     console.error("cabinet render failed", error);
   }, [error]);
+
   return (
-    <main className="boot" role="alert" aria-label="Ошибка кабинета">
+    <main className="boot" lang={lang} aria-labelledby="cabinet-error-heading">
       <div className="boot-body">
         <div className="form-card">
-          <h2>Кабинет не открылся</h2>
-          <p className="muted">
-            Люси уже поймала ошибку: остальные разделы работают, а подписка и платежи не затронуты.
-            Попробуйте открыть экран ещё раз.
-          </p>
-          <p className="error">{error.message || "Неизвестная ошибка интерфейса"}</p>
+          <h1 id="cabinet-error-heading" ref={heading} tabIndex={-1}>{translate(lang, "Кабинет не открылся")}</h1>
+          <p className="muted">{translate(lang, "Попробуйте открыть экран ещё раз. Если ошибка повторится, перезагрузите кабинет.")}</p>
           <div className="btn-row">
-            <button type="button" className="btn-primary" onClick={() => reset()}>Попробовать снова</button>
-            <button type="button" className="btn-ghost" onClick={() => window.location.reload()}>Перезагрузить кабинет</button>
+            <button type="button" className="btn-primary" onClick={reset}>{translate(lang, "Попробовать снова")}</button>
+            <button type="button" className="btn-ghost" onClick={() => window.location.reload()}>{translate(lang, "Перезагрузить кабинет")}</button>
           </div>
         </div>
       </div>

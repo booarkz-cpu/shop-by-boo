@@ -3,6 +3,10 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Кабинет не открылся": "The account page could not open",
+  "Попробуйте открыть экран ещё раз. Если ошибка повторится, перезагрузите кабинет.": "Try opening the page again. If the error returns, reload the account page.",
+  "Попробовать снова": "Try again",
+  "Перезагрузить кабинет": "Reload the account page",
   "Фильтр": "Filter",
   "Блокировка рекламы и трекеров или детский режим (без рекламы и сайтов для взрослых) работает на сервере — на всех ваших устройствах сразу.": "The server blocks ads and trackers or enables child mode, which also blocks adult sites, across all your devices.",
   "Без фильтра": "No filter",
@@ -454,6 +458,10 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Кабинет не открылся": "Кабінет не відкрився",
+  "Попробуйте открыть экран ещё раз. Если ошибка повторится, перезагрузите кабинет.": "Спробуйте відкрити екран ще раз. Якщо помилка повториться, перезавантажте кабінет.",
+  "Попробовать снова": "Спробувати ще раз",
+  "Перезагрузить кабинет": "Перезавантажити кабінет",
   "Фильтр": "Фільтр",
   "Блокировка рекламы и трекеров или детский режим (без рекламы и сайтов для взрослых) работает на сервере — на всех ваших устройствах сразу.": "Сервер блокує рекламу й трекери або вмикає дитячий режим, який також блокує сайти для дорослих. Налаштування діє на всіх ваших пристроях.",
   "Без фильтра": "Без фільтра",
@@ -1378,10 +1386,14 @@ export function t(value: string): string {
 const LangContext = createContext<{lang: Lang; setLang: (lang: Lang) => void}>({lang: "ru", setLang: () => undefined});
 
 export function detectLang(serverDefault?: string): Lang {
-  const stored = localStorage.getItem("rw_lang");
-  if (stored === "en" || stored === "ru" || stored === "uk") return stored;
+  try {
+    const stored = globalThis.localStorage?.getItem("rw_lang");
+    if (stored === "en" || stored === "ru" || stored === "uk") return stored;
+  } catch {
+    // Restricted browser contexts can reject access to local storage.
+  }
   if (serverDefault === "en" || serverDefault === "ru" || serverDefault === "uk") return serverDefault;
-  const browser = navigator.language?.toLowerCase() ?? "";
+  const browser = globalThis.navigator?.language?.toLowerCase() ?? "";
   // uk/ua before en: a Ukrainian browser locale ("uk-UA") must not fall through to ru.
   if (browser.startsWith("uk") || browser.startsWith("ua")) return "uk";
   return browser.startsWith("en") ? "en" : "ru";
