@@ -411,6 +411,19 @@
         "mergeCommitSha": "c3abd67c8246dfac9a91f441d2b3f00e9a99dcbd"
       },
       "reason": "PR #673 accepted the same Kotlin and Compose updates, with the newer verified Gradle 9.9.4 pin in place of 9.9.3."
+    },
+    {
+      "at": "2026-12-16T02:31:57Z",
+      "action": "superseded",
+      "number": 669,
+      "sha": "2dcffe4d0e656b9e0c4c6899a96aa3e9911c1914",
+      "replacement": {
+        "number": 683,
+        "headSha": "04bbd3a045fc4d4554f74d3a91c2929011d772a4",
+        "base": "main",
+        "mergeCommitSha": "e3563e2f320ab838f05aa460e91ece4dc514befb"
+      },
+      "reason": "Both VPN Shop Android dependency files from #669 were accepted byte for byte in #683 (Gradle 9.9.4 and Firebase Messaging 26.0.3)."
     }
   ]
 }
