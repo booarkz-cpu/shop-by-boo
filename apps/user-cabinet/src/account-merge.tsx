@@ -73,6 +73,17 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
   const [error, setError] = useState<string | string[]>("");
   const [receipt, setReceipt] = useState<{subscriptions: number; payments: number} | null>(null);
   const confirmKey = useRef(crypto.randomUUID());
+  const codeRevision = useRef(0);
+
+  function changeCode(value: string) {
+    codeRevision.current += 1;
+    if (value.trim() !== mergeCode.trim()) confirmKey.current = crypto.randomUUID();
+    setMergeCode(value);
+    setPreview(null);
+    setTargetPassword("");
+    setAcknowledged(false);
+    resetMessages();
+  }
 
   function resetMessages() {
     setNotice("");
@@ -112,6 +123,7 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
 
   async function inspect(event: React.FormEvent) {
     event.preventDefault();
+    const revision = codeRevision.current;
     resetMessages();
     setPreview(null);
     setAcknowledged(false);
@@ -121,9 +133,11 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
         method: "POST",
         body: JSON.stringify({code: mergeCode.trim()}),
       }) as MergePreview;
+      if (revision !== codeRevision.current) return;
       setPreview(result);
       if (!result.allowed) setError("Объединение пока невозможно. Устраните перечисленные конфликты.");
     } catch (reason: unknown) {
+      if (revision !== codeRevision.current) return;
       setError(reason instanceof Error ? reason.message : "Не удалось проверить объединение");
     } finally {
       setBusy(false);
@@ -221,7 +235,8 @@ export function AccountMerge({request, onMerged}: AccountMergeProps) {
               maxLength={128}
               autoComplete="off"
               value={mergeCode}
-              onChange={(event) => {setMergeCode(event.target.value); setPreview(null);}}
+              readOnly={busy && preview !== null}
+              onChange={(event) => changeCode(event.target.value)}
               aria-describedby="merge-code-help"
             />
             <small id="merge-code-help">{label("Вставьте код после входа в аккаунт, который должен остаться основным.")}</small>

@@ -115,3 +115,41 @@ it("localizes asynchronous transfer details, conflicts and receipts without losi
   fireEvent.click(screen.getByText("Українська"));
   screen.getByText("Облікові записи об’єднано. Перенесено підписок: 1. Платежів: 2.");
 });
+
+it("discards a delayed plan when the source code changes during preview", async () => {
+  let resolvePlan!: (result: typeof preview) => void;
+  const pending = new Promise<typeof preview>((resolve) => {resolvePlan = resolve;});
+  const request = fn(async (path: string) => {
+    if (!path.endsWith("preview")) throw Error("unexpected request");
+    return pending;
+  });
+  render(<AccountMerge request={request} onMerged={async () => undefined} />);
+  const input = screen.getByLabelText(/Код исходного аккаунта/);
+  const inspect = screen.getByRole("button", {name: "Показать план переноса"});
+  fireEvent.change(input, {target: {value: "a".repeat(48)}});
+  fireEvent.click(inspect);
+  fireEvent.change(input, {target: {value: "b".repeat(48)}});
+  resolvePlan(preview);
+  await waitFor(() => expect((inspect as HTMLButtonElement).disabled).to.equal(false));
+  expect(screen.queryByText("Исходный аккаунт")).to.be.null;
+  expect(screen.queryByRole("checkbox")).to.be.null;
+  fireEvent.click(inspect);
+  await screen.findByText("Основной аккаунт");
+  expect(request.mock.calls).to.have.lengthOf(2);
+});
+
+it("clears the previous password and acknowledgement when replacing a reviewed code", async () => {
+  render(<AccountMerge request={async () => preview} onMerged={async () => undefined} />);
+  const input = screen.getByLabelText(/Код исходного аккаунта/);
+  const inspect = screen.getByRole("button", {name: "Показать план переноса"});
+  fireEvent.change(input, {target: {value: "a".repeat(48)}});
+  fireEvent.click(inspect);
+  const password = await screen.findByLabelText(/Текущий пароль основного аккаунта/);
+  fireEvent.change(password, {target: {value: "example-password"}});
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.change(input, {target: {value: "b".repeat(48)}});
+  fireEvent.click(inspect);
+  const next = await screen.findByLabelText(/Текущий пароль основного аккаунта/);
+  expect((next as HTMLInputElement).value).to.equal("");
+  expect((screen.getByRole("checkbox") as HTMLInputElement).checked).to.equal(false);
+});
