@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **295** — 44.9%.
+- Подтверждено (`PASS`): **296** — 45.1%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 295 | Проверено, доказательство указано |
-| `PARTIAL` | 302 | Сделано частично, остаток описан |
+| `PASS` | 296 | Проверено, доказательство указано |
+| `PARTIAL` | 301 | Сделано частично, остаток описан |
 | `FAIL` | 0 | Проверка не пройдена |
 | `NOT_IMPLEMENTED` | 12 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
@@ -28,7 +28,7 @@
 
 | Раздел | Требований | PASS | PARTIAL | Не сделано | Блокировано | Не сверено | FAIL | Не применимо или отменено |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Правила работы и приёмка | 125 | 46 | 40 | 1 | 0 | 38 | 0 | 0 |
+| Правила работы и приёмка | 125 | 47 | 39 | 1 | 0 | 38 | 0 | 0 |
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 | 0 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 13 | 19 | 1 | 0 | 0 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 17 | 15 | 0 | 0 | 0 | 0 | 0 |
@@ -420,11 +420,11 @@
 
 > Известные ошибки исправлены.
 
-### REQ-GOV-0045 — `PARTIAL`
+### REQ-GOV-0045 — `PASS`
 
 - Источник: Часть I → Acceptance Criteria → Criterion (строка 1078). Продукт: Все три.
-- Доказательство: `services/backend/app/auth_api.py`; `tests/test_requirement_batch_shop_ops.py`.
-- Примечание: initData Mini App сверяется HMAC и отвергает подмену и просрочку. Команды бота и живой Telegram API в этом тесте не вызывались.
+- Доказательство: `services/backend/app/auth_api.py`; `tests/test_requirement_batch_shop_ops.py`; `tests/live/test_telegram_live.py`; `tests/test_telegram_bot.py::test_polling_replays_and_timeout_over_http`; `tests/test_e2e_v2.py::test_telegram_start_to_support_and_renewal`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/lucy-admin/web/e2e/miniapp-launch.ts`; `apps/lucy-admin/web/playwright.config.ts`; `tests/passkey_browser_server.py`; `apps/user-cabinet/src/main.tsx`; `docs/REQUIREMENTS_CHANGELOG.md`.
+- Примечание: На тестовом боте проверены подключение к Telegram, опрос, меню команд на трёх языках и остановка. В Chromium сборка Mini App открывает кабинет по подписанным тестовым данным через штатный API, без входа по паролю и подмены ответа сервера. Проверены повторное открытие, кнопки Telegram, отказы при просрочке, изменении данных и ограничении аккаунта. Среда Telegram WebApp в браузере воспроизведена тестом. Проверки на телефоне и оплаты в Telegram ведутся отдельно по REQ-SHOP-0030 и REQ-QA-0030.
 
 > Telegram Bot и Mini App проверены.
 
@@ -1845,8 +1845,8 @@
 ### REQ-SHOP-0030 — `PARTIAL`
 
 - Источник: Часть IV → 26. VPN Shop, пользовательский кабинет и Telegram — расширение → 26.3. Telegram Bot и Mini App (строка 2221). Продукт: Магазин.
-- Доказательство: `tests/test_behaviour_auth.py`; `tests/test_account_sync.py`; `apps/user-cabinet/src/stickers.tsx`.
-- Примечание: Повторный вход, несколько устройств и экран после оплаты покрыты. Закрытие и повторное открытие Mini App на телефоне не проверены.
+- Доказательство: `tests/test_behaviour_auth.py`; `tests/test_account_sync.py`; `apps/user-cabinet/src/stickers.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/lucy-admin/web/e2e/miniapp-launch.ts`.
+- Примечание: Повторный вход, несколько устройств и экран после оплаты покрыты. В Chromium после удаления cookie повторная авторизация Mini App возвращает прежний аккаунт и сохраняет раздел тарифов. Закрытие и повторное открытие Mini App на телефоне не проверены.
 
 > - Корректно обрабатывать повторный вход, несколько устройств, закрытие Mini App и возврат после оплаты.
 
@@ -4096,8 +4096,8 @@
 ### REQ-UI-0007 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2368). Продукт: Все три.
-- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `apps/lucy-admin/web/e2e/masque.spec.ts`; `docs/ACCESSIBILITY_AUDIT.md`; `apps/lucy-admin/web/e2e/remna-design.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/ui-accessibility.test.tsx`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`; `apps/user-cabinet/src/support-conversation.test.tsx`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`.
-- Примечание: При отправке ответа в поддержку кнопка сохраняет фокус. После ошибки Enter повторяет отправку, а после успешного ответа фокус переходит к подтверждению, если пользователь остался на кнопке. A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion.
+- Доказательство: `docs/ru/new/UI_UX_GUIDE.md`; `apps/lucy-admin/web/e2e/masque.spec.ts`; `docs/ACCESSIBILITY_AUDIT.md`; `apps/lucy-admin/web/e2e/remna-design.spec.ts`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`; `apps/user-cabinet/src/ui-accessibility.test.tsx`; `apps/user-cabinet/src/workspace.test.tsx`; `apps/user-cabinet/src/filter.test.tsx`; `apps/user-cabinet/src/support-conversation.test.tsx`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`; `apps/user-cabinet/src/feedback.tsx`; `apps/user-cabinet/src/cabinet-texts.test.tsx`.
+- Примечание: В форме оценки поддержки и NPS после ошибки фокус остаётся на выбранной кнопке. После повтора с клавиатуры фокус переходит к подтверждению, если пользователь не перешёл к другому элементу. При отправке ответа в поддержку кнопка сохраняет фокус. После ошибки Enter повторяет отправку, а после успешного ответа фокус переходит к подтверждению, если пользователь остался на кнопке. A11Y-01…04 проверены на 873febf0: 71 браузерный сценарий Chromium и 74 модульных теста. Проверялись контраст в обеих темах, фокус и закрытие модальных окон, клавиатура вкладок входа и границы индикаторов. В новых сценариях подтверждены фокус после отметки уведомления через Enter, роль alert при отказе WebAuthn или буфера и состояние aria-pressed фильтров. Остаются проверки физических устройств, экранных дикторов, всех форм и целей касания, axe и reduced motion.
 
 > - Проверять keyboard navigation, focus management, labels, contrast, touch target sizes, screen readers, semantic headings и reduced motion.
 
@@ -4112,8 +4112,8 @@
 ### REQ-UI-0009 — `PARTIAL`
 
 - Источник: Часть IV → 33. Локализация, доступность и качество интерфейсов (строка 2370). Продукт: Все три.
-- Доказательство: `apps/lucy-admin/web/e2e/masque.spec.ts`; `apps/lucy-admin/web/e2e/plans-editor.spec.ts`; `tests/test_error_format.py`; `apps/user-cabinet/src/support-attachments.test.tsx`; `apps/user-cabinet/src/support-conversation.test.tsx`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`.
-- Примечание: В переписке повтор после потери подтверждения сохраняет черновик и ключ запроса. Для того же файла в следующем сообщении создаётся новое вложение. Серверная проверка и единый формат ошибок есть везде; в новых формах есть проверка в браузере, состояние отправки и сообщение у поля. По каждой форме проекта проверка не проводилась.
+- Доказательство: `apps/lucy-admin/web/e2e/masque.spec.ts`; `apps/lucy-admin/web/e2e/plans-editor.spec.ts`; `tests/test_error_format.py`; `apps/user-cabinet/src/support-attachments.test.tsx`; `apps/user-cabinet/src/support-conversation.test.tsx`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`; `apps/user-cabinet/src/feedback.tsx`; `apps/user-cabinet/src/cabinet-texts.test.tsx`; `apps/lucy-admin/web/e2e/cabinet-design.spec.ts`.
+- Примечание: Для оценки поддержки и NPS в Chromium проверены блокировка повтора во время запроса, сохранение комментария после HTTP 503 и повтор с тем же баллом, включая ноль. В переписке повтор после потери подтверждения сохраняет черновик и ключ запроса. Для того же файла в следующем сообщении создаётся новое вложение. Серверная проверка и единый формат ошибок есть везде; в новых формах есть проверка в браузере, состояние отправки и сообщение у поля. По каждой форме проекта проверка не проводилась.
 
 > - Для каждой формы проверять client-side и server-side validation, field-level errors, submit loading, duplicate submit и сохранение данных при ошибке.
 

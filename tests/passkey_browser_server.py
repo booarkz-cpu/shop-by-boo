@@ -46,6 +46,9 @@ async def lifespan(app):
         db.add(User(email='customer@example.test', email_password_hash=hash_password('customer-browser-password')))
         # Dedicated accounts for a destructive merge. Keep the shared customer intact.
         now = datetime.now(timezone.utc).replace(tzinfo=None)
+        restricted = os.environ.get("BROWSER_RESTRICTED_TELEGRAM_ID")
+        if restricted:
+            db.add(User(telegram_id=int(restricted), restricted_at=now, referral_code="browser-restricted"))
         for role, telegram in (("saved", 71001), ("primary", 71002)):
             account = User(
                 email=f"{role}@example.test", email_verified_at=now,

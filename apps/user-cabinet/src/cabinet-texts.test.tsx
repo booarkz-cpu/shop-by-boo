@@ -4,12 +4,13 @@ import {createRoot} from "react-dom/client";
 import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {spyOn, restoreAllMocks} from "@vitest/spy";
+import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {DomLocalizer, LangProvider, setOverrides, translate, useLang} from "./i18n";
 import {FeedbackPrompt} from "./feedback";
 import {Connection} from "./connection";
 import {CartPriceReview, topUpAndBuy} from "./insights";
 
-afterEach(() => { setOverrides({}); restoreAllMocks(); localStorage.clear(); window.sessionStorage.clear(); });
+afterEach(() => { cleanup(); setOverrides({}); restoreAllMocks(); localStorage.clear(); window.sessionStorage.clear(); });
 
 it("BACKLOG A4: the owner's text wins in every language, the rest keeps the cabinet's tables", () => {
   setOverrides({ru: {"Личный кабинет": "Кабинет корги"}, en: {"Тарифы": "Corgi plans"}});
@@ -110,6 +111,50 @@ it("localizes asynchronously loaded support ratings, their accessible names and 
     expect(host.querySelector('[role="status"]')?.textContent).to.equal("Дякуємо за оцінку!");
   } finally { await act(async () => { root.unmount(); }); }
 });
+
+for (const [locale, rating, pending, failure, confirmation] of [
+  ["ru", "Оценка 5 из 5", "Отправка…", "Не получилось сохранить оценку", "Спасибо за оценку!"],
+  ["en", "Rating 5 out of 5", "Submitting…", "Could not save your rating", "Thank you for your rating!"],
+  ["uk", "Оцінка 5 з 5", "Надсилання…", "Не вдалося зберегти оцінку", "Дякуємо за оцінку!"],
+] as const) {
+  it("keeps the failed rating focused and preserves its comment in " + locale, async () => {
+    localStorage.setItem("rw_lang", locale);
+    let rejectFirst!: (error: Error) => void;
+    const first = new Promise<never>((_, reject) => { rejectFirst = reject; });
+    const posts: unknown[] = [];
+    let posted = false;
+    const request = async (_path: string, options?: RequestInit) => {
+      if (options?.method === "POST") {
+        posts.push(JSON.parse(String(options.body)));
+        if (posts.length === 1) return first;
+        posted = true;
+        return {};
+      }
+      return {tickets: posted ? [] : [{id: 42, subject: "Example"}], nps: false};
+    };
+    render(<LangProvider><FeedbackPrompt request={request}/></LangProvider>);
+    const button = await screen.findByRole("button", {name: rating}) as HTMLButtonElement;
+    const comment = screen.getByRole("textbox") as HTMLTextAreaElement;
+    fireEvent.change(comment, {target: {value: "Keep my comment"}});
+    button.focus();
+    fireEvent.click(button);
+    try {
+      expect(button.disabled).to.equal(false);
+      expect(button.getAttribute("aria-disabled")).to.equal("true");
+      expect(document.activeElement).to.equal(button);
+      expect(screen.getByRole("status").textContent).to.equal(pending);
+      fireEvent.click(button);
+      expect(posts).to.have.length(1);
+    } finally { rejectFirst(Error("")); }
+    expect((await screen.findByRole("alert")).textContent).to.equal(failure);
+    expect(document.activeElement).to.equal(button);
+    expect(comment.value).to.equal("Keep my comment");
+    fireEvent.click(button);
+    const status = await screen.findByText(confirmation);
+    await waitFor(() => expect(document.activeElement).to.equal(status));
+    expect(posts).to.deep.equal(Array(2).fill({ticket_id: 42, score: 5, comment: "Keep my comment"}));
+  });
+}
 
 it("announces checkout promo errors in the selected cabinet language", async () => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
