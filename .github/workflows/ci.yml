@@ -1077,8 +1077,18 @@ jobs:
           script: |
             (cd apps/vpn-shop/android && bash gradlew connectedDebugAndroidTest --no-daemon) || { grep -rh -A3 "<failure" apps/vpn-shop/android/app/build/outputs/androidTest-results | head -40 | sed 's/^/::error title=android-user UI test::/'; exit 1; }
             (cd apps/lucy-admin/android && bash gradlew connectedDebugAndroidTest --no-daemon) || { grep -rh -A3 "<failure" apps/lucy-admin/android/app/build/outputs/androidTest-results | head -40 | sed 's/^/::error title=android-admin UI test::/'; exit 1; }
-      - name: Retain Android test names and failure traces
-        if: failure()
+      - name: Check both Android UI reports
+        shell: bash
+        run: |
+          for app in vpn-shop lucy-admin; do
+            results="apps/$app/android/app/build/outputs/androidTest-results/connected"
+            if [[ ! -d "$results" || -z "$(find "$results" -type f -name 'TEST-*.xml' -size +0c -print -quit)" ]]; then
+              echo "::error title=Android UI reports::No nonempty test report for $app"
+              exit 1
+            fi
+          done
+      - name: Retain Android UI reports and failure traces
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: android-ui-results-${{ github.run_id }}-${{ github.run_attempt }}
