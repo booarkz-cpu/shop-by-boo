@@ -115,6 +115,38 @@ def table_packages(section: str, page: str) -> list[tuple[str, str]]:
     return packages
 
 
+def check_mobile_summary(text: str, page: str, current: dict) -> None:
+    release = f"https://github.com/{REPOSITORY}/releases/tag/{current['tag']}"
+    links = re.findall(r"\]\(([^)\s]+)\)", text)
+    if not links or links[0] != release or current["prefix"] + "mobile-channel.json" not in links:
+        raise ValueError(f"{page}: expected the published mobile release and its signing status")
+    for key in ("family", "client"):
+        label = f"{current[key + '_name']} ({current[key + '_code']})"
+        if label not in text:
+            raise ValueError(f"{page}: missing published version {label}")
+
+
+def check_android(section: str, page: str, apks: set[str], current: dict) -> None:
+    android = table_packages(section, page)
+    expected = {(role, current["prefix"] + apk) for role, apk in ANDROID_APKS.items()}
+    if set(ANDROID_APKS.values()) != apks or len(android) != len(expected) or set(android) != expected:
+        raise ValueError(f"{page}: expected the current mobile APK for each named application")
+
+
+def wiki_downloads(text: str, locale: str, apks: set[str]) -> None:
+    page = f"docs/wiki/{locale}/Mobile.md"
+    current = published_versions()
+    parts = re.split(r"^## (.+)$", text, flags=re.M)
+    if parts[1:4:2] != ["Android", "iOS"]:
+        raise ValueError(f"{page}: expected Android and iOS sections")
+    intro, android, ios = parts[0], parts[2], parts[4]
+    check_mobile_summary(intro, page, current)
+    check_android(android, page, apks, current)
+    readme = {"ru": "README.md", "en": "README.en.md", "uk": "README.uk.md"}[locale]
+    if f"](../../../{readme}#ios)" not in ios:
+        raise ValueError(f"{page}: missing localized iOS instructions")
+
+
 def readme_downloads(text: str, page: str, apks: set[str]) -> set[tuple[str, str]]:
     sections = re.split(r"^## .+$", text, maxsplit=2, flags=re.M)
     parts = re.split(r"^### (.+)$", sections[1], flags=re.M) if len(sections) > 1 else []
@@ -122,12 +154,9 @@ def readme_downloads(text: str, page: str, apks: set[str]) -> set[tuple[str, str
     if set(platforms) != {"Android", "iOS"} or len(parts) != 5:
         raise ValueError(f"{page}: expected Android and iOS in the first download section")
 
-    android = table_packages(platforms["Android"], page)
     current = published_versions()
-    prefix = current["prefix"]
-    expected = {(role, prefix + apk) for role, apk in ANDROID_APKS.items()}
-    if set(ANDROID_APKS.values()) != apks or len(android) != len(expected) or set(android) != expected:
-        raise ValueError(f"{page}: expected the current mobile APK for each named application")
+    check_mobile_summary(sections[1], page, current)
+    check_android(platforms["Android"], page, apks, current)
 
     ios = set()
     variants = []
@@ -148,6 +177,25 @@ def readme_downloads(text: str, page: str, apks: set[str]) -> set[tuple[str, str
     if len(variants) != len(expected_variants) or set(variants) != expected_variants or len(versions) != 1:
         raise ValueError(f"{page}: expected a device and simulator build per app from the same release")
     return ios
+
+
+def check_channel(record: bytes, asset: dict, current: dict, assets: dict) -> None:
+    if len(record) > 16384 or "sha256:" + hashlib.sha256(record).hexdigest() != asset.get("digest"):
+        raise ValueError("mobile-channel.json: invalid digest or size")
+    channel = json.loads(record)
+    if channel.get("schema") != 1 or channel.get("tag") != current["tag"]:
+        raise ValueError("mobile-channel.json: unexpected schema or release")
+    for key in ("family", "client"):
+        expected = {"versionName": current[key + "_name"], "versionCode": current[key + "_code"]}
+        if channel.get(key) != expected:
+            raise ValueError(f"mobile-channel.json: unexpected {key} version")
+    version = current["family_name"].replace(".", "_")
+    signed = {f"corgi_lusi_ios_{role}_{version}_signed.ipa" for role in ("user", "admin")}
+    published = {name for name in assets if name.endswith("_signed.ipa")}
+    if channel.get("ios") == "blocked_missing_apple_identity" and not published:
+        return
+    if channel.get("ios") != "signed" or published != signed:
+        raise ValueError("mobile-channel.json: iOS signing status does not match the published packages")
 
 
 def verify_checksum(asset: dict, checksum: dict, url: str) -> None:
@@ -184,16 +232,17 @@ def verify() -> dict:
     if any(ios != pages[0] for ios in pages[1:]):
         raise ValueError("localized README pages offer different iOS downloads")
     current = published_versions()
-    for doc in sorted((ROOT / "docs/wiki").glob("*/Mobile.md")):
-        linked = set(re.findall(re.escape(current["prefix"]) + r"([A-Za-z0-9._-]+\.apk)", doc.read_text()))
-        if linked != apks:
-            raise ValueError(f"{doc.relative_to(ROOT)}: APK links differ from the current mobile release")
+    for locale in ("ru", "en", "uk"):
+        doc = ROOT / "docs/wiki" / locale / "Mobile.md"
+        wiki_downloads(doc.read_text(encoding="utf-8"), locale, apks)
 
     release = get_release("tags/" + current["tag"])
     if release["draft"] or release["prerelease"] or release["tag_name"] != current["tag"]:
         raise ValueError("the current mobile release is not published")
     tag = release["tag_name"]
     assets = {asset["name"]: asset for asset in release["assets"]}
+    with urllib.request.urlopen(current["prefix"] + "mobile-channel.json", timeout=30) as response:
+        check_channel(response.read(16385), assets["mobile-channel.json"], current, assets)
 
     verified = []
     for name in sorted(apks):

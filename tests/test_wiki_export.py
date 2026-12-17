@@ -76,6 +76,10 @@ class WikiExportTests(unittest.TestCase):
                 start = (output / f"{lang}-Home.md").read_text()
                 self.assertIn(BLOB + "docs/INDEX.md#руководства-по-задачам)", start)
                 self.assertIn(WIKI + lang + "-Installation)", start)
+                readme = "README.md" if lang == "ru" else f"README.{lang}.md"
+                mobile = (output / f"{lang}-Mobile.md").read_text()
+                self.assertIn(BLOB + readme + "#ios)", mobile)
+                self.assertIn("\n### iOS\n", (ROOT / readme).read_text())
                 for other in set(LANGUAGES) - {lang}:
                     self.assertIn(WIKI + other + "-Home)", start)
             self.assertEqual(expected, {page.name for page in output.iterdir()})
@@ -123,6 +127,8 @@ class WikiExportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             shutil.copytree(ROOT / "docs", root / "docs")
+            for name in ("README.md", "README.en.md", "README.uk.md"):
+                shutil.copyfile(ROOT / name, root / name)
             page = root / "docs/wiki/en/Backup.md"
             example = "`[sample](not-a-page.md)`\n\n```md\n[sample](not-a-page.md)\n```\n"
             page.write_text(page.read_text() + "\n[Start](Home.md#start)\n" + example)
