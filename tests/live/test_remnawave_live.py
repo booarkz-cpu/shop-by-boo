@@ -360,12 +360,15 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
 
     monkeypatch.setattr(auto, "_config", load)
     monkeypatch.setattr(auto, "_store", save)
-    profile = (await panel._request("GET", "/api/config-profiles"))["configProfiles"][0]
-    inbound = {"configProfileUuid": profile["uuid"], "configProfileInboundUuid": profile["inbounds"][0]["uuid"]}
+    profiles = (await panel._request("GET", "/api/config-profiles"))["configProfiles"]
+    seed = await panel._request("GET", f"/api/config-profiles/{profiles[0]['uuid']}")
     created = []
     endpoints = {}
-    squad = user = None
+    profile = squad = user = node = None
     try:
+        # A separate inbound keeps hosts from other tests from opening a tile for this node.
+        profile = await panel._request("POST", "/api/config-profiles", json={"name": f"ci-pool-{stamp}", "config": seed["config"]})
+        inbound = {"configProfileUuid": profile["uuid"], "configProfileInboundUuid": profile["inbounds"][0]["uuid"]}
         for index in (1, 2):
             body = {"remark": f"ci-{stamp}-{index}", "address": f"host{index}.example.test",
                     "inbound": inbound, "port": 443 if index == 1 else 8443}
@@ -382,7 +385,7 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
         name = f"pool-{stamp}"
         visible_before = (await auto.get_pool(db, admin))["stats"]["in_subscription"]
 
-        async def assert_distribution(distributed, visible):
+        async def assert_distribution(distributed, visible, *, node_tile=None):
             view = await auto.get_pool(db, admin)
             rows = {row["uuid"]: row for row in view["hosts"] if row["uuid"] in created}
             assert rows.keys() == set(created)
@@ -392,6 +395,9 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
             assert all(row["inbound_in_pool"] is bool(distributed) for row in rows.values())
             assert view["stats"]["distributed"] == len(distributed)
             assert view["stats"]["in_subscription"] == visible_before - len(created) + len(visible)
+            if node_tile is not None:
+                assert all(row["node_tiles"] == [{"name": node["name"], "visible": node_tile}] for row in rows.values())
+                assert view["tile"]["visible"] is bool(distributed)
 
             # Use the public format URL and no admin token. Limit comparisons to this test's hosts.
             headers = {"X-Forwarded-Proto": "https", "X-Forwarded-For": "127.0.0.1", "User-Agent": "v2rayNG/1.9.30"}
@@ -452,9 +458,21 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
         await auto.apply_pool(db, auto.PoolIn(name=name, hosts=created, hide_nodes=False), "ci")
         assert await visibility() == {manual: True, managed: False}
         assert (await read_tile())["uuid"] == tile_id
+
+        # The TEST-NET node is only a binding fixture. Its connection status is irrelevant to tile visibility.
+        node = await panel.create_node({
+            "name": f"ci-pool-{stamp}", "address": "203.0.113.10", "port": 2222, "countryCode": "FI",
+            "configProfile": {"activeConfigProfileUuid": profile["uuid"], "activeInbounds": [inbound["configProfileInboundUuid"]]},
+        })
+        await assert_distribution(set(created), {managed}, node_tile=True)
+        await panel._request("PATCH", "/api/hosts", json={"uuid": managed, "isHidden": True})
+        await assert_distribution(set(created), set(), node_tile=False)
+        await panel._request("PATCH", "/api/hosts", json={"uuid": managed, "isHidden": False})
+        await assert_distribution(set(created), {managed}, node_tile=True)
+
         await auto.delete_pool(db, admin)
         assert await visibility() == {manual: True, managed: False}
-        await assert_distribution(set(), {managed})
+        await assert_distribution(set(), {managed}, node_tile=True)
     finally:
         if saved.get("tile_uuid"):
             await panel._request("DELETE", f"/api/hosts/{saved['tile_uuid']}")
@@ -466,3 +484,7 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
             await panel._request("DELETE", f"/api/users/{user['id']}")
         if squad:
             await delete_squad(panel, squad["uuid"])
+        if node:
+            await panel.delete_node(node["uuid"])
+        if profile:
+            await panel._request("DELETE", f"/api/config-profiles/{profile['uuid']}")
