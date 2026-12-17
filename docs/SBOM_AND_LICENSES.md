@@ -58,6 +58,14 @@ CI сохраняет `sbom.cdx.json` и `sbom.cdx.json.sha256` вместе. И
 Если хотя бы одна загрузка недоступна или проверка не прошла, предыдущая версия остаётся Latest.
 Порядок публикации описан в [RELEASE_PROCESS.md](RELEASE_PROCESS.md).
 
+### Проверка v29.7.0
+
+[Опубликованный SBOM](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0/remnawave_vpn_shop_v29_7_0_sbom.cdx.json)
+соответствует [коммиту 4c7b7ac](https://github.com/booarkz-cpu/shop-by-boo/commit/4c7b7ac756f49024e94fc541be50b5540b69beb9).
+Его SHA-256 — `88f60fc77ce659716a26aa47e2c65ee99430e4f7a0c361bcfb8b17aaaf6c66e1`.
+В [мобильной сборке](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49992105605) проверены APK и AAB магазина и APK клиента.
+Для каждого из трёх пакетов совпали хеши нативной библиотеки по четырём ABI. Историческое расхождение v29.6.0 описано ниже.
+
 ### Сверка опубликованного v29.6.0 и поставляемых Android-пакетов
 
 Для [v29.6.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.6.0) проверены манифест,

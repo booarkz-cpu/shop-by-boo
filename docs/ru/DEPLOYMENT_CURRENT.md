@@ -1,10 +1,8 @@
-# Установка v29.6.0 на VDS через SSH и Termius
+# Установка v29.7.0 на VDS через SSH и Termius
 
-**[Промежуточный выпуск v29.6.0](RELEASE_V29_6_0.md)** опубликован 14 декабря 2026 года. При переходе с v29.5.0 схемы обеих баз сохраняются. [Файлы выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.6.0)
+**[Промежуточный выпуск v29.7.0](RELEASE_V29_7_0.md)** добавляет таблицу подтверждений для кнопок Telegram. Перед обновлением с v29.6.0 сохраните копии обеих баз. [Файлы выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.7.0)
 
-
-Исходники [кандидата v29.7.0](RELEASE_V29_7_0.md) используют миграцию магазина `0097_feedback_callback_receipts`. Команды установки ниже закреплены за опубликованным v29.6.0.
-Для v29.6.0 проверьте ревизию магазина `0096_account_push_preferences`, Support Pro `0009` и runtime/API `21.5.1`. Перед обновлением сохраните копию обеих баз. Условия отката приведены в [заметках v29.6.0](RELEASE_V29_6_0.md#откат).
+Для v29.7.0 проверьте ревизию магазина `0097_feedback_callback_receipts`, Support Pro `0009` и runtime/API `21.5.1`. Условия отката приведены в [заметках v29.7.0](RELEASE_V29_7_0.md#откат).
 
 Для новой установки используйте отдельный Ubuntu 24.04 / Debian 12 сервер. Приём платежей по умолчанию разрешён. До подключения рабочей кассы проверьте [настройки приёма платежей](steps/04-payments.md). [Границы готовности](FINAL_RELEASE_READINESS.md).
 
@@ -23,7 +21,7 @@ ssh -t root@SERVER_IP
 На новом сервере от root:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.6.0/install.sh -o /root/shop-install.sh && BRANCH=v29.6.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.7.0/install.sh -o /root/shop-install.sh && BRANCH=v29.7.0 bash /root/shop-install.sh
 ```
 
 Загрузка файла и клонирование тега выполняются автоматически; вручную распаковывать архив не нужно. Установщик ставит необходимые пакеты/Docker, запрашивает домены, email сертификата, параметры администратора и подключений, создаёт окружение и собирает сервисы. Пароли вводите в терминале и храните отдельно от GitHub/чатов. Лицензия: [LICENSE](../../LICENSE).
@@ -31,12 +29,12 @@ curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.6.0/ins
 Из уже полученного исходного тега:
 
 ```bash
-git clone --branch v29.6.0 --depth 1 https://github.com/booarkz-cpu/shop-by-boo.git
+git clone --branch v29.7.0 --depth 1 https://github.com/booarkz-cpu/shop-by-boo.git
 cd shop-by-boo
 sudo bash infrastructure/deployment/install-vps.sh
 ```
 
-Команда загрузки установщика явно задаёт `BRANCH=v29.6.0` и не заменяет другой существующий source checkout. Для нового source-каталога задайте `SOURCE_DIR`; для действующего магазина используйте обновление, а не повторную установку.
+Команда загрузки установщика явно задаёт `BRANCH=v29.7.0` и не заменяет другой существующий source checkout. Для нового source-каталога задайте `SOURCE_DIR`; для действующего магазина используйте обновление, а не повторную установку.
 
 ## Контроль после запуска
 
@@ -49,9 +47,9 @@ sudo docker compose exec -T backend alembic current
 sudo docker compose exec -T support_db psql -U support -d support -Atc 'SELECT version_num FROM alembic_version'
 ```
 
-После установки v29.6.0 ожидаемая версия API `21.5.1` (это не номер тега), head магазина `0096_account_push_preferences`, Support Pro `0009`.
+После установки v29.7.0 ожидаемая версия API `21.5.1` (это не номер тега), head магазина `0097_feedback_callback_receipts`, Support Pro `0009`.
 
-[Переход с v29.5.0 и откат](RELEASE_V29_6_0.md#откат).
+[Переход с v29.6.0 и откат](RELEASE_V29_7_0.md#откат).
 
 Проверьте HTTPS всех доменов, `/health/ready`, вход, worker, кабинет и Support Pro. Health не подтверждает внешние платежи, SMTP или VPN. Реальные платежи не включайте вручную в AppSetting; [порядок E2E](STAGING_E2E_V2_IMPLEMENTATION.md).
 
@@ -82,6 +80,6 @@ ssh -L 18081:127.0.0.1:18081 -L 18082:127.0.0.1:18082 root@SERVER_IP
 
 [Администратор](WORKSPACE_ADMIN_GUIDE.md), [настройки без перезапуска](RUNTIME_SETTINGS_CURRENT.md), [клиент](WORKSPACE_USER_GUIDE.md), [account merge](ACCOUNT_MERGE_CURRENT.md), [рефералы](REFERRALS_CURRENT.md), [backup](BACKUP_CURRENT.md), [обновление](WORKSPACE_UPGRADE.md), [эксплуатация](../OPERATIONS_RUNBOOK_RU.md).
 
-## Состав v29.6.0
+## Состав v29.7.0
 
 [Полный регламент production](PRODUCTION_CURRENT.md) · [live-config](RUNTIME_SETTINGS_CURRENT.md) · [партнёры](PARTNERS_CURRENT.md) · [клиентские ключи доступа](CUSTOMER_PASSKEYS_CURRENT.md) · [объединение аккаунтов](ACCOUNT_MERGE_CURRENT.md) · [merge/split обращений](SUPPORT_TOPOLOGY_CURRENT.md).

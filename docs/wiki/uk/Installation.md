@@ -12,9 +12,11 @@ dig +short api.example.com
 
 ## Встановлення опублікованої версії
 
+Скопіюйте обидва рядки. Без змінної `BRANCH` інсталятор із тегу v29.7.0 вибере попередній випуск v29.6.0.
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.6.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v29.6.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.7.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.7.0 bash /root/shop-install.sh
 ```
 
 Виконайте команди в сеансі SSH. Інсталятор запитає домени та реквізити, створить `.env` і запустить сервіси. Типовий каталог встановлення — `/opt/vpn-shop`. Під час налаштування UFW інсталятор враховує порт SSH і додає правила для TCP 80/443 та UDP 443.
