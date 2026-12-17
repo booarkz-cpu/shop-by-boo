@@ -46,6 +46,18 @@ def test_published_catalog_requires_an_official_versioned_release(tmp_path, monk
         published_versions()
 
 
+def test_mobile_overview_tracks_source_versions_and_build_numbers():
+    source = CHECKER["source_versions"]()
+    lines = (ROOT / "docs/MOBILE.md").read_text(encoding="utf-8").splitlines()
+    for label, platform, product in (
+        ("VPN Shop", "Android и iOS", "family"),
+        ("Lucy Admin", "Android и iOS", "family"),
+        ("Корги Люси: клиент", "Android", "client"),
+    ):
+        rows = [line for line in lines if line.startswith(f"| {label} |")]
+        assert rows == [f"| {label} | {platform} | {source[product + '_name']} | {source[product + '_code']} |"]
+
+
 def test_ios_projects_use_the_shop_version():
     current = CHECKER["source_versions"]()
     for relative in (
