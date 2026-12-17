@@ -3436,10 +3436,13 @@
       "scripts/ci/merge-cyclonedx.py",
       "scripts/publish-github-release.cjs",
       "tests/test_sbom_release.py",
-      "tests/test_android_sbom.py"
+      "tests/test_android_sbom.py",
+      ".github/workflows/build-mobile.yml",
+      "scripts/mobile/xray-artifact.py",
+      "tests/test_xray_artifact.py"
     ],
     "platforms": "all products",
-    "note": "Кандидат объединяет Trivy, проверенные Gradle-графы трёх Android-приложений и встроенные Xray AAR, JNI и Go. Для JSON проверяются коммит, размер и SHA-256. Статус PARTIAL до успешной приёмки CI, публикации и проверки обоих SBOM-файлов следующего выпуска и условий распространения именованных лицензий."
+    "note": "Кандидат объединяет Trivy, проверенные Gradle-графы трёх Android-приложений и встроенные Xray AAR, JNI и Go. Для JSON проверяются коммит, размер и SHA-256. Статус PARTIAL до успешной приёмки CI, публикации и проверки обоих SBOM-файлов следующего выпуска и условий распространения именованных лицензий. Опубликованные SBOM, манифест и подписи v29.6.0 проверены. VPN Shop APK и AAB из вложений основного тега собраны Go 1.27.5, тогда как SBOM описывает Go 1.27.4. SHA-256 четырёх ABI различаются. Добавлена проверка фактических JNI-хешей перед прикреплением APK и AAB. На артефактах main ebd339b все хеши совпали."
   },
   "REQ-DOC-0025": {
     "status": "PASS",
@@ -4976,7 +4979,8 @@
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/data/VaultFailureTest.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/data/Store.kt",
       "docs/SECURITY_BASELINE.md",
-      "docs/PRIVACY_DATA_MAP.md"
+      "docs/PRIVACY_DATA_MAP.md",
+      "docs/ru/new/CLIENT_PRIVACY.md"
     ],
     "platforms": "Android client",
     "note": "Профили и пароль локального прокси шифруются Android Keystore AES-256-GCM; прежний открытый текст переносится, если seal успешен. seal больше не возвращает открытый текст: при отказе запись не выполняется, прежние байты остаются. Ошибка open не становится пустым списком профилей и не создаёт новые учётные данные прокси. add/replace/remove/settings/backup/newProxyCredentials не перезаписывают хранилище после неуспешного чтения; restore сначала шифрует оба значения. Boot, jobs, NetworkReceiver, виджет и failover не останавливают уже работающий VPN из-за этой ошибки. Регрессии отказа seal/open, порчи, миграции, CRUD и backup/restore есть в VaultFailureTest; это не проверка физического телефона. Geek Mode, история трафика и сетевой журнал по-прежнему вне Vault, поэтому статус остаётся PARTIAL."

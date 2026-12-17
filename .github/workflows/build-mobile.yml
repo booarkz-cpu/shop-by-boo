@@ -175,6 +175,30 @@ jobs:
           path: ${{ runner.temp }}/apps
           merge-multiple: true
           digest-mismatch: error
+      - name: Match Android packages to the distribution SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+          SOURCE_SHA: ${{ needs.release.outputs.ref }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          shopt -s failglob
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          base="remnawave_vpn_shop_${TAG//./_}"
+          manifest="${base}_full_release_manifest.json"
+          sbom="${base}_sbom.cdx.json"
+          evidence="$(mktemp -d "$RUNNER_TEMP/distribution-sbom.XXXXXXXX")"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$evidence" \
+            --pattern "$manifest" --pattern "$sbom" --pattern "$sbom.sha256"
+          size="$(stat -c '%s' "$evidence/$sbom")"
+          sha="$(jq -er --arg tag "$TAG" --arg commit "$SOURCE_SHA" --arg sbom "$sbom" --argjson size "$size" \
+            'select(.distribution_tag == $tag and .commit == $commit and .sbom.name == $sbom and .sbom.size == $size) |
+             .sbom.sha256 | select(test("^[a-f0-9]{64}$"))' "$evidence/$manifest")"
+          cmp "$evidence/$sbom.sha256" <(printf '%s  %s\n' "$sha" "$sbom")
+          (cd "$evidence" && sha256sum --strict -c "$sbom.sha256")
+          python3 scripts/mobile/xray-artifact.py verify-distribution "$SOURCE_SHA" "$evidence/$sbom" \
+            "$RUNNER_TEMP"/apps/corgi_lusi_android_user_*.apk "$RUNNER_TEMP"/apps/corgi_lusi_android_user_*.aab
       - name: Attach verified packages to the original distribution
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
