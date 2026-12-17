@@ -58,6 +58,32 @@ CI сохраняет `sbom.cdx.json` и `sbom.cdx.json.sha256` вместе. И
 Если хотя бы одна загрузка недоступна или проверка не прошла, предыдущая версия остаётся Latest.
 Порядок публикации описан в [RELEASE_PROCESS.md](RELEASE_PROCESS.md).
 
+### Сверка опубликованного v29.6.0 и поставляемых Android-пакетов
+
+Для [v29.6.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.6.0) проверены манифест,
+размер и SHA-256 опубликованного SBOM, строгая схема CycloneDX 1.7 и привязка к
+`b67b97061c95622b581820c4cce21eca152118e1`. В отчёте 321 корневой компонент и 744 записи
+с учётом вложенных компонентов. К архиву приложены LICENSE, этот документ и уведомления третьих сторон.
+
+При сверке пакетов 17 декабря обнаружено расхождение исторической поставки. SBOM v29.6.0
+фиксирует Go 1.27.4 для четырёх ABI. В VPN Shop APK и AAB из вложений самого v29.6.0
+те же четыре библиотеки собраны Go 1.27.5, их SHA-256 отличаются. Например, для arm64-v8a в SBOM указано
+`551fd38738a904e9b8eb3ce3d69163aa77778b947fc252496a8a2f84d4bc2be5`, в обоих пакетах получено
+`f9524c3c349dc4aaae8473354dd0b8cfc6fde2a3c0506dc245e62c47f7a49000`.
+У APK VPN Shop и Корги Люси Клиент из отдельного мобильного канала все четыре SHA-256
+совпали с SBOM v29.6.0. Перед прикреплением Android-пакетов нового дистрибутива
+`build-mobile.yml` сверяет эти хеши в комплекте APK и AAB с SBOM самого дистрибутива.
+
+Передайте полный SHA дистрибутива и пути к проверенному SBOM и обоим пакетам.
+
+```bash
+python3 scripts/mobile/xray-artifact.py verify-distribution "$release_commit" "$sbom" "$apk" "$aab"
+```
+
+Положительный контроль на [main `ebd339b`](https://github.com/booarkz-cpu/shop-by-boo/commit/ebd339b683d6beea613888411ba4beb0ae3d4c8f)
+подтвердил четыре ABI в APK и AAB VPN Shop и APK Корги Люси Клиент. Использованы [SBOM CI](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49932276318)
+и [мобильные артефакты этой ревизии](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49932276091).
+
 ## Android
 
 Для VPN Shop, Corgi Lucy Client и Lucy Admin задание `release-sbom` использует закреплённую версию 3.6.1

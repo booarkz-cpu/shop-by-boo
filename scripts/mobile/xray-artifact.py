@@ -11,6 +11,7 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile, ZipInfo, is_zipfile
 
 MARKER = "assets/corgi-xray.commit"
+ENGINE_REF = "corgi:android:libv2ray.aar"
 # ELF class and machine number from the Android ABI.
 ABIS = {"armeabi-v7a": (1, 40), "arm64-v8a": (2, 183), "x86": (1, 3), "x86_64": (2, 62)}
 
@@ -99,24 +100,53 @@ def payload(path: Path, prefix: str, expected: bytes) -> dict[str, str]:
 
 def verify(aar: Path, apks: list[Path], commit: str) -> None:
     expected = revision(commit)
-    original = payload(aar, "jni", expected)
-    for apk in apks:
-        native = payload(apk, "base/lib" if apk.suffix == ".aab" else "lib", expected)
-        for abi, sha in original.items():
+    compare_packages(apks, expected, payload(aar, "jni", expected), str(aar))
+
+
+def compare_packages(packages: list[Path], marker: bytes, digests: dict[str, str], reference: str) -> None:
+    for package in packages:
+        native = payload(package, "base/lib" if package.suffix == ".aab" else "lib", marker)
+        for abi, sha in digests.items():
             if native[abi] != sha:
-                raise ValueError(f"{apk}: {abi}/libgojni.so differs from {aar}")
-            print(f"{apk.name} {abi} {commit} {sha}")
+                raise ValueError(f"{package}: {abi}/libgojni.so differs from {reference}")
+            print(f"{package.name} {abi} {marker.decode('ascii').strip()} {sha}")
+
+
+def verify_distribution(bom: dict, source_commit: str, packages: list[Path]) -> None:
+    revision(source_commit)
+    if bom.get("metadata", {}).get("component", {}).get("version") != source_commit:
+        raise ValueError("SBOM does not identify this release commit")
+    components = bom.get("components", [])
+
+    def component(ref: str) -> dict:
+        matches = [item for item in components if item.get("bom-ref") == ref]
+        if len(matches) != 1:
+            raise ValueError(f"release SBOM must identify one component for {ref}")
+        return matches[0]
+
+    marker = revision(component(ENGINE_REF).get("version", ""))
+    digests = {}
+    for abi in ABIS:
+        hashes = [item.get("content", "") for item in component(f"{ENGINE_REF}/{abi}").get("hashes", [])
+                  if item.get("alg") == "SHA-256"]
+        if len(hashes) != 1 or not re.fullmatch(r"[a-f0-9]{64}", hashes[0]):
+            raise ValueError(f"release SBOM must identify one SHA-256 for {abi}")
+        digests[abi] = hashes[0]
+    compare_packages(packages, marker, digests, "release SBOM")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("stamp", "verify", "module-version"):
+    for action in ("stamp", "verify", "module-version", "verify-distribution"):
         cmd = commands.add_parser(action)
         cmd.add_argument("commit")
         if action == "module-version":
             cmd.add_argument("metadata", type=Path)
             cmd.add_argument("modfile", type=Path)
+        elif action == "verify-distribution":
+            cmd.add_argument("sbom", type=Path)
+            cmd.add_argument("packages", nargs="+", type=Path)
         else:
             cmd.add_argument("aar", type=Path)
             if action == "stamp":
@@ -131,6 +161,8 @@ def main() -> None:
             stamp(args.aar, args.commit)
         elif args.action == "verify":
             verify(args.aar, args.apks, args.commit)
+        elif args.action == "verify-distribution":
+            verify_distribution(json.loads(args.sbom.read_text()), args.commit, args.packages)
         else:
             check_replacements(json.loads(args.modfile.read_text()))
             print(module_version(json.loads(args.metadata.read_text()), args.commit))
