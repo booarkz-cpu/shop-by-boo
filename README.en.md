@@ -6,6 +6,8 @@
 
 [Server archive](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.6.0/remnawave_vpn_shop_v29_6_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.6.0/remnawave_vpn_shop_v29_6_0_full_release.zip.sha256) · [Commit b67b970](https://github.com/booarkz-cpu/shop-by-boo/commit/b67b97061c95622b581820c4cce21eca152118e1)
 
+The [v29.7.0](docs/ru/RELEASE_V29_7_0.md) source candidate explains Android VPN consent, improves error recovery and checks Android packages against the SBOM.
+
 **[Interim distribution v29.5.0](docs/ru/RELEASE_V29_5_0.md)** After merging accounts, you can choose a primary email and remove individual sign-in methods. Lucy Admin shows monthly costs for external services. Database schemas are unchanged.
 
 A VPN subscription shop for your Remnawave panel. Customers buy access in Telegram, on the web or in the app. Operators manage the shop with Lucy Admin.
@@ -156,7 +158,7 @@ In a standard deployment, Caddy routes HTTPS requests to the API and web apps. T
 | Product | Published v29.6.0 | Source on main |
 | --- | --- | --- |
 | Shop and Lucy Admin · Android and iOS | 3.9.5 | 3.9.5 |
-| VPN client · Android | 1.10.5 | 1.10.5 |
+| VPN client · Android | 1.10.5 | 1.10.6 |
 | Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
 | VPN Shop · Alembic | `0096_account_push_preferences` | `0097_feedback_callback_receipts` |
 | Support Pro · Alembic | `0009` | `0009` |

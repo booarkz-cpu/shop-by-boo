@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **297** — 45.2%.
+- Подтверждено (`PASS`): **298** — 45.4%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 297 | Проверено, доказательство указано |
-| `PARTIAL` | 300 | Сделано частично, остаток описан |
+| `PASS` | 298 | Проверено, доказательство указано |
+| `PARTIAL` | 299 | Сделано частично, остаток описан |
 | `FAIL` | 0 | Проверка не пройдена |
 | `NOT_IMPLEMENTED` | 12 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
@@ -30,7 +30,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Правила работы и приёмка | 125 | 47 | 39 | 1 | 0 | 38 | 0 | 0 |
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 | 0 | 0 | 0 |
-| «Корги Люси: Клиент» | 33 | 13 | 19 | 1 | 0 | 0 | 0 | 0 |
+| «Корги Люси: Клиент» | 33 | 14 | 18 | 1 | 0 | 0 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 17 | 15 | 0 | 0 | 0 | 0 | 0 |
 | Бренд и тексты | 20 | 13 | 7 | 0 | 0 | 0 | 0 | 0 |
 | Lucy Admin | 19 | 8 | 11 | 0 | 0 | 0 | 0 | 0 |
@@ -1553,12 +1553,12 @@
 
 > - Реализовать диагностический экспорт без секретов и персональных данных по умолчанию.
 
-### REQ-CLIENT-0027 — `PARTIAL`
+### REQ-CLIENT-0027 — `PASS`
 
 - Источник: Часть IV → 25. VPN-клиент — расширенные требования → 25.3. Приватность и разрешения (строка 2182). Продукт: Клиент.
 - Платформы: Android client.
-- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/SettingsScreens.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Dialogs.kt`; `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt`; `.github/workflows/android-client.yml`; `docs/ru/new/CLIENT_PRIVACY.md`.
-- Примечание: Перед системным подтверждением открывается объяснение доступа к локальному VPN на RU, EN и UK. Отмена закрывает диалог, повторное создание экрана сохраняет объяснение. В режиме «Только прокси» этот доступ не запрашивается. В настройках объяснены уведомления, доступ к имени Wi-Fi и управление из других приложений. Добавлен тест на эмуляторе для трёх языков, отмены и повторного создания экрана. Статус PARTIAL до проверки теста в CI на точной ревизии.
+- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/SettingsScreens.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Dialogs.kt`; `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt`; `apps/vpn-client/android/app/src/main/AndroidManifest.xml`; `tests/test_requirement_batch_client_ops.py`; `.github/workflows/android-client.yml`; `docs/ru/new/CLIENT_PRIVACY.md`.
+- Примечание: Перед системным подтверждением открывается объяснение доступа к локальному VPN на RU, EN и UK. Назначение, отмена и повторное создание экрана проверены в 49960715383 на cbc3d75702c9d1d62556ed4cd0c5c8a4144fe7df. В JUnit 30 из 30 тестов. Режим «Только прокси» отработал в том же прогоне без общесистемного туннеля. Памятка описывает все разрешения манифеста и локальное управление из других приложений. Проверка сверяет перечень с AndroidManifest.xml.
 
 > - Объяснять назначение VPN permission, локального VPN API, уведомлений и иных разрешений.
 

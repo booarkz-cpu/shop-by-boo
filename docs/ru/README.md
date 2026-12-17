@@ -6,6 +6,8 @@
 
 [Архив сервера](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.6.0/remnawave_vpn_shop_v29_6_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.6.0/remnawave_vpn_shop_v29_6_0_full_release.zip.sha256) · [Коммит b67b970](https://github.com/booarkz-cpu/shop-by-boo/commit/b67b97061c95622b581820c4cce21eca152118e1)
 
+Кандидат исходников [v29.7.0](RELEASE_V29_7_0.md) добавляет объяснение разрешения Android VPN, улучшает восстановление экранов и проверяет Android-пакеты по SBOM. Версия клиента в исходниках кандидата — 1.10.6 (1106).
+
 **[Промежуточный выпуск v29.5.0](RELEASE_V29_5_0.md)** После объединения аккаунтов можно выбрать основной адрес и отключить отдельный способ входа. Lucy Admin показывает помесячные расходы на внешние сервисы. Схема баз остаётся прежней.
 
 Здесь собраны инструкции для владельца магазина. Начните с установки, если у вас новый VPS. Для работающего магазина выберите нужную операцию в таблице.
