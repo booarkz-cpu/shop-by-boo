@@ -33,13 +33,12 @@ Commons Clause или без лицензии не копируется — то
 
 ## Где взять SBOM конкретной версии
 
-Для промежуточного v29.3.0 опубликованы [CycloneDX 1.7](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.3.0/remnawave_vpn_shop_v29_3_0_sbom.cdx.json), [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.3.0/remnawave_vpn_shop_v29_3_0_sbom.cdx.json.sha256) и [манифест](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.3.0/remnawave_vpn_shop_v29_3_0_full_release_manifest.json). На коммите `7b5d1629ed9506ea7089ac9443bf5343d4ac45cc` валидатор принял файл. В корневом массиве 321 компонент, включая приложения Android и манифесты репозитория. С учётом вложенных компонентов валидатор насчитал 744 записи. Проверку можно повторить с Python и зависимостями валидатора из CI.
+Для опубликованного v29.7.0 доступны [CycloneDX 1.7](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0/remnawave_vpn_shop_v29_7_0_sbom.cdx.json), [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0/remnawave_vpn_shop_v29_7_0_sbom.cdx.json.sha256) и [манифест](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0/remnawave_vpn_shop_v29_7_0_full_release_manifest.json). Для проверки используйте отдельную копию репозитория и Python с зависимостями валидатора из CI.
 
 ```bash
-git checkout --detach v29.3.0
-release=https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.3.0
-base="${release/tag/download}"
-sbom=remnawave_vpn_shop_v29_3_0_sbom.cdx.json
+git checkout --detach v29.7.0
+base=https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0
+sbom=remnawave_vpn_shop_v29_7_0_sbom.cdx.json
 curl -fsSLo "$sbom" "$base/$sbom"
 curl -fsSLo "$sbom.sha256" "$base/$sbom.sha256"
 sha256sum -c "$sbom.sha256"
@@ -63,8 +62,10 @@ CI сохраняет `sbom.cdx.json` и `sbom.cdx.json.sha256` вместе. И
 [Опубликованный SBOM](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0/remnawave_vpn_shop_v29_7_0_sbom.cdx.json)
 соответствует [коммиту 4c7b7ac](https://github.com/booarkz-cpu/shop-by-boo/commit/4c7b7ac756f49024e94fc541be50b5540b69beb9).
 Его SHA-256 — `88f60fc77ce659716a26aa47e2c65ee99430e4f7a0c361bcfb8b17aaaf6c66e1`.
-В [мобильной сборке](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49992105605) проверены APK и AAB магазина и APK клиента.
-Для каждого из трёх пакетов совпали хеши нативной библиотеки по четырём ABI. Историческое расхождение v29.6.0 описано ниже.
+В манифесте указаны тот же SHA-256 и размер 1 342 706 байт. В корневом массиве 322 компонента, вместе с вложенными — 745.
+В опубликованных APK и AAB магазина и APK клиента совпали все 12 хешей нативных библиотек по четырём ABI.
+Исходная [мобильная сборка](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49992105605) относится к тому же коммиту.
+Для сравнения в [SBOM v29.3.0](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.3.0/remnawave_vpn_shop_v29_3_0_sbom.cdx.json) было 321 корневое и 744 итоговые записи.
 
 ### Сверка опубликованного v29.6.0 и поставляемых Android-пакетов
 
@@ -157,12 +158,19 @@ REQ-DOC-0036 также нужны полный release-граф Gradle, про�
 
 ### Именованные условия Android
 
-| Условия в Maven POM | Где обнаружены в графе | Условия издателя |
-| --- | --- | --- |
-| Android Software Development Kit License | VPN Shop и Corgi Lucy Client | [Android SDK](https://developer.android.com/studio/terms.html) |
-| ML Kit Terms of Service | Corgi Lucy Client, включая Google code scanner | [ML Kit Terms & Privacy](https://developers.google.com/ml-kit/terms) |
-| Play Core Software Development Kit Terms of Service | VPN Shop | [Google Play Core](https://developer.android.com/guide/playcore) |
-| Play Integrity API Terms of Service | VPN Shop | [Play Integrity](https://developer.android.com/google/play/integrity/terms) |
+В опубликованном SBOM v29.7.0 найдены следующие декларации. Числа показывают, сколько Maven-компонентов с указанной декларацией достижимо в графе приложения.
+
+| Декларация в Maven POM | VPN Shop | Корги Люси Клиент | Lucy Admin | Ссылка в опубликованном SBOM |
+| --- | ---: | ---: | ---: | --- |
+| Android Software Development Kit License | 14 | 4 | 0 | [Android SDK](https://developer.android.com/studio/terms.html) |
+| ML Kit Terms of Service | 0 | 4 | 0 | [ML Kit Terms & Privacy](https://developers.google.com/ml-kit/terms) |
+| Play Core Software Development Kit Terms of Service | 1 | 0 | 0 | [Google Play Core](https://developer.android.com/guide/playcore/license) |
+| Play Integrity API Terms of Service | 1 | 0 | 0 | [Play Integrity](https://developer.android.com/google/play/integrity/overview#tos) |
+
+В VPN Shop последние две декларации относятся к `com.google.android.play:core-common:2.0.4` и `com.google.android.play:integrity:1.6.0`.
+У клиента среди компонентов ML Kit есть `com.google.android.gms:play-services-code-scanner:16.1.0`.
+В каждом из трёх опубликованных APK сверены SHA-256 и пять отдельных файлов `LICENSE.txt` AndroidX в `META-INF/androidx/`.
+Тексты лицензий нативных зависимостей доступны в CycloneDX. Комплектность уведомлений по каналам поставки проверяется отдельно.
 
 Перед выпуском сопоставьте названия и версии из SBOM с распространяемыми APK/AAB и сведениями
 о данных для выбранного магазина. В `v28.161.0` отдельный файл SBOM выпуска ещё не публиковался.

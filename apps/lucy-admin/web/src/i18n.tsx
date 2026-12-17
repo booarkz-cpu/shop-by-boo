@@ -1212,8 +1212,12 @@ export function LangProvider({children}: {children: React.ReactNode}) {
   }, [lang]);
   function setLang(next: Lang) {
     activeLang = next;
-    localStorage.setItem("rw_lang", next);
     setLangState(next);
+    try {
+      localStorage.setItem("rw_lang", next);
+    } catch {
+      // The selected language still applies to the current page.
+    }
   }
   return <LangContext.Provider value={{lang, setLang}}>{children}</LangContext.Provider>;
 }
