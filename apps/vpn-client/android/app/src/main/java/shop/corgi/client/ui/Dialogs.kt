@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -70,6 +72,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.zxing.BarcodeFormat
@@ -86,6 +90,38 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import kotlin.concurrent.thread
 
+
+@Composable
+internal fun VpnPermissionDialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                tr("Разрешение VPN", "VPN permission", "Дозвіл VPN"),
+                Modifier.semantics { heading() },
+            )
+        },
+        text = {
+            Text(
+                tr(
+                    "Люси использует локальный VPN Android, чтобы направлять трафик через выбранный сервер. " +
+                        "Если продолжите, Android попросит разрешение. В режиме «Только прокси» этот доступ не нужен.",
+                    "Lusi uses Android’s local VPN to route traffic through the selected server. " +
+                        "If you continue, Android will ask for permission. Proxy-only mode does not need this access.",
+                    "Люсі використовує локальний VPN Android, щоб спрямовувати трафік через вибраний сервер. " +
+                        "Якщо продовжите, Android попросить дозвіл. У режимі «Лише проксі» цей доступ не потрібен.",
+                ),
+                Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onContinue) { Text(tr("Продолжить", "Continue", "Продовжити")) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(tr("Отмена", "Cancel", "Скасувати")) }
+        },
+    )
+}
 
 /** On a TV: a one-time page in the local network; the phone opens it by the QR and sends the subscription. */
 @Composable

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import android.content.Context
+import android.net.VpnService
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -34,6 +35,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import shop.corgi.client.data.Store
 import shop.corgi.client.ui.MainActivity
+import shop.corgi.client.vpn.ClientVpnService
 import java.util.Locale
 
 /** Screens of «Корги Люси: клиент» on an emulator: adding links, servers, routing rules, settings. No network. */
@@ -65,6 +67,49 @@ class ClientScreensTest {
     }
 
     private fun exists(text: String) = assertTrue(text, compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty())
+
+    @Test fun explainsVpnPermissionBeforeRequestAndAllowsCancellingInEachLanguage() {
+        val store = Store(context)
+        store.add(links)
+        val originalSettings = store.settings
+        val previousLocale = Locale.getDefault()
+        val labels = mapOf(
+            "ru" to listOf("Разрешение VPN", "Только прокси", "Продолжить", "Отмена"),
+            "en" to listOf("VPN permission", "Proxy-only mode", "Continue", "Cancel"),
+            "uk" to listOf("Дозвіл VPN", "Лише проксі", "Продовжити", "Скасувати"),
+        )
+        try {
+            for ((lang, translated) in labels) {
+                val (title, proxy, proceed, cancel) = translated
+                store.settings = originalSettings.copy(lang = lang, updateOnLaunch = false)
+                launch()
+                scenario?.onActivity {
+                    assertTrue("The emulator must start without VPN permission", VpnService.prepare(it) != null)
+                    it.connect()
+                }
+                compose.onNodeWithText(title).assertExists()
+                exists(proxy)
+                compose.onNodeWithText(proceed).assertIsEnabled()
+                if (lang == "en") {
+                    scenario?.recreate()
+                    compose.onNodeWithText(title).assertExists()
+                }
+                compose.onNodeWithText(cancel).tap()
+                compose.onNodeWithText(title).assertDoesNotExist()
+                scenario?.onActivity {
+                    assertTrue(VpnService.prepare(it) != null)
+                    assertEquals(ClientVpnService.STATE_OFF, ClientVpnService.current(it))
+                }
+                scenario?.close()
+                scenario = null
+            }
+        } finally {
+            scenario?.close()
+            scenario = null
+            store.settings = originalSettings
+            Locale.setDefault(previousLocale)
+        }
+    }
 
     @Test fun emptyStateAddsLinksThroughTheDialog() {
         launch()

@@ -1557,8 +1557,8 @@
 
 - Источник: Часть IV → 25. VPN-клиент — расширенные требования → 25.3. Приватность и разрешения (строка 2182). Продукт: Клиент.
 - Платформы: Android client.
-- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/SettingsScreens.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt`.
-- Примечание: Разрешения запрашиваются в момент включения функции, с подписью у переключателя (уведомления, доверенные сети — геолокация для имени Wi-Fi). Отдельного экрана с объяснением разрешения VPN перед первым запросом нет.
+- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/SettingsScreens.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Dialogs.kt`; `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt`; `.github/workflows/android-client.yml`; `docs/ru/new/CLIENT_PRIVACY.md`.
+- Примечание: Перед системным подтверждением открывается объяснение доступа к локальному VPN на RU, EN и UK. Отмена закрывает диалог, повторное создание экрана сохраняет объяснение. В режиме «Только прокси» этот доступ не запрашивается. В настройках объяснены уведомления, доступ к имени Wi-Fi и управление из других приложений. Добавлен тест на эмуляторе для трёх языков, отмены и повторного создания экрана. Статус PARTIAL до проверки теста в CI на точной ревизии.
 
 > - Объяснять назначение VPN permission, локального VPN API, уведомлений и иных разрешений.
 

@@ -337,7 +337,8 @@ private fun ConnectionPage(s: Settings, save: (Settings) -> Unit) {
             ToggleRow(tr("Разрешить Tasker и другим", "Allow Tasker and others", "Дозволити Tasker та іншим"),
                 tr("Широковещательные Intent: shop.corgi.client.action.CONNECT, DISCONNECT, TOGGLE (extra «server» — номер сервера). Включайте, только если пользуетесь: отправить их может любое приложение",
                     "Broadcast intents: shop.corgi.client.action.CONNECT, DISCONNECT, TOGGLE (extra «server» — the server's number). Only if you use them: any app can send them",
-                    "Широкомовні Intent: shop.corgi.client.action.CONNECT, DISCONNECT, TOGGLE (extra «server» — номер сервера)"),
+                    "Широкомовні Intent: shop.corgi.client.action.CONNECT, DISCONNECT, TOGGLE (extra «server» — номер сервера). " +
+                        "Вмикайте лише за потреби: їх може надіслати будь-який застосунок"),
                 s.allowAutomation) { save(s.copy(allowAutomation = it)) }
         }
         Section("Kill Switch") {
@@ -532,8 +533,11 @@ private fun ProvidersPage(s: Settings, save: (Settings) -> Unit) {
                 "If the subscription asks for more often, its interval wins", "Якщо підписка просить частіше — за її інтервалом"),
                 Settings.UPDATE_MINUTES.map { it.toString() to if (it < 60) "$it " + tr("мин", "min", "хв") else "${it / 60} " + tr("ч", "h", "год") }, s.updateMinutes.toString()) {
                 save(s.copy(updateMinutes = it.toInt())) }
-            ToggleRow(tr("Уведомлять об обновлениях", "Notify about updates", "Сповіщати про оновлення"), tr("Уведомление, когда подписки обновились в фоне",
-                "A notification when subscriptions update in the background", "Сповіщення, коли підписки оновилися у фоні"), s.notifyUpdates) { save(s.copy(notifyUpdates = it)) }
+            ToggleRow(tr("Уведомлять об обновлениях", "Notify about updates", "Сповіщати про оновлення"),
+                tr("Сообщения о фоновых обновлениях подписок. Показ зависит от разрешения в настройках Android.",
+                    "Messages about background subscription updates. Visibility depends on the permission in Android settings.",
+                    "Повідомлення про фонові оновлення підписок. Показ залежить від дозволу в налаштуваннях Android."),
+                s.notifyUpdates) { save(s.copy(notifyUpdates = it)) }
         }
         Section(tr("При запуске", "On launch", "Під час запуску")) {
             ToggleRow(tr("Обновлять при запуске", "Update on launch", "Оновлювати під час запуску"), tr("Обновлять провайдеров при открытии приложения",

@@ -11,6 +11,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import shop.corgi.client.core.I18n
@@ -25,6 +28,7 @@ import kotlin.concurrent.thread
 class MainActivity : ComponentActivity() {
     private companion object {
         const val PERMISSION_TICKET = "shop.corgi.client.permission_ticket"
+        const val PERMISSION_RATIONALE = "shop.corgi.client.permission_rationale"
         const val HANDLED = "shop.corgi.client.handled"
         const val TILE_PREFERENCES = "android.service.quicksettings.action.QS_TILE_PREFERENCES"
     }
@@ -33,6 +37,7 @@ class MainActivity : ComponentActivity() {
     val incoming = androidx.compose.runtime.mutableStateOf<String?>(null)
 
     private var permissionTicket = 0L
+    private var showPermissionRationale by mutableStateOf(false)
     private val permission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val ticket = permissionTicket
         permissionTicket = 0L
@@ -42,6 +47,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putLong(PERMISSION_TICKET, permissionTicket)
+        outState.putBoolean(PERMISSION_RATIONALE, showPermissionRationale)
         super.onSaveInstanceState(outState)
     }
 
@@ -53,6 +59,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         permissionTicket = savedInstanceState?.getLong(PERMISSION_TICKET) ?: 0L
+        showPermissionRationale = savedInstanceState?.getBoolean(PERMISSION_RATIONALE) ?: false
         val store = Store(this)
         I18n.apply(store.settings.lang)
         UpdateJob.schedule(this)
@@ -90,7 +97,20 @@ class MainActivity : ComponentActivity() {
             && ClientVpnService.current(this) == ClientVpnService.STATE_OFF) connect()
         if (intent?.action == TILE_PREFERENCES) openTab.value = 1
         setContent {
-            if (locked.value) LockScreen { unlock() } else ClientApp(store, incoming, ::connect, pending, openTab)
+            if (locked.value) {
+                LockScreen { unlock() }
+            } else {
+                ClientApp(store, incoming, ::connect, pending, openTab)
+                if (showPermissionRationale) CorgiTheme(store.settings) {
+                    VpnPermissionDialog(
+                        onContinue = {
+                            showPermissionRationale = false
+                            connect(explained = true)
+                        },
+                        onDismiss = { showPermissionRationale = false },
+                    )
+                }
+            }
         }
     }
 
@@ -182,7 +202,10 @@ class MainActivity : ComponentActivity() {
         val scheme = data?.let { Scheme.parse(it) } ?: return importText(intent)
         when (scheme) {
             Scheme.Connect -> if (ClientVpnService.current(this) == ClientVpnService.STATE_OFF) connect()
-            Scheme.Disconnect -> ClientVpnService.stop(this)
+            Scheme.Disconnect -> {
+                showPermissionRationale = false
+                ClientVpnService.stop(this)
+            }
             Scheme.Toggle -> if (ClientVpnService.current(this) == ClientVpnService.STATE_OFF) connect() else ClientVpnService.stop(this)
             Scheme.Close -> { ClientVpnService.stop(this); finishAndRemoveTask() }
             Scheme.Open -> Unit
@@ -192,16 +215,22 @@ class MainActivity : ComponentActivity() {
         return null
     }
 
-    /** Asks for the VPN permission the first time, then starts the tunnel. */
-    fun connect() {
+    fun connect() = connect(explained = false)
+
+    /** Explain the local tunnel before launching Android's permission activity. */
+    private fun connect(explained: Boolean) {
+        // Never attach a second request to a result still in flight on this launcher.
+        if (permissionTicket != 0L) return
         if (Store(this).settings.tunnelMode == "proxy") { ClientVpnService.start(this); return }
         val ask = VpnService.prepare(this)
         if (ask == null) {
             ClientVpnService.start(this)
             return
         }
-        // Never attach a second request to a result still in flight on this launcher.
-        if (permissionTicket != 0L) return
+        if (!explained) {
+            showPermissionRationale = true
+            return
+        }
         permissionTicket = ClientVpnService.beginPermission(this)
         try {
             permission.launch(ask)
