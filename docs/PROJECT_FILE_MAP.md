@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2946**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2951**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1561,6 +1561,11 @@
 | [docs/screenshots/cabinet/receipts-retry.png](../docs/screenshots/cabinet/receipts-retry.png) | Документация |
 | [docs/screenshots/cabinet/renewal-result.png](../docs/screenshots/cabinet/renewal-result.png) | Документация |
 | [docs/screenshots/cabinet/renewal-selection.png](../docs/screenshots/cabinet/renewal-selection.png) | Документация |
+| [docs/screenshots/client/quick-tile-added.png](../docs/screenshots/client/quick-tile-added.png) | Документация |
+| [docs/screenshots/client/quick-tile-system-request.png](../docs/screenshots/client/quick-tile-system-request.png) | Документация |
+| [docs/screenshots/client/settings-en.png](../docs/screenshots/client/settings-en.png) | Документация |
+| [docs/screenshots/client/settings-ru.png](../docs/screenshots/client/settings-ru.png) | Документация |
+| [docs/screenshots/client/settings-uk.png](../docs/screenshots/client/settings-uk.png) | Документация |
 | [docs/screenshots/support/attachment-keyboard.png](../docs/screenshots/support/attachment-keyboard.png) | Документация |
 | [docs/screenshots/support/retry-page-mobile.png](../docs/screenshots/support/retry-page-mobile.png) | Документация |
 | [docs/tasks/closed/276.json](../docs/tasks/closed/276.json) | Документация |

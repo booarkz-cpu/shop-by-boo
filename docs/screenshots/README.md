@@ -1,4 +1,4 @@
-# Проверенные экраны кабинета и Lucy Admin
+# Проверенные экраны кабинета, Lucy Admin и клиента Android
 
 Съёмка 10 декабря 2026 года. Версия приложения 21.5.1, [исходный коммит](https://github.com/booarkz-cpu/shop-by-boo/commit/018b687f16740337943bf81f65cd913bbef71a3a). Playwright 1.65.1, Chromium 158.0.8127.0, Node.js 26.15.0 и Python 3.15.2. Браузер подключался к тестовой базе SQLite с демонстрационными учётными записями. На экране подключения показан веб-кабинет на ширине телефона.
 
@@ -56,7 +56,23 @@
 | [cabinet/renewal-selection.png](cabinet/renewal-selection.png) | Кабинет · /cabinet/ · 1280 × 720 | Из обзора открыты тарифы. Выбрано продление текущей подписки и видна кнопка оплаты с демонстрационного баланса. | `526552a203cfd3fb9ebb8e3ee7713a38d5e203df5adead35fea7b7bfb3bd5d81` |
 | [cabinet/renewal-result.png](cabinet/renewal-result.png) | Кабинет · /cabinet/ · 896 × 307 | Кабинет показывает подтверждение и 40 дней вместо 10. Браузер сверяет формат даты на русском, английском и украинском. | `3fe741bda59364ff5a46844a233e952db3755c7d5c8cc30dc8e9b0cd7d62431e` |
 
-## Воспроизведение
+## Android 1.10.6
+
+17 декабря 2026 года на эмуляторе Android 14 (API 34) проверена сборка клиента `1.10.6-preview` (1106). [Ветка кандидата](https://github.com/booarkz-cpu/shop-by-boo/commit/3d600c4bcd32fe994924a4ab7159c17d5685b48d) и [пробное слияние](https://github.com/booarkz-cpu/shop-by-boo/commit/f0990f2c20b6e060b8f1f22ca14092f59d94519d) содержат одно дерево Git. В [прогоне Android](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49984329381/job/154072673590) прошли 30 из 30 тестов на эмуляторе. Снимки показывают выбор языка и добавление плитки. Подключение на физическом телефоне по этим кадрам оценить нельзя.
+
+[Архив снимков](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49984329381/artifacts/17084637655) и [результаты JUnit](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49984329381/artifacts/17083824228) доступны в течение срока хранения GitHub Actions. Пять исходных PNG сохранены в репозитории без изменений.
+
+| Снимок | Экран и размер | Действие и результат | SHA-256 |
+|---|---|---|---|
+| [client/settings-ru.png](client/settings-ru.png) | Настройки · RU · 1080 × 2146 | После выбора русского языка видны «Настройки», «Оформление» и «Соединение». Баннер содержит русский текст. | `d63963c09a85074c6b69a800ae6cfeabfc3c3a11811174c89a9b1d720238e9d4` |
+| [client/settings-en.png](client/settings-en.png) | Настройки · EN · 1080 × 2146 | После переключения на английский видны Settings, Appearance и Connection. На баннере нет русского текста. | `84e09017145bba3fcf019222dd45ade8df97a9cc9ab6f4e0854f13eaf1da91d7` |
+| [client/settings-uk.png](client/settings-uk.png) | Настройки · UK · 1080 × 2146 | После переключения на украинский видны «Налаштування», «Оформлення» и «З’єднання». На баннере нет русского текста. | `fa968017b29a92547344b48f073056014abda3024b0f071c5747d438d6b29ac2` |
+| [client/quick-tile-system-request.png](client/quick-tile-system-request.png) | Соединение → запрос Android · 1080 × 2400 | После нажатия кнопки добавления Android показывает запрос для Corgi VPN. Можно отказаться или добавить плитку. | `7ca33cfa7cbeb81d655377f99a051778470568d806825771f2dd54ffd0cb1923` |
+| [client/quick-tile-added.png](client/quick-tile-added.png) | Быстрые настройки Android · 1080 × 2400 | После подтверждения система вернула код 2. На панели появилась плитка Corgi VPN в состоянии Off. | `a8a110226c7efc5b9876ec85b1d4ef456b7185b4fdbe6250999ad17a91d31ec8` |
+
+Для повторной проверки запустите [сценарий интерфейса](../../scripts/mobile/client-ui-e2e.sh) в [окружении Android CI](../../.github/workflows/android-client.yml). Тест [settingsArtworkFollowsTheChosenLanguage](../../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt) меняет язык приложения. Тест [systemDialogAddsTheTileAndReportsTheResult](../../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt) проверяет системный запрос, результат добавления и наличие плитки на панели. Команда `python3 scripts/audit/check_screenshots.py --check` из корня проекта сверяет размер и хеш каждого файла с таблицей.
+
+## Воспроизведение веб-сценариев
 
 Из корня репозитория подготовьте Python-окружение backend и соберите интерфейсы. Тестовый сервер Playwright создаст отдельную временную базу и удалит её по завершении. Для системного Chromium укажите путь в `E2E_CHROMIUM_PATH`. По умолчанию используется Chromium из Playwright.
 
