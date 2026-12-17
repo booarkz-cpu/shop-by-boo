@@ -7,9 +7,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
 
-from scripts.export_wiki import export
+from scripts.export_wiki import PublicPage, check_live, export, public_page
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMAND = [sys.executable, str(ROOT / "scripts/export_wiki.py")]
@@ -19,6 +20,42 @@ LANGUAGES = ("ru", "en", "uk")
 
 
 class WikiExportTests(unittest.TestCase):
+    def test_guest_redirect_to_repository_is_not_a_wiki(self):
+        with patch("scripts.export_wiki.urlopen") as request:
+            response = request.return_value.__enter__.return_value
+            response.status = 200
+            response.url = WIKI.removesuffix("/wiki/")
+            with self.assertRaisesRegex(ValueError, "unexpected destination"):
+                public_page(WIKI.rstrip("/"))
+
+    def test_guest_check_requires_each_locale_and_its_rendered_article(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            home = WIKI.rstrip("/")
+            pages = {home: PublicPage(home)}
+            for locale in LANGUAGES:
+                index = WIKI + locale + "-Home"
+                pages[home].feed(f'<a href="{index}">{locale}</a>')
+                source = root / "docs/wiki" / locale / "Installation.md"
+                source.parent.mkdir(parents=True)
+                source.write_text(f"# Install {locale}\n")
+                article = BLOB + source.relative_to(root).as_posix()
+                pages[index] = PublicPage(index)
+                pages[index].feed(f'<a href="../releases/latest">Release</a><a href="{article}">Install</a>')
+                pages[article] = PublicPage(article)
+                pages[article].feed(f"<h1>Repository</h1><article><h1>Install <em>{locale}</em></h1></article>")
+            with patch("scripts.export_wiki.public_page", side_effect=pages.__getitem__):
+                self.assertEqual(check_live(root), len(LANGUAGES))
+                pages[article].heading = "Install ru"
+                with self.assertRaisesRegex(ValueError, "expected heading"):
+                    check_live(root)
+                pages[index].links.remove(article)
+                with self.assertRaisesRegex(ValueError, "missing"):
+                    check_live(root)
+                pages[home].links.remove(index)
+                with self.assertRaisesRegex(ValueError, "Missing language"):
+                    check_live(root)
+
     def test_each_translation_keeps_its_identity_and_navigation(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "pages"
