@@ -4,6 +4,12 @@
 отменённое владельцем получает статус `RETIRED_BY_OWNER` с причиной и ссылкой на решение. Проверка в CI
 (`scripts/audit/requirements_register.py --check`) не пропускает исчезнувшее или изменённое требование.
 
+## 2026-12-17 · разрешение VPN и экспорт журналов Android
+
+REQ-CLIENT-0027 переведено из `PARTIAL` в `PASS`. До системного запроса клиент объясняет назначение доступа к VPN. [Тест экрана](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt) проверяет объяснение, отмену и повторное создание экрана на русском, английском и украинском языках. В [отчёте эмулятора для 9c74cc7](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/49975580231/artifacts/17081481434) прошли 30 из 30 тестов. [Проверка разрешений](../tests/test_requirement_batch_client_ops.py) сопоставляет [памятку](ru/new/CLIENT_PRIVACY.md) с манифестом приложения.
+
+REQ-CLIENT-0026 сохраняет статус `PASS`. [Регрессии экспорта](../apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/RedactTest.kt) проверяют границы чтения для текста и ZIP, очистку заголовков авторизации и общий лимит текста из нескольких журналов. Проверка на физическом телефоне остаётся открытой.
+
 ## 2026-12-16 · ограничение одновременных запросов
 
 REQ-PERF-0004 переведено из `PARTIAL` в `PASS`. В [таблице лимитов](ru/new/PERFORMANCE_AUDIT.md) указаны границы для загрузок, запросов к API, обновления подписок, вебхуков, установок через SSH и массовых действий.

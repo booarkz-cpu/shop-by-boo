@@ -108,6 +108,56 @@ class RedactTest {
         }
     }
 
+    @Test fun textExportSkipsClippedSecretsAndKeepsCompleteRecords() {
+        val dir = Files.createTempDirectory("logs-share").toFile()
+        try {
+            val file = File(dir, "app.log")
+            val files = listOf(file)
+            val header = "=== app.log ===\n"
+            val last = "warning token=synthetic\r\nошибка\n"
+            file.writeText("password=" + "я".repeat(100_000) + " synthetic-tail\r\n" + last)
+            assertEquals(header + "warning token=$m\nошибка", LogZip.shareText(files))
+            file.writeText("password=" + "x".repeat(100_001))
+            assertEquals(header, LogZip.shareText(files))
+            val aligned = "ok\n".repeat(33_332) + "end\n"
+            file.writeText("discard\n" + aligned)
+            assertEquals(header + aligned.trimEnd(), LogZip.shareText(files))
+            file.writeText(last)
+            assertEquals(header + "warning token=$m\nошибка", LogZip.shareText(files))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun textExportMasksEveryFileAndLimitsTheCombinedMessage() {
+        val dir = Files.createTempDirectory("logs-limit").toFile()
+        try {
+            val files = List(5) { index ->
+                File(dir, "app$index.log").apply {
+                    writeText("Authorization: Bearer synthetic$index\n" + "x".repeat(99_960))
+                }
+            }
+            val text = LogZip.shareText(files)
+            assertEquals(400_000, text.length)
+            assertTrue(text.startsWith("=== app0.log ===\nAuthorization: $m\n"))
+            assertTrue(text.contains("=== app3.log ===\nAuthorization: $m\n"))
+            assertFalse(text.contains("synthetic"))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun singleQuotedValuesAndAuthorizationHeadersAreMasked() {
+        assertEquals("password='$m' info", Redact.line("""password='two \'private words' info"""))
+        assertEquals("{'token':'$m'}", Redact.line("{'token':'two private words'}"))
+        assertEquals("password=$m", Redact.line("password=abc'def"))
+        assertEquals("pass='$m'", Redact.line("pass='unfinished secret"))
+        assertEquals("Authorization: $m", Redact.line("Authorization: Bearer synthetic.secret"))
+        assertEquals("proxy-authorization: $m", Redact.line("proxy-authorization: Basic dGVzdA=="))
+        assertEquals("auth=$m status=200", Redact.line("auth=Bearer synthetic status=200"))
+        assertEquals("access_token=$m&refresh_token=$m", Redact.line("access_token=value&refresh_token=other"))
+    }
+
     private fun exportedLog(file: File): String {
         val out = ByteArrayOutputStream()
         LogZip.write(listOf(file), "about", out)

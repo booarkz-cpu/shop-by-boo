@@ -258,7 +258,14 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     assert status['REQ-GOV-0045']['status'] == 'PASS' and 'REQ-GOV-0045' in journal
     assert {'tests/live/test_telegram_live.py', 'apps/lucy-admin/web/e2e/cabinet-design.spec.ts',
             'apps/lucy-admin/web/e2e/miniapp-launch.ts'} <= set(status['REQ-GOV-0045']['evidence'])
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 297
+    permission_ui = 'apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt'
+    assert status['REQ-CLIENT-0027']['status'] == 'PASS' and 'REQ-CLIENT-0027' in journal
+    assert {permission_ui, 'apps/vpn-client/android/app/src/main/AndroidManifest.xml',
+            'tests/test_requirement_batch_client_ops.py', 'docs/ru/new/CLIENT_PRIVACY.md'} <= set(
+        status['REQ-CLIENT-0027']['evidence']
+    )
+    assert 'fun explainsVpnPermissionBeforeRequestAndAllowsCancellingInEachLanguage(' in (ROOT / permission_ui).read_text()
+    assert sum(item.get('status') == 'PASS' for item in status.values()) == 298
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

@@ -20,8 +20,9 @@ object Redact {
         Regex("""\b(vless|vmess|trojan|ss|ssr|hysteria2|hy2|hysteria|tuic|masque|wireguard)://\S+""", RegexOption.IGNORE_CASE)
     private val uuid = Regex("""\b([0-9a-fA-F]{4})[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b""")
     private val fields = Regex(
-        """(?i)((?<![A-Za-z0-9_])"?(password|pass|passwd|id|key|token|uuid|secret|auth)"?\s*[:=]\s*)""" +
-            """(?:"((?:[^"\\]++|\\.)*+)"|("[^\r\n]*)|([^"\s,;}&]+))"""
+        """(?i)((?<![A-Za-z0-9_])["']?(password|pass|passwd|id|key|""" +
+            """(?:access_|refresh_)?token|uuid|secret|auth|authorization)["']?\s*[:=]\s*)""" +
+            """("(?:[^"\\]++|\\.)*+"|'(?:[^'\\]++|\\.)*+'|["'][^\r\n]*|(?:bearer\s+|basic\s+)?[^"\s,;}&]+)"""
     )
     private val url = Regex("""\b(https?)://([^/\s:"']+)(:\d+)?([^\s"']*)""", RegexOption.IGNORE_CASE)
     private val target = Regex("""\b(tcp|udp):(\[[0-9a-fA-F:]+]|[^\s:]+):(\d+)""")
@@ -56,12 +57,12 @@ object Redact {
             "${m.groupValues[1]}:$shown:${m.groupValues[3]}"
         }
         s = fields.replace(s) { match ->
-            val quoted = match.groups[3] != null || match.groups[4] != null
-            val value = match.groups[3]?.value ?: match.groupValues[5]
+            val raw = match.groupValues[3]
+            val quote = raw.take(1).takeIf { it == "\"" || it == "'" }.orEmpty()
+            val value = raw.removeSurrounding(quote)
             val field = match.groupValues[2].lowercase()
             val hint = if (field == "id" || field == "uuid") uuid.matchEntire(value)?.groupValues?.get(1).orEmpty() else ""
-            val masked = hint + MASK
-            match.groupValues[1] + if (quoted) "\"$masked\"" else masked
+            match.groupValues[1] + quote + hint + MASK + quote
         }
         s = uuid.replace(s) { "${it.groupValues[1]}$MASK" }
         s = ipv4.replace(s) { m -> if (local(m.value)) m.value else MASK }

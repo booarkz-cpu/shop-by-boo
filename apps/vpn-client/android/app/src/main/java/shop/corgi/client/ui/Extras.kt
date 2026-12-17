@@ -346,6 +346,6 @@ internal fun LogsPage(store: Store, s: Settings, save: (Settings) -> Unit) {
 
 /** «Экспорт всех»: the logs as text into any app the user picks; v1.10.1: masked like the .zip (Redact). */
 private fun share(context: Context, files: List<File>) {
-    val text = files.joinToString("\n\n") { "=== ${it.name} ===\n" + shop.corgi.client.core.Redact.text(it.readText().takeLast(100_000)) }.take(400_000)
+    val text = shop.corgi.client.core.LogZip.shareText(files)
     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
 }
