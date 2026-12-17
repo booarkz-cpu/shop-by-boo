@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -14,6 +15,7 @@ LEGACY_TAG = "v28.161.0"
 COLUMNS = ("Область", "Изменение и причина", "Подробности", "Влияние и действия", "Проверка", "PR / коммит")
 SECTIONS = ("Ломающие изменения", "Миграции", "Откат", "Известные ограничения", "Чем проверено")
 SOURCE = re.compile(r"https://github\.com/booarkz-cpu/shop-by-boo/(?:pull/[1-9]\d*|commit/[0-9a-f]{7,40})(?=[\s)#]|$)")
+MERGED_PR = re.compile(r"^Merge pull request #([1-9]\d*)\b|\(#([1-9]\d*)\)$")
 PLACEHOLDER = re.compile(r"\b(?:TO[D]O|TBD)\b|<[^>]+>|\{\{[^{}]+\}\}|заполнить|уточнить", re.IGNORECASE)
 
 
@@ -60,17 +62,54 @@ def table_rows(text: str, label: str) -> list[tuple[str, ...]]:
     return rows
 
 
-def validate(root: Path) -> str:
+def check_history(root: Path, previous_tag: str, rows: list[tuple[str, ...]]) -> int:
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", previous_tag):
+        raise ValueError("Expected the previous distribution tag")
+    previous = subprocess.check_output(
+        ["git", "rev-parse", "--verify", f"refs/tags/{previous_tag}^{{commit}}"], cwd=root, text=True,
+    ).strip()
+    history = subprocess.check_output(
+        ["git", "log", "--first-parent", "--format=%H%x09%s", "HEAD"], cwd=root, text=True,
+    ).splitlines()
+    references = {
+        tuple(link.rsplit("/", 2)[-2:])
+        for row in rows
+        for link in SOURCE.findall(row[-1])
+    }
+    count = 0
+    missing = []
+    for line in history:
+        commit, subject = line.split("\t", 1)
+        if commit == previous:
+            break
+        count += 1
+        pr = MERGED_PR.search(subject)
+        if pr and ("pull", pr.group(1) or pr.group(2)) in references:
+            continue
+        if not any(kind == "commit" and commit.startswith(prefix) for kind, prefix in references):
+            missing.append(f"{commit[:12]} {subject}")
+    else:
+        raise ValueError(f"{previous_tag} is outside the first-parent history of HEAD")
+    if not count:
+        raise ValueError(f"No first-parent changes follow {previous_tag}")
+    if missing:
+        raise ValueError("Release table is missing first-parent changes:\n" + "\n".join(missing))
+    return count
+
+
+def validate(root: Path, previous_tag: str | None = None) -> str:
     manifest = json.loads((root / "release-manifest.template.json").read_text(encoding="utf-8"))
     tag = manifest["distribution_tag"]
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         raise ValueError("Invalid distribution tag")
     if tag == LEGACY_TAG:
+        if previous_tag is not None:
+            raise ValueError("The legacy distribution has no release table to check")
         return f"{tag}: published legacy notes preserved; table contract applies to future releases"
-    return validate_notes(root, tag, manifest["release_notes"])
+    return validate_notes(root, tag, manifest["release_notes"], previous_tag)
 
 
-def validate_notes(root: Path, tag: str, relative: str) -> str:
+def validate_notes(root: Path, tag: str, relative: str, previous_tag: str | None = None) -> str:
     notes_path = (root / relative).resolve()
     if not notes_path.is_relative_to(root.resolve()):
         raise ValueError("Release notes path escapes checkout")
@@ -81,8 +120,12 @@ def validate_notes(root: Path, tag: str, relative: str) -> str:
         if not re.search(rf"^## {re.escape(section)}\s*$", notes, re.MULTILINE):
             raise ValueError(f"Release notes: missing section {section}")
     changelog = release_section((root / "CHANGELOG.md").read_text(encoding="utf-8"), tag)
-    if table_rows(changelog, "CHANGELOG.md") != table_rows(notes, "release notes"):
+    rows = table_rows(notes, "release notes")
+    if table_rows(changelog, "CHANGELOG.md") != rows:
         raise ValueError("CHANGELOG.md and release notes must contain the same ordered change rows")
+    if previous_tag is not None:
+        count = check_history(root, previous_tag, rows)
+        return f"{tag}: release table structure OK; links cover all {count} first-parent changes"
     return f"{tag}: release table structure OK; editorial review and diff coverage remain required"
 
 
@@ -135,6 +178,7 @@ def main() -> int:
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--client-version")
     selection.add_argument("--mobile-tag")
+    selection.add_argument("--previous-tag", help="Check distribution table links against first-parent history")
     args = parser.parse_args()
     try:
         if args.client_version is not None:
@@ -142,11 +186,11 @@ def main() -> int:
         elif args.mobile_tag is not None:
             print(validate_mobile(ROOT, args.mobile_tag))
         else:
-            print(validate(ROOT))
+            print(validate(ROOT, args.previous_tag))
             print(validate_current_client(ROOT))
             print(validate_mobile(ROOT, current_mobile_tag(ROOT)))
         return 0
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
         print(f"Release changelog check failed: {exc}", file=sys.stderr)
         return 1
 
