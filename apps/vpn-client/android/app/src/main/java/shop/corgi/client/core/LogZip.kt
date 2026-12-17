@@ -22,10 +22,12 @@ object LogZip {
             files.filter { it.isFile && it.name.endsWith(".log") }.distinctBy { it.name }.forEach { file ->
                 zip.putNextEntry(ZipEntry("logs/" + file.name))
                 file.inputStream().use { input ->
-                    val skip = (file.length() - MAX_FILE).coerceAtLeast(0)
-                    if (skip > 0) input.skip(skip)
-                    // v1.10.1: keys, server links and addresses are masked line by line (Redact).
-                    input.bufferedReader().lineSequence().forEach { line ->
+                    val skip = (input.channel.size() - MAX_FILE).coerceAtLeast(0)
+                    if (skip > 0) input.channel.position(skip - 1)
+                    val reader = input.bufferedReader()
+                    // The clipped prefix may have contained the label that identifies a secret.
+                    if (skip > 0 && reader.read() != '\n'.code) reader.readLine()
+                    reader.lineSequence().forEach { line ->
                         zip.write((Redact.line(line) + "\n").toByteArray())
                     }
                 }
