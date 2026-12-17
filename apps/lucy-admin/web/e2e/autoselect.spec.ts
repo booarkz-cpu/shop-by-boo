@@ -216,6 +216,40 @@ test('auto-selection node table localizes controls and distinguishes zero from u
   await expect(germany.getByRole('cell').nth(3)).toHaveText('—');
 });
 
+test.describe('auto-selection timestamps', () => {
+  test.use({timezoneId: 'Asia/Tokyo'});
+
+  test('use the interface language and the browser time zone', async ({page}) => {
+    await page.addInitScript(() => localStorage.setItem('rw_lang', 'en'));
+    const fixture = {...view({enabled: true, name: 'Auto', algorithm: 'leastPing', hide_nodes: false, hosts: [DE]}),
+      applied_at: '2026-11-18T20:00:00', checked_at: '2026-11-19T01:00:05+05:00'};
+    await page.route('**/api/admin/rw/autoselect', route => route.fulfill({json: fixture}));
+    await page.goto('/');
+    await page.getByLabel('Email', {exact: true}).fill('browser@example.test');
+    await page.locator('input[type="password"]').fill('browser-only-password');
+    await page.locator('form button[type="submit"]').click();
+
+    await expect(page.locator('.hub-card').first()).toBeVisible();
+    await page.evaluate(() => { location.hash = '#autoselect'; });
+
+    const summary = page.locator('[data-autoselect] .intel-warnings li').first();
+    const applied = summary.locator('time[datetime="2026-11-18T20:00:00.000Z"]');
+    const checked = summary.locator('time[datetime="2026-11-18T20:00:05.000Z"]');
+    await expect(summary).toContainText('Tile enabled');
+    await expect(summary).toContainText('Applied 19/11/2026, 05:00:00.');
+    await expect(summary).toContainText('Panel data as of 19/11/2026, 05:00:05.');
+    await expect(applied).toHaveText('19/11/2026, 05:00:00');
+    await expect(checked).toHaveText('19/11/2026, 05:00:05');
+
+    await page.getByRole('button', {name: 'Choose language'}).click();
+    await page.getByRole('menuitemradio', {name: /Russian|Русский/}).click();
+    await expect(summary).toContainText('Применено 19.11.2026, 05:00:00.');
+    await expect(summary).toContainText('Данные панели на 19.11.2026, 05:00:05.');
+    await expect(applied).toHaveText('19.11.2026, 05:00:00');
+    await expect(checked).toHaveText('19.11.2026, 05:00:05');
+  });
+});
+
 const adminRecoveryCases = [
   {lang: 'ru', stored: true, title: 'Раздел не удалось открыть', retry: 'Попробовать снова', reload: 'Перезагрузить панель', pool: 'Узлы пула'},
   {lang: 'en', stored: true, title: 'The page could not open', retry: 'Try again', reload: 'Reload the admin panel', pool: 'Pool nodes'},
