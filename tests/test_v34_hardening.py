@@ -109,10 +109,20 @@ def test_both_frontends_render_an_error_screen_instead_of_a_black_page():
         error_page = ROOT / f"{surface}/src/app/error.tsx"
         assert error_page.is_file(), f"{surface}: app/error.tsx is what Next.js renders on a failed render"
         text = error_page.read_text(encoding="utf-8")
-        assert "reset" in text and "reload" in text, f"{surface}: the screen offers a retry and a reload"
         assert '"use client"' in text, f"{surface}: error boundaries run in the browser"
 
         main = (ROOT / f"{surface}/src/main.tsx").read_text(encoding="utf-8")
+        if boundary == "AdminErrorBoundary":
+            recovery = (ROOT / surface / "src/admin-recovery.tsx").read_text(encoding="utf-8")
+            assert 'import {AdminRecovery} from "../admin-recovery"' in text
+            assert "<AdminRecovery retry={reset}" in text
+            assert "<AdminRecovery retry={this.retry}" in main
+            assert "onClick={retry}" in recovery
+        else:
+            recovery = text
+            assert "onClick={reset}" in recovery
+        assert "window.location.reload()" in recovery, f"{surface}: the screen offers a reload"
+
         assert f"class {boundary}" in main, f"{surface}: the root wraps the providers in its own boundary"
         assert f"<{boundary}>" in main and main.count(f"<{boundary}>") == 1, f"{surface}: the boundary is mounted once"
         root_start = main.index("export default function")
