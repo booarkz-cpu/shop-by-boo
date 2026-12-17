@@ -9,14 +9,14 @@ Create an encrypted backup before updating. The script prompts for a password an
 ```bash
 cd /opt/vpn-shop &&
   bash scripts/backup.sh &&
-  RELEASE_TAG=v29.6.0 bash scripts/update-from-github.sh
+  RELEASE_TAG=v29.7.0 bash scripts/update-from-github.sh
 ```
 
-This command selects the published `v29.6.0`. To install a later stable release, specify its exact tag. Omitting `RELEASE_TAG` selects the latest stable release. If the installed version is the same or newer, the script exits without replacing files.
+This command selects the published `v29.7.0`. To install a later stable release, specify its exact tag. Omitting `RELEASE_TAG` selects the latest stable release. If the installed version is the same or newer, the script exits without replacing files.
 
 ## What the updater checks
 
-The downloader checks the tag and archive SHA-256, extracts the archive to a temporary directory and verifies the version. It also checks the minimum starting version when the distribution specifies one. The distribution and API version numbers differ for `v29.6.0`, so the downloader also checks the manifest against the archive and the commit referenced by the tag.
+The downloader checks the tag and archive SHA-256, extracts the archive to a temporary directory and verifies the version. It also checks the minimum starting version when the distribution specifies one. The distribution and API version numbers differ for `v29.7.0`, so the downloader also checks the manifest against the archive and the commit referenced by the tag.
 
 Once the archive passes these checks, `update.sh` saves a file snapshot and a SQL dump of the shop database in `.rollback`, applies the update and runs `doctor.sh`.
 
@@ -34,7 +34,7 @@ Use `install` or `disable` in place of `status` to enable or disable the timer. 
 
 A failure after file replacement begins can trigger an automatic rollback. Check the logs, service status and `.rollback/RECOVERY_MODE`. A manual `scripts/rollback.sh` restores files from `.rollback/latest.tar.gz` and the shop database from `.rollback/latest.sql` by default. Records written after the dump may be lost. To recover both databases and secrets, use the full encrypted backup.
 
-When updating from v29.5.0, the shop schema stays on `0096_account_push_preferences` and Support Pro stays on `0009`. [v29.6.0 migrations and rollback (Russian)](../../ru/RELEASE_V29_6_0.md#миграции).
+Upgrading from v29.6.0 moves the shop to `0097_feedback_callback_receipts`. Support Pro stays at `0009`. Back up both databases first. Rolling back removes the records of Telegram button presses the shop has already handled. [v29.7.0 migrations and rollback (Russian)](../../ru/RELEASE_V29_7_0.md#миграции).
 
 Upgrading from v29.1.0 applies shop migration `0095_incident_workflow`. After an action is recorded in the incident log, the migration blocks a downgrade. Verify a backup before upgrading. [v29.2.0 migration and recovery (Russian)](../../ru/RELEASE_V29_2_0.md).
 
@@ -42,9 +42,9 @@ When upgrading from v28.161.0, the updater moves the shop and Support Pro databa
 
 ## Related guides
 
-- [AUTO_UPDATE.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.6.0/docs/AUTO_UPDATE.md) — architecture and cycle
-- [AUTO_UPDATE_SECURITY.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.6.0/docs/AUTO_UPDATE_SECURITY.md) — threat model
-- [AUTO_UPDATE_TROUBLESHOOTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.6.0/docs/AUTO_UPDATE_TROUBLESHOOTING.md) — failures
-- [AUTO_UPDATE_TESTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.6.0/docs/AUTO_UPDATE_TESTING.md) — 19 scenarios
+- [AUTO_UPDATE.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.7.0/docs/AUTO_UPDATE.md) — architecture and cycle
+- [AUTO_UPDATE_SECURITY.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.7.0/docs/AUTO_UPDATE_SECURITY.md) — threat model
+- [AUTO_UPDATE_TROUBLESHOOTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.7.0/docs/AUTO_UPDATE_TROUBLESHOOTING.md) — failures
+- [AUTO_UPDATE_TESTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.7.0/docs/AUTO_UPDATE_TESTING.md) — 19 scenarios
 
 [Troubleshooting](Troubleshooting.md) · [Home](Home.md)

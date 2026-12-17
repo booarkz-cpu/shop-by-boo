@@ -50,6 +50,24 @@ def test_every_download_link_points_to_a_produced_file():
         assert set(tagged.findall(doc.read_text())) == produced, doc.relative_to(ROOT)
 
 
+@pytest.mark.parametrize("locale", ("en", "uk"))
+@pytest.mark.parametrize("guide", ("DEPLOYMENT", "DOCUMENTATION", "PAYMENTS"))
+def test_operator_guide_links_to_published_mobile_catalog(locale, guide):
+    current = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))["published_versions"]()
+    page = ROOT / "docs" / locale / f"{guide}.md"
+    links = re.findall(r"\]\(([^)\s]+/releases/tag/mobile-[^)\s]+)\)", page.read_text(encoding="utf-8"))
+    assert set(links) == {f"https://github.com/booarkz-cpu/shop-by-boo/releases/tag/{current['tag']}"}
+
+
+@pytest.mark.parametrize("locale", ("ru", "en", "uk"))
+def test_mobile_wiki_labels_match_the_linked_release(locale):
+    current = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))["published_versions"]()
+    page = ROOT / "docs/wiki" / locale / "Mobile.md"
+    links = [line for line in page.read_text(encoding="utf-8").splitlines() if current["prefix"] in line]
+    assert len(links) == 1
+    assert links[0].endswith(f" {current['family_name']} / {current['client_name']}.")
+
+
 def test_readmes_offer_matching_device_simulator_and_checksum_links_in_the_first_section():
     check = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))["readme_downloads"]
     readmes = [ROOT / name for name in ("README.md", "README.en.md", "README.uk.md")]

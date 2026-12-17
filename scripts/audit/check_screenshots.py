@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "docs/SCREENSHOT_COVERAGE.md"
 GROUPS = (
+    ("Корги Люси Клиент · языки настроек", "docs/screenshots/client/settings-*.png", "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt"),
+    ("Корги Люси Клиент · плитка Android", "docs/screenshots/client/quick-tile-*.png", "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt"),
     ("Lucy Admin Web · проверенные настройки", "docs/screenshots/admin/*.png", "apps/lucy-admin/web/e2e/preferences-help.spec.ts"),
     ("Lucy Admin Web · обращения клиентов", "docs/screenshots/support/*.png", "apps/lucy-admin/web/e2e/support-attachments.spec.ts"),
     ("Кабинет · проверенные пользовательские сценарии", "docs/screenshots/cabinet/*.png", "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"),
@@ -132,7 +134,7 @@ def render(root=ROOT):
         "| Витрина и кабинет | Сохранённые экраны кабинета в [галерее](../screenshots/README.md) | Отдельная витрина, выдача после платежа, ошибки и мобильная ширина для каждого маршрута |",
         "| Mini App и бот | Снимки Mini App и четыре иллюстрации диалога в таблице выше | Загрузка, ошибки, платёжные и диалоговые сценарии в работающем Telegram |",
         "| Lucy Admin | Веб-разделы и отдельные экраны Android и iOS | Выполнение действий, ошибки и доступность элементов по каждому сценарию на каждой платформе |",
-        "| VPN-клиент | Кадры приложения Android | Остальные платформы и результат подключения для каждой проверяемой сборки |",
+        "| VPN-клиент | [Настройки на трёх языках и добавление плитки Android](screenshots/README.md#android-1106) | Остальные платформы и результат подключения для каждой проверяемой сборки |",
         "| Установщик, обслуживание нод и автовыбор | Разделы веб-панели входят в общую галерею | Отдельные кадры этапов установки, восстановления и резервного выбора ноды |", "",
         "Состав обязательных сценариев и их текущие статусы приведены в [реестре требований](REQUIREMENTS_MASTER_REGISTER.md). "
         "Для каждой новой съёмки фиксируйте приложение, модуль, маршрут, версию и коммит, дату, сценарий, "

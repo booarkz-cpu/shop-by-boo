@@ -2,11 +2,11 @@
 
 [Русский](../ru/README.md) · **English** · [Українська](../uk/README.md)
 
+**[Interim distribution v29.7.0](../ru/RELEASE_V29_7_0.md)** The Android client explains why it needs VPN permission. You can retry loading your account after an error. The shop records which Telegram button presses it has handled. Back up both databases before upgrading.
+
+[Server archive](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0/remnawave_vpn_shop_v29_7_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0/remnawave_vpn_shop_v29_7_0_full_release.zip.sha256) · [Commit 4c7b7ac](https://github.com/booarkz-cpu/shop-by-boo/commit/4c7b7ac756f49024e94fc541be50b5540b69beb9)
+
 **[Interim distribution v29.6.0](../ru/RELEASE_V29_6_0.md)** The automatic selection tile follows host changes. Lucy Admin shows the selected host. The Android client rejects damaged backups before replacing saved profiles.
-
-[Server archive](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.6.0/remnawave_vpn_shop_v29_6_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.6.0/remnawave_vpn_shop_v29_6_0_full_release.zip.sha256) · [Commit b67b970](https://github.com/booarkz-cpu/shop-by-boo/commit/b67b97061c95622b581820c4cce21eca152118e1)
-
-The [v29.7.0](../ru/RELEASE_V29_7_0.md) source candidate explains Android VPN consent, improves error recovery and checks Android packages against the SBOM. The candidate source builds Client 1.10.6 (1106).
 
 **[Interim distribution v29.5.0](../ru/RELEASE_V29_5_0.md)** After merging accounts, you can choose a primary email and remove individual sign-in methods. Lucy Admin shows monthly costs for external services. Database schemas are unchanged.
 
@@ -30,6 +30,6 @@ To try the shop locally, run `bash scripts/test-up.sh` from a checkout of the pu
 
 ## Release and reference
 
-The published v29.6.0 distribution uses shop migration `0096_account_push_preferences`, Support Pro revision `0009` and runtime/API `21.5.1`. The shop migration in the main source tree is `0097_feedback_callback_receipts`. [Published downloads](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.6.0) · [Release notes (Russian)](../ru/RELEASE_V29_6_0.md) · [Readiness matrix (Russian)](../ru/MATRIX_COMPLETION_21_5_1.md).
+The published v29.7.0 distribution uses shop migration `0097_feedback_callback_receipts`, Support Pro revision `0009` and runtime/API `21.5.1`. [Published downloads](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.7.0) · [Release notes (Russian)](../ru/RELEASE_V29_7_0.md) · [Readiness matrix (Russian)](../ru/MATRIX_COMPLETION_21_5_1.md).
 
-[All English guides](guides/README.md) · [API catalogue](../API_ENDPOINTS.md) · [License](../../LICENSE) · [Changelog](../../CHANGELOG.md) · [Previous guide index](https://github.com/booarkz-cpu/shop-by-boo/blob/923e5ab4eb7c57bfb4ee5dd9b1169df6246874c9/docs/en/README.md).
+[All English guides](guides/README.md) · [API catalogue](../API_ENDPOINTS.md) · [License](../../LICENSE) · [Changelog](../../CHANGELOG.md) · [Previous guide index](https://github.com/booarkz-cpu/shop-by-boo/blob/4c7b7ac756f49024e94fc541be50b5540b69beb9/docs/en/README.md).

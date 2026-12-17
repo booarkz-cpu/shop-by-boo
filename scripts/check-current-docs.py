@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = "21.5.1"
 TAG = f"v{VERSION}"
 DISTRIBUTION_TAG = "v29.7.0"
-SHOP_HEAD = "0096_account_push_preferences"
+SHOP_HEAD = "0097_feedback_callback_receipts"
 SOURCE_SHOP_HEAD = "0097_feedback_callback_receipts"
 SUPPORT_HEAD = "0009"
 RELEASE_STEM = DISTRIBUTION_TAG.replace(".", "_")
@@ -45,11 +45,19 @@ def check_published_readme(page: str, text: str, locale: str, commit: str | None
     archive = f"{REPO}/releases/download/{tag}/remnawave_vpn_shop_{version}_full_release"
     notes = f"RELEASE_{version.upper()}.md"
     heading = f"**[{RELEASE_LABELS[locale]} {tag}]("
-    if not any(line.startswith(heading) and f"{notes})**" in line for line in text.splitlines()):
-        raise SystemExit(f"{page}: missing published release heading for {tag}")
-    expected = [f"{REPO}/releases/tag/{tag})", archive + ".zip)", archive + ".zip.sha256)"]
+    # A correct history entry must not hide an outdated download at the top.
+    lines = (line.strip() for line in text.splitlines() if line.strip())
+    first = next((line for line in lines if line.startswith("**[") and "RELEASE_V" in line), "")
+    if not first.startswith(heading) or f"{notes})**" not in first:
+        raise SystemExit(f"{page}: first release heading must point to {tag}")
+    downloads = next(lines, "")
+    required = [archive + ".zip)", archive + ".zip.sha256)"]
     if commit:
-        expected.append(f" {commit[:7]}]({REPO}/commit/{commit})")
+        required.append(f" {commit[:7]}]({REPO}/commit/{commit})")
+    for pointer in required:
+        if pointer not in downloads:
+            raise SystemExit(f"{page}: missing {pointer} in the first release block")
+    expected = [f"{REPO}/releases/tag/{tag})"]
     if not page.startswith("docs/"):
         expected.extend([
             f"| {TABLE_LABELS[locale]} {tag} |", archive + "_manifest.json)",

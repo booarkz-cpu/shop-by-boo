@@ -89,7 +89,7 @@ DEFAULTS: dict[str, dict] = {
 
 # Signed Android builds of the current mobile release. Keep these downloads pinned until the next mobile release is public and verified.
 # The shop cabinet serves a file an administrator uploaded instead of these links.
-MOBILE_RELEASE = "https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.5-1105/"
+MOBILE_RELEASE = "https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/"
 OFFICIAL_APPS = (
     {
         "id": "android-user",
