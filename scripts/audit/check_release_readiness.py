@@ -47,6 +47,11 @@ ISSUE_605_TREE_SHA256 = "56013e3d6c4fe3f812fb8a3329ec8ff1f698df8d44c96b54539d3a2
 ISSUE_594_PREVIOUS_TAG = "v29.5.0"
 ISSUE_594_TAG = "v29.6.0"
 ISSUE_594_TREE_SHA256 = "3a8eebc7ccc1ea06b2eb43983a5cd2b7d238b65f1db4bd3bc4c27ca389940ddc"
+# Delegated interim distribution under PR #708 and issues #576 / #605.
+# Only this 298-PASS tree and transition qualify. Production flags stay false.
+ISSUE_708_PREVIOUS_TAG = "v29.6.0"
+ISSUE_708_TAG = "v29.7.0"
+ISSUE_708_TREE_SHA256 = "64c0c344a1dfc3238adddd4b2b811270334b5c84e2a978d01268649c8dfe9ebd"
 ACCEPTED = {"PASS", "NOT_APPLICABLE", "RETIRED_BY_OWNER"}
 STATES = ACCEPTED | {"PARTIAL", "FAIL", "NOT_IMPLEMENTED", "NOT_TESTED", "BLOCKED_EXTERNAL",
                      "BLOCKED_SECRETS", "SOURCE_UNAVAILABLE"}
@@ -141,6 +146,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         (ISSUE_656_PREVIOUS_TAG, ISSUE_656_TAG): (656, ISSUE_656_TREE_SHA256),
         (ISSUE_605_PREVIOUS_TAG, ISSUE_605_TAG): (605, ISSUE_605_TREE_SHA256),
         (ISSUE_594_PREVIOUS_TAG, ISSUE_594_TAG): (594, ISSUE_594_TREE_SHA256),
+        (ISSUE_708_PREVIOUS_TAG, ISSUE_708_TAG): (708, ISSUE_708_TREE_SHA256),
     }
     approval = approvals.get((args.published_tag, report["distribution_tag"]))
     if args.new_release_only and approval is not None:
