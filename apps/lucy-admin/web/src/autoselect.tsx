@@ -5,7 +5,14 @@ import {translate, useLang} from "./i18n";
 import {serverDate} from "../../../user-cabinet/src/dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
-type Host = {uuid: string; name: string; address: string; country: string | null; in_pool: boolean; hidden: boolean; disabled: boolean; online: boolean | null; users_online: number | null; nodes: string[]};
+type Host = {
+  uuid: string; name: string; address: string; country: string | null;
+  in_pool: boolean; hidden: boolean; disabled: boolean; online: boolean | null; users_online: number | null;
+  nodes: string[];
+  node_tiles?: {name: string | null; visible: boolean | null}[];
+  inbound_in_pool?: boolean | null;
+  distributed?: boolean | null;
+};
 type View = {
   enabled: boolean;
   name: string;
@@ -16,7 +23,7 @@ type View = {
   checked_at: string;
   algorithms: Record<string, string>;
   tile: {exists: boolean; name: string | null; visible: boolean; formats_excluded: string[]};
-  stats: {hosts_total: number; in_subscription: number; pool_total: number; pool_served: number; pool_online: number; pool_offline: number; pool_unknown: number; excluded: number; missing: string[]};
+  stats: {hosts_total: number; in_subscription: number; distributed?: number | null; pool_total: number; pool_served: number; pool_online: number; pool_offline: number; pool_unknown: number; excluded: number; missing: string[]};
   json_at_base: boolean | null;
   hosts: Host[];
 };
@@ -29,6 +36,7 @@ const flag = (code: string | null) => (code && /^[A-Z]{2}$/.test(code) ? String.
 export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: string) => void}) {
   const {lang} = useLang();
   const label = (source: string) => translate(lang, source);
+  const answer = (value: boolean | null | undefined) => label(value == null ? "нет данных" : value ? "да" : "нет");
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -109,6 +117,10 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
         <ul className="intel-warnings">
           <li><StatusBadge tone={view.enabled && view.tile.visible ? "ok" : "idle"}>{view.enabled && view.tile.visible ? "Плитка включена" : "Плитки нет"}</StatusBadge> {view.applied_at ? `Применено ${when(view.applied_at)}.` : "Пул ещё не включали."} Данные панели на {when(view.checked_at)}.</li>
           <li data-stat="subscription"><strong>Видны в подписке: {s.in_subscription}/{s.hosts_total}</strong> — включённые хосты, которые клиент видит в списке.</li>
+          <li data-stat="distributed">
+            <strong>{label("Раздаются клиентам через Xray JSON")} {s.distributed == null ? label("нет данных") : `${s.distributed}/${s.hosts_total}`}</strong>
+            {" "}{label("Учитываются включённые хосты из шаблона доступной плитки.")}
+          </li>
           <li data-stat="pool"><strong>В пуле: {s.pool_served}/{s.pool_total}</strong> — на связи {s.pool_online}, не на связи {s.pool_offline}{s.pool_unknown ? `, нет данных ${s.pool_unknown}` : ""}; вне пула {s.excluded}.</li>
           {view.enabled && view.hide_nodes && view.tile.visible && (
             <li data-stat="tile-host">
@@ -157,18 +169,29 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
               <th>{label("Состояние")}</th>
               <th>{label("Клиентов")}</th>
               <th>{label("В списке клиента")}</th>
+              <th>{label("Входящее подключение в пуле")}</th>
             </tr></thead>
             <tbody>
               {view.hosts.map((h, i) => (
                 <tr key={h.uuid} data-host={h.uuid}>
                   <td><input type="checkbox" aria-label={label("В пуле: {name}").replace("{name}", () => h.name)} checked={picked.includes(h.uuid)} disabled={h.disabled} onChange={() => toggle(h.uuid)} /></td>
-                  <td>{i + 1}. {flag(h.country)} {h.name}<br /><small className="muted">{h.address}{h.nodes.length ? ` · ${h.nodes.join(", ")}` : ""}</small></td>
+                  <td>
+                    {i + 1}. {flag(h.country)} {h.name}<br />
+                    <small className="muted">{h.address}</small>
+                    {h.node_tiles?.length ? h.node_tiles.map((node, index) => (
+                      <div key={index} data-node-tile><small>{node.name || "—"} · {label("Открытая плитка")} — {answer(node.visible)}</small></div>
+                    )) : <div><small>{h.nodes.join(", ")} {label("Открытая плитка")} — {label("нет данных")}</small></div>}
+                  </td>
                   <td>{h.disabled ? <StatusBadge tone="idle">{label("выключен")}</StatusBadge> : h.online === null ? <StatusBadge tone="idle">{label("нет данных")}</StatusBadge> : <StatusBadge tone={h.online ? "ok" : "danger"}>{label(h.online ? "на связи" : "не на связи")}</StatusBadge>}</td>
                   <td>{h.users_online ?? "—"}</td>
-                  <td>{label(h.hidden ? "скрыт" : "виден")}{h.in_pool && ` · ${label("раздаётся")}`}</td>
+                  <td>
+                    {label(h.disabled ? "выключен" : h.hidden ? "скрыт" : "виден")}
+                    <div data-distributed>{label("Через пул")} — {answer(h.distributed)}</div>
+                  </td>
+                  <td data-inbound>{answer(h.inbound_in_pool)}</td>
                 </tr>
               ))}
-              {view.hosts.length === 0 && <tr><td colSpan={5} className="muted">{label("В панели нет хостов. Сначала добавьте узел и хост.")}</td></tr>}
+              {view.hosts.length === 0 && <tr><td colSpan={6} className="muted">{label("В панели нет хостов. Сначала добавьте узел и хост.")}</td></tr>}
             </tbody>
           </table>
         </div>
