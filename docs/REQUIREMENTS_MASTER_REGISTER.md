@@ -3556,8 +3556,8 @@
 ### REQ-AUTO-0021 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Protocol Switch And Node Pool Screenshot Acceptance → Auto Selection Pool Ui → Metrics (строка 1414). Продукт: Все три.
-- Доказательство: `services/backend/app/rw_autoselect.py`; `tests/test_rw_autoselect.py`; `apps/lucy-admin/web/src/autoselect.tsx`; `apps/lucy-admin/web/e2e/autoselect.spec.ts`; `docs/AUTO_SELECTION.md`.
-- Примечание: Lucy Admin раздельно показывает сохранённый выбор, видимость хостов, открытые плитки нод, участие входящего подключения в пуле и число хостов из доступного шаблона Xray JSON. На модели панели проверены удаление плитки, скрытые хосты, изменение списка UUID и недоступный шаблон. Осталось сверить показания с реальной панелью и подпиской клиента.
+- Доказательство: `services/backend/app/rw_autoselect.py`; `tests/test_rw_autoselect.py`; `apps/lucy-admin/web/src/autoselect.tsx`; `apps/lucy-admin/web/e2e/autoselect.spec.ts`; `tests/live/test_remnawave_live.py::test_autoselect_rebinds_existing_tile_on_real_panel`; `docs/AUTO_SELECTION.md`.
+- Примечание: Lucy Admin показывает сохранённый выбор, видимость хостов, открытые плитки узлов, участие входящего подключения и состав пула Xray JSON. На модели панели проверены удаление плитки, скрытые хосты, изменение списка UUID и недоступный шаблон. Контракт для отдельного пользователя в CI сверяет состав, общую видимость и участие входящего подключения с публичной подпиской Xray JSON. Для приёмки нужны результат контракта на точной ревизии и сверка открытых плиток узлов с реальной панелью.
 
 > Видны в подписке X/Y; раздаются клиентам X/Y; у ноды есть открытая плитка; inbound входит в пул. Значения брать из реального состояния.
 

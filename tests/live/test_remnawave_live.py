@@ -339,11 +339,14 @@ async def test_renewal_block_and_reactivation_on_the_real_panel(panel):
 
 @pytest.mark.asyncio
 async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch):
-    """Use only the disposable panel's test hosts, with separate shop state and template."""
+    """Compare Lucy Admin's pool metrics with a disposable user's actual Xray JSON subscription."""
     from types import SimpleNamespace
     from uuid import uuid4
 
+    import httpx
+
     from app import rw_autoselect as auto
+    from app.panel_admin import SquadEdit, create_squad, delete_squad
 
     stamp = uuid4().hex[:12]
     monkeypatch.setattr(auto, "TEMPLATE_NAME", f"ci-pool-{stamp}")
@@ -360,6 +363,8 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
     profile = (await panel._request("GET", "/api/config-profiles"))["configProfiles"][0]
     inbound = {"configProfileUuid": profile["uuid"], "configProfileInboundUuid": profile["inbounds"][0]["uuid"]}
     created = []
+    endpoints = {}
+    squad = user = None
     try:
         for index in (1, 2):
             body = {"remark": f"ci-{stamp}-{index}", "address": f"host{index}.example.test",
@@ -368,8 +373,46 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
                 body.update(sni="old.example.test", path="/previous")
             host = await panel._request("POST", "/api/hosts", json=body)
             created.append(host["uuid"])
+            endpoints[host["uuid"]] = (body["address"], body["port"])
+        squad = await create_squad(panel, SquadEdit(name=f"ci-pool-{stamp}", inbounds=[inbound["configProfileInboundUuid"]]))
+        expires = (datetime.utcnow() + timedelta(days=5)).replace(microsecond=0)
+        user = await panel.create_user(f"ci_pool_{stamp}", expires, active_internal_squads=[squad["uuid"]])
         db = _Db()
+        admin = SimpleNamespace(email="ci@corgi.test")
         name = f"pool-{stamp}"
+        visible_before = (await auto.get_pool(db, admin))["stats"]["in_subscription"]
+
+        async def assert_distribution(distributed, visible):
+            view = await auto.get_pool(db, admin)
+            rows = {row["uuid"]: row for row in view["hosts"] if row["uuid"] in created}
+            assert rows.keys() == set(created)
+            assert {uuid for uuid, row in rows.items() if row["distributed"] is True} == distributed
+            assert {uuid for uuid, row in rows.items() if row["hidden"] is False} == visible
+            assert {uuid for uuid, row in rows.items() if row["in_pool"]} == set(saved["hosts"])
+            assert all(row["inbound_in_pool"] is bool(distributed) for row in rows.values())
+            assert view["stats"]["distributed"] == len(distributed)
+            assert view["stats"]["in_subscription"] == visible_before - len(created) + len(visible)
+
+            # Use the public format URL and no admin token. Limit comparisons to this test's hosts.
+            headers = {"X-Forwarded-Proto": "https", "X-Forwarded-For": "127.0.0.1", "User-Agent": "v2rayNG/1.9.30"}
+            async with httpx.AsyncClient(base_url=URL, timeout=20, trust_env=False) as client:
+                response = await client.get(f"/api/sub/{user['shortUuid']}/json", headers=headers)
+            assert response.status_code == 200 and response.headers["content-type"].startswith("application/json")
+            configs = response.json()
+
+            def vless_endpoints(config):
+                return {(server["address"], server["port"]) for outbound in config["outbounds"] if outbound["protocol"] == "vless"
+                        for server in outbound["settings"]["vnext"]}
+
+            tiles = [config for config in configs if config.get("remarks") == name]
+            assert len(tiles) == int(bool(distributed))
+            if distributed:
+                assert vless_endpoints(tiles[0]) == {endpoints[uuid] for uuid in distributed}
+                balancer, = tiles[0]["routing"]["balancers"]
+                assert balancer["selector"] == ["proxy"] and balancer["strategy"]["type"] == "leastPing"
+            plain = {endpoint for config in configs if config.get("remarks") != name for endpoint in vless_endpoints(config)}
+            assert plain.intersection(endpoints.values()) == {endpoints[uuid] for uuid in visible}
+
         await auto.apply_pool(db, auto.PoolIn(name=name, hosts=created), "ci")
         tile_id = saved["tile_uuid"]
 
@@ -379,12 +422,14 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
 
         original = await read_tile()
         assert original["address"] == "host1.example.test" and original["sni"] == "old.example.test"
+        await assert_distribution(set(created), set(created))
         await auto.apply_pool(db, auto.PoolIn(name=name, hosts=[created[1]]), "ci")
         updated = await read_tile()
         assert saved["tile_uuid"] == tile_id and updated["address"] == "host2.example.test"
         assert updated["port"] == 8443 and updated["inbound"] == inbound
         assert updated["sni"] is None and updated["path"] is None
         assert updated["xrayJsonTemplateUuid"] == original["xrayJsonTemplateUuid"] == saved["template_uuid"]
+        await assert_distribution({created[1]}, set(created))
 
         # The owner hid one host before enabling the pool. Only the other host belongs to the shop.
         manual, managed = created
@@ -399,12 +444,16 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
         assert await visibility() == {manual: True, managed: True}
         await panel._request("PATCH", "/api/hosts", json={"uuid": managed, "isHidden": False})
         assert await visibility() == {manual: True, managed: False}
-        view = await auto.refresh_pool(db, SimpleNamespace(email="ci@corgi.test"))
+        view = await auto.refresh_pool(db, admin)
         assert await visibility() == {manual: True, managed: True}
         assert view["tile"]["visible"] and view["tile"]["formats_excluded"] == []
+        await assert_distribution(set(created), set())
         await auto.apply_pool(db, auto.PoolIn(name=name, hosts=created, hide_nodes=False), "ci")
         assert await visibility() == {manual: True, managed: False}
         assert (await read_tile())["uuid"] == tile_id
+        await auto.delete_pool(db, admin)
+        assert await visibility() == {manual: True, managed: False}
+        await assert_distribution(set(), {managed})
     finally:
         if saved.get("tile_uuid"):
             await panel._request("DELETE", f"/api/hosts/{saved['tile_uuid']}")
@@ -412,3 +461,7 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
             await panel._request("DELETE", f"/api/subscription-templates/{saved['template_uuid']}")
         for uuid in created:
             await panel._request("DELETE", f"/api/hosts/{uuid}")
+        if user:
+            await panel._request("DELETE", f"/api/users/{user['uuid']}")
+        if squad:
+            await delete_squad(panel, squad["uuid"])
