@@ -60,19 +60,112 @@ class RedactTest {
         assertFalse(Redact.local("8.8.8.8") || Redact.local("172.32.0.1") || Redact.local("300.1.1.1") || Redact.local("host"))
     }
 
+    @Test fun quotedCredentialsAreMaskedIncludingSpacesAndEscapedQuotes() {
+        assertEquals(
+            """{"password":"$m","Secret":"$m","token":"$m","id":"b831$m"}""",
+            Redact.line("""{"password":"two words \"quoted\"","Secret":"three private words","token":"synthetic$m","id":"$key"}""")
+        )
+        assertEquals("warning password=\"$m\"", Redact.line("warning password=\"unfinished secret with spaces"))
+    }
+
     @Test fun theArchiveIsMaskedLineByLine() {
         val dir = Files.createTempDirectory("logs").toFile()
-        File(dir, "xray.log").writeText("accepted tcp:example.org:443\nuuid $key\n")
+        try {
+            val file = File(dir, "xray.log")
+            file.writeText("accepted tcp:example.org:443\nuuid $key\n")
+            val log = exportedLog(file)
+            assertEquals("accepted tcp:$m:443\nuuid b831$m\n", log)
+            assertFalse(log.contains("example.org") || log.contains(key))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun theArchiveOmitsTheIncompleteRecordAtTheBeginningOfATail() {
+        val dir = Files.createTempDirectory("logs-tail").toFile()
+        try {
+            val file = File(dir, "xray.log")
+            val body = "diagnostic\n".repeat((LogZip.MAX_FILE.toInt() - 300) / 11)
+            file.writeText("password=" + "d".repeat(2000) + " synthetic-secret-tail\n" + body + "complete record\n")
+            assertEquals(body + "complete record\n", exportedLog(file))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun theArchiveKeepsACompleteRecordAtTheBeginningOfATail() {
+        val dir = Files.createTempDirectory("logs-aligned-tail").toFile()
+        try {
+            val file = File(dir, "xray.log")
+            val line = "diagnostic\n"
+            val exactSize = LogZip.MAX_FILE.toInt()
+            val body = line.repeat((exactSize - 1) / line.length)
+            val finalRecord = "x".repeat(exactSize - body.length - 1) + "\n"
+            file.writeText("password=synthetic-old-record\n" + body + finalRecord)
+            assertEquals(body + finalRecord, exportedLog(file))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun textExportSkipsClippedSecretsAndKeepsCompleteRecords() {
+        val dir = Files.createTempDirectory("logs-share").toFile()
+        try {
+            val file = File(dir, "app.log")
+            val files = listOf(file)
+            val header = "=== app.log ===\n"
+            val last = "warning token=synthetic\r\nошибка\n"
+            file.writeText("password=" + "я".repeat(100_000) + " synthetic-tail\r\n" + last)
+            assertEquals(header + "warning token=$m\nошибка", LogZip.shareText(files))
+            file.writeText("password=" + "x".repeat(100_001))
+            assertEquals(header, LogZip.shareText(files))
+            val aligned = "ok\n".repeat(33_332) + "end\n"
+            file.writeText("discard\n" + aligned)
+            assertEquals(header + aligned.trimEnd(), LogZip.shareText(files))
+            file.writeText(last)
+            assertEquals(header + "warning token=$m\nошибка", LogZip.shareText(files))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun textExportMasksEveryFileAndLimitsTheCombinedMessage() {
+        val dir = Files.createTempDirectory("logs-limit").toFile()
+        try {
+            val files = List(5) { index ->
+                File(dir, "app$index.log").apply {
+                    writeText("Authorization: Bearer synthetic$index\n" + "x".repeat(99_960))
+                }
+            }
+            val text = LogZip.shareText(files)
+            assertEquals(400_000, text.length)
+            assertTrue(text.startsWith("=== app0.log ===\nAuthorization: $m\n"))
+            assertTrue(text.contains("=== app3.log ===\nAuthorization: $m\n"))
+            assertFalse(text.contains("synthetic"))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun singleQuotedValuesAndAuthorizationHeadersAreMasked() {
+        assertEquals("password='$m' info", Redact.line("""password='two \'private words' info"""))
+        assertEquals("{'token':'$m'}", Redact.line("{'token':'two private words'}"))
+        assertEquals("password=$m", Redact.line("password=abc'def"))
+        assertEquals("pass='$m'", Redact.line("pass='unfinished secret"))
+        assertEquals("Authorization: $m", Redact.line("Authorization: Bearer synthetic.secret"))
+        assertEquals("proxy-authorization: $m", Redact.line("proxy-authorization: Basic dGVzdA=="))
+        assertEquals("auth=$m status=200", Redact.line("auth=Bearer synthetic status=200"))
+        assertEquals("access_token=$m&refresh_token=$m", Redact.line("access_token=value&refresh_token=other"))
+    }
+
+    private fun exportedLog(file: File): String {
         val out = ByteArrayOutputStream()
-        LogZip.write(dir.listFiles()!!.toList(), "about", out)
-        var log = ""
+        LogZip.write(listOf(file), "about", out)
         ZipInputStream(ByteArrayInputStream(out.toByteArray())).use { zip ->
             while (true) {
-                val e = zip.nextEntry ?: break
-                if (e.name == "logs/xray.log") log = zip.readBytes().decodeToString()
+                val entry = zip.nextEntry ?: error("Log entry is missing")
+                if (entry.name == "logs/xray.log") return zip.readBytes().decodeToString()
             }
         }
-        assertEquals("accepted tcp:$m:443\nuuid b831$m\n", log)
-        assertFalse(log.contains("example.org") || log.contains(key))
     }
 }

@@ -21,16 +21,39 @@ object LogZip {
             zip.closeEntry()
             files.filter { it.isFile && it.name.endsWith(".log") }.distinctBy { it.name }.forEach { file ->
                 zip.putNextEntry(ZipEntry("logs/" + file.name))
-                file.inputStream().use { input ->
-                    val skip = (file.length() - MAX_FILE).coerceAtLeast(0)
-                    if (skip > 0) input.skip(skip)
-                    // v1.10.1: keys, server links and addresses are masked line by line (Redact).
-                    input.bufferedReader().lineSequence().forEach { line ->
-                        zip.write((Redact.line(line) + "\n").toByteArray())
-                    }
+                forEachMaskedLine(file, MAX_FILE) { line ->
+                    zip.write((line + "\n").toByteArray())
                 }
                 zip.closeEntry()
             }
+        }
+    }
+
+    /** Bound reads before sharing, but only truncate the combined text after masking. */
+    fun shareText(files: List<File>): String = buildString {
+        for (file in files) {
+            if (length >= MAX_SHARED_CHARS) break
+            if (isNotEmpty()) append("\n\n")
+            append("=== " + file.name + " ===\n")
+            var first = true
+            forEachMaskedLine(file, 100_000L) { line ->
+                if (!first) append('\n')
+                append(line)
+                first = false
+            }
+        }
+    }.take(MAX_SHARED_CHARS)
+
+    private const val MAX_SHARED_CHARS = 400_000
+
+    private fun forEachMaskedLine(file: File, maxBytes: Long, consume: (String) -> Unit) {
+        file.inputStream().use { input ->
+            val skip = (input.channel.size() - maxBytes).coerceAtLeast(0)
+            if (skip > 0) input.channel.position(skip - 1)
+            val reader = input.bufferedReader()
+            // The clipped prefix may have contained the label that identifies a secret.
+            if (skip > 0 && reader.read() != '\n'.code) reader.readLine()
+            reader.lineSequence().forEach { consume(Redact.line(it)) }
         }
     }
 

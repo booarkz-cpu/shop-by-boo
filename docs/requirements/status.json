@@ -4889,20 +4889,22 @@
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/RedactTest.kt",
       "docs/ru/new/CLIENT_PRIVACY.md"
     ],
-    "note": "С 1.10.1 каждая строка журналов перед записью в .zip очищается: ссылки серверов, UUID, адреса IPv4/IPv6 в интернете, места назначения tcp:/udp:, адреса https://, значения password/id/key/token/uuid. Время, уровни и ошибки остаются, локальные адреса тоже. Проверено модульным тестом RedactTest на строках ядра и на архиве целиком. Архив с настоящего телефона не смотрели.",
+    "note": "Redact скрывает ссылки серверов, внешние адреса, UUID за исключением первых четырёх знаков, пароли, токены и данные авторизации Basic и Bearer. Кнопки копирования и экспорта используют общую очистку. RedactTest проверяет одинарные и двойные кавычки, обрезанные и полные записи на границе чтения для текста и ZIP, а также общий лимит текстовой выгрузки. Проверка на физическом телефоне остаётся открытой.",
     "platforms": "Android client"
   },
   "REQ-CLIENT-0027": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/SettingsScreens.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/MainActivity.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/Dialogs.kt",
       "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt",
+      "apps/vpn-client/android/app/src/main/AndroidManifest.xml",
+      "tests/test_requirement_batch_client_ops.py",
       ".github/workflows/android-client.yml",
       "docs/ru/new/CLIENT_PRIVACY.md"
     ],
-    "note": "Перед системным подтверждением открывается объяснение доступа к локальному VPN на RU, EN и UK. Отмена закрывает диалог, повторное создание экрана сохраняет объяснение. В режиме «Только прокси» этот доступ не запрашивается. В настройках объяснены уведомления, доступ к имени Wi-Fi и управление из других приложений. Добавлен тест на эмуляторе для трёх языков, отмены и повторного создания экрана. Статус PARTIAL до проверки теста в CI на точной ревизии.",
+    "note": "Перед системным подтверждением открывается объяснение доступа к локальному VPN на RU, EN и UK. Назначение, отмена и повторное создание экрана проверены в 49960715383 на cbc3d75702c9d1d62556ed4cd0c5c8a4144fe7df. В JUnit 30 из 30 тестов. Режим «Только прокси» отработал в том же прогоне без общесистемного туннеля. Памятка описывает все разрешения манифеста и локальное управление из других приложений. Проверка сверяет перечень с AndroidManifest.xml.",
     "platforms": "Android client"
   },
   "REQ-CLIENT-0028": {

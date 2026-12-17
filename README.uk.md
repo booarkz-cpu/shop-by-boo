@@ -6,6 +6,8 @@
 
 [Архів сервера](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.6.0/remnawave_vpn_shop_v29_6_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.6.0/remnawave_vpn_shop_v29_6_0_full_release.zip.sha256) · [Коміт b67b970](https://github.com/booarkz-cpu/shop-by-boo/commit/b67b97061c95622b581820c4cce21eca152118e1)
 
+Кандидат вихідного коду [v29.7.0](docs/ru/RELEASE_V29_7_0.md) пояснює дозвіл Android VPN, покращує відновлення після помилки й звіряє пакунки Android зі SBOM.
+
 **[Проміжний випуск v29.5.0](docs/ru/RELEASE_V29_5_0.md)** Після об’єднання облікових записів можна вибрати основну адресу й від’єднати окремий спосіб входу. Lucy Admin показує щомісячні витрати на зовнішні сервіси. Схема баз даних залишається без змін.
 
 Магазин VPN-підписок на базі Remnawave. Клієнти купують доступ у Telegram, на сайті чи в застосунку. Власник керує магазином через Lucy Admin.
@@ -156,7 +158,7 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.6.0 bash scripts/update-from-github
 | Продукт | Опублікований v29.6.0 | Вихідний код main |
 | --- | --- | --- |
 | Магазин і Lucy Admin · Android та iOS | 3.9.5 | 3.9.5 |
-| VPN-клієнт · Android | 1.10.5 | 1.10.5 |
+| VPN-клієнт · Android | 1.10.5 | 1.10.6 |
 | Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
 | VPN Shop · Alembic | `0096_account_push_preferences` | `0097_feedback_callback_receipts` |
 | Support Pro · Alembic | `0009` | `0009` |

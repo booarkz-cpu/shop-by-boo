@@ -5,10 +5,12 @@ The tests exercise code that already ships. They do not start a VDS, a phone, or
 import hashlib
 import inspect
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
@@ -73,6 +75,23 @@ def test_app_lock_does_not_stop_the_vpn_service():
         assert "ClientVpnService.stop" not in _between(activity, start, end)
     assert "Vpn" not in lock and "fun locked(" in lock
     assert "AppLock.locked(" in unit
+
+
+def test_standalone_client_documents_every_declared_android_permission():
+    manifest_path = ROOT / "apps/vpn-client/android/app/src/main/AndroidManifest.xml"
+    manifest = ElementTree.parse(manifest_path).getroot()
+    namespace = "{http://schemas.android.com/apk/res/android}"
+    declared = {permission.attrib[namespace + "name"] for permission in manifest.findall("uses-permission")}
+    service = next(
+        service for service in manifest.findall("./application/service")
+        if service.get(namespace + "name") == ".vpn.ClientVpnService"
+    )
+    declared.add(service.attrib[namespace + "permission"])
+
+    privacy = (ROOT / "docs/ru/new/CLIENT_PRIVACY.md").read_text(encoding="utf-8")
+    permissions = _between(privacy, "## Разрешения", "## Как проверено")
+    documented = set(re.findall(r"`(android\.permission\.[A-Z_]+)`", permissions))
+    assert declared == documented
 
 
 class _Rows:
