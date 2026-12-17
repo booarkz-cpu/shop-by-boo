@@ -183,15 +183,57 @@ def _users_online(serving: list[dict]) -> int | None:
     return total if serving else None
 
 
-def pool_view(config: dict, hosts: list[dict], nodes: list[dict], json_at_base: bool | None) -> dict:
+async def _distributed_hosts(config: dict, hosts: list[dict]) -> set[str] | None:
+    """Read the published Xray selector. An unreadable or custom template is not an empty pool."""
+    if not config.get("tile_uuid"):
+        return set()
+    tile = next((h for h in hosts if h.get("uuid") == config["tile_uuid"]), None)
+    if not tile or tile.get("isHidden") or tile.get("isDisabled") or "XRAY_JSON" in (tile.get("excludeFromSubscriptionTypes") or []):
+        return set()
+    template = tile.get("xrayJsonTemplateUuid")
+    if not isinstance(template, str) or not UUID.fullmatch(template) or template != config.get("template_uuid"):
+        return None
+    try:
+        detail = await _panel("GET", f"/api/subscription-templates/{template}")
+    except HTTPException:
+        return None
+    body = detail.get("templateJson") if isinstance(detail, dict) else None
+    options = body.get("remnawave") if isinstance(body, dict) else None
+    injections = options.get("injectHosts") if isinstance(options, dict) else None
+    if not isinstance(injections, list) or len(injections) != 1:
+        return None
+    rule = injections[0]
+    if not isinstance(rule, dict) or rule.get("selectFrom") != "ALL":
+        return None
+    selector = rule.get("selector")
+    if not isinstance(selector, dict) or selector.get("type") != "uuids":
+        return None
+    values = selector.get("values")
+    if not isinstance(values, list) or not all(isinstance(v, str) and UUID.fullmatch(v) for v in values):
+        return None
+    return set(values)
+
+
+def pool_view(config: dict, hosts: list[dict], nodes: list[dict], json_at_base: bool | None,
+              distributed: set[str] | None = None) -> dict:
     """What the admin page shows: every figure is counted from the panel's hosts and nodes."""
     tile = config.get("tile_uuid")
     pool = set(config.get("hosts") or [])
+    ordinary = [(h, _host_nodes(h, nodes)) for h in hosts if h.get("uuid") != tile]
+    open_nodes = {n["uuid"] for h, serving in ordinary if not h.get("isDisabled") and not h.get("isHidden")
+                  for n in serving if n.get("uuid")}
+    active = {h["uuid"] for h, _ in ordinary if distributed and not h.get("isDisabled") and h.get("uuid") in distributed}
+    inbounds = {(h.get("inbound") or {}).get("configProfileInboundUuid") or None
+                for h, _ in ordinary if h.get("uuid") in active}
     rows = []
-    for host in hosts:
-        if host.get("uuid") == tile:
-            continue
-        serving = _host_nodes(host, nodes)
+    for host, serving in ordinary:
+        inbound = (host.get("inbound") or {}).get("configProfileInboundUuid")
+        inbound_in_pool = None
+        if distributed is not None and inbound:
+            if inbound in inbounds:
+                inbound_in_pool = True
+            elif None not in inbounds:
+                inbound_in_pool = False
         online = _online(serving)
         rows.append({
             "uuid": host.get("uuid"), "name": host.get("remark") or "", "address": host.get("address") or "",
@@ -200,6 +242,10 @@ def pool_view(config: dict, hosts: list[dict], nodes: list[dict], json_at_base: 
             "online": online,
             "users_online": _users_online(serving),
             "nodes": [n.get("name") for n in serving],
+            "node_tiles": [{"name": n.get("name"), "visible": n["uuid"] in open_nodes if n.get("uuid") else None}
+                           for n in serving],
+            "inbound_in_pool": inbound_in_pool,
+            "distributed": host.get("uuid") in active if distributed is not None else None,
         })
     members = [r for r in rows if r["in_pool"]]
     enabled = [r for r in rows if not r["disabled"]]
@@ -213,6 +259,7 @@ def pool_view(config: dict, hosts: list[dict], nodes: list[dict], json_at_base: 
                  "formats_excluded": (tile_host or {}).get("excludeFromSubscriptionTypes") or []},
         "stats": {
             "hosts_total": len(enabled), "in_subscription": len([r for r in enabled if not r["hidden"]]),
+            "distributed": len(active) if distributed is not None else None,
             "pool_total": len(members), "pool_served": len([r for r in members if not r["disabled"]]),
             "pool_online": len([r for r in members if r["online"]]), "pool_offline": len([r for r in members if r["online"] is False]),
             "pool_unknown": len([r for r in members if r["online"] is None]),
@@ -249,7 +296,7 @@ async def meta(db: AsyncSession = Depends(get_db), admin=Depends(require_permiss
 async def get_pool(db: AsyncSession = Depends(get_db), admin=Depends(require_permission("read"))):
     config = await _config(db)
     hosts, nodes, json_at_base = await _panel_state()
-    return pool_view(config, hosts, nodes, json_at_base)
+    return pool_view(config, hosts, nodes, json_at_base, await _distributed_hosts(config, hosts))
 
 
 async def _set_hidden(uuid: str, hidden: bool) -> None:

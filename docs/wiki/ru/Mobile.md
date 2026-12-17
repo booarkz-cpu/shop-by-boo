@@ -1,16 +1,35 @@
 # Приложения Android и iOS
 
-**Скачать:** [клиент Android](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/corgi-lusi-android.apk) · [«Корги Люси: клиент»](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/corgi-lusi-client.apk) · [админка Android](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/corgi-lusi-android-admin.apk) — мобильный выпуск 3.9.5 / 1.10.6.
+Выберите приложение под свою задачу. Если у вас уже есть ссылка на подписку, используйте отдельный VPN-клиент.
+
+[Скачать приложения для Android и iOS](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.5-3950-client-v1.10.6-1106) · [Подпись и версии сборок](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/mobile-channel.json)
+
+Магазин и Lucy Admin 3.9.5 (3950), отдельный VPN-клиент 1.10.6 (1106). Рядом с каждым файлом есть контрольная сумма SHA-256.
+
+## Android
+
+| Что вы хотите сделать | Загрузка |
+| --- | --- |
+| **Магазин** · выбрать тариф, продлить подписку и подключиться | [Скачать APK](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/corgi-lusi-android.apk) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/corgi-lusi-android.apk.sha256) |
+| **Корги Люси: клиент** · подключиться по уже имеющейся ссылке на подписку | [Скачать APK](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/corgi-lusi-client.apk) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/corgi-lusi-client.apk.sha256) |
+| **Lucy Admin** · управлять собственным магазином | [Скачать APK](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/corgi-lusi-android-admin.apk) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/corgi-lusi-android-admin.apk.sha256) |
+
+Скачайте APK и соответствующий файл SHA-256 в одну папку. В Linux проверьте файл перед установкой. Для отдельного клиента выполните `sha256sum -c corgi-lusi-client.apk.sha256`.
+
+## iOS
+
+[Магазин и Lucy Admin для iOS](../../../README.md#ios). В этом выпуске IPA для iPhone и iPad идут **без подписи**. Для установки нужны подпись Apple и профиль подготовки. ZIP предназначен для симулятора Xcode на Mac. Отдельный VPN-клиент доступен только на Android.
+
+## Магазин и Lucy Admin
 
 | | Android | iOS |
 | --- | --- | --- |
-| Клиент | Kotlin, Jetpack Compose, встроенный VPN (Xray-core) | SwiftUI, Swift 6, Network Extension (Xray-core) |
-| Админ | Kotlin | SwiftUI |
+| Магазин | Kotlin, Jetpack Compose, встроенный VPN (Xray-core) | SwiftUI, Swift 6, Network Extension (Xray-core) |
+| Lucy Admin | Kotlin | SwiftUI |
 | Вход | пароль, passkey, Telegram, Яндекс, VK, Google, ссылка из бота | то же |
 | Сборка | только в CI | только в CI (macOS) |
 
 - Вид экранов, баннеры и кнопки приходят из админки: «Приложения: экраны и кнопки».
 - Резервные адреса API подписаны ключом магазина: приложение переходит на зеркало само, если основной адрес заблокирован.
-- Подписанные сборки — с ключами владельца (Android keystore, сертификаты Apple и разрешение Network Extension).
 
 Подробно: [API приложений](https://github.com/booarkz-cpu/shop-by-boo/blob/main/docs/ru/new/MOBILE_API.md), [Android](https://github.com/booarkz-cpu/shop-by-boo/blob/main/docs/ru/new/ANDROID_ARCHITECTURE.md), [iOS](https://github.com/booarkz-cpu/shop-by-boo/blob/main/docs/ru/new/IOS_ARCHITECTURE.md), [выбор движка VPN](https://github.com/booarkz-cpu/shop-by-boo/blob/main/docs/ru/new/VPN_ENGINE.md).

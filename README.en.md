@@ -28,7 +28,9 @@ Changes on `main` reach the distribution after acceptance and publication of a n
 
 ## Download the mobile apps
 
-**[Download the latest mobile apps](https://github.com/booarkz-cpu/shop-by-boo/releases?q=mobile-v)**. Each mobile release includes the APKs, iOS packages and their SHA-256 checksums. The tables below are that release: Shop and Lucy Admin 3.9.5 (3950), Client 1.10.6 (1106).
+**[Download the Android and iOS apps](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.5-3950-client-v1.10.6-1106)**
+
+Shop and Lucy Admin 3.9.5 (3950), standalone VPN client 1.10.6 (1106). Each file has a SHA-256 checksum.
 
 ### Android
 

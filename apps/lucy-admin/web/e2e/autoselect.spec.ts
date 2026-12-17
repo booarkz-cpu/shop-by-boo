@@ -10,16 +10,18 @@ function view(state: any) {
   const hosts = [host(DE, 'Германия №1', 'DE'), host(CZ, 'Чехия №1', 'CZ', {online: false, users_online: 0}), host(OFF, 'Выключенный', 'NL', {disabled: true, online: null, users_online: null})]
     .map((h) => ({...h, in_pool: state.hosts.includes(h.uuid), hidden: state.enabled && state.hide_nodes && state.hosts.includes(h.uuid)}));
   const pool = hosts.filter((h) => h.in_pool);
+  const published = hosts.map(h => ({...h, distributed: state.enabled && h.in_pool && !h.disabled,
+    inbound_in_pool: state.enabled && h.in_pool, node_tiles: h.nodes.map(name => ({name, visible: !h.hidden && !h.disabled}))}));
   return {enabled: state.enabled, name: state.name, algorithm: state.algorithm, hide_nodes: state.hide_nodes, applied_at: state.enabled ? '2026-11-10T20:00:00+00:00' : null,
     checked_at: '2026-11-10T20:00:05+00:00',
     algorithms: {leastPing: 'По задержке — узел с наименьшим временем ответа', leastLoad: 'По нагрузке — узел с самым стабильным ответом за последние замеры',
       roundRobin: 'По кругу — узлы по очереди', random: 'Случайно — любой доступный узел'},
     tile_host: state.enabled && state.hide_nodes ? DE : null,
     tile: {exists: state.enabled, name: state.enabled ? state.name : null, visible: state.enabled, formats_excluded: []},
-    stats: {hosts_total: 2, in_subscription: hosts.filter((h) => !h.disabled && !h.hidden).length, pool_total: pool.length, pool_served: pool.length,
+    stats: {hosts_total: 2, in_subscription: hosts.filter((h) => !h.disabled && !h.hidden).length, distributed: published.filter(h => h.distributed).length, pool_total: pool.length, pool_served: pool.length,
       pool_online: pool.filter((h) => h.online).length, pool_offline: pool.filter((h) => h.online === false).length, pool_unknown: 0,
       excluded: 2 - pool.length, missing: []},
-    json_at_base: false, hosts};
+    json_at_base: false, hosts:published};
 }
 
 test('auto-selection pool: choose nodes, switch on, hide, refresh, reset the template, remove', async ({page}) => {
@@ -72,6 +74,11 @@ test('auto-selection pool: choose nodes, switch on, hide, refresh, reset the tem
   await expect(root.getByText('плитка получает адрес первого узла на связи с панелью')).toBeVisible();  // the honest limit of other formats
   await root.getByRole('button', {name: 'Сохранить и обновить пул'}).click();
   await expect(root.locator('[data-stat="subscription"]')).toContainText('Видны в подписке: 0/2');
+  await expect(root.locator('[data-stat="distributed"]')).toContainText('2/2');
+  const germany = root.locator(`[data-host="${DE}"]`);
+  await expect(germany.locator('[data-node-tile]')).toContainText('Открытая плитка — нет');
+  await expect(germany.locator('[data-inbound]')).toHaveText('да');
+  await expect(germany.locator('[data-distributed]')).toHaveText('Через пул — да');
   expect(sent[1].hide_nodes).toBe(true);
   await expect(root.locator('[data-stat="tile-host"]')).toContainText('Германия №1');
 
@@ -87,6 +94,11 @@ test('auto-selection pool: choose nodes, switch on, hide, refresh, reset the tem
   await expect(root.getByText('Плитки нет')).toBeVisible();
   await expect(root.getByRole('button', {name: 'Убрать плитку', exact: true})).toHaveCount(0);
   await expect(root.locator('[data-stat="tile-host"]')).toHaveCount(0);
+  await expect(germany.getByRole('checkbox')).toBeChecked();
+  await expect(germany.locator('[data-node-tile]')).toContainText('Открытая плитка — да');
+  await expect(germany.locator('[data-inbound]')).toHaveText('нет');
+  await expect(germany.locator('[data-distributed]')).toHaveText('Через пул — нет');
+  await expect(root.locator('[data-stat="distributed"]')).toContainText('0/2');
 });
 
 test('auto-selection waits for server confirmation and keeps the last confirmed state after a failed save', async ({page}) => {
@@ -155,7 +167,9 @@ test('auto-selection node table localizes controls and distinguishes zero from u
   await page.setViewportSize({width:390,height:844});
   await page.addInitScript(() => localStorage.setItem('rw_lang', 'en'));
   const base = view({enabled: false, name: 'Auto', algorithm: 'leastPing', hide_nodes: false, hosts: []});
-  const fixture = {...base, hosts: base.hosts.map(row => row.uuid === DE ? {...row, users_online: null} : row)};
+  const fixture = {...base, stats: {...base.stats, distributed: null},
+    hosts: base.hosts.map(row => ({...row, distributed: null, inbound_in_pool: null,
+      users_online: row.uuid === DE ? null : row.users_online}))};
   await page.route('**/api/admin/rw/autoselect', route => route.fulfill({json:fixture}));
   await page.goto('/');
   await page.locator('input[type="email"]').fill('browser@example.test');
@@ -178,6 +192,11 @@ test('auto-selection node table localizes controls and distinguishes zero from u
   await expect(czechia.getByRole('cell').nth(3)).toHaveText('0');
   await expect(germany.getByRole('cell').nth(2)).toHaveText('Connected');
   await expect(czechia.getByRole('cell').nth(2)).toHaveText('Disconnected');
+  await expect(germany.locator('[data-node-tile]')).toHaveText('de-1 · Visible tile — yes');
+  await expect(pool.locator('[data-stat="distributed"]')).toContainText('Distributed via Xray JSON No data');
+  await expect(germany.locator('[data-distributed]')).toHaveText('Via pool — No data');
+  await expect(germany.locator('[data-inbound]')).toHaveText('No data');
+  await expect(pool.locator(`[data-host="${OFF}"]`).getByRole('cell').nth(4)).toContainText('disabled');
   const pick = germany.getByRole('checkbox', {name:'In pool: Германия №1', exact:true});
   await pick.focus();
   await pick.press('Space');
@@ -193,6 +212,7 @@ test('auto-selection node table localizes controls and distinguishes zero from u
   await expect(russianSettings.getByRole('checkbox', {name:'Скрыть узлы пула из списка приложения', exact:true})).toBeChecked();
   await expect(pool.getByRole('columnheader', {name:'Клиентов', exact:true})).toBeVisible();
   await expect(germany.getByRole('checkbox', {name:'В пуле: Германия №1', exact:true})).toBeChecked();
+  await expect(germany.locator('[data-distributed]')).toHaveText('Через пул — нет данных');
   await expect(germany.getByRole('cell').nth(3)).toHaveText('—');
 });
 

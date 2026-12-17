@@ -3556,8 +3556,8 @@
 ### REQ-AUTO-0021 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Protocol Switch And Node Pool Screenshot Acceptance → Auto Selection Pool Ui → Metrics (строка 1414). Продукт: Все три.
-- Доказательство: `services/backend/app/rw_autoselect.py`; `tests/test_rw_autoselect.py`; `apps/lucy-admin/web/src/autoselect.tsx`.
-- Примечание: Показано «Видны в подписке X/Y» и «В пуле X/Y» из данных панели. Признаков «у ноды есть открытая плитка» и «inbound входит в пул» на странице нет.
+- Доказательство: `services/backend/app/rw_autoselect.py`; `tests/test_rw_autoselect.py`; `apps/lucy-admin/web/src/autoselect.tsx`; `apps/lucy-admin/web/e2e/autoselect.spec.ts`; `docs/AUTO_SELECTION.md`.
+- Примечание: Lucy Admin раздельно показывает сохранённый выбор, видимость хостов, открытые плитки нод, участие входящего подключения в пуле и число хостов из доступного шаблона Xray JSON. На модели панели проверены удаление плитки, скрытые хосты, изменение списка UUID и недоступный шаблон. Осталось сверить показания с реальной панелью и подпиской клиента.
 
 > Видны в подписке X/Y; раздаются клиентам X/Y; у ноды есть открытая плитка; inbound входит в пул. Значения брать из реального состояния.
 
@@ -4315,8 +4315,8 @@
 
 - Источник: Часть I → Documentation → Rule (строка 782). Продукт: Все три.
 - Платформы: all products.
-- Доказательство: `docs/OBSERVABILITY.md`; `docs/ru/OPERATIONS_MONITORING.md`; `docs/ru/new/REMNAWAVE_MONITORING.md`; `scripts/check-doc-links.py`.
-- Примечание: Исправлены найденные устаревшие инструкции мониторинга: «актуальный v28.54» заменён ссылкой на текущий README; версия promtool описана по CI без выдуманного результата; старый порог копии36ч согласован с RPO1ч +20мин допуска/for5мин. Относительные ссылки проверены. Полная семантическая сверка всех живых документов, дублей и инструкций остальных подсистем ещё не выполнена; прохождение link-check её не заменяет.
+- Доказательство: `docs/OBSERVABILITY.md`; `docs/ru/OPERATIONS_MONITORING.md`; `docs/ru/new/REMNAWAVE_MONITORING.md`; `scripts/check-doc-links.py`; `scripts/check-current-docs.py`; `scripts/audit/check-mobile-release-links.py`.
+- Примечание: В инструкциях по мониторингу обновлены ссылка на выпуск, версия promtool и порог оповещения о давности резервной копии. На 17.12.2026 в трёх языковых версиях README и Wiki сверены команды установки, версия дистрибутива, загрузки мобильных приложений и их контрольные суммы. Требуется содержательная проверка остальных руководств и устранение дублирующих инструкций.
 
 > Не оставлять устаревшие инструкции и ненужные дубли.
 
@@ -4914,9 +4914,9 @@
 ### REQ-QA-0031 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Product And Service Reliability → Task (строка 1485). Продукт: Все три.
-- Платформы: documentation, Android, CI/CD.
+- Платформы: documentation, Android, iOS, CI/CD.
 - Доказательство: `README.md`; `README.en.md`; `README.uk.md`; `docs/wiki/en/Mobile.md`; `docs/wiki/ru/Mobile.md`; `docs/wiki/uk/Mobile.md`; `scripts/audit/check-mobile-release-links.py`; `tests/test_download_links.py`; `.github/workflows/autonomous-audit.yml`.
-- Примечание: 27.11.2026. README.md, README.en.md, README.uk.md и три Wiki-страницы Mobile содержат постоянные ссылки releases/latest/download только на три APK, которые действительно публикует mobile-release.yml. Живая проверка GitHub API и HTTP-редиректов сверяет эти имена с последним опубликованным непререлизным выпуском, ненулевым размером и sha256 digest каждого asset. На момент приёмки v28.161.0 подтверждены corgi-lusi-android.apk (160292276 B, 84ffb596…), corgi-lusi-android-admin.apk (9760473 B, 8bdec403…) и corgi-lusi-client.apk (159049531 B, c812d056…). Проверка выполняется в Autonomous audit на каждом PR и push main.
+- Примечание: 17.12.2026. Ссылки в трёх README и трёх статьях Wiki ведут к опубликованному мобильному тегу mobile-v3.9.5-3950-client-v1.10.6-1106. Проверены три APK, две неподписанные IPA и два ZIP для симулятора, ссылки на SHA-256, три манифеста обновления и сведения о подписи в mobile-channel.json. Проверка загрузок запускается в Autonomous audit. В предыдущей проверке от 27.11.2026 ссылки releases/latest/download относились к v28.161.0.
 
 > Проверить, что все ссылки на мобильные приложения в README ведут на реальные релизы/артефакты, а не на несуществующие файлы.
 

@@ -1,4 +1,6 @@
-"""v28.77.0: permanent download links (releases/latest/download/<name>) point to names the release build produces."""
+"""Validate published mobile artifacts, signing information and localized download instructions."""
+import hashlib
+import json
 import os
 import re
 import runpy
@@ -47,7 +49,7 @@ def test_every_download_link_points_to_a_produced_file():
         assert android <= set(tagged.findall(doc.read_text())), doc.name
         assert not LINK.findall(doc.read_text())
     for doc in sorted((ROOT / "docs/wiki").glob("*/Mobile.md")):
-        assert set(tagged.findall(doc.read_text())) == produced, doc.relative_to(ROOT)
+        assert set(tagged.findall(doc.read_text())) == android | {"mobile-channel.json"}, doc.relative_to(ROOT)
 
 
 @pytest.mark.parametrize("locale", ("en", "uk"))
@@ -60,12 +62,50 @@ def test_operator_guide_links_to_published_mobile_catalog(locale, guide):
 
 
 @pytest.mark.parametrize("locale", ("ru", "en", "uk"))
-def test_mobile_wiki_labels_match_the_linked_release(locale):
-    current = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))["published_versions"]()
+def test_mobile_wiki_matches_the_linked_release(locale):
+    checker = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))
+    current = checker["published_versions"]()
     page = ROOT / "docs/wiki" / locale / "Mobile.md"
-    links = [line for line in page.read_text(encoding="utf-8").splitlines() if current["prefix"] in line]
-    assert len(links) == 1
-    assert links[0].endswith(f" {current['family_name']} / {current['client_name']}.")
+    text = page.read_text(encoding="utf-8")
+    checker["wiki_downloads"](text, locale, _produced())
+    first, second, *_ = [line for line in text.splitlines() if line.startswith("| **")]
+    mixed = first.split(" | ", 1)[0] + " | " + second.split(" | ", 1)[1]
+    for wrong in (
+        text.replace(first, mixed),
+        text.replace(".apk.sha256)", ".apk.bad)"),
+        text.replace("mobile-channel.json", "old.json"),
+        text.replace("#ios)", "#android)"),
+        text.replace("/tag/" + current["tag"], "/tag/mobile-v0"),
+        text.replace(f"({current['client_code']})", "(0)"),
+    ):
+        with pytest.raises(ValueError, match="Mobile.md"):
+            checker["wiki_downloads"](wrong, locale, _produced())
+
+
+def test_channel_digest_version_and_apple_signing_agree_with_public_files():
+    checker = runpy.run_path(str(ROOT / "scripts/audit/check-mobile-release-links.py"))
+    current = checker["published_versions"]()
+    channel = {"schema": 1, "tag": current["tag"], "ios": "blocked_missing_apple_identity"}
+    for key in ("family", "client"):
+        channel[key] = {"versionName": current[key + "_name"], "versionCode": current[key + "_code"]}
+
+    def verify(data, packages=(), digest=None):
+        body = json.dumps(data).encode()
+        asset = {"digest": digest or "sha256:" + hashlib.sha256(body).hexdigest()}
+        checker["check_channel"](body, asset, current, dict.fromkeys(packages))
+
+    version = current["family_name"].replace(".", "_")
+    signed = [f"corgi_lusi_ios_{role}_{version}_signed.ipa" for role in ("user", "admin")]
+    verify(channel)
+    verify(dict(channel, ios="signed"), signed)
+    with pytest.raises(ValueError, match="digest"):
+        verify(channel, digest="sha256:" + "0" * 64)
+    with pytest.raises(ValueError, match="client version"):
+        verify(dict(channel, client=channel["client"] | {"versionCode": 0}))
+    with pytest.raises(ValueError, match="signing status"):
+        verify(channel, signed)
+    with pytest.raises(ValueError, match="signing status"):
+        verify(dict(channel, ios="signed"), signed[:1])
 
 
 def test_readmes_offer_matching_device_simulator_and_checksum_links_in_the_first_section():

@@ -24,3 +24,7 @@ Step by step: [owner setup guide](https://github.com/booarkz-cpu/shop-by-boo/blo
 ## Check a node
 
 Find the node by name in the servers section of Lucy Admin. Check its status, minutes offline and restart count. If it is disabled, ask the operator whether maintenance was planned. If it went offline, record the time and check the audit log for events around it. [Node monitoring guide (Russian)](../../NODE_MONITORING_RUNBOOK_RU.md).
+
+## Check the automatic selection pool
+
+In Lucy Admin, open the auto-selection pool under Servers. In v29.7.0, removing the tile preserves the selected hosts. Check whether the tile is available before interpreting the checkboxes. In the build from `main`, the [Xray JSON count](../../AUTO_SELECTION.md) reflects the published template. “No data” means the panel could not confirm its contents.

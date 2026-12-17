@@ -175,7 +175,9 @@ async def test_separate_tile_next_to_the_nodes(env):
     assert view["tile"] == {"exists": True, "name": "⚡ Автовыбор", "visible": True, "formats_excluded": auto.NON_JSON_TYPES}
     de = next(h for h in view["hosts"] if h["uuid"] == DE)
     assert de == {"uuid": DE, "name": "Германия №1", "address": "de1.example.com", "country": "DE", "in_pool": True, "hidden": False,
-                  "disabled": False, "online": True, "users_online": 7, "nodes": ["de-1"]}
+                  "disabled": False, "online": True, "users_online": 7, "nodes": ["de-1"],
+                  "node_tiles": [{"name": "de-1", "visible": True}], "inbound_in_pool": True, "distributed": True}
+    assert stats["distributed"] == 3
     assert view["json_at_base"] is False and [r.action for r in db.rows] == ["rw.autoselect.applied"]
 
 
@@ -274,8 +276,64 @@ async def test_removing_the_tile_restores_the_list_and_leaves_nothing_behind(env
     assert view["tile_host"] is None and not stored["tile_host"]
     assert stored["tile_uuid"] == "" and stored["template_uuid"] == "" and stored["hidden_by_us"] == []
     assert stored["hosts"] == [DE, CZ, NL]  # the choice is kept for the next «включить»
+    assert view["stats"]["distributed"] == 0
+    assert all(not row["distributed"] and not row["inbound_in_pool"] for row in view["hosts"])
     await auto.delete_pool(db, ADMIN)  # a second click is harmless
     assert [r.action for r in db.rows] == ["rw.autoselect.applied", "rw.autoselect.removed", "rw.autoselect.removed"]
+
+
+@pytest.mark.asyncio
+async def test_distribution_tracks_the_panels_current_selector_and_individual_tiles(env):
+    panel, stored, db = env
+    await auto.put_pool(pool(hosts=[DE, CZ], hide_nodes=True), db, ADMIN)
+    panel.hosts[DE]["nodes"] = [uid(11), uid(13)]
+    panel.hosts[CZ]["inbound"]["configProfileInboundUuid"] = uid(51)
+    panel.pool_template()["remnawave"]["injectHosts"][0]["selector"]["values"] = [DE, OFF, uid(99)]
+    panel.calls.clear()
+    view = await auto.get_pool(db, ADMIN)
+    rows = {r["uuid"]: r for r in view["hosts"]}
+    assert all(method == "GET" for method, _, _ in panel.calls)
+    assert stored["hosts"] == [DE, CZ] and rows[CZ]["in_pool"]
+    assert view["stats"]["distributed"] == 1
+    assert rows[DE]["hidden"] and rows[DE]["distributed"]
+    assert rows[DE]["node_tiles"] == [{"name": "de-1", "visible": False}, {"name": "nl-2", "visible": True}]
+    assert not rows[OFF]["distributed"] and not rows[CZ]["distributed"]
+    assert rows[NL]["inbound_in_pool"] and not rows[NL]["distributed"]  # shared inbound
+    assert rows[CZ]["inbound_in_pool"] is False
+    panel.hosts[NL]["isDisabled"] = True
+    view = await auto.get_pool(db, ADMIN)
+    assert all(not n["visible"] for n in view["hosts"][0]["node_tiles"])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("reason", ["missing", "hidden", "disabled", "excluded", "unreadable", "custom", "unlinked"])
+async def test_unavailable_pool_is_distinct_from_unknown_distribution(env, reason):
+    panel, stored, db = env
+    await auto.put_pool(pool(hosts=[DE]), db, ADMIN)
+    if reason == "missing":
+        del panel.hosts[stored["tile_uuid"]]
+    elif reason == "hidden":
+        panel.tile()["isHidden"] = True
+    elif reason == "disabled":
+        panel.tile()["isDisabled"] = True
+    elif reason == "excluded":
+        panel.tile()["excludeFromSubscriptionTypes"] = ["XRAY_JSON"]
+    elif reason == "unreadable":
+        panel.fail_on = lambda m, p, body: p.endswith(stored["template_uuid"])
+    elif reason == "unlinked":
+        panel.tile()["xrayJsonTemplateUuid"] = None
+    else:
+        panel.pool_template()["remnawave"]["injectHosts"] = [{"selector": {"type": "wildcard"}}]
+    panel.calls.clear()
+    view = await auto.get_pool(db, ADMIN)
+    assert all(m == "GET" for m, _, _ in panel.calls)
+    assert view["stats"]["pool_total"] == 1
+    if reason in {"unreadable", "custom", "unlinked"}:
+        assert view["stats"]["distributed"] is None
+        assert all(r["distributed"] is None and r["inbound_in_pool"] is None for r in view["hosts"])
+    else:
+        assert view["stats"]["distributed"] == 0
+        assert all(r["distributed"] is False for r in view["hosts"])
 
 
 def test_a_host_without_a_known_node_is_shown_as_unknown_not_as_online():
