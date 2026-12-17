@@ -389,3 +389,37 @@ echo contents > "$dir/system.img"
     assert (tmp_path / "calls").read_text().splitlines() == [image] * expected_calls
     delays = tmp_path / "delays"
     assert (delays.read_text().splitlines() if delays.exists() else []) == ["2", "4"][:expected_calls - 1]
+
+
+@pytest.mark.parametrize("reports, missing", [
+    ({"vpn-shop": "<testsuite/>", "lucy-admin": "<testsuite/>"}, None),
+    ({"vpn-shop": "<testsuite/>"}, "lucy-admin"),
+    ({"vpn-shop": "", "lucy-admin": "<testsuite/>"}, "vpn-shop"),
+])
+def test_android_ui_reports_are_required_after_success_and_retained_after_failure(tmp_path, reports, missing):
+    import subprocess
+
+    ci = next(path for path in WORKFLOWS if path.name == "ci.yml")
+    steps = yaml.safe_load(ci.read_text(encoding="utf-8"))["jobs"]["android-ui"]["steps"]
+    emulator, require, upload = steps[-3:]
+    assert emulator["name"] == "Run UI tests on an emulator"
+    assert require["name"] == "Check both Android UI reports"
+    assert "if" not in require
+    assert upload["if"] == "${{ !cancelled() }}"
+    assert upload["with"]["name"] == "android-ui-results-${{ github.run_id }}-${{ github.run_attempt }}"
+    assert set(upload["with"]["path"].splitlines()) == {
+        f"apps/{app}/android/app/build/outputs/androidTest-results/connected/**/TEST-*.xml"
+        for app in ("vpn-shop", "lucy-admin")
+    }
+
+    for app, content in reports.items():
+        path = tmp_path / f"apps/{app}/android/app/build/outputs/androidTest-results/connected/debug/TEST-demo.xml"
+        path.parent.mkdir(parents=True)
+        path.write_text(content, encoding="utf-8")
+    result = subprocess.run(["bash", "-eo", "pipefail", "-c", require["run"]],
+                            cwd=tmp_path, text=True, capture_output=True, timeout=5)
+    if missing:
+        assert result.returncode == 1
+        assert f"No nonempty test report for {missing}" in result.stdout
+    else:
+        assert result.returncode == 0, result.stderr

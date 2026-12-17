@@ -596,8 +596,8 @@
 ### REQ-GOV-0066 — `PARTIAL`
 
 - Источник: Часть I → Completeness Supplement → Autonomous Execution Strict → Rule (строка 1164). Продукт: Все три.
-- Доказательство: `scripts/audit/run_full_audit.py`.
-- Примечание: Аудит пишет отчёт и чеклист. JUnit, coverage и снимки экранов этим запуском не собираются: run_full_audit прямо оставляет test_counts пустым.
+- Доказательство: `scripts/audit/run_full_audit.py`; `.github/workflows/ci.yml`; `tests/test_workflows_parse.py`.
+- Примечание: Аудит формирует отчёт и чеклист. CI сохраняет XML тестов Android UI для VPN Shop и Lucy Admin после успеха и после сбоя, если отчёты успели сформироваться. При успешном завершении тестов CI проверяет наличие непустых отчётов обоих приложений. Единый аудит пока не собирает покрытие и снимки экранов и оставляет test_counts пустым.
 
 > Автоматически собирать evidence: логи, результаты команд, junit, screenshots, coverage, build artifacts, API traces с удалёнными секретами, версии и timestamps.
 
