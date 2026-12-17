@@ -1,10 +1,10 @@
 # Полная карта файлов проекта
 
-Дистрибутив `v29.6.0`; runtime/API `21.5.1`.
+Дистрибутив `v29.7.0`; runtime/API `21.5.1`.
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2943**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2944**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1392,6 +1392,7 @@
 | [docs/ru/RELEASE_V29_4_0.md](../docs/ru/RELEASE_V29_4_0.md) | Документация |
 | [docs/ru/RELEASE_V29_5_0.md](../docs/ru/RELEASE_V29_5_0.md) | Документация |
 | [docs/ru/RELEASE_V29_6_0.md](../docs/ru/RELEASE_V29_6_0.md) | Документация |
+| [docs/ru/RELEASE_V29_7_0.md](../docs/ru/RELEASE_V29_7_0.md) | Документация |
 | [docs/ru/RUNTIME_SETTINGS_CURRENT.md](../docs/ru/RUNTIME_SETTINGS_CURRENT.md) | Документация |
 | [docs/ru/SECURITY_AUDIT_20_0_14.md](../docs/ru/SECURITY_AUDIT_20_0_14.md) | Документация |
 | [docs/ru/SECURITY_UPGRADE_20_0_14.md](../docs/ru/SECURITY_UPGRADE_20_0_14.md) | Документация |

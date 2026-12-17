@@ -14,9 +14,12 @@ from audit.check_release_readiness import PUBLISHED_TAG
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "21.5.1"
 TAG = f"v{VERSION}"
-DISTRIBUTION_TAG = "v29.6.0"
+DISTRIBUTION_TAG = "v29.7.0"
 SHOP_HEAD = "0096_account_push_preferences"
+SOURCE_SHOP_HEAD = "0097_feedback_callback_receipts"
 SUPPORT_HEAD = "0009"
+RELEASE_STEM = DISTRIBUTION_TAG.replace(".", "_")
+RELEASE_NOTES = f"docs/ru/RELEASE_{RELEASE_STEM.upper()}.md"
 RELEASE_LABELS = {"ru": "Промежуточный выпуск", "en": "Interim distribution", "uk": "Проміжний випуск"}
 TABLE_LABELS = {"ru": "Опубликованный", "en": "Published", "uk": "Опублікований"}
 REPO = "https://github.com/booarkz-cpu/shop-by-boo"
@@ -94,7 +97,7 @@ def main(argv: list[str] | None = None) -> None:
     require("scripts/build-release.sh", f'VERSION="{VERSION}"')
     for locale, root in (("ru", "README.md"), ("en", "README.en.md"), ("uk", "README.uk.md")):
         for readme in (root, f"docs/{locale}/README.md"):
-            require(readme, DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD, "MATRIX_COMPLETION_21_5_1.md")
+            require(readme, DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SOURCE_SHOP_HEAD, SUPPORT_HEAD, "MATRIX_COMPLETION_21_5_1.md")
             check_published_readme(readme, read(readme), locale, args.published_commit)
         installation = f"docs/wiki/{locale}/Installation.md"
         check_wiki_release_commands(installation, read(installation),
@@ -117,20 +120,20 @@ def main(argv: list[str] | None = None) -> None:
         if DISTRIBUTION_TAG not in heading.split():
             raise SystemExit(f"{path}: regenerate the document for {DISTRIBUTION_TAG}")
     require("docs/INSTALL_STEPS.md", DISTRIBUTION_TAG, VERSION)
-    require("docs/RELEASE_DOCUMENTATION_INDEX_RU.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, "RUNTIME_SETTINGS_CURRENT.md")
+    require("docs/RELEASE_DOCUMENTATION_INDEX_RU.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SOURCE_SHOP_HEAD, "RUNTIME_SETTINGS_CURRENT.md")
     require("install.sh", f'BRANCH="${{BRANCH:-{PUBLISHED_TAG}}}"')
     require("docs/ru/DEPLOYMENT_CURRENT.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD)
     require("docs/ru/PRODUCTION_CURRENT.md", TAG, SHOP_HEAD, SUPPORT_HEAD)
     require("docs/ru/WORKSPACE_COVERAGE.md", TAG, SHOP_HEAD, SUPPORT_HEAD)
-    require("docs/ru/ACCOUNT_MERGE_CURRENT.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD)
-    require("docs/ru/RUNTIME_SETTINGS_CURRENT.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD)
-    require("docs/ru/RELEASE_V29_6_0.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SUPPORT_HEAD)
+    require("docs/ru/ACCOUNT_MERGE_CURRENT.md", DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD)
+    require("docs/ru/RUNTIME_SETTINGS_CURRENT.md", DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD)
+    require(RELEASE_NOTES, DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD, SUPPORT_HEAD)
     # REQ-CI-0011: the notes of the current release name breaking changes, migrations, rollback and known limits.
-    require("docs/ru/RELEASE_V29_6_0.md", *RELEASE_SECTIONS)
-    require("docs/ru/STAGING_E2E_V2_IMPLEMENTATION.md", DISTRIBUTION_TAG, SHOP_HEAD, "admission/attestation")
-    require("docs/PROJECT_SPEC.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, "134")
-    require("docs/PROJECT_STRUCTURE.md", DISTRIBUTION_TAG, SHOP_HEAD, "runtime_settings.py")
-    require("docs/PROJECT_MAP_RU.md", DISTRIBUTION_TAG, VERSION, SHOP_HEAD, "Remna Dark", "history_import.py", "push.py", "widget.py", "email_channel.py", "plugins.py", "network_intel.py", "mail_domain.py", "node_terminal.py", "torrent_detection.py", "mail_receiver.py", "e2e_v2.py")
+    require(RELEASE_NOTES, *RELEASE_SECTIONS)
+    require("docs/ru/STAGING_E2E_V2_IMPLEMENTATION.md", DISTRIBUTION_TAG, SOURCE_SHOP_HEAD, "admission/attestation")
+    require("docs/PROJECT_SPEC.md", DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD, "134")
+    require("docs/PROJECT_STRUCTURE.md", DISTRIBUTION_TAG, SOURCE_SHOP_HEAD, "runtime_settings.py")
+    require("docs/PROJECT_MAP_RU.md", DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD, "Remna Dark", "history_import.py", "push.py", "widget.py", "email_channel.py", "plugins.py", "network_intel.py", "mail_domain.py", "node_terminal.py", "torrent_detection.py", "mail_receiver.py", "e2e_v2.py")
     require(".github/workflows/publish-release.yml", "package-distribution.py", "publish-github-release.cjs", "release-gate.cjs", "requireVerifiedMain")
     require("scripts/release-gate.cjs", "['ci.yml', 'docker.yml']", "main !== sha", "run.status !== 'completed'", "run.conclusion !== 'success'")
     require("services/backend/app/release_identity.py", f'DISTRIBUTION_TAG = "{DISTRIBUTION_TAG}"',
@@ -140,12 +143,12 @@ def main(argv: list[str] | None = None) -> None:
     expected = {
         "version": VERSION,
         "distribution_tag": DISTRIBUTION_TAG,
-        "artifact": "remnawave_vpn_shop_v29_6_0_full_release.zip",
-        "detached_manifest": "remnawave_vpn_shop_v29_6_0_full_release_manifest.json",
-        "migration_head": SHOP_HEAD,
+        "artifact": f"remnawave_vpn_shop_{RELEASE_STEM}_full_release.zip",
+        "detached_manifest": f"remnawave_vpn_shop_{RELEASE_STEM}_full_release_manifest.json",
+        "migration_head": SOURCE_SHOP_HEAD,
         "support_migration_head": SUPPORT_HEAD,
-        "upgrade_from": "21.5.0",
-        "release_notes": "docs/ru/RELEASE_V29_6_0.md",
+        "upgrade_from": "21.5.1",
+        "release_notes": RELEASE_NOTES,
     }
     mismatches = {key: (manifest.get(key), value) for key, value in expected.items() if manifest.get(key) != value}
     if mismatches:
@@ -163,7 +166,8 @@ def main(argv: list[str] | None = None) -> None:
     if len(table_rows) < 45:
         raise SystemExit(f"coverage matrix unexpectedly short: {len(table_rows)} rows")
 
-    print(f"distribution documentation OK: {DISTRIBUTION_TAG}, runtime {TAG}, shop {SHOP_HEAD}, support {SUPPORT_HEAD}")
+    print(f"distribution documentation OK: source {DISTRIBUTION_TAG} ({SOURCE_SHOP_HEAD}), "
+          f"published {PUBLISHED_TAG} ({SHOP_HEAD}), runtime {TAG}, support {SUPPORT_HEAD}")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
   "version": "21.5.1",
-  "migration_head": "0096_account_push_preferences",
+  "migration_head": "0097_feedback_callback_receipts",
   "support_migration_head": "0009",
   "guides": [
     ".env.example",
