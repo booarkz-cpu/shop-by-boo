@@ -158,7 +158,7 @@ In a standard deployment, Caddy routes HTTPS requests to the API and web apps. T
 | Product | Published v29.6.0 | Source on main |
 | --- | --- | --- |
 | Shop and Lucy Admin · Android and iOS | 3.9.5 | 3.9.5 |
-| VPN client · Android | 1.10.5 | 1.10.5 |
+| VPN client · Android | 1.10.5 | 1.10.6 |
 | Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
 | VPN Shop · Alembic | `0096_account_push_preferences` | `0097_feedback_callback_receipts` |
 | Support Pro · Alembic | `0009` | `0009` |
