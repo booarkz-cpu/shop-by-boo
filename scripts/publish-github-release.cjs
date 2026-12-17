@@ -80,13 +80,29 @@ async function publish({github, context, core, root = process.cwd(), inventoryPa
     files.push({name, data});
     contentTypes[name] = 'application/json';
     const url = 'https://github.com/' + repo.owner + '/' + repo.repo;
-    body = 'Коммит выпуска [' + sha + '](' + url + '/commit/' + sha + ') · ' +
-      '[Все ' + records.length + ' PASS и доказательства](' + url + '/releases/download/' + tag + '/' + name + ')\n\n' + body;
+    const download = url + '/releases/download/' + tag + '/';
+    // Keep the committed notes verbatim below the verified links, including any pre-publication guidance.
+    body = [
+      '**[Скачать серверный архив ' + tag + '](' + download + artifact + ')** · ' +
+        '[SHA-256](' + download + artifact + '.sha256) · [Манифест](' + download + detached + ')',
+      'SHA-256 архива — `' + manifest.sha256 + '`.',
+      'Для установки этой версии укажите `BRANCH=' + tag + '`, для обновления — `RELEASE_TAG=' + tag + '`.',
+      'Коммит выпуска [' + sha + '](' + url + '/commit/' + sha + ') · ' +
+        '[Все ' + records.length + ' PASS и доказательства](' + download + name + ')',
+      'Ниже приведены заметки на момент сборки. Рекомендации до публикации относятся к периоду проверки кандидата.',
+      body
+    ].join('\n\n');
+  }
+  function verifyDraft(draft) {
+    if (!draft.draft || draft.prerelease || draft.tag_name !== tag || draft.target_commitish !== sha ||
+        draft.name !== template.release_title || draft.body !== body)
+      throw new Error('Distribution draft changed; check the release title, notes, tag and commit');
   }
   const tagRef = async () => (await github.rest.git.getRef({...repo, ref: `tags/${tag}`})).data.object;
   let release = await findReleaseIncludingDraft(github, repo, tag);
   if (release?.draft && release.target_commitish !== sha) throw new Error('Existing draft belongs to another commit');
   if (release?.prerelease) throw new Error('A prerelease already uses this distribution tag');
+  if (release?.draft) verifyDraft(release);
   let ref;
   try { ref = await tagRef(); } catch (error) {
     if (!missing(error)) throw error;
@@ -132,8 +148,7 @@ async function publish({github, context, core, root = process.cwd(), inventoryPa
   }
   if (release.draft) {
     const live = (await github.rest.repos.getRelease({...repo, release_id: release.id})).data;
-    if (!live.draft || live.prerelease || live.tag_name !== tag || live.target_commitish !== sha)
-      throw new Error('Distribution draft changed during upload');
+    verifyDraft(live);
     const staged = await assetsByName(github, repo, release.id);
     for (const file of files) {
       if (!matchesFile(staged.get(file.name), file)) throw new Error('Missing or mismatching staged asset: ' + file.name);

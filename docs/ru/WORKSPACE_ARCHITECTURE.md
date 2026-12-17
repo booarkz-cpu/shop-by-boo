@@ -19,7 +19,7 @@
 | Страницы пользователя | `apps/user-cabinet/src/main.tsx`, `workspace.tsx` |
 | Telegram Mini App | Общий кабинет, флаг поверхности и настраиваемые виджеты |
 | Объединение клиентских аккаунтов | `account_merge.py`; две повторные авторизации, conflict preview, атомарный перенос, login aliases и operation journal |
-| Настройки без перезапуска | `runtime_settings.py`; 96 типизированных live-параметров, staged/apply, шифрование, версия, audit и rollback |
+| Настройки без перезапуска | `runtime_settings.py`; типизированные параметры, staged/apply, шифрование, версия, audit и rollback |
 | Клиенты и обращения оператора | `apps/lucy-admin/web/src/customer-desk.tsx`, `support-desk.tsx` |
 | Роли, cookie, CSRF, 2FA и мобильная proof-проверка | Существующий security/auth-контур |
 

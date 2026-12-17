@@ -91,6 +91,25 @@ def check_wiki_release_commands(page: str, text: str, *pointers: str) -> None:
         raise SystemExit(f"{page}: commands must target published distribution {PUBLISHED_TAG}")
 
 
+def check_operator_release(page: str, text: str) -> None:
+    """Check executable version selections, not references to historical migrations."""
+    if page == "docs/INDEX.md":
+        intro = text.split("\n## ", 1)[0]
+        notes = PUBLISHED_TAG.upper().replace(".", "_")
+        for value in (f"[{PUBLISHED_TAG}](ru/RELEASE_{notes}.md)", f"`{SHOP_HEAD}`",
+                      f"`{SUPPORT_HEAD}`", f"`{VERSION}`"):
+            if value not in intro:
+                raise SystemExit(f"{page}: missing {value} in the published distribution summary")
+    selectors = re.findall(
+        r"(?:\b(?:BRANCH|RELEASE_TAG)=|git (?:clone --branch|fetch origin tag|switch --detach) "
+        r"|raw\.githubusercontent\.com/booarkz-cpu/shop-by-boo/)(v\d+\.\d+\.\d+)\b", text
+    )
+    if any(tag != PUBLISHED_TAG for tag in selectors):
+        raise SystemExit(f"{page}: installation and update commands must select {PUBLISHED_TAG}")
+    if re.search(r"^> (?:Актуальный дистрибутив:|Актуальная инструкция дистрибутива) ", text, re.M):
+        raise SystemExit(f"{page}: link to the published version in docs/INDEX.md instead of copying it")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--published-tag", default=PUBLISHED_TAG)
@@ -98,6 +117,10 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     if args.published_tag != PUBLISHED_TAG:
         raise SystemExit(f"GitHub Latest is {args.published_tag}, documentation still targets {PUBLISHED_TAG}")
+    guides = json.loads(read("docs/current-guides.json"))["guides"]
+    for page in guides:
+        if page.startswith("docs/") and not Path(page).name.startswith(("RELEASE_", "WORKLIST_")):
+            check_operator_release(page, read(page))
     require("services/backend/app/main.py", f'APP_VERSION = "{VERSION}"')
     # the old path: updaters of installed servers read the version from it (layout stage 5)
     require("backend/app/main.py", f'APP_VERSION = "{VERSION}"')
@@ -139,7 +162,7 @@ def main(argv: list[str] | None = None) -> None:
     # REQ-CI-0011: the notes of the current release name breaking changes, migrations, rollback and known limits.
     require(RELEASE_NOTES, *RELEASE_SECTIONS)
     require("docs/ru/STAGING_E2E_V2_IMPLEMENTATION.md", DISTRIBUTION_TAG, SOURCE_SHOP_HEAD, "admission/attestation")
-    require("docs/PROJECT_SPEC.md", DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD, "134")
+    require("docs/PROJECT_SPEC.md", DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD, "143 live")
     require("docs/PROJECT_STRUCTURE.md", DISTRIBUTION_TAG, SOURCE_SHOP_HEAD, "runtime_settings.py")
     require("docs/PROJECT_MAP_RU.md", DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD, "Remna Dark", "history_import.py", "push.py", "widget.py", "email_channel.py", "plugins.py", "network_intel.py", "mail_domain.py", "node_terminal.py", "torrent_detection.py", "mail_receiver.py", "e2e_v2.py")
     require(".github/workflows/publish-release.yml", "package-distribution.py", "publish-github-release.cjs", "release-gate.cjs", "requireVerifiedMain")
