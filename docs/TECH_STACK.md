@@ -63,7 +63,7 @@
 | Платформа и версия в исходниках | Стек | Каталоги |
 | --- | --- | --- |
 | VPN Shop Android 3.9.5 | AGP 9.5.3, Kotlin 2.5.0, Jetpack Compose, встроенный **Xray-core** (`libv2ray.aar`) | `apps/vpn-shop/android` |
-| Corgi Lucy Client Android 1.10.5 | AGP 9.5.3, Kotlin 2.5.0, Jetpack Compose, встроенный **Xray-core** (`libv2ray.aar`) | `apps/vpn-client/android` |
+| Corgi Lucy Client Android 1.10.6 | AGP 9.5.3, Kotlin 2.5.0, Jetpack Compose, встроенный **Xray-core** (`libv2ray.aar`) | `apps/vpn-client/android` |
 | Lucy Admin Android 3.9.5 | AGP 9.5.3, Kotlin 2.5.0, Jetpack Compose | `apps/lucy-admin/android` |
 | VPN Shop iOS 3.9.5 | Swift 6, SwiftUI, **LibXray** + HevSocks5Tunnel | `apps/vpn-shop/ios` |
 | Lucy Admin iOS 3.9.5 | Swift 6, SwiftUI | `apps/lucy-admin/ios` |
