@@ -1,5 +1,6 @@
 """Real file fixtures exercise the release contract without publishing or changing a release."""
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -51,6 +52,52 @@ def test_mismatch_between_changelog_and_release_notes_is_an_error(tmp_path):
     write_release(tmp_path, changelog="# v28.162.0\n\n" + table(changed))
     with pytest.raises(ValueError, match="same ordered"):
         validate(tmp_path)
+
+
+def test_distribution_history_requires_links_for_squashed_prs_and_direct_commits(tmp_path):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+
+    git("init", "--quiet")
+    git("config", "user.name", "Release test")
+    git("config", "user.email", "release-test@example.com")
+    git("commit", "--quiet", "--allow-empty", "-m", "Published baseline")
+    git("tag", "v28.161.0")
+    git("commit", "--quiet", "--allow-empty", "-m", "Export session metadata (#372)")
+    git("commit", "--quiet", "--allow-empty", "-m", "Clarify the installer guide")
+    direct = git("rev-parse", "HEAD")
+
+    write_release(tmp_path)
+    with pytest.raises(ValueError, match=f"{direct[:12]} Clarify the installer guide"):
+        validate(tmp_path, "v28.161.0")
+
+    row = list(ROW)
+    row[-1] += f" [Руководство](https://github.com/booarkz-cpu/shop-by-boo/commit/{direct[:12]})"
+    linked_table = table(row)
+    notes = (tmp_path / "notes.md").read_text().replace(table(), linked_table)
+    write_release(tmp_path, notes=notes, changelog=f"# v28.162.0\n\n{linked_table}")
+    assert "links cover all 2 first-parent changes" in validate(tmp_path, "v28.161.0")
+
+
+def test_distribution_history_uses_the_first_parent_and_excludes_pr_internal_commits(tmp_path):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+
+    git("init", "--quiet")
+    git("config", "user.name", "Release test")
+    git("config", "user.email", "release-test@example.com")
+    git("commit", "--quiet", "--allow-empty", "-m", "Published baseline")
+    git("tag", "v28.161.0")
+    git("switch", "--quiet", "--create", "work")
+    git("commit", "--quiet", "--allow-empty", "-m", "Internal implementation")
+    git("tag", "v28.162.0")
+    git("switch", "--quiet", "-")
+    git("merge", "--quiet", "--no-ff", "work", "-m", "Merge pull request #372 from owner/work")
+
+    write_release(tmp_path, tag="v28.163.0")
+    assert "links cover all 1 first-parent changes" in validate(tmp_path, "v28.161.0")
+    with pytest.raises(ValueError, match="outside the first-parent history"):
+        validate(tmp_path, "v28.162.0")
 
 
 @pytest.mark.parametrize("tag", ["v29.1.0", "v29.2.0", "v29.3.0", "v29.4.0", "v29.5.0", "v29.6.0", "v29.7.0"])

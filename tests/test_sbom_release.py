@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import runpy
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,20 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/ci/merge-cyclonedx.py"
+
+
+def test_sbom_guide_exposes_complete_published_download_urls():
+    from scripts.audit.check_release_readiness import PUBLISHED_TAG
+
+    check_links = runpy.run_path(str(ROOT / "scripts/check-external-links.py"))
+    prefix = f"https://github.com/booarkz-cpu/shop-by-boo/releases/download/{PUBLISHED_TAG}"
+    guide_links = {
+        url for url, paths in check_links["collect"](prefix).items()
+        if "docs/SBOM_AND_LICENSES.md" in paths
+    }
+    sbom = f"remnawave_vpn_shop_{PUBLISHED_TAG.replace('.', '_')}_sbom.cdx.json"
+    assert prefix not in guide_links
+    assert {f"{prefix}/{sbom}", f"{prefix}/{sbom}.sha256"} <= guide_links
 
 
 def load_script():
