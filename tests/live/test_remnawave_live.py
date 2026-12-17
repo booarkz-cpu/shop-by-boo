@@ -367,7 +367,9 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
     profile = squad = user = node = None
     try:
         # A separate inbound keeps hosts from other tests from opening a tile for this node.
-        profile = await panel._request("POST", "/api/config-profiles", json={"name": f"ci-pool-{stamp}", "config": seed["config"]})
+        # Remnawave requires inbound tags to be unique across profiles.
+        config = {**seed["config"], "inbounds": [{**seed["config"]["inbounds"][0], "tag": f"ci-pool-{stamp}"}]}
+        profile = await panel._request("POST", "/api/config-profiles", json={"name": f"ci-pool-{stamp}", "config": config})
         inbound = {"configProfileUuid": profile["uuid"], "configProfileInboundUuid": profile["inbounds"][0]["uuid"]}
         for index in (1, 2):
             body = {"remark": f"ci-{stamp}-{index}", "address": f"host{index}.example.test",
