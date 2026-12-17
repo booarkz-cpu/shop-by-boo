@@ -29,7 +29,6 @@ type View = {
 };
 
 const API = "/api/admin/rw/autoselect";
-const when = (v: string) => serverDate(v).toLocaleString("ru-RU", {dateStyle: "short", timeStyle: "medium"});
 const flag = (code: string | null) => (code && /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 127397 + c.charCodeAt(0))) : "🌐");
 
 /** «Пул автовыбора»: one tile in the customer's list that picks a node; every figure is the panel's own data. */
@@ -37,6 +36,11 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
   const {lang} = useLang();
   const label = (source: string) => translate(lang, source);
   const answer = (value: boolean | null | undefined) => label(value == null ? "нет данных" : value ? "да" : "нет");
+  const dateFormat = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ru-RU", {dateStyle: "short", timeStyle: "medium"});
+  function timestamp(value: string) {
+    const date = serverDate(value);
+    return Number.isNaN(date.getTime()) ? label("нет данных") : <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time>;
+  }
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -115,7 +119,11 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
           Это отдельная плитка рядом с обычными узлами; чтобы клиент видел только её, включите «Скрыть узлы пула».
         </p>
         <ul className="intel-warnings">
-          <li><StatusBadge tone={view.enabled && view.tile.visible ? "ok" : "idle"}>{view.enabled && view.tile.visible ? "Плитка включена" : "Плитки нет"}</StatusBadge> {view.applied_at ? `Применено ${when(view.applied_at)}.` : "Пул ещё не включали."} Данные панели на {when(view.checked_at)}.</li>
+          <li>
+            <StatusBadge tone={view.enabled && view.tile.visible ? "ok" : "idle"}>{label(view.enabled && view.tile.visible ? "Плитка включена" : "Плитки нет")}</StatusBadge>{" "}
+            {view.applied_at ? <>{label("Применено")} {timestamp(view.applied_at)}.</> : label("Пул ещё не включали.")}{" "}
+            {label("Данные панели на")} {timestamp(view.checked_at)}.
+          </li>
           <li data-stat="subscription"><strong>Видны в подписке: {s.in_subscription}/{s.hosts_total}</strong> — включённые хосты, которые клиент видит в списке.</li>
           <li data-stat="distributed">
             <strong>{label("Раздаются клиентам через Xray JSON")} {s.distributed == null ? label("нет данных") : `${s.distributed}/${s.hosts_total}`}</strong>
