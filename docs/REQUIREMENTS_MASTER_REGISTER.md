@@ -1495,8 +1495,8 @@
 
 - Источник: Часть IV → 25. VPN-клиент — расширенные требования → 25.2. Подключение и стабильность (строка 2172). Продукт: Клиент.
 - Платформы: Android client.
-- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/VpnViewModel.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/Session.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/SessionTest.kt`.
-- Примечание: Состояния службы: выключен, подключение, проверка туннеля (checking), подключён, сервер не отвечает (no_answer); запрос разрешения VPN и ошибка — отдельными событиями. На экране «проверка» показывается как «подключение»; отдельных состояний reconnecting и stopping нет.
+- Доказательство: `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/VpnViewModel.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientVpnService.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/Session.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/vpn/SessionTest.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/HomeScreen.kt`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientWidget.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt`; `apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/CheckingScreenTest.kt`.
+- Примечание: На основном экране, в компактном режиме и в виджете проверка соединения (checking) отличается от подключения. Проверку можно отменить. При отсутствии ответа служба сохраняет туннель и показывает предупреждение (no_answer). Запрос разрешения VPN и ошибка обрабатываются отдельно. Отдельных состояний reconnecting и stopping пока нет.
 
 > - Реализовать корректные состояния: disconnected, preparing, connecting, connected, reconnecting, stopping, permission_required, error.
 
