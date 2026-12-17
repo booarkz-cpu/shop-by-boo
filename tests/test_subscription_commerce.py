@@ -12,6 +12,7 @@ import pytest
 import pytest_asyncio
 from fastapi import HTTPException
 from sqlalchemy import select,func,text
+from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import AsyncSession,create_async_engine
 from starlette.requests import Request
 from app import ad_postbacks
@@ -29,9 +30,10 @@ async def isolated_payment_background(_engine, monkeypatch):
     yield
 
 @asynccontextmanager
-async def commerce_engine(database_kind):
+async def commerce_engine(database_kind, *, sqlite_path: Path | None = None):
     if database_kind == 'sqlite':
-        engine = create_async_engine('sqlite+aiosqlite:///:memory:')
+        url = URL.create("sqlite+aiosqlite", database=str(sqlite_path) if sqlite_path is not None else ":memory:")
+        engine = create_async_engine(url)
         try:
             async with engine.begin() as conn:
                 await conn.run_sync(Base.metadata.create_all)
