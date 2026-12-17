@@ -195,3 +195,85 @@ test('auto-selection node table localizes controls and distinguishes zero from u
   await expect(germany.getByRole('checkbox', {name:'В пуле: Германия №1', exact:true})).toBeChecked();
   await expect(germany.getByRole('cell').nth(3)).toHaveText('—');
 });
+
+const adminRecoveryCases = [
+  {lang: 'ru', stored: true, title: 'Раздел не удалось открыть', retry: 'Попробовать снова', reload: 'Перезагрузить панель', pool: 'Узлы пула'},
+  {lang: 'en', stored: true, title: 'The page could not open', retry: 'Try again', reload: 'Reload the admin panel', pool: 'Pool nodes'},
+  {lang: 'en', stored: false, title: 'The page could not open', retry: 'Try again', reload: 'Reload the admin panel', pool: 'Pool nodes'},
+] as const;
+
+for (const {lang, stored, title, retry, reload, pool} of adminRecoveryCases) {
+  test(`admin render recovery supports keyboard in ${lang} with language storage ${stored ? 'available' : 'unavailable'}`, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await page.addInitScript(({lang, stored}) => {
+      if (stored) {
+        localStorage.setItem('rw_lang', lang);
+        Object.defineProperty(navigator, 'language', {value: lang === 'ru' ? 'en-US' : 'ru-RU'});
+        return;
+      }
+      Object.defineProperty(navigator, 'language', {value: 'en-US'});
+      const getItem = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (key) {
+        if (key === 'rw_lang') throw new DOMException('Fixture storage unavailable', 'SecurityError');
+        return getItem.call(this, key);
+      };
+    }, {lang, stored});
+
+    const fixture = view({enabled: false, name: 'Auto', algorithm: 'leastPing', hide_nodes: false, hosts: []});
+    let failing = true;
+    const methods: string[] = [];
+    await page.route('**/api/admin/rw/autoselect', route => {
+      methods.push(route.request().method());
+      return route.fulfill({json: failing ? {...fixture, stats: null} : fixture});
+    });
+    await page.goto('/');
+    await page.locator('input[type="email"]').fill('browser@example.test');
+    await page.locator('input[type="password"]').fill('browser-only-password');
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.locator('.hub-card').first()).toBeVisible();
+    await page.evaluate(() => { location.hash = '#autoselect'; });
+
+    const recovery = page.getByRole('region', {name: title, exact: true});
+    const heading = recovery.getByRole('heading', {name: title, level: 2});
+    await expect(recovery).toHaveAttribute('lang', lang);
+    await expect(heading).toBeFocused();
+    await expect(recovery).not.toContainText('in_subscription');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.keyboard.press('Tab');
+    await expect(recovery.getByRole('button', {name: retry, exact: true})).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(recovery.getByRole('button', {name: reload, exact: true})).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    failing = false;
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('region', {name: pool, exact: true})).toBeVisible();
+    await expect(recovery).toHaveCount(0);
+    expect(methods.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(methods)).toEqual(new Set(['GET']));
+  });
+}
+
+test('admin start-up recovery retries with the browser language when storage is denied', async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'language', {value: 'en-US'});
+    const getItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      if (key === 'rw_theme' || key === 'rw_lang') {
+        throw new DOMException('Fixture storage unavailable', 'SecurityError');
+      }
+      return getItem.call(this, key);
+    };
+    window.addEventListener('restore-fixture-storage', () => { Storage.prototype.getItem = getItem; }, {once: true});
+  });
+  await page.goto('/');
+  const recovery = page.getByRole('main', {name: 'The admin panel could not open'});
+  await expect(recovery).toHaveAttribute('lang', 'en');
+  await expect(recovery.getByRole('heading', {level: 1})).toBeFocused();
+  await expect(recovery).not.toContainText('Fixture storage unavailable');
+  await page.keyboard.press('Tab');
+  await expect(recovery.getByRole('button', {name: 'Try again', exact: true})).toBeFocused();
+  await page.evaluate(() => window.dispatchEvent(new Event('restore-fixture-storage')));
+  await page.keyboard.press('Enter');
+  await expect(page.locator('input[type="email"]')).toBeVisible();
+  await expect(recovery).toHaveCount(0);
+});

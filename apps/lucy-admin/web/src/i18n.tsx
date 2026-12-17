@@ -4,6 +4,11 @@ export type Lang = "ru" | "en";
 
 /** English equivalents of the Russian admin UI. Unknown strings stay unchanged. */
 export const EN: Record<string, string> = {
+  "Панель не открылась": "The admin panel could not open",
+  "Раздел не удалось открыть": "The page could not open",
+  "Попробуйте открыть раздел ещё раз. Если ошибка повторится, перезагрузите панель.": "Try opening the page again. If the error returns, reload the admin panel.",
+  "Попробовать снова": "Try again",
+  "Перезагрузить панель": "Reload the admin panel",
   "Домены": "Domains",
   "Программы": "Software",
   "Персонал": "Staff",
@@ -1185,9 +1190,13 @@ export function t(value: string): string {
 const LangContext = createContext<{lang: Lang; setLang: (lang: Lang) => void}>({lang: "ru", setLang: () => undefined});
 
 export function detectLang(): Lang {
-  const stored = localStorage.getItem("rw_lang");
-  if (stored === "en" || stored === "ru") return stored;
-  return navigator.language?.toLowerCase().startsWith("en") ? "en" : "ru";
+  try {
+    const stored = globalThis.localStorage?.getItem("rw_lang");
+    if (stored === "en" || stored === "ru") return stored;
+  } catch {
+    // The browser language is still available when storage is denied.
+  }
+  return globalThis.navigator?.language?.toLowerCase().startsWith("en") ? "en" : "ru";
 }
 
 export function LangProvider({children}: {children: React.ReactNode}) {

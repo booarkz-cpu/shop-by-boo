@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2942**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2943**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -156,6 +156,7 @@
 | [apps/lucy-admin/web/scripts/screenshots-catalog.mjs](../apps/lucy-admin/web/scripts/screenshots-catalog.mjs) | Приложения |
 | [apps/lucy-admin/web/scripts/screenshots.mjs](../apps/lucy-admin/web/scripts/screenshots.mjs) | Приложения |
 | [apps/lucy-admin/web/src/admin-hub.tsx](../apps/lucy-admin/web/src/admin-hub.tsx) | Приложения |
+| [apps/lucy-admin/web/src/admin-recovery.tsx](../apps/lucy-admin/web/src/admin-recovery.tsx) | Приложения |
 | [apps/lucy-admin/web/src/admin-shell.tsx](../apps/lucy-admin/web/src/admin-shell.tsx) | Приложения |
 | [apps/lucy-admin/web/src/adminSecurity.tsx](../apps/lucy-admin/web/src/adminSecurity.tsx) | Приложения |
 | [apps/lucy-admin/web/src/app/error.tsx](../apps/lucy-admin/web/src/app/error.tsx) | Приложения |
