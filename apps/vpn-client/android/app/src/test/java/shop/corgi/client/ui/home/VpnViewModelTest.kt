@@ -107,7 +107,7 @@ class VpnViewModelTest {
         val model = VpnViewModel(engine, { clock }, dispatcher)
         runCurrent()
         engine.set("checking")
-        assertEquals(VpnStatus.Connecting, model.state.value.status)
+        assertEquals(VpnStatus.Checking, model.state.value.status)
         assertEquals(false, model.state.value.isConnected)
         assertEquals(false, model.state.value.noAnswer)
         engine.set("no_answer")
@@ -119,6 +119,27 @@ class VpnViewModelTest {
         engine.set("off")
         assertEquals(VpnStatus.Idle, model.state.value.status)
         assertEquals(false, model.state.value.noAnswer)
+    }
+
+    @Test fun checkingCanBeCancelledBeforeAnySessionDataIsShown() = runTest(dispatcher) {
+        val engine = FakeEngine()
+        engine.session = Session(startedAt = 1_000).add(10, 500)
+        clock = 4_000
+        val model = VpnViewModel(engine, { clock }, dispatcher)
+        engine.set("connecting")
+        assertEquals(VpnStatus.Connecting, model.state.value.status)
+        engine.set("checking")
+        advanceTimeBy(2 * VpnViewModel.TICK_MS)
+        val state = model.state.value
+        assertEquals(VpnStatus.Checking, state.status)
+        assertTrue(state.status.inProgress)
+        assertTrue(buttonEnabled(state))
+        assertEquals(0L, state.sessionSeconds)
+        assertEquals(0L, state.downSpeed)
+        assertEquals(0, engine.lookups)
+        model.toggleVpn { error("checking must not start another connection") }
+        assertEquals(1, engine.disconnects)
+        assertEquals(VpnStatus.Idle, model.state.value.status)
     }
 
     @Test fun idleAsksTheScreenToConnectAndFollowsTheService() = runTest(dispatcher) {
@@ -273,6 +294,7 @@ class VpnViewModelTest {
     }
 
     @Test fun textsOfTheScreen() {
+        assertEquals("Checking connection…", statusText(VpnStatus.Checking))
         assertEquals("01:02:05", duration(3_725))
         assertEquals(listOf(0, 3, 2, 2, 1, 0), listOf(null, 40, 100, 300, 301, -1).map { signalBars(it) })
     }

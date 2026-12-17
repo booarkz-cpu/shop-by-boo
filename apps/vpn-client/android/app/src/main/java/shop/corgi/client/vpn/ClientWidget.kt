@@ -42,9 +42,11 @@ class ClientWidget : AppWidgetProvider() {
 
         private fun paint(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val views = RemoteViews(context.packageName, R.layout.client_widget)
-            views.setTextViewText(R.id.widget_state, context.getString(when (ClientVpnService.current(context)) {
+            val state = ClientVpnService.current(context)
+            views.setTextViewText(R.id.widget_state, context.getString(when (state) {
                 ClientVpnService.STATE_ON, ClientVpnService.STATE_NO_ANSWER -> R.string.connected
-                ClientVpnService.STATE_CONNECTING, ClientVpnService.STATE_CHECKING -> R.string.vpn_connecting
+                ClientVpnService.STATE_CONNECTING -> R.string.vpn_connecting
+                ClientVpnService.STATE_CHECKING -> R.string.vpn_checking
                 else -> R.string.vpn_off
             }))
             val store = Store(context)
@@ -56,7 +58,6 @@ class ClientWidget : AppWidgetProvider() {
             }
             views.setTextViewText(R.id.widget_server, server)
             // v1.8.2 (N12): the mascot for the state and the speed while connected.
-            val state = ClientVpnService.current(context)
             views.setImageViewResource(R.id.widget_mascot, when (state) {
                 ClientVpnService.STATE_ON -> R.drawable.mascot_happy
                 ClientVpnService.STATE_CONNECTING, ClientVpnService.STATE_CHECKING, ClientVpnService.STATE_NO_ANSWER -> R.drawable.mascot_run

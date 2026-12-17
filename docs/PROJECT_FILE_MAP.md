@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2951**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2952**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -410,6 +410,7 @@
 | [apps/user-cabinet/tsconfig.tests.json](../apps/user-cabinet/tsconfig.tests.json) | Приложения |
 | [apps/vpn-client/android/.editorconfig](../apps/vpn-client/android/.editorconfig) | Приложения |
 | [apps/vpn-client/android/app/build.gradle.kts](../apps/vpn-client/android/app/build.gradle.kts) | Приложения |
+| [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/CheckingScreenTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/CheckingScreenTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ConnectionRaceTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ConnectionRaceTest.kt) | Приложения |
 | [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt) | Приложения |

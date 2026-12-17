@@ -12,8 +12,15 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import shop.corgi.client.vpn.Session
 
-/** The three states of the tunnel the main screen shows. */
-enum class VpnStatus { Idle, Connecting, Connected }
+/** The states of the tunnel the main screen shows. */
+enum class VpnStatus {
+    Idle,
+    Connecting,
+    Checking,
+    Connected;
+
+    val inProgress: Boolean get() = this == Connecting || this == Checking
+}
 
 /**
  * Everything the main screen draws (v1.5.0, MVVM): the tunnel's state, the session's time and traffic, the ad
@@ -129,7 +136,7 @@ class VpnViewModel(
         val latest = read(mutableState.value)
         when (latest.status) {
             VpnStatus.Idle -> if (latest.canConnect) connect()
-            VpnStatus.Connecting, VpnStatus.Connected -> engine.disconnect()
+            VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Connected -> engine.disconnect()
         }
         refresh()
     }
@@ -155,7 +162,8 @@ class VpnViewModel(
         val raw = engine.state()
         val status = when (raw) {
             STATE_ON, STATE_NO_ANSWER -> VpnStatus.Connected
-            STATE_CONNECTING, STATE_CHECKING -> VpnStatus.Connecting
+            STATE_CONNECTING -> VpnStatus.Connecting
+            STATE_CHECKING -> VpnStatus.Checking
             else -> VpnStatus.Idle
         }
         val session = if (status == VpnStatus.Connected) engine.session() else Session()
