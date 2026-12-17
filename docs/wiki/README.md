@@ -1,6 +1,8 @@
 # VPN Shop by Corgi Lucy — GitHub Wiki
 
-Документацию можно читать по ссылкам ниже, в том числе во время первичной настройки Wiki.
+[GitHub Wiki](https://github.com/booarkz-cpu/shop-by-boo/wiki) содержит указатели на [русском](https://github.com/booarkz-cpu/shop-by-boo/wiki/ru-Home), [английском](https://github.com/booarkz-cpu/shop-by-boo/wiki/en-Home) и [украинском](https://github.com/booarkz-cpu/shop-by-boo/wiki/uk-Home) языках. Статьи открываются из ветки `main` и обновляются после слияния изменений. Если меняете путь к статье, проверьте ссылки в соответствующем указателе и боковом меню.
+
+В локальной копии репозитория выберите язык в таблице.
 
 | Язык | Руководство |
 | --- | --- |
@@ -8,7 +10,7 @@
 | English | [Home](en/Home.md) |
 | Українська | [Головна](uk/Home.md) |
 
-## Включить Wiki и создать первую страницу
+## Первичная настройка для нового репозитория
 
 1. Войдите в GitHub под учётной записью с правом изменять настройки репозитория. Откройте **Settings → General → Features** и установите флажок **Wikis**. Для записи страниц по умолчанию нужен доступ на запись в репозиторий.
 2. Откройте вкладку **Wiki**. Если GitHub предлагает **Create the first page**, создайте страницу `Home` и нажмите **Save page**. Если уже открылась домашняя страница, переходите к следующему шагу.
@@ -20,7 +22,7 @@ git ls-remote --exit-code https://github.com/booarkz-cpu/shop-by-boo.wiki.git HE
 
 [Wiki проекта](https://github.com/booarkz-cpu/shop-by-boo/wiki) · [Настройка Wiki в GitHub](https://docs.github.com/en/communities/documenting-your-project-with-wikis/disabling-wikis) · [Создание и клонирование страниц](https://docs.github.com/en/communities/documenting-your-project-with-wikis/adding-or-editing-wiki-pages)
 
-## Подготовить и проверить три перевода
+## Экспортировать все статьи как отдельные страницы Wiki
 
 Выполните команды из корня клона `shop-by-boo` на версии документации, которую хотите опубликовать. Проверенные версии Python — 3.14 и 3.15. Для клонирования и публикации нужен Git.
 

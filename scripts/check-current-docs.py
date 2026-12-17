@@ -57,7 +57,7 @@ def check_published_readme(page: str, text: str, locale: str, commit: str | None
     for pointer in required:
         if pointer not in downloads:
             raise SystemExit(f"{page}: missing {pointer} in the first release block")
-    expected = [f"{REPO}/releases/tag/{tag})"]
+    expected = [f"{REPO}/releases/tag/{tag})", f"{REPO}/wiki/{locale}-Home)"]
     if not page.startswith("docs/"):
         expected.extend([
             f"| {TABLE_LABELS[locale]} {tag} |", archive + "_manifest.json)",
@@ -84,6 +84,16 @@ def check_localized_operator_guide(page: str, text: str) -> None:
     pins = RELEASE_PINS.findall(text)
     if f"`{tag}`" not in header or any(pointer not in text for pointer in pointers) or set(pins) != {tag}:
         raise SystemExit(f"{page}: operator guide must match published distribution {tag}")
+
+
+def check_wiki_home(page: str, text: str) -> None:
+    summary = next((line for line in text.splitlines() if line.startswith("> ")), "")
+    pointers = (
+        f"[{PUBLISHED_TAG}]({REPO}/releases/tag/{PUBLISHED_TAG})",
+        f"runtime/API `{VERSION}`", f"`{SHOP_HEAD}`", f"Support Pro `{SUPPORT_HEAD}`",
+    )
+    if any(pointer not in summary for pointer in pointers):
+        raise SystemExit(f"{page}: first release summary must match {PUBLISHED_TAG} and its migrations")
 
 
 def check_wiki_release_commands(page: str, text: str, *pointers: str) -> None:
@@ -130,12 +140,18 @@ def main(argv: list[str] | None = None) -> None:
         for readme in (root, f"docs/{locale}/README.md"):
             require(readme, DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SOURCE_SHOP_HEAD, SUPPORT_HEAD, "MATRIX_COMPLETION_21_5_1.md")
             check_published_readme(readme, read(readme), locale, args.published_commit)
-        installation = f"docs/wiki/{locale}/Installation.md"
-        check_wiki_release_commands(installation, read(installation),
-                                    f"{PUBLISHED_TAG}/install.sh ", f"BRANCH={PUBLISHED_TAG} ")
+        home = f"docs/wiki/{locale}/Home.md"
+        check_wiki_home(home, read(home))
+        guide = "docs/ru/new/INSTALLATION_GUIDE.md" if locale == "ru" else f"docs/{locale}/guides/INSTALLATION.md"
+        for installation in (guide, f"docs/wiki/{locale}/Installation.md"):
+            check_wiki_release_commands(installation, read(installation),
+                                        f"{PUBLISHED_TAG}/install.sh ", f"BRANCH={PUBLISHED_TAG} ")
         updates = f"docs/wiki/{locale}/Updates.md"
         check_wiki_release_commands(updates, read(updates),
                                     f"RELEASE_TAG={PUBLISHED_TAG} ", f"`{SHOP_HEAD}`", f"`{SUPPORT_HEAD}`")
+    termux = "docs/ru/new/TERMUX_GUIDE.md"
+    check_wiki_release_commands(termux, read(termux), f"{PUBLISHED_TAG}/install.sh ",
+                                f"BRANCH={PUBLISHED_TAG} ", f"RELEASE_TAG={PUBLISHED_TAG} ")
     for locale in ("en", "uk"):
         require(f"docs/{locale}/TESTING.md", f"`{PUBLISHED_TAG}`; runtime/API: `{VERSION}`.")
         for guide in ("DEPLOYMENT", "DOCUMENTATION", "PAYMENTS"):

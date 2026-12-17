@@ -1,6 +1,6 @@
 # Посібники VPN Shop by Corgi Lucy
 
-[Русский](../ru/README.md) · [English](../en/README.md) · **Українська**
+[Русский](../ru/README.md) · [English](../en/README.md) · **Українська** · [GitHub Wiki](https://github.com/booarkz-cpu/shop-by-boo/wiki/uk-Home)
 
 **[Проміжний випуск v29.7.0](../ru/RELEASE_V29_7_0.md)** Клієнт Android пояснює, навіщо потрібен дозвіл на VPN. У кабінеті можна повторити завантаження після помилки. Магазин запам’ятовує оброблені натискання кнопок Telegram. Перед оновленням збережіть резервні копії обох баз даних.
 

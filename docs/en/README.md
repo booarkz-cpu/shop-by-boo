@@ -1,6 +1,6 @@
 # VPN Shop by Corgi Lucy guides
 
-[Русский](../ru/README.md) · **English** · [Українська](../uk/README.md)
+[Русский](../ru/README.md) · **English** · [Українська](../uk/README.md) · [GitHub Wiki](https://github.com/booarkz-cpu/shop-by-boo/wiki/en-Home)
 
 **[Interim distribution v29.7.0](../ru/RELEASE_V29_7_0.md)** The Android client explains why it needs VPN permission. You can retry loading your account after an error. The shop records which Telegram button presses it has handled. Back up both databases before upgrading.
 
