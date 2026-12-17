@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
+import pytest_asyncio
 from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -17,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import bot, error_log, runtime_settings, system_status, telegram_bot
 from app.config import settings
 from app.models import AuditLog, Broadcast, SystemErrorLog, TelegramBotState, User
-from test_subscription_commerce import database  # noqa: F401
+from test_subscription_commerce import commerce_engine, database  # noqa: F401
 
 ADMIN = SimpleNamespace(email="owner@corgi.test", role="admin")
 TOKEN_A = "123456789:" + "A" * 35
@@ -291,8 +292,14 @@ async def test_postgres_workers_skip_an_uncommitted_claim(database):
         assert await bot.claim_broadcast(peer) is None
 
 
+@pytest_asyncio.fixture(params=["sqlite", "postgres"])
+async def polling_engine(request, tmp_path):
+    async with commerce_engine(request.param, sqlite_path=tmp_path / "telegram-polling.sqlite3") as engine:
+        yield engine
+
+
 @pytest.mark.asyncio
-async def test_polling_replays_and_timeout_over_http(database, monkeypatch):
+async def test_polling_replays_and_timeout_over_http(polling_engine, monkeypatch):
     """Use the production dispatcher, /start handler and state row with a loopback Bot API."""
     from aiogram import Bot
     from aiogram.client.session.aiohttp import AiohttpSession
@@ -342,7 +349,7 @@ async def test_polling_replays_and_timeout_over_http(database, monkeypatch):
                 timeout = 0.5
             return await super().make_request(bot, method, timeout)
 
-    monkeypatch.setattr(bot, "engine", database.bind)
+    monkeypatch.setattr(bot, "engine", polling_engine)
     monkeypatch.setattr(bot, "TOKEN_CHECK", 0.05)
     monkeypatch.setattr(settings, "bot_token", TOKEN_A)
     monkeypatch.setattr(settings, "redis_url", "")
@@ -366,4 +373,8 @@ async def test_polling_replays_and_timeout_over_http(database, monkeypatch):
 
     assert offsets == [None, "104", "104", "104", "104", "105"]
     assert sorted(replies) == [-104, -103, -102, -101]
-    assert (await database.get(TelegramBotState, 1)).updates_total == 4
+    # Cancelling the polling session can invalidate a connection. Confirm the
+    # saved update count survives reopening the database.
+    await polling_engine.dispose()
+    async with AsyncSession(polling_engine) as db:
+        assert (await db.get(TelegramBotState, 1)).updates_total == 4
