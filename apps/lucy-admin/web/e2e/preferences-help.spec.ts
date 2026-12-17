@@ -48,6 +48,32 @@ test("theme and language menus support keyboard focus and persist preferences", 
   await expect(language).toBeFocused();
 });
 
+test("language selection applies when the browser denies saving it", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    localStorage.setItem("rw_lang", "ru");
+    const savePreference = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "rw_lang") {
+        throw new DOMException("Fixture preference cannot be stored", "SecurityError");
+      }
+      return savePreference.call(this, key, value);
+    };
+  });
+  await login(page);
+  const language = page.getByRole("button", { name: "Выбрать язык", exact: true });
+  await language.focus();
+  await language.press("Enter");
+  await page.getByRole("menuitemradio", { name: "English", exact: true }).press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("button", { name: "Choose language", exact: true })).toBeFocused();
+  await expect(page.locator(".sidebar").getByRole("button", { name: /Home/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("server theme default applies to a browser without a saved preference", async ({
   page,
 }) => {
