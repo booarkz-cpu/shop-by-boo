@@ -400,17 +400,18 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
             assert response.status_code == 200 and response.headers["content-type"].startswith("application/json")
             configs = response.json()
 
-            def vless_endpoints(config):
-                return {(server["address"], server["port"]) for outbound in config["outbounds"] if outbound["protocol"] == "vless"
-                        for server in outbound["settings"]["vnext"]}
+            def shadowsocks_endpoints(config):
+                # The pinned panel seeds a Shadowsocks inbound in its default profile.
+                return {(server["address"], server["port"]) for outbound in config["outbounds"] if outbound["protocol"] == "shadowsocks"
+                        for server in outbound["settings"]["servers"]}
 
             tiles = [config for config in configs if config.get("remarks") == name]
             assert len(tiles) == int(bool(distributed))
             if distributed:
-                assert vless_endpoints(tiles[0]) == {endpoints[uuid] for uuid in distributed}
+                assert shadowsocks_endpoints(tiles[0]) == {endpoints[uuid] for uuid in distributed}
                 balancer, = tiles[0]["routing"]["balancers"]
                 assert balancer["selector"] == ["proxy"] and balancer["strategy"]["type"] == "leastPing"
-            plain = {endpoint for config in configs if config.get("remarks") != name for endpoint in vless_endpoints(config)}
+            plain = {endpoint for config in configs if config.get("remarks") != name for endpoint in shadowsocks_endpoints(config)}
             assert plain.intersection(endpoints.values()) == {endpoints[uuid] for uuid in visible}
 
         await auto.apply_pool(db, auto.PoolIn(name=name, hosts=created), "ci")
@@ -462,6 +463,6 @@ async def test_autoselect_rebinds_existing_tile_on_real_panel(panel, monkeypatch
         for uuid in created:
             await panel._request("DELETE", f"/api/hosts/{uuid}")
         if user:
-            await panel._request("DELETE", f"/api/users/{user['uuid']}")
+            await panel._request("DELETE", f"/api/users/{user['id']}")
         if squad:
             await delete_squad(panel, squad["uuid"])
