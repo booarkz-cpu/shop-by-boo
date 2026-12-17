@@ -473,6 +473,20 @@ def test_readme_rejects_stale_publication_even_with_correct_history(monkeypatch,
         with pytest.raises(SystemExit, match=page):
             verify(page, broken, locale)
 
+    heading = next(line for line in text.splitlines() if line.startswith(f"**[{check['RELEASE_LABELS'][locale]} "))
+    links = next(line for line in text.splitlines() if "_full_release.zip)" in line)
+    commit = re.search(r"/commit/([0-9a-f]{40})", links).group(1)
+    old = links.replace(f"/download/{tag}/", "/download/v0.0.1/")
+    verify(page, text + "\n" + old, locale, commit)
+    for first, downloads in (
+        (heading.replace(tag, "v0.0.1"), links),
+        (heading, old),
+        (heading, links.replace(".zip.sha256)", ".zip.wrong)")),
+        (heading, links.replace(commit, "0" * 40)),
+    ):
+        with pytest.raises(SystemExit, match=page):
+            verify(page, f"{first}\n\n{downloads}\n\n{text}", locale, commit)
+
 
 @pytest.mark.parametrize("locale", ("en", "uk"))
 @pytest.mark.parametrize("guide", ("DEPLOYMENT", "DOCUMENTATION", "PAYMENTS"))
