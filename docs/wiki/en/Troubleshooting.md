@@ -2,6 +2,10 @@
 
 Symptom → cause → how to check → how to fix.
 
+## GitHub Wiki does not open
+
+Open the [English index](https://github.com/booarkz-cpu/shop-by-boo/wiki/en-Home). If you land on the repository file list, check the final address. An administrator can enable **Settings → General → Features → Wikis**, choose **Wiki → Create the first page**, enter `Home` and select **Save page**. Then [publish the translations](../README.md). For a 404, check repository access and the page name. If a link opens the wrong language, check the `en-` prefix and the article path under `docs/wiki/en`.
+
 ## Interface
 
 ### `Cannot read properties of undefined (reading 'trim')`

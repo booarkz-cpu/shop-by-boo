@@ -1,8 +1,8 @@
-# Матрица функций и критерии завершения — дистрибутив v28.161.0
+# Матрица функций и критерии завершения
 
 Этот документ завершает **описание** функциональной матрицы: у каждой открытой области есть владелец проверки, обязательный сценарий и условие, после которого статус можно повысить. Он не подменяет отсутствующую реализацию и не объявляет внешнюю production-проверку выполненной.
 
-Актуальные версии: API `21.5.1`, база магазина `0094_store_subscriptions`, Support Pro `0008` / 3.8. Полный перечень реализованных функций и границ находится в [карте покрытия](WORKSPACE_COVERAGE.md), инструкции по функциям — в [общем указателе](../FUNCTIONS.md).
+Версию API и ревизии обеих баз см. в [указателе документации](../INDEX.md). Полный перечень реализованных функций и границ находится в [карте покрытия](WORKSPACE_COVERAGE.md), инструкции по функциям — в [общем указателе](../FUNCTIONS.md).
 
 ## Значения статусов
 
@@ -134,7 +134,7 @@
 
 | Область | Реализация | Доказательство в исходниках |
 | --- | --- | --- |
-| Настройки без перезапуска | 96 типизированных live-полей, AES-GCM для секретов и payload, зависимости, staged apply, optimistic lock, audit, rollback и polling API/worker/bot; все 187 полей классифицированы | `tests/test_runtime_settings.py`: типы, зависимости, masking, apply/rollback/discard, полный реестр, PostgreSQL race и миграция; admin strict typecheck/build. [Регламент](RUNTIME_SETTINGS_CURRENT.md) |
+| Настройки без перезапуска | Типизированные параметры, AES-GCM для секретов и payload, зависимости, staged apply, optimistic lock, audit, rollback и polling API/worker/bot; все поля классифицированы | `tests/test_runtime_settings.py`: типы, зависимости, masking, apply/rollback/discard, полный реестр, PostgreSQL race и миграция; admin strict typecheck/build. [Регламент](RUNTIME_SETTINGS_CURRENT.md) |
 
 Объединение аккаунтов закрыто в v28.2.0: две повторные авторизации, conflict preview, атомарный перенос, login aliases и idempotency journal проверяются `tests/test_account_merge.py` и `apps/user-cabinet/src/account-merge.test.tsx`. [Регламент](ACCOUNT_MERGE_CURRENT.md).
 

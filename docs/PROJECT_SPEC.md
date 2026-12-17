@@ -1,12 +1,12 @@
 # Shop by Boo — проектная спецификация
 
-> Кандидат дистрибутива `v29.7.0`; runtime/API: `21.5.1`; migration head: `0097_feedback_callback_receipts`.
+> Исходный код дистрибутива `v29.7.0`; runtime/API: `21.5.1`; migration head: `0097_feedback_callback_receipts`.
 
 ## Назначение
 
 Платформа управляет VPN-подписками: каталогом тарифов, оплатами, entitlement-операциями, выдачей доступа через Remnawave, Telegram-ботом, Mini App, кабинетом пользователя и административным контролем.
 
-Реестр конфигурации полностью классифицирует 226 полей: 134 параметров применяются live, 90 требуют deployment/restart, 2 принадлежат специализированным транзакционным workflow.
+Реестр настроек охватывает 234 поля (143 live, 89 deployment, 2 workflow). Подробности приведены в [руководстве](ru/RUNTIME_SETTINGS_CURRENT.md).
 
 ## Контракты готовности
 
@@ -42,6 +42,6 @@ bash scripts/test-up.sh
 ```
 
 
-## Контракт кандидата v29.7.0
+## Контракт дистрибутива v29.7.0
 
-Runtime/API сохраняет `21.5.1`; магазин — `0097_feedback_callback_receipts`, Support Pro — `0009`. Миграция 0078 добавляет расписание и A/B-варианты push-кампаний (`push_campaigns.scheduled_at`, `sent_at`, `title_b`, `body_b`, `b_percent`, `conversion_days`, таблица `push_campaign_recipients`); её downgrade удаляет только маркетинговую статистику. Защищённая история runtime-конфигурации (миграция 0064) блокирует свой downgrade после появления истории. Реестр классифицирует все 226 полей: 134 live, 90 deployment и 2 специализированных workflow. `services/backend/app/release_identity.py` задаёт тег дистрибутива независимо от API. `release-manifest.template.json` — канонический источник имён релизных файлов. Загрузчик требует совпадения тега, версии API, SHA-256 и коммита; publisher проверяет CI и Docker на текущем `main`, не перемещает существующий тег и не заменяет несовпадающие assets. Матрица остаётся открытой для неперенесённых подсистем и внешней приёмки.
+Runtime/API сохраняет `21.5.1`; магазин — `0097_feedback_callback_receipts`, Support Pro — `0009`. Миграция 0078 добавляет расписание и A/B-варианты push-кампаний (`push_campaigns.scheduled_at`, `sent_at`, `title_b`, `body_b`, `b_percent`, `conversion_days`, таблица `push_campaign_recipients`); её downgrade удаляет только маркетинговую статистику. Защищённая история runtime-конфигурации (миграция 0064) блокирует свой downgrade после появления истории. `services/backend/app/release_identity.py` задаёт тег дистрибутива независимо от API. `release-manifest.template.json` — канонический источник имён релизных файлов. Загрузчик требует совпадения тега, версии API, SHA-256 и коммита; publisher проверяет CI и Docker на текущем `main`, не перемещает существующий тег и не заменяет несовпадающие assets. Матрица остаётся открытой для неперенесённых подсистем и внешней приёмки.

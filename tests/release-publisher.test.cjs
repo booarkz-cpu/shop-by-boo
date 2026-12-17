@@ -133,7 +133,7 @@ function fixture(t) {
       createRelease: async args => {
         assert.equal(args.draft, true);
         state.creations++;
-        state.release = {body: args.body, id: state.creations, tag_name: args.tag_name, target_commitish: args.target_commitish,
+        state.release = {name: args.name, body: args.body, id: state.creations, tag_name: args.tag_name, target_commitish: args.target_commitish,
           html_url: 'https://github.com/test/releases/tag/' + TAG, draft: true, prerelease: false, assets: []};
         return {data: state.release};
       },
@@ -228,6 +228,22 @@ test('retry resumes the same draft when tag lookup hides it and preserves the up
   assert.equal(state.dispatches, 1);
 });
 
+test('retry leaves edited draft notes intact without uploading or publishing', async t => {
+  const {state, args} = fixture(t);
+  const repos = args.github.rest.repos;
+  const upload = repos.uploadReleaseAsset;
+  repos.uploadReleaseAsset = async () => { throw new Error('upload interrupted'); };
+  await assert.rejects(publish(args), /upload interrupted/);
+  state.release.body = 'Edited notes';
+  repos.uploadReleaseAsset = upload;
+  await assert.rejects(publish(args), /draft changed/i);
+  assert.equal(state.release.body, 'Edited notes');
+  assert.equal(state.release.draft, true);
+  assert.equal(state.uploads, 0);
+  assert.equal(state.publications, 0);
+  assert.equal(state.dispatches, 0);
+});
+
 test('a same-tag draft from another commit cannot receive files or be published', async t => {
   const {state, args} = fixture(t);
   state.release = {id: 9, tag_name: TAG, target_commitish: 'b'.repeat(40), draft: true, assets: []};
@@ -298,6 +314,8 @@ for (const [scenario, change] of [
   ['upload no longer complete', draft => {draft.assets[0].state = 'starter';}],
   ['manifest removed', draft => {draft.assets = draft.assets.filter(asset => asset.name !== MANIFEST);}],
   ['tag renamed', draft => {draft.tag_name = 'v0.0.1';}],
+  ['title changed', draft => {draft.name = 'Different title';}],
+  ['notes changed', draft => {draft.body = 'Different download links';}],
   ['source changed', draft => {draft.target_commitish = 'c'.repeat(40);}],
   ['marked as prerelease', draft => {draft.prerelease = true;}],
 ]) {
@@ -389,10 +407,21 @@ test('publish the exact PASS inventory and SHA, reject stale evidence before cre
     await assert.rejects(publish(args), /PASS inventory/);
     assert.equal(state.ref, null);
   }
+  const notes = 'Release notes\n\nBefore publication, use v28.33.0.\n';
+  fs.writeFileSync(path.join(args.root, 'notes.md'), notes);
   fs.writeFileSync(args.inventoryPath, JSON.stringify(inventory));
   await publish(args);
   assert.equal(state.uploads, 6);
   assert.ok(state.release.body.includes(SHA));
+  const [header, suffix] = state.release.body.split(notes);
+  assert.equal(suffix, '');
+  const base = 'https://github.com/test/shop/releases/download/' + TAG + '/';
+  for (const file of [ARTIFACT, ARTIFACT + '.sha256', MANIFEST, 'pass-' + TAG + '.json'])
+    assert.ok(header.includes('](' + base + file + ')'), file);
+  assert.ok(header.includes(digest(fs.readFileSync(path.join(args.root, ARTIFACT))).slice(7)));
+  assert.ok(header.includes('BRANCH=' + TAG));
+  assert.ok(header.includes('RELEASE_TAG=' + TAG));
+  assert.ok(!header.includes('v28.33.0'));
   assert.ok(state.release.assets.some(asset => asset.name === 'pass-' + TAG + '.json' &&
     asset.digest === digest(JSON.stringify(inventory))));
 });

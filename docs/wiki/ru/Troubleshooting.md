@@ -2,6 +2,10 @@
 
 Симптом → причина → как проверить → как исправить.
 
+## Не открывается GitHub Wiki
+
+Откройте [русский указатель](https://github.com/booarkz-cpu/shop-by-boo/wiki/ru-Home). Если GitHub показывает файлы проекта, проверьте конечный адрес. Администратор может включить **Settings → General → Features → Wikis**, открыть **Wiki → Create the first page**, сохранить `Home` через **Save page** и [опубликовать переводы](../README.md). При ошибке 404 проверьте доступ к репозиторию и имя страницы. Если открывается другой язык, сверьте префикс `ru-` и ссылку на статью в каталоге `docs/wiki/ru`.
+
 ## Интерфейс
 
 ### `Cannot read properties of undefined (reading 'trim')`

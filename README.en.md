@@ -153,7 +153,7 @@ In a standard deployment, Caddy routes HTTPS requests to the API and web apps. T
 | Customers report problems with one server | Find the node in Lucy Admin and check its status and time offline. Include the node name and the time of the incident when contacting support. [Node monitoring guide](docs/wiki/en/Remnawave.md#check-a-node) |
 | An admin action returns `403` | Check whether the operator’s role grants the required permission. If the sign-in looks unfamiliar, review the security history. [Access permissions](docs/wiki/en/Admin.md#how-access-works) · [Security](docs/wiki/en/Security.md) |
 | The cabinet or admin panel will not open | Run `bash scripts/doctor.sh` from the installation directory. Look up the service that failed its check. [Troubleshooting services](docs/wiki/en/Troubleshooting.md#services) |
-| You need a guide for another task | Open the [English Wiki](docs/wiki/en/Home.md) and choose a topic. |
+| You need a guide for another task | Open the [English Wiki](https://github.com/booarkz-cpu/shop-by-boo/wiki/en-Home) ([repository copy](docs/wiki/en/Home.md)) and choose a topic. |
 
 ## Versions and documentation
 

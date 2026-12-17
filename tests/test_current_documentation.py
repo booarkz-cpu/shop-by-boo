@@ -438,6 +438,39 @@ def test_operator_guides_do_not_advertise_obsolete_distribution_headers():
     assert "release-manifest.template.json" in (root / "steps/01-project.md").read_text()
 
 
+def test_operator_guides_reject_outdated_commands_but_allow_migration_history(monkeypatch):
+    import runpy
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    check = runpy.run_path(str(ROOT / "scripts/check-current-docs.py"))
+    validate = check["check_operator_release"]
+    tag = check["PUBLISHED_TAG"]
+    page = "docs/INSTALLATION.md"
+    history = "При переходе с v0.1.0 сохраните обе базы.\n"
+    for prefix in ("BRANCH=", "RELEASE_TAG=", "git clone --branch ", "git fetch origin tag ",
+                   "git switch --detach ", "https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/"):
+        command = prefix + tag + ("/install.sh" if prefix.startswith("https") else " ")
+        validate(page, history + command)
+        with pytest.raises(SystemExit, match=page):
+            validate(page, command.replace(tag, "v0.1.0") + "\n" + command)
+    with pytest.raises(SystemExit, match=page):
+        validate(page, "> Актуальная инструкция дистрибутива v0.1.0.")
+
+
+def test_operator_index_requires_current_release_and_schema_above_history(monkeypatch):
+    import runpy
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    check = runpy.run_path(str(ROOT / "scripts/check-current-docs.py"))
+    page = "docs/INDEX.md"
+    text = (ROOT / page).read_text()
+    validate = check["check_operator_release"]
+    validate(page, text)
+    for key in ("PUBLISHED_TAG", "SHOP_HEAD", "SUPPORT_HEAD", "VERSION"):
+        with pytest.raises(SystemExit, match=page):
+            validate(page, text.replace(check[key], "old") + "\n## История\n" + text)
+
+
 def test_published_readmes_track_github_latest(monkeypatch):
     import runpy
 
@@ -529,3 +562,37 @@ def test_wiki_release_commands_reject_stale_tags(monkeypatch, locale, guide, var
     ):
         with pytest.raises(SystemExit, match=page):
             verify(page, stale, command)
+
+
+@pytest.mark.parametrize("locale", ("ru", "en", "uk"))
+def test_wiki_home_rejects_stale_summary_above_current_history(monkeypatch, locale):
+    import runpy
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    check = runpy.run_path(str(ROOT / "scripts/check-current-docs.py"))
+    page = f"docs/wiki/{locale}/Home.md"
+    text = (ROOT / page).read_text()
+    verify = check["check_wiki_home"]
+    verify(page, text)
+    for value in ("PUBLISHED_TAG", "VERSION", "SHOP_HEAD", "SUPPORT_HEAD"):
+        with pytest.raises(SystemExit, match=page):
+            verify(page, text.replace(check[value], "obsolete", 1) + "\n" + text)
+
+
+@pytest.mark.parametrize("page", (
+    "docs/ru/new/INSTALLATION_GUIDE.md", "docs/ru/new/TERMUX_GUIDE.md",
+    "docs/en/guides/INSTALLATION.md", "docs/uk/guides/INSTALLATION.md",
+))
+def test_extra_install_guides_reject_mixed_versions(monkeypatch, page):
+    import runpy
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    check = runpy.run_path(str(ROOT / "scripts/check-current-docs.py"))
+    tag = check["PUBLISHED_TAG"]
+    text = (ROOT / page).read_text()
+    verify = check["check_wiki_release_commands"]
+    verify(page, text, f"{tag}/install.sh ", f"BRANCH={tag} ")
+    for pin in (f"/{tag}/install.sh", f"BRANCH={tag}", f"RELEASE_TAG={tag}"):
+        if pin in text:
+            with pytest.raises(SystemExit, match=page):
+                verify(page, text.replace(pin, pin.replace(tag, "v28")))

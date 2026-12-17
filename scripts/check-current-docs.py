@@ -57,7 +57,7 @@ def check_published_readme(page: str, text: str, locale: str, commit: str | None
     for pointer in required:
         if pointer not in downloads:
             raise SystemExit(f"{page}: missing {pointer} in the first release block")
-    expected = [f"{REPO}/releases/tag/{tag})"]
+    expected = [f"{REPO}/releases/tag/{tag})", f"{REPO}/wiki/{locale}-Home)"]
     if not page.startswith("docs/"):
         expected.extend([
             f"| {TABLE_LABELS[locale]} {tag} |", archive + "_manifest.json)",
@@ -86,9 +86,38 @@ def check_localized_operator_guide(page: str, text: str) -> None:
         raise SystemExit(f"{page}: operator guide must match published distribution {tag}")
 
 
+def check_wiki_home(page: str, text: str) -> None:
+    summary = next((line for line in text.splitlines() if line.startswith("> ")), "")
+    pointers = (
+        f"[{PUBLISHED_TAG}]({REPO}/releases/tag/{PUBLISHED_TAG})",
+        f"runtime/API `{VERSION}`", f"`{SHOP_HEAD}`", f"Support Pro `{SUPPORT_HEAD}`",
+    )
+    if any(pointer not in summary for pointer in pointers):
+        raise SystemExit(f"{page}: first release summary must match {PUBLISHED_TAG} and its migrations")
+
+
 def check_wiki_release_commands(page: str, text: str, *pointers: str) -> None:
     if any(pointer not in text for pointer in pointers) or set(RELEASE_PINS.findall(text)) != {PUBLISHED_TAG}:
         raise SystemExit(f"{page}: commands must target published distribution {PUBLISHED_TAG}")
+
+
+def check_operator_release(page: str, text: str) -> None:
+    """Check executable version selections, not references to historical migrations."""
+    if page == "docs/INDEX.md":
+        intro = text.split("\n## ", 1)[0]
+        notes = PUBLISHED_TAG.upper().replace(".", "_")
+        for value in (f"[{PUBLISHED_TAG}](ru/RELEASE_{notes}.md)", f"`{SHOP_HEAD}`",
+                      f"`{SUPPORT_HEAD}`", f"`{VERSION}`"):
+            if value not in intro:
+                raise SystemExit(f"{page}: missing {value} in the published distribution summary")
+    selectors = re.findall(
+        r"(?:\b(?:BRANCH|RELEASE_TAG)=|git (?:clone --branch|fetch origin tag|switch --detach) "
+        r"|raw\.githubusercontent\.com/booarkz-cpu/shop-by-boo/)(v\d+\.\d+\.\d+)\b", text
+    )
+    if any(tag != PUBLISHED_TAG for tag in selectors):
+        raise SystemExit(f"{page}: installation and update commands must select {PUBLISHED_TAG}")
+    if re.search(r"^> (?:Актуальный дистрибутив:|Актуальная инструкция дистрибутива) ", text, re.M):
+        raise SystemExit(f"{page}: link to the published version in docs/INDEX.md instead of copying it")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -98,6 +127,10 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     if args.published_tag != PUBLISHED_TAG:
         raise SystemExit(f"GitHub Latest is {args.published_tag}, documentation still targets {PUBLISHED_TAG}")
+    guides = json.loads(read("docs/current-guides.json"))["guides"]
+    for page in guides:
+        if page.startswith("docs/") and not Path(page).name.startswith(("RELEASE_", "WORKLIST_")):
+            check_operator_release(page, read(page))
     require("services/backend/app/main.py", f'APP_VERSION = "{VERSION}"')
     # the old path: updaters of installed servers read the version from it (layout stage 5)
     require("backend/app/main.py", f'APP_VERSION = "{VERSION}"')
@@ -107,12 +140,18 @@ def main(argv: list[str] | None = None) -> None:
         for readme in (root, f"docs/{locale}/README.md"):
             require(readme, DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SOURCE_SHOP_HEAD, SUPPORT_HEAD, "MATRIX_COMPLETION_21_5_1.md")
             check_published_readme(readme, read(readme), locale, args.published_commit)
-        installation = f"docs/wiki/{locale}/Installation.md"
-        check_wiki_release_commands(installation, read(installation),
-                                    f"{PUBLISHED_TAG}/install.sh ", f"BRANCH={PUBLISHED_TAG} ")
+        home = f"docs/wiki/{locale}/Home.md"
+        check_wiki_home(home, read(home))
+        guide = "docs/ru/new/INSTALLATION_GUIDE.md" if locale == "ru" else f"docs/{locale}/guides/INSTALLATION.md"
+        for installation in (guide, f"docs/wiki/{locale}/Installation.md"):
+            check_wiki_release_commands(installation, read(installation),
+                                        f"{PUBLISHED_TAG}/install.sh ", f"BRANCH={PUBLISHED_TAG} ")
         updates = f"docs/wiki/{locale}/Updates.md"
         check_wiki_release_commands(updates, read(updates),
                                     f"RELEASE_TAG={PUBLISHED_TAG} ", f"`{SHOP_HEAD}`", f"`{SUPPORT_HEAD}`")
+    termux = "docs/ru/new/TERMUX_GUIDE.md"
+    check_wiki_release_commands(termux, read(termux), f"{PUBLISHED_TAG}/install.sh ",
+                                f"BRANCH={PUBLISHED_TAG} ", f"RELEASE_TAG={PUBLISHED_TAG} ")
     for locale in ("en", "uk"):
         require(f"docs/{locale}/TESTING.md", f"`{PUBLISHED_TAG}`; runtime/API: `{VERSION}`.")
         for guide in ("DEPLOYMENT", "DOCUMENTATION", "PAYMENTS"):
@@ -139,7 +178,7 @@ def main(argv: list[str] | None = None) -> None:
     # REQ-CI-0011: the notes of the current release name breaking changes, migrations, rollback and known limits.
     require(RELEASE_NOTES, *RELEASE_SECTIONS)
     require("docs/ru/STAGING_E2E_V2_IMPLEMENTATION.md", DISTRIBUTION_TAG, SOURCE_SHOP_HEAD, "admission/attestation")
-    require("docs/PROJECT_SPEC.md", DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD, "134")
+    require("docs/PROJECT_SPEC.md", DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD, "143 live")
     require("docs/PROJECT_STRUCTURE.md", DISTRIBUTION_TAG, SOURCE_SHOP_HEAD, "runtime_settings.py")
     require("docs/PROJECT_MAP_RU.md", DISTRIBUTION_TAG, VERSION, SOURCE_SHOP_HEAD, "Remna Dark", "history_import.py", "push.py", "widget.py", "email_channel.py", "plugins.py", "network_intel.py", "mail_domain.py", "node_terminal.py", "torrent_detection.py", "mail_receiver.py", "e2e_v2.py")
     require(".github/workflows/publish-release.yml", "package-distribution.py", "publish-github-release.cjs", "release-gate.cjs", "requireVerifiedMain")

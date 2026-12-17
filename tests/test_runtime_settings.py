@@ -45,6 +45,15 @@ def test_every_configuration_field_has_one_explicit_runtime_classification():
     assert len(hot) == 143  # v28.89.0: store purchases switch and the Google Play notifications token
 
 
+def test_documented_settings_counts_match_the_runtime_catalog():
+    summary = (
+        f"{len(Settings.model_fields)} поля ({len(runtime.DEFINITIONS)} live, "
+        f"{len(runtime.RESTART_REQUIRED)} deployment, {len(runtime.MANAGED_ELSEWHERE)} workflow)"
+    )
+    for guide in ("docs/PROJECT_SPEC.md", "docs/ru/RUNTIME_SETTINGS_CURRENT.md"):
+        assert summary in Path(guide).read_text(encoding="utf-8"), guide
+
+
 def test_integer_limits_are_checked_without_float_rounding():
     definition = runtime.DEFINITION_BY_KEY["admin_telegram_id"]
     assert runtime._parse_value(definition, 2**63 - 1) == 2**63 - 1

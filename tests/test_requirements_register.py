@@ -265,7 +265,12 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
         status['REQ-CLIENT-0027']['evidence']
     )
     assert 'fun explainsVpnPermissionBeforeRequestAndAllowsCancellingInEachLanguage(' in (ROOT / permission_ui).read_text()
-    assert sum(item.get('status') == 'PASS' for item in status.values()) == 298
+    for identity in ('REQ-DOC-0002', 'REQ-DOC-0009'):
+        assert status[identity]['status'] == 'PASS'
+        assert 'scripts/export_wiki.py' in status[identity]['evidence']
+        assert 'tests/test_wiki_export.py' in status[identity]['evidence']
+        assert f'{identity} переведено из `PARTIAL` в `PASS`' in journal
+    assert sum(item.get('status') == 'PASS' for item in status.values()) >= 300
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

@@ -6,7 +6,7 @@
 - **Схема базы** — [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 - **Устройство backend** — [BACKEND_ARCHITECTURE.md](BACKEND_ARCHITECTURE.md).
 
-Версия API — `21.5.1` (`/health` → `version`); тег дистрибутива — отдельное число (`v28.x`). Публичный `/openapi.json` и Swagger выключены (`openapi_url=None`), чтобы не раскрывать внутренние маршруты; перечень строится из той же схемы OpenAPI.
+Версия API — `21.5.1` (`/health` → `version`). Тег дистрибутива указан отдельно в [указателе документации](../../INDEX.md). Публичный `/openapi.json` и Swagger выключены (`openapi_url=None`), чтобы не раскрывать внутренние маршруты; перечень строится из той же схемы OpenAPI.
 
 ## Кто вызывает и как подтверждает себя
 
