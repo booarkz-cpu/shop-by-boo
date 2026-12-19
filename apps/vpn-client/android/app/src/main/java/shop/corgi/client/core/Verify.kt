@@ -2,7 +2,7 @@ package shop.corgi.client.core
 
 /**
  * v1.10.0: «подключён» only after the tunnel answered. After the core starts, a page is asked through the tunnel:
- * until it answers the state is «checking» (shown as connecting); no answer for [WARN_MS] — «no_answer»: the VPN
+ * until it answers the state is «checking»; no answer for [WARN_MS] — «no_answer»: the VPN
  * stays up, the screen warns that the server is silent, the check goes on and the first answer makes it «on».
  */
 object Verify {

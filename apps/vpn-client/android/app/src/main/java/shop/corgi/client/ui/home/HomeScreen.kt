@@ -72,6 +72,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -216,14 +220,14 @@ private fun Glow(status: VpnStatus) {
     val orange by transition.animateFloat({ tween(600) }, label = "orange") {
         when (it) {
             VpnStatus.Idle -> 0.10f
-            VpnStatus.Connecting -> 0.18f
+            VpnStatus.Connecting, VpnStatus.Checking -> 0.18f
             VpnStatus.Connected -> 0.30f
         }
     }
     val green by transition.animateFloat({ tween(600) }, label = "green") {
         when (it) {
             VpnStatus.Idle -> 0.05f
-            VpnStatus.Connecting -> 0.10f
+            VpnStatus.Connecting, VpnStatus.Checking -> 0.10f
             VpnStatus.Connected -> 0.22f
         }
     }
@@ -335,7 +339,7 @@ private fun StatusBadge(status: VpnStatus) {
     val color by transition.animateColor({ tween(400) }, label = "color") {
         when (it) {
             VpnStatus.Idle -> MaterialTheme.colorScheme.onSurfaceVariant
-            VpnStatus.Connecting -> Brand.Warm
+            VpnStatus.Connecting, VpnStatus.Checking -> Brand.Warm
             VpnStatus.Connected -> Brand.Success
         }
     }
@@ -344,6 +348,7 @@ private fun StatusBadge(status: VpnStatus) {
             .clip(RoundedCornerShape(50))
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 14.dp, vertical = 8.dp)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
             .testTag("status"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -361,7 +366,7 @@ private fun PowerButton(status: VpnStatus, enabled: Boolean, onClick: () -> Unit
     val iconColor by transition.animateColor({ tween(400) }, label = "icon") {
         when (it) {
             VpnStatus.Idle -> MaterialTheme.colorScheme.onSurfaceVariant
-            VpnStatus.Connecting -> Brand.Warm
+            VpnStatus.Connecting, VpnStatus.Checking -> Brand.Warm
             VpnStatus.Connected -> Brand.Ink
         }
     }
@@ -374,7 +379,7 @@ private fun PowerButton(status: VpnStatus, enabled: Boolean, onClick: () -> Unit
         }
     // v1.6.0 (N10): a pulse around the button while connecting; a disabled button is half transparent.
     Box(Modifier.size(220.dp).alpha(if (enabled) 1f else 0.5f), contentAlignment = Alignment.Center) {
-        if (status == VpnStatus.Connecting) PulseRing()
+        if (status.inProgress) PulseRing()
         Box(
             Modifier
                 .size(180.dp)
@@ -386,9 +391,9 @@ private fun PowerButton(status: VpnStatus, enabled: Boolean, onClick: () -> Unit
                 .testTag("connect"),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.PowerSettingsNew, statusText(status), Modifier.size(80.dp), tint = iconColor)
+            Icon(Icons.Filled.PowerSettingsNew, toggleLabel(status), Modifier.size(80.dp), tint = iconColor)
         }
-        AnimatedVisibility(status == VpnStatus.Connecting, enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(status.inProgress, enter = fadeIn(), exit = fadeOut()) {
             CircularProgressIndicator(Modifier.size(196.dp), color = Brand.Warm, strokeWidth = 4.dp)
         }
     }
@@ -420,13 +425,14 @@ private fun Mascot(status: VpnStatus) {
         when (status) {
             VpnStatus.Idle ->
                 tr("Люси у глобуса: VPN выключен", "Lusi at the globe: the VPN is off", "Люсі біля глобуса: VPN вимкнено")
+            VpnStatus.Checking -> null // The badge announces the check.
             VpnStatus.Connecting ->
                 tr("Глобус светится: подключение", "The globe glows: connecting", "Глобус світиться: підключення")
             VpnStatus.Connected ->
                 tr("Люси крутит глобус: VPN работает", "Lusi turns the globe: the VPN works", "Люсі крутить глобус: VPN працює")
         }
     val turn = if (status == VpnStatus.Connected) globeTurn() else 0f
-    val glow = if (status == VpnStatus.Connecting) globeGlow() else 0f
+    val glow = if (status.inProgress) globeGlow() else 0f
     Box(Modifier.size(width = 196.dp, height = 160.dp).testTag("mascot-${status.name.lowercase()}")) {
         // The globe of the sticker: its centre and radius as shares of the picture (scripts/bot-banners, «location»).
         fun DrawScope.centre() = Offset(size.width * GLOBE_X, size.height * GLOBE_Y)
@@ -441,13 +447,13 @@ private fun Mascot(status: VpnStatus) {
         val motion =
             when (status) {
                 VpnStatus.Connected -> "globe-turning"
-                VpnStatus.Connecting -> "globe-glowing"
+                VpnStatus.Connecting, VpnStatus.Checking -> "globe-glowing"
                 else -> "globe-still"
             }
         Canvas(Modifier.matchParentSize().testTag(motion)) {
             val r = size.width * GLOBE_R
             val c = centre()
-            if (status == VpnStatus.Connecting) drawCircle(Brand.Warm.copy(alpha = 0.18f + 0.22f * glow), r, c)
+            if (status.inProgress) drawCircle(Brand.Warm.copy(alpha = 0.18f + 0.22f * glow), r, c)
             if (status == VpnStatus.Connected) {
                 for (line in GlobeMotion.meridians(turn)) {
                     val a = r * kotlin.math.abs(line)
@@ -504,7 +510,7 @@ private fun CompactSwitch(state: VpnUiState, onToggle: () -> Unit) {
             checked = state.status != VpnStatus.Idle,
             onCheckedChange = { onToggle() },
             enabled = buttonEnabled(state),
-            modifier = Modifier.testTag("connect")
+            modifier = Modifier.semantics { contentDescription = toggleLabel(state.status) }.testTag("connect")
         )
     }
 }
@@ -600,9 +606,17 @@ fun SignalIcon(ping: Int?) {
     Icon(icon, tr("Сигнал", "Signal", "Сигнал"), Modifier.size(20.dp).testTag("signal-$bars"), tint = tint)
 }
 
+private fun toggleLabel(status: VpnStatus): String = when (status) {
+    VpnStatus.Idle -> tr("Подключить VPN", "Connect VPN", "Підключити VPN")
+    VpnStatus.Connecting -> tr("Отменить подключение", "Cancel connection", "Скасувати підключення")
+    VpnStatus.Checking -> tr("Отменить проверку и отключить VPN", "Cancel check and disconnect VPN", "Скасувати перевірку й вимкнути VPN")
+    VpnStatus.Connected -> tr("Отключить VPN", "Disconnect VPN", "Вимкнути VPN")
+}
+
 fun statusText(status: VpnStatus): String = when (status) {
     VpnStatus.Idle -> tr("Отключено", "Disconnected", "Вимкнено")
     VpnStatus.Connecting -> tr("Подключение…", "Connecting…", "Підключення…")
+    VpnStatus.Checking -> tr("Проверка соединения…", "Checking connection…", "Перевірка з’єднання…")
     VpnStatus.Connected -> tr("Подключено", "Connected", "Підключено")
 }
 
@@ -672,6 +686,14 @@ private fun ConnectingDark() = Preview("corgi", previewConnected.copy(status = V
 @Preview(name = "Подключение · светлая", widthDp = 400, heightDp = 900)
 @Composable
 private fun ConnectingLight() = Preview("light", previewConnected.copy(status = VpnStatus.Connecting))
+
+@Preview(name = "Проверка · тёмная", widthDp = 400, heightDp = 900)
+@Composable
+private fun CheckingDark() = Preview("corgi", previewConnected.copy(status = VpnStatus.Checking))
+
+@Preview(name = "Проверка · светлая", widthDp = 400, heightDp = 900)
+@Composable
+private fun CheckingLight() = Preview("light", previewConnected.copy(status = VpnStatus.Checking))
 
 @Preview(name = "Подключено · тёмная", widthDp = 400, heightDp = 900)
 @Composable
