@@ -610,7 +610,7 @@ private fun toggleLabel(status: VpnStatus): String = when (status) {
     VpnStatus.Idle -> tr("Подключить VPN", "Connect VPN", "Підключити VPN")
     VpnStatus.Connecting -> tr("Отменить подключение", "Cancel connection", "Скасувати підключення")
     VpnStatus.Checking -> tr("Отменить проверку и отключить VPN", "Cancel check and disconnect VPN", "Скасувати перевірку й вимкнути VPN")
-    VpnStatus.Reconnecting -> tr("Отменить переподключение", "Cancel reconnection", "Скасувати перепідключення")
+    VpnStatus.Reconnecting -> tr("Отменить повторное подключение", "Cancel reconnection", "Скасувати перепідключення")
     VpnStatus.Connected -> tr("Отключить VPN", "Disconnect VPN", "Вимкнути VPN")
 }
 
@@ -618,7 +618,7 @@ fun statusText(status: VpnStatus): String = when (status) {
     VpnStatus.Idle -> tr("Отключено", "Disconnected", "Вимкнено")
     VpnStatus.Connecting -> tr("Подключение…", "Connecting…", "Підключення…")
     VpnStatus.Checking -> tr("Проверка соединения…", "Checking connection…", "Перевірка з’єднання…")
-    VpnStatus.Reconnecting -> tr("Переподключение…", "Reconnecting…", "Перепідключення…")
+    VpnStatus.Reconnecting -> tr("Повторное подключение…", "Reconnecting…", "Перепідключення…")
     VpnStatus.Connected -> tr("Подключено", "Connected", "Підключено")
 }
 
