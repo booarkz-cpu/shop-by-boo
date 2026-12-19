@@ -24,6 +24,29 @@ import shop.corgi.client.ui.home.VpnUiState
 class CheckingScreenTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun reconnectingHasItsOwnStatusAndCancelActionInBothLayouts() {
+        val original = Locale.getDefault()
+        val compact = mutableStateOf(false)
+        var taps = 0
+        try {
+            Locale.setDefault(Locale.ENGLISH)
+            compose.setContent {
+                val state = VpnUiState(status = VpnStatus.Reconnecting, hasProfile = true)
+                HomeContent(state, "test", compact = compact.value, mascot = true, onToggle = { taps++ })
+            }
+            for (small in listOf(false, true)) {
+                compose.runOnIdle { compact.value = small }
+                val badge = compose.onNodeWithTag("status").assertTextEquals("Reconnecting…")
+                assertEquals(LiveRegionMode.Polite, badge.fetchSemanticsNode().config[SemanticsProperties.LiveRegion])
+                compose.onNodeWithTag("connect").assertIsEnabled()
+                    .assertContentDescriptionEquals("Cancel reconnection").performScrollTo().performClick()
+                compose.runOnIdle { assertEquals(if (small) 2 else 1, taps) }
+            }
+        } finally {
+            Locale.setDefault(original)
+        }
+    }
+
     @Test fun checkingHasAnAccessibleCancelActionInBothLayouts() {
         val original = Locale.getDefault()
         val compact = mutableStateOf(false)

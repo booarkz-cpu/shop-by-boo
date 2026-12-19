@@ -142,6 +142,29 @@ class VpnViewModelTest {
         assertEquals(VpnStatus.Idle, model.state.value.status)
     }
 
+    @Test fun reconnectingClearsThePreviousSessionAndCanBeCancelled() = runTest(dispatcher) {
+        val engine = FakeEngine()
+        engine.session = Session(startedAt = 1_000).add(10, 500)
+        engine.ip = shop.corgi.client.core.ExternalIp("203.0.113.7", "FI")
+        clock = 4_000
+        val model = VpnViewModel(engine, { clock }, dispatcher)
+        engine.set("on")
+        runCurrent()
+        assertTrue(model.state.value.sessionSeconds > 0)
+        assertEquals("203.0.113.7", model.state.value.externalIp)
+        engine.set("reconnecting")
+        val reconnecting = model.state.value
+        assertEquals(VpnStatus.Reconnecting, reconnecting.status)
+        assertTrue(reconnecting.status.inProgress)
+        assertTrue(buttonEnabled(reconnecting))
+        assertEquals(0L, reconnecting.sessionSeconds)
+        assertEquals(0L, reconnecting.downSpeed)
+        assertEquals("", reconnecting.externalIp)
+        model.toggleVpn { error("reconnecting must not start another connection") }
+        assertEquals(1, engine.disconnects)
+        assertEquals(VpnStatus.Idle, model.state.value.status)
+    }
+
     @Test fun idleAsksTheScreenToConnectAndFollowsTheService() = runTest(dispatcher) {
         val engine = FakeEngine()
         val model = VpnViewModel(engine, { clock }, dispatcher)
@@ -295,6 +318,7 @@ class VpnViewModelTest {
 
     @Test fun textsOfTheScreen() {
         assertEquals("Checking connection…", statusText(VpnStatus.Checking))
+        assertEquals("Reconnecting…", statusText(VpnStatus.Reconnecting))
         assertEquals("01:02:05", duration(3_725))
         assertEquals(listOf(0, 3, 2, 2, 1, 0), listOf(null, 40, 100, 300, 301, -1).map { signalBars(it) })
     }

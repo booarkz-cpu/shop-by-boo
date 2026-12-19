@@ -34,10 +34,17 @@ class ClientVpnService : VpnService() {
     @Volatile private var failoverThread: Thread? = null
     @Volatile private var verifyThread: Thread? = null
 
+    private var latestStartId = 0
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        latestStartId = startId
         if (intent?.action == ACTION_STOP) { shutdown(); return START_NOT_STICKY }
         // Repeated service starts must not create another core or replace a working tunnel.
         if (requests.hasCurrent()) return START_STICKY
+        return startConnection(startId, STATE_CONNECTING)
+    }
+
+    private fun startConnection(startId: Int, startingState: String): Int {
         if (!Xray.available()) { error(this, tr("В этой сборке нет движка Xray", "This build has no Xray engine", "У цій збірці немає рушія Xray")); state(this, STATE_OFF); stopSelf(startId); return START_NOT_STICKY }
         try { foreground() } catch (exc: Exception) {
             // Android refuses a foreground service it does not allow (e.g. a type the system rejects): say why instead of crashing.
@@ -45,7 +52,7 @@ class ClientVpnService : VpnService() {
             return START_NOT_STICKY
         }
         val ticket = requests.begin()
-        state(this, STATE_CONNECTING)
+        state(this, startingState)
         coreWorker.execute {
             if (!requests.isCurrent(ticket)) return@execute
             try {
@@ -246,7 +253,11 @@ class ClientVpnService : VpnService() {
     /** The tunnel again with the server now chosen, without leaving the foreground. */
     private fun restart() {
         releaseSession()
-        runCatching { start(this) }.onFailure { shutdown() }
+        runCatching {
+            prepareStart(this)
+            // Startup follows cleanup on the same worker. Avoid queuing a service intent after cancellation.
+            startConnection(latestStartId, STATE_RECONNECTING)
+        }.onFailure { shutdown() }
     }
 
     override fun onRevoke() {
@@ -314,6 +325,7 @@ class ClientVpnService : VpnService() {
         const val CHANNEL = "corgi_client_vpn"
         const val STATE_OFF = "off"
         const val STATE_CONNECTING = "connecting"
+        const val STATE_RECONNECTING = "reconnecting"
         const val STATE_ON = "on"
 
         /** v1.10.0: the core runs, the tunnel has not answered yet / has not answered for Verify.WARN_MS. */
@@ -365,11 +377,15 @@ class ClientVpnService : VpnService() {
 
         fun lastError(context: Context): String = prefs(context).getString("error", "").orEmpty()
 
-        fun start(context: Context) {
+        private fun prepareStart(context: Context) {
             permissions.cancel()
             pendingSelection = null
             // A start (by the user, or after a trusted Wi-Fi) ends a pause of «Доверенные Wi-Fi».
             prefs(context).edit().remove("error").remove("paused_trusted").apply()
+        }
+
+        fun start(context: Context) {
+            prepareStart(context)
             val intent = Intent(context, ClientVpnService::class.java).setAction(ACTION_START)
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
             if (current(context) == STATE_OFF) state(context, STATE_CONNECTING)
