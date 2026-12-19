@@ -1049,7 +1049,7 @@ jobs:
             else
               status=$?
               printf '%s\n' "$output" >&2
-              grep -Eiq 'Error on ZipFile unknown archive|unexpected end of (file|stream)|read timed out|connection (reset|timed out)|HTTP response code: (429|50[0234])' <<< "$output" || exit "$status"
+              grep -Eiq 'Error on ZipFile unknown archive|Error reading Zip content from a SeekableByteChannel|unexpected end of (file|stream)|read timed out|connection (reset|timed out)|HTTP response code: (429|50[0234])' <<< "$output" || exit "$status"
             fi
             if (( attempt == 3 )); then exit "$status"; fi
             echo "Retrying the SDK download for $image after attempt $attempt" >&2
