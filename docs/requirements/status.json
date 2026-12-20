@@ -5003,10 +5003,20 @@
       "docs/en/guides/CLIENT_APPS.md",
       "docs/uk/guides/CLIENT_APPS.md",
       "docs/MOBILE.md",
-      "tests/test_app_versions.py::test_client_guides_offer_the_installed_feed_and_current_downloads"
+      "tests/test_app_versions.py::test_client_guides_offer_the_installed_feed_and_current_downloads",
+      "docs/INSTALLATION.md",
+      "docs/modules/zero_downtime.md",
+      "docs/modules/auto_update_and_rollback.md",
+      "docs/ru/modules/16-mobile-apps.md",
+      "docs/wiki/ru/Updates.md",
+      "docs/wiki/en/Updates.md",
+      "docs/wiki/uk/Updates.md",
+      "tests/test_current_documentation.py::test_upgrade_guides_bound_standby_to_the_backend_switch",
+      "tests/test_current_documentation.py::test_installation_guides_describe_the_published_mobile_packages",
+      "tests/test_current_documentation.py::test_installation_manual_update_requires_a_successful_backup"
     ],
     "platforms": "all products",
-    "note": "В инструкциях по мониторингу обновлены ссылка на выпуск, версия promtool и порог оповещения о давности резервной копии. На 17.12.2026 в трёх языковых версиях README и Wiki сверены команды установки, версия дистрибутива, загрузки мобильных приложений и их контрольные суммы. 20.12.2026 в трёх языковых версиях Wiki сверены шесть файлов архива .vpb, включая два файла при наличии Support Pro. Регламент восстановления сопоставлен с Compose v29.7.0 и томами основного стека. Интервал и число копий по умолчанию в руководстве Lucy Admin сверены с API. Добавлены регрессии к руководству и трём статьям Wiki. В справке Android-клиента на трёх языках уточнены установленный канал обновлений и загрузки из мобильного выпуска. В обзоре приложений указаны варианты iOS и состояние подписи. Требуется содержательная проверка остальных руководств и устранение дублирующих инструкций."
+    "note": "В инструкциях по мониторингу обновлены ссылка на выпуск, версия promtool и порог оповещения о давности резервной копии. На 17.12.2026 в трёх языковых версиях README и Wiki сверены команды установки, версия дистрибутива, загрузки мобильных приложений и их контрольные суммы. 20.12.2026 в трёх языковых версиях Wiki сверены шесть файлов архива .vpb, включая два файла при наличии Support Pro. Регламент восстановления сопоставлен с Compose v29.7.0 и томами основного стека. Интервал и число копий по умолчанию в руководстве Lucy Admin сверены с API. Добавлены регрессии к руководству и трём статьям Wiki. В справке Android-клиента на трёх языках уточнены установленный канал обновлений и загрузки из мобильного выпуска. В обзоре приложений указаны варианты iOS и состояние подписи. В руководстве установки и трёх статьях Wiki переключение API через standby отделено от остановки стека при переносе PostgreSQL 19 и откате. В двух русскоязычных руководствах уточнено наличие подписанных APK и IPA без подписи. Команда ручного обновления продолжает работу только после успешной резервной копии. Требуется содержательная проверка остальных руководств и устранение дублирующих инструкций."
   },
   "REQ-SHOP-0017": {
     "status": "PARTIAL",

@@ -20,6 +20,8 @@ The downloader checks the tag and archive SHA-256, extracts the archive to a tem
 
 Once the archive passes these checks, `update.sh` saves a file snapshot and a SQL dump of the shop database in `.rollback`, applies the update and runs `doctor.sh`.
 
+When the backend is already running, `backend_standby` must pass `/health/ready` before the API switches to the new version. Moving to PostgreSQL 19 or rolling back stops the stack. Schedule a maintenance window and follow the [PostgreSQL 19 preflight](../../POSTGRES19_MIGRATION_PREFLIGHT.md).
+
 ## Nightly updates
 
 The systemd timer runs on the shop server. The default time is 03:00 Moscow time, with a random delay of up to 15 minutes. `Persistent=true` allows a missed run to start after the server comes back online. Use the following command to check the schedule and the last result.
