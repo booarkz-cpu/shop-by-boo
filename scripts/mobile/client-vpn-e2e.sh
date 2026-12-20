@@ -17,7 +17,7 @@ WORK="${RUNNER_TEMP:-/tmp}/client-vpn-e2e"
 source "$(dirname "${BASH_SOURCE[0]}")/vpn-e2e-fixture.sh"
 state() { adb shell "run-as $PKG cat shared_prefs/client_vpn.xml 2>/dev/null" | sed -n 's/.*name="state">\([a-z_]*\)<.*/\1/p'; }
 
-check_tunnel_after_activity_change() {
+check_tunnel() {
   local stage="$1" current
   current="$(state)"
   if [[ "$current" != on ]]; then
@@ -43,7 +43,7 @@ check_background_and_resume() {
     echo "FAIL: Android launcher did not open: $result" >&2
     return 1
   fi
-  check_tunnel_after_activity_change "in background" || return 1
+  check_tunnel "in background" || return 1
 
   # No test connect or import extras: the running session must be available after returning.
   result="$(adb shell am start -W -n "$PKG/shop.corgi.client.ui.MainActivity")" || return 1
@@ -51,7 +51,7 @@ check_background_and_resume() {
     echo "FAIL: Android client did not resume: $result" >&2
     return 1
   fi
-  check_tunnel_after_activity_change "after resume"
+  check_tunnel "after resume"
 }
 
 adb install -r "$APK" >/dev/null
@@ -144,6 +144,44 @@ adb shell am start -W -n "$PKG/shop.corgi.client.ui.MainActivity" --ez client_te
 for i in $(seq 1 15); do [ "$(state)" = off ] && break; sleep 2; done
 [ "$(state)" = off ] || { echo "FAIL: proxy mode did not stop" >&2; exit 1; }
 adb forward --remove-all || true
+# With two explicit servers (Auto already balances), fail the selected server while the VPN is up.
+# The same tunnel-only HTTP page verifies health before and after the real switch, without an external probe.
+echo "— Smart Failover switches to the second server when the first server stops"
+sed 's/"port":10086,/"port":10087,/' xray.json > xray-secondary.json
+"$XRAY" run -c xray-secondary.json > xray-secondary.log 2>&1 &
+secondary_xray_pid=$!
+printf 'vless://%s@10.0.2.2:10086?encryption=none&type=tcp&security=none#corgi-primary\nvless://%s@10.0.2.2:10087?encryption=none&type=tcp&security=none#corgi-secondary\n' \
+  "$UUID" "$UUID" | base64 -w0 > sub/index.html
+# Android permits cleartext only to the fixture host. Global routing sends this health URL through Xray;
+# port 18082 has no local HTTP listener and is redirected to the page only by the fixture server.
+settings='{"pingUrl":"http://10.0.2.2:18082/","routing":"global","tunnelMode":"tun","smartFailover":true,"failoverSeconds":15}'
+active_server() { adb shell "run-as $PKG cat shared_prefs/client.xml" | sed -n 's/.*name="active_server">\([0-9]*\)<.*/\1/p'; }
+adb shell "am start -W -n $PKG/shop.corgi.client.ui.MainActivity --es client_test_settings '$settings' --ei client_test_server 0 --es client_test_import http://10.0.2.2:18081/ --ez client_test_connect true" >/dev/null
+for i in $(seq 1 30); do [ "$(state)" = on ] && break; sleep 2; done
+[ "$(active_server)" = 0 ] || { echo "FAIL: Smart Failover did not start on the primary server" >&2; exit 1; }
+check_tunnel "Smart Failover primary"
+kill -0 "$secondary_xray_pid" || { cat xray-secondary.log >&2; exit 1; }
+kill "$primary_xray_pid"
+wait "$primary_xray_pid" || true
+# A health probe runs every 10 seconds, can take 8 seconds, and must fail for at least 15 seconds.
+for i in $(seq 1 45); do
+  if [ "$(active_server)" = 1 ] && [ "$(state)" = on ]; then break; fi
+  sleep 2
+done
+if [ "$(active_server)" != 1 ] || [ "$(state)" != on ]; then
+  echo "FAIL: Smart Failover did not connect the secondary server" >&2
+  adb shell "run-as $PKG cat files/logs/app.log" >&2 || true
+  tail -n 20 xray-secondary.log >&2
+  exit 1
+fi
+adb shell "run-as $PKG cat files/logs/app.log" > failover-app.log
+grep -Fq '[VPN] failover 0 -> 1:' failover-app.log || { echo "FAIL: no automatic failover recorded" >&2; exit 1; }
+check_tunnel "Smart Failover secondary"
+adb shell am start -W -n "$PKG/shop.corgi.client.ui.MainActivity" --ez client_test_stop true >/dev/null
+for i in $(seq 1 15); do [ "$(state)" = off ] && break; sleep 2; done
+[ "$(state)" = off ] || { echo "FAIL: the secondary tunnel did not stop" >&2; exit 1; }
+if probe | grep -q corgi-tunnel-ok; then echo "FAIL: the secondary tunnel still carries traffic after stop" >&2; exit 1; fi
+
 # The UI tests that follow install their own build: the one installed here must not stay in the way.
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 echo "Corgi client VPN: PASS"
