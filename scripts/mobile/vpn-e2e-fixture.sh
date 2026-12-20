@@ -8,7 +8,8 @@ cat > xray.json <<JSON
  "inbounds":[{"listen":"0.0.0.0","port":10086,"protocol":"vless","settings":{"clients":[{"id":"$UUID"}],"decryption":"none"},
               "streamSettings":{"network":"tcp","security":"none"}}],
  "outbounds":[{"tag":"direct","protocol":"freedom"},{"tag":"check","protocol":"freedom","settings":{"redirect":"127.0.0.1:18080","finalRules":[{"action":"allow","ip":["127.0.0.1"],"port":"18080"}]}}],
- "routing":{"rules":[{"type":"field","ip":["198.18.0.42"],"outboundTag":"check"}]}}
+ "routing":{"rules":[{"type":"field","ip":["198.18.0.42"],"outboundTag":"check"},
+                     {"type":"field","ip":["10.0.2.2"],"port":"18082","outboundTag":"check"}]}}
 JSON
 mkdir -p page sub
 echo "corgi-tunnel-ok" > page/index.html
@@ -25,6 +26,7 @@ cat > sub/json.txt <<JSON
 JSON
 cp sub/links.txt sub/index.html
 "$XRAY" run -c xray.json > xray.log 2>&1 &
+primary_xray_pid=$!
 python3 -m http.server 18080 --bind 127.0.0.1 --directory page > page.log 2>&1 &
 python3 -m http.server 18081 --bind 0.0.0.0 --directory sub > sub.log 2>&1 &
 trap 'kill $(jobs -p) 2>/dev/null || true; tail -n 20 xray.log >&2 || true; tail -n 5 page.log >&2 || true' EXIT

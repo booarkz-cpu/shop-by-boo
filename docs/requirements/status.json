@@ -4817,9 +4817,10 @@
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/ui/home/HomeScreen.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientWidget.kt",
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt",
-      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/CheckingScreenTest.kt"
+      "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/CheckingScreenTest.kt",
+      "scripts/mobile/client-vpn-e2e.sh"
     ],
-    "note": "На основном экране, в компактном режиме и в виджете проверка соединения (checking) отличается от подключения. Проверку можно отменить. При отсутствии ответа служба сохраняет туннель и показывает предупреждение (no_answer). Запрос разрешения VPN и ошибка обрабатываются отдельно. После выбора другого сервера Smart Failover основной экран, компактный режим и виджет показывают reconnecting. Действие отмены прекращает переподключение, статистика предыдущей сессии очищается. Проверка реального перехода Smart Failover и отдельное состояние stopping ещё нужны.",
+    "note": "На основном экране, в компактном режиме и в виджете проверка соединения (checking) отличается от подключения. Проверку можно отменить. При отсутствии ответа служба сохраняет туннель и показывает предупреждение (no_answer). Запрос разрешения VPN и ошибка обрабатываются отдельно. После выбора другого сервера Smart Failover основной экран, компактный режим и виджет показывают reconnecting. Действие отмены прекращает переподключение, статистика предыдущей сессии очищается. Сценарий CI запускает два локальных сервера, останавливает выбранный и проверяет восстановление трафика через резервный. Нужен результат нового сценария на эмуляторе и отдельное состояние stopping.",
     "platforms": "Android client"
   },
   "REQ-CLIENT-0021": {

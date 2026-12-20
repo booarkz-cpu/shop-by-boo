@@ -266,7 +266,13 @@ class MainActivity : ComponentActivity() {
                     store.profiles.forEach { store.remove(it.id) }
                     val profile = store.add(url)
                     store.activeProfile = profile.id
-                    store.update(profile)
+                    val updated = store.update(profile)
+                    if (intent.hasExtra("client_test_server")) {
+                        val index = intent.getIntExtra("client_test_server", -1)
+                        check(updated.error.isBlank() && store.select(updated, index.toString())) {
+                            "Could not select the test server"
+                        }
+                    }
                     if (intent.getBooleanExtra("client_test_connect", false)) runOnUiThread { connect() }
                 }.onFailure { getSharedPreferences("client_vpn", 0).edit().putString("error", it.message ?: "import").apply() }
             }
