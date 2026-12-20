@@ -346,7 +346,8 @@ def test_android_engine_builds_and_sbom_share_one_pinned_go_toolchain():
 
 
 @pytest.mark.parametrize(("scenario", "expected_calls", "expected_code"), [
-    ("ok", 1, 0), ("archive", 2, 0), ("timeout", 3, 7), ("license", 1, 7), ("incomplete", 3, 1),
+    ("ok", 1, 0), ("archive", 2, 0), ("seekable-archive", 2, 0), ("seekable-archive-persistent", 3, 7),
+    ("timeout", 3, 7), ("license", 1, 7), ("incomplete", 3, 1),
 ])
 def test_android_ui_prepares_only_the_selected_image(tmp_path, monkeypatch, scenario, expected_calls, expected_code):
     import os
@@ -372,6 +373,11 @@ case "$SCENARIO" in
   license) echo "License not accepted" >&2; exit 7 ;;
   timeout) echo "java.net.SocketTimeoutException: Read timed out" >&2; exit 7 ;;
   archive) if [[ $(wc -l < calls) == 1 ]]; then echo "Error on ZipFile unknown archive" >&2; exit 7; fi ;;
+  seekable-archive|seekable-archive-persistent)
+    if [[ "$SCENARIO" == seekable-archive-persistent || $(wc -l < calls) == 1 ]]; then
+      echo "Warning: An error occurred while preparing SDK package Google APIs Intel x86_64 Atom System Image: Error reading Zip content from a SeekableByteChannel." >&2
+      exit 7
+    fi ;;
   incomplete) exit 0 ;;
 esac
 dir="$ANDROID_HOME/${2//;/\/}"
