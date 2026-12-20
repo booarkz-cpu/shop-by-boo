@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2952**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2954**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -134,6 +134,7 @@
 | [apps/lucy-admin/web/e2e/pnl-costs.spec.ts](../apps/lucy-admin/web/e2e/pnl-costs.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/preferences-help.spec.ts](../apps/lucy-admin/web/e2e/preferences-help.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/protocol-switch.spec.ts](../apps/lucy-admin/web/e2e/protocol-switch.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/reduced-motion.ts](../apps/lucy-admin/web/e2e/reduced-motion.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/remna-design.spec.ts](../apps/lucy-admin/web/e2e/remna-design.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/rw-drift.spec.ts](../apps/lucy-admin/web/e2e/rw-drift.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/rw-extensions.spec.ts](../apps/lucy-admin/web/e2e/rw-extensions.spec.ts) | Приложения |
@@ -385,6 +386,7 @@
 | [apps/user-cabinet/src/receipts.tsx](../apps/user-cabinet/src/receipts.tsx) | Приложения |
 | [apps/user-cabinet/src/referral-network.test.tsx](../apps/user-cabinet/src/referral-network.test.tsx) | Приложения |
 | [apps/user-cabinet/src/referral-network.tsx](../apps/user-cabinet/src/referral-network.tsx) | Приложения |
+| [apps/user-cabinet/src/scroll-motion.ts](../apps/user-cabinet/src/scroll-motion.ts) | Приложения |
 | [apps/user-cabinet/src/stickers.test.tsx](../apps/user-cabinet/src/stickers.test.tsx) | Приложения |
 | [apps/user-cabinet/src/stickers.tsx](../apps/user-cabinet/src/stickers.tsx) | Приложения |
 | [apps/user-cabinet/src/style.css](../apps/user-cabinet/src/style.css) | Приложения |

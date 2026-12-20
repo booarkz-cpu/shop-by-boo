@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {expectScrollToRespectMotionPreference} from './reduced-motion';
 
 // v28.92.0 (stage 20, N7): «Серверы → Установка». The catalogue comes from the real backend (route.fetch); the
 // server and its installation are added to the answer, the plans are stubs shaped like the backend's
@@ -53,6 +54,12 @@ test('Установка: catalogue, modes, search, a module plan and the danger
   const simple = await hub.locator('[data-op]').count();
   await hub.locator('[data-install-mode="expert"]').click();
   expect(await hub.locator('[data-op]').count()).toBeGreaterThan(simple);
+  await expectScrollToRespectMotionPreference(page,
+    hub.locator('[data-op="anti_censorship"]').getByRole('button', {name: 'Открыть'}),
+    hub.locator('[data-install-anti]'));
+  await expectScrollToRespectMotionPreference(page,
+    hub.locator('[data-op="restore_files"]').getByRole('button', {name: 'Установить'}),
+    hub.locator('[data-install-snapshots]'));
   await hub.locator('[data-install-search]').fill('MSS');
   await expect(hub.locator('[data-op]')).toHaveCount(1);
   await expect(hub.locator('[data-op="mss_clamp"]')).toContainText('по SSH');

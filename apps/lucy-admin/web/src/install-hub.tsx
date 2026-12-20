@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from "react";
 import {EmptyState, LoadState} from "./components/ui/state";
 import {stepUp} from "./stepUp";
 import {serverDate} from "../../../user-cabinet/src/dates";
+import {scrollToSection} from "../../../user-cabinet/src/scroll-motion";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "";
 
@@ -38,11 +39,11 @@ export function InstallHub({request, toast, navigate}: {request: Request; toast:
   const state = data.state;
   function open(op: any) {
     if (op.action.kind === "tab" && op.action.tab === "install") {
-      document.querySelector("[data-install-anti]")?.scrollIntoView({behavior: "smooth"}); return;
+      scrollToSection(document.querySelector("[data-install-anti]")); return;
     }
     if (op.action.kind === "tab") return navigate(op.action.tab);
     if (op.action.name === "restore_files") {
-      document.querySelector("[data-install-snapshots]")?.scrollIntoView({behavior: "smooth"});
+      scrollToSection(document.querySelector("[data-install-snapshots]"));
       return toast("Выберите снапшот файлов в «Снапшоты серверов» и нажмите «Восстановить»");
     }
     if (op.action.kind === "action") return setActive(op);

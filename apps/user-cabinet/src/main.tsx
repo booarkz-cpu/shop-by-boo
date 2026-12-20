@@ -42,6 +42,7 @@ import {MAINTENANCE_EVENT, MaintenanceScreen, PaymentResult, StickerState, isMai
 import {ConfigIcon, ConfigNotice, ConfigSkeleton, ConsentGate, Greeting, InfoSection, PromoCards, ReferralTerms, SectionBanner, SectionBoundary, ServerCatalog, SupportButtons, WalletTopup} from "./miniapp-sections";
 import {useServerDates} from "./use-server-dates";
 import {deviceLimitLabel, durationLabel} from "./subscription-limits";
+import {scrollToSection} from "./scroll-motion";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "";
 // The same bundle serves the web cabinet and the Telegram Mini App build
@@ -768,7 +769,7 @@ function App() {
   function runButton(button:any){
     if(button.type==="url"){const url=mediaUrl(button.url||"");if(url)window.open(url,"_blank","noopener,noreferrer")}
     else if(button.type==="plans"||button.type==="promo"){const plansTab=menu.find(x=>x.kind==="plans");if(plansTab)setTab(plansTab.slug);if(button.type==="promo")setPromo(button.code||"")}
-    else if(button.type==="field")document.getElementById(`field-${button.field_key}`)?.scrollIntoView({behavior:"smooth"});
+    else if(button.type==="field")scrollToSection(document.getElementById(`field-${button.field_key}`));
   }
 
   const homeSlug = (menu.find((m) => m.kind === "overview") || menu[0])?.slug || "overview";
