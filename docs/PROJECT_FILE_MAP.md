@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2959**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2960**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1942,6 +1942,7 @@
 | [scripts/audit/check_release_readiness.py](../scripts/audit/check_release_readiness.py) | Эксплуатация и релиз |
 | [scripts/audit/check_screenshots.py](../scripts/audit/check_screenshots.py) | Эксплуатация и релиз |
 | [scripts/audit/check_spelling.py](../scripts/audit/check_spelling.py) | Эксплуатация и релиз |
+| [scripts/audit/list-release-notices.py](../scripts/audit/list-release-notices.py) | Эксплуатация и релиз |
 | [scripts/audit/project_matrices.py](../scripts/audit/project_matrices.py) | Эксплуатация и релиз |
 | [scripts/audit/release_cadence.py](../scripts/audit/release_cadence.py) | Эксплуатация и релиз |
 | [scripts/audit/requirements_register.py](../scripts/audit/requirements_register.py) | Эксплуатация и релиз |

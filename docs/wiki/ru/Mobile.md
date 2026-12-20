@@ -4,6 +4,8 @@
 
 [Скачать приложения для Android и iOS](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.5-3950-client-v1.10.6-1106) · [Подпись и версии сборок](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/mobile-channel.json)
 
+[Что входит в опубликованные пакеты и где найти сведения о лицензиях](../../SBOM_AND_LICENSES.md).
+
 Магазин и Lucy Admin 3.9.5 (3950), отдельный VPN-клиент 1.10.6 (1106). Рядом с каждым файлом есть контрольная сумма SHA-256.
 
 ## Android
