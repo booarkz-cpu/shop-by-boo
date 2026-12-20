@@ -136,8 +136,10 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         print("Declared verification flags: " + json.dumps(report["flags"], sort_keys=True))
         for item in report["pending"]:
             print(f"{item['id']}: {item['status']}: {item['note']}")
+    confirmation_output = sys.stderr if args.json else sys.stdout
     if args.new_release_only and report["distribution_tag"] == args.published_tag:
-        print("Existing immutable published tag: no new release is authorized by this exception.")
+        print("Existing immutable published tag: no new release is authorized by this exception.",
+              file=confirmation_output)
         return 0
     approvals = {
         (ISSUE_541_PREVIOUS_TAG, ISSUE_541_TAG): (541, ISSUE_541_TREE_SHA256),
@@ -154,7 +156,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         try:
             subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root, check=True)
             if candidate_tree_digest(root, issue=issue) == accepted_digest:
-                print(f"Issue #{issue}: distribution acceptance matches {report['distribution_tag']} and its tree.")
+                print(f"Issue #{issue}: distribution acceptance matches {report['distribution_tag']} and its tree.",
+                      file=confirmation_output)
                 return 0
         except (OSError, ValueError, subprocess.CalledProcessError) as exc:
             print(f"Cannot verify the accepted candidate: {exc}", file=sys.stderr)
