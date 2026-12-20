@@ -100,25 +100,19 @@ function luminance(hex: string): number {
   return parts.length === 3 ? 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2] : 0;
 }
 
-/** Maps config colours onto the cabinet design tokens (dark scheme only; light keeps its palette). */
+/** Keep the configured accent for filled controls and let each theme set its text colours. */
 export function applyTheme(vars: Record<string, string>, root: HTMLElement = document.documentElement) {
   const accent = vars["--cfg-accent"];
   for (const [key, value] of Object.entries(vars)) root.style.setProperty(key, value);
   if (rgb(accent)) {
     root.style.setProperty("--primary-rgb", rgb(accent));
     root.style.setProperty("--primary-hover", accent);
-    root.style.setProperty("--primary-ink", accent);
+    root.style.setProperty("--configured-primary-ink", accent);
     root.style.setProperty("--on-primary", luminance(accent) > 0.45 ? "#04120a" : "#ffffff");
   }
   if (vars["--cfg-accent-2"]) root.style.setProperty("--cyan", vars["--cfg-accent-2"]);
   if (rgb(vars["--cfg-danger"])) root.style.setProperty("--danger-rgb", rgb(vars["--cfg-danger"]));
   if (vars["--cfg-radius"]) root.style.setProperty("--radius", vars["--cfg-radius"]);
-  if (root.dataset.theme !== "light") {
-    if (vars["--cfg-bg"]) root.style.setProperty("--bg", vars["--cfg-bg"]);
-    if (vars["--cfg-surface"]) root.style.setProperty("--surface", vars["--cfg-surface"]);
-    if (vars["--cfg-text"]) root.style.setProperty("--text", vars["--cfg-text"]);
-    if (vars["--cfg-muted"]) root.style.setProperty("--muted", vars["--cfg-muted"]);
-  }
 }
 
 /** Resolves a banner/media path: API-served (/api, /media) or bundled (/assets). */

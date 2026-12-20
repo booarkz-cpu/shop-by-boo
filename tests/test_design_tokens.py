@@ -18,13 +18,17 @@ def dark_tokens(css: str) -> dict[str, str]:
 
 
 def test_admin_and_cabinet_use_the_brand_palette_and_fonts():
-    for path in ("apps/lucy-admin/web/src/theme.css", "apps/user-cabinet/src/style.css"):
-        tokens = dark_tokens((ROOT / path).read_text())
-        assert tokens["--bg"].lower() == "#090d16", path
-        assert tokens["--surface"].lower() == "#0f172a", path
-        assert tokens["--primary-rgb"] == "59 130 246", path
-        assert tokens["--font-sans"].startswith('"Inter Variable"'), path
-    assert "JetBrains Mono" in dark_tokens((ROOT / "apps/lucy-admin/web/src/theme.css").read_text())["--font-mono"]
+    admin = dark_tokens((ROOT / "apps/lucy-admin/web/src/theme.css").read_text())
+    cabinet = dark_tokens((ROOT / "apps/user-cabinet/src/style.css").read_text())
+    palette = {"bg": "#090d16", "surface": "#0f172a", "text": "#e2e8f0", "muted": "#94a3b8"}
+
+    for name, color in palette.items():
+        assert admin[f"--{name}"].lower() == color
+        assert cabinet[f"--{name}"].lower() == f"var(--cfg-{name}, {color})"
+    for tokens in (admin, cabinet):
+        assert tokens["--primary-rgb"] == "59 130 246"
+        assert tokens["--font-sans"].startswith('"Inter Variable"')
+    assert "JetBrains Mono" in admin["--font-mono"]
 
 
 def test_fonts_are_bundled_not_fetched():
