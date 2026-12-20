@@ -1075,10 +1075,18 @@ private fun UserApp(initialTab: String = "overview", demo: Boolean = false, demo
                     Box(Modifier.weight(1f)) {
                         val doc = openDoc
                         if (doc != null) { DocumentScreen(layout, base, doc, onBack = { openDoc = null }, onLink = { openExternal(it) }); return@Box }
-                        val canDisconnect = ui.vpn == VpnState.ON && (demo || (ui.engine && engineActive()))
+                        val powerLabel = when {
+                            demo && ui.vpn == VpnState.ON -> t("vpn_disconnect")
+                            demo || !ui.engine -> null
+                            else -> when (CorgiVpnService.current(context)) {
+                                CorgiVpnService.STATE_ON -> t("vpn_disconnect")
+                                CorgiVpnService.STATE_CONNECTING -> t("cancel")
+                                else -> null
+                            }
+                        }
                         SectionScreen(layout, section, base, data, ui.copy(
                             languageLabel = currentLanguageLabel(lang),
-                            vpnPowerLabel = if (canDisconnect) t("vpn_disconnect") else null,
+                            vpnPowerLabel = powerLabel,
                         ), actions)
                         if (!section.tab) TextButton(onClick = { tab = layout.tabs.firstOrNull { layout.section(it)?.kind == "vpn" } ?: layout.tabs.first() },
                             modifier = Modifier.statusBarsPadding().padding(4.dp)) { Text("←", color = theme.text, fontSize = 22.sp) }

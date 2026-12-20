@@ -26,30 +26,39 @@ import kotlin.concurrent.thread
 class CorgiVpnService : VpnService() {
     private var tun: ParcelFileDescriptor? = null
 
+    // Fetching the subscription can outlive a stop, revocation or a new connection.
+    // Only the active start may publish a result or take ownership of the tunnel.
+    private var activeStart: Int? = null
+
+    @Synchronized
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) { shutdown(); return START_NOT_STICKY }
+        if (activeStart != null) return START_STICKY
         val subscription = intent?.getStringExtra(EXTRA_SUBSCRIPTION).orEmpty()
         if (!XrayEngine.available() || !(subscription.startsWith("https://") || ciSubscription(subscription))) { stopSelf(startId); return START_NOT_STICKY }
+        activeStart = startId
         foreground()
         state(this, STATE_CONNECTING)
         thread {
             try {
                 val body = fetch(subscription)
+                synchronized(this) { if (activeStart != startId) return@thread }
                 val prefs = getSharedPreferences(PREFS, 0)
                 val selected = prefs.getString(KEY_SERVER, "").orEmpty()
                 val direct = shop.remnawave.user.security.CorgiMirrors.direct(this)
                 // v28.81.0: Remnawave may answer with Xray JSON (full configs) instead of share links — both work.
                 val configs = ShareLinks.jsonConfigs(body)
+                val serverNames: String
                 val config = if (configs != null) {
                     if (configs.isEmpty()) throw IllegalStateException("no servers")
-                    prefs.edit().putString(KEY_SERVERS, configs.joinToString("\n") { it.first }).apply()
+                    serverNames = configs.joinToString("\n") { it.first }
                     val chosen = configs.firstOrNull { it.first == selected }
                         ?: configs.firstOrNull { it.second.contains("\"observatory\"") || it.second.contains("\"burstObservatory\"") } ?: configs.first()
                     XrayEngine.fromJson(chosen.second, prefs.getBoolean(KEY_BYPASS_RU, false), direct, Tuning.load(prefs))
                 } else {
                     val servers = ShareLinks.parseAll(body)
                     if (servers.isEmpty()) throw IllegalStateException("no servers")
-                    prefs.edit().putString(KEY_SERVERS, servers.joinToString("\n") { it.name }).apply()
+                    serverNames = servers.joinToString("\n") { it.name }
                     XrayEngine.config(servers, selected, prefs.getBoolean(KEY_BYPASS_RU, false), direct, Tuning.load(prefs))
                 }
                 val builder = Builder().setSession(getString(R.string.app_name)).setMtu(MTU)
@@ -60,23 +69,40 @@ class CorgiVpnService : VpnService() {
                 builder.addDisallowedApplication(packageName)
                 excludedApps(this).forEach { app -> try { builder.addDisallowedApplication(app) } catch (_: Exception) { } }
                 if (Build.VERSION.SDK_INT >= 29) builder.setMetered(false)
-                val fd = builder.establish() ?: throw IllegalStateException("VPN permission revoked")
-                tun = fd
-                XrayEngine.start(this, config, fd.fd) { state(this, STATE_OFF) }
-                state(this, STATE_ON)
+                synchronized(this) {
+                    if (activeStart != startId) return@thread
+                    prefs.edit().putString(KEY_SERVERS, serverNames).apply()
+                    val fd = builder.establish() ?: throw IllegalStateException("VPN permission revoked")
+                    tun = fd
+                    XrayEngine.start(this, config, fd.fd) {
+                        // Never block a native shutdown callback on the lock held by stop().
+                        android.os.Handler(mainLooper).post { finishStart(startId) }
+                    }
+                    state(this, STATE_ON)
+                }
             } catch (exc: Exception) {
-                getSharedPreferences(PREFS, 0).edit().putString(KEY_ERROR, exc.message ?: exc.javaClass.simpleName).apply()
-                shutdown()
+                finishStart(startId, exc)
             }
         }
         return START_STICKY
+    }
+
+    @Synchronized
+    private fun finishStart(startId: Int, error: Exception? = null) {
+        if (activeStart != startId) return
+        if (error != null) {
+            getSharedPreferences(PREFS, 0).edit().putString(KEY_ERROR, error.message ?: error.javaClass.simpleName).apply()
+        }
+        shutdown()
     }
 
     override fun onRevoke() { shutdown() }
 
     override fun onDestroy() { shutdown(); super.onDestroy() }
 
+    @Synchronized
     private fun shutdown() {
+        activeStart = null
         XrayEngine.stop()
         try { tun?.close() } catch (_: Exception) { }
         tun = null
@@ -137,7 +163,7 @@ class CorgiVpnService : VpnService() {
             listeners.forEach { it(value) }
         }
 
-        val listeners = mutableListOf<(String) -> Unit>()
+        val listeners = java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>()
 
         fun current(context: Context): String = context.getSharedPreferences(PREFS, 0).getString(KEY_STATE, STATE_OFF) ?: STATE_OFF
 
