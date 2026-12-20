@@ -61,6 +61,8 @@ button:focus-visible, a:focus-visible{outline:3px solid #8da8ff;outline-offset:3
 .table-head input{width:min(260px,100%);margin-left:auto}
 .table-pagination{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:16px}
 .customer-desk{display:grid;gap:16px}
+.customer-desk .table-pagination{flex-wrap:wrap;overflow-wrap:anywhere}
+.customer-desk button[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
 .customer-desk .metric{display:grid;gap:8px;padding:16px;border:1px solid var(--line);border-radius:14px}
 .customer-desk .metric span{color:var(--muted);font-size:12px}
 .customer-desk .metric strong{font-size:17px}

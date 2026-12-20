@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2956**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2957**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -110,6 +110,7 @@
 | [apps/lucy-admin/web/e2e/content-publishing.spec.ts](../apps/lucy-admin/web/e2e/content-publishing.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/control-center.spec.ts](../apps/lucy-admin/web/e2e/control-center.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/csv-export.spec.ts](../apps/lucy-admin/web/e2e/csv-export.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/customer-desk.spec.ts](../apps/lucy-admin/web/e2e/customer-desk.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/customer-operations.spec.ts](../apps/lucy-admin/web/e2e/customer-operations.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/documentation-capture.ts](../apps/lucy-admin/web/e2e/documentation-capture.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/documents-banner.spec.ts](../apps/lucy-admin/web/e2e/documents-banner.spec.ts) | Приложения |
