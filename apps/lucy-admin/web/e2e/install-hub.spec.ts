@@ -68,7 +68,7 @@ test('Установка: catalogue, modes, search, a module plan and the danger
   const protocols = hub.locator('[data-install-plan="transports"]');
   await protocols.getByRole('button', {name: 'Составить план'}).click();
   await expect(protocols.locator('[data-install-plan-steps]')).toBeVisible();
-  expect(sent.at(-1)).toEqual({action: 'module', module: {name: 'transports', enabled: true,
+  await expect.poll(() => sent.at(-1)).toEqual({action: 'module', module: {name: 'transports', enabled: true,
     transports: ['xhttp', 'grpc', 'hysteria2', 'tls'], fingerprint: 'firefox'}});
   await hub.locator('[data-install-search]').fill('');
 
@@ -109,7 +109,7 @@ test('Установка: catalogue, modes, search, a module plan and the danger
   await mt.getByLabel('Порт TCP', {exact: true}).fill('9555');
   await mt.getByLabel('Маскировка под сайт', {exact: true}).fill('www.Microsoft.com');
   await mt.getByRole('button', {name: 'Составить план'}).click();
-  expect(sent.at(-1)).toEqual({action: 'module', module: {name: 'mtproto', enabled: true, server_ids: [7], mtproto_port: 9555,
+  await expect.poll(() => sent.at(-1)).toEqual({action: 'module', module: {name: 'mtproto', enabled: true, server_ids: [7], mtproto_port: 9555,
     mtproto_domain: 'www.microsoft.com'}});
 
   // Snapshots: the list and the schedule.
@@ -117,7 +117,7 @@ test('Установка: catalogue, modes, search, a module plan and the danger
   await expect(hub.locator('[data-install-schedule]')).toBeVisible();
   await hub.locator('[data-restore="config-7-20261107T010000Z.tar.gz.enc"]').click();
   await hub.locator('[data-install-action="restore_files"]').getByRole('button', {name: 'Составить план', exact: true}).click();
-  expect(sent.at(-1)).toEqual({action: 'restore_files', snapshot: 'config-7-20261107T010000Z.tar.gz.enc'});
+  await expect.poll(() => sent.at(-1)).toEqual({action: 'restore_files', snapshot: 'config-7-20261107T010000Z.tar.gz.enc'});
 
   // «Анти-РКН»: a red point opens the card that fixes it.
   const anti = hub.locator('[data-anti-node="9:7"]');
@@ -133,7 +133,7 @@ test('Установка: catalogue, modes, search, a module plan and the danger
   await dom.locator('[data-domain-new]').fill('Panel2.example.com');
   await dom.getByRole('button', {name: 'Дальше'}).click();
   await dom.getByRole('button', {name: 'Составить план', exact: true}).click();
-  expect(sent.at(-1)).toEqual({action: 'change_domain', new_panel_domain: 'panel2.example.com', keep_old_domain: true});
+  await expect.poll(() => sent.at(-1)).toEqual({action: 'change_domain', new_panel_domain: 'panel2.example.com', keep_old_domain: true});
 
   // Danger zone: nothing until the server's name is typed.
   const danger = hub.locator('[data-install-danger]');
@@ -143,7 +143,7 @@ test('Установка: catalogue, modes, search, a module plan and the danger
   await danger.locator('[data-danger-confirm]').fill('fi-1');
   await button.click();
   await danger.getByRole('button', {name: 'Составить план', exact: true}).click();
-  expect(sent.at(-1)).toEqual({action: 'remove_component', component: 'node'});
+  await expect.poll(() => sent.at(-1)).toEqual({action: 'remove_component', component: 'node'});
 
   // A card of another section opens it.
   await hub.locator('[data-op="selfsteal"]').getByRole('button', {name: 'Открыть'}).click();
