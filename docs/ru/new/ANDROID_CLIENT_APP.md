@@ -328,9 +328,9 @@
 
 ## Скачать и обновлять
 
-Подписанный `corgi-lusi-client.apk`, его SHA-256 и манифест обновления лежат в мобильном выпуске. В каталоге рядом с каждым файлом указана версия. [Мобильные загрузки](https://github.com/booarkz-cpu/shop-by-boo/blob/mobile-updates/README.md)
+Подписанный `corgi-lusi-client.apk` и его SHA-256 доступны в [актуальных загрузках Android](../../wiki/ru/Mobile.md#android). Установленный клиент читает [манифест мобильных обновлений](https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/mobile-updates/corgi-lusi-client.json), сравнивает номер сборки Android и сверяет SHA-256 скачанного APK с манифестом. [Каталог мобильных пакетов](https://github.com/booarkz-cpu/shop-by-boo/blob/mobile-updates/README.md)
 
-Для уже установленных старых версий сохраняются файлы в выпуске дистрибутива. Если в дистрибутиве версия ниже нужной, установите свежий подписанный APK из мобильного выпуска. При установке поверх действующего клиента Android сохраняет данные приложения. [APK из дистрибутива](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.apk)
+Для старых сборок сохраняются [манифест дистрибутива](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.json) и [APK из дистрибутива](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.apk). Если в дистрибутиве версия ниже нужной, установите свежий подписанный APK из мобильного выпуска. При обновлении поверх действующего клиента Android сохраняет данные приложения.
 
 В Obtainium источник — `https://github.com/booarkz-cpu/shop-by-boo`, фильтр APK — `^corgi-lusi-client\.apk$`. Собственные теги клиента `client-v…` продолжают использоваться при выпуске дистрибутива. Новые комплекты всех мобильных приложений публикуются под тегами `mobile-v…`. [Obtainium](https://github.com/ImranR98/Obtainium)
 

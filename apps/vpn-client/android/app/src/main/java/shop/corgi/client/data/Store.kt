@@ -425,16 +425,12 @@ class Store private constructor(
         progress.finish()
     }
 
-    /** The newer version from the latest release, or null; asked at most every 3 hours unless ``force`` (v1.9.6). */
+    /** The newer version from the mobile update channel, or null. Checks are at most every 3 hours unless forced. */
     fun checkUpdate(force: Boolean = false): Update? {
         val now = System.currentTimeMillis()
         val current = currentVersion()
         if (!shop.corgi.client.core.ApkCheck.checkDue(now, prefs.getLong("update_checked", 0), force)) return cachedUpdate()
-        val manifest = try {
-            fetch(Update.MANIFEST)
-        } catch (_: java.io.FileNotFoundException) {
-            fetch(Update.DISTRIBUTION_MANIFEST)
-        }
+        val manifest = Update.fetchManifest(::connection)
         val found = Update.newer(manifest, current)
         prefs.edit().putLong("update_checked", now).putString(
             "update",
@@ -514,12 +510,16 @@ class Store private constructor(
         ?.let { runCatching { Update(it[0].toInt(), it[1], it[2], it[3]) }.getOrNull() }
         ?.let { shop.corgi.client.core.ApkCheck.stillNewer(it, currentVersion()) }
 
-    private fun open(url: String): HttpURLConnection =
+    private fun connection(url: String): HttpURLConnection =
         (URL(url).openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = true
             connectTimeout = 15000
             readTimeout = 30000
             setRequestProperty("User-Agent", Settings.DEFAULT_AGENT)
+        }
+
+    private fun open(url: String): HttpURLConnection =
+        connection(url).apply {
             if (responseCode !in 200..299) throw IllegalStateException("HTTP $responseCode")
         }
 
@@ -570,16 +570,5 @@ class Store private constructor(
             }
         }
         throw SubscriptionFailure(redirectError)
-    }
-
-    private fun fetch(url: String): String {
-        val connection = open(url)
-        try {
-            return connection.inputStream.use {
-                shop.corgi.client.core.Capped.text(it, limit = 8192, declared = connection.contentLengthLong)
-            }
-        } finally {
-            connection.disconnect()
-        }
     }
 }
