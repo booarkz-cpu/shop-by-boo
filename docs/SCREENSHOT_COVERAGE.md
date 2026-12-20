@@ -1,12 +1,12 @@
 # Покрытие экранов изображениями
 
-В проверяемых каталогах 226 PNG-файлов и 225 различных значений SHA-256. Таблица учитывает сохранённые изображения. Источник указывает сценарий их получения.
+В проверяемых каталогах 228 PNG-файлов и 227 различных значений SHA-256. Таблица учитывает сохранённые изображения. Источник указывает сценарий их получения.
 
 | Интерфейс или материал | Файлов | Размеры в пикселях (количество) | Сценарий |
 | --- | ---: | --- | --- |
 | Корги Люси Клиент · языки настроек | 3 | 1080×2146 (3) | [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt) |
 | Корги Люси Клиент · плитка Android | 2 | 1080×2400 (2) | [apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt](../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt) |
-| Lucy Admin Web · проверенные настройки | 2 | 390×844 (1), 1280×720 (1) | [apps/lucy-admin/web/e2e/preferences-help.spec.ts](../apps/lucy-admin/web/e2e/preferences-help.spec.ts) |
+| Lucy Admin Web · проверенные настройки | 4 | 366×762 (1), 366×780 (1), 390×844 (1), 1280×720 (1) | [apps/lucy-admin/web/e2e/preferences-help.spec.ts](../apps/lucy-admin/web/e2e/preferences-help.spec.ts) |
 | Lucy Admin Web · обращения клиентов | 2 | 362×1196 (1), 1280×720 (1) | [apps/lucy-admin/web/e2e/support-attachments.spec.ts](../apps/lucy-admin/web/e2e/support-attachments.spec.ts) |
 | Кабинет · проверенные пользовательские сценарии | 9 | 1280×720 (2), 358×310 (1), 358×328 (1), 390×844 (1), 896×222 (1), 896×298 (1), 896×307 (1), 896×413 (1) | [apps/lucy-admin/web/e2e/cabinet-design.spec.ts](../apps/lucy-admin/web/e2e/cabinet-design.spec.ts) |
 | Мобильные VPN Shop и Lucy Admin · проверенные сценарии | 4 | 1080×2400 (2), 1206×2622 (2) | [.github/workflows/mobile-screenshots.yml](../.github/workflows/mobile-screenshots.yml) |

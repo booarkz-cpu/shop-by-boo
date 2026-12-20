@@ -5616,9 +5616,12 @@
     "evidence": [
       "packages/localization/user.json",
       "packages/localization/admin.json",
-      "tests/test_requirement_batch_client_ops.py"
+      "tests/test_requirement_batch_client_ops.py",
+      "apps/lucy-admin/web/e2e/preferences-help.spec.ts",
+      "apps/lucy-admin/web/e2e/cabinet-design.spec.ts",
+      "docs/screenshots/README.md"
     ],
-    "note": "Ключи ru/en/uk в user.json и admin.json совпадают. Вёрстка и валидация форм на экране не проверялись."
+    "note": "Ключи ru/en/uk в user.json и admin.json совпадают. Chromium проверяет форму входа Lucy Admin Web на русском и английском: клавиатурную валидацию email, перевод трёх ошибок, сохранение полей при смене языка и расположение ошибки на ширинах 390 и 1280. Также проверены подписи кнопки подключения кабинета VPN Shop на трёх языках и трёх ширинах. Остальные формы и поверхности ещё требуют проверки."
   },
   "REQ-QA-0068": {
     "status": "PASS",
