@@ -301,6 +301,12 @@ private fun AdminApp(demo: Boolean = false, demoTab: String = "overview") {
     var logo by remember { mutableStateOf<ImageBitmap?>(null) }
     val strings = remember(lang) { loadStrings(context, lang) }
     fun t(key: String) = strings.optString(key, key)
+    fun paymentState(status: String) = strings.optString("payment_state_$status", status)
+    fun fulfillmentState(status: String): String {
+        if (status.isBlank()) return ""
+        val label = strings.optString("fulfillment_state_$status", status)
+        return t("fulfillment_state_label").replace("{status}", label)
+    }
     fun profileTitle(): String = profileStore.find(activeId)?.title ?: (try { URI(base).host } catch (_: Exception) { null } ?: base)
     fun clearLoaded() {
         overview = JSONObject(); plans = JSONArray(); payments = JSONArray(); monitoring = JSONObject()
@@ -425,7 +431,7 @@ private fun AdminApp(demo: Boolean = false, demoTab: String = "overview") {
         base = "https://api.corgi-lusi.example"; profileLabel = "Корги Люси"
         overview = JSONObject("""{"role":"admin","plans":4,"payments":1284,"users":5320,"active_subscriptions":2871,"revenue_today":"48 300","revenue_month":"1 214 900"}""")
         plans = JSONArray("""[{"id":1,"name":"1 месяц","price":"299.00","enabled":true},{"id":2,"name":"3 месяца","price":"549.00","enabled":true},{"id":3,"name":"12 месяцев","price":"1499.00","enabled":true},{"id":4,"name":"Семейный","price":"2490.00","enabled":false}]""")
-        payments = JSONArray("""[{"id":1284,"amount":"1499.00","currency":"RUB","status":"fulfilled","provider":"yookassa"},{"id":1283,"amount":"299.00","currency":"RUB","status":"paid","provider":"platega"},{"id":1282,"amount":"549.00","currency":"RUB","status":"pending","provider":"rollypay"},{"id":1281,"amount":"299.00","currency":"RUB","status":"refunded","provider":"yookassa"}]""")
+        payments = JSONArray("""[{"id":1284,"amount":"1499.00","currency":"RUB","status":"fulfilled","fulfillment_status":"completed","provider":"yookassa"},{"id":1283,"amount":"299.00","currency":"RUB","status":"paid","fulfillment_status":"failed","provider":"platega"},{"id":1282,"amount":"549.00","currency":"RUB","status":"pending","fulfillment_status":"pending","provider":"rollypay"},{"id":1281,"amount":"299.00","currency":"RUB","status":"refunded","provider":"yookassa"}]""")
         monitoring = JSONObject("""{"nodes":[{"name":"Амстердам","country":"NL","status":"online","users_online":412},{"name":"Франкфурт","country":"DE","status":"online","users_online":388},{"name":"Хельсинки","country":"FI","status":"online","users_online":201},{"name":"Стамбул","country":"TR","status":"offline","users_online":0}]}""")
         platform = JSONObject("""{"violations":[{"id":17,"score":82,"recommendation":"Торрент-трафик: ограничить"}],"agents":[{"name":"nl-1","cpu":"23%","last_seen_at":"2026-10-26T20:00:00"},{"name":"de-1","cpu":"41%","last_seen_at":"2026-10-26T20:00:00"}],"countries":[{"country":"RU","count":4210},{"country":"KZ","count":512},{"country":"BY","count":318}]}""")
         ops = JSONObject("""{"critical":0,"stale_agents":1,"agents":[{"name":"nl-1","cpu":"23%","mem":"41%"},{"name":"de-1","cpu":"41%","mem":"55%"}]}""")
@@ -611,7 +617,10 @@ private fun AdminApp(demo: Boolean = false, demoTab: String = "overview") {
                         if (payments.length() == 0) RemnaEmpty(t("no_data"))
                         for (index in 0 until payments.length()) {
                             val payment = payments.getJSONObject(index)
-                            RemnaRow("#${payment.optInt("id")} · ${money(payment.opt("amount"))} ${payment.optString("currency")}", payment.optString("provider"), payment.optString("status")) {
+                            val status = (payment.opt("status") as? String).orEmpty()
+                            val detail = listOf(payment.optString("provider"), fulfillmentState((payment.opt("fulfillment_status") as? String).orEmpty()))
+                                .filter { it.isNotBlank() }.joinToString(" · ")
+                            RemnaRow("#${payment.optInt("id")} · ${money(payment.opt("amount"))} ${payment.optString("currency")}", detail, paymentState(status), toneOf(status)) {
                                 RemnaGhost(t("payment_detail"), enabled = !demo) {
                                     work {
                                         val detail = ShopApi(base, token, lang).get("/api/admin/payments/${payment.optInt("id")}") as JSONObject
@@ -620,7 +629,13 @@ private fun AdminApp(demo: Boolean = false, demoTab: String = "overview") {
                                 }
                             }
                         }
-                        if (paymentDetail.length() > 0) RemnaNotice("#${paymentDetail.optInt("id")} · ${paymentDetail.optString("order_id")} · ${paymentDetail.optString("purpose")} · ${paymentDetail.optString("fulfillment_status")}", Tone.INFO)
+                        if (paymentDetail.length() > 0) {
+                            val detail = listOf(
+                                "#${paymentDetail.optInt("id")}", paymentDetail.optString("order_id"), paymentDetail.optString("purpose"),
+                                paymentState((paymentDetail.opt("status") as? String).orEmpty()), fulfillmentState((paymentDetail.opt("fulfillment_status") as? String).orEmpty()),
+                            ).filter { it.isNotBlank() }.joinToString(" · ")
+                            RemnaNotice(detail, Tone.INFO)
+                        }
                     }
                     }
                     "monitoring" -> RemnaCard(t("monitoring")) {

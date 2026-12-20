@@ -42,6 +42,15 @@ struct AdminRootView: View {
     @State private var alerts: [String: Any] = [:]
 
     private func t(_ key: String) -> String { loadStrings(lang)[key] ?? key }
+    private func paymentState(_ status: String, strings: [String: String]) -> String {
+        strings["payment_state_\(status)"] ?? status
+    }
+    private func fulfillmentState(_ status: String, strings: [String: String]) -> String {
+        guard !status.isEmpty else { return "" }
+        let label = strings["fulfillment_state_\(status)"] ?? status
+        let template = strings["fulfillment_state_label"] ?? "{status}"
+        return template.replacingOccurrences(of: "{status}", with: label)
+    }
 
     var body: some View {
         ScrollView {
@@ -102,7 +111,7 @@ struct AdminRootView: View {
         base = "https://api.corgi-lusi.example"; token = "demo"; unlocked = true; tab = AdminDemo.tab
         overview = parse(#"{"role":"admin","plans":4,"payments":1284,"users":5320,"active_subscriptions":2871,"revenue_today":"48 300","revenue_month":"1 214 900"}"#) as? [String: Any] ?? [:]
         plans = parse(#"[{"id":1,"name":"1 месяц","price":"299.00","enabled":true},{"id":2,"name":"3 месяца","price":"549.00","enabled":true},{"id":3,"name":"12 месяцев","price":"1499.00","enabled":true},{"id":4,"name":"Семейный","price":"2490.00","enabled":false}]"#) as? [[String: Any]] ?? []
-        payments = parse(#"[{"id":1284,"amount":"1499.00","currency":"RUB","status":"fulfilled","provider":"yookassa"},{"id":1283,"amount":"299.00","currency":"RUB","status":"paid","provider":"platega"},{"id":1282,"amount":"549.00","currency":"RUB","status":"pending","provider":"rollypay"}]"#) as? [[String: Any]] ?? []
+        payments = parse(#"[{"id":1284,"amount":"1499.00","currency":"RUB","status":"fulfilled","fulfillment_status":"completed","provider":"yookassa"},{"id":1283,"amount":"299.00","currency":"RUB","status":"paid","fulfillment_status":"failed","provider":"platega"},{"id":1282,"amount":"549.00","currency":"RUB","status":"pending","fulfillment_status":"pending","provider":"rollypay"}]"#) as? [[String: Any]] ?? []
         monitoring = parse(#"{"nodes":[{"name":"Амстердам","country":"NL","status":"online","users_online":412},{"name":"Франкфурт","country":"DE","status":"online","users_online":388},{"name":"Стамбул","country":"TR","status":"offline","users_online":0}]}"#) as? [String: Any] ?? [:]
         platform = parse(#"{"violations":[{"id":17,"score":82,"recommendation":"Торрент-трафик: ограничить"}],"agents":[{"name":"nl-1","cpu":"23%"}],"countries":[{"country":"RU","count":4210},{"country":"KZ","count":512}]}"#) as? [String: Any] ?? [:]
         ops = parse(#"{"critical":0,"stale_agents":1,"agents":[{"name":"nl-1","cpu":"23%","mem":"41%"}]}"#) as? [String: Any] ?? [:]
@@ -287,6 +296,7 @@ struct AdminRootView: View {
                 }
             }
         case "payments":
+            let paymentStrings = loadStrings(lang)
             // The order of gateways: an order goes to the first enabled, configured one that is not cooling down.
             RemnaCard(title: t("cash_queue")) {
                 if cashQueue.isEmpty { RemnaEmpty(text: t("no_data")) }
@@ -305,13 +315,20 @@ struct AdminRootView: View {
             RemnaCard(title: t("payments")) {
                 if payments.isEmpty { RemnaEmpty(text: t("no_data")) }
                 ForEach(Array(payments.enumerated()), id: \.offset) { _, payment in
-                    RemnaRow(title: "#\(jsonText(payment["id"])) · \(money(payment["amount"])) \(jsonText(payment["currency"]))", detail: jsonText(payment["provider"]),
-                             badge: jsonText(payment["status"])) {
+                    let status = jsonText(payment["status"])
+                    let detail = [jsonText(payment["provider"]), fulfillmentState(jsonText(payment["fulfillment_status"]), strings: paymentStrings)]
+                        .filter { !$0.isEmpty }.joined(separator: " · ")
+                    RemnaRow(title: "#\(jsonText(payment["id"])) · \(money(payment["amount"])) \(jsonText(payment["currency"]))", detail: detail,
+                             badge: paymentState(status, strings: paymentStrings), tone: RemnaTone.of(status)) {
                         RemnaGhost(title: t("payment_detail")) { loadPayment(payment) }.disabled(AdminDemo.enabled)
                     }
                 }
                 if !paymentDetail.isEmpty {
-                    RemnaNotice(text: "#\(jsonText(paymentDetail["id"])) · \(jsonText(paymentDetail["order_id"])) · \(jsonText(paymentDetail["purpose"])) · \(jsonText(paymentDetail["fulfillment_status"]))", tone: .info)
+                    let detail = [
+                        "#\(jsonText(paymentDetail["id"]))", jsonText(paymentDetail["order_id"]), jsonText(paymentDetail["purpose"]),
+                        paymentState(jsonText(paymentDetail["status"]), strings: paymentStrings), fulfillmentState(jsonText(paymentDetail["fulfillment_status"]), strings: paymentStrings)
+                    ].filter { !$0.isEmpty }.joined(separator: " · ")
+                    RemnaNotice(text: detail, tone: .info)
                 }
             }
         case "monitoring":

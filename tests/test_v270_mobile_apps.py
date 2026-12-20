@@ -42,6 +42,24 @@ def test_vpn_power_actions_have_distinct_localized_labels():
     assert catalog == json.loads((ROOT / "services/backend/app/assets/mobile_strings.json").read_text())
 
 
+def test_admin_payment_and_fulfillment_have_separate_localized_states():
+    catalog = json.loads((ROOT / "packages/localization/admin.json").read_text())
+    payment_codes = {"creating", "creation_unknown", "pending", "paid", "fulfilled", "failed", "refunded"}
+    fulfillment_codes = {"pending", "processing", "completed", "failed", "refunded"}
+    examples = {
+        "ru": ("Оплачен", "Исполнение: Ошибка"),
+        "en": ("Paid", "Fulfillment: Failed"),
+        "uk": ("Оплачено", "Виконання: Помилка"),
+    }
+    for language, texts in catalog.items():
+        assert all(texts[f"payment_state_{code}"] for code in payment_codes)
+        assert all(texts[f"fulfillment_state_{code}"] for code in fulfillment_codes)
+        failure = texts["fulfillment_state_label"].format(status=texts["fulfillment_state_failed"])
+        assert (texts["payment_state_paid"], failure) == examples[language]
+        assert texts["payment_state_paid"] != texts["payment_state_fulfilled"]
+        assert texts["payment_state_failed"] != texts["fulfillment_state_failed"]
+
+
 def test_native_clients_keep_session_bounds():
     user_android = (ROOT / "apps/vpn-shop/android/app/src/main/java/shop/remnawave/user/MainActivity.kt").read_text()
     admin_android = (ROOT / "apps/lucy-admin/android/app/src/main/java/shop/remnawave/admin/MainActivity.kt").read_text()
