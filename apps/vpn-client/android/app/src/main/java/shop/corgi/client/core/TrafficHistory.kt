@@ -1,5 +1,8 @@
 package shop.corgi.client.core
 
+import java.time.Instant
+import java.time.LocalDate
+import java.util.TimeZone
 import org.json.JSONObject
 
 /**
@@ -14,8 +17,9 @@ object TrafficHistory {
 
     private val DAY = Regex("^\\d{4}-\\d{2}-\\d{2}$")
 
-    fun day(millis: Long, zone: java.util.TimeZone = java.util.TimeZone.getDefault()): String =
-        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).apply { timeZone = zone }.format(java.util.Date(millis))
+    private fun localDay(millis: Long, zone: TimeZone): LocalDate = Instant.ofEpochMilli(millis).atZone(zone.toZoneId()).toLocalDate()
+
+    fun day(millis: Long, zone: TimeZone = TimeZone.getDefault()): String = localDay(millis, zone).toString()
 
     /** [json] with [vpn] and [direct] bytes added to [day]; days older than [KEEP_DAYS] before it are dropped. */
     fun add(json: String, day: String, vpn: Long, direct: Long): String {
@@ -36,10 +40,11 @@ object TrafficHistory {
     }
 
     /** The last [days] days up to [today] in order, a day without traffic as zeros (for the chart). */
-    fun series(json: String, days: Int, today: Long): List<Day> {
+    fun series(json: String, days: Int, today: Long, zone: TimeZone = TimeZone.getDefault()): List<Day> {
         val known = read(json).associateBy { it.day }
+        val lastDay = localDay(today, zone)
         return (days - 1 downTo 0).map { back ->
-            val d = day(today - back * 86_400_000L)
+            val d = lastDay.minusDays(back.toLong()).toString()
             known[d] ?: Day(d, 0, 0)
         }
     }

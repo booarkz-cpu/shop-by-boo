@@ -36,6 +36,8 @@ A separate app for any subscriptions (links, QR, «Share», full Xray JSON), wri
 | Connection | Per-app proxy, quick settings tile, kill switch through the system settings, LAN, hotspot access to SOCKS5/HTTP with a password, autoconnect |
 | Other | Widget, Android TV and «subscription to TV from the phone», backups (file, QR, link), `corgi://` URL schemes, tunnel logs, three app icons, RU/EN/UK |
 
+**Settings → Statistics and speed** shows VPN and direct traffic over 7 or 30 local calendar dates. Each date appears once, including when clocks change for daylight saving time. Dates with no recorded traffic show zero.
+
 The installed client reads the [mobile update manifest](https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/mobile-updates/corgi-lusi-client.json), compares the Android build number and checks the downloaded APK against the manifest's SHA-256. Older builds can still use the [distribution manifest](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.json).
 
 For updates with [Obtainium](https://github.com/ImranR98/Obtainium), use the APK filter `^corgi-lusi-client\.apk$`. Use the release-name filter `^client-v` to follow the separate client release.
