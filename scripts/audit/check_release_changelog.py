@@ -17,6 +17,11 @@ SECTIONS = ("Ломающие изменения", "Миграции", "Отка
 SOURCE = re.compile(r"https://github\.com/booarkz-cpu/shop-by-boo/(?:pull/[1-9]\d*|commit/[0-9a-f]{7,40})(?=[\s)#]|$)")
 MERGED_PR = re.compile(r"^Merge pull request #([1-9]\d*)\b|\(#([1-9]\d*)\)$")
 PLACEHOLDER = re.compile(r"\b(?:TO[D]O|TBD)\b|<[^>]+>|\{\{[^{}]+\}\}|заполнить|уточнить", re.IGNORECASE)
+PRE_PUBLICATION = re.compile(
+    r"^##\s+Приёмка кандидата\s*$|^Кандидат (?:включает|содержит)\b"
+    r"|До публикации кандидата скачивайте|Ссылки на опубликованные файлы остаются в README на версии",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 
 def cells(line: str) -> tuple[str, ...]:
@@ -116,6 +121,8 @@ def validate_notes(root: Path, tag: str, relative: str, previous_tag: str | None
     notes = notes_path.read_text(encoding="utf-8")
     if not re.search(rf"^# [^\n]*{re.escape(tag)}(?=\s|$)", notes, re.MULTILINE):
         raise ValueError("Release notes must name the exact release tag")
+    if PRE_PUBLICATION.search(notes):
+        raise ValueError("Release notes: remove guidance that applies only before publication")
     for section in SECTIONS:
         if not re.search(rf"^## {re.escape(section)}\s*$", notes, re.MULTILINE):
             raise ValueError(f"Release notes: missing section {section}")
@@ -128,6 +135,42 @@ def validate_notes(root: Path, tag: str, relative: str, previous_tag: str | None
         return f"{tag}: release table structure OK; links cover all {count} first-parent changes"
     return f"{tag}: release table structure OK; editorial review and diff coverage remain required"
 
+
+
+def validate_published_release(root: Path, release: dict) -> str:
+    """Compare GitHub Latest metadata and the rendered release's source table with the current notes."""
+    manifest = json.loads((root / "release-manifest.template.json").read_text(encoding="utf-8"))
+    tag = manifest["distribution_tag"]
+    commit = release.get("target_commitish", "")
+    if (release.get("tag_name") != tag or release.get("draft") is not False
+            or release.get("prerelease") is not False or not re.fullmatch(r"[a-f0-9]{40}", commit)):
+        raise ValueError("GitHub Latest must match the published distribution tag and commit")
+    if release.get("name") != manifest["release_title"]:
+        raise ValueError("GitHub Release title differs from the distribution manifest")
+    validate(root)
+    body = release.get("body") or ""
+    if PRE_PUBLICATION.search(body):
+        raise ValueError("GitHub Release: found guidance that applies only before publication")
+    section = release_section((root / "CHANGELOG.md").read_text(encoding="utf-8"), tag)
+    if table_rows(body, "GitHub Release") != table_rows(section, "CHANGELOG.md"):
+        raise ValueError("GitHub Release and CHANGELOG.md must contain the same ordered change rows")
+
+    archive = manifest["artifact"]
+    base = f"https://github.com/booarkz-cpu/shop-by-boo/releases/download/{tag}/"
+    assets = {asset["name"]: asset for asset in release["assets"]}
+    names = (archive, archive + ".sha256", manifest["detached_manifest"],
+             archive.replace("_full_release.zip", "_sbom.cdx.json"))
+    for name in names:
+        url = base + name
+        if assets.get(name, {}).get("browser_download_url") != url or f"]({url})" not in body:
+            raise ValueError(f"GitHub Release: missing current asset or link for {name}")
+    digest = assets[archive].get("digest") or ""
+    if not re.fullmatch(r"sha256:[a-f0-9]{64}", digest) or f"`{digest[7:]}`" not in body:
+        raise ValueError("GitHub Release: archive SHA-256 differs from the published asset")
+    commit_url = f"https://github.com/booarkz-cpu/shop-by-boo/commit/{commit}"
+    if f"]({commit_url})" not in body:
+        raise ValueError("GitHub Release: missing link to the published commit")
+    return f"{tag}: GitHub Release table, asset links, archive SHA-256 and commit match"
 
 
 def validate_client(root: Path, version: str) -> str:
@@ -180,10 +223,13 @@ def main() -> int:
     selection.add_argument("--client-version")
     selection.add_argument("--mobile-tag")
     selection.add_argument("--previous-tag", help="Check distribution table links against first-parent history")
+    selection.add_argument("--published-release-json", type=Path, help="Compare GitHub Releases Latest API metadata")
     args = parser.parse_args()
     root = args.source_root.resolve()
     try:
-        if args.client_version is not None:
+        if args.published_release_json is not None:
+            print(validate_published_release(root, json.loads(args.published_release_json.read_text(encoding="utf-8"))))
+        elif args.client_version is not None:
             print(validate_client(root, args.client_version))
         elif args.mobile_tag is not None:
             print(validate_mobile(root, args.mobile_tag))

@@ -81,15 +81,15 @@ async function publish({github, context, core, root = process.cwd(), inventoryPa
     contentTypes[name] = 'application/json';
     const url = 'https://github.com/' + repo.owner + '/' + repo.repo;
     const download = url + '/releases/download/' + tag + '/';
-    // Keep the committed notes verbatim below the verified links, including any pre-publication guidance.
+    // Keep the committed notes verbatim below the verified links, after the release notes check succeeds.
     body = [
       '**[Скачать серверный архив ' + tag + '](' + download + artifact + ')** · ' +
-        '[SHA-256](' + download + artifact + '.sha256) · [Манифест](' + download + detached + ')',
+        '[SHA-256](' + download + artifact + '.sha256) · [Манифест](' + download + detached + ') · ' +
+        '[SBOM](' + download + sbomName + ')',
       'SHA-256 архива — `' + manifest.sha256 + '`.',
       'Для установки этой версии укажите `BRANCH=' + tag + '`, для обновления — `RELEASE_TAG=' + tag + '`.',
       'Коммит выпуска [' + sha + '](' + url + '/commit/' + sha + ') · ' +
         '[Все ' + records.length + ' PASS и доказательства](' + download + name + ')',
-      'Ниже приведены заметки на момент сборки. Рекомендации до публикации относятся к периоду проверки кандидата.',
       body
     ].join('\n\n');
   }

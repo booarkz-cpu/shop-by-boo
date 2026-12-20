@@ -407,7 +407,7 @@ test('publish the exact PASS inventory and SHA, reject stale evidence before cre
     await assert.rejects(publish(args), /PASS inventory/);
     assert.equal(state.ref, null);
   }
-  const notes = 'Release notes\n\nBefore publication, use v28.33.0.\n';
+  const notes = 'Release notes\n\nFor rollback, use v28.33.0.\n';
   fs.writeFileSync(path.join(args.root, 'notes.md'), notes);
   fs.writeFileSync(args.inventoryPath, JSON.stringify(inventory));
   await publish(args);
@@ -416,7 +416,7 @@ test('publish the exact PASS inventory and SHA, reject stale evidence before cre
   const [header, suffix] = state.release.body.split(notes);
   assert.equal(suffix, '');
   const base = 'https://github.com/test/shop/releases/download/' + TAG + '/';
-  for (const file of [ARTIFACT, ARTIFACT + '.sha256', MANIFEST, 'pass-' + TAG + '.json'])
+  for (const file of [ARTIFACT, ARTIFACT + '.sha256', MANIFEST, SBOM, 'pass-' + TAG + '.json'])
     assert.ok(header.includes('](' + base + file + ')'), file);
   assert.ok(header.includes(digest(fs.readFileSync(path.join(args.root, ARTIFACT))).slice(7)));
   assert.ok(header.includes('BRANCH=' + TAG));

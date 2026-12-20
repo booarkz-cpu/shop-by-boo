@@ -54,6 +54,67 @@ def test_mismatch_between_changelog_and_release_notes_is_an_error(tmp_path):
         validate(tmp_path)
 
 
+@pytest.mark.parametrize("guidance", [
+    "## Приёмка кандидата",
+    "Кандидат включает пакет.",
+    "Ссылки на опубликованные файлы остаются в README на версии v29.6.0.",
+    "До публикации кандидата скачивайте текущий v29.6.0.",
+])
+def test_release_notes_reject_obsolete_prepublication_guidance(tmp_path, guidance):
+    write_release(tmp_path)
+    notes = tmp_path / "notes.md"
+    notes.write_text(notes.read_text() + "\n" + guidance + "\n")
+    with pytest.raises(ValueError, match="only before publication"):
+        validate(tmp_path)
+
+
+@pytest.mark.parametrize("change", ["archive_link", "sha256", "commit_link", "table", "candidate", "draft", "title", None])
+def test_compare_github_latest_with_accepted_notes(tmp_path, change):
+    from scripts.audit.check_release_changelog import validate_published_release
+
+    tag = "v28.162.0"
+    commit = "a" * 40
+    digest = "b" * 64
+    repo = "https://github.com/booarkz-cpu/shop-by-boo"
+    archive = "remnawave_vpn_shop_v28_162_0_full_release.zip"
+    detached = archive.replace(".zip", "_manifest.json")
+    names = (archive, archive + ".sha256", detached, archive.replace("_full_release.zip", "_sbom.cdx.json"))
+    urls = {name: f"{repo}/releases/download/{tag}/{name}" for name in names}
+    write_release(tmp_path, tag=tag)
+    manifest_path = tmp_path / "release-manifest.template.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest_path.write_text(json.dumps({**manifest, "artifact": archive, "detached_manifest": detached, "release_title": tag}))
+
+    notes = (tmp_path / "notes.md").read_text()
+    links = "\n".join(f"[Скачать]({url})" for url in urls.values())
+    commit_url = f"{repo}/commit/{commit}"
+    body = f"[Коммит]({commit_url})\n{links}\n`{digest}`\n{notes}\nДля отката используйте v28.161.0."
+    release = {
+        "tag_name": tag, "name": tag, "target_commitish": commit, "draft": False, "prerelease": False, "body": body,
+        "assets": [{"name": name, "browser_download_url": url, "digest": "sha256:" + digest}
+                   for name, url in urls.items()],
+    }
+    errors = {
+        "archive_link": (urls[archive], urls[archive].replace(tag, "v28.161.0"), "missing current asset"),
+        "sha256": (digest, "c" * 64, "archive SHA-256 differs"),
+        "commit_link": (commit_url, f"{repo}/commit/{'d' * 40}", "missing link to the published commit"),
+        "table": (ROW[1], "Появилось новое действие", "same ordered change rows"),
+        "candidate": (notes, notes + "\nДо публикации кандидата скачивайте прошлую версию.", "only before"),
+    }
+    if change is None:
+        assert "archive SHA-256 and commit match" in validate_published_release(tmp_path, release)
+    elif change == "draft":
+        with pytest.raises(ValueError, match="published distribution"):
+            validate_published_release(tmp_path, {**release, "draft": True})
+    elif change == "title":
+        with pytest.raises(ValueError, match="title differs"):
+            validate_published_release(tmp_path, {**release, "name": "Previous release"})
+    else:
+        original, replacement, match = errors[change]
+        with pytest.raises(ValueError, match=match):
+            validate_published_release(tmp_path, {**release, "body": body.replace(original, replacement)})
+
+
 def test_distribution_history_requires_links_for_squashed_prs_and_direct_commits(tmp_path):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
