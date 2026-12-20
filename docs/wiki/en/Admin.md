@@ -32,6 +32,8 @@ the browser is not enough.
 | Settings | branding, themes, texts, languages |
 | Security | administrators, roles, 2FA, passkeys, sessions |
 
+On the mobile Payments screen, the badge shows the payment state. The line underneath shows fulfillment separately. A paid order with a fulfillment error shows both states.
+
 ## How access works
 
 Roles: `admin`, `operator`, `support`, `viewer`. Permissions are enforced by `require_permission(...)` on every
