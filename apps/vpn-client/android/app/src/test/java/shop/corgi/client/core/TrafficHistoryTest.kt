@@ -54,7 +54,7 @@ class TrafficHistoryTest {
 
         assertEquals(
             listOf("2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-28", "2026-03-29", "2026-03-30"),
-            week.map { it.day },
+            week.map { it.day }
         )
         assertEquals(TrafficHistory.Day("2026-03-29", 420, 42), week[5])
         assertEquals(420L, week.sumOf { it.vpn })

@@ -17,11 +17,9 @@ object TrafficHistory {
 
     private val DAY = Regex("^\\d{4}-\\d{2}-\\d{2}$")
 
-    private fun localDay(millis: Long, zone: TimeZone): LocalDate =
-        Instant.ofEpochMilli(millis).atZone(zone.toZoneId()).toLocalDate()
+    private fun localDay(millis: Long, zone: TimeZone): LocalDate = Instant.ofEpochMilli(millis).atZone(zone.toZoneId()).toLocalDate()
 
-    fun day(millis: Long, zone: TimeZone = TimeZone.getDefault()): String =
-        localDay(millis, zone).toString()
+    fun day(millis: Long, zone: TimeZone = TimeZone.getDefault()): String = localDay(millis, zone).toString()
 
     /** [json] with [vpn] and [direct] bytes added to [day]; days older than [KEEP_DAYS] before it are dropped. */
     fun add(json: String, day: String, vpn: Long, direct: Long): String {
