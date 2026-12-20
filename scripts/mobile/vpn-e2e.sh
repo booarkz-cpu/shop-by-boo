@@ -53,9 +53,21 @@ PY
 late_pid=$!
 for i in $(seq 1 50); do [ -s "$late/port" ] && break; sleep 0.1; done
 port="$(cat "$late/port")"
-adb shell am start -W -n "$PKG/shop.remnawave.user.MainActivity" --es corgi_vpn_test "http://10.0.2.2:$port/" >/dev/null
-for i in $(seq 1 100); do [ -f "$late/requested" ] && break; sleep 0.1; done
-[ -f "$late/requested" ] && [ "$(state)" = connecting ] || { echo "FAIL: no pending subscription" >&2; exit 1; }
+# Wait for both signals. The HTTP request can reach the host before SharedPreferences.apply()
+# has written the connecting state to disk, and am start -W can spend the response budget drawing UI.
+adb shell am start -n "$PKG/shop.remnawave.user.MainActivity" --es corgi_vpn_test "http://10.0.2.2:$port/" >/dev/null
+for i in $(seq 1 100); do
+    pending_state="$(state)"
+    if [ -f "$late/requested" ] && [ "$pending_state" = connecting ]; then break; fi
+    sleep 0.1
+done
+if [ ! -f "$late/requested" ] || [ "$pending_state" != connecting ]; then
+    requested=no
+    [ ! -f "$late/requested" ] || requested=yes
+    printf 'FAIL: delayed subscription not pending (requested=%s, state=%s)\n' "$requested" "${pending_state:-unavailable}" >&2
+    adb shell "run-as $PKG cat shared_prefs/shop_vpn.xml 2>/dev/null" | sed -n 's/.*name="error">\([^<]*\)<.*/VPN error: \1/p' >&2 || true
+    exit 1
+fi
 adb shell am start -W -n "$PKG/shop.remnawave.user.MainActivity" --ez corgi_vpn_stop true >/dev/null
 for i in $(seq 1 30); do [ "$(state)" = off ] && break; sleep 0.1; done
 [ "$(state)" = off ] || { echo "FAIL: cancellation did not stop the VPN" >&2; exit 1; }
