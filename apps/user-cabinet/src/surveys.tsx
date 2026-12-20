@@ -9,33 +9,56 @@ export function Surveys({request,reload}:{request:RequestFn;reload:()=>Promise<v
  const [rows,setRows]=useState<any[]>([]),[next,setNext]=useState<number|null>(null),[loading,setLoading]=useState(true);
  const [failure,setFailure]=useState<{after:number;message:string}|null>(null);
  const serial=useRef(0);
- async function load(after=0){
+ const loadingPage=useRef(false);
+ const sectionId=useId();
+ const focusAfterLoad=useRef<{from:HTMLButtonElement; id:string}|null>(null);
+ const titleId=(id:number)=>`${sectionId}-survey-${id}`;
+ useLayoutEffect(()=>{
+  const target=focusAfterLoad.current;
+  focusAfterLoad.current=null;
+  if(target&&(document.activeElement===target.from||document.activeElement===document.body)){
+   document.getElementById(target.id)?.focus();
+  }
+ },[rows,loading]);
+ async function load(after=0,from?:HTMLButtonElement){
+  if(from&&loadingPage.current)return;
   const n=++serial.current;
+  loadingPage.current=true;
   setLoading(true);
-  setFailure(null);
+  if(!from)setFailure(null);
   try{
    const d=await request('/api/me/surveys?after='+after);
    if(n===serial.current){
+    const first=d.items[0];
+    if(from&&document.activeElement===from&&(first||d.next_after==null)){
+     focusAfterLoad.current={from,id:first?titleId(first.id):sectionId};
+    }
     setRows(prev=>after?[...prev,...d.items]:d.items);
     setNext(d.next_after);
+    setFailure(null);
    }
   }catch(e){
    if(n===serial.current)setFailure({after,message:e instanceof Error&&e.message?e.message:'Не удалось загрузить раздел'});
   }finally{
-   if(n===serial.current)setLoading(false);
+   if(n===serial.current){
+    loadingPage.current=false;
+    setLoading(false);
+   }
   }
  }
  useEffect(()=>{load();return()=>{serial.current++}},[request]);
- return <section className="stack"><h2 className="section-title">{label('Опросы')}</h2><p>{label('Ответы отправляются один раз. Условия участия и награда указаны в карточке.')}</p>{failure&&<>
-  <p role="alert" className="workspace-alert">{label(failure.message)}</p>
-  <button type="button" className="btn-ghost" onClick={()=>load(failure.after)}>{label('Повторить загрузку')}</button>
- </>}
+ return <section className="stack"><h2 className="section-title" id={sectionId} tabIndex={-1}>{label('Опросы')}</h2><p>{label('Ответы отправляются один раз. Условия участия и награда указаны в карточке.')}</p>
  {!loading&&!failure&&!rows.length&&<p>{label('Опубликованных опросов пока нет.')}</p>}
- {rows.map(row=><SurveyCard key={row.id} row={row} request={request} onDone={async updated=>{setRows(prev=>prev.map(r=>r.id===updated.id?updated:r));await reload().catch(()=>{})}}/>)}
- {loading&&<p role="status">{label('Загрузка…')}</p>}{!failure&&next!=null&&<button className="btn-ghost" disabled={loading} onClick={()=>load(next)}>{label('Показать ещё')}</button>}
+ {rows.map(row=><SurveyCard key={row.id} titleId={titleId(row.id)} row={row} request={request} onDone={async updated=>{setRows(prev=>prev.map(r=>r.id===updated.id?updated:r));await reload().catch(()=>{})}}/>)}
+ {loading&&<p role="status">{label('Загрузка…')}</p>}
+ {failure&&!loading&&<p role="alert" className="workspace-alert">{label(failure.message)}</p>}
+ {(failure||next!=null)&&<button type="button" className="btn-ghost"
+  aria-disabled={loading||undefined} onClick={e=>void load(failure?.after??next??0,e.currentTarget)}>
+  {label(failure?'Повторить загрузку':'Показать ещё')}
+ </button>}
  </section>
 }
-export function SurveyCard({row,request,onDone}:{key?:string|number;row:any;request:RequestFn;onDone:(updated:any)=>Promise<void>}){
+export function SurveyCard({row,request,onDone,titleId}:{key?:string|number;row:any;request:RequestFn;onDone:(updated:any)=>Promise<void>;titleId?:string}){
  const {lang}=useLang();
  const label=(source:string)=>translate(lang,source);
  const [answers,setAnswers]=useState<any[]>(()=>row.my_answers||row.questions.map(()=>({choices:[],text:''}))),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -91,7 +114,7 @@ export function SurveyCard({row,request,onDone}:{key?:string|number;row:any;requ
    setBusy(false);
   }
  }
- return <article className="form-card stack"><h3>{row.title}</h3><p style={{whiteSpace:'pre-wrap'}}>{row.description}</p><p>{label(labels[row.phase]||row.phase)} · {label('до')} {serverDate(row.ends_at).toLocaleString(lang)} · {label('ответов')} {row.response_count}/{row.max_responses}</p>
+ return <article className="form-card stack"><h3 id={titleId} tabIndex={titleId?-1:undefined}>{row.title}</h3><p style={{whiteSpace:'pre-wrap'}}>{row.description}</p><p>{label(labels[row.phase]||row.phase)} · {label('до')} {serverDate(row.ends_at).toLocaleString(lang)} · {label('ответов')} {row.response_count}/{row.max_responses}</p>
  {Number(row.reward_amount)>0&&<p>{label('Награда: {amount} {currency} на баланс магазина.').replace('{amount}',String(row.reward_amount)).replace('{currency}',row.currency)}</p>}
  {(row.require_verified_email||row.require_subscription)&&<p className="section-sub">{label('Условия')}: {[row.require_verified_email ? label('подтверждённый email'):'',row.require_subscription ? label('действующая подписка'):''].filter(Boolean).join(', ')}.</p>}
  {row.submitted&&<p role="status" tabIndex={-1} ref={resultRef}>{label('Ответ принят.')}{Number(row.my_reward)>0&&" "+label('Начислено {amount} {currency}.').replace('{amount}',String(row.my_reward)).replace('{currency}',row.currency)}</p>}{invalid!==null&&<p role="alert" id={`${questionId}-error`} className="workspace-alert">{label('Ответьте на каждый вопрос')}</p>}{error&&<p role="alert" className="workspace-alert">{label(error)}</p>}

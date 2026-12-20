@@ -65,6 +65,54 @@ it('retries the failed cursor and preserves the first page', async () => {
   expect(paths).to.deep.equal(['/api/me/surveys?after=0', '/api/me/surveys?after=7', '/api/me/surveys?after=7']);
 });
 
+for (const [lang, more, retry] of [
+  ['ru', 'Показать ещё', 'Повторить загрузку'],
+  ['en', 'Show more', 'Retry'],
+  ['uk', 'Показати ще', 'Повторити завантаження'],
+]) {
+  it('keeps focus on retry and moves it to the first newly loaded survey in ' + lang, async () => {
+    localStorage.setItem('rw_lang', lang);
+    try {
+      let failPage!: (error: Error) => void;
+      const failedPage = new Promise((_, reject) => { failPage = reject; });
+      const request = fn().mockResolvedValueOnce({items: [row], next_after: 7})
+        .mockReturnValueOnce(failedPage)
+        .mockResolvedValueOnce({items: [{...row, id: 8, title: 'Второй опрос'}], next_after: null});
+      render(<LangProvider><Surveys request={request} reload={async () => {}}/></LangProvider>);
+      const user = userEvent.setup();
+      const page = await screen.findByRole('button', {name: more});
+      page.focus();
+      await user.keyboard('{Enter}{Enter}');
+      expect(request.mock.calls).to.have.lengthOf(2);
+      failPage(new Error('Нет связи'));
+      const retryButton = await screen.findByRole('button', {name: retry});
+      expect(document.activeElement).to.equal(retryButton);
+      await user.keyboard('{Enter}');
+      const heading = await screen.findByRole('heading', {name: 'Второй опрос'});
+      expect(document.activeElement).to.equal(heading);
+      await user.tab();
+      expect(document.activeElement).to.equal(screen.getAllByRole('radio', {name: 'Первый'})[1]);
+    } finally {
+      localStorage.removeItem('rw_lang');
+    }
+  });
+}
+
+it('leaves focus with the customer when they move it during pagination', async () => {
+  let finishPage!: (data: unknown) => void;
+  const page = new Promise(resolve => { finishPage = resolve; });
+  const request = fn().mockResolvedValueOnce({items: [row], next_after: 7}).mockReturnValueOnce(page);
+  render(<Surveys request={request} reload={async () => {}}/>);
+  const pager = await screen.findByRole('button', {name: 'Показать ещё'});
+  pager.focus();
+  await userEvent.setup().keyboard('{Enter}');
+  const field = screen.getByRole('textbox');
+  field.focus();
+  finishPage({items: [{...row, id: 8, title: 'Второй опрос'}], next_after: null});
+  await screen.findByRole('heading', {name: 'Второй опрос'});
+  expect(document.activeElement).to.equal(field);
+});
+
 for (const [locale, title, answer, submit, reward] of [
   ['en', 'Surveys', 'Your answer', 'Submit answers', 'Reward: 5 RUB in store credit.'],
   ['uk', 'Опитування', 'Ваша відповідь', 'Надіслати відповіді', 'Винагорода: 5 RUB на баланс магазину.'],

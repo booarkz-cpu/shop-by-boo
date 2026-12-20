@@ -1526,3 +1526,47 @@ for (const kind of ['csat', 'nps'] as const) {
     expect(submissions).toEqual(Array(2).fill(['POST', '/api/me/feedback/' + kind, payload]));
   });
 }
+
+test('survey pagination keeps keyboard retry and focuses the first newly loaded title', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const survey = (id: number, title: string) => ({
+    id, title, description: '', phase: 'open', ends_at: '2030-01-01T00:00:00Z',
+    response_count: 0, max_responses: 10, reward_amount: '0', currency: 'RUB',
+    questions: [{text: 'Вопрос опроса', kind: 'text', options: []}],
+  });
+  let rejectPage!: () => void;
+  const paused = new Promise<void>(resolve => { rejectPage = resolve; });
+  let nextRequests = 0;
+  await page.route('**/api/me/surveys?*', async route => {
+    const after = new URL(route.request().url()).searchParams.get('after');
+    if (after === '0') {
+      await route.fulfill({json: {items: [survey(1, 'Первый опрос')], next_after: 7}});
+    } else if (++nextRequests === 1) {
+      await paused;
+      await route.fulfill({status: 503, json: {detail: 'Не удалось загрузить раздел'}});
+    } else {
+      await route.fulfill({json: {items: [survey(8, 'Следующий опрос')], next_after: null}});
+    }
+  });
+  await signIn(page);
+  await page.evaluate(() => { location.hash = 'surveys'; });
+  const more = page.getByRole('button', {name: 'Показать ещё', exact: true});
+  await more.focus();
+  await page.keyboard.press('Enter');
+  try {
+    await expect(more).toHaveAttribute('aria-disabled', 'true');
+    await expect(more).toBeFocused();
+    await page.keyboard.press('Enter');
+    expect(nextRequests).toBe(1);
+  } finally {
+    rejectPage();
+  }
+  const retry = page.getByRole('button', {name: 'Повторить загрузку', exact: true});
+  await expect(retry).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', {name: 'Следующий опрос'})).toBeFocused();
+  await expect(page.getByRole('heading', {name: 'Первый опрос'})).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('textbox', {name: /Вопрос опроса/}).last()).toBeFocused();
+  expect(nextRequests).toBe(2);
+});
