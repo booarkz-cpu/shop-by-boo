@@ -4818,10 +4818,14 @@
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/ClientWidget.kt",
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/ui/home/VpnViewModelTest.kt",
       "apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/CheckingScreenTest.kt",
-      "scripts/mobile/client-vpn-e2e.sh"
+      "scripts/mobile/client-vpn-e2e.sh",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/vpn/QuickTile.kt"
     ],
-    "note": "На основном экране, в компактном режиме и в виджете проверка соединения (checking) отличается от подключения. Проверку можно отменить. При отсутствии ответа служба сохраняет туннель и показывает предупреждение (no_answer). Запрос разрешения VPN и ошибка обрабатываются отдельно. После выбора другого сервера Smart Failover основной экран, компактный режим и виджет показывают reconnecting. Действие отмены прекращает переподключение, статистика предыдущей сессии очищается. Сценарий CI запускает два локальных сервера, останавливает выбранный и проверяет восстановление трафика через резервный. Нужен результат нового сценария на эмуляторе и отдельное состояние stopping.",
-    "platforms": "Android client"
+    "note": "На основном экране, в компактном режиме и в виджете проверка соединения (checking) отличается от подключения. Проверку можно отменить. При отсутствии ответа служба сохраняет туннель и показывает предупреждение (no_answer). Запрос разрешения VPN и ошибка обрабатываются отдельно. После выбора другого сервера Smart Failover основной экран, компактный режим и виджет показывают reconnecting. Действие отмены прекращает переподключение, статистика предыдущей сессии очищается. На эмуляторе подтверждены переход Smart Failover на резервный сервер и восстановление трафика. При остановке UI, виджет и плитка показывают stopping, клавиша подключения недоступна до остановки ядра и закрытия туннеля. Для приёмки этого перехода нужны результат обновлённого сценария CI и проверка на физическом устройстве.",
+    "platforms": "Android client",
+    "release_evidence": [
+      "https://github.com/booarkz-cpu/shop-by-boo/actions/runs/50560259664"
+    ]
   },
   "REQ-CLIENT-0021": {
     "status": "PARTIAL",

@@ -48,6 +48,7 @@ class ClientWidget : AppWidgetProvider() {
                 ClientVpnService.STATE_CONNECTING -> R.string.vpn_connecting
                 ClientVpnService.STATE_CHECKING -> R.string.vpn_checking
                 ClientVpnService.STATE_RECONNECTING -> R.string.vpn_reconnecting
+                ClientVpnService.STATE_STOPPING -> R.string.vpn_stopping
                 else -> R.string.vpn_off
             }))
             val store = Store(context)

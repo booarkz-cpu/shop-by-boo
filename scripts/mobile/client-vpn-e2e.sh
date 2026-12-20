@@ -177,9 +177,14 @@ fi
 adb shell "run-as $PKG cat files/logs/app.log" > failover-app.log
 grep -Fq '[VPN] failover 0 -> 1:' failover-app.log || { echo "FAIL: no automatic failover recorded" >&2; exit 1; }
 check_tunnel "Smart Failover secondary"
+# Read new state entries even when the real cleanup takes less than one polling interval.
+stop_events() { adb shell "run-as $PKG cat files/logs/app.log" | tr -d '\r' | sed -nE 's/.*\[VPN\] (stopping|stopped)$/\1/p'; }
+previous_events="$(stop_events | wc -l)"
 adb shell am start -W -n "$PKG/shop.corgi.client.ui.MainActivity" --ez client_test_stop true >/dev/null
 for i in $(seq 1 15); do [ "$(state)" = off ] && break; sleep 2; done
 [ "$(state)" = off ] || { echo "FAIL: the secondary tunnel did not stop" >&2; exit 1; }
+stop_events | tail -n "+$((previous_events + 1))" | diff -u <(printf 'stopping\nstopped\n') -
+echo "Disconnect: stopping then off after tunnel cleanup"
 if probe | grep -q corgi-tunnel-ok; then echo "FAIL: the secondary tunnel still carries traffic after stop" >&2; exit 1; fi
 
 # The UI tests that follow install their own build: the one installed here must not stay in the way.

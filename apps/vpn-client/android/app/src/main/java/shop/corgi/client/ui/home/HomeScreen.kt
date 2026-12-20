@@ -220,14 +220,14 @@ private fun Glow(status: VpnStatus) {
     val orange by transition.animateFloat({ tween(600) }, label = "orange") {
         when (it) {
             VpnStatus.Idle -> 0.10f
-            VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting -> 0.18f
+            VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting, VpnStatus.Stopping -> 0.18f
             VpnStatus.Connected -> 0.30f
         }
     }
     val green by transition.animateFloat({ tween(600) }, label = "green") {
         when (it) {
             VpnStatus.Idle -> 0.05f
-            VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting -> 0.10f
+            VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting, VpnStatus.Stopping -> 0.10f
             VpnStatus.Connected -> 0.22f
         }
     }
@@ -339,7 +339,7 @@ private fun StatusBadge(status: VpnStatus) {
     val color by transition.animateColor({ tween(400) }, label = "color") {
         when (it) {
             VpnStatus.Idle -> MaterialTheme.colorScheme.onSurfaceVariant
-            VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting -> Brand.Warm
+            VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting, VpnStatus.Stopping -> Brand.Warm
             VpnStatus.Connected -> Brand.Success
         }
     }
@@ -366,7 +366,7 @@ private fun PowerButton(status: VpnStatus, enabled: Boolean, onClick: () -> Unit
     val iconColor by transition.animateColor({ tween(400) }, label = "icon") {
         when (it) {
             VpnStatus.Idle -> MaterialTheme.colorScheme.onSurfaceVariant
-            VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting -> Brand.Warm
+            VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting, VpnStatus.Stopping -> Brand.Warm
             VpnStatus.Connected -> Brand.Ink
         }
     }
@@ -425,7 +425,7 @@ private fun Mascot(status: VpnStatus) {
         when (status) {
             VpnStatus.Idle ->
                 tr("Люси у глобуса: VPN выключен", "Lusi at the globe: the VPN is off", "Люсі біля глобуса: VPN вимкнено")
-            VpnStatus.Checking, VpnStatus.Reconnecting -> null // The badge announces the status.
+            VpnStatus.Checking, VpnStatus.Reconnecting, VpnStatus.Stopping -> null // The badge announces the status.
             VpnStatus.Connecting ->
                 tr("Глобус светится: подключение", "The globe glows: connecting", "Глобус світиться: підключення")
             VpnStatus.Connected ->
@@ -447,7 +447,7 @@ private fun Mascot(status: VpnStatus) {
         val motion =
             when (status) {
                 VpnStatus.Connected -> "globe-turning"
-                VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting -> "globe-glowing"
+                VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting, VpnStatus.Stopping -> "globe-glowing"
                 else -> "globe-still"
             }
         Canvas(Modifier.matchParentSize().testTag(motion)) {
@@ -493,7 +493,11 @@ private fun globeGlow(): Float {
 }
 
 /** v1.6.0 (N10): idle — only with a chosen server and no change of the servers running; on — stopping waits for the change too. */
-internal fun buttonEnabled(state: VpnUiState): Boolean = if (state.status == VpnStatus.Idle) state.canConnect else !state.configBusy
+internal fun buttonEnabled(state: VpnUiState): Boolean = when (state.status) {
+    VpnStatus.Idle -> state.canConnect
+    VpnStatus.Stopping -> false
+    else -> !state.configBusy
+}
 
 @Composable
 private fun CompactSwitch(state: VpnUiState, onToggle: () -> Unit) {
@@ -610,6 +614,7 @@ private fun toggleLabel(status: VpnStatus): String = when (status) {
     VpnStatus.Idle -> tr("Подключить VPN", "Connect VPN", "Підключити VPN")
     VpnStatus.Connecting -> tr("Отменить подключение", "Cancel connection", "Скасувати підключення")
     VpnStatus.Checking -> tr("Отменить проверку и отключить VPN", "Cancel check and disconnect VPN", "Скасувати перевірку й вимкнути VPN")
+    VpnStatus.Stopping -> statusText(status)
     VpnStatus.Reconnecting -> tr("Отменить повторное подключение", "Cancel reconnection", "Скасувати перепідключення")
     VpnStatus.Connected -> tr("Отключить VPN", "Disconnect VPN", "Вимкнути VPN")
 }
@@ -618,6 +623,7 @@ fun statusText(status: VpnStatus): String = when (status) {
     VpnStatus.Idle -> tr("Отключено", "Disconnected", "Вимкнено")
     VpnStatus.Connecting -> tr("Подключение…", "Connecting…", "Підключення…")
     VpnStatus.Checking -> tr("Проверка соединения…", "Checking connection…", "Перевірка з’єднання…")
+    VpnStatus.Stopping -> tr("Отключение VPN…", "Disconnecting VPN…", "Вимкнення VPN…")
     VpnStatus.Reconnecting -> tr("Повторное подключение…", "Reconnecting…", "Перепідключення…")
     VpnStatus.Connected -> tr("Подключено", "Connected", "Підключено")
 }

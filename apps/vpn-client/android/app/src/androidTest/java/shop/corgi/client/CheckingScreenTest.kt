@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -42,6 +43,30 @@ class CheckingScreenTest {
                     .assertContentDescriptionEquals("Cancel reconnection").performScrollTo().performClick()
                 compose.runOnIdle { assertEquals(if (small) 2 else 1, taps) }
             }
+        } finally {
+            Locale.setDefault(original)
+        }
+    }
+
+    @Test fun stoppingIsAnnouncedAndDisablesBothControlsUntilTheTunnelIsOff() {
+        val original = Locale.getDefault()
+        val compact = mutableStateOf(false)
+        val state = mutableStateOf(VpnUiState(status = VpnStatus.Stopping, hasProfile = true))
+        try {
+            Locale.setDefault(Locale.ENGLISH)
+            compose.setContent {
+                HomeContent(state.value, "test", compact = compact.value, mascot = true)
+            }
+            for (small in listOf(false, true)) {
+                compose.runOnIdle { compact.value = small }
+                val badge = compose.onNodeWithTag("status").assertTextEquals("Disconnecting VPN…")
+                assertEquals(LiveRegionMode.Polite, badge.fetchSemanticsNode().config[SemanticsProperties.LiveRegion])
+                compose.onNodeWithTag("connect").assertIsNotEnabled()
+                    .assertContentDescriptionEquals("Disconnecting VPN…")
+            }
+            compose.runOnIdle { state.value = state.value.copy(status = VpnStatus.Idle) }
+            compose.onNodeWithTag("status").assertTextEquals("Disconnected")
+            compose.onNodeWithTag("connect").assertIsEnabled().assertContentDescriptionEquals("Connect VPN")
         } finally {
             Locale.setDefault(original)
         }

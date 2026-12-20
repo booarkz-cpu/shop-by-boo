@@ -38,6 +38,7 @@ class ClientVpnService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         latestStartId = startId
+        if (shutdownInProgress) return START_NOT_STICKY
         if (intent?.action == ACTION_STOP) { shutdown(); return START_NOT_STICKY }
         // Repeated service starts must not create another core or replace a working tunnel.
         if (requests.hasCurrent()) return START_STICKY
@@ -272,7 +273,7 @@ class ClientVpnService : VpnService() {
         super.onDestroy()
     }
 
-    private fun releaseSession() {
+    private fun releaseSession(onReleased: () -> Unit = {}) {
         requests.cancel()
         speedThread = null
         failoverThread = null
@@ -285,15 +286,28 @@ class ClientVpnService : VpnService() {
             Xray.stop()
             try { tun?.close() } catch (_: Exception) { }
             tun = null
+            onReleased()
         }
     }
 
     private fun shutdown() {
-        if (requests.hasCurrent()) releaseSession()
-        state(this, STATE_OFF)
+        if (shutdownInProgress) return
+        shutdownInProgress = true
+        // Cancel callbacks immediately. Show off only after the worker stops Xray and closes the tunnel.
+        releaseSession {
+            main.post {
+                if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE)
+                else @Suppress("DEPRECATION") stopForeground(true)
+                stopSelf()
+                Logs(filesDir).app("[VPN] stopped")
+                shutdownInProgress = false
+                state(this, STATE_OFF)
+                QuickTile.refresh(this)
+            }
+        }
+        state(this, STATE_STOPPING)
         QuickTile.refresh(this)
-        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
-        stopSelf()
+        Logs(filesDir).app("[VPN] stopping")
     }
 
     private fun foreground() {
@@ -326,12 +340,14 @@ class ClientVpnService : VpnService() {
         const val STATE_OFF = "off"
         const val STATE_CONNECTING = "connecting"
         const val STATE_RECONNECTING = "reconnecting"
+        const val STATE_STOPPING = "stopping"
         const val STATE_ON = "on"
 
         /** v1.10.0: the core runs, the tunnel has not answered yet / has not answered for Verify.WARN_MS. */
         const val STATE_CHECKING = "checking"
         const val STATE_NO_ANSWER = "no_answer"
         private val coreWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
+        @Volatile private var shutdownInProgress = false
         private val permissions = ConnectionRequests()
         private var pendingSelection: Store.ConnectionSelection? = null
         val listeners = java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>()
@@ -350,8 +366,12 @@ class ClientVpnService : VpnService() {
 
         private fun error(context: Context, value: String) { prefs(context).edit().putString("error", value).apply() }
 
-        fun current(context: Context): String = if (permissions.hasCurrent()) STATE_CONNECTING
-            else prefs(context).getString("state", STATE_OFF) ?: STATE_OFF
+        fun current(context: Context): String = when {
+            shutdownInProgress -> STATE_STOPPING
+            permissions.hasCurrent() -> STATE_CONNECTING
+            // A process killed during cleanup cannot still be stopping when it starts again.
+            else -> prefs(context).getString("state", STATE_OFF)?.takeUnless { it == STATE_STOPPING } ?: STATE_OFF
+        }
 
         internal fun beginPermission(context: Context): Long {
             pendingSelection = Store(context).connectionSelection()
@@ -385,6 +405,7 @@ class ClientVpnService : VpnService() {
         }
 
         fun start(context: Context) {
+            if (shutdownInProgress) return
             prepareStart(context)
             val intent = Intent(context, ClientVpnService::class.java).setAction(ACTION_START)
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
@@ -392,6 +413,7 @@ class ClientVpnService : VpnService() {
         }
 
         fun stop(context: Context) {
+            if (shutdownInProgress) return
             permissions.cancel()
             pendingSelection = null
             if (current(context) == STATE_OFF) {
