@@ -4692,9 +4692,10 @@
       "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/FailoverTest.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Ping.kt",
       "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/LogZip.kt",
-      "docs/ru/new/ANDROID_CLIENT_APP.md"
+      "docs/ru/new/ANDROID_CLIENT_APP.md",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/TrafficHistoryTest.kt"
     ],
-    "note": "Есть: прокси по приложениям, маршрутизация, статистика трафика, прокси для локальной сети, переключение на запасной сервер, вибрация, автовыбор, пинг, уведомления, блокировка приложения отпечатком или PIN телефона, журналы и диагностика. Нет отдельного режима экономии батареи и «Погладить корги»; своего PIN приложение не хранит (системный). На телефоне не проверено.",
+    "note": "Есть: прокси по приложениям, маршрутизация, статистика трафика, прокси для локальной сети, переключение на запасной сервер, вибрация, автовыбор, пинг, уведомления, блокировка приложения отпечатком или PIN телефона, журналы и диагностика. Нет отдельного режима экономии батареи и «Погладить корги»; своего PIN приложение не хранит (системный). На телефоне не проверено. В тестах JVM подтверждены 7 и 30 уникальных календарных дат на переходах часов в Europe/Berlin и правильные итоги VPN и прямого трафика.",
     "platforms": "Android client"
   },
   "REQ-CLIENT-0008": {

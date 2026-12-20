@@ -1,5 +1,6 @@
 package shop.corgi.client.core
 
+import java.time.ZonedDateTime
 import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -45,6 +46,35 @@ class TrafficHistoryTest {
         assertEquals(42L, week.last().vpn)
         assertTrue(week.dropLast(1).all { it.vpn == 0L && it.direct == 0L })
         assertEquals(week.map { it.day }.sorted(), week.map { it.day })
+    }
+
+    @Test fun springClockChangeKeepsTrafficOnItsCalendarDay() {
+        val json = TrafficHistory.add("{}", "2026-03-29", 420, 42)
+        val week = berlinSeries(json, 7, "2026-03-30T00:15:00+02:00[Europe/Berlin]")
+
+        assertEquals(
+            listOf("2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-28", "2026-03-29", "2026-03-30"),
+            week.map { it.day },
+        )
+        assertEquals(TrafficHistory.Day("2026-03-29", 420, 42), week[5])
+        assertEquals(420L, week.sumOf { it.vpn })
+        assertEquals(42L, week.sumOf { it.direct })
+    }
+
+    @Test fun autumnClockChangeCountsTheSameDayOnlyOnce() {
+        val json = TrafficHistory.add("{}", "2026-10-25", 700, 70)
+        val month = berlinSeries(json, 30, "2026-10-25T23:30:00+01:00[Europe/Berlin]")
+
+        assertEquals(30, month.map { it.day }.distinct().size)
+        assertEquals("2026-09-26", month.first().day)
+        assertEquals(TrafficHistory.Day("2026-10-25", 700, 70), month.last())
+        assertEquals(700L, month.sumOf { it.vpn })
+        assertEquals(70L, month.sumOf { it.direct })
+    }
+
+    private fun berlinSeries(json: String, days: Int, date: String): List<TrafficHistory.Day> {
+        val now = ZonedDateTime.parse(date)
+        return TrafficHistory.series(json, days, now.toInstant().toEpochMilli(), TimeZone.getTimeZone(now.zone))
     }
 
     @Test fun megabitsPerSecond() {
