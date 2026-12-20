@@ -248,7 +248,7 @@ test('all-sections hub lists every feature with a description and finds them by 
 
 test('command search isolates focus and restores it for every close path', async ({page}) => {
   await signIn(page);
-  const trigger = page.locator('.command-trigger');
+  const trigger = page.getByRole('button', {name: 'Быстрый поиск', exact: true});
   await trigger.click();
   const dialog = page.getByRole('dialog', {name: 'Быстрый поиск', exact: true});
   const input = dialog.getByRole('textbox', {name: 'Поиск раздела'});
@@ -291,6 +291,36 @@ test('command search isolates focus and restores it for every close path', async
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('heading', {level: 1, name: 'Главная'})).toBeVisible();
   await expect(trigger).toBeFocused();
+});
+
+test('mobile command search keeps its accessible name when the language changes', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await signIn(page);
+  const russianTrigger = page.getByRole('button', {name: 'Быстрый поиск', exact: true});
+  await russianTrigger.press('Enter');
+  await expect(page.getByRole('dialog', {name: 'Быстрый поиск'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(russianTrigger).toBeFocused();
+
+  await page.getByRole('button', {name: 'Выбрать язык', exact: true}).click();
+  await page.getByRole('menuitemradio', {name: 'English', exact: true}).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  const englishTrigger = page.getByRole('button', {name: 'Quick search', exact: true});
+  await englishTrigger.press('Enter');
+  const dialog = page.getByRole('dialog', {name: 'Quick search'});
+  const input = dialog.getByRole('textbox', {name: 'Search sections'});
+  await expect(input).toBeFocused();
+  await expect(dialog.getByRole('button', {name: 'Close search'})).toBeVisible();
+  await input.fill('unknown-section-query');
+  await expect(dialog.getByText('Section not found')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(englishTrigger).toBeFocused();
+
+  await englishTrigger.press('Enter');
+  await input.fill('Sales analytics');
+  await expect(dialog.getByRole('button', {name: /^Sales analytics/})).toBeVisible();
+  await input.press('Enter');
+  await expect(page.getByRole('heading', {name: 'Sales analytics', level: 1})).toBeVisible();
 });
 
 test('primary action text meets contrast in both themes and hover states', async ({page}) => {
