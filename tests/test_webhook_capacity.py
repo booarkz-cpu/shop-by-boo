@@ -131,24 +131,75 @@ async def test_default_burst_handles_eight_now_and_eight_after_release():
     from app.runtime_security import WebhookCapacityMiddleware
 
     release = asyncio.Event()
-    entered = []
+    first_wave = asyncio.Event()
+    overflow_finished = asyncio.Event()
+    entered = 0
+    rejected = 0
 
     async def handler(scope, receive, send):
-        entered.append(scope["path"])
+        nonlocal entered
+        entered += 1
+        if entered == 8:
+            first_wave.set()
         await release.wait()
         await Response(status_code=204)(scope, receive, send)
 
     app = WebhookCapacityMiddleware(handler)
+    assert app.wait_seconds == 1.0
+    # Hold the default number of slots and waiters, without racing the production
+    # deadline against scheduling on the runner. Expiry is exercised separately.
+    app.wait_seconds = 30
     paths = ("/api/webhooks/yookassa", "/api/payments/webhooks/stripe")
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost") as client:
-        calls = [asyncio.create_task(client.post(paths[i % 2], json={"id": i})) for i in range(64)]
-        # ASGITransport runs in each caller's task. No network or provider is involved.
-        await asyncio.sleep(0)
+        async def deliver(index):
+            nonlocal rejected
+            response = await client.post(paths[index % 2], json={"id": index})
+            if response.status_code == 503:
+                rejected += 1
+                if rejected == 48:
+                    overflow_finished.set()
+            return response
+
+        calls = [asyncio.create_task(deliver(i)) for i in range(64)]
         try:
-            assert len(entered) == 8
+            await asyncio.wait_for(asyncio.gather(first_wave.wait(), overflow_finished.wait()), 5)
+            assert entered == 8
+            assert app.admitted == 16
             assert sum(task.done() for task in calls) == 48
         finally:
             release.set()
             responses = await asyncio.gather(*calls)
         assert sorted(r.status_code for r in responses) == [204] * 16 + [503] * 48
-        assert len(entered) == 16
+        assert entered == 16
+        assert app.admitted == 0
+
+
+@pytest.mark.asyncio
+async def test_expired_webhook_waiter_releases_its_reservation():
+    from starlette.responses import Response
+    from app.runtime_security import WebhookCapacityMiddleware
+
+    release = asyncio.Event()
+    entered = asyncio.Event()
+
+    async def handler(scope, receive, send):
+        entered.set()
+        await release.wait()
+        await Response(status_code=204)(scope, receive, send)
+
+    # A busy slot expires on the next loop turn, without a real-time sleep.
+    app = WebhookCapacityMiddleware(handler, active=1, waiting=1, wait_seconds=0)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost") as client:
+        first = asyncio.create_task(client.post("/api/webhooks/yookassa"))
+        try:
+            await asyncio.wait_for(entered.wait(), 2)
+            waiting = await asyncio.wait_for(client.post("/api/payments/webhooks/stripe"), 2)
+            assert waiting.status_code == 503
+            assert waiting.headers["retry-after"] == "1"
+            assert app.admitted == 1
+        finally:
+            release.set()
+            first_response = await asyncio.wait_for(first, 2)
+        assert first_response.status_code == 204
+        assert app.admitted == 0
+        assert (await client.post("/api/payments/webhooks/stripe")).status_code == 204

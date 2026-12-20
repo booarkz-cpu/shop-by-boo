@@ -1,6 +1,7 @@
 import {expect, test, type Page} from '@playwright/test';
 import {miniAppOrigin, signedLaunch} from './miniapp-launch';
 import {captureDocumentation} from "./documentation-capture";
+import {expectScrollToRespectMotionPreference} from "./reduced-motion";
 
 async function signIn(page: Page) {
   await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
@@ -568,6 +569,17 @@ test("acceptance: a customer renews the selected subscription and sees the updat
 });
 
 test('Telegram Mini App integration drives theme, haptics, BackButton and MainButton', async ({page}) => {
+  await page.route('**/api/public/config', async route => {
+    const response = await route.fetch();
+    const config = await response.json();
+    await route.fulfill({response, json: {
+      ...config,
+      fields: [{key: 'contact_info', label: 'Контактная информация', value: 'Сведения о магазине'}],
+      miniapp: {...config.miniapp, buttons: [
+        {id: 'contact-info', type: 'field', title: 'Показать контакты', field_key: 'contact_info'},
+      ]},
+    }});
+  });
   await page.addInitScript((initData) => {
     localStorage.setItem('rw_lang', 'ru');
     const calls: string[] = [];
@@ -617,6 +629,9 @@ test('Telegram Mini App integration drives theme, haptics, BackButton and MainBu
   await expect(page.getByRole('region', {name: 'Статус подписки'})).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('html')).toHaveAttribute('data-surface', 'miniapp');
+  await expectScrollToRespectMotionPreference(page,
+    page.getByRole('button', {name: 'Показать контакты'}),
+    page.locator('#field-contact_info'));
   const calls = () => page.evaluate(() => (window as any).__tgCalls as string[]);
   await expect.poll(calls).toEqual(expect.arrayContaining(['ready', 'expand', 'disableVerticalSwipes', 'header:#ffffff', 'main.setParams:Выбрать тариф']));
   expect(await page.evaluate(() => (window as any).Telegram.WebApp.BackButton.visible)).toBe(false);
