@@ -14,4 +14,5 @@ if [ ! -x "$bin" ]; then
 fi
 mapfile -t patterns < <(grep -v '^\s*$' ktlint-files.txt)
 "$bin" --relative "${patterns[@]}"
+(cd ../../.. && "$bin" --relative 'packages/android-update/**/*.kt')
 echo "ktlint: OK (${#patterns[@]} patterns)"

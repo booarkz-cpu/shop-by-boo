@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2957**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2959**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1742,6 +1742,8 @@
 | [mobile/store/screenshots/ios/04-subscription.png](../mobile/store/screenshots/ios/04-subscription.png) | Мобильные приложения |
 | [mobile/store/screenshots/ios/05-giveaways.png](../mobile/store/screenshots/ios/05-giveaways.png) | Мобильные приложения |
 | [mobile/store/screenshots/ios/06-support.png](../mobile/store/screenshots/ios/06-support.png) | Мобильные приложения |
+| [packages/android-update/src/main/java/shop/corgi/update/ApkCache.kt](../packages/android-update/src/main/java/shop/corgi/update/ApkCache.kt) | Общие пакеты |
+| [packages/android-update/src/test/java/shop/corgi/update/ApkCacheTest.kt](../packages/android-update/src/test/java/shop/corgi/update/ApkCacheTest.kt) | Общие пакеты |
 | [packages/localization/admin.json](../packages/localization/admin.json) | Общие пакеты |
 | [packages/localization/user.json](../packages/localization/user.json) | Общие пакеты |
 | [release-manifest.template.json](../release-manifest.template.json) | Корень проекта |
