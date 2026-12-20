@@ -1,12 +1,11 @@
 # Android apps for customers
 
-The shop has two Android apps for customers. Both are signed with the `corgi` key and attached to every release under permanent names.
+Choose between the shop app and the standalone Corgi Lucy client. Get the signed APK and its SHA-256 from the [current Android downloads](../../wiki/en/Mobile.md#android).
 
 | | Shop app | «Корги Люси: клиент» (Corgi Lucy client) |
 | --- | --- | --- |
 | What it is | The customer's account in the shop: sign-in, plans, payment, subscription, support, the built-in VPN | A VPN client for any subscription, not only the shop's |
 | Folder | `apps/vpn-shop/android` (`shop.remnawave.user`) | `apps/vpn-client/android` (`shop.corgi.client`) |
-| Download | [corgi-lusi-android.apk](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-android.apk) | [corgi-lusi-client.apk](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.apk) |
 
 Russian originals: [ANDROID_ARCHITECTURE](../../ru/new/ANDROID_ARCHITECTURE.md), [ANDROID_CLIENT_APP](../../ru/new/ANDROID_CLIENT_APP.md). Other guides: [index](README.md).
 
@@ -37,7 +36,9 @@ A separate app for any subscriptions (links, QR, «Share», full Xray JSON), wri
 | Connection | Per-app proxy, quick settings tile, kill switch through the system settings, LAN, hotspot access to SOCKS5/HTTP with a password, autoconnect |
 | Other | Widget, Android TV and «subscription to TV from the phone», backups (file, QR, link), `corgi://` URL schemes, tunnel logs, three app icons, RU/EN/UK |
 
-Updates: the app checks `corgi-lusi-client.json` of the latest release; or add the repository to [Obtainium](https://github.com/ImranR98/Obtainium) with the APK filter `^corgi-lusi-client\.apk$`. Since v28.159.0 every new client version also gets its own release `client-v<version>` (never «latest»): add the release-name filter `^client-v` in Obtainium to follow the client alone.
+The installed client reads the [mobile update manifest](https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/mobile-updates/corgi-lusi-client.json), compares the Android build number and checks the downloaded APK against the manifest's SHA-256. Older builds can still use the [distribution manifest](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.json).
+
+For updates with [Obtainium](https://github.com/ImranR98/Obtainium), use the APK filter `^corgi-lusi-client\.apk$`. Use the release-name filter `^client-v` to follow the separate client release.
 
 ## Verification
 

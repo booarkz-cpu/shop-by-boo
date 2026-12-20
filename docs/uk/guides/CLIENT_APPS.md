@@ -1,12 +1,11 @@
 # Android-застосунки для клієнтів
 
-Магазин має два Android-застосунки для клієнтів. Обидва підписані ключем `corgi` і додаються до кожного випуску під постійними іменами.
+Виберіть застосунок магазину або окремий клієнт Коргі Люсі. Підписаний APK і його контрольну суму SHA-256 можна отримати в [розділі актуальних завантажень Android](../../wiki/uk/Mobile.md#android).
 
 | | Застосунок магазину | «Корги Люси: клиент» (клієнт Коргі Люсі) |
 | --- | --- | --- |
 | Що це | Кабінет клієнта в магазині: вхід, тарифи, оплата, підписка, підтримка, вбудований VPN | VPN-клієнт для будь-якої підписки, не лише магазину |
 | Каталог | `apps/vpn-shop/android` (`shop.remnawave.user`) | `apps/vpn-client/android` (`shop.corgi.client`) |
-| Завантажити | [corgi-lusi-android.apk](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-android.apk) | [corgi-lusi-client.apk](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.apk) |
 
 Російські оригінали: [ANDROID_ARCHITECTURE](../../ru/new/ANDROID_ARCHITECTURE.md), [ANDROID_CLIENT_APP](../../ru/new/ANDROID_CLIENT_APP.md). Інші посібники: [зміст](README.md).
 
@@ -37,7 +36,9 @@
 | З'єднання | Проксі для окремих застосунків, плитка швидких налаштувань, kill switch через системні налаштування, LAN, доступ через хотспот до SOCKS5/HTTP з паролем, автопідключення |
 | Інше | Віджет, Android TV і «підписка на ТВ з телефона», резервні копії (файл, QR, посилання), схеми `corgi://`, журнали тунелю, три іконки застосунку, RU/EN/UK |
 
-Оновлення: застосунок перевіряє `corgi-lusi-client.json` останнього випуску; або додайте репозиторій до [Obtainium](https://github.com/ImranR98/Obtainium) з фільтром APK `^corgi-lusi-client\.apk$`. З v28.159.0 кожна нова версія клієнта також отримує власний випуск `client-v<версія>` (ніколи не «останній»): додайте в Obtainium фільтр назв випусків `^client-v`, щоб стежити лише за клієнтом.
+Встановлений клієнт читає [маніфест мобільних оновлень](https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/mobile-updates/corgi-lusi-client.json), порівнює номер збірки Android і звіряє SHA-256 завантаженого APK з маніфестом. Старі збірки можуть і далі використовувати [маніфест дистрибутива](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.json).
+
+Для оновлення через [Obtainium](https://github.com/ImranR98/Obtainium) використовуйте фільтр APK `^corgi-lusi-client\.apk$`. Фільтр назв випусків `^client-v` дає змогу стежити за окремим випуском клієнта.
 
 ## Перевірка
 

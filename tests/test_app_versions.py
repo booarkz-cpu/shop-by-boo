@@ -1,7 +1,7 @@
 """Download links follow the published catalog. Android and iOS sources agree for the next build."""
-from pathlib import Path
-
+import re
 import runpy
+from pathlib import Path
 
 import pytest
 
@@ -78,3 +78,19 @@ def test_installed_updater_reads_the_mobile_channel_before_the_distribution_feed
     assert 'mobile-updates/corgi-lusi-client.json"' in client
     assert "latest/download/corgi-lusi-android.json" in shop
     assert "latest/download/corgi-lusi-client.json" in client
+
+
+@pytest.mark.parametrize(("guide", "mobile_page"), [
+    ("docs/ru/new/ANDROID_CLIENT_APP.md", "../../wiki/ru/Mobile.md#android"),
+    ("docs/en/guides/CLIENT_APPS.md", "../../wiki/en/Mobile.md#android"),
+    ("docs/uk/guides/CLIENT_APPS.md", "../../wiki/uk/Mobile.md#android"),
+])
+def test_client_guides_offer_the_installed_feed_and_current_downloads(guide, mobile_page):
+    source = ROOT / "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/Updates.kt"
+    text = source.read_text(encoding="utf-8")
+    feed = re.search(r'^\s*const val MANIFEST = "([^"]+)"', text, re.M)[1]
+    distribution = re.search(r'^\s*const val DISTRIBUTION_MANIFEST = "([^"]+)"', text, re.M)[1]
+    guide_text = (ROOT / guide).read_text(encoding="utf-8")
+    assert f"]({mobile_page})" in guide_text
+    assert f"]({feed})" in guide_text
+    assert f"]({distribution})" in guide_text

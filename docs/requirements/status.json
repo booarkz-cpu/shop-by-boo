@@ -4985,10 +4985,15 @@
       "docs/wiki/en/Backup.md",
       "docs/wiki/uk/Backup.md",
       "tests/test_current_documentation.py::test_wiki_backup_inventory_matches_the_cli_bundle",
-      "tests/test_current_documentation.py::test_backup_module_documents_the_default_schedule_and_retention"
+      "tests/test_current_documentation.py::test_backup_module_documents_the_default_schedule_and_retention",
+      "docs/ru/new/ANDROID_CLIENT_APP.md",
+      "docs/en/guides/CLIENT_APPS.md",
+      "docs/uk/guides/CLIENT_APPS.md",
+      "docs/MOBILE.md",
+      "tests/test_app_versions.py::test_client_guides_offer_the_installed_feed_and_current_downloads"
     ],
     "platforms": "all products",
-    "note": "В инструкциях по мониторингу обновлены ссылка на выпуск, версия promtool и порог оповещения о давности резервной копии. На 17.12.2026 в трёх языковых версиях README и Wiki сверены команды установки, версия дистрибутива, загрузки мобильных приложений и их контрольные суммы. 20.12.2026 в трёх языковых версиях Wiki сверены шесть файлов архива .vpb, включая два файла при наличии Support Pro. Регламент восстановления сопоставлен с Compose v29.7.0 и томами основного стека. Интервал и число копий по умолчанию в руководстве Lucy Admin сверены с API. Добавлены регрессии к руководству и трём статьям Wiki. Требуется содержательная проверка остальных руководств и устранение дублирующих инструкций."
+    "note": "В инструкциях по мониторингу обновлены ссылка на выпуск, версия promtool и порог оповещения о давности резервной копии. На 17.12.2026 в трёх языковых версиях README и Wiki сверены команды установки, версия дистрибутива, загрузки мобильных приложений и их контрольные суммы. 20.12.2026 в трёх языковых версиях Wiki сверены шесть файлов архива .vpb, включая два файла при наличии Support Pro. Регламент восстановления сопоставлен с Compose v29.7.0 и томами основного стека. Интервал и число копий по умолчанию в руководстве Lucy Admin сверены с API. Добавлены регрессии к руководству и трём статьям Wiki. В справке Android-клиента на трёх языках уточнены установленный канал обновлений и загрузки из мобильного выпуска. В обзоре приложений указаны варианты iOS и состояние подписи. Требуется содержательная проверка остальных руководств и устранение дублирующих инструкций."
   },
   "REQ-SHOP-0017": {
     "status": "PARTIAL",
