@@ -2,6 +2,21 @@
 
 [Мобильные приложения и установка](../README.md) · [English](../README.en.md) · [Українська](../README.uk.md)
 
+### VPN Shop на Android и iOS
+
+На экране подключённого встроенного VPN отображаются статус «VPN подключён» и действие «Отключить».
+Снимки сделаны 20 декабря 2026 года в демонстрационной сборке 3.9.5 (3950) на Android-эмуляторе и iOS-симуляторе.
+Проверено дерево пробного слияния `22373e2d280e21fc50f076456b2b95b42108e98e`. [GitHub Actions](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/50671063724)
+
+| Android | iOS |
+| --- | --- |
+| ![VPN подключён. Действие «Отключить» на Android](mobile/android-vpn-on.png) | ![VPN подключён. Действие «Отключить» на iOS](mobile/ios-vpn-on.png) |
+
+| Снимок | SHA-256 |
+| --- | --- |
+| [Android](mobile/android-vpn-on.png) | `d068afda3bee909fcae2eba03f4fd6483cfc20c1dc497a288c3bf4ffbbbe792f` |
+| [iOS](mobile/ios-vpn-on.png) | `939c0b67d6f52cd7c30aeaac59abfe46caa943f173b2f5394058eecde5ec5bcd` |
+
 ### Баннеры бота и Mini App
 
 Каждый раздел бота и Mini App приходит с баннером: свой стикер корги Люси и название раздела. Стандартные баннеры собирает `python3 scripts/bot-banners/render.py` (`--app` — баннеры приложений); любой можно заменить своим в **Бот и кабинет → Баннеры бота** ([как настроить](../docs/ru/modules/14-bot-miniapp.md#баннеры-бота)).
