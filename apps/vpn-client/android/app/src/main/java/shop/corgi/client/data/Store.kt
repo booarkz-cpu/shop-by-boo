@@ -8,6 +8,7 @@ import java.net.URL
 import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
+import shop.corgi.client.core.ApkCheck
 import shop.corgi.client.core.Capped
 import shop.corgi.client.core.Links
 import shop.corgi.client.core.Profile
@@ -452,17 +453,21 @@ class Store private constructor(
     /** v1.6.1 (N11): the APK of [update] in the app's cache, checked by its SHA-256 (call off the main thread). */
     fun downloadUpdate(update: Update): File {
         require(update.apk.startsWith("https://github.com/booarkz-cpu/shop-by-boo/releases/")) { "apk url" }
-        val dir = File(device().cacheDir, "updates").apply { mkdirs() }
-        val apk = File(dir, "corgi-lusi-client-${update.versionCode}.apk")
-        if (shop.corgi.client.core.ApkCheck.matches(apk, update.sha256)) return apk
-        dir.listFiles()?.forEach { it.delete() }
-        val tmp = File(dir, "download.part")
-        open(update.apk).inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-        require(shop.corgi.client.core.ApkCheck.matches(tmp, update.sha256)) {
-            tr("Контрольная сумма не совпала", "Checksum mismatch", "Контрольна сума не збіглася")
+        return ApkCheck.cacheUpdate(
+            File(device().cacheDir, "updates"),
+            update,
+            currentVersion(),
+            tr("Контрольная сумма не совпала", "Checksum mismatch", "Контрольна сума не збіглася"),
+        ) { partial ->
+            val connection = connection(update.apk)
+            try {
+                val status = connection.responseCode
+                check(status in 200..299) { "HTTP $status" }
+                connection.inputStream.use { input -> partial.outputStream().use { input.copyTo(it) } }
+            } finally {
+                connection.disconnect()
+            }
         }
-        tmp.renameTo(apk)
-        return apk
     }
 
     /** The downloaded APK of the newer version, if it is there and intact. */

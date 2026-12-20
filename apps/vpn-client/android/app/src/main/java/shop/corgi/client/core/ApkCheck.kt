@@ -21,6 +21,34 @@ object ApkCheck {
     fun matches(file: File, expected: String): Boolean = file.isFile && file.length() > 0 && sha256(file) == expected.lowercase()
 
     /**
+     * The settings screen, activity and background job can request the same APK together.
+     * Keep staging private until verification and retain cached packages that can still be installed.
+     */
+    @Synchronized
+    fun cacheUpdate(directory: File, update: Update, installedVersion: Int, checksumError: String, download: (File) -> Unit): File {
+        val apk = File(directory, "corgi-lusi-client-${update.versionCode}.apk")
+        if (!matches(apk, update.sha256)) {
+            check(directory.isDirectory || directory.mkdirs()) { "Update cache is unavailable" }
+            val partial = File(directory, "download.part")
+            try {
+                download(partial)
+                require(matches(partial, update.sha256)) { checksumError }
+                check(partial.renameTo(apk)) { "Could not move the verified APK into the cache" }
+            } finally {
+                partial.delete()
+            }
+        }
+
+        directory.listFiles()?.forEach { candidate ->
+            val version = cachedApkName.matchEntire(candidate.name)?.groupValues?.get(1)?.toIntOrNull()
+            if (candidate != apk && version != null && version <= installedVersion) candidate.delete()
+        }
+        return apk
+    }
+
+    private val cachedApkName = Regex("corgi-lusi-client-([1-9][0-9]*)\\.apk")
+
+    /**
      * v1.9.2: whether the background job installs the downloaded update itself: from Android 12 the system can do it
      * without asking; before that it always asks, and the question cannot be shown from the background. Since v1.9.7 a
      * working VPN does not hold the update back (see [resumeAfterUpdate]).

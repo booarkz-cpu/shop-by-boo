@@ -5660,9 +5660,11 @@
     "evidence": [
       "services/backend/app/payments.py",
       ".github/workflows/ci.yml",
-      "tests/test_requirement_batch_client_ops.py"
+      "tests/test_requirement_batch_client_ops.py",
+      "apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ApkCheck.kt",
+      "apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ApkCheckTest.kt"
     ],
-    "note": "Неверная подпись и чужой адрес FreeKassa отклоняются, CI запускает hunspell. Полный разбор всех известных регрессий этим тестом не заменяется."
+    "note": "Неверная подпись и чужой адрес FreeKassa отклоняются, CI запускает hunspell. Полный разбор всех известных регрессий этим тестом не заменяется. Для исходников Android-клиента добавлены регрессии загрузки APK: параллельные запросы одной версии, обрыв связи, неверная SHA-256, ошибка перемещения проверенного пакета и сохранение более нового проверенного файла. Проверка Kotlin/JVM не заменяет установку на устройстве."
   },
   "REQ-QA-0055": {
     "status": "PARTIAL",
