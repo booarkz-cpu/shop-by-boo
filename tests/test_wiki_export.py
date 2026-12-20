@@ -79,6 +79,7 @@ class WikiExportTests(unittest.TestCase):
                 readme = "README.md" if lang == "ru" else f"README.{lang}.md"
                 mobile = (output / f"{lang}-Mobile.md").read_text()
                 self.assertIn(BLOB + readme + "#ios)", mobile)
+                self.assertIn(BLOB + "docs/SBOM_AND_LICENSES.md)", mobile)
                 self.assertIn("\n### iOS\n", (ROOT / readme).read_text())
                 for other in set(LANGUAGES) - {lang}:
                     self.assertIn(WIKI + other + "-Home)", start)

@@ -4,6 +4,8 @@ Choose the app that matches your task. If you already have a subscription link, 
 
 [Download the Android and iOS apps](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.5-3950-client-v1.10.6-1106) · [Signing status and build versions](https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/mobile-channel.json)
 
+[Published package contents and where to find license information](../../SBOM_AND_LICENSES.md) (Russian).
+
 Shop and Lucy Admin 3.9.5 (3950), standalone VPN client 1.10.6 (1106). Each file has a SHA-256 checksum.
 
 ## Android
