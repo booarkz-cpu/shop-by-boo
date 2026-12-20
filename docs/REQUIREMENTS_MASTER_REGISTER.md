@@ -5089,8 +5089,8 @@
 ### REQ-QA-0052 — `PARTIAL`
 
 - Источник: Часть IV → 34. Полная стратегия тестирования → 34.1. Уровни тестов (строка 2381). Продукт: Все три.
-- Доказательство: `services/backend/app/payments.py`; `.github/workflows/ci.yml`; `tests/test_requirement_batch_client_ops.py`.
-- Примечание: Неверная подпись и чужой адрес FreeKassa отклоняются, CI запускает hunspell. Полный разбор всех известных регрессий этим тестом не заменяется.
+- Доказательство: `services/backend/app/payments.py`; `.github/workflows/ci.yml`; `tests/test_requirement_batch_client_ops.py`; `apps/vpn-client/android/app/src/main/java/shop/corgi/client/core/ApkCheck.kt`; `apps/vpn-client/android/app/src/test/java/shop/corgi/client/core/ApkCheckTest.kt`.
+- Примечание: Неверная подпись и чужой адрес FreeKassa отклоняются, CI запускает hunspell. Полный разбор всех известных регрессий этим тестом не заменяется. Для исходников Android-клиента добавлены регрессии загрузки APK: параллельные запросы одной версии, обрыв связи, неверная SHA-256, ошибка перемещения проверенного пакета и сохранение более нового проверенного файла. Проверка Kotlin/JVM не заменяет установку на устройстве.
 
 > - Security tests и regression tests для известных ошибок.
 

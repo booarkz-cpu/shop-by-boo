@@ -330,6 +330,8 @@
 
 ## Скачать и обновлять
 
+В исходниках кандидата ручная проверка и фоновое обновление используют один кэш APK. Если оба запроса ищут ту же версию, скачивание выполняется один раз. При обрыве связи или несовпадении SHA-256 незавершённый файл удаляется, ранее проверенный APK остаётся доступен, пока его версия новее установленной.
+
 Подписанный `corgi-lusi-client.apk` и его SHA-256 доступны в [актуальных загрузках Android](../../wiki/ru/Mobile.md#android). Установленный клиент читает [манифест мобильных обновлений](https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/mobile-updates/corgi-lusi-client.json), сравнивает номер сборки Android и сверяет SHA-256 скачанного APK с манифестом. [Каталог мобильных пакетов](https://github.com/booarkz-cpu/shop-by-boo/blob/mobile-updates/README.md)
 
 Для старых сборок сохраняются [манифест дистрибутива](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.json) и [APK из дистрибутива](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.apk). Если в дистрибутиве версия ниже нужной, установите свежий подписанный APK из мобильного выпуска. При обновлении поверх действующего клиента Android сохраняет данные приложения.

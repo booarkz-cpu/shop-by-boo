@@ -40,6 +40,8 @@ A separate app for any subscriptions (links, QR, «Share», full Xray JSON), wri
 
 The installed client reads the [mobile update manifest](https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/mobile-updates/corgi-lusi-client.json), compares the Android build number and checks the downloaded APK against the manifest's SHA-256. Older builds can still use the [distribution manifest](https://github.com/booarkz-cpu/shop-by-boo/releases/latest/download/corgi-lusi-client.json).
 
+In the candidate source, the manual and background checks share the APK cache. Overlapping requests for the same version use one download. An interrupted download or a SHA-256 mismatch clears the incomplete file and keeps any verified APK newer than the installed version.
+
 For updates with [Obtainium](https://github.com/ImranR98/Obtainium), use the APK filter `^corgi-lusi-client\.apk$`. Use the release-name filter `^client-v` to follow the separate client release.
 
 ## Verification
