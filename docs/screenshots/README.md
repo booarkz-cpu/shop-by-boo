@@ -72,6 +72,24 @@
 
 Для повторной проверки запустите [сценарий интерфейса](../../scripts/mobile/client-ui-e2e.sh) в [окружении Android CI](../../.github/workflows/android-client.yml). Тест [settingsArtworkFollowsTheChosenLanguage](../../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/ClientScreensTest.kt) меняет язык приложения. Тест [systemDialogAddsTheTileAndReportsTheResult](../../apps/vpn-client/android/app/src/androidTest/java/shop/corgi/client/QuickTileInstrumentedTest.kt) проверяет системный запрос, результат добавления и наличие плитки на панели. Команда `python3 scripts/audit/check_screenshots.py --check` из корня проекта сверяет размер и хеш каждого файла с таблицей.
 
+## Подключённый VPN в мобильном VPN Shop
+
+Сборка 3.9.5 (3950), 20 декабря 2026 года. Сценарий проверяет состояние встроенного VPN на демонстрационных данных. Пробное слияние [22373e2](https://github.com/booarkz-cpu/shop-by-boo/commit/22373e2d280e21fc50f076456b2b95b42108e98e), [снимки GitHub Actions](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/50671063724).
+
+| Снимок | Поверхность, маршрут и размер | Действие и результат | SHA-256 |
+| --- | --- | --- | --- |
+| [Android](mobile/android-vpn-on.png) | Android-эмулятор · VPN · 1080 × 2400 | После подключения видны сообщение «VPN подключён» и кнопка «Отключить». | `d068afda3bee909fcae2eba03f4fd6483cfc20c1dc497a288c3bf4ffbbbe792f` |
+| [iOS](mobile/ios-vpn-on.png) | iOS-симулятор · VPN · 1206 × 2622 | После подключения видны сообщение «VPN подключён» и кнопка «Отключить». | `939c0b67d6f52cd7c30aeaac59abfe46caa943f173b2f5394058eecde5ec5bcd` |
+
+## Платежи в мобильном Lucy Admin
+
+Сборка 3.9.5 (3950), 20 декабря 2026 года. Сценарий открывает демонстрационный список заказов. Пробное слияние [e62eec0](https://github.com/booarkz-cpu/shop-by-boo/commit/e62eec09322cec01e7feaa6a73911b582e883b2d), [снимки GitHub Actions](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/50676599499).
+
+| Снимок | Поверхность, маршрут и размер | Действие и результат | SHA-256 |
+| --- | --- | --- | --- |
+| [Android](mobile/android-admin-payments.png) | Android-эмулятор · Платежи · 1080 × 2400 | В верхней части списка виден оплаченный и исполненный заказ. | `d572fddd94e871c0c6db4c411bdae69bf1f433c3a7b3ce0b5e368802da3f5642` |
+| [iOS](mobile/ios-admin-payments.png) | iOS-симулятор · Платежи · 1206 × 2622 | В заказе № 1283 отдельно видны отметки «Оплачен» и «Исполнение: Ошибка». | `926f2502acdd4cbe0b0100f26fb3a944bcf37e3b0919ea2f4c57d5df14660754` |
+
 ## Воспроизведение веб-сценариев
 
 Из корня репозитория подготовьте Python-окружение backend и соберите интерфейсы. Тестовый сервер Playwright создаст отдельную временную базу и удалит её по завершении. Для системного Chromium укажите путь в `E2E_CHROMIUM_PATH`. По умолчанию используется Chromium из Playwright.

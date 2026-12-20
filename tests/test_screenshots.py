@@ -156,3 +156,43 @@ def test_documented_capture_requires_matching_evidence(tmp_path, monkeypatch, ch
     receipt.write_text(broken[change] + "\n")
     with pytest.raises(ValueError, match="capture metadata"):
         render(tmp_path)
+
+
+
+def test_mobile_gallery_uses_immutable_documented_captures(tmp_path, monkeypatch):
+    render = runpy.run_path(str(ROOT / "scripts/audit/check_screenshots.py"))["render"]
+    groups = tuple(group for group in render.__globals__["GROUPS"] if group[1] in {
+        "docs/screenshots/mobile/*.png", "screenshots/mobile/ios-admin-*.png",
+    })
+    assert len(groups) == 2
+    monkeypatch.setitem(render.__globals__, "GROUPS", groups)
+
+    metadata = ROOT / "docs/screenshots/README.md"
+    gallery = (ROOT / "screenshots/README.md").read_text()
+    pinned = {path.name: path for path in (metadata.parent / "mobile").glob("*.png")}
+    assert set(pinned) == {
+        "android-vpn-on.png", "ios-vpn-on.png", "android-admin-payments.png", "ios-admin-payments.png",
+    }
+    for name in pinned:
+        assert f"(../docs/screenshots/mobile/{name})" in gallery
+
+    name = "ios-admin-payments.png"
+    published = tmp_path / "docs/screenshots/mobile" / name
+    workflow = tmp_path / "screenshots/mobile" / name
+    for target in (published, workflow):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(pinned[name], target)
+    row = next(line for line in metadata.read_text().splitlines() if f"](mobile/{name})" in line)
+    (published.parents[1] / "README.md").write_text(row + "\n")
+    scenario = tmp_path / groups[0][2]
+    scenario.parent.mkdir(parents=True)
+    scenario.touch()
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "docs/screenshots", "screenshots"], cwd=tmp_path, check=True)
+
+    assert "1206×2622" in render(tmp_path)
+    shutil.copyfile(pinned["ios-vpn-on.png"], workflow)
+    assert "1206×2622" in render(tmp_path)
+    shutil.copyfile(workflow, published)
+    with pytest.raises(ValueError, match="Mismatched capture metadata: mobile/ios-admin-payments.png"):
+        render(tmp_path)
