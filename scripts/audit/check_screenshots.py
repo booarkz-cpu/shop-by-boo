@@ -16,6 +16,7 @@ GROUPS = (
     ("Lucy Admin Web · проверенные настройки", "docs/screenshots/admin/*.png", "apps/lucy-admin/web/e2e/preferences-help.spec.ts"),
     ("Lucy Admin Web · обращения клиентов", "docs/screenshots/support/*.png", "apps/lucy-admin/web/e2e/support-attachments.spec.ts"),
     ("Кабинет · проверенные пользовательские сценарии", "docs/screenshots/cabinet/*.png", "apps/lucy-admin/web/e2e/cabinet-design.spec.ts"),
+    ("Мобильные VPN Shop и Lucy Admin · проверенные сценарии", "docs/screenshots/mobile/*.png", ".github/workflows/mobile-screenshots.yml"),
     ("Lucy Admin Web", "screenshots/admin_panel/**/*.png", "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"),
     ("Кабинет", "screenshots/storefront_user/*.png", "apps/lucy-admin/web/scripts/screenshots-catalog.mjs"),
     ("VPN Shop Android", "screenshots/mobile/android-*.png", ".github/workflows/mobile-screenshots.yml"),

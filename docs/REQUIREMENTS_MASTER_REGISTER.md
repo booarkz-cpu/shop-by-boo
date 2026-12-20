@@ -4723,7 +4723,7 @@
 - Источник: Часть I → Screenshot Coverage → Purpose (строка 789). Продукт: Все три.
 - Платформы: Lucy Admin Web и веб-кабинет.
 - Доказательство: `docs/screenshots/README.md`; `apps/lucy-admin/web/e2e/support-attachments.spec.ts`; `scripts/audit/check_screenshots.py`.
-- Примечание: На тестовом VPS просмотрены реальные снимки: удаление вложения с клавиатуры на английском и повтор загрузки переписки на русском. Для кабинета в галерее есть мобильный экран подключения. Все продукты, модули и подразделы ещё предстоит визуально сверить.
+- Примечание: На тестовом VPS просмотрены реальные снимки: удаление вложения с клавиатуры на английском и повтор загрузки переписки на русском. Для VPN Shop сохранены кадры подключённого VPN, а для Lucy Admin — кадры отдельных статусов оплаты и исполнения. Для четырёх мобильных кадров проверяются размеры и SHA-256. Все продукты, модули и подразделы ещё предстоит визуально сверить.
 
 > Фактическая визуальная проверка всех продуктов, экранов, модулей и подразделов.
 
@@ -4774,7 +4774,7 @@
 
 - Источник: Часть I → Screenshot Coverage → Coverage → Lucy Admin Android/iOS (строка 815). Продукт: Все три.
 - Платформы: Lucy Admin Android и iOS, демонстрационные данные.
-- Доказательство: `.github/workflows/mobile-screenshots.yml`; `screenshots/mobile/android-admin-overview.png`; `screenshots/mobile/ios-admin-overview.png`; `screenshots/mobile/android-admin-ops.png`; `screenshots/mobile/ios-admin-ops.png`; `screenshots/mobile/android-admin-payments.png`; `screenshots/mobile/ios-admin-payments.png`.
+- Доказательство: `.github/workflows/mobile-screenshots.yml`; `screenshots/mobile/android-admin-overview.png`; `screenshots/mobile/ios-admin-overview.png`; `screenshots/mobile/android-admin-ops.png`; `screenshots/mobile/ios-admin-ops.png`; `docs/screenshots/mobile/android-admin-payments.png`; `docs/screenshots/mobile/ios-admin-payments.png`; `docs/screenshots/README.md`.
 - Примечание: На обеих платформах просмотрены по семь кадров. Видны навигация, сводка, готовность к запуску, очередь касс, состояние нод, операционный центр, поддержка и переход к веб-панели. Число клиентов в сводке не подтверждает экран управления пользователями. Требуются кадры пользователей, обновления, безопасности и результатов операций.
 
 > Основные экраны; меню; пользователи; ноды; платежи; обновления; безопасность; диагностика; операции.

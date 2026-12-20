@@ -10,28 +10,22 @@
 
 | Android | iOS |
 | --- | --- |
-| ![VPN подключён. Действие «Отключить» на Android](mobile/android-vpn-on.png) | ![VPN подключён. Действие «Отключить» на iOS](mobile/ios-vpn-on.png) |
+| ![VPN подключён. Действие «Отключить» на Android](../docs/screenshots/mobile/android-vpn-on.png) | ![VPN подключён. Действие «Отключить» на iOS](../docs/screenshots/mobile/ios-vpn-on.png) |
 
-| Снимок | SHA-256 |
-| --- | --- |
-| [Android](mobile/android-vpn-on.png) | `d068afda3bee909fcae2eba03f4fd6483cfc20c1dc497a288c3bf4ffbbbe792f` |
-| [iOS](mobile/ios-vpn-on.png) | `939c0b67d6f52cd7c30aeaac59abfe46caa943f173b2f5394058eecde5ec5bcd` |
+[Контрольные суммы, размеры и условия съёмки](../docs/screenshots/README.md#подключённый-vpn-в-мобильном-vpn-shop)
 
 ### Платежи в мобильном Lucy Admin
 
 Значок показывает статус платежа. Под названием платёжного сервиса указан результат исполнения.
-В демонстрационном заказе № 1283 платеж получен, а исполнение завершилось ошибкой.
+В демонстрационном заказе № 1283 платёж получен, а исполнение завершилось ошибкой.
 Снимки сделаны 20 декабря 2026 года в сборке 3.9.5 (3950) на Android-эмуляторе и iOS-симуляторе.
 Проверено дерево пробного слияния `e62eec09322cec01e7feaa6a73911b582e883b2d`. [GitHub Actions](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/50676599499)
 
 | Android | iOS |
 | --- | --- |
-| ![Исполненный заказ на экране платежей Lucy Admin для Android](mobile/android-admin-payments.png) | ![Оплаченный заказ с ошибкой исполнения на экране платежей Lucy Admin для iOS](mobile/ios-admin-payments.png) |
+| ![Исполненный заказ на экране платежей Lucy Admin для Android](../docs/screenshots/mobile/android-admin-payments.png) | ![Оплаченный заказ с ошибкой исполнения на экране платежей Lucy Admin для iOS](../docs/screenshots/mobile/ios-admin-payments.png) |
 
-| Снимок | SHA-256 |
-| --- | --- |
-| [Android](mobile/android-admin-payments.png) | `d572fddd94e871c0c6db4c411bdae69bf1f433c3a7b3ce0b5e368802da3f5642` |
-| [iOS](mobile/ios-admin-payments.png) | `926f2502acdd4cbe0b0100f26fb3a944bcf37e3b0919ea2f4c57d5df14660754` |
+[Контрольные суммы, размеры и условия съёмки](../docs/screenshots/README.md#платежи-в-мобильном-lucy-admin)
 
 ### Баннеры бота и Mini App
 

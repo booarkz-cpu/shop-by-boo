@@ -1572,6 +1572,10 @@
 | [docs/screenshots/client/settings-en.png](../docs/screenshots/client/settings-en.png) | Документация |
 | [docs/screenshots/client/settings-ru.png](../docs/screenshots/client/settings-ru.png) | Документация |
 | [docs/screenshots/client/settings-uk.png](../docs/screenshots/client/settings-uk.png) | Документация |
+| [docs/screenshots/mobile/android-admin-payments.png](../docs/screenshots/mobile/android-admin-payments.png) | Документация |
+| [docs/screenshots/mobile/android-vpn-on.png](../docs/screenshots/mobile/android-vpn-on.png) | Документация |
+| [docs/screenshots/mobile/ios-admin-payments.png](../docs/screenshots/mobile/ios-admin-payments.png) | Документация |
+| [docs/screenshots/mobile/ios-vpn-on.png](../docs/screenshots/mobile/ios-vpn-on.png) | Документация |
 | [docs/screenshots/support/attachment-keyboard.png](../docs/screenshots/support/attachment-keyboard.png) | Документация |
 | [docs/screenshots/support/retry-page-mobile.png](../docs/screenshots/support/retry-page-mobile.png) | Документация |
 | [docs/tasks/closed/276.json](../docs/tasks/closed/276.json) | Документация |
@@ -1878,7 +1882,6 @@
 | [screenshots/mobile/android-admin-ops.png](../screenshots/mobile/android-admin-ops.png) | Корень проекта |
 | [screenshots/mobile/android-admin-overview.png](../screenshots/mobile/android-admin-overview.png) | Корень проекта |
 | [screenshots/mobile/android-admin-panel.png](../screenshots/mobile/android-admin-panel.png) | Корень проекта |
-| [screenshots/mobile/android-admin-payments.png](../screenshots/mobile/android-admin-payments.png) | Корень проекта |
 | [screenshots/mobile/android-admin-support.png](../screenshots/mobile/android-admin-support.png) | Корень проекта |
 | [screenshots/mobile/android-devices.png](../screenshots/mobile/android-devices.png) | Корень проекта |
 | [screenshots/mobile/android-family.png](../screenshots/mobile/android-family.png) | Корень проекта |
@@ -1890,14 +1893,12 @@
 | [screenshots/mobile/android-subscription.png](../screenshots/mobile/android-subscription.png) | Корень проекта |
 | [screenshots/mobile/android-support.png](../screenshots/mobile/android-support.png) | Корень проекта |
 | [screenshots/mobile/android-vpn-en.png](../screenshots/mobile/android-vpn-en.png) | Корень проекта |
-| [screenshots/mobile/android-vpn-on.png](../screenshots/mobile/android-vpn-on.png) | Корень проекта |
 | [screenshots/mobile/android-vpn.png](../screenshots/mobile/android-vpn.png) | Корень проекта |
 | [screenshots/mobile/ios-admin-launch.png](../screenshots/mobile/ios-admin-launch.png) | Корень проекта |
 | [screenshots/mobile/ios-admin-monitoring.png](../screenshots/mobile/ios-admin-monitoring.png) | Корень проекта |
 | [screenshots/mobile/ios-admin-ops.png](../screenshots/mobile/ios-admin-ops.png) | Корень проекта |
 | [screenshots/mobile/ios-admin-overview.png](../screenshots/mobile/ios-admin-overview.png) | Корень проекта |
 | [screenshots/mobile/ios-admin-panel.png](../screenshots/mobile/ios-admin-panel.png) | Корень проекта |
-| [screenshots/mobile/ios-admin-payments.png](../screenshots/mobile/ios-admin-payments.png) | Корень проекта |
 | [screenshots/mobile/ios-admin-support.png](../screenshots/mobile/ios-admin-support.png) | Корень проекта |
 | [screenshots/mobile/ios-devices.png](../screenshots/mobile/ios-devices.png) | Корень проекта |
 | [screenshots/mobile/ios-family.png](../screenshots/mobile/ios-family.png) | Корень проекта |
@@ -1908,7 +1909,6 @@
 | [screenshots/mobile/ios-status.png](../screenshots/mobile/ios-status.png) | Корень проекта |
 | [screenshots/mobile/ios-subscription.png](../screenshots/mobile/ios-subscription.png) | Корень проекта |
 | [screenshots/mobile/ios-support.png](../screenshots/mobile/ios-support.png) | Корень проекта |
-| [screenshots/mobile/ios-vpn-on.png](../screenshots/mobile/ios-vpn-on.png) | Корень проекта |
 | [screenshots/mobile/ios-vpn.png](../screenshots/mobile/ios-vpn.png) | Корень проекта |
 | [screenshots/storefront_user/01_login.png](../screenshots/storefront_user/01_login.png) | Корень проекта |
 | [screenshots/storefront_user/02_register.png](../screenshots/storefront_user/02_register.png) | Корень проекта |
