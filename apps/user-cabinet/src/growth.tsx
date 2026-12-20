@@ -1,6 +1,6 @@
 "use client";
 /** Family plans, the public service status and Telegram Stars subscriptions for the cabinet and Mini App. */
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {useAppConfig} from "./app-config";
 import {isTelegram, openAnyLink, openInvoice} from "./telegram";
 import {StatusBadge} from "./ui";
@@ -34,12 +34,36 @@ export function FamilySection({request, flash, reload}: {request: Request; flash
     try { setData(await request("/api/me/family")); setError(""); } catch (e: any) { setError(e.message || "Не удалось загрузить семью"); }
   }
   useEffect(() => { load(); }, []);
-  async function act(fn: () => Promise<any>, ok: string) {
-    if (busy) return;
+  const actionPending = useRef(false);
+  async function act(fn: () => Promise<any>, ok: string, accepted?: () => void) {
+    if (actionPending.current) return;
+    actionPending.current = true;
     setBusy(true);
-    try { await fn(); flash(ok); await load(); await reload?.(); } catch (e: any) { flash(e.message || "Ошибка", true); } finally { setBusy(false); }
+    try {
+      await fn();
+      accepted?.();
+      flash(ok);
+      await load();
+      await reload?.();
+    } catch (e: any) {
+      flash(e.message || "Ошибка", true);
+    } finally {
+      actionPending.current = false;
+      setBusy(false);
+    }
   }
   const post = (path: string, body?: any) => request(path, {method: "POST", body: body === undefined ? undefined : JSON.stringify(body)});
+  function join(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const submitted = code;
+    const trimmed = submitted.trim();
+    if (!trimmed) return;
+    void act(
+      () => post("/api/me/family/join", {code: trimmed}),
+      "Вы в семье! VPN-ключ появится в «Подключении»",
+      () => setCode(current => current === submitted ? "" : current),
+    );
+  }
   function removePrompt(name?: string) {
     return nativeText(
       `Убрать ${name || "участника"} из семьи? Его VPN отключится.`,
@@ -87,9 +111,14 @@ export function FamilySection({request, flash, reload}: {request: Request; flash
         "Вийти з родини? VPN цієї підписки буде відключено.",
       )) && act(() => request(`/api/me/family/members/${m.id}`, {method: "DELETE"}), "Вы вышли из семьи")}>Выйти из семьи</button>
     </article>)}
-    <form className="workspace-form" onSubmit={(e) => { e.preventDefault(); act(() => post("/api/me/family/join", {code: code.trim()}), "Вы в семье! VPN-ключ появится в «Подключении»").then(() => setCode("")); }}>
-      <label className="field">Код приглашения<input value={code} onChange={(e) => setCode(e.target.value)} maxLength={32} required placeholder="Например: aB3x9Kq2"/></label>
-      <button className="btn-primary" disabled={busy || !code.trim()}>Присоединиться</button>
+    <form className="workspace-form" aria-busy={busy || undefined} onSubmit={join}>
+      <label className="field">{nativeText("Код приглашения", "Invitation code", "Код запрошення")}
+        <input value={code} onChange={(e) => setCode(e.target.value)} maxLength={32} required
+          placeholder={nativeText("Например: aB3x9Kq2", "For example: aB3x9Kq2", "Наприклад: aB3x9Kq2")}/>
+      </label>
+      <button className="btn-primary" aria-disabled={busy || !code.trim() || undefined}>
+        {nativeText("Присоединиться", "Join", "Приєднатися")}
+      </button>
     </form>
   </div>;
 }

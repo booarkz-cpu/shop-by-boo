@@ -243,6 +243,10 @@
   "en": "All",
   "uk": "Усі"
  },
+ "Все места в семейной подписке заняты": {
+  "en": "All places in the family subscription are taken.",
+  "uk": "Усі місця в сімейній підписці зайняті."
+ },
  "Все уведомления загружены.": {
   "en": "All notifications loaded.",
   "uk": "Усі сповіщення завантажено."
@@ -266,6 +270,10 @@
  "Вы": {
   "en": "You",
   "uk": "Ви"
+ },
+ "Вы в семье! VPN-ключ появится в «Подключении»": {
+  "en": "You joined the family. The VPN key will appear in Connection.",
+  "uk": "Ви приєдналися до сім’ї. Ключ VPN з’явиться в розділі «Підключення»."
  },
  "Вы выиграли": {
   "en": "You won",
@@ -414,6 +422,10 @@
  "Добро пожаловать": {
   "en": "Welcome",
   "uk": "Ласкаво просимо"
+ },
+ "Достигнут лимит 20 подписок": {
+  "en": "The limit of 20 subscriptions has been reached.",
+  "uk": "Досягнуто ліміту в 20 підписок."
  },
  "Достигнут предел отображения: сеть продолжается за пределами графа.": {
   "en": "The display limit has been reached. The network continues beyond the graph.",
@@ -1751,6 +1763,10 @@
   "en": "No links",
   "uk": "Зв’язків немає"
  },
+ "Приглашение не найдено или устарело": {
+  "en": "The invitation was not found or has expired.",
+  "uk": "Запрошення не знайдено або термін його дії минув."
+ },
  "Приглашение недействительно или закончилось": {
   "en": "The invitation is invalid or has expired",
   "uk": "Запрошення недійсне або термін його дії минув"
@@ -1918,6 +1934,10 @@
  "Самая низкая цена за день": {
   "en": "Lowest price per day",
   "uk": "Найнижча ціна за день"
+ },
+ "Семейная подписка владельца не активна": {
+  "en": "The owner's family subscription is inactive.",
+  "uk": "Сімейна підписка власника неактивна."
  },
  "Семейную подписку замораживает владелец семьи": {
   "en": "Only the family owner can pause a family subscription",
@@ -2486,6 +2506,10 @@
  "Эти условия уже применены": {
   "en": "These terms already apply",
   "uk": "Ці умови вже діють"
+ },
+ "Это ваша семейная подписка": {
+  "en": "This is your own family subscription.",
+  "uk": "Це ваша сімейна підписка."
  },
  "Этот промокод доступен только приглашённым пользователям": {
   "en": "This promo code is available to referred customers only.",

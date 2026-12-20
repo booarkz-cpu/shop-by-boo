@@ -3,6 +3,12 @@ import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, us
 export type Lang = "ru" | "en" | "uk";
 
 export const EN: Record<string, string> = {
+  "Приглашение не найдено или устарело": "The invitation was not found or has expired.",
+  "Семейная подписка владельца не активна": "The owner's family subscription is inactive.",
+  "Это ваша семейная подписка": "This is your own family subscription.",
+  "Все места в семейной подписке заняты": "All places in the family subscription are taken.",
+  "Достигнут лимит 20 подписок": "The limit of 20 subscriptions has been reached.",
+  "Вы в семье! VPN-ключ появится в «Подключении»": "You joined the family. The VPN key will appear in Connection.",
   "Кабинет не открылся": "The account page could not open",
   "Попробуйте открыть экран ещё раз. Если ошибка повторится, перезагрузите кабинет.": "Try opening the page again. If the error returns, reload the account page.",
   "Попробовать снова": "Try again",
@@ -458,6 +464,12 @@ export const EN: Record<string, string> = {
 };
 
 export const UK: Record<string, string> = {
+  "Приглашение не найдено или устарело": "Запрошення не знайдено або термін його дії минув.",
+  "Семейная подписка владельца не активна": "Сімейна підписка власника неактивна.",
+  "Это ваша семейная подписка": "Це ваша сімейна підписка.",
+  "Все места в семейной подписке заняты": "Усі місця в сімейній підписці зайняті.",
+  "Достигнут лимит 20 подписок": "Досягнуто ліміту в 20 підписок.",
+  "Вы в семье! VPN-ключ появится в «Подключении»": "Ви приєдналися до сім’ї. Ключ VPN з’явиться в розділі «Підключення».",
   "Кабинет не открылся": "Кабінет не відкрився",
   "Попробуйте открыть экран ещё раз. Если ошибка повторится, перезагрузите кабинет.": "Спробуйте відкрити екран ще раз. Якщо помилка повториться, перезавантажте кабінет.",
   "Попробовать снова": "Спробувати ще раз",
