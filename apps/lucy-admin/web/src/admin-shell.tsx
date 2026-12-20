@@ -4,6 +4,7 @@ import {matchesSection, sectionInfo, type SectionGroup, type SectionItem} from "
 import {PreferencesMenu} from "./components/preferences-menu";
 import {Skeleton} from "./components/ui/skeleton";
 import {StatusDot} from "./components/ui/status";
+import {translate, useLang} from "./i18n";
 
 
 type ShellProps<T extends string> = {
@@ -64,6 +65,8 @@ function readCollapsed() {
  */
 export function AdminShell<T extends string>(props: ShellProps<T>) {
   const {groups, tab, onNavigate, icon, brandName, logoUrl, theme, onThemeChange, loading, onRefresh, onLogout, children} = props;
+  const {lang} = useLang();
+  const commandName = translate(lang, "Быстрый поиск");
   const [drawer, setDrawer] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [navQuery, setNavQuery] = useState("");
@@ -78,7 +81,9 @@ export function AdminShell<T extends string>(props: ShellProps<T>) {
   const visibleGroups = groups
     .map((group) => ({...group, items: group.items.filter((item) => matchesSection(item, navQuery))}))
     .filter((group) => group.items.length);
-  const commandHits = flat.filter((item) => matchesSection(item, commandQuery)).slice(0, 12);
+  const commandHits = flat.filter((item) => matchesSection(item, commandQuery) || (lang === "en" && matchesSection({
+    ...item, label: translate(lang, item.label), description: translate(lang, item.description),
+  }, commandQuery))).slice(0, 12);
 
   useEffect(() => {
     try {
@@ -260,9 +265,9 @@ export function AdminShell<T extends string>(props: ShellProps<T>) {
             <h1>{current?.label || "Все разделы"}</h1>
           </div>
           <div className="topbar-actions">
-            <button type="button" className="command-trigger" onClick={() => setCommand(true)}>
+            <button type="button" className="command-trigger" aria-label={commandName} onClick={() => setCommand(true)}>
               <Search aria-hidden="true" />
-              <span>Быстрый поиск</span>
+              <span>{commandName}</span>
               <kbd>⌘K</kbd>
             </button>
             <div className="secure">
@@ -281,12 +286,12 @@ export function AdminShell<T extends string>(props: ShellProps<T>) {
         </div>
       </main>
       {command && (
-        <dialog ref={commandDialog} className="command-overlay" aria-label="Быстрый поиск" onKeyDown={containCommandFocus} onCancel={(event) => { event.preventDefault(); setCommand(false); }} onClick={(event) => { if (event.target === event.currentTarget) setCommand(false); }}>
+        <dialog ref={commandDialog} className="command-overlay" aria-label={commandName} onKeyDown={containCommandFocus} onCancel={(event) => { event.preventDefault(); setCommand(false); }} onClick={(event) => { if (event.target === event.currentTarget) setCommand(false); }}>
           <div className="command-box">
             <div className="command-search" data-no-field-help="">
               <Search aria-hidden="true" />
               <input
-                aria-label="Поиск раздела"
+                aria-label={translate(lang, "Поиск раздела")}
                 value={commandQuery}
                 onChange={(event) => {
                   setCommandQuery(event.target.value);
@@ -304,22 +309,22 @@ export function AdminShell<T extends string>(props: ShellProps<T>) {
                     go(commandHits[commandIndex].tab);
                   }
                 }}
-                placeholder="Название раздела или задача…"
+                placeholder={translate(lang, "Название раздела или задача…")}
               />
-              <button type="button" className="command-close" aria-label="Закрыть поиск" onClick={() => setCommand(false)}><X aria-hidden="true" /></button>
+              <button type="button" className="command-close" aria-label={translate(lang, "Закрыть поиск")} onClick={() => setCommand(false)}><X aria-hidden="true" /></button>
             </div>
             <div className="command-results">
               {commandHits.map((item, index) => (
                 <button type="button" key={item.tab} className={index === commandIndex ? "is-active" : ""} onMouseEnter={() => setCommandIndex(index)} onClick={() => go(item.tab)}>
                   <span>{icon(item.tab)}</span>
                   <span className="command-copy">
-                    <b>{item.label}</b>
-                    <small>{item.description}</small>
+                    <b>{translate(lang, item.label)}</b>
+                    <small>{translate(lang, item.description)}</small>
                   </span>
                   <kbd>↵</kbd>
                 </button>
               ))}
-              {!commandHits.length && <p className="nav-empty">Раздел не найден</p>}
+              {!commandHits.length && <p className="nav-empty">{translate(lang, "Раздел не найден")}</p>}
             </div>
           </div>
         </dialog>

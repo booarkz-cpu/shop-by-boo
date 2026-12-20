@@ -935,6 +935,7 @@ export const EN: Record<string, string> = {
   "Админ-панель": "Admin panel",
   "Защищено": "Secured",
   "Поиск раздела": "Search sections",
+  "Закрыть поиск": "Close search",
   "Название раздела или задача…": "Section name or task…",
   "Загрузка раздела": "Loading section",
   "Введите пароль": "Enter password",
