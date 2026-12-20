@@ -4315,8 +4315,8 @@
 
 - Источник: Часть I → Documentation → Rule (строка 782). Продукт: Все три.
 - Платформы: all products.
-- Доказательство: `docs/OBSERVABILITY.md`; `docs/ru/OPERATIONS_MONITORING.md`; `docs/ru/new/REMNAWAVE_MONITORING.md`; `scripts/check-doc-links.py`; `scripts/check-current-docs.py`; `scripts/audit/check-mobile-release-links.py`.
-- Примечание: В инструкциях по мониторингу обновлены ссылка на выпуск, версия promtool и порог оповещения о давности резервной копии. На 17.12.2026 в трёх языковых версиях README и Wiki сверены команды установки, версия дистрибутива, загрузки мобильных приложений и их контрольные суммы. Требуется содержательная проверка остальных руководств и устранение дублирующих инструкций.
+- Доказательство: `docs/OBSERVABILITY.md`; `docs/ru/OPERATIONS_MONITORING.md`; `docs/ru/new/REMNAWAVE_MONITORING.md`; `scripts/check-doc-links.py`; `scripts/check-current-docs.py`; `scripts/audit/check-mobile-release-links.py`; `docs/ru/DISASTER_RECOVERY.md`; `docs/ru/modules/30-backups-recovery.md`; `docs/wiki/ru/Backup.md`; `docs/wiki/en/Backup.md`; `docs/wiki/uk/Backup.md`; `tests/test_current_documentation.py::test_wiki_backup_inventory_matches_the_cli_bundle`; `tests/test_current_documentation.py::test_backup_module_documents_the_default_schedule_and_retention`.
+- Примечание: В инструкциях по мониторингу обновлены ссылка на выпуск, версия promtool и порог оповещения о давности резервной копии. На 17.12.2026 в трёх языковых версиях README и Wiki сверены команды установки, версия дистрибутива, загрузки мобильных приложений и их контрольные суммы. 20.12.2026 в трёх языковых версиях Wiki сверены шесть файлов архива .vpb, включая два файла при наличии Support Pro. Регламент восстановления сопоставлен с Compose v29.7.0 и томами основного стека. Интервал и число копий по умолчанию в руководстве Lucy Admin сверены с API. Добавлены регрессии к руководству и трём статьям Wiki. Требуется содержательная проверка остальных руководств и устранение дублирующих инструкций.
 
 > Не оставлять устаревшие инструкции и ненужные дубли.
 

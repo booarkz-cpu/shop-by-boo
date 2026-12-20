@@ -66,6 +66,15 @@ def test_published_tag_exception_does_not_report_readiness(tmp_path):
     assert main(["--require-ready"], tmp_path) == 1
 
 
+def test_published_tag_exception_keeps_machine_readable_output(tmp_path, capsys):
+    write(tmp_path, state="PARTIAL", flags=False, tag=PUBLISHED_TAG)
+    assert main(["--new-release-only", "--json"], tmp_path) == 0
+    result = capsys.readouterr()
+    report = json.loads(result.out)
+    assert report["distribution_tag"] == PUBLISHED_TAG and report["ready"] is False
+    assert "Existing immutable published tag" in result.err
+
+
 def test_complete_declarations_are_distinct_from_real_product_verification(tmp_path):
     write(tmp_path)
     assert inspect(tmp_path)["ready"]
@@ -92,7 +101,7 @@ def test_missing_status_record_is_not_silently_treated_as_pass(tmp_path):
     (594, "v29.5.0", "v29.6.0"),
     (708, "v29.6.0", "v29.7.0"),
 ])
-def test_owner_approval_is_bound_to_one_distribution_transition_and_tree(tmp_path, monkeypatch, issue, previous, candidate):
+def test_owner_approval_is_bound_to_one_distribution_transition_and_tree(tmp_path, monkeypatch, capsys, issue, previous, candidate):
     from scripts.audit import check_release_readiness as policy
 
     def git(*args):
@@ -117,6 +126,12 @@ def test_owner_approval_is_bound_to_one_distribution_transition_and_tree(tmp_pat
     monkeypatch.setattr(policy, attribute, approved)
     release = ["--new-release-only", "--published-tag", previous]
     assert main(release, tmp_path) == 0
+    capsys.readouterr()
+    assert main([*release, "--json"], tmp_path) == 0
+    result = capsys.readouterr()
+    report = json.loads(result.out)
+    assert report["distribution_tag"] == candidate and report["ready"] is False
+    assert f"Issue #{issue}: distribution acceptance matches" in result.err
     assert main(["--require-ready"], tmp_path) == 1
     assert main(["--new-release-only", "--published-tag", "v28.160.0"], tmp_path) == 1
 

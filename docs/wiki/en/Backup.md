@@ -1,13 +1,17 @@
 # Backups
 
-## What to back up
+## What a full backup contains
 
-| What | Why |
+| File in the bundle `.vpb` | Contents |
 | --- | --- |
-| the shop database | customers, subscriptions, payments, orders |
-| the Support Pro database | tickets and conversations |
-| `.env` | secrets and settings; without it the install cannot be restored |
-| uploaded files (`MEDIA_DIR`) | avatars, banners, attachments |
+| `shop.dump` | Shop database with customers, subscriptions, payments and orders |
+| `media.tar.gz` | Shop media, including avatars and banners |
+| `app-packages.tar.gz` | App package files |
+| `environment.tar.gz` | Deployment secrets and settings from environment files |
+| `support.dump` | Tickets and conversations when integrated Support Pro is deployed |
+| `support-uploads.tar.gz` | Attachments when integrated Support Pro is deployed |
+
+`backup-manifest.json` records the SHA-256 checksums of these files and the runtime/API version. Check Redis and the external Remnawave panel separately.
 
 ## Create a full backup
 

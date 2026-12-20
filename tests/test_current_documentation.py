@@ -94,6 +94,27 @@ def test_recovery_entrypoints_match_the_cli_bundle(filename):
     assert ".vpb" in guide and "BACKUP_CURRENT.md" in guide
 
 
+@pytest.mark.parametrize("locale", ("ru", "en", "uk"))
+def test_wiki_backup_inventory_matches_the_cli_bundle(locale):
+    guide = (ROOT / f"docs/wiki/{locale}/Backup.md").read_text(encoding="utf-8")
+    overview = guide.split("\n## ", 2)[1]
+    archive_members = {
+        "shop.dump", "support.dump", "media.tar.gz", "app-packages.tar.gz",
+        "support-uploads.tar.gz", "environment.tar.gz",
+    }
+    assert set(re.findall(r"^\| `([^`\n]+)` \|", overview, re.M)) == archive_members
+
+
+def test_backup_module_documents_the_default_schedule_and_retention():
+    from app.backups_api import BACKUP_INTERVALS, BackupConfigIn
+
+    guide = (ROOT / "docs/ru/modules/30-backups-recovery.md").read_text(encoding="utf-8")
+    default = BackupConfigIn()
+    hours = BACKUP_INTERVALS[default.schedule] // 3600
+    assert f"По умолчанию интервал — **{hours} ч**" in guide
+    assert f"по умолчанию {default.retention}" in guide
+
+
 @pytest.mark.parametrize("guide_path", RECOVERY_GUIDES)
 @pytest.mark.parametrize("record_type", ["wrong_digest", "other_backup", "correct"])
 def test_backup_guide_checks_the_selected_archive_before_decryption(tmp_path, record_type, guide_path):
