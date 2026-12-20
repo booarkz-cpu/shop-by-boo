@@ -5,23 +5,23 @@
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #090d16;
-  --surface: #0f172a;
+  --bg: var(--cfg-bg, #090d16);
+  --surface: var(--cfg-surface, #0f172a);
   --surface-2: #131c31;
   --surface-3: #1a2540;
   --surface-soft: #0c1322;
   --input: #0b1220;
   --border: #1e293b;
   --border-strong: #2c3b57;
-  --text: #e2e8f0;
+  --text: var(--cfg-text, #e2e8f0);
   --text-strong: #f8fafc;
-  --muted: #94a3b8;
+  --muted: var(--cfg-muted, #94a3b8);
   --subtle: #64748b;
   --primary-rgb: 59 130 246;
   --primary: rgb(var(--primary-rgb));
   --primary-hover: #60a5fa;
   --primary-soft: rgb(var(--primary-rgb) / .12);
-  --primary-ink: #93c5fd;
+  --primary-ink: var(--configured-primary-ink, #93c5fd);
   --on-primary: #090d16;
   --cyan: #22d3ee;
   --success-rgb: 34 197 94;
@@ -314,10 +314,10 @@ label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 1
   backdrop-filter: saturate(140%) blur(16px);
   -webkit-backdrop-filter: saturate(140%) blur(16px);
 }
-.bottom-nav button { display: grid; place-content: center; justify-items: center; gap: 3px; min-width: 0; border: 0; background: transparent; color: var(--subtle); font-size: 11px; font-weight: 600; }
+.bottom-nav button { display: grid; place-content: center; justify-items: center; gap: 3px; min-width: 0; border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; }
 .bottom-nav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bottom-nav button svg { width: 21px; height: 21px; }
-.bottom-nav button.active { color: var(--primary); }
+.bottom-nav button.active { color: var(--primary-ink); }
 .mobile-tabs { display: none; }
 
 .toast { position: fixed; z-index: 90; left: 50%; bottom: calc(var(--bottom-nav-h) + 16px + var(--tg-safe-bottom) + env(safe-area-inset-bottom)); max-width: min(520px, calc(100% - 32px)); padding: 12px 16px; border: 1px solid rgb(var(--success-rgb) / .35); border-radius: 12px; background: var(--surface-3); box-shadow: var(--shadow-raised); color: var(--text-strong); font-size: 14px; font-weight: 600; transform: translateX(-50%); animation: toast-in .2s ease-out; }

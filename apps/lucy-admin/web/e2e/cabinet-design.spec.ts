@@ -1,4 +1,4 @@
-import {expect, test, type Page} from '@playwright/test';
+import {expect, test, type Locator, type Page} from '@playwright/test';
 import {miniAppOrigin, signedLaunch} from './miniapp-launch';
 import {captureDocumentation} from "./documentation-capture";
 import {expectScrollToRespectMotionPreference} from "./reduced-motion";
@@ -21,6 +21,66 @@ test('customer overview shows subscription state, wallet tiles and the unified n
   await page.getByRole('region', {name: 'Статус подписки'}).getByRole('button', {name: 'Выбрать тариф'}).click();
   await expect(page.getByRole('heading', {name: 'Тарифы', level: 2})).toBeVisible();
   await expect(page.getByLabel('Для какой подписки')).toBeVisible();
+});
+
+test('light cabinet keeps secondary text readable with a bright brand accent', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.addInitScript(() => {
+    localStorage.setItem('rw_lang', 'ru');
+    localStorage.setItem('rw_cabinet_theme', 'dark');
+  });
+  await page.route('**/api/app-config*', async route => {
+    const response = await route.fetch();
+    const config = await response.json();
+    config.theme.vars['--cfg-accent'] = '#39ff88';
+    config.theme.vars['--cfg-surface'] = '#0e1522';
+    await route.fulfill({response, json: config});
+  });
+  await page.goto('/cabinet/');
+  const submit = page.locator('form').getByRole('button', {name: 'Войти', exact: true});
+  await expect(submit).toHaveCSS('background-color', 'rgb(57, 255, 136)');
+  const formCard = page.locator('.form-card').filter({has: submit});
+  await expect(formCard).toHaveCSS('background-color', 'rgb(14, 21, 34)');
+  await page.getByRole('button', {name: 'Сменить тему'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(formCard).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(submit).toHaveCSS('background-color', 'rgb(57, 255, 136)');
+
+  async function textContrast(element: Locator, surface: string) {
+    return element.evaluate((node, selector) => {
+      const foreground = getComputedStyle(node).color;
+      const background = getComputedStyle(node.closest(selector)!).backgroundColor;
+      const channels = (color: string) => color.match(/[0-9.]+/g)!.map(Number);
+      function luminance(rgb: number[], opacity = 1) {
+        const [r, g, b] = rgb.slice(0, 3).map(value => {
+          const v = value * opacity / 255;
+          return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        return r * 0.2126 + g * 0.7152 + b * 0.0722;
+      }
+      const colors = channels(background);
+      const foregroundLum = luminance(channels(foreground));
+      // Use the darkest possible backdrop for the translucent light navigation bar.
+      const backgroundLum = luminance(colors, colors[3]);
+      return (Math.max(foregroundLum, backgroundLum) + 0.05) / (Math.min(foregroundLum, backgroundLum) + 0.05);
+    }, surface);
+  }
+
+  await expect.soft.poll(() => textContrast(page.getByRole('button', {name: 'Забыли пароль?'}), '.form-card')).toBeGreaterThanOrEqual(4.5);
+  await page.getByLabel('Электронная почта').fill('customer@example.test');
+  await page.getByLabel('Пароль').fill('customer-browser-password');
+  await submit.click();
+  const nav = page.getByRole('navigation', {name: 'Основные разделы'});
+  const selected = nav.locator('button[aria-current="page"]');
+  await expect(selected).toBeVisible();
+  const sections = await nav.getByRole('button').all();
+  expect(sections.length).toBeGreaterThan(1);
+  for (const section of sections) {
+    await expect.soft.poll(() => textContrast(section, '.bottom-nav')).toBeGreaterThanOrEqual(4.5);
+  }
+  await page.getByRole('button', {name: 'Сменить тему'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(selected).toHaveCSS('color', 'rgb(57, 255, 136)');
 });
 
 test('the subscription target label fits the checkout at all cabinet languages and widths', async ({page}) => {

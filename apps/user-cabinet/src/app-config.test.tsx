@@ -44,8 +44,11 @@ it("maps config colours onto the design tokens with a readable text colour", () 
   const root = document.createElement("html");
   applyTheme({"--cfg-accent": "#39ff88", "--cfg-bg": "#010203", "--cfg-radius": "20px"}, root);
   expect(root.style.getPropertyValue("--primary-rgb")).to.equal("57 255 136");
+  expect(root.style.getPropertyValue("--configured-primary-ink")).to.equal("#39ff88");
+  expect(root.style.getPropertyValue("--primary-ink")).to.equal("");
   expect(root.style.getPropertyValue("--on-primary")).to.equal("#04120a");
-  expect(root.style.getPropertyValue("--bg")).to.equal("#010203");
+  expect(root.style.getPropertyValue("--cfg-bg")).to.equal("#010203");
+  expect(root.style.getPropertyValue("--bg")).to.equal("");
   expect(root.style.getPropertyValue("--radius")).to.equal("20px");
   const light = document.createElement("html"); light.dataset.theme = "light";
   applyTheme({"--cfg-accent": "#1d4ed8", "--cfg-bg": "#000000"}, light);
