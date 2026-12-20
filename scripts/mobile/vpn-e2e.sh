@@ -17,6 +17,55 @@ state() { adb shell "run-as $PKG cat shared_prefs/shop_vpn.xml 2>/dev/null" | se
 
 adb install -r "$APK" >/dev/null
 adb shell appops set "$PKG" ACTIVATE_VPN allow
+# Release a real subscription only after the user has cancelled its pending start.
+late="$(mktemp -d "$WORK/late.XXXXXX")"
+python3 - "$late" <<'PY' &
+import sys
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+signals = Path(sys.argv[1])
+
+
+class DelayedSubscription(BaseHTTPRequestHandler):
+    def do_GET(self):
+        signals.joinpath("requested").touch()
+        for _ in range(120):
+            if signals.joinpath("release").exists():
+                break
+            time.sleep(0.1)
+        else:
+            return
+        body = Path("sub/links.txt").read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        signals.joinpath("sent").touch()
+
+
+with HTTPServer(("127.0.0.1", 0), DelayedSubscription) as server:
+    signals.joinpath("port").write_text(str(server.server_port))
+    server.timeout = 45
+    server.handle_request()
+PY
+late_pid=$!
+for i in $(seq 1 50); do [ -s "$late/port" ] && break; sleep 0.1; done
+port="$(cat "$late/port")"
+adb shell am start -W -n "$PKG/shop.remnawave.user.MainActivity" --es corgi_vpn_test "http://10.0.2.2:$port/" >/dev/null
+for i in $(seq 1 100); do [ -f "$late/requested" ] && break; sleep 0.1; done
+[ -f "$late/requested" ] && [ "$(state)" = connecting ] || { echo "FAIL: no pending subscription" >&2; exit 1; }
+adb shell am start -W -n "$PKG/shop.remnawave.user.MainActivity" --ez corgi_vpn_stop true >/dev/null
+for i in $(seq 1 30); do [ "$(state)" = off ] && break; sleep 0.1; done
+[ "$(state)" = off ] || { echo "FAIL: cancellation did not stop the VPN" >&2; exit 1; }
+touch "$late/release"
+wait "$late_pid"
+[ -f "$late/sent" ] || { echo "FAIL: late subscription not delivered" >&2; exit 1; }
+if probe | grep -q corgi-tunnel-ok; then echo "FAIL: tunnel active after cancellation" >&2; exit 1; fi
+[ "$(state)" = off ] || { echo "FAIL: late subscription restarted the VPN" >&2; exit 1; }
+echo "Pending start cancelled: late subscription ignored"
+
 for fmt in links json; do
 cp "sub/$fmt.txt" sub/index.html
 echo "— subscription as $fmt"
