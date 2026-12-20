@@ -323,6 +323,48 @@ test('mobile command search keeps its accessible name when the language changes'
   await expect(page.getByRole('heading', {name: 'Sales analytics', level: 1})).toBeVisible();
 });
 
+function contrastRatio(foreground: string, background: string) {
+  function luminance(colour: string) {
+    const components = colour.match(/[0-9.]+/g)!.slice(0, 3).map(Number).map(value => {
+      const v = value / 255;
+      return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+    });
+    return components[0] * .2126 + components[1] * .7152 + components[2] * .0722;
+  }
+  const values = [luminance(foreground), luminance(background)].sort((a, b) => a - b);
+  return (values[1] + .05) / (values[0] + .05);
+}
+
+test('section counters and metric captions stay readable in both admin themes', async ({page}) => {
+  await signIn(page);
+  const counters = page.locator('.hub-count');
+  const captions = page.locator('.hub-stat small');
+  await expect(counters).toHaveCount(8);
+  await expect(captions).toHaveCount(4);
+  const themeSwitch = page.getByRole('button', {name: 'Сменить тему', exact: true});
+  for (const [theme, menuItem] of [['dark', 'Тёмная'], ['light', 'Светлая']] as const) {
+    await themeSwitch.click();
+    await page.getByRole('menuitemradio', {name: menuItem, exact: true}).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({width, height: 900});
+      const pairs = [
+        ...await counters.evaluateAll(nodes => nodes.map(node => {
+          const style = getComputedStyle(node);
+          return {label: node.closest('.hub-card')!.getAttribute('aria-labelledby'), color: style.color, background: style.backgroundColor};
+        })),
+        ...await captions.evaluateAll(nodes => nodes.map(node => ({
+          label: node.textContent, color: getComputedStyle(node).color,
+          background: getComputedStyle(node.closest('.hub-stat')!).backgroundColor,
+        }))),
+      ];
+      for (const pair of pairs) {
+        expect.soft(contrastRatio(pair.color, pair.background), `${theme}/${width}: ${pair.label}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  }
+});
+
 test('primary action text meets contrast in both themes and hover states', async ({page}) => {
   // The server fixture serves the real builds; expected ratios come from computed sRGB colours.
   for (const path of ['/', '/cabinet/']) {
@@ -337,16 +379,9 @@ test('primary action text meets contrast in both themes and hover states', async
         // Poll through colour transitions; no fixed sleep or rounded threshold.
         await expect.poll(() => submit.evaluate(node => {
           const style = getComputedStyle(node);
-          function luminance(colour: string) {
-            const components = colour.match(/[0-9.]+/g)!.slice(0, 3).map(Number).map(value => {
-              const v = value / 255;
-              return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
-            });
-            return components[0] * .2126 + components[1] * .7152 + components[2] * .0722;
-          }
-          const values = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => a - b);
-          return (values[1] + .05) / (values[0] + .05);
-        }), {message: `${path} ${theme} ${hover ? 'hover' : 'rest'} text contrast`}).toBeGreaterThanOrEqual(4.5);
+          return {foreground: style.color, background: style.backgroundColor};
+        }).then(({foreground, background}) => contrastRatio(foreground, background)),
+        {message: `${path} ${theme} ${hover ? 'hover' : 'rest'} text contrast`}).toBeGreaterThanOrEqual(4.5);
       }
     }
   }

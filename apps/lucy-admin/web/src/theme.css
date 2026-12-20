@@ -916,7 +916,7 @@ label.has-field-help:not(.inline):not(.nav-search)>.field-help-slot { position: 
 .hub-stat>div { display: grid; min-width: 0; }
 .hub-stat b { overflow: hidden; color: var(--text-strong); font: 700 20px/1.2 var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 .hub-stat span:not(.hub-stat-icon) { color: var(--muted); font-size: 13px; font-weight: 600; }
-.hub-stat small { color: var(--subtle); font-size: 12px; }
+.hub-stat small { color: var(--muted); font-size: 12px; }
 .hub-stat-icon { display: grid; flex: 0 0 auto; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); }
 .hub-stat.tone-ok .hub-stat-icon { background: var(--success-bg); color: var(--success); }
 .hub-stat-icon svg { width: 19px; height: 19px; }
@@ -930,12 +930,12 @@ label.has-field-help:not(.inline):not(.nav-search)>.field-help-slot { position: 
 .hub-search>button svg { width: 15px; }
 .workspace .hub-search>.field-help-slot { position: absolute !important; top: 50% !important; right: 6px !important; transform: translateY(-50%); }
 .hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.hub-card { --accent: var(--primary); overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.hub-card { --accent: #3b82f6; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .hub-card:hover { border-color: var(--line-strong); }
 .hub-card>header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%); }
 .hub-card h3 { margin: 0 !important; color: var(--text-strong); font-size: 15px !important; }
 .hub-card header p { margin: 2px 0 0 !important; color: var(--subtle); font-size: 12.5px !important; line-height: 1.4 !important; }
-.hub-count { display: grid; flex: 0 0 auto; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: #fff; font: 700 13px var(--font-sans); }
+.hub-count { display: grid; flex: 0 0 auto; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: #000; font: 700 13px var(--font-sans); }
 .hub-items { display: grid; gap: 2px; padding: 6px; }
 .workspace .hub-item { display: grid; grid-template-columns: 34px minmax(0, 1fr) 16px; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 10px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--text); text-align: left; }
 .workspace .hub-item:hover,.workspace .hub-item:focus-visible { border-color: var(--line); background: var(--surface-2); }
@@ -947,7 +947,6 @@ label.has-field-help:not(.inline):not(.nav-search)>.field-help-slot { position: 
 .hub-item-copy mark { border-radius: 3px; background: rgb(var(--primary-rgb) / .3); color: inherit; }
 .hub-item-chevron { width: 15px; color: var(--subtle); opacity: 0; transition: opacity .15s ease, transform .15s ease; transform: translateX(-3px); }
 .hub-item:hover .hub-item-chevron,.hub-item:focus-visible .hub-item-chevron { opacity: 1; transform: none; }
-.hub-card.accent-analytics { --accent: #3b82f6; }
 .hub-card.accent-users { --accent: #06b6d4; }
 .hub-card.accent-tariffs { --accent: #22c55e; }
 .hub-card.accent-marketing { --accent: #a855f7; }
@@ -966,7 +965,6 @@ label.has-field-help:not(.inline):not(.nav-search)>.field-help-slot { position: 
   .workspace .inline>label.field { flex-basis: 100%; }
   .workspace .inline>label.field:has(> .small-input),.workspace .inline>label.field:has(> input[type=number]) { flex: 1 1 120px; }
 }
-:root[data-theme="light"] .hub-count { color: #fff; }
 .workspace .content-wrap label:has(> input[type=checkbox]),
 .workspace .content-wrap label:has(> input[type=radio]) { flex-direction: row !important; align-items: center !important; gap: 10px !important; width: fit-content; color: var(--text) !important; font-size: 14px !important; font-weight: 500 !important; }
 .workspace .content-wrap label:has(> input[type=checkbox])>input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
