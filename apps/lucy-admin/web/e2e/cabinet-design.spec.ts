@@ -825,6 +825,65 @@ test('a late legacy menu cannot erase a configured family deep link', async ({pa
   await expect(page).toHaveURL(/#family$/);
 });
 
+test('family invitation survives a failed keyboard submission and a language switch', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await signIn(page);
+  await page.route('**/api/app-config*', async route => {
+    const response = await route.fetch();
+    const config = await response.json();
+    if (!config.navigation.some((item: {slug: string}) => item.slug === 'family')) {
+      config.navigation.push({slug: 'family', kind: 'family', title: 'Семья', icon: 'heart'});
+    }
+    await route.fulfill({response, json: config});
+  });
+  const requests: string[] = [];
+  let releaseFailure!: () => void;
+  const held = new Promise<void>(resolve => { releaseFailure = resolve; });
+  await page.route('**/api/me/family', route => route.fulfill({json: {owned: [], member_of: []}}));
+  await page.route('**/api/me/family/join', async route => {
+    requests.push(route.request().postDataJSON().code);
+    if (requests.length === 1) {
+      await held;
+      await route.fulfill({status: 404, json: {detail: 'Приглашение не найдено или устарело'}});
+    } else {
+      await route.fulfill({json: {ok: true, member_id: 7}});
+    }
+  });
+  await page.goto('/cabinet/?family=AbC12345#family');
+  const field = page.getByLabel('Код приглашения', {exact: true});
+  await expect(field).toHaveValue('AbC12345');
+  const join = page.getByRole('button', {name: 'Присоединиться', exact: true});
+  await join.focus();
+  await page.keyboard.press('Enter');
+  try {
+    await expect(join).toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => requests.length).toBe(1);
+  } finally {
+    releaseFailure();
+  }
+  const toast = page.locator('.toast');
+  await expect(toast).toHaveAttribute('role', 'alert');
+  await expect(toast).toHaveText('Приглашение не найдено или устарело');
+  await expect(join).toBeFocused();
+  await expect(field).toHaveValue('AbC12345');
+
+  await page.locator('.lang-btn').click();
+  await expect(page.getByLabel('Invitation code', {exact: true})).toHaveValue('AbC12345');
+  await expect(toast).toHaveText('The invitation was not found or has expired.');
+  await page.locator('.lang-btn').click();
+  const translatedField = page.getByLabel('Код запрошення', {exact: true});
+  await expect(translatedField).toHaveValue('AbC12345');
+  await expect(toast).toHaveText('Запрошення не знайдено або термін його дії минув.');
+  const retry = page.getByRole('button', {name: 'Приєднатися', exact: true});
+  await retry.focus();
+  await page.keyboard.press('Enter');
+  await expect(translatedField).toHaveValue('');
+  expect(requests).toEqual(['AbC12345', 'AbC12345']);
+  await expect(toast).toHaveAttribute('role', 'status');
+  await expect(toast).toHaveText('Ви приєдналися до сім’ї. Ключ VPN з’явиться в розділі «Підключення».');
+});
+
 test('the public menu still opens custom sections without app-config', async ({page}) => {
   await page.route('**/api/app-config*', route => route.abort());
   await page.route('**/api/public/cabinet-menu', route => route.fulfill({

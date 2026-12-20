@@ -3,6 +3,7 @@ import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn, spyOn, restoreAllMocks} from "@vitest/spy";
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import {AppConfigProvider, MOCK_CONFIG, fetchConfig, withDefaults} from "./app-config";
 import {LangProvider, setOverrides} from "./i18n";
 import {FamilySection, StarsSubscribe, StatusSection, familyCodeFromUrl} from "./growth";
@@ -42,6 +43,52 @@ it("a guest joins a family by code", async () => {
   fireEvent.click(screen.getByRole("button", {name: "Присоединиться"}));
   await waitFor(() => expect(request.mock.calls).to.deep.include(["/api/me/family/join", {method: "POST", body: JSON.stringify({code: "aB3x9Kq2"})}]));
   expect(flash.mock.calls).to.deep.include(["Вы в семье! VPN-ключ появится в «Подключении»"]);
+});
+
+it("keeps the invitation and keyboard retry after a rejected join", async () => {
+  let reject!: (error: Error) => void;
+  const first = new Promise((_, fail) => { reject = fail; });
+  let attempts = 0;
+  const request = fn(async (path: string, _options?: RequestInit) => {
+    if (!path.endsWith("/join")) return {owned: [], member_of: []};
+    return ++attempts === 1 ? first : {ok: true};
+  });
+  const flash = fn();
+  render(<FamilySection request={request} flash={flash}/>);
+  const user = userEvent.setup();
+  const field = await screen.findByLabelText("Код приглашения") as HTMLInputElement;
+  await user.type(field, "  AbC12345  ");
+  const join = screen.getByRole("button", {name: "Присоединиться"});
+  join.focus();
+  await user.keyboard("{Enter}{Enter}");
+  expect(attempts).to.equal(1);
+  reject(new Error("Приглашение не найдено или устарело"));
+  await waitFor(() => expect(flash.mock.calls).to.deep.include(["Приглашение не найдено или устарело", true]));
+  expect(field.value).to.equal("  AbC12345  ");
+  expect(document.activeElement).to.equal(join);
+  await user.keyboard("{Enter}");
+  await waitFor(() => expect(field.value).to.equal(""));
+  expect(attempts).to.equal(2);
+  expect(request.mock.calls.filter(([path])=>path.endsWith("/join")).map(call=>call[1])).to.deep.equal([
+    {method: "POST", body: JSON.stringify({code: "AbC12345"})},
+    {method: "POST", body: JSON.stringify({code: "AbC12345"})},
+  ]);
+});
+
+it("does not erase an invitation entered while the preceding code is being accepted", async () => {
+  let accept!: (result: {ok: boolean}) => void;
+  const pending = new Promise(resolve => { accept = resolve; });
+  const request = fn(async (path: string) => path.endsWith("/join") ? pending : {owned: [], member_of: []});
+  const flash = fn();
+  render(<FamilySection request={request} flash={flash}/>);
+  const field = await screen.findByLabelText("Код приглашения") as HTMLInputElement;
+  fireEvent.change(field, {target: {value: "AbC12345"}});
+  fireEvent.click(screen.getByRole("button", {name: "Присоединиться"}));
+  fireEvent.change(field, {target: {value: "Other123"}});
+  accept({ok: true});
+  await waitFor(() => expect(flash.mock.calls).to.deep.include(["Вы в семье! VPN-ключ появится в «Подключении»"]));
+  await waitFor(() => expect(screen.getByRole("button", {name: "Присоединиться"}).getAttribute("aria-disabled")).not.to.equal("true"));
+  expect(field.value).to.equal("Other123");
 });
 
 it("status page shows countries and known incidents", async () => {
