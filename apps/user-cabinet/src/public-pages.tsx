@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 export type PageBlock={kind:'hero'|'text'|'cta'|'features'|'faq';title:string;text:string;label:string;url:string;items:{title:string;text:string}[]};
 export function ContentBlocks({blocks}:{blocks:PageBlock[]}){
  return <>{blocks.map((b,i)=><section className="form-card" key={i}>{b.title&&<h2>{b.title}</h2>}{b.text&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{b.text}</p>}{b.kind==='cta'&&<a className="btn primary" href={b.url} rel="noopener noreferrer">{b.label}</a>}{b.kind==='features'&&<ul>{b.items.map((x,j)=><li key={j}><strong>{x.title}</strong><p style={{whiteSpace:'pre-wrap'}}>{x.text}</p></li>)}</ul>}{b.kind==='faq'&&b.items.map((x,j)=><details key={j}><summary>{x.title}</summary><p style={{whiteSpace:'pre-wrap'}}>{x.text}</p></details>)}</section>)}</>;
@@ -9,11 +9,104 @@ const COPY={
  uk:{shop:'До магазину',all:'Усі публікації',loading:'Завантаження…',retry:'Повторити завантаження',revision:'Версія публікації',heading:'Новини та документи',kind:'Тип публікації',every:'Усі',news:'Новини',landing:'Лендінги',legal:'Юридичні сторінки',empty:'Публікацій поки немає',more:'Показати ще'},
 } as const;
 type Requester=(path:string,options?:RequestInit)=>Promise<any>;
-export function PublicPages({request,route,locale}:{request:Requester;route:string;locale:string}){
- const[rows,setRows]=useState<any[]>([]),[page,setPage]=useState<any>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[kind,setKind]=useState(''),[offset,setOffset]=useState(0),[more,setMore]=useState(false),[reload,setReload]=useState(0);
- const slug=route.startsWith('page/')?route.slice(5):'';
- const text=COPY[locale as keyof typeof COPY]||COPY.en;
- useEffect(()=>{let live=true;setBusy(true);setError('');setPage(null);setRows([]);setOffset(0);request(slug?`/api/public/pages/${encodeURIComponent(slug)}?locale=${locale}`:`/api/public/pages?locale=${locale}${kind?`&kind=${kind}`:''}`).then(x=>{if(!live)return;if(slug)setPage(x);else{setRows(x);setOffset(x.length);setMore(x.length===50)}}).catch(x=>{if(live)setError(x.message)}).finally(()=>{if(live)setBusy(false)});return()=>{live=false}},[request,slug,locale,kind,reload]);
- async function next(){setBusy(true);setError('');try{const x=await request(`/api/public/pages?locale=${locale}&offset=${offset}${kind?`&kind=${kind}`:''}`);setRows(r=>[...r,...x]);setOffset(n=>n+x.length);setMore(x.length===50)}catch(x:any){setError(x.message)}finally{setBusy(false)}}
- return <main className="content-wrap"><div className="btn-row"><a href="#overview">{text.shop}</a>{slug&&<a href="#pages">{text.all}</a>}</div>{error&&<div className="workspace-alert error" role="alert">{error}{!rows.length&&!page&&<button type="button" className="btn-ghost" disabled={busy} onClick={()=>setReload(n=>n+1)}>{text.retry}</button>}</div>}{busy&&<p role="status">{text.loading}</p>}{page&&<article><h1>{page.title}</h1><p>{page.summary}</p><ContentBlocks blocks={page.blocks}/><small>{text.revision}: {page.revision}</small></article>}{!slug&&<><h1>{text.heading}</h1><label>{text.kind}<select aria-label={text.kind} value={kind} onChange={e=>setKind(e.target.value)}><option value="">{text.every}</option><option value="news">{text.news}</option><option value="landing">{text.landing}</option><option value="legal">{text.legal}</option></select></label>{rows.map(x=><article className="form-card" key={x.slug}><h2><a href={`#page/${x.slug}`}>{x.title}</a></h2><p>{x.summary}</p></article>)}{!busy&&!rows.length&&!error&&<p>{text.empty}</p>}{more&&<button type="button" disabled={busy} onClick={next}>{text.more}</button>}</>}</main>;
+type Publication = {slug: string; title: string; summary: string};
+type PublicationPage = Publication & {blocks: PageBlock[]; revision: number};
+const PAGE_SIZE = 50;
+
+export function PublicPages({request, route, locale}: {request: Requester; route: string; locale: string}) {
+  const [rows, setRows] = useState<Publication[]>([]);
+  const [page, setPage] = useState<PublicationPage | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(true);
+  const [kind, setKind] = useState('');
+  const [more, setMore] = useState(false);
+  const [reload, setReload] = useState(0);
+  const active = useRef<{loadingMore: boolean} | null>(null);
+  const slug = route.startsWith('page/') ? route.slice(5) : '';
+  const text = COPY[locale as keyof typeof COPY] || COPY.en;
+  const filter = kind ? `&kind=${kind}` : '';
+  const firstUrl = slug
+    ? `/api/public/pages/${encodeURIComponent(slug)}?locale=${locale}`
+    : `/api/public/pages?locale=${locale}${filter}`;
+
+  useEffect(() => {
+    const query = {loadingMore: false};
+    active.current = query;
+    setBusy(true);
+    setError('');
+    setPage(null);
+    setRows([]);
+    setMore(false);
+    request(firstUrl).then(result => {
+      if (active.current !== query) return;
+      if (slug) {
+        setPage(result);
+      } else {
+        setRows(result);
+        setMore(result.length === PAGE_SIZE);
+      }
+    }).catch(error => {
+      if (active.current === query) setError(error.message);
+    }).finally(() => {
+      if (active.current === query) setBusy(false);
+    });
+    return () => { active.current = null; };
+  }, [request, firstUrl, slug, reload]);
+
+  async function next() {
+    const query = active.current;
+    if (!query || query.loadingMore || busy || !more) return;
+    query.loadingMore = true;
+    setBusy(true);
+    setError('');
+    try {
+      const result = await request(`/api/public/pages?locale=${locale}&offset=${rows.length}${filter}`);
+      if (active.current !== query) return;
+      setRows(current => [...current, ...result]);
+      setMore(result.length === PAGE_SIZE);
+    } catch (error: any) {
+      if (active.current === query) setError(error.message);
+    } finally {
+      if (active.current === query) {
+        query.loadingMore = false;
+        setBusy(false);
+      }
+    }
+  }
+
+  return <main className="content-wrap">
+    <div className="btn-row">
+      <a href="#overview">{text.shop}</a>
+      {slug && <a href="#pages">{text.all}</a>}
+    </div>
+    {error && <div className="workspace-alert error" role="alert">
+      {error}
+      {!rows.length && !page && <button type="button" className="btn-ghost" disabled={busy}
+        onClick={() => setReload(count => count + 1)}>{text.retry}</button>}
+    </div>}
+    {busy && <p role="status">{text.loading}</p>}
+    {page && <article>
+      <h1>{page.title}</h1>
+      <p>{page.summary}</p>
+      <ContentBlocks blocks={page.blocks}/>
+      <small>{text.revision}: {page.revision}</small>
+    </article>}
+    {!slug && <>
+      <h1>{text.heading}</h1>
+      <label>{text.kind}
+        <select aria-label={text.kind} value={kind} onChange={event => setKind(event.target.value)}>
+          <option value="">{text.every}</option>
+          <option value="news">{text.news}</option>
+          <option value="landing">{text.landing}</option>
+          <option value="legal">{text.legal}</option>
+        </select>
+      </label>
+      {rows.map(item => <article className="form-card" key={item.slug}>
+        <h2><a href={`#page/${item.slug}`}>{item.title}</a></h2>
+        <p>{item.summary}</p>
+      </article>)}
+      {!busy && !rows.length && !error && <p>{text.empty}</p>}
+      {more && <button type="button" disabled={busy} onClick={next}>{text.more}</button>}
+    </>}
+  </main>;
 }
