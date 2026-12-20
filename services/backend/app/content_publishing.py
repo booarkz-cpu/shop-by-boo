@@ -18,6 +18,7 @@ from .security import require_permission
 def private(response: Response): response.headers['Cache-Control'] = 'private, no-store'
 admin_router = APIRouter(prefix='/api/admin/pages', dependencies=[Depends(private), Depends(require_permission('manage_content'))])
 public_router = APIRouter(prefix='/api/public/pages', dependencies=[Depends(private)])
+PublicationLocale = Literal["ru", "en", "uk"]
 
 
 class Item(BaseModel):
@@ -56,7 +57,7 @@ class Block(BaseModel):
 class PageIn(BaseModel):
     model_config = ConfigDict(extra='forbid')
     slug: str = Field(pattern=r'^[a-z0-9][a-z0-9-]{0,79}$')
-    locale: Literal['ru','en'] = 'ru'
+    locale: PublicationLocale = 'ru'
     kind: Literal['news','landing','legal']
     title: str = Field(min_length=1, max_length=200)
     summary: str = Field(default='', max_length=1000)
@@ -203,7 +204,7 @@ def visible(revision):
 
 
 @public_router.get('')
-async def catalog(locale:Literal['ru','en']='ru',kind:Literal['news','landing','legal']|None=None,offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=100),db:AsyncSession=Depends(get_db)):
+async def catalog(locale:PublicationLocale='ru',kind:Literal['news','landing','legal']|None=None,offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=100),db:AsyncSession=Depends(get_db)):
     query=visible_query().where(ContentPage.locale==locale)
     if kind:query=query.where(ContentPage.kind==kind)
     # SQL window filtering uses dedicated immutable publication timestamp columns.
@@ -214,7 +215,7 @@ async def catalog(locale:Literal['ru','en']='ru',kind:Literal['news','landing','
 
 
 @public_router.get('/{slug}')
-async def public_page(slug:str,locale:Literal['ru','en']='ru',db:AsyncSession=Depends(get_db)):
+async def public_page(slug:str,locale:PublicationLocale='ru',db:AsyncSession=Depends(get_db)):
     row=(await db.execute(visible_query().where(ContentPage.slug==slug,ContentPage.locale==locale))).first()
     if not row or not visible(row[1]): raise HTTPException(404,'Страница не опубликована')
     p,r=row

@@ -2,7 +2,7 @@ import React from "react";
 import {afterEach, it} from "node:test";
 import {expect} from "chai";
 import {fn} from "@vitest/spy";
-import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {act, cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {DocText} from "./miniapp-sections";
 import {PublicPages} from "./public-pages";
 
@@ -76,4 +76,46 @@ it("keeps loaded publications and retries the same next page", async () => {
     ["/api/public/pages?locale=en&offset=50"],
     ["/api/public/pages?locale=en&offset=50"],
   ]);
+});
+
+it("keeps the selected category when an older page arrives late", async () => {
+  const first = Array.from({length: 50}, (_, i) => ({slug: `page-${i}`, title: `Page ${i}`}));
+  let resolvePage!: (rows: {slug: string; title: string}[]) => void;
+  const pending = new Promise<{slug: string; title: string}[]>((resolve) => { resolvePage = resolve; });
+  const request = fn()
+    .mockResolvedValueOnce(first)
+    .mockReturnValueOnce(pending)
+    .mockResolvedValueOnce([{slug: "new-guide", title: "Current news"}]);
+  render(<PublicPages request={request} route="pages" locale="en"/>);
+  fireEvent.click(await screen.findByRole("button", {name: "Load more"}));
+  fireEvent.change(screen.getByRole("combobox", {name: "Publication type"}), {target: {value: "news"}});
+  expect(await screen.findByRole("heading", {name: "Current news"})).to.be.ok;
+  await act(async () => { resolvePage([{slug: "old-guide", title: "Old category"}]); await pending; });
+  expect(screen.queryByRole("heading", {name: "Old category"})).to.be.null;
+  expect(screen.queryByRole("button", {name: "Load more"})).to.be.null;
+  expect(request.mock.calls).to.deep.equal([
+    ["/api/public/pages?locale=en"],
+    ["/api/public/pages?locale=en&offset=50"],
+    ["/api/public/pages?locale=en&kind=news"],
+  ]);
+});
+
+it("ignores an older pagination error while a different language loads", async () => {
+  const first = Array.from({length: 50}, (_, i) => ({slug: `page-${i}`, title: `Page ${i}`}));
+  let rejectPage!: (error: Error) => void;
+  let resolveLocale!: (rows: []) => void;
+  const stale = new Promise<never>((_, reject) => { rejectPage = reject; });
+  const pendingLocale = new Promise<[]>((resolve) => { resolveLocale = resolve; });
+  const request = fn().mockResolvedValueOnce(first).mockReturnValueOnce(stale).mockReturnValueOnce(pendingLocale);
+  const {rerender} = render(<PublicPages request={request} route="pages" locale="en"/>);
+  fireEvent.click(await screen.findByRole("button", {name: "Load more"}));
+  rerender(<PublicPages request={request} route="pages" locale="uk"/>);
+  await act(async () => { rejectPage(Error("Old pagination failed")); await stale.catch(() => {}); });
+  expect(screen.queryByRole("alert")).to.be.null;
+  expect(screen.getByRole("status").textContent).to.equal("Завантаження…");
+  expect(screen.queryByRole("button", {name: "Показати ще"})).to.be.null;
+  expect(screen.queryByText("Публікацій поки немає")).to.be.null;
+  await act(async () => { resolveLocale([]); await pendingLocale; });
+  expect(screen.getByText("Публікацій поки немає")).to.be.ok;
+  expect(request.mock.calls.at(-1)).to.deep.equal(["/api/public/pages?locale=uk"]);
 });

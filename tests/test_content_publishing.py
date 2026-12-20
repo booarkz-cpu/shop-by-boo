@@ -79,24 +79,33 @@ async def test_schedule_locale_and_slug_uniqueness(database):
 
 
 @pytest.mark.asyncio
-async def test_http_permissions_and_private_drafts(database):
+@pytest.mark.parametrize("locale", ["ru", "en", "uk"])
+async def test_http_permissions_and_private_drafts(database, locale):
     app=FastAPI();app.include_router(content.admin_router);app.include_router(content.public_router)
     actor=SimpleNamespace(email=ADMIN.email,role='viewer')
     async def db():yield database
     async def admin():return actor
     app.dependency_overrides[get_db]=db;app.dependency_overrides[current_admin]=admin
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test') as client:
+        payload = {**DATA, "locale": locale}
+        query = {"locale": locale}
         assert (await client.get('/api/admin/pages')).status_code==403
-        assert (await client.post('/api/admin/pages',json=DATA)).status_code==403
+        assert (await client.post('/api/admin/pages',json=payload)).status_code==403
         actor.role='operator'
-        response=await client.post('/api/admin/pages',json=DATA);assert response.status_code==200,response.text
+        response=await client.post('/api/admin/pages',json=payload);assert response.status_code==200,response.text
         p=response.json();assert response.headers['cache-control']=='private, no-store'
-        assert (await client.get('/api/public/pages/terms')).status_code==404
+        assert (await client.get('/api/public/pages/terms',params=query)).status_code==404
         response=await client.post(f"/api/admin/pages/{p['id']}/publish",json={'version':1});assert response.status_code==200,response.text
         actor.role='viewer'
         assert (await client.get(f"/api/admin/pages/{p['id']}/revisions")).status_code==403
-        response=await client.get('/api/public/pages/terms');assert response.status_code==200
+        response=await client.get('/api/public/pages/terms',params=query);assert response.status_code==200
         assert response.headers['cache-control']=='private, no-store' and 'actor' not in response.json()
+        assert response.json()["locale"] == locale
+        catalog = await client.get("/api/public/pages", params={**query, "kind": "legal"})
+        assert catalog.status_code == 200 and [row["locale"] for row in catalog.json()] == [locale]
+        alternate = "en" if locale == "ru" else "ru"
+        assert (await client.get("/api/public/pages/terms", params={"locale": alternate})).status_code == 404
+        assert (await client.get("/api/public/pages", params={"locale": "xx"})).status_code == 422
 
 
 @pytest.mark.asyncio

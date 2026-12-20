@@ -21,3 +21,83 @@ test('editor publishes safely, preserves old text while editing and archives pub
  await page.getByRole('button',{name:'Опубликовать',exact:true}).click();await expect(page.getByText(/Страница #\d+, версия 4/)).toBeVisible();await customer.reload();await expect(customer.getByRole('heading',{name:'Edited terms',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Снять с публикации',exact:true}).click();await expect(page.getByText(/Страница #\d+, версия 5/)).toBeVisible();await customer.reload();await expect(customer.getByRole('alert')).toBeVisible();await customer.close();
 });
+
+test('editor and Ukrainian cabinet agree on the published language', async ({page, context}) => {
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'ru'));
+  await page.goto('/');
+  await page.getByLabel('Email', {exact: true}).fill('browser@example.test');
+  await page.getByLabel('Пароль', {exact: true}).fill('browser-only-password');
+  await page.getByRole('button', {name: 'Войти', exact: true}).click();
+  await page.getByRole('button', {name: /Новости и страницы/}).click();
+  await page.getByLabel('Slug', {exact: true}).fill('browser-uk-news');
+  const locale = page.getByRole('combobox', {name: 'Язык', exact: true});
+  await locale.click();
+  await page.getByRole('option', {name: 'Українська', exact: true}).click();
+  await page.getByLabel('Заголовок', {exact: true}).fill('Новина українською');
+  await page.getByLabel('Текст блока', {exact: true}).fill('Текст опублікованої новини.');
+  await page.getByRole('button', {name: 'Сохранить черновик', exact: true}).click();
+  await expect(page.getByText(/Страница #\d+, версия 1/)).toBeVisible();
+  await page.getByRole('button', {name: 'Опубликовать', exact: true}).click();
+  await expect(page.getByText(/Страница #\d+, версия 2/)).toBeVisible();
+
+  const customer = await context.newPage();
+  await customer.addInitScript(() => localStorage.setItem('rw_lang', 'uk'));
+  await customer.goto('/cabinet/#pages');
+  await expect(customer.getByRole('heading', {name: 'Новини та документи', exact: true})).toBeVisible();
+  await customer.getByRole('link', {name: 'Новина українською', exact: true}).click();
+  await expect(customer.getByRole('heading', {name: 'Новина українською', exact: true})).toBeVisible();
+  await expect(customer.getByText('Текст опублікованої новини.', {exact: true})).toBeVisible();
+  await customer.close();
+});
+
+test('news keeps the selected filter and keyboard focus when an older page arrives', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'en'));
+  const first = (prefix: string) => Array.from({length: 50}, (_, index) => ({
+    slug: `${prefix}-${index}`, title: `${prefix} publication ${index}`, summary: '',
+  }));
+  let releasePage!: () => void;
+  const heldPage = new Promise<void>((resolve) => { releasePage = resolve; });
+  const listApi = (url: URL) => url.pathname === '/api/public/pages';
+  await page.route(listApi, async (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    if (query.get('kind') === 'news') {
+      await route.fulfill({json: query.has('offset')
+        ? [{slug: 'current-extra', title: 'Another news publication', summary: ''}]
+        : first('Current')});
+    } else if (query.has('offset')) {
+      await heldPage;
+      await route.fulfill({json: [{slug: 'obsolete', title: 'Obsolete publication', summary: ''}]});
+    } else {
+      await route.fulfill({json: first('Initial')});
+    }
+  });
+  await page.goto('/cabinet/#pages');
+  const more = page.getByRole('button', {name: 'Load more', exact: true});
+  const filter = page.getByRole('combobox', {name: 'Publication type', exact: true});
+  await more.focus();
+  await Promise.all([
+    page.waitForRequest((request) => new URL(request.url()).searchParams.get('offset') === '50' && listApi(new URL(request.url()))),
+    more.press('Enter'),
+  ]);
+  try {
+    await expect(more).toBeDisabled();
+    await filter.focus();
+    await filter.press('ArrowDown');
+    await expect(filter).toHaveValue('news');
+    await expect(page.getByRole('heading', {name: 'Current publication 49', exact: true})).toBeVisible();
+    await expect(filter).toBeFocused();
+  } finally {
+    const old = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return listApi(url) && url.searchParams.get('offset') === '50' && !url.searchParams.has('kind');
+    });
+    releasePage();
+    await old;
+  }
+  await more.focus();
+  await more.press('Enter');
+  await expect(page.getByRole('heading', {name: 'Another news publication', exact: true})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Obsolete publication', exact: true})).toHaveCount(0);
+  await expect(filter).toHaveValue('news');
+});
