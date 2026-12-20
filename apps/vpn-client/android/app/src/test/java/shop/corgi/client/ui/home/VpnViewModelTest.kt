@@ -101,6 +101,29 @@ class VpnViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
+    @Test fun stoppingClearsTheSessionAndIgnoresTapsUntilOff() = runTest(dispatcher) {
+        val engine = FakeEngine()
+        val model = VpnViewModel(engine, { clock }, dispatcher)
+        var starts = 0
+
+        engine.session = Session(upTotal = 512)
+        engine.set("on")
+        assertEquals(512L, model.state.value.upTotal)
+        engine.set("stopping")
+        assertEquals(VpnStatus.Stopping, model.state.value.status)
+        assertFalse(model.state.value.isConnected)
+        assertEquals(0L, model.state.value.upTotal)
+        assertFalse(buttonEnabled(model.state.value))
+        model.toggleVpn { starts++ }
+        assertEquals(0, engine.disconnects)
+        assertEquals(0, starts)
+
+        engine.set("off")
+        assertTrue(buttonEnabled(model.state.value))
+        model.toggleVpn { starts++ }
+        assertEquals(1, starts)
+    }
+
     /** v1.10.0: connected only after the tunnel answered; a silent server is a warning with the VPN still on. */
     @Test fun connectedOnlyAfterTheTunnelAnswered() = runTest(dispatcher) {
         val engine = FakeEngine()

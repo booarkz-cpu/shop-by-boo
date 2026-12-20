@@ -18,9 +18,10 @@ enum class VpnStatus {
     Connecting,
     Checking,
     Reconnecting,
+    Stopping,
     Connected;
 
-    val inProgress: Boolean get() = this == Connecting || this == Checking || this == Reconnecting
+    val inProgress: Boolean get() = this == Connecting || this == Checking || this == Reconnecting || this == Stopping
 }
 
 /**
@@ -59,7 +60,7 @@ data class VpnUiState(
 
 /** What the view model needs from the tunnel and the settings — the real service in the app, a fake in tests and previews. */
 interface VpnEngine {
-    /** «off», «connecting», «checking», «reconnecting», «no_answer» or «on» (ClientVpnService.STATE_*). */
+    /** «off», «connecting», «checking», «reconnecting», «stopping», «no_answer» or «on» (ClientVpnService.STATE_*). */
     fun state(): String
 
     /** Calls [listener] on the main thread on every change of the state; returns the way to stop listening. */
@@ -137,6 +138,7 @@ class VpnViewModel(
         val latest = read(mutableState.value)
         when (latest.status) {
             VpnStatus.Idle -> if (latest.canConnect) connect()
+            VpnStatus.Stopping -> Unit
             VpnStatus.Connecting, VpnStatus.Checking, VpnStatus.Reconnecting, VpnStatus.Connected -> engine.disconnect()
         }
         refresh()
@@ -166,6 +168,7 @@ class VpnViewModel(
             STATE_CONNECTING -> VpnStatus.Connecting
             STATE_CHECKING -> VpnStatus.Checking
             STATE_RECONNECTING -> VpnStatus.Reconnecting
+            STATE_STOPPING -> VpnStatus.Stopping
             else -> VpnStatus.Idle
         }
         val session = if (status == VpnStatus.Connected) engine.session() else Session()
@@ -195,6 +198,7 @@ class VpnViewModel(
         const val STATE_CONNECTING = "connecting"
         const val STATE_CHECKING = "checking"
         const val STATE_RECONNECTING = "reconnecting"
+        const val STATE_STOPPING = "stopping"
         const val STATE_NO_ANSWER = "no_answer"
     }
 }

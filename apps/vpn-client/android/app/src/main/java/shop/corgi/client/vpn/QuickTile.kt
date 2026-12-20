@@ -32,9 +32,14 @@ class QuickTile : TileService() {
     private fun paint() {
         val tile = qsTile ?: return
         val state = ClientVpnService.current(this)
-        tile.state = if (state == ClientVpnService.STATE_OFF) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
+        tile.state = when (state) {
+            ClientVpnService.STATE_OFF -> Tile.STATE_INACTIVE
+            ClientVpnService.STATE_STOPPING -> Tile.STATE_UNAVAILABLE
+            else -> Tile.STATE_ACTIVE
+        }
         // «Сервер и статус»: the tile says where it connects (Android 10+), else only the app's name.
         if (Build.VERSION.SDK_INT >= 29) tile.subtitle = runCatching {
+            if (state == ClientVpnService.STATE_STOPPING) return@runCatching getString(shop.corgi.client.R.string.vpn_stopping)
             val store = Store(this)
             if (!store.settings.tileDetails) null else {
                 val p = store.active()

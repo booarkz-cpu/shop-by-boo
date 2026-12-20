@@ -6,6 +6,7 @@
     <string name="disconnect">Вимкнути</string>
     <string name="widget_description">Підключення одним дотиком</string>
     <string name="vpn_off">VPN вимкнено</string>
+    <string name="vpn_stopping">Вимкнення VPN…</string>
     <string name="vpn_checking">Перевірка з’єднання…</string>
     <string name="vpn_reconnecting">Перепідключення…</string>
     <string name="vpn_connecting">Підключення…</string>
