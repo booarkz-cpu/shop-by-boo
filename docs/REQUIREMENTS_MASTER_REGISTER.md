@@ -2171,8 +2171,8 @@
 ### REQ-ADMIN-0019 — `PARTIAL`
 
 - Источник: Часть IV → 27. Lucy Admin — расширение требований → 27.4. Операционный центр (строка 2250). Продукт: Админка.
-- Доказательство: `apps/lucy-admin/web/e2e/torrent-ban.spec.ts`; `apps/lucy-admin/web/e2e/protocol-switch.spec.ts`; `apps/lucy-admin/web/e2e/autoselect.spec.ts`; `apps/lucy-admin/web/e2e/rw-drift.spec.ts`.
-- Примечание: В проверенных разделах экран меняется только после ответа сервера. По всем разделам это не проверено.
+- Доказательство: `apps/lucy-admin/web/e2e/torrent-ban.spec.ts`; `apps/lucy-admin/web/e2e/protocol-switch.spec.ts`; `apps/lucy-admin/web/e2e/autoselect.spec.ts`; `apps/lucy-admin/web/e2e/rw-drift.spec.ts`; `apps/lucy-admin/web/e2e/push-style.spec.ts`.
+- Примечание: Проверенные разделы показывают результат после ответа сервера. Для сброса стиля push проверены подтверждение с клавиатуры, сохранение черновика при отказе и повтор на русском и английском. Остальные разделы требуют проверки.
 
 > - UI не должен утверждать, что операция выполнена, пока backend не вернул подтверждённый результат.
 

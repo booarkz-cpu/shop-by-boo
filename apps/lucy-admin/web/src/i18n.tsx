@@ -4,6 +4,16 @@ export type Lang = "ru" | "en";
 
 /** English equivalents of the Russian admin UI. Unknown strings stay unchanged. */
 export const EN: Record<string, string> = {
+  "Приложения: стиль push-уведомлений": "Apps: push notification style",
+  "Название в уведомлениях": "Name shown in notifications",
+  "Сохраняем…": "Saving…",
+  "Стиль push-уведомлений сохранён": "Push notification style saved",
+  "Не удалось сохранить стиль push-уведомлений": "Could not save the push notification style",
+  "Стандартный стиль": "Restore default style",
+  "Восстанавливаем…": "Restoring…",
+  "Вернуть стандартный стиль push-уведомлений?": "Restore the default push notification style?",
+  "Стандартный стиль восстановлен": "Default style restored",
+  "Не удалось восстановить стандартный стиль": "Could not restore the default style",
   "Панель не открылась": "The admin panel could not open",
   "Раздел не удалось открыть": "The page could not open",
   "Попробуйте открыть раздел ещё раз. Если ошибка повторится, перезагрузите панель.": "Try opening the page again. If the error returns, reload the admin panel.",

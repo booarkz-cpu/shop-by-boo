@@ -121,3 +121,9 @@ The **Приложения** tab uploads an APK or IPA, edits the card texts and
 Раздел **Маркетинг** ставит HTML-рассылку в очередь бота. Аудитория: все с Telegram, активная подписка или без активной подписки. Кнопка и картинка — HTTPS. Повтор продолжает счётчик. Подробности — `INSTRUCTION.md`, раздел 9.10.
 
 The **Marketing** section queues an HTML broadcast for the bot. The audience is everyone with Telegram, an active subscription, or no active subscription. A button and an image use HTTPS. Retry continues the counter. Details are in `INSTRUCTION.md`, section 9.10.
+
+## Стиль push-уведомлений / Push notification style
+
+В группе **Бот и кабинет** откройте **Приложения: стиль push-уведомлений**, нажмите **Стандартный стиль** и подтвердите сброс. Панель показывает результат после ответа сервера. При отказе кнопки снова доступны, а черновик остаётся в форме.
+
+In **Bot and cabinet**, open **Apps: push notification style**, choose **Restore default style**, and confirm. The panel reports the result when the server responds. If the request fails, the controls are available again and your draft stays in the form.
