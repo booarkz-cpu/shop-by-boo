@@ -163,8 +163,9 @@ private fun VpnScreen(layout: AppLayout, section: LayoutSection, base: String, d
         }
         if (layout.feature("vpn_status")) StatusPill(status, color, theme)
         if (connect != null) {
-            PowerButton(ui.vpn, theme, connect.label) { actions.run(connect) }
-            Text(connect.label, color = theme.text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            val label = ui.vpnPowerLabel ?: connect.label
+            PowerButton(ui.vpn, theme, label) { actions.run(connect) }
+            Text(label, color = theme.text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         }
     }
     if (layout.feature("vpn_plan_card")) PlanSummary(layout, data, actions)

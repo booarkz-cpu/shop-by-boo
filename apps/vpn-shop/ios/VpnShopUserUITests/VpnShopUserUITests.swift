@@ -30,8 +30,15 @@ final class VpnShopUserUITests: XCTestCase {
             XCTFail("VPN power button did not become hittable")
             return
         }
+        XCTAssertEqual(power.label, "Подключить")
         power.tap()
         XCTAssertTrue(app.staticTexts["VPN подключён"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Отключить"].waitForExistence(timeout: 5))
+        XCTAssertEqual(power.label, "Отключить")
+        power.tap()
+        XCTAssertTrue(app.staticTexts["VPN отключён"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Подключить"].waitForExistence(timeout: 5))
+        XCTAssertEqual(power.label, "Подключить")
     }
 
     @MainActor

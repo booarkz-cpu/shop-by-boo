@@ -306,6 +306,18 @@ struct UserRootView: View {
         }
     }
 
+    private func vpnPowerLabel(_ connect: LayoutButton) -> String {
+        #if DEBUG
+        if DemoMode.enabled { return vpn == .on ? t("vpn_disconnect") : connect.label }
+        #endif
+        guard CorgiTunnelManager.available else { return connect.label }
+        switch vpn {
+        case .off: return connect.label
+        case .connecting: return t("cancel")
+        case .on: return t("vpn_disconnect")
+        }
+    }
+
     @ViewBuilder private func vpnSection(_ section: LayoutSection) -> some View {
         let buttons = visible(section)
         let connect = buttons.first { $0.action == "connect" }
@@ -332,8 +344,9 @@ struct UserRootView: View {
             }
             }
             if let connect {
-                PowerButton(state: vpn, theme: theme, label: connect.label) { run(connect) }
-                Text(connect.label).font(.system(size: 18, weight: .bold)).foregroundStyle(theme.text)
+                let label = vpnPowerLabel(connect)
+                PowerButton(state: vpn, theme: theme, label: label) { run(connect) }
+                Text(label).font(.system(size: 18, weight: .bold)).foregroundStyle(theme.text)
             }
         }
         if layout.feature("vpn_plan_card") { planSummary }

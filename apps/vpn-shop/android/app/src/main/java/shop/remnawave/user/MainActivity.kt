@@ -566,14 +566,17 @@ private fun UserApp(initialTab: String = "overview", demo: Boolean = false, demo
             ui = ui.copy(vpn = VpnState.CONNECTING); CorgiVpnService.start(context, data.subscriptionUrl)
         } else notice(t("vpn_permission_denied"))
     }
+    // The device-wide network observer can report a VPN started by another app.
+    fun engineActive() = CorgiVpnService.current(context) != CorgiVpnService.STATE_OFF
+
     fun engineConnect() {
+        if (engineActive()) {
+            CorgiVpnService.stop(context); ui = ui.copy(vpn = VpnState.OFF); return
+        }
         if (data.subscriptionUrl.isBlank()) {
             notice(t("need_subscription"))
             layout.sections.firstOrNull { it.kind == "premium" }?.let { tab = it.id }
             return
-        }
-        if (CorgiVpnService.current(context) != CorgiVpnService.STATE_OFF || ui.vpn == VpnState.ON) {
-            CorgiVpnService.stop(context); ui = ui.copy(vpn = VpnState.OFF); return
         }
         val ask = android.net.VpnService.prepare(context)
         if (ask != null) vpnPermission.launch(ask)
@@ -1072,7 +1075,11 @@ private fun UserApp(initialTab: String = "overview", demo: Boolean = false, demo
                     Box(Modifier.weight(1f)) {
                         val doc = openDoc
                         if (doc != null) { DocumentScreen(layout, base, doc, onBack = { openDoc = null }, onLink = { openExternal(it) }); return@Box }
-                        SectionScreen(layout, section, base, data, ui.copy(languageLabel = currentLanguageLabel(lang)), actions)
+                        val canDisconnect = ui.vpn == VpnState.ON && (demo || (ui.engine && engineActive()))
+                        SectionScreen(layout, section, base, data, ui.copy(
+                            languageLabel = currentLanguageLabel(lang),
+                            vpnPowerLabel = if (canDisconnect) t("vpn_disconnect") else null,
+                        ), actions)
                         if (!section.tab) TextButton(onClick = { tab = layout.tabs.firstOrNull { layout.section(it)?.kind == "vpn" } ?: layout.tabs.first() },
                             modifier = Modifier.statusBarsPadding().padding(4.dp)) { Text("←", color = theme.text, fontSize = 22.sp) }
                     }
