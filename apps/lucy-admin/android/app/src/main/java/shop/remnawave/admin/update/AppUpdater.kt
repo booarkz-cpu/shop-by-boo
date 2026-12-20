@@ -11,11 +11,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import shop.corgi.update.ApkCache
 import shop.remnawave.admin.BuildConfig
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
@@ -32,16 +32,11 @@ object AppUpdater {
     const val STEM = "corgi-lusi-android-admin"
     private const val EXTRA_BACKGROUND = "background"
 
-    fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
+    private val cache = ApkCache(STEM)
 
-    fun matches(file: File, expected: String): Boolean = file.isFile && file.length() > 0 && sha256(file) == expected.lowercase()
+    fun sha256(file: File): String = ApkCache.sha256(file)
+
+    fun matches(file: File, expected: String): Boolean = ApkCache.matches(file, expected)
 
     /**
      * Whether the background job installs by itself: wherever the system can do it silently (Android 12+). v28.137.0: a
@@ -58,23 +53,19 @@ object AppUpdater {
     /** The APK of [update] in the app's cache, checked by its SHA-256 (call off the main thread). */
     fun download(context: Context, update: AppUpdate): File {
         require(update.apk.startsWith(AppUpdate.RELEASES) && update.apk.endsWith("/$STEM.apk")) { "apk url" }
-        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-        val apk = File(dir, "$STEM-${update.versionCode}.apk")
-        if (matches(apk, update.sha256)) return apk
-        dir.listFiles()?.forEach { it.delete() }
-        val tmp = File(dir, "download.part")
-        val connection = (URL(update.apk).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15000; readTimeout = 30000; instanceFollowRedirects = true
+        return cache.store(File(context.cacheDir, "updates"), update.versionCode, BuildConfig.VERSION_CODE, update.sha256, "checksum") { target ->
+            val connection = (URL(update.apk).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15000
+                readTimeout = 30000
+                instanceFollowRedirects = true
+            }
+            try {
+                require(connection.responseCode == 200) { "http" }
+                connection.inputStream.use { input -> target.outputStream().use { input.copyTo(it) } }
+            } finally {
+                connection.disconnect()
+            }
         }
-        try {
-            require(connection.responseCode == 200) { "http" }
-            connection.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-        } finally {
-            connection.disconnect()
-        }
-        if (!matches(tmp, update.sha256)) { tmp.delete(); error("checksum") }
-        require(tmp.renameTo(apk)) { "rename" }
-        return apk
     }
 
     /** Hands the checked APK to the system installer; Android checks that it is signed with the same key. */

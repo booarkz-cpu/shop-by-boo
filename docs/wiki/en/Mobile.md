@@ -16,6 +16,8 @@ Shop and Lucy Admin 3.9.5 (3950), standalone VPN client 1.10.6 (1106). Each file
 
 Save the APK and its SHA-256 file in the same directory. On Linux, verify the download before installing. For the standalone client, run `sha256sum -c corgi-lusi-client.apk.sha256`.
 
+If an update download stops, retry it from the app once the connection is back. To install manually, choose the APK for your app and verify its checksum.
+
 ## iOS
 
 [Shop and Lucy Admin for iOS](../../../README.en.md#ios). The iPhone and iPad IPA files in this release are **unsigned**. Installation requires Apple signing and a provisioning profile. Use the ZIP with the Xcode simulator on a Mac. The standalone VPN client is available only on Android.

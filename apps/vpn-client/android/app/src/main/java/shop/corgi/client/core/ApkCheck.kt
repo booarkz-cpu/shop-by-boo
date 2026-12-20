@@ -1,52 +1,18 @@
 package shop.corgi.client.core
 
 import java.io.File
-import java.security.MessageDigest
+import shop.corgi.update.ApkCache
 
 /** v1.6.1 (N11): the downloaded APK is installed only when its SHA-256 is the one of the release manifest. */
 object ApkCheck {
-    fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val n = input.read(buffer)
-                if (n < 0) break
-                digest.update(buffer, 0, n)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
+    private val cache = ApkCache("corgi-lusi-client")
 
-    fun matches(file: File, expected: String): Boolean = file.isFile && file.length() > 0 && sha256(file) == expected.lowercase()
+    fun sha256(file: File): String = ApkCache.sha256(file)
 
-    /**
-     * The settings screen, activity and background job can request the same APK together.
-     * Keep staging private until verification and retain cached packages that can still be installed.
-     */
-    @Synchronized
-    fun cacheUpdate(directory: File, update: Update, installedVersion: Int, checksumError: String, download: (File) -> Unit): File {
-        val apk = File(directory, "corgi-lusi-client-${update.versionCode}.apk")
-        if (!matches(apk, update.sha256)) {
-            check(directory.isDirectory || directory.mkdirs()) { "Update cache is unavailable" }
-            val partial = File(directory, "download.part")
-            try {
-                download(partial)
-                require(matches(partial, update.sha256)) { checksumError }
-                check(partial.renameTo(apk)) { "Could not move the verified APK into the cache" }
-            } finally {
-                partial.delete()
-            }
-        }
+    fun matches(file: File, expected: String): Boolean = ApkCache.matches(file, expected)
 
-        directory.listFiles()?.forEach { candidate ->
-            val version = cachedApkName.matchEntire(candidate.name)?.groupValues?.get(1)?.toIntOrNull()
-            if (candidate != apk && version != null && version <= installedVersion) candidate.delete()
-        }
-        return apk
-    }
-
-    private val cachedApkName = Regex("corgi-lusi-client-([1-9][0-9]*)\\.apk")
+    fun cacheUpdate(directory: File, update: Update, installedVersion: Int, checksumError: String, download: (File) -> Unit): File =
+        cache.store(directory, update.versionCode, installedVersion, update.sha256, checksumError, download)
 
     /**
      * v1.9.2: whether the background job installs the downloaded update itself: from Android 12 the system can do it

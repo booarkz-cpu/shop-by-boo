@@ -31,6 +31,9 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 
 android {
     namespace = "shop.corgi.client"
+    sourceSets.named("main") {
+        kotlin.directories.add(rootProject.file("../../../packages/android-update/src/main/java").path)
+    }
     // Compile against API 37.1 without changing runtime targetSdk.
     compileSdk {
         version = release(37) {

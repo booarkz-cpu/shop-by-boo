@@ -5,6 +5,12 @@ plugins {
 
 android {
     namespace = "shop.remnawave.admin"
+    sourceSets.named("main") {
+        kotlin.directories.add(rootProject.file("../../../packages/android-update/src/main/java").path)
+    }
+    sourceSets.named("test") {
+        kotlin.directories.add(rootProject.file("../../../packages/android-update/src/test/java").path)
+    }
     // Compile against API 37.1 without changing runtime targetSdk.
     compileSdk {
         version = release(37) {
@@ -55,6 +61,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.activity:activity-compose:1.13.0")

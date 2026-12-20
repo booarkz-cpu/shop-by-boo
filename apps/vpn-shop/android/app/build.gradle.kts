@@ -5,6 +5,12 @@ plugins {
 
 android {
     namespace = "shop.remnawave.user"
+    sourceSets.named("main") {
+        kotlin.directories.add(rootProject.file("../../../packages/android-update/src/main/java").path)
+    }
+    sourceSets.named("test") {
+        kotlin.directories.add(rootProject.file("../../../packages/android-update/src/test/java").path)
+    }
     // Compile against API 37.1 without changing runtime targetSdk.
     compileSdk {
         version = release(37) {
