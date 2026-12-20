@@ -139,6 +139,13 @@ class AppScreensTest {
         scenario?.close()
         launch(vpnOn = true)
         compose.onNodeWithText("VPN подключён").assertExists()
+        compose.onNodeWithText("Отключить").assertExists()
+        compose.onNodeWithContentDescription("Отключить").performClick()
+        compose.onNodeWithText("VPN отключён").assertExists()
+        compose.onNodeWithText("Подключить").assertExists()
+        compose.onNodeWithContentDescription("Подключить").performClick()
+        compose.onNodeWithText("VPN подключён").assertExists()
+        compose.onNodeWithContentDescription("Отключить").assertExists()
     }
 
     @Test fun tabBarOpensPremiumWithPlans() {

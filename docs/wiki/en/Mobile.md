@@ -8,6 +8,8 @@ Choose the app that matches your task. If you already have a subscription link, 
 
 Shop and Lucy Admin 3.9.5 (3950), standalone VPN client 1.10.6 (1106). Each file has a SHA-256 checksum.
 
+In VPN Shop source code after 3.9.5, the built-in VPN button reads “Disconnect” while connected. If you use an external VPN client, disconnect in that app.
+
 ## Android
 
 | What you want to do | Download |

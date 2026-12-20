@@ -109,6 +109,8 @@ data class UiFlags(
     val topupAmount: String = "300",
     /** The embedded VPN engine is in use (Settings → «Режим VPN»). */
     val engine: Boolean = false,
+    /** Only the app's own tunnel can be stopped here. Otherwise use the configured connect label. */
+    val vpnPowerLabel: String? = null,
 )
 
 /** What the screens can ask the activity to do. */

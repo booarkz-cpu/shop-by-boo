@@ -34,6 +34,14 @@ def test_mobile_catalogs_are_complete_and_copied():
     assert (ROOT / "apps/lucy-admin/ios/VpnShopAdmin/l10n.json").read_text() == (ROOT / "packages/localization/admin.json").read_text()
 
 
+def test_vpn_power_actions_have_distinct_localized_labels():
+    catalog = json.loads((ROOT / "packages/localization/user.json").read_text())
+    assert {lang: texts["vpn_disconnect"] for lang, texts in catalog.items()} == {
+        "ru": "Отключить", "en": "Disconnect", "uk": "Відключити",
+    }
+    assert catalog == json.loads((ROOT / "services/backend/app/assets/mobile_strings.json").read_text())
+
+
 def test_native_clients_keep_session_bounds():
     user_android = (ROOT / "apps/vpn-shop/android/app/src/main/java/shop/remnawave/user/MainActivity.kt").read_text()
     admin_android = (ROOT / "apps/lucy-admin/android/app/src/main/java/shop/remnawave/admin/MainActivity.kt").read_text()
