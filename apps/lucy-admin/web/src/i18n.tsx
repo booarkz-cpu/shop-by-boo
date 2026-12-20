@@ -1186,6 +1186,17 @@ Object.assign(EN, {
   "Не назначен": "Unassigned"
 });
 
+// This form stores the original API response so a visible alert follows a language switch.
+const ADMIN_LOGIN_ERRORS = new Map([
+  ["Invalid credentials", "Неверная почта или пароль."],
+  ["MFA code required or invalid", "Введите действительный код двухфакторной аутентификации."],
+  ["Too many login attempts. Try again later.", "Слишком много попыток входа. Повторите позже."],
+]);
+
+export function adminLoginMessage(lang: Lang, message: string): string {
+  return lang === "ru" ? ADMIN_LOGIN_ERRORS.get(message) ?? message : translate(lang, message);
+}
+
 export function translate(lang: Lang, value: string): string {
   if (!value || lang !== "en") return value;
   if (EN[value]) return EN[value];

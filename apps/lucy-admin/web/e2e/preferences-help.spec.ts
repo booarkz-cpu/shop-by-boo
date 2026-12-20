@@ -130,6 +130,70 @@ test("field help opens with focus and touch, stays in viewport and follows langu
   ).toBeVisible();
 });
 
+test("login validation and a rejected sign-in follow the selected language", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("rw_lang", "ru"));
+
+  let attempts = 0;
+  let detail = "Invalid credentials";
+  await page.route("**/api/admin/auth/login", async (route) => {
+    attempts += 1;
+    await route.fulfill({ status: detail === "Too many login attempts. Try again later." ? 429 : 401, json: { detail } });
+  });
+  await page.goto("/");
+  const email = page.getByLabel("Email", { exact: true });
+  const password = page.locator('input[autocomplete="current-password"]');
+  await email.fill("not-an-email");
+  await password.fill("browser-only-password");
+  await password.press("Enter");
+  await expect(email).toBeFocused();
+  expect(await email.evaluate((input: HTMLInputElement) => input.validity.typeMismatch)).toBe(true);
+  expect(attempts).toBe(0);
+
+  await email.fill("browser@example.test");
+  await password.press("Enter");
+  const alert = page.locator(".auth-card").getByRole("alert");
+  await expect(alert).toHaveText("Неверная почта или пароль.");
+  await page.locator(".auth-card h2").click();
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await captureDocumentation(page, "admin/login-rejected-ru.png", page.locator(".auth-card"));
+  await page.getByRole("button", { name: "Выбрать язык", exact: true }).click();
+  await page.getByRole("menuitemradio", { name: "English", exact: true }).press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(alert).toHaveText("Invalid credentials");
+  await page.locator(".auth-card h2").click();
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await captureDocumentation(page, "admin/login-rejected-en.png", page.locator(".auth-card"));
+  await expect(email).toHaveValue("browser@example.test");
+  await expect(password).toHaveValue("browser-only-password");
+  expect(attempts).toBe(1);
+  await email.fill("not-an-email");
+  await password.press("Enter");
+  await expect(email).toBeFocused();
+  expect(await email.evaluate((input: HTMLInputElement) => input.validity.typeMismatch)).toBe(true);
+  expect(attempts).toBe(1);
+  await email.fill("browser@example.test");
+
+  detail = "MFA code required or invalid";
+  await password.press("Enter");
+  await expect(alert).toHaveText(detail);
+  await page.getByRole("button", { name: "Choose language", exact: true }).click();
+  await page.getByRole("menuitemradio", { name: "Русский", exact: true }).press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await expect(alert).toHaveText("Введите действительный код двухфакторной аутентификации.");
+
+  detail = "Too many login attempts. Try again later.";
+  await password.press("Enter");
+  await expect(alert).toHaveText("Слишком много попыток входа. Повторите позже.");
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await alert.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(
+      await alert.evaluate((element) => element.clientWidth),
+    );
+  }
+  expect(attempts).toBe(3);
+});
+
 test("select supports keyboard choices, icons and disabled persisted identity", async ({
   page,
 }) => {
