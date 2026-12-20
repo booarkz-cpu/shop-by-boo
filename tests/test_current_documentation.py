@@ -31,6 +31,61 @@ def test_readme_has_operator_guides_for_its_language(page, locale):
     assert expected <= links, (page, sorted(expected - links))
 
 
+@pytest.mark.parametrize(("page", "preflight"), [
+    ("docs/INSTALLATION.md", "POSTGRES19_MIGRATION_PREFLIGHT.md"),
+    ("docs/modules/zero_downtime.md", "../POSTGRES19_MIGRATION_PREFLIGHT.md"),
+    ("docs/wiki/ru/Updates.md", "../../POSTGRES19_MIGRATION_PREFLIGHT.md"),
+    ("docs/wiki/en/Updates.md", "../../POSTGRES19_MIGRATION_PREFLIGHT.md"),
+    ("docs/wiki/uk/Updates.md", "../../POSTGRES19_MIGRATION_PREFLIGHT.md"),
+])
+def test_upgrade_guides_bound_standby_to_the_backend_switch(page, preflight):
+    introduction = (ROOT / page).read_text().split("backend_standby", 1)
+    assert len(introduction) == 2, page
+    switch = introduction[1].split("\n\n", 1)[0]
+    assert "/health/ready" in switch, page
+    assert "PostgreSQL 19" in switch and f"]({preflight})" in switch, page
+    upgrade = (ROOT / "scripts/upgrade-postgres19.sh").read_text()
+    assert "docker compose down --remove-orphans" in upgrade
+    rollout = (ROOT / "infrastructure/deployment/build-production.sh").read_text()
+    assert rollout.index("scripts/zero-downtime-backend.sh; fi") < rollout.index("docker compose up -d --remove-orphans")
+
+
+@pytest.mark.parametrize(("page", "mobile"), [
+    ("docs/INSTALLATION.md", "MOBILE.md"),
+    ("docs/ru/modules/16-mobile-apps.md", "../../MOBILE.md"),
+])
+def test_installation_guides_describe_the_published_mobile_packages(page, mobile):
+    content = (ROOT / page).read_text()
+    assert "подписанные APK" in content and "IPA без подписи" in content, page
+    assert f"]({mobile})" in content, page
+
+
+@pytest.mark.parametrize(("backup_status", "attempts"), [(7, ["backup"]), (0, ["backup", "update"])])
+def test_installation_manual_update_requires_a_successful_backup(tmp_path, backup_status, attempts):
+    import os
+    from shlex import quote
+    import subprocess
+
+    content = (ROOT / "docs/INSTALLATION.md").read_text()
+    commands = next(block for block in re.findall(r"```bash\n([\s\S]*?)```", content)
+                    if "scripts/backup.sh" in block and "scripts/update-from-github.sh" in block)
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    log = tmp_path / "commands"
+    (scripts / "backup.sh").write_text(f'echo backup >> "$ATTEMPTS"\nexit {backup_status}\n')
+    (scripts / "update-from-github.sh").write_text('echo update >> "$ATTEMPTS"\n')
+    sudo = tmp_path / "sudo"
+    sudo.write_text('#!/bin/sh\nexec "$@"\n')
+    sudo.chmod(0o755)
+    result = subprocess.run(
+        ["bash", "-c", commands.replace("/opt/vpn-shop", quote(str(tmp_path)))],
+        env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "ATTEMPTS": str(log)},
+        check=False,
+    )
+    assert log.read_text().splitlines() == attempts
+    assert result.returncode == backup_status
+
+
 def test_readme_main_version_column_matches_apps_and_compose():
     gradle = "android/app/build.gradle.kts"
 
