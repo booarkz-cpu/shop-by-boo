@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T12:28:53.305Z",
-  "active": null,
+  "updatedAt": "2026-12-21T12:29:51.789Z",
+  "active": {
+    "number": 753,
+    "ref": "dependabot/gradle/apps/vpn-shop/android/org.json-json-20261213",
+    "sha": "e402ab986adffadcdb01242bfc19bae0c60ae9ba",
+    "title": "Bump org.json:json from 20260814 to 20261213 in /apps/vpn-shop/android",
+    "ecosystem": "gradle",
+    "security": false,
+    "createdAt": "2026-12-21T03:26:59Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 749,
@@ -224,19 +236,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 753,
-      "ref": "dependabot/gradle/apps/vpn-shop/android/org.json-json-20261213",
-      "sha": "e402ab986adffadcdb01242bfc19bae0c60ae9ba",
-      "title": "Bump org.json:json from 20260814 to 20261213 in /apps/vpn-shop/android",
-      "ecosystem": "gradle",
-      "security": false,
-      "createdAt": "2026-12-21T03:26:59Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 750,
@@ -1500,6 +1499,12 @@
       "number": 750,
       "sha": "ca114e86ee4f1c4e146b01dc335adde4e329dad7",
       "status": "manual-transfer"
+    },
+    {
+      "at": "2026-12-21T12:29:51.789Z",
+      "action": "reopen-requested",
+      "number": 753,
+      "reason": "promoted"
     }
   ]
 }
