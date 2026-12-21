@@ -96,9 +96,9 @@ def stack(tmp_path_factory):
                 "docker-compose.yml": rw_plan.caddy_compose(),
             }
             with panel_stub() as panel_port:
-                with running_proxy(directory, files, panel_port) as https_port:
-                    wait_ready(https_port, f"https://{PANEL}/api/sub/x")
-                    yield partial(curl, https_port), shop_port
+                with running_proxy(directory, files, panel_port) as (https_port, root_ca):
+                    wait_ready(https_port, root_ca, f"https://{PANEL}/api/sub/x")
+                    yield partial(curl, https_port, root_ca), shop_port
         finally:
             server.should_exit = True
             thread.join(timeout=10)

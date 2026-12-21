@@ -16,6 +16,7 @@ from app.rw_plan import TINYAUTH_PORT
 
 
 BROWSER = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"
+CADDY_ROOT_CERT = "/data/caddy/pki/authorities/local/root.crt"
 
 
 @contextmanager
@@ -70,10 +71,10 @@ def fixture_files(files, *, http_port, https_port, panel_port, tinyauth_port=Non
 def running_proxy(directory, files, panel_port, *, tinyauth=False):
     project = f"panel-live-{uuid.uuid4().hex[:12]}"
 
-    def compose(*args):
+    def compose(*args, timeout=120):
         return subprocess.run(
             ["docker", "compose", "--project-name", project, *args],
-            cwd=directory, capture_output=True, text=True, timeout=120,
+            cwd=directory, capture_output=True, text=True, timeout=timeout,
         )
 
     with ExitStack() as reservations:
@@ -93,7 +94,17 @@ def running_proxy(directory, files, panel_port, *, tinyauth=False):
     try:
         up = compose("up", "-d", "--quiet-pull")
         assert up.returncode == 0, up.stderr[-2000:]
-        yield https_port
+        deadline = time.monotonic() + 30
+        while True:
+            certificate = compose("exec", "-T", "caddy", "cat", CADDY_ROOT_CERT, timeout=5)
+            if certificate.returncode == 0 and certificate.stdout.startswith("-----BEGIN CERTIFICATE-----"):
+                break
+            if time.monotonic() >= deadline:
+                raise AssertionError(f"Caddy test root certificate not available: {certificate.stderr[-1000:]}")
+            time.sleep(0.5)
+        root_ca = directory / "caddy-root.crt"
+        root_ca.write_text(certificate.stdout)
+        yield https_port, root_ca
     finally:
         try:
             logs = compose("logs", "--no-color", "--tail", "60")
@@ -103,12 +114,12 @@ def running_proxy(directory, files, panel_port, *, tinyauth=False):
             assert down.returncode == 0, down.stderr[-2000:]
 
 
-def curl(https_port, url, *extra):
+def curl(https_port, root_ca, url, *extra):
     host = urlsplit(url).hostname
     assert host
     # Change only the TCP destination. Host, TLS name, cookies and redirect URLs stay realistic.
     response = subprocess.run(
-        ["curl", "-sk", "--max-time", "15", "--noproxy", "*", "-A", BROWSER,
+        ["curl", "--silent", "--show-error", "--cacert", str(root_ca), "--max-time", "15", "--noproxy", "*", "-A", BROWSER,
          "--connect-to", f"{host}:443:127.0.0.1:{https_port}",
          "-w", "\n%{http_code} %{redirect_url}", *extra, url],
         capture_output=True, text=True, timeout=16,
@@ -118,10 +129,10 @@ def curl(https_port, url, *extra):
     return code, location.strip(), body
 
 
-def wait_ready(https_port, url):
+def wait_ready(https_port, root_ca, url):
     deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
-        if curl(https_port, url)[0] == "200":
+        if curl(https_port, root_ca, url)[0] == "200":
             return
         time.sleep(1)
     raise AssertionError(f"Panel proxy did not answer at {url} on loopback TCP {https_port}")
