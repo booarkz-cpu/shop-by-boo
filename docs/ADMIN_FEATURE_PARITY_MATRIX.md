@@ -358,7 +358,7 @@
 | Upsert Price Experiment | `PUT /api/admin/payments/pricing/experiments/{key}` | — | — | — | 0/3 | [Тест](../tests/test_admin_coverage_payments.py) | право `payments.reconcile` |
 | Production Payment Gate | `POST /api/admin/payments/production-gate` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `security.manage` |
 | Providers Report | `GET /api/admin/payments/providers-report` | [Вызов](../apps/lucy-admin/web/src/paymentQueue.tsx) | — | — | 1/3 | — | право `payments.read` |
-| Reconcile Payments | `POST /api/admin/payments/reconcile` | [Вызов](../apps/lucy-admin/web/src/dashboard.tsx) | — | — | 1/3 | — | право `payments.reconcile` |
+| Reconcile Payments | `POST /api/admin/payments/reconcile` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `payments.reconcile` |
 | Admin Payment Detail | `GET /api/admin/payments/{payment_id}` | — | [Вызов](../apps/lucy-admin/android/app/src/main/java/shop/remnawave/admin/MainActivity.kt) | [Вызов](../apps/lucy-admin/ios/VpnShopAdmin/ContentView.swift) | 2/3 | — | право `read` |
 | Request Refund | `POST /api/admin/payments/{payment_id}/refund-request` | — | — | — | 0/3 | — | право `payments.reconcile` |
 | Retry Payment | `POST /api/admin/payments/{payment_id}/retry` | [Вызов](../apps/lucy-admin/web/src/main.tsx) | — | — | 1/3 | — | право `payments.retry` |

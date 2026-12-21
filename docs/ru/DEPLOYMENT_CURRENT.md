@@ -1,5 +1,7 @@
 # Установка v29.7.0 на VDS через SSH и Termius
 
+Исходный код [v29.8.0](RELEASE_V29_8_0.md) сохраняет runtime/API `21.5.1`, ревизии магазина `0097_feedback_callback_receipts` и Support Pro `0009`. Отдельная миграция с v29.7.0 не требуется.
+
 **[Промежуточный выпуск v29.7.0](RELEASE_V29_7_0.md)** добавляет таблицу подтверждений для кнопок Telegram. Перед обновлением с v29.6.0 сохраните копии обеих баз. [Файлы выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.7.0)
 
 Для v29.7.0 проверьте ревизию магазина `0097_feedback_callback_receipts`, Support Pro `0009` и runtime/API `21.5.1`. Условия отката приведены в [заметках v29.7.0](RELEASE_V29_7_0.md#откат).
