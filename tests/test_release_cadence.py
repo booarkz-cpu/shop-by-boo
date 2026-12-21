@@ -49,11 +49,12 @@ def test_counts_gains_and_losses_separately_and_resets_after_the_next_tag(histor
     repo, baseline = history
     head = snapshot(repo, [2, 3, 4, 5, 6, 7])
     result = audit(repo, "--published-tag", "v1.0.0", "--require-five")
-    assert result.returncode == 0, result.stderr
+    assert result.returncode == 1
+    assert "REQ-QA-0001" in result.stderr
     assert json.loads(result.stdout) == {
         "published_tag": "v1.0.0", "published_commit": baseline, "candidate_commit": head,
         "baseline_pass": 2, "candidate_pass": 6, "added": [f"REQ-QA-{i:04}" for i in range(3, 8)],
-        "lost": ["REQ-QA-0001"], "threshold": 5, "threshold_reached": True,
+        "lost": ["REQ-QA-0001"], "threshold": 5, "threshold_reached": False,
     }
     git(repo, "tag", "v1.1.0")
     snapshot(repo, [2, 3, 4, 5, 6, 7, 8])
@@ -101,17 +102,18 @@ def test_publisher_checks_cadence_before_packaging_and_keeps_full_readiness():
     assert '--published-tag "$published" --candidate HEAD --require-five' in workflow
 
 
-@pytest.mark.parametrize(("published", "target", "gains", "expected", "shallow"), [
-    ("v1.0.0", "v1.1.0", 4, 1, "false"),
-    ("v1.0.0", "v1.1.0", 5, 0, "false"),
-    ("v1.0.0", "v1.0.0", 0, 0, "true"),
-    ("client-v1.10.3", "v1.1.0", 5, 1, "true"),
+@pytest.mark.parametrize(("published", "target", "gains", "lost", "expected", "shallow"), [
+    ("v1.0.0", "v1.1.0", 4, False, 1, "false"),
+    ("v1.0.0", "v1.1.0", 5, False, 0, "false"),
+    ("v1.0.0", "v1.1.0", 5, True, 1, "false"),
+    ("v1.0.0", "v1.0.0", 0, False, 0, "true"),
+    ("client-v1.10.3", "v1.1.0", 5, False, 1, "true"),
 ])
-def test_publication_step_in_a_shallow_checkout(history, published, target, gains, expected, shallow):
+def test_publication_step_in_a_shallow_checkout(history, published, target, gains, lost, expected, shallow):
     repo, _ = history
     git(repo, "branch", "-M", "main")
     if gains:
-        snapshot(repo, range(1, 3 + gains))
+        snapshot(repo, range(2 if lost else 1, 3 + gains))
     scripts = repo / "scripts/audit"
     scripts.mkdir(parents=True)
     for path in (SCRIPT, SCRIPT.with_name("requirements_register.py")):
@@ -140,7 +142,9 @@ def test_publication_step_in_a_shallow_checkout(history, published, target, gain
         assert outputs.read_text().splitlines() == [f"published_tag={published}"]
     assert git(checkout, "rev-parse", "--is-shallow-repository") == shallow
     if shallow == "false":
-        assert len(json.loads(result.stdout)["added"]) == gains
+        report = json.loads(result.stdout)
+        assert len(report["added"]) == gains
+        assert report["lost"] == (["REQ-QA-0001"] if lost else [])
 
 
 def test_inventory_uses_selected_commit_and_includes_retained_ids(history):
@@ -181,6 +185,9 @@ def test_release_version_required_at_five_gains(history):
         return audit(repo, "--published-tag", "v1.0.0", "--check-version").returncode
 
     snapshot(repo, [1, 2, 3, 4, 5, 6])
+    assert check("v1.0.0") == 0
+    assert check("v1.1.0") == 1
+    snapshot(repo, [2, 3, 4, 5, 6, 7])
     assert check("v1.0.0") == 0
     assert check("v1.1.0") == 1
     snapshot(repo, [1, 2, 3, 4, 5, 6, 7])
