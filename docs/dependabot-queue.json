@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T11:03:52.839Z",
+  "updatedAt": "2026-12-21T11:05:11.366Z",
   "active": {
     "number": 750,
     "ref": "dependabot/gradle/apps/vpn-client/android/org.json-json-20261213",
