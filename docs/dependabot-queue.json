@@ -1,18 +1,18 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T06:34:20.125Z",
+  "updatedAt": "2026-12-21T07:32:45.508Z",
   "active": {
-    "number": 752,
-    "ref": "dependabot/pip/services/backend/backend-minor-cf7d7e500d",
-    "sha": "1a1fc347fa0850c26d1277e78ed646f5fe133531",
-    "title": "Bump the backend-minor group in /services/backend with 8 updates",
+    "number": 754,
+    "ref": "dependabot/pip/services/support-pro/support-minor-49f466192f",
+    "sha": "ebea9b8eabd633570a3741311b8d6534f8c3bcb1",
+    "title": "Bump the support-minor group in /services/support-pro with 8 updates",
     "ecosystem": "pip",
     "security": true,
-    "createdAt": "2026-12-21T03:26:55Z",
+    "createdAt": "2026-12-21T03:27:31Z",
     "status": "active",
     "attempts": 0,
     "conflicts": 0,
-    "note": ""
+    "note": "deferred while another pull request is open"
   },
   "deferred": [
     {
@@ -27,19 +27,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 754,
-      "ref": "dependabot/pip/services/support-pro/support-minor-49f466192f",
-      "sha": "ebea9b8eabd633570a3741311b8d6534f8c3bcb1",
-      "title": "Bump the support-minor group in /services/support-pro with 8 updates",
-      "ecosystem": "pip",
-      "security": true,
-      "createdAt": "2026-12-21T03:27:31Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 564,
@@ -1422,6 +1409,12 @@
       "at": "2026-12-21T06:30:36.304Z",
       "action": "reopen-requested",
       "number": 752,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-12-21T07:32:45.508Z",
+      "action": "reopen-requested",
+      "number": 754,
       "reason": "promoted"
     }
   ]
