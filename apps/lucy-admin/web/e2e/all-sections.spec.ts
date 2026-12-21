@@ -315,12 +315,50 @@ test('payment reconciliation cancelled at additional confirmation never replays 
   const dash = await openSummary(page, zeroAnalytics, {nodes: []});
   await dash.getByRole('button', {name: 'Действия', exact: true}).click();
   await page.getByRole('menuitem', {name: 'Сверить платежи'}).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog', {name: 'Подтвердите действие'}).getByLabel('Код', {exact: true})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('alert').filter({hasText: 'Действие не подтверждено'})).toBeVisible();
   await expect(page.locator('[data-reconciliation-result]')).toHaveCount(0);
   expect(posts).toBe(1);
 });
+
+for (const method of ['totp', 'password'] as const) {
+  test(`payment confirmation announces English errors and keeps keyboard retry (${method})`, async ({page}) => {
+    let payments = 0;
+    let confirmations = 0;
+    await page.route('**/api/admin/payments/reconcile', route => {
+      payments++;
+      return route.fulfill({status: 428, json: {detail: 'STEP_UP_REQUIRED'}});
+    });
+    await page.route('**/api/admin/security/step-up', route => {
+      if (route.request().method() === 'POST') {
+        confirmations++;
+        return route.fulfill({status: 401, json: {detail: method === 'totp' ? 'Неверный код' : 'Неверный пароль'}});
+      }
+      return route.fulfill({json: {fresh: false, method}});
+    });
+    const dash = await openSummary(page, zeroAnalytics, {nodes: []}, 'en');
+    await dash.getByRole('button', {name: 'Actions', exact: true}).click();
+    await page.getByRole('menuitem', {name: 'Reconcile payments'}).click();
+
+    const dialog = page.getByRole('dialog', {name: 'Confirm action'});
+    await expect(dialog).toHaveAccessibleDescription(
+      method === 'totp' ? /Enter the code from your authenticator app/ : /Enter your account password/,
+    );
+    const input = dialog.getByLabel(method === 'totp' ? 'Code' : 'Password', {exact: true});
+    await expect(input).toBeFocused();
+    await input.fill(method === 'totp' ? '000000' : 'fixture-password');
+    await input.press('Enter');
+    await expect(dialog.getByRole('alert')).toHaveText(method === 'totp' ? 'Incorrect code' : 'Incorrect password');
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+    await dialog.getByRole('button', {name: 'Cancel', exact: true}).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('alert').filter({hasText: 'Action not confirmed'})).toBeVisible();
+    expect(payments).toBe(1);
+    expect(confirmations).toBe(1);
+  });
+}
 
 test('payment fulfilment blocks competing actions and handles a stale order in English', async ({page}) => {
   let posts = 0;
