@@ -1,19 +1,7 @@
 {
   "schema": 2,
   "updatedAt": "2026-12-21T08:33:52.821Z",
-  "active": {
-    "number": 747,
-    "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-a890dff782",
-    "sha": "887232ebea834cbd240f77982b122a0fbd2b58d0",
-    "title": "Bump com.google.android.play:integrity from 1.6.0 to 1.7.0 in /apps/vpn-shop/android in the android-user-minor group",
-    "ecosystem": "gradle",
-    "security": false,
-    "createdAt": "2026-12-21T03:26:09Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "active": null,
   "deferred": [
     {
       "number": 749,
@@ -249,6 +237,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 747,
+      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-a890dff782",
+      "sha": "887232ebea834cbd240f77982b122a0fbd2b58d0",
+      "title": "Bump com.google.android.play:integrity from 1.6.0 to 1.7.0 in /apps/vpn-shop/android in the android-user-minor group",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-21T03:26:09Z",
+      "status": "manual-transfer",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1442,6 +1443,13 @@
       "action": "reopen-requested",
       "number": 747,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-21T08:33:52.821Z",
+      "action": "reopen-refused",
+      "number": 747,
+      "sha": "887232ebea834cbd240f77982b122a0fbd2b58d0",
+      "status": "manual-transfer"
     }
   ]
 }
