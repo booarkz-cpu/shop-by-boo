@@ -1,7 +1,7 @@
 # Rebuild Caddy with pinned Go and x/net releases containing the security fixes.
 ARG CADDY_BASE_IMAGE=caddy:2.11-alpine@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9
 
-FROM golang:1.27.5-alpine@sha256:cf40e1b34de12ac6ed54971f02603801f1ae6071e4cf469d34af8b5f7ac5be3b AS caddy_builder
+FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS caddy_builder
 WORKDIR /caddy-build
 COPY go.mod go.sum ./
 RUN go version | grep -F 'go1.27.5' && \
