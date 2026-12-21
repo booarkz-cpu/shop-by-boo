@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T07:32:45.508Z",
-  "active": null,
+  "updatedAt": "2026-12-21T07:33:16.744Z",
+  "active": {
+    "number": 746,
+    "ref": "dependabot/docker/infrastructure/reverse-proxy/caddy/golang-8a75a68",
+    "sha": "684fc81eb052c9d779055a89d68b9ccc19bd76fa",
+    "title": "Bump golang from `cf40e1b` to `8a75a68` in /infrastructure/reverse-proxy/caddy",
+    "ecosystem": "docker",
+    "security": false,
+    "createdAt": "2026-12-21T03:25:36Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 749,
@@ -11,6 +23,19 @@
       "ecosystem": "npm_and_yarn",
       "security": true,
       "createdAt": "2026-12-21T03:26:23Z",
+      "status": "manual-transfer",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+    },
+    {
+      "number": 754,
+      "ref": "dependabot/pip/services/support-pro/support-minor-49f466192f",
+      "sha": "ebea9b8eabd633570a3741311b8d6534f8c3bcb1",
+      "title": "Bump the support-minor group in /services/support-pro with 8 updates",
+      "ecosystem": "pip",
+      "security": true,
+      "createdAt": "2026-12-21T03:27:31Z",
       "status": "manual-transfer",
       "attempts": 0,
       "conflicts": 0,
@@ -174,19 +199,6 @@
       "evidence": "https://github.com/booarkz-cpu/shop-by-boo/pull/672#issuecomment-7750917560"
     },
     {
-      "number": 746,
-      "ref": "dependabot/docker/infrastructure/reverse-proxy/caddy/golang-8a75a68",
-      "sha": "684fc81eb052c9d779055a89d68b9ccc19bd76fa",
-      "title": "Bump golang from `cf40e1b` to `8a75a68` in /infrastructure/reverse-proxy/caddy",
-      "ecosystem": "docker",
-      "security": false,
-      "createdAt": "2026-12-21T03:25:36Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
-    },
-    {
       "number": 747,
       "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-a890dff782",
       "sha": "887232ebea834cbd240f77982b122a0fbd2b58d0",
@@ -237,19 +249,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
-    },
-    {
-      "number": 754,
-      "ref": "dependabot/pip/services/support-pro/support-minor-49f466192f",
-      "sha": "ebea9b8eabd633570a3741311b8d6534f8c3bcb1",
-      "title": "Bump the support-minor group in /services/support-pro with 8 updates",
-      "ecosystem": "pip",
-      "security": true,
-      "createdAt": "2026-12-21T03:27:31Z",
-      "status": "manual-transfer",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1424,6 +1423,12 @@
       "number": 754,
       "sha": "ebea9b8eabd633570a3741311b8d6534f8c3bcb1",
       "status": "manual-transfer"
+    },
+    {
+      "at": "2026-12-21T07:33:16.744Z",
+      "action": "reopen-requested",
+      "number": 746,
+      "reason": "promoted"
     }
   ]
 }
