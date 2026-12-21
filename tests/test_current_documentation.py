@@ -497,10 +497,10 @@ def test_payment_instructions_do_not_promise_automatic_blocking(name):
     assert "STAGING_E2E_V2_IMPLEMENTATION.md" in guide
 
 
-def test_source_guide_manifest_matches_both_migration_heads():
+def test_source_guide_index_matches_distribution_manifest():
     index = json.loads((ROOT / "docs/current-guides.json").read_text())
     manifest = json.loads((ROOT / "release-manifest.template.json").read_text())
-    for key in ("version", "migration_head", "support_migration_head"):
+    for key in ("distribution_tag", "version", "migration_head", "support_migration_head"):
         assert index[key] == manifest[key]
 
 
@@ -558,6 +558,22 @@ def test_published_readmes_track_github_latest(monkeypatch):
     with pytest.raises(SystemExit, match="README.md"):
         check["main"](["--published-tag", tag, "--published-commit", "0" * 40])
     check["main"](["--published-tag", tag])
+
+
+def test_current_docs_reject_stale_source_guide_tag(monkeypatch):
+    import runpy
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    check = runpy.run_path(str(ROOT / "scripts/check-current-docs.py"))
+    path = "docs/current-guides.json"
+    index = json.loads(check["read"](path))
+    index["distribution_tag"] = "v28.54.0"
+    main = check["main"]
+    read = check["read"]
+    monkeypatch.setitem(main.__globals__, "read", lambda filename: json.dumps(index) if filename == path else read(filename))
+
+    with pytest.raises(SystemExit, match=r"docs/current-guides\.json: distribution_tag"):
+        main(["--published-tag", check["PUBLISHED_TAG"]])
 
 
 @pytest.mark.parametrize("locale,page", [
