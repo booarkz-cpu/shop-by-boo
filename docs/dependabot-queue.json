@@ -1,18 +1,18 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T05:24:20.484Z",
+  "updatedAt": "2026-12-21T06:30:36.304Z",
   "active": {
-    "number": 751,
-    "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-dcfc812cf5",
-    "sha": "5ca82e74759658476ed0496572d4d1fbed83648b",
-    "title": "Bump the admin-minor group across 1 directory with 12 updates",
-    "ecosystem": "npm_and_yarn",
+    "number": 752,
+    "ref": "dependabot/pip/services/backend/backend-minor-cf7d7e500d",
+    "sha": "fb7d7fd3ee78c093e0f82755a0483f730b6d034c",
+    "title": "Bump the backend-minor group in /services/backend with 8 updates",
+    "ecosystem": "pip",
     "security": true,
-    "createdAt": "2026-12-21T03:26:53Z",
+    "createdAt": "2026-12-21T03:26:55Z",
     "status": "active",
     "attempts": 0,
     "conflicts": 0,
-    "note": ""
+    "note": "deferred while another pull request is open"
   },
   "deferred": [
     {
@@ -27,19 +27,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
-    },
-    {
-      "number": 752,
-      "ref": "dependabot/pip/services/backend/backend-minor-cf7d7e500d",
-      "sha": "fb7d7fd3ee78c093e0f82755a0483f730b6d034c",
-      "title": "Bump the backend-minor group in /services/backend with 8 updates",
-      "ecosystem": "pip",
-      "security": true,
-      "createdAt": "2026-12-21T03:26:55Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
     },
     {
       "number": 754,
@@ -1429,6 +1416,12 @@
       "at": "2026-12-21T05:19:57.302Z",
       "action": "reopen-requested",
       "number": 751,
+      "reason": "promoted"
+    },
+    {
+      "at": "2026-12-21T06:30:36.304Z",
+      "action": "reopen-requested",
+      "number": 752,
       "reason": "promoted"
     }
   ]
