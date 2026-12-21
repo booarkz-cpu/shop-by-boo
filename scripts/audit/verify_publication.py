@@ -37,6 +37,27 @@ def check_assets(release: dict, tag: str, files: dict[str, bytes]) -> None:
         raise ValueError(f"Missing assets: {sorted(missing)}")
 
 
+def published_notes(root: Path, commit: str, path: str) -> str:
+    """Match pinDocumentLinks in publish-github-release.cjs using the tagged checkout."""
+    notes = subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=root).decode()
+
+    def pin(match: re.Match) -> str:
+        file, anchor = match.groups()
+        if file.startswith("/"):
+            return match.group()
+        target = (root / path).parent / file
+        resolved = target.resolve()
+        if not resolved.is_relative_to(root.resolve()) or not resolved.is_file():
+            raise ValueError(f"Invalid release documentation link: {file}")
+        relative = resolved.relative_to(root.resolve()).as_posix()
+        if subprocess.run(["git", "cat-file", "-e", f"{commit}:{relative}"], cwd=root,
+                          stderr=subprocess.DEVNULL).returncode:
+            raise ValueError(f"Untracked release documentation link: {file}")
+        return f"]({REPO}/blob/{commit}/{relative}{anchor or ''})"
+
+    return re.sub(r"\]\(([\w./-]+\.md)(#[^\s)]*)?\)", pin, notes, flags=re.I | re.ASCII)
+
+
 def verify(release: dict, root: Path, commit: str, previous: str, ci_run: str) -> dict:
     if not re.fullmatch(re.escape(REPO) + r"/actions/runs/[1-9]\d*", ci_run):
         raise ValueError("Use the URL of the successful main CI run")
@@ -51,7 +72,7 @@ def verify(release: dict, root: Path, commit: str, previous: str, ci_run: str) -
                                   cwd=root, text=True).strip()
     if ref != commit:
         raise ValueError("The local release tag does not resolve to the selected commit")
-    notes = subprocess.check_output(["git", "show", f"{commit}:{template['release_notes']}"], cwd=root).decode()
+    notes = published_notes(root, commit, template["release_notes"])
     if not notes.strip() or notes not in release["body"]:
         raise ValueError("Published notes differ from the committed release notes")
     files = {}

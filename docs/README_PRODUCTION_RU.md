@@ -1,6 +1,6 @@
 # Установка и эксплуатация VPN Shop by Corgi Lucy
 
-Для установки выберите тег опубликованного дистрибутива. В выпуске [v29.8.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.8.0) версия runtime/API — `21.5.1`. Состав пакета и ограничения выпуска приведены в [заметках](ru/RELEASE_V29_8_0.md).
+Для установки выберите тег опубликованного дистрибутива. В выпуске [v29.9.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.9.0) версия runtime/API — `21.5.1`. Состав пакета и ограничения выпуска приведены в [заметках](ru/RELEASE_V29_9_0.md).
 
 - **Установка.** [Подготовьте VPS](wiki/ru/Installation.md), [настройте домены](wiki/ru/Domains.md) и войдите в админку.
 - **Первые продажи.** [Подключите Remnawave](wiki/ru/Remnawave.md) для выдачи доступа и [настройте платёжного провайдера](wiki/ru/Payments.md).

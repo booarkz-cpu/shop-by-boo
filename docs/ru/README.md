@@ -2,26 +2,22 @@
 
 **Русский** · [English](../en/README.md) · [Українська](../uk/README.md) · [GitHub Wiki](https://github.com/booarkz-cpu/shop-by-boo/wiki/ru-Home)
 
-**[Промежуточный выпуск v29.8.0](RELEASE_V29_8_0.md)** Lucy Admin показывает результат сверки платежей и выдачи доступа. В VPN Shop можно отменить подключение. Подтверждено 303 из 657 требований.
+**[Промежуточный выпуск v29.9.0](RELEASE_V29_9_0.md)** Кабинет и Mini App показывают заголовки на трёх языках. Подсказка об оплате через ЮKassa учитывает подтверждённые магазином способы. Принято 308 из 657 требований.
 
-[Архив сервера](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip.sha256) · [Коммит fd9754d](https://github.com/booarkz-cpu/shop-by-boo/commit/fd9754df653d81400d2fb587b220054a11c8de1c) · [Реестр принятых требований](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/pass-v29.8.0.json)
+[Архив сервера](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_full_release.zip.sha256) · [Коммит 813a348](https://github.com/booarkz-cpu/shop-by-boo/commit/813a348c5749a42ebfc322da38a606f52066f495) · [Реестр принятых требований](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/pass-v29.9.0.json)
 
-SHA-256 · `77a1a4e145e1cccc5d43db0048b6491de585d5f6e0883cefce03b038a3e35db5`
-
-**[Что меняется в v29.9.0](RELEASE_V29_9_0.md)**
+SHA-256 · `17b4aee5fd5a80eb10d8ae27fdac6bd484ff71c11c26d13bb8f8b3fce1eb8b69`
 
 - **Кабинет и Mini App** подбирают заголовок под ширину экрана и язык. Своё название магазина можно оставить без изменений.
 - **Оплата через ЮKassa** сопровождается подсказкой о СБП и картах «Мир» только после [подтверждения способов оплаты](../BRAND_COPY.md). Подсказка по умолчанию скрыта.
 - **Обновление с v29.8.0** не требует миграции баз данных.
 
-- **Lucy Admin** показывает, сколько платежей проверено и сколько подтверждено. После ошибки загрузки можно обновить список без повторной сверки.
-- **VPN Shop** позволяет отменить подключение. В Android-клиенте видны проверка сети и повторное подключение.
-- **Для администратора** подготовлена [инструкция восстановления](DISASTER_RECOVERY.md). При переходе с v29.7.0 схема обеих баз сохраняется.
-
 Здесь собраны инструкции для владельца магазина. Начните с установки, если у вас новый VPS. Для работающего магазина выберите нужную операцию в таблице.
 
 <details>
 <summary>Предыдущие выпуски</summary>
+
+**[Промежуточный выпуск v29.8.0](RELEASE_V29_8_0.md)** Lucy Admin показывает результат сверки платежей и выдачи доступа. В VPN Shop можно отменить подключение. Подтверждено 303 из 657 требований.
 
 **[Промежуточный выпуск v29.7.0](RELEASE_V29_7_0.md)** Клиент Android объясняет, зачем нужен доступ к VPN. В кабинете можно повторить загрузку после ошибки. Магазин запоминает уже обработанные нажатия кнопок Telegram. Перед обновлением сохраните копии обеих баз данных.
 
@@ -48,6 +44,6 @@ SHA-256 · `77a1a4e145e1cccc5d43db0048b6491de585d5f6e0883cefce03b038a3e35db5`
 
 ## Выпуск и история
 
-У опубликованного v29.8.0 ревизия магазина `0097_feedback_callback_receipts`, ревизия Support Pro `0009` и версия runtime/API `21.5.1`. [Файлы выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.8.0) · [Заметки выпуска](RELEASE_V29_8_0.md) · [Матрица готовности](MATRIX_COMPLETION_21_5_1.md).
+У опубликованного v29.9.0 ревизия магазина `0097_feedback_callback_receipts`, ревизия Support Pro `0009` и версия runtime/API `21.5.1`. [Файлы выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.9.0) · [Заметки выпуска](RELEASE_V29_9_0.md) · [Матрица готовности](MATRIX_COMPLETION_21_5_1.md).
 
-[Все инструкции](../DOCUMENTATION.md) · [История выпусков](../../CHANGELOG.md) · [Предыдущий каталог со ссылками по версиям](https://github.com/booarkz-cpu/shop-by-boo/blob/4c7b7ac756f49024e94fc541be50b5540b69beb9/docs/ru/README.md).
+[Все инструкции](../DOCUMENTATION.md) · [История выпусков](../../CHANGELOG.md) · [Предыдущий каталог со ссылками по версиям](https://github.com/booarkz-cpu/shop-by-boo/blob/0eedcef9d09389b7080232c4e1e7bfc28f27846f/docs/ru/README.md).

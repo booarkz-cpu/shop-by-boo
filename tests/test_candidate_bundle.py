@@ -133,11 +133,14 @@ def test_publication_requires_unique_complete_and_correct_metadata(change):
         publication.check_assets(release, "v1.2.3", {"archive.zip": b"archive"})
 
 
-def test_published_inventory_reproduces_the_tagged_history_and_checks_notes(repo, monkeypatch):
+@pytest.mark.parametrize("linked", [False, True])
+def test_published_inventory_reproduces_the_tagged_history_and_checks_notes(repo, monkeypatch, linked):
     root, _, template = repo
     template.update(release_title="Example", release_notes="notes.md")
     (root / "release-manifest.template.json").write_text(json.dumps(template))
-    (root / "notes.md").write_text("Notes from Git\n")
+    if linked:
+        (root / "guide.md").write_text("Guide")
+    (root / "notes.md").write_text("Notes from Git\n" + ("[Guide](guide.md#start)\n" if linked else ""))
     folder = root / "docs/requirements"
     folder.mkdir(parents=True)
     ids = [f"REQ-QA-{i:04d}" for i in range(1, 6)]
@@ -169,6 +172,12 @@ def test_published_inventory_reproduces_the_tagged_history_and_checks_notes(repo
                    *rows, asset("client.apk", b"separate"), asset("pass-v1.2.3.json", inventory)]}
     monkeypatch.setattr(check, "validate_sbom", lambda *_: None)
     args = root, commit, "v1.2.2", ci
+    if linked:
+        url = f"{publication.REPO}/blob/{commit}/guide.md#start"
+        release["body"] = f"Evidence\n\nNotes from Git\n[Guide]({url})\n\nMobile status"
+        for wrong in ("guide.md#start", url.replace(commit, "main"), url.replace("#start", "#other")):
+            with pytest.raises(ValueError, match="Published notes differ"):
+                publication.verify({**release, "body": release["body"].replace(url, wrong)}, *args)
     result = publication.verify(release, *args)
     assert result["added"] == ids and result["lost"] == [] and result["pass_count"] == 5
     assert len(result["matched_assets"]) == 6
@@ -179,3 +188,14 @@ def test_published_inventory_reproduces_the_tagged_history_and_checks_notes(repo
     release["assets"][-1] = asset("pass-v1.2.3.json", b"{}")
     with pytest.raises(ValueError, match="pass-v1.2.3.json"):
         publication.verify(release, *args)
+
+
+@pytest.mark.parametrize("link", ["../../outside.md", "unknown.md", "local.md"])
+def test_invalid_publication_link_is_rejected(repo, link):
+    root, _, _ = repo
+    (root / "notes.md").write_text(f"[Guide]({link})")
+    git(root, "add", "notes.md")
+    git(root, "commit", "-qm", "Notes")
+    (root / "local.md").write_text("Untracked")
+    with pytest.raises(ValueError, match="documentation link"):
+        publication.published_notes(root, git(root, "rev-parse", "HEAD"), "notes.md")

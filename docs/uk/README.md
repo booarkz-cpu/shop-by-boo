@@ -2,26 +2,22 @@
 
 [Русский](../ru/README.md) · [English](../en/README.md) · **Українська** · [GitHub Wiki](https://github.com/booarkz-cpu/shop-by-boo/wiki/uk-Home)
 
-**[Проміжний випуск v29.8.0](../ru/RELEASE_V29_8_0.md)** Lucy Admin показує результати звірки платежів і надання доступу. У VPN Shop можна скасувати підключення. Підтверджено 303 із 657 вимог.
+**[Проміжний випуск v29.9.0](../ru/RELEASE_V29_9_0.md)** Кабінет і Mini App показують заголовки трьома мовами. Підказка про оплату через ЮKassa враховує підтверджені магазином способи. Прийнято 308 із 657 вимог.
 
-[Архів сервера](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip.sha256) · [Коміт fd9754d](https://github.com/booarkz-cpu/shop-by-boo/commit/fd9754df653d81400d2fb587b220054a11c8de1c) · [Реєстр прийнятих вимог](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/pass-v29.8.0.json)
+[Архів сервера](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_full_release.zip.sha256) · [Коміт 813a348](https://github.com/booarkz-cpu/shop-by-boo/commit/813a348c5749a42ebfc322da38a606f52066f495) · [Реєстр прийнятих вимог](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/pass-v29.9.0.json)
 
-SHA-256 · `77a1a4e145e1cccc5d43db0048b6491de585d5f6e0883cefce03b038a3e35db5`
-
-**[Що змінюється у v29.9.0](../ru/RELEASE_V29_9_0.md)**
+SHA-256 · `17b4aee5fd5a80eb10d8ae27fdac6bd484ff71c11c26d13bb8f8b3fce1eb8b69`
 
 - **Кабінет і Mini App** добирають заголовок за шириною екрана та мовою. Власна назва магазину зберігається.
 - **Оплата через ЮKassa** супроводжується підказкою про СБП і картки «Мир» лише після [підтвердження способів оплати](../BRAND_COPY.md). За замовчуванням підказку приховано.
 - **Оновлення з v29.8.0** не потребує міграції баз даних.
 
-- **Lucy Admin** показує кількість відібраних і підтверджених платежів. Якщо таблиця не завантажилася, оновіть її без повторної звірки.
-- **VPN Shop** дає змогу скасувати підключення. Клієнт Android показує перевірку мережі та повторне підключення.
-- **Для адміністратора** підготовлено [інструкцію з відновлення російською](../ru/DISASTER_RECOVERY.md). Схеми обох баз залишаються такими, як у v29.7.0.
-
 Ці посібники допоможуть розгорнути магазин на новому VPS або виконати потрібну операцію в уже встановленому магазині.
 
 <details>
 <summary>Попередні випуски</summary>
+
+**[Проміжний випуск v29.8.0](../ru/RELEASE_V29_8_0.md)** Lucy Admin показує результати звірки платежів і надання доступу. У VPN Shop можна скасувати підключення. Підтверджено 303 із 657 вимог.
 
 **[Проміжний випуск v29.7.0](../ru/RELEASE_V29_7_0.md)** Клієнт Android пояснює, навіщо потрібен дозвіл на VPN. У кабінеті можна повторити завантаження після помилки. Магазин запам’ятовує оброблені натискання кнопок Telegram. Перед оновленням збережіть резервні копії обох баз даних.
 
@@ -49,6 +45,6 @@ SHA-256 · `77a1a4e145e1cccc5d43db0048b6491de585d5f6e0883cefce03b038a3e35db5`
 
 ## Випуск і довідкові матеріали
 
-В опублікованому v29.8.0 використовуються міграція магазину `0097_feedback_callback_receipts`, ревізія Support Pro `0009` і версія runtime/API `21.5.1`. [Файли випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.8.0) · [Примітки до випуску (російською)](../ru/RELEASE_V29_8_0.md) · [Матриця готовності (російською)](../ru/MATRIX_COMPLETION_21_5_1.md).
+В опублікованому v29.9.0 використовуються міграція магазину `0097_feedback_callback_receipts`, ревізія Support Pro `0009` і версія runtime/API `21.5.1`. [Файли випуску](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.9.0) · [Примітки до випуску (російською)](../ru/RELEASE_V29_9_0.md) · [Матриця готовності (російською)](../ru/MATRIX_COMPLETION_21_5_1.md).
 
-[Усі українські посібники](guides/README.md) · [Каталог API](../API_ENDPOINTS.md) · [Ліцензія](../../LICENSE) · [Історія змін](../../CHANGELOG.md) · [Попередній каталог](https://github.com/booarkz-cpu/shop-by-boo/blob/4c7b7ac756f49024e94fc541be50b5540b69beb9/docs/uk/README.md).
+[Усі українські посібники](guides/README.md) · [Каталог API](../API_ENDPOINTS.md) · [Ліцензія](../../LICENSE) · [Історія змін](../../CHANGELOG.md) · [Попередній каталог](https://github.com/booarkz-cpu/shop-by-boo/blob/0eedcef9d09389b7080232c4e1e7bfc28f27846f/docs/uk/README.md).
