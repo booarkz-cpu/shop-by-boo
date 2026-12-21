@@ -50,10 +50,11 @@ def compare(published_tag, candidate):
         raise ValueError("The published tag must be an ancestor of the candidate in the available Git history")
     past, present = passing_ids(baseline), passing_ids(head)
     added = sorted(present - past)
+    lost = sorted(past - present)
     return {"published_tag": published_tag, "published_commit": baseline, "candidate_commit": head,
             "baseline_pass": len(past), "candidate_pass": len(present),
-            "added": added, "lost": sorted(past - present),
-            "threshold": THRESHOLD, "threshold_reached": len(added) >= THRESHOLD}
+            "added": added, "lost": lost,
+            "threshold": THRESHOLD, "threshold_reached": len(added) >= THRESHOLD and not lost}
 
 
 def inventory(commit):
@@ -101,7 +102,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--published-tag", required=True)
     parser.add_argument("--candidate", default="HEAD")
-    parser.add_argument("--require-five", action="store_true", help="Fail when fewer than five distinct IDs gained PASS")
+    parser.add_argument("--require-five", action="store_true", help="Require five distinct new PASS IDs and no lost PASS IDs")
     parser.add_argument("--inventory", action="store_true", help="Include declared IDs and commit-pinned evidence URLs")
     parser.add_argument("--check-version", action="store_true", help="Require a new version exactly when due")
     args = parser.parse_args()
@@ -116,6 +117,8 @@ def main():
                 ):
                     raise ValueError(f"{THRESHOLD} new PASS reached: prepare the next distribution before merging")
             elif tag != args.published_tag:
+                if report["lost"]:
+                    raise ValueError(f"Distribution version changed with lost PASS: {', '.join(report['lost'])}")
                 raise ValueError(f"Distribution version changed before {THRESHOLD} new PASS")
         # The compact CI and publisher checks must validate the same committed evidence
         # as the downloadable inventory, even when its full contents are not printed.
@@ -127,6 +130,8 @@ def main():
         print(f"Release cadence check failed: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(report, indent=2))
+    if args.require_five and report["lost"]:
+        print(f"Release cadence check failed: lost PASS: {', '.join(report['lost'])}", file=sys.stderr)
     return int(args.require_five and not report["threshold_reached"])
 
 
