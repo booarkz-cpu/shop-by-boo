@@ -273,7 +273,13 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
     recovery = status["REQ-INFRA-0035"]
     assert recovery["status"] == "PASS" and "REQ-INFRA-0035 переведено" in journal
     assert {"docs/ru/DISASTER_RECOVERY.md", "tests/test_recovery_runbook.py", "scripts/ci/restore-drill.sh"} <= set(recovery["evidence"])
-    assert sum(item.get('status') == 'PASS' for item in status.values()) >= 303
+    for number in (1, 2, 9, 14, 19):
+        key = f"REQ-BRAND-{number:04d}"
+        assert status[key]["status"] == "PASS" and key in journal
+        assert {"tests/test_brand_copy.py", "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts"} <= set(status[key]["evidence"])
+        if number in (9, 19):
+            assert "tests/test_payment_methods.py" in status[key]["evidence"]
+    assert sum(item.get('status') == 'PASS' for item in status.values()) >= 308
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

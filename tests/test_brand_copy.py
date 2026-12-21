@@ -24,7 +24,7 @@ def test_texts_are_the_ones_of_the_brand_document():
         assert _flat(brand_copy.FULL[lang]) in doc
         assert brand_copy.MAINTENANCE[lang] in doc
     assert brand_copy.SHORT["en"] in doc
-    # The Russian short text of the document names SBP and «Мир»; the default does not: the methods are the owner's.
+    assert brand_copy.SHORT["ru"] in doc
     assert "СБП" not in brand_copy.SHORT["ru"] and "Visa" not in str(brand_copy.PUBLIC) and "Mastercard" not in str(brand_copy.PUBLIC)
 
 
@@ -139,3 +139,68 @@ async def test_dotenv_overrides_public_description_and_maintenance_by_language(d
     assert response.status_code == 503 and response.headers["retry-after"] == "60"
     assert json.loads(response.body)["message"] == expected
     assert brand_copy.PUBLIC["short"]["en"] != "Shop description"
+
+
+@pytest.mark.asyncio
+async def test_default_headings_are_localized_and_owner_names_win(database):
+    from app.main import public_config
+    from app.models import AppSetting
+
+    config = await public_config(database)
+    headings = config["brand"]["headings"]
+    assert headings["full"]["ru"] == config["brand"]["title"]
+    for key in ("full", "compact", "miniapp"):
+        assert set(headings[key]) == {"ru", "en", "uk"}
+        assert headings[key]["ru"] in DOC
+        for lang, name in brand_copy.NAME.items():
+            assert headings[key][lang].startswith(name + " — ")
+    database.add(AppSetting(key="miniapp_title", value="Мой магазин"))
+    await database.commit()
+    config = await public_config(database)
+    assert "miniapp" not in config["brand"]["headings"]
+    assert config["miniapp"]["title"] == "Мой магазин"
+    assert config["brand"]["headings"]["full"] == headings["full"]
+    database.add(AppSetting(key="app_name", value="Другой бренд"))
+    await database.commit()
+    config = await public_config(database)
+    assert "headings" not in config["brand"] and config["app_name"] == "Другой бренд"
+
+
+@pytest.mark.parametrize("methods,expected", [
+    ([], set()), (["sbp"], {"sbp"}), (["mir"], {"card"}), (["mir", "sbp"], {"card", "sbp"}),
+])
+def test_yookassa_copy_needs_matching_current_merchant(methods, expected):
+    from app.config import Settings
+
+    def labels(**overrides):
+        data = {"YOOKASSA_SHOP_ID": "shop-id", "YOOKASSA_SECRET_KEY": "test-key",
+                "YOOKASSA_WEBHOOK_IP_ALLOWLIST": "127.0.0.1/32", "PAYMENTS_SANDBOX": False,
+                "DEFAULT_CURRENCY": "RUB",
+                "YOOKASSA_DISPLAY": {"shop_id": "shop-id", "methods": methods, "valid_until": "2099-01-01"}}
+        return brand_copy.yookassa_copy(Settings(_env_file=None, **{**data, **overrides}), ["yookassa"])
+
+    copy = labels()
+    if not expected:
+        assert not copy
+        return
+    assert set(copy) == {"all", "expires", *expected}
+    assert copy["all"]["ru"] in DOC
+    assert ("СБП" in copy["all"]["ru"]) == ("sbp" in methods)
+    assert ("«Мир»" in copy["all"]["ru"]) == ("mir" in methods)
+    assert all(set(copy[key]) == {"ru", "en", "uk"} for key in {"all", *expected})
+    assert not re.search("visa|mastercard|shop-id|test-key", str(copy), re.I)
+    assert not labels(YOOKASSA_SHOP_ID="changed")
+    assert not labels(YOOKASSA_SECRET_KEY="")
+    assert not labels(YOOKASSA_WEBHOOK_IP_ALLOWLIST="")
+    assert not labels(PAYMENTS_SANDBOX=True)
+    assert not labels(DEFAULT_CURRENCY="USD")
+    assert not labels(YOOKASSA_DISPLAY={"shop_id": "shop-id", "methods": methods, "valid_until": "2021-01-01"})
+
+
+def test_card_capability_is_not_confirmation_of_mir():
+    from pydantic import ValidationError
+
+    from app.config import Settings
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, YOOKASSA_DISPLAY={"shop_id": "shop", "methods": ["card"], "valid_until": "2099-01-01"})

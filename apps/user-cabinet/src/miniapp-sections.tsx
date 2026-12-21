@@ -1,5 +1,6 @@
 "use client";
 /** Mini App sections rendered from the app config (see app-config.tsx). */
+import {YooKassaNote, type YooKassaCopy} from "./yookassa-note";
 import React, {useEffect, useMemo, useRef, useState} from "react";
 import {Bell, CircleHelp, Clock, Copy, CreditCard, FileText, Flag, Gift, Globe2, Heart, Home, Info, KeyRound, LayoutList, Lock, Mail,
   MessageCircle, Phone, Plug, Receipt, RefreshCw, Rocket, Send, Server, Shield, Smartphone, Sparkles, Star, Trophy, Users, Wallet, WifiOff, Zap,
@@ -215,7 +216,7 @@ export function ConsentGate({request, force = false, onAccepted}: {request: Requ
   );
 }
 
-export function WalletTopup({request, balance, reload, flash, onConsentRequired}: {request: Request; balance: string; reload: () => Promise<void> | void; flash: (text: string, error?: boolean) => void; onConsentRequired: () => void}) {
+export function WalletTopup({request, balance, reload, flash, onConsentRequired, yookassaCopy}: {yookassaCopy?: YooKassaCopy; request: Request; balance: string; reload: () => Promise<void> | void; flash: (text: string, error?: boolean) => void; onConsentRequired: () => void}) {
   const {config} = useAppConfig();
   const t = useText();
   const wallet = config.wallet;
@@ -291,6 +292,10 @@ export function WalletTopup({request, balance, reload, flash, onConsentRequired}
           </button>
         ))}
       </div>
+      {selected?.provider === "yookassa" && <YooKassaNote copy={yookassaCopy} method={
+        !selected.yookassa_method ? "all" : selected.yookassa_method === "bank_card" ? "card" :
+        selected.yookassa_method === "sbp" ? "sbp" : undefined
+      } />}
       {stars > 0 && <p className="section-sub">К оплате: ⭐ {stars} Stars</p>}
       <button type="button" className="btn-primary" disabled={!selected || !valid || busy} onClick={pay}>{t("wallet_pay")}{valid ? ` · ${value} ${wallet.currency}` : ""}</button>
       <TributeTopUp url={wallet.tribute?.url} />

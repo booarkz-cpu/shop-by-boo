@@ -1,3 +1,4 @@
+import {YooKassaNote, type YooKassaCopy} from "./yookassa-note";
 import React from "react";
 import {Check, CreditCard, Gift, Wallet} from "lucide-react";
 import type {TrialPlan} from "./cabinet-security";
@@ -29,7 +30,8 @@ type Props = {
   promo: string;
   setPromo: (value: string) => void;
   providers: string[];
-  methods?: {key: string; title: string}[];
+  yookassaCopy?: YooKassaCopy;
+  methods?: {key: string; title: string; providers?: number}[];
   method?: string;
   setMethod?: (value: string) => void;
   provider: string;
@@ -120,7 +122,7 @@ function PlanComparison({offers, currency}: {offers: Offer[]; currency: string})
 
 /** Tariff catalogue: fixed plans, constructor and the purchase/renewal target. */
 export function Plans(props: Props) {
-  const {plans, constructors, pick, setPick, defaultPick, constructorTotal, promo, setPromo, providers, methods = [], method = "", setMethod, provider, setProvider, profiles, profileTarget, setProfileTarget, busy, currency, buy, buyWallet, buyConstructor, offers} = props;
+  const {plans, constructors, pick, setPick, defaultPick, constructorTotal, promo, setPromo, providers, yookassaCopy, methods = [], method = "", setMethod, provider, setProvider, profiles, profileTarget, setProfileTarget, busy, currency, buy, buyWallet, buyConstructor, offers} = props;
   const {lang} = useLang();
   const numbers = new Intl.NumberFormat(lang, {maximumFractionDigits: 2});
   const maxPlans = plans.filter(plan => plan.name === "Lucy Max");
@@ -186,6 +188,11 @@ export function Plans(props: Props) {
             </select>
           </label>
         )}
+        {providers.includes("yookassa") && <YooKassaNote copy={yookassaCopy} method={
+          methods.length === 0 ? (provider === "yookassa" ? "all" : undefined) :
+          (method === "sbp" || method === "card") && methods.find(m => m.key === method)?.providers === 1
+            ? method : undefined
+        } />}
       </section>
 
       <div className="plan-grid">

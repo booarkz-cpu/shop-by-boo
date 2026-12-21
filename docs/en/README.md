@@ -8,6 +8,12 @@
 
 SHA-256 · `77a1a4e145e1cccc5d43db0048b6491de585d5f6e0883cefce03b038a3e35db5`
 
+**[What changes in v29.9.0](../ru/RELEASE_V29_9_0.md)**
+
+- **The cabinet and Mini App** adapt headings to screen width and language. Custom shop names stay as entered.
+- **YooKassa checkout** mentions SBP and Mir cards only after the [merchant confirms the methods](../BRAND_COPY.md). The hint is hidden by default.
+- **Upgrading from v29.8.0** requires no database migration.
+
 - **Lucy Admin** shows how many payments were selected and confirmed. If the table fails to refresh, reload it without running reconciliation again.
 - **VPN Shop** lets you cancel a pending connection. The Android client shows when it checks the network or reconnects.
 - **Operators** can follow the [recovery runbook in Russian](../ru/DISASTER_RECOVERY.md). Both database schemas stay unchanged from v29.7.0.
