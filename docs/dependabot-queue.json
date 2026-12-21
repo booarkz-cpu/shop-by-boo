@@ -1,19 +1,7 @@
 {
   "schema": 2,
   "updatedAt": "2026-12-21T12:28:53.305Z",
-  "active": {
-    "number": 750,
-    "ref": "dependabot/gradle/apps/vpn-client/android/org.json-json-20261213",
-    "sha": "ca114e86ee4f1c4e146b01dc335adde4e329dad7",
-    "title": "Bump org.json:json from 20260814 to 20261213 in /apps/vpn-client/android",
-    "ecosystem": "gradle",
-    "security": false,
-    "createdAt": "2026-12-21T03:26:44Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "active": null,
   "deferred": [
     {
       "number": 749,
@@ -249,6 +237,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 750,
+      "ref": "dependabot/gradle/apps/vpn-client/android/org.json-json-20261213",
+      "sha": "ca114e86ee4f1c4e146b01dc335adde4e329dad7",
+      "title": "Bump org.json:json from 20260814 to 20261213 in /apps/vpn-client/android",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-21T03:26:44Z",
+      "status": "manual-transfer",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1492,6 +1493,13 @@
       "action": "reopen-requested",
       "number": 750,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-21T12:28:53.305Z",
+      "action": "reopen-refused",
+      "number": 750,
+      "sha": "ca114e86ee4f1c4e146b01dc335adde4e329dad7",
+      "status": "manual-transfer"
     }
   ]
 }
