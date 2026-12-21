@@ -101,3 +101,56 @@ test('news keeps the selected filter and keyboard focus when an older page arriv
   await expect(page.getByRole('heading', {name: 'Obsolete publication', exact: true})).toHaveCount(0);
   await expect(filter).toHaveValue('news');
 });
+
+test('keyboard pagination keeps focus on a failed request and moves to new publications after retry', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'uk'));
+  const first = Array.from({length: 50}, (_, index) => ({
+    slug: `initial-${index}`, title: `Публікація ${index}`, summary: '',
+  }));
+  let attempts = 0;
+  let finishFailure!: () => void;
+  const failure = new Promise<void>(resolve => { finishFailure = resolve; });
+  await page.route(url => url.pathname === '/api/public/pages', async route => {
+    const query = new URL(route.request().url()).searchParams;
+    if (!query.has('offset')) {
+      await route.fulfill({json: first});
+      return;
+    }
+    const attempt = ++attempts;
+    if (attempt === 1) {
+      await failure;
+      await route.fulfill({status: 503, json: {detail: 'Тимчасова помилка'}});
+      return;
+    }
+    await route.fulfill({json: [
+      {slug: 'first-new', title: 'Перша нова публікація', summary: ''},
+      {slug: 'second-new', title: 'Друга нова публікація', summary: ''},
+    ]});
+  });
+
+  await page.goto('/cabinet/#pages');
+  const more = page.getByRole('button', {name: 'Показати ще', exact: true});
+  await expect(more).toBeVisible();
+  await more.focus();
+  await page.keyboard.press('Enter');
+  try {
+    await expect(more).toBeDisabled();
+    await expect(more).toBeFocused();
+    await expect.poll(() => attempts).toBe(1);
+    await page.keyboard.press('Enter');
+    expect(attempts).toBe(1);
+  } finally {
+    finishFailure();
+  }
+  await expect(page.getByRole('alert').filter({hasText: 'Тимчасова помилка'})).toBeVisible();
+  await expect(more).toBeEnabled();
+  await expect(more).toBeFocused();
+  await expect(page.getByRole('link', {name: 'Публікація 49', exact: true})).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('link', {name: 'Перша нова публікація'})).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', {name: 'Друга нова публікація'})).toBeFocused();
+  await expect(more).toHaveCount(0);
+  expect(attempts).toBe(2);
+});

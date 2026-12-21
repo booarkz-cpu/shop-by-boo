@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 export type PageBlock={kind:'hero'|'text'|'cta'|'features'|'faq';title:string;text:string;label:string;url:string;items:{title:string;text:string}[]};
 export function ContentBlocks({blocks}:{blocks:PageBlock[]}){
  return <>{blocks.map((b,i)=><section className="form-card" key={i}>{b.title&&<h2>{b.title}</h2>}{b.text&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{b.text}</p>}{b.kind==='cta'&&<a className="btn primary" href={b.url} rel="noopener noreferrer">{b.label}</a>}{b.kind==='features'&&<ul>{b.items.map((x,j)=><li key={j}><strong>{x.title}</strong><p style={{whiteSpace:'pre-wrap'}}>{x.text}</p></li>)}</ul>}{b.kind==='faq'&&b.items.map((x,j)=><details key={j}><summary>{x.title}</summary><p style={{whiteSpace:'pre-wrap'}}>{x.text}</p></details>)}</section>)}</>;
@@ -22,12 +22,23 @@ export function PublicPages({request, route, locale}: {request: Requester; route
   const [more, setMore] = useState(false);
   const [reload, setReload] = useState(0);
   const active = useRef<{loadingMore: boolean} | null>(null);
+  const titleId = useId();
+  const focusAfterLoad = useRef<{from: HTMLButtonElement; id: string; url: string} | null>(null);
+  const publicationId = (index: number) => `${titleId}-publication-${index}`;
   const slug = route.startsWith('page/') ? route.slice(5) : '';
   const text = COPY[locale as keyof typeof COPY] || COPY.en;
   const filter = kind ? `&kind=${kind}` : '';
   const firstUrl = slug
     ? `/api/public/pages/${encodeURIComponent(slug)}?locale=${locale}`
     : `/api/public/pages?locale=${locale}${filter}`;
+
+  useLayoutEffect(() => {
+    const target = focusAfterLoad.current;
+    focusAfterLoad.current = null;
+    if (target?.url === firstUrl && (document.activeElement === target.from || document.activeElement === document.body)) {
+      document.getElementById(target.id)?.focus();
+    }
+  }, [rows, firstUrl]);
 
   useEffect(() => {
     const query = {loadingMore: false};
@@ -53,15 +64,19 @@ export function PublicPages({request, route, locale}: {request: Requester; route
     return () => { active.current = null; };
   }, [request, firstUrl, slug, reload]);
 
-  async function next() {
+  async function next(event: React.MouseEvent<HTMLButtonElement>) {
     const query = active.current;
     if (!query || query.loadingMore || busy || !more) return;
+    const from = event.currentTarget;
     query.loadingMore = true;
     setBusy(true);
     setError('');
     try {
-      const result = await request(`/api/public/pages?locale=${locale}&offset=${rows.length}${filter}`);
+      const result: Publication[] = await request(`/api/public/pages?locale=${locale}&offset=${rows.length}${filter}`);
       if (active.current !== query) return;
+      if (document.activeElement === from) {
+        focusAfterLoad.current = {from, id: result.length ? publicationId(rows.length) : titleId, url: firstUrl};
+      }
       setRows(current => [...current, ...result]);
       setMore(result.length === PAGE_SIZE);
     } catch (error: any) {
@@ -92,7 +107,7 @@ export function PublicPages({request, route, locale}: {request: Requester; route
       <small>{text.revision}: {page.revision}</small>
     </article>}
     {!slug && <>
-      <h1>{text.heading}</h1>
+      <h1 id={titleId} tabIndex={-1}>{text.heading}</h1>
       <label>{text.kind}
         <select aria-label={text.kind} value={kind} onChange={event => setKind(event.target.value)}>
           <option value="">{text.every}</option>
@@ -101,12 +116,13 @@ export function PublicPages({request, route, locale}: {request: Requester; route
           <option value="legal">{text.legal}</option>
         </select>
       </label>
-      {rows.map(item => <article className="form-card" key={item.slug}>
-        <h2><a href={`#page/${item.slug}`}>{item.title}</a></h2>
+      {rows.map((item, index) => <article className="form-card" key={item.slug}>
+        <h2><a id={publicationId(index)} href={`#page/${item.slug}`}>{item.title}</a></h2>
         <p>{item.summary}</p>
       </article>)}
       {!busy && !rows.length && !error && <p>{text.empty}</p>}
-      {more && <button type="button" disabled={busy} onClick={next}>{text.more}</button>}
+      {more && <button type="button" className="publication-more" aria-disabled={busy || undefined}
+        aria-busy={busy || undefined} onClick={next}>{text.more}</button>}
     </>}
   </main>;
 }

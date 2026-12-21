@@ -119,3 +119,32 @@ it("ignores an older pagination error while a different language loads", async (
   expect(screen.getByText("Публікацій поки немає")).to.be.ok;
   expect(request.mock.calls.at(-1)).to.deep.equal(["/api/public/pages?locale=uk"]);
 });
+
+it("focuses the catalogue heading if a focused pagination button reaches an empty last page", async () => {
+  const first = Array.from({length: 50}, (_, i) => ({slug: `page-${i}`, title: `Page ${i}`, summary: "Summary"}));
+  const request = fn().mockResolvedValueOnce(first).mockResolvedValueOnce([]);
+  render(<PublicPages request={request} route="pages" locale="ru"/>);
+  const more = await screen.findByRole("button", {name: "Показать ещё"});
+  more.focus();
+  fireEvent.click(more);
+  await waitFor(() => {
+    expect(screen.queryByRole("button", {name: "Показать ещё"})).to.be.null;
+    expect(document.activeElement).to.equal(screen.getByRole("heading", {name: "Новости и документы"}));
+  });
+});
+
+it("does not move the user's focus after they leave the pagination button", async () => {
+  const first = Array.from({length: 50}, (_, i) => ({slug: `page-${i}`, title: `Page ${i}`, summary: "Summary"}));
+  let finish!: (rows: typeof first) => void;
+  const pending = new Promise<typeof first>(resolve => { finish = resolve; });
+  const request = fn().mockResolvedValueOnce(first).mockReturnValueOnce(pending);
+  render(<PublicPages request={request} route="pages" locale="en"/>);
+  const more = await screen.findByRole("button", {name: "Load more"});
+  more.focus();
+  fireEvent.click(more);
+  const original = screen.getByRole("link", {name: "Page 0"});
+  original.focus();
+  finish([{slug: "new", title: "New page", summary: "Summary"}]);
+  expect(await screen.findByRole("link", {name: "New page"})).to.be.ok;
+  expect(document.activeElement).to.equal(original);
+});
