@@ -1,20 +1,32 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T05:19:34.954Z",
-  "active": null,
+  "updatedAt": "2026-12-21T05:19:57.302Z",
+  "active": {
+    "number": 751,
+    "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-dcfc812cf5",
+    "sha": "2b8e8556fcfaf64a448ad02df034e33d2cf98e59",
+    "title": "Bump the admin-minor group in /apps/lucy-admin/web with 12 updates",
+    "ecosystem": "npm_and_yarn",
+    "security": true,
+    "createdAt": "2026-12-21T03:26:53Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
-      "number": 751,
-      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-dcfc812cf5",
-      "sha": "2b8e8556fcfaf64a448ad02df034e33d2cf98e59",
-      "title": "Bump the admin-minor group in /apps/lucy-admin/web with 12 updates",
+      "number": 749,
+      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-195bc2dbde",
+      "sha": "14ba34299c1613c1290d5e97e5633bfec158910e",
+      "title": "Bump the cabinet-minor group in /apps/user-cabinet with 6 updates",
       "ecosystem": "npm_and_yarn",
       "security": true,
-      "createdAt": "2026-12-21T03:26:53Z",
-      "status": "waiting",
+      "createdAt": "2026-12-21T03:26:23Z",
+      "status": "manual-transfer",
       "attempts": 0,
       "conflicts": 0,
-      "note": "deferred while another pull request is open"
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     },
     {
       "number": 752,
@@ -263,19 +275,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
-    },
-    {
-      "number": 749,
-      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-195bc2dbde",
-      "sha": "14ba34299c1613c1290d5e97e5633bfec158910e",
-      "title": "Bump the cabinet-minor group in /apps/user-cabinet with 6 updates",
-      "ecosystem": "npm_and_yarn",
-      "security": true,
-      "createdAt": "2026-12-21T03:26:23Z",
-      "status": "manual-transfer",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1425,6 +1424,12 @@
       "number": 749,
       "sha": "14ba34299c1613c1290d5e97e5633bfec158910e",
       "status": "manual-transfer"
+    },
+    {
+      "at": "2026-12-21T05:19:57.302Z",
+      "action": "reopen-requested",
+      "number": 751,
+      "reason": "promoted"
     }
   ]
 }
