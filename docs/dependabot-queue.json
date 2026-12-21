@@ -1,8 +1,47 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T02:46:53.700Z",
+  "updatedAt": "2026-12-21T03:27:10.628Z",
   "active": null,
   "deferred": [
+    {
+      "number": 749,
+      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-195bc2dbde",
+      "sha": "14ba34299c1613c1290d5e97e5633bfec158910e",
+      "title": "Bump the cabinet-minor group in /apps/user-cabinet with 6 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": true,
+      "createdAt": "2026-12-21T03:26:23Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 751,
+      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-dcfc812cf5",
+      "sha": "2b8e8556fcfaf64a448ad02df034e33d2cf98e59",
+      "title": "Bump the admin-minor group in /apps/lucy-admin/web with 12 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": true,
+      "createdAt": "2026-12-21T03:26:53Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 752,
+      "ref": "dependabot/pip/services/backend/backend-minor-cf7d7e500d",
+      "sha": "fb7d7fd3ee78c093e0f82755a0483f730b6d034c",
+      "title": "Bump the backend-minor group in /services/backend with 8 updates",
+      "ecosystem": "pip",
+      "security": true,
+      "createdAt": "2026-12-21T03:26:55Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
     {
       "number": 564,
       "ref": "dependabot/github_actions/actions/setup-node-7.2.0",
@@ -159,6 +198,71 @@
       "conflicts": 0,
       "note": "magic-filter 2.0.0 conflicts with the tested aiogram 3.34.0 constraint >=1.0.12,<1.1",
       "evidence": "https://github.com/booarkz-cpu/shop-by-boo/pull/672#issuecomment-7750917560"
+    },
+    {
+      "number": 746,
+      "ref": "dependabot/docker/infrastructure/reverse-proxy/caddy/golang-8a75a68",
+      "sha": "684fc81eb052c9d779055a89d68b9ccc19bd76fa",
+      "title": "Bump golang from `cf40e1b` to `8a75a68` in /infrastructure/reverse-proxy/caddy",
+      "ecosystem": "docker",
+      "security": false,
+      "createdAt": "2026-12-21T03:25:36Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 747,
+      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-a890dff782",
+      "sha": "887232ebea834cbd240f77982b122a0fbd2b58d0",
+      "title": "Bump com.google.android.play:integrity from 1.6.0 to 1.7.0 in /apps/vpn-shop/android in the android-user-minor group",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-21T03:26:09Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 748,
+      "ref": "dependabot/gradle/apps/vpn-client/android/android-client-minor-bd0b37c753",
+      "sha": "b4afbc959bb8aedc9f9aeed52e1427e1588348e7",
+      "title": "Bump the android-client-minor group in /apps/vpn-client/android with 2 updates",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-21T03:26:19Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 750,
+      "ref": "dependabot/gradle/apps/vpn-client/android/org.json-json-20261213",
+      "sha": "ca114e86ee4f1c4e146b01dc335adde4e329dad7",
+      "title": "Bump org.json:json from 20260814 to 20261213 in /apps/vpn-client/android",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-21T03:26:44Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 753,
+      "ref": "dependabot/gradle/apps/vpn-shop/android/org.json-json-20261213",
+      "sha": "e402ab986adffadcdb01242bfc19bae0c60ae9ba",
+      "title": "Bump org.json:json from 20260814 to 20261213 in /apps/vpn-shop/android",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-21T03:26:59Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
     }
   ],
   "history": [
@@ -1241,6 +1345,54 @@
         "mergeCommitSha": "e3563e2f320ab838f05aa460e91ece4dc514befb"
       },
       "reason": "Both VPN Shop Android dependency files from #669 were accepted byte for byte in #683 (Gradle 9.9.4 and Firebase Messaging 26.0.3)."
+    },
+    {
+      "at": "2026-12-21T03:27:10.628Z",
+      "action": "defer",
+      "number": 749,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-21T03:27:10.628Z",
+      "action": "defer",
+      "number": 751,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-21T03:27:10.628Z",
+      "action": "defer",
+      "number": 752,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-21T03:27:10.628Z",
+      "action": "defer",
+      "number": 746,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-21T03:27:10.628Z",
+      "action": "defer",
+      "number": 747,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-21T03:27:10.628Z",
+      "action": "defer",
+      "number": 748,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-21T03:27:10.628Z",
+      "action": "defer",
+      "number": 750,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-21T03:27:10.628Z",
+      "action": "defer",
+      "number": 753,
+      "reason": "another pull request is open"
     }
   ]
 }
