@@ -95,6 +95,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .support-reply-submit[aria-disabled="true"],
 .feedback-prompt button[aria-disabled="true"],
 .publication-more[aria-disabled="true"],
+.publication-retry[aria-disabled="true"],
 .survey-submit[aria-disabled="true"] { cursor: progress; opacity: .5; }
 a { color: var(--primary-ink); text-decoration: none; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
