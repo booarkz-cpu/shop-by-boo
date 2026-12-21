@@ -1,10 +1,10 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T06:31:11.681Z",
+  "updatedAt": "2026-12-21T06:34:20.125Z",
   "active": {
     "number": 752,
     "ref": "dependabot/pip/services/backend/backend-minor-cf7d7e500d",
-    "sha": "fb7d7fd3ee78c093e0f82755a0483f730b6d034c",
+    "sha": "1a1fc347fa0850c26d1277e78ed646f5fe133531",
     "title": "Bump the backend-minor group in /services/backend with 8 updates",
     "ecosystem": "pip",
     "security": true,
@@ -12,7 +12,7 @@
     "status": "active",
     "attempts": 0,
     "conflicts": 0,
-    "note": "deferred while another pull request is open"
+    "note": ""
   },
   "deferred": [
     {
