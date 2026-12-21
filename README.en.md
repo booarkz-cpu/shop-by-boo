@@ -4,19 +4,13 @@
 
 **[Interim distribution v29.8.0](docs/ru/RELEASE_V29_8_0.md)** Lucy Admin reports payment reconciliation and access delivery results. VPN Shop can cancel a connection in progress. This release verifies 303 of 657 requirements.
 
-[Server archive](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip.sha256) · [Commit fd9754d](https://github.com/booarkz-cpu/shop-by-boo/commit/fd9754df653d81400d2fb587b220054a11c8de1c)
+[Server archive](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip.sha256) · [Commit fd9754d](https://github.com/booarkz-cpu/shop-by-boo/commit/fd9754df653d81400d2fb587b220054a11c8de1c) · [Verified requirements](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/pass-v29.8.0.json)
 
 SHA-256 · `77a1a4e145e1cccc5d43db0048b6491de585d5f6e0883cefce03b038a3e35db5`
 
 - **Lucy Admin** shows how many payments were selected and confirmed. If the table fails to refresh, reload it without running reconciliation again.
 - **VPN Shop** lets you cancel a pending connection. The Android client shows when it checks the network or reconnects.
 - **Operators** can follow the [recovery runbook in Russian](docs/ru/DISASTER_RECOVERY.md). Both database schemas stay unchanged from v29.7.0.
-
-**[Interim distribution v29.7.0](docs/ru/RELEASE_V29_7_0.md)** The Android client explains why it needs VPN permission. You can retry loading your account after an error. The shop records which Telegram button presses it has handled. Back up both databases before upgrading.
-
-**[Interim distribution v29.6.0](docs/ru/RELEASE_V29_6_0.md)** The automatic selection tile follows host changes. Lucy Admin shows the selected host. The Android client rejects damaged backups before replacing saved profiles.
-
-**[Interim distribution v29.5.0](docs/ru/RELEASE_V29_5_0.md)** After merging accounts, you can choose a primary email and remove individual sign-in methods. Lucy Admin shows monthly costs for external services. Database schemas are unchanged.
 
 A VPN subscription shop for your Remnawave panel. Customers buy access in Telegram, on the web or in the app. Operators manage the shop with Lucy Admin.
 
@@ -30,9 +24,20 @@ A VPN subscription shop for your Remnawave panel. Customers buy access in Telegr
 
 Changes on `main` reach the distribution after acceptance and publication of a new tag. [Release criteria](docs/RELEASE_READINESS.md)
 
+<details>
+<summary>Previous releases</summary>
+
+**[Interim distribution v29.7.0](docs/ru/RELEASE_V29_7_0.md)** The Android client explains why it needs VPN permission. You can retry loading your account after an error. The shop records which Telegram button presses it has handled. Back up both databases before upgrading.
+
+**[Interim distribution v29.6.0](docs/ru/RELEASE_V29_6_0.md)** The automatic selection tile follows host changes. Lucy Admin shows the selected host. The Android client rejects damaged backups before replacing saved profiles.
+
+**[Interim distribution v29.5.0](docs/ru/RELEASE_V29_5_0.md)** After merging accounts, you can choose a primary email and remove individual sign-in methods. Lucy Admin shows monthly costs for external services. Database schemas are unchanged.
+
 **Partner dashboard in v29.3.0.** After a partner submits a withdrawal request, the confirmation stays visible even if the balance is temporarily unavailable. The partner can refresh the balance without resubmitting the request. Commission and withdrawal history use the selected dashboard language. [Partner dashboard changes (Russian)](docs/RELEASE_READINESS.md#partner-dashboard)
 
 **What’s new in v29.2.0.** In Lucy Admin, operators can move an incident from detection through postmortem and review its activity history. The admin catalogue maps operations to permissions and interfaces. The release process verifies the distribution files and all three mobile apps before switching the update channel. [Changes, migration and rollback (Russian)](docs/ru/RELEASE_V29_2_0.md)
+
+</details>
 
 ## Download the mobile apps
 

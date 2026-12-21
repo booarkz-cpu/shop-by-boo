@@ -60,6 +60,10 @@ CI сохраняет `sbom.cdx.json` и `sbom.cdx.json.sha256` вместе. И
 
 [Опубликованный SBOM CycloneDX 1.7](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_sbom.cdx.json) соответствует [коммиту fd9754d](https://github.com/booarkz-cpu/shop-by-boo/commit/fd9754df653d81400d2fb587b220054a11c8de1c). SHA-256 SBOM — `dbcfd6553b03e78ef53ae239fc1726a564a4c41c742c0edff272d1cff8be64ef`. Проверены исходный ZIP, манифест и список принятых требований.
 
+В перечне 339 корневых компонентов, вместе с вложенными — 762. Размер файла — 1 351 240 байт.
+Проверены 57 вложений трёх выпусков. У APK магазина и Lucy Admin в [дистрибутиве](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.8.0) и [мобильном выпуске](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/mobile-v3.9.6-3960-client-v1.10.7-1107) разные контрольные суммы. Содержимое файлов внутри APK и сертификаты подписантов совпали. Для проверки берите файл `.sha256` из того же выпуска, что и APK.
+Для четырёх архитектур проверены 20 копий библиотеки VPN в APK магазина и клиента из обоих выпусков и в AAB магазина. Все хеши совпали с SBOM.
+
 ### Проверка v29.7.0
 
 [Опубликованный SBOM](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0/remnawave_vpn_shop_v29_7_0_sbom.cdx.json)

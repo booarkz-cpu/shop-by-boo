@@ -4,7 +4,7 @@
 
 **[Проміжний випуск v29.8.0](../ru/RELEASE_V29_8_0.md)** Lucy Admin показує результати звірки платежів і надання доступу. У VPN Shop можна скасувати підключення. Підтверджено 303 із 657 вимог.
 
-[Архів сервера](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip.sha256) · [Коміт fd9754d](https://github.com/booarkz-cpu/shop-by-boo/commit/fd9754df653d81400d2fb587b220054a11c8de1c)
+[Архів сервера](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip.sha256) · [Коміт fd9754d](https://github.com/booarkz-cpu/shop-by-boo/commit/fd9754df653d81400d2fb587b220054a11c8de1c) · [Реєстр прийнятих вимог](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/pass-v29.8.0.json)
 
 SHA-256 · `77a1a4e145e1cccc5d43db0048b6491de585d5f6e0883cefce03b038a3e35db5`
 
@@ -12,13 +12,18 @@ SHA-256 · `77a1a4e145e1cccc5d43db0048b6491de585d5f6e0883cefce03b038a3e35db5`
 - **VPN Shop** дає змогу скасувати підключення. Клієнт Android показує перевірку мережі та повторне підключення.
 - **Для адміністратора** підготовлено [інструкцію з відновлення російською](../ru/DISASTER_RECOVERY.md). Схеми обох баз залишаються такими, як у v29.7.0.
 
+Ці посібники допоможуть розгорнути магазин на новому VPS або виконати потрібну операцію в уже встановленому магазині.
+
+<details>
+<summary>Попередні випуски</summary>
+
 **[Проміжний випуск v29.7.0](../ru/RELEASE_V29_7_0.md)** Клієнт Android пояснює, навіщо потрібен дозвіл на VPN. У кабінеті можна повторити завантаження після помилки. Магазин запам’ятовує оброблені натискання кнопок Telegram. Перед оновленням збережіть резервні копії обох баз даних.
 
 **[Проміжний випуск v29.6.0](../ru/RELEASE_V29_6_0.md)** Плитка автоматичного вибору оновлює адресу після зміни вузла. Lucy Admin показує вибраний хост. Клієнт Android відхиляє пошкоджену копію до заміни профілів.
 
 **[Проміжний випуск v29.5.0](../ru/RELEASE_V29_5_0.md)** Після об’єднання облікових записів можна вибрати основну адресу й від’єднати окремий спосіб входу. Lucy Admin показує щомісячні витрати на зовнішні сервіси. Схема баз даних залишається без змін.
 
-Ці посібники допоможуть розгорнути магазин на новому VPS або виконати потрібну операцію в уже встановленому магазині.
+</details>
 
 ## Завантажити мобільні застосунки
 
