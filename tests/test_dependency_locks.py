@@ -119,11 +119,11 @@ def test_web_dependency_contracts_are_synchronized():
     cabinet_manifest = json.loads((ROOT / "apps/user-cabinet/package.json").read_text())
     cabinet_lock = json.loads((ROOT / "apps/user-cabinet/package-lock.json").read_text())
 
-    assert admin_manifest["devDependencies"]["@playwright/test"] == "1.65.1"
-    assert admin_lock["packages"][""]["devDependencies"]["@playwright/test"] == "1.65.1"
-    assert admin_lock["packages"]["node_modules/@playwright/test"]["version"] == "1.65.1"
-    assert admin_lock["packages"]["node_modules/playwright"]["version"] == "1.65.1"
-    assert admin_lock["packages"]["node_modules/playwright-core"]["version"] == "1.65.1"
+    playwright = "1.66.1"
+    assert admin_manifest["devDependencies"]["@playwright/test"] == playwright
+    assert admin_lock["packages"][""]["devDependencies"]["@playwright/test"] == playwright
+    for package in ("@playwright/test", "playwright", "playwright-core"):
+        assert admin_lock["packages"][f"node_modules/{package}"]["version"] == playwright
 
     inventory = (ROOT / "docs/EXTERNAL_DEPENDENCIES.md").read_text()
     for label, manifest, lock in (
@@ -141,7 +141,22 @@ def test_web_dependency_contracts_are_synchronized():
     assert re.fullmatch(r"\d+\.\d+\.\d+", jsdom)
     assert cabinet_manifest["devDependencies"]["jsdom"] == jsdom
     assert cabinet_lock["packages"][""]["devDependencies"]["jsdom"] == jsdom
-    web_row, = (row for row in inventory.splitlines() if row.startswith("| Web runtime и тесты |"))
-    assert f"jsdom {jsdom}" in web_row.split("|")[2].strip().split(", ")
     notices = (ROOT / "docs/THIRD_PARTY_NOTICES.md").read_text()
+    for product, manifest, lock, ts_section in (
+        ("Lucy Admin", admin_manifest, admin_lock, "devDependencies"),
+        ("Кабинет и Telegram Mini App", cabinet_manifest, cabinet_lock, "dependencies"),
+    ):
+        row, = (line for line in inventory.splitlines() if line.startswith("| Web runtime и тесты |") and
+                line.split("|")[3].strip() == product)
+        versions = row.split("|")[2].strip().split(", ")
+        for package, label, section in (("next", "Next.js", "dependencies"), ("react", "React", "dependencies"),
+                                        ("typescript", "TypeScript", ts_section)):
+            version = lock["packages"][f"node_modules/{package}"]["version"]
+            assert manifest[section][package] == lock["packages"][""][section][package] == version
+            assert f"{label} {version}" in versions, product
+        if product == "Lucy Admin":
+            assert f"Playwright {playwright}" in versions
+        else:
+            assert f"jsdom {jsdom}" in versions
+    assert f"`@playwright/test` {playwright} (Apache-2.0)" in notices
     assert f"`jsdom` {jsdom} (MIT)" in notices

@@ -48,11 +48,13 @@
 | Компонент | Версия | Где | Назначение |
 | --- | --- | --- | --- |
 | Node.js | 26 LTS | CI (`node-version: "26"`), образы `node:26-alpine` | сборка фронтендов |
-| Next.js | 16.5.1 | `admin`, `cabinet` | SSR-сборка, статический экспорт |
+| Next.js | 16.5.3 | `admin` | SSR-сборка, статический экспорт |
+| Next.js | 16.5.1 | `cabinet`, `miniapp` | SSR-сборка, статический экспорт |
 | React | 19.3.1 | `admin`, `cabinet` | интерфейс |
 | React DOM | 19.3.1 | `admin` | рендер |
-| TypeScript | 7.0.2 | `admin` | строгая типизация |
-| Tailwind CSS | ^4.3.3 | `admin` | стили |
+| TypeScript | 7.1.2 | `admin` | строгая типизация |
+| TypeScript | 7.0.2 | `cabinet`, `miniapp` | строгая типизация |
+| Tailwind CSS | ^4.3.5 | `admin` | стили |
 | nginx | 1.30 (pinned digest) | `apps/lucy-admin/web/Dockerfile`, `apps/user-cabinet/Dockerfile`, `miniapp` | раздача собранной статики |
 
 Шрифты интерфейса: **Inter** (текст) и **JetBrains Mono** (технические данные), заданы в стилях
