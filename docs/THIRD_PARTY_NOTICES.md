@@ -59,9 +59,9 @@ Pydantic 2.14.4 и pydantic-core 2.50.5 (MIT). Требуемый FastAPI пак
 
 Сервер WebAuthn использует `webauthn==3.0.1` (py_webauthn, BSD-3-Clause); браузерные тесты — `@playwright/test==1.63.0` (Apache-2.0). Сохраните их полные license/copyright notices при распространении зависимостей. Эти библиотеки не перелицензируются лицензией магазина. Нативный WebAuthn API браузера используется без копирования стороннего JS verifier. Новые модули интеграции и мониторинга написаны в этом репозитории.
 
-## UI дистрибутива v28.161.0
+## Веб-интерфейсы
 
-shadcn-совместимые компоненты используют Radix Tooltip, DropdownMenu, Select и Slot, Tailwind CSS, `class-variance-authority`, `clsx` и `tailwind-merge` (MIT). Иконки `lucide-react` 1.77.0 сохраняют ISC-лицензию. Web E2E использует `@playwright/test` 1.65.1 (Apache-2.0), а компонентные тесты кабинета — `jsdom` 31.2.0 (MIT). Версии закреплены в lock-файлах Lucy Admin и кабинета; тексты лицензий новых прямых зависимостей сохранены в [apps/lucy-admin/web/THIRD_PARTY_LICENSES.txt](../apps/lucy-admin/web/THIRD_PARTY_LICENSES.txt). Это дополняет требования сохранения уведомлений всех реально включённых транзитивных зависимостей.
+shadcn-совместимые компоненты используют Radix Tooltip, DropdownMenu, Select и Slot, Tailwind CSS, `class-variance-authority`, `clsx` и `tailwind-merge` (MIT). Иконки `lucide-react` распространяются по лицензии ISC. Lucy Admin использует версию 1.94.0, кабинет и Telegram Mini App — 1.89.0. Браузерные тесты используют `@playwright/test` 1.66.1 (Apache-2.0), а компонентные тесты кабинета — `jsdom` 31.2.0 (MIT). Версии закреплены в lock-файлах Lucy Admin и кабинета; тексты лицензий новых прямых зависимостей сохранены в [apps/lucy-admin/web/THIRD_PARTY_LICENSES.txt](../apps/lucy-admin/web/THIRD_PARTY_LICENSES.txt). Это дополняет требования сохранения уведомлений всех реально включённых транзитивных зависимостей.
 
 ## Карта стран (с v28.42.0)
 
