@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T03:27:10.628Z",
+  "updatedAt": "2026-12-21T03:42:24.000Z",
   "active": null,
   "deferred": [
     {
@@ -37,6 +37,19 @@
       "ecosystem": "pip",
       "security": true,
       "createdAt": "2026-12-21T03:26:55Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 754,
+      "ref": "dependabot/pip/services/support-pro/support-minor-49f466192f",
+      "sha": "ebea9b8eabd633570a3741311b8d6534f8c3bcb1",
+      "title": "Bump the support-minor group in /services/support-pro with 8 updates",
+      "ecosystem": "pip",
+      "security": true,
+      "createdAt": "2026-12-21T03:27:31Z",
       "status": "waiting",
       "attempts": 0,
       "conflicts": 0,
@@ -1392,6 +1405,12 @@
       "at": "2026-12-21T03:27:10.628Z",
       "action": "defer",
       "number": 753,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-21T03:42:24.000Z",
+      "action": "defer",
+      "number": 754,
       "reason": "another pull request is open"
     }
   ]
