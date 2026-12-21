@@ -102,7 +102,7 @@ dependencies {
     // QR: scanning through Google's code scanner (no camera permission), drawing with ZXing core (Apache-2.0).
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     // Play services pull an old Fragment; the activity-result API needs 1.3+.
-    implementation("androidx.fragment:fragment:1.9.1")
+    implementation("androidx.fragment:fragment:1.9.2")
     implementation("com.google.zxing:core:3.5.4")
     // The VPN engine: Xray-core through libv2ray.aar (scripts/mobile/build-xray-aar.sh), the same as the customer app.
     if (xrayAar.isFile) implementation(files(xrayAar))
@@ -112,7 +112,7 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test:core-ktx:1.7.0")
-    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20260814")
