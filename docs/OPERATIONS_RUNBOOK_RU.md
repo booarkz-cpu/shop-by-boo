@@ -23,7 +23,7 @@ docker compose logs --tail=100 backend worker bot
 Проверьте переход на изолированном стенде. Сохраните полную копию обеих баз и конфигурации. Для стандартной установки с поддержкой выбора тега выполните следующие команды.
 
 ```bash
-cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.8.0 bash scripts/update-from-github.sh
+cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.9.0 bash scripts/update-from-github.sh
 docker compose exec -T backend alembic current
 ```
 

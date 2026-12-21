@@ -55,7 +55,7 @@
 3. Обновите:
 
 ```bash
-sudo env APP_DIR=/opt/vpn-shop RELEASE_TAG=v29.8.0 bash /opt/vpn-shop/scripts/update-from-github.sh
+sudo env APP_DIR=/opt/vpn-shop RELEASE_TAG=v29.9.0 bash /opt/vpn-shop/scripts/update-from-github.sh
 ```
 
 Без `RELEASE_TAG` берётся последний стабильный выпуск. Если сервер ставился до появления `update-from-github.sh`, используйте первый способ из [регламента обновления](../DISTRIBUTION_UPGRADE_CURRENT.md).

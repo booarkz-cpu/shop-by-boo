@@ -3,7 +3,7 @@
 A VPN subscription shop on top of your Remnawave panel: a customer pays and receives access at once, and you
 run everything from one admin panel.
 
-> Current release **[v29.8.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.8.0)**, runtime/API `21.5.1`, shop migration `0097_feedback_callback_receipts`, Support Pro `0009`.
+> Current release **[v29.9.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.9.0)**, runtime/API `21.5.1`, shop migration `0097_feedback_callback_receipts`, Support Pro `0009`.
 
 ## Where to start
 

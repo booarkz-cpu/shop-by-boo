@@ -2,26 +2,22 @@
 
 [Русский](../ru/README.md) · **English** · [Українська](../uk/README.md) · [GitHub Wiki](https://github.com/booarkz-cpu/shop-by-boo/wiki/en-Home)
 
-**[Interim distribution v29.8.0](../ru/RELEASE_V29_8_0.md)** Lucy Admin reports payment reconciliation and access delivery results. VPN Shop can cancel a connection in progress. This release verifies 303 of 657 requirements.
+**[Interim distribution v29.9.0](../ru/RELEASE_V29_9_0.md)** The cabinet and Mini App show headings in three languages. YooKassa hints reflect the methods the merchant has confirmed. 308 of 657 requirements accepted.
 
-[Server archive](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release.zip.sha256) · [Commit fd9754d](https://github.com/booarkz-cpu/shop-by-boo/commit/fd9754df653d81400d2fb587b220054a11c8de1c) · [Verified requirements](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/pass-v29.8.0.json)
+[Server archive](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_full_release.zip.sha256) · [Commit 813a348](https://github.com/booarkz-cpu/shop-by-boo/commit/813a348c5749a42ebfc322da38a606f52066f495) · [Verified requirements](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/pass-v29.9.0.json)
 
-SHA-256 · `77a1a4e145e1cccc5d43db0048b6491de585d5f6e0883cefce03b038a3e35db5`
-
-**[What changes in v29.9.0](../ru/RELEASE_V29_9_0.md)**
+SHA-256 · `17b4aee5fd5a80eb10d8ae27fdac6bd484ff71c11c26d13bb8f8b3fce1eb8b69`
 
 - **The cabinet and Mini App** adapt headings to screen width and language. Custom shop names stay as entered.
 - **YooKassa checkout** mentions SBP and Mir cards only after the [merchant confirms the methods](../BRAND_COPY.md). The hint is hidden by default.
 - **Upgrading from v29.8.0** requires no database migration.
 
-- **Lucy Admin** shows how many payments were selected and confirmed. If the table fails to refresh, reload it without running reconciliation again.
-- **VPN Shop** lets you cancel a pending connection. The Android client shows when it checks the network or reconnects.
-- **Operators** can follow the [recovery runbook in Russian](../ru/DISASTER_RECOVERY.md). Both database schemas stay unchanged from v29.7.0.
-
 Use these guides to set up a new VPS or operate an existing shop.
 
 <details>
 <summary>Previous releases</summary>
+
+**[Interim distribution v29.8.0](../ru/RELEASE_V29_8_0.md)** Lucy Admin reports payment reconciliation and access delivery results. VPN Shop can cancel a connection in progress. This release verifies 303 of 657 requirements.
 
 **[Interim distribution v29.7.0](../ru/RELEASE_V29_7_0.md)** The Android client explains why it needs VPN permission. You can retry loading your account after an error. The shop records which Telegram button presses it has handled. Back up both databases before upgrading.
 
@@ -49,6 +45,6 @@ To try the shop locally, run `bash scripts/test-up.sh` from a checkout of the pu
 
 ## Release and reference
 
-The published v29.8.0 distribution uses shop migration `0097_feedback_callback_receipts`, Support Pro revision `0009` and runtime/API `21.5.1`. [Published downloads](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.8.0) · [Release notes (Russian)](../ru/RELEASE_V29_8_0.md) · [Readiness matrix (Russian)](../ru/MATRIX_COMPLETION_21_5_1.md).
+The published v29.9.0 distribution uses shop migration `0097_feedback_callback_receipts`, Support Pro revision `0009` and runtime/API `21.5.1`. [Published downloads](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.9.0) · [Release notes (Russian)](../ru/RELEASE_V29_9_0.md) · [Readiness matrix (Russian)](../ru/MATRIX_COMPLETION_21_5_1.md).
 
-[All English guides](guides/README.md) · [API catalogue](../API_ENDPOINTS.md) · [License](../../LICENSE) · [Changelog](../../CHANGELOG.md) · [Previous guide index](https://github.com/booarkz-cpu/shop-by-boo/blob/4c7b7ac756f49024e94fc541be50b5540b69beb9/docs/en/README.md).
+[All English guides](guides/README.md) · [API catalogue](../API_ENDPOINTS.md) · [License](../../LICENSE) · [Changelog](../../CHANGELOG.md) · [Previous guide index](https://github.com/booarkz-cpu/shop-by-boo/blob/0eedcef9d09389b7080232c4e1e7bfc28f27846f/docs/en/README.md).

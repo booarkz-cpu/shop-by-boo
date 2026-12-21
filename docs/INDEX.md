@@ -1,10 +1,10 @@
 # Актуальная документация
 
-Опубликован промежуточный выпуск [v29.8.0](ru/RELEASE_V29_8_0.md). Версия runtime/API — `21.5.1`, ревизия магазина — `0097_feedback_callback_receipts`, Support Pro — `0009`.
+Опубликован промежуточный выпуск [v29.9.0](ru/RELEASE_V29_9_0.md). Версия runtime/API — `21.5.1`, ревизия магазина — `0097_feedback_callback_receipts`, Support Pro — `0009`.
 
-[Скачать архив и проверить SHA-256](../README.md) · [Установка](wiki/ru/Installation.md) · [Обновление](wiki/ru/Updates.md) · [Откат](ru/RELEASE_V29_8_0.md#откат)
+[Скачать архив и проверить SHA-256](../README.md) · [Установка](wiki/ru/Installation.md) · [Обновление](wiki/ru/Updates.md) · [Откат](ru/RELEASE_V29_9_0.md#откат)
 
-Перед обновлением сохраните согласованную резервную копию обеих баз, файлов и настроек. При возврате на v29.7.0 схема обеих баз сохраняется.
+Перед обновлением сохраните согласованную резервную копию обеих баз, файлов и настроек. При возврате на v29.8.0 схема обеих баз сохраняется.
 
 [Главный указатель](DOCUMENTATION.md) содержит текущие инструкции по всем функциям. [Установка](INSTALL.md), [шаги SSH/Termius](INSTALL_STEPS.md), [функции](FUNCTIONS.md), [live-настройки](ru/RUNTIME_SETTINGS_CURRENT.md), [объединение аккаунтов](ru/ACCOUNT_MERGE_CURRENT.md), [границы готовности](ru/FINAL_RELEASE_READINESS.md).
 

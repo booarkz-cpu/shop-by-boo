@@ -33,13 +33,13 @@ Commons Clause или без лицензии не копируется — то
 
 ## Где взять SBOM конкретной версии
 
-Для опубликованного v29.8.0 доступны [CycloneDX 1.7](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_sbom.cdx.json), [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_sbom.cdx.json.sha256) и [манифест](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_full_release_manifest.json). Для проверки используйте отдельную копию репозитория и Python с зависимостями валидатора из CI.
+Для опубликованного v29.9.0 доступны [CycloneDX 1.7](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_sbom.cdx.json), [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_sbom.cdx.json.sha256) и [манифест](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_full_release_manifest.json). Для проверки используйте отдельную копию репозитория и Python с зависимостями валидатора из CI.
 
 ```bash
-git checkout --detach v29.8.0
-sbom=remnawave_vpn_shop_v29_8_0_sbom.cdx.json
-curl -fsSLo "$sbom" 'https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_sbom.cdx.json'
-curl -fsSLo "$sbom.sha256" 'https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.8.0/remnawave_vpn_shop_v29_8_0_sbom.cdx.json.sha256'
+git checkout --detach v29.9.0
+sbom=remnawave_vpn_shop_v29_9_0_sbom.cdx.json
+curl -fsSLo "$sbom" 'https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_sbom.cdx.json'
+curl -fsSLo "$sbom.sha256" 'https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_sbom.cdx.json.sha256'
 sha256sum -c "$sbom.sha256"
 python3 scripts/ci/check-sbom.py --release --source-root . "$sbom"
 ```
@@ -55,6 +55,12 @@ CI сохраняет `sbom.cdx.json` и `sbom.cdx.json.sha256` вместе. И
 обоих файлов с данными GitHub, а контрольные суммы также с манифестом и файлами `.sha256`.
 Если хотя бы одна загрузка недоступна или проверка не прошла, предыдущая версия остаётся Latest.
 Порядок публикации описан в [RELEASE_PROCESS.md](RELEASE_PROCESS.md).
+
+### Проверка v29.9.0
+
+[Перечень компонентов](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.9.0/remnawave_vpn_shop_v29_9_0_sbom.cdx.json) относится к [коммиту 813a348](https://github.com/booarkz-cpu/shop-by-boo/commit/813a348c5749a42ebfc322da38a606f52066f495). В корневом массиве 339 компонентов, вместе с вложенными — 762. Размер файла в байтах — 1351240.
+
+SHA-256 — `5556f465815270da1cd5497a9cda10d8505b252aa087a57e2567ed3c5558e813`. Сверены контрольная сумма, манифест и файл из [GitHub Actions](https://github.com/booarkz-cpu/shop-by-boo/actions/runs/50847381179).
 
 ### Проверка v29.8.0
 
