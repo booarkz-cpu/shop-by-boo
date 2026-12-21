@@ -433,6 +433,8 @@ export const EN: Record<string, string> = {
   "Нет прав на повторную выдачу.": "You do not have permission to retry fulfillment.",
   "Повтор недоступен. Обновите список платежей.": "Retry unavailable. Refresh the payments list.",
   "Действие не подтверждено": "Action not confirmed",
+  "Неверный код": "Incorrect code",
+  "Неверный пароль": "Incorrect password",
   "Подтвердите действие": "Confirm action",
   "Это действие меняет серверы, деньги, доступы или данные.": "This action affects servers, payments, access, or data.",
   "Введите код из приложения двухфакторной защиты.": "Enter the code from your authenticator app.",

@@ -323,7 +323,7 @@ test('payment reconciliation cancelled at additional confirmation never replays 
 });
 
 for (const method of ['totp', 'password'] as const) {
-  test(`payment confirmation exposes English labels and can be cancelled (${method})`, async ({page}) => {
+  test(`payment confirmation announces English errors and keeps keyboard retry (${method})`, async ({page}) => {
     let payments = 0;
     let confirmations = 0;
     await page.route('**/api/admin/payments/reconcile', route => {
@@ -331,7 +331,10 @@ for (const method of ['totp', 'password'] as const) {
       return route.fulfill({status: 428, json: {detail: 'STEP_UP_REQUIRED'}});
     });
     await page.route('**/api/admin/security/step-up', route => {
-      if (route.request().method() === 'POST') confirmations++;
+      if (route.request().method() === 'POST') {
+        confirmations++;
+        return route.fulfill({status: 401, json: {detail: method === 'totp' ? 'Неверный код' : 'Неверный пароль'}});
+      }
       return route.fulfill({json: {fresh: false, method}});
     });
     const dash = await openSummary(page, zeroAnalytics, {nodes: []}, 'en');
@@ -342,13 +345,18 @@ for (const method of ['totp', 'password'] as const) {
     await expect(dialog).toHaveAccessibleDescription(
       method === 'totp' ? /Enter the code from your authenticator app/ : /Enter your account password/,
     );
-    await expect(dialog.getByLabel(method === 'totp' ? 'Code' : 'Password', {exact: true})).toBeFocused();
-    await expect(dialog.getByRole('button', {name: 'Confirm', exact: true})).toBeVisible();
+    const input = dialog.getByLabel(method === 'totp' ? 'Code' : 'Password', {exact: true});
+    await expect(input).toBeFocused();
+    await input.fill(method === 'totp' ? '000000' : 'fixture-password');
+    await input.press('Enter');
+    await expect(dialog.getByRole('alert')).toHaveText(method === 'totp' ? 'Incorrect code' : 'Incorrect password');
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
     await dialog.getByRole('button', {name: 'Cancel', exact: true}).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('alert').filter({hasText: 'Action not confirmed'})).toBeVisible();
     expect(payments).toBe(1);
-    expect(confirmations).toBe(0);
+    expect(confirmations).toBe(1);
   });
 }
 
