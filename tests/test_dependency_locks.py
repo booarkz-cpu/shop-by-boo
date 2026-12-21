@@ -83,11 +83,22 @@ def test_dependabot_can_offer_support_updates(name):
             assert not hides_every_upgrade, f"{name} {expression} masks every newer version"
 
 
-@pytest.mark.parametrize("name", ["aiogram", "redis"])
-def test_bot_and_redis_clients_match_the_documented_backend_versions(name):
+@pytest.mark.parametrize(("name", "label"), [
+    ("aiogram", "aiogram"),
+    ("fastapi", "FastAPI"),
+    ("uvicorn", "Uvicorn"),
+    ("python-multipart", "python-multipart"),
+    ("redis", "redis"),
+    ("boto3", "boto3"),
+    ("qrcode", "qrcode `[pil]`"),
+    ("pyyaml", "PyYAML"),
+    ("urllib3", "urllib3"),
+])
+def test_documented_backend_versions_match_the_runtime_pins(name, label):
     runtime = pins("services/backend/requirements.txt")
     stack = (ROOT / "docs/TECH_STACK.md").read_text().splitlines()
-    assert [row.split("|")[2].strip() for row in stack if row.startswith(f"| {name} |")] == [runtime[name]]
+    row, = (line for line in stack if line.startswith(f"| {label} |"))
+    assert row.split("|")[2].split()[0] == runtime[name]
 
 
 def test_support_pro_python_315_runtime_dependency_contract():
