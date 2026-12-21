@@ -67,6 +67,10 @@ def test_ios_projects_use_the_shop_version():
         text = (ROOT / relative).read_text(encoding="utf-8")
         assert f"MARKETING_VERSION = {current['family_name']};" in text
         assert f"CURRENT_PROJECT_VERSION = {current['family_code']};" in text
+        directory = Path(relative).parents[1].as_posix()
+        table = (ROOT / "docs/TECH_STACK.md").read_text(encoding="utf-8").splitlines()
+        row, = [line for line in table if line.endswith(f"`{directory}` |")]
+        assert f"iOS {current['family_name']} |" in row
 
 
 def test_installed_updater_reads_the_mobile_channel_before_the_distribution_feed():
