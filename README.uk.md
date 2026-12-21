@@ -6,6 +6,12 @@
 
 [Архів сервера](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0/remnawave_vpn_shop_v29_7_0_full_release.zip) · [SHA-256](https://github.com/booarkz-cpu/shop-by-boo/releases/download/v29.7.0/remnawave_vpn_shop_v29_7_0_full_release.zip.sha256) · [Коміт 4c7b7ac](https://github.com/booarkz-cpu/shop-by-boo/commit/4c7b7ac756f49024e94fc541be50b5540b69beb9)
 
+**[Що змінюється у v29.8.0](docs/ru/RELEASE_V29_8_0.md)**
+
+- **Lucy Admin** показує кількість відібраних і підтверджених платежів. Якщо таблиця не завантажилася, оновіть її без повторної звірки.
+- **VPN Shop** дає змогу скасувати підключення. Клієнт Android показує перевірку мережі та повторне підключення.
+- **Для адміністратора** підготовлено [інструкцію з відновлення російською](docs/ru/DISASTER_RECOVERY.md). Схеми обох баз залишаються такими, як у v29.7.0.
+
 **[Проміжний випуск v29.6.0](docs/ru/RELEASE_V29_6_0.md)** Плитка автоматичного вибору оновлює адресу після зміни вузла. Lucy Admin показує вибраний хост. Клієнт Android відхиляє пошкоджену копію до заміни профілів.
 
 **[Проміжний випуск v29.5.0](docs/ru/RELEASE_V29_5_0.md)** Після об’єднання облікових записів можна вибрати основну адресу й від’єднати окремий спосіб входу. Lucy Admin показує щомісячні витрати на зовнішні сервіси. Схема баз даних залишається без змін.
@@ -161,8 +167,8 @@ cd /opt/vpn-shop && sudo env RELEASE_TAG=v29.7.0 bash scripts/update-from-github
 
 | Продукт | Опублікований v29.7.0 | Вихідний код main |
 | --- | --- | --- |
-| Магазин і Lucy Admin · Android та iOS | 3.9.5 | 3.9.5 |
-| VPN-клієнт · Android | 1.10.6 | 1.10.6 |
+| Магазин і Lucy Admin · Android та iOS | 3.9.5 | 3.9.6 |
+| VPN-клієнт · Android | 1.10.6 | 1.10.7 |
 | Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
 | VPN Shop · Alembic | `0097_feedback_callback_receipts` | `0097_feedback_callback_receipts` |
 | Support Pro · Alembic | `0009` | `0009` |

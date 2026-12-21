@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **302** — 46.0%.
+- Подтверждено (`PASS`): **303** — 46.1%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 302 | Проверено, доказательство указано |
-| `PARTIAL` | 295 | Сделано частично, остаток описан |
+| `PASS` | 303 | Проверено, доказательство указано |
+| `PARTIAL` | 294 | Сделано частично, остаток описан |
 | `FAIL` | 0 | Проверка не пройдена |
 | `NOT_IMPLEMENTED` | 12 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
@@ -39,7 +39,7 @@
 | MASQUE | 12 | 5 | 7 | 0 | 0 | 0 | 0 | 0 |
 | Ноды: установка, обслуживание, защита | 71 | 16 | 54 | 1 | 0 | 0 | 0 | 0 |
 | Автовыбор | 35 | 25 | 10 | 0 | 0 | 0 | 0 | 0 |
-| Инфраструктура, установщик, копии | 41 | 22 | 18 | 0 | 1 | 0 | 0 | 0 |
+| Инфраструктура, установщик, копии | 41 | 23 | 17 | 0 | 1 | 0 | 0 | 0 |
 | Backend, API, база | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
 | Интерфейсы | 11 | 1 | 10 | 0 | 0 | 0 | 0 | 0 |
 | Мобильные приложения | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -2171,8 +2171,8 @@
 ### REQ-ADMIN-0019 — `PARTIAL`
 
 - Источник: Часть IV → 27. Lucy Admin — расширение требований → 27.4. Операционный центр (строка 2250). Продукт: Админка.
-- Доказательство: `apps/lucy-admin/web/e2e/torrent-ban.spec.ts`; `apps/lucy-admin/web/e2e/protocol-switch.spec.ts`; `apps/lucy-admin/web/e2e/autoselect.spec.ts`; `apps/lucy-admin/web/e2e/rw-drift.spec.ts`; `apps/lucy-admin/web/e2e/push-style.spec.ts`.
-- Примечание: Проверенные разделы показывают результат после ответа сервера. Для сброса стиля push проверены подтверждение с клавиатуры, сохранение черновика при отказе и повтор на русском и английском. Остальные разделы требуют проверки.
+- Доказательство: `apps/lucy-admin/web/e2e/torrent-ban.spec.ts`; `apps/lucy-admin/web/e2e/protocol-switch.spec.ts`; `apps/lucy-admin/web/e2e/autoselect.spec.ts`; `apps/lucy-admin/web/e2e/rw-drift.spec.ts`; `apps/lucy-admin/web/e2e/push-style.spec.ts`; `apps/lucy-admin/web/src/main.tsx`; `apps/lucy-admin/web/src/dashboard.tsx`; `apps/lucy-admin/web/e2e/all-sections.spec.ts`; `tests/test_behaviour_fulfil_locks.py::test_the_admin_reconcile_confirms_through_the_same_locked_path`; `docs/wiki/ru/Admin.md`; `docs/wiki/en/Admin.md`; `docs/wiki/uk/Admin.md`; `services/backend/app/recovery_api.py`; `services/backend/app/admin_api.py`; `tests/test_behaviour_payment_guards.py`; `tests/test_behaviour_fulfil_locks.py::test_admin_retry_observes_locked_completion_and_does_not_repeat_it`.
+- Примечание: Проверенные разделы показывают результат после ответа сервера. Для сброса стиля push проверены подтверждение с клавиатуры, сохранение черновика при отказе и повтор на русском и английском. На главной странице и в разделе платежей сверка показывает только согласованные счётчики из ответа сервера. Повтор загрузки таблицы не запускает сверку заново. В Chromium проверяются неполный ответ, отказ, смена раздела и повторная загрузка. Повтор выдачи требует оплаченного заказа и подтверждения завершения в базе. Повторный вызов после завершения не выдаёт доступ заново. Остальные разделы требуют проверки.
 
 > - UI не должен утверждать, что операция выполнена, пока backend не вернул подтверждённый результат.
 
@@ -3961,12 +3961,12 @@
 
 > - Выполнять регулярный restore drill в изолированной среде.
 
-### REQ-INFRA-0035 — `PARTIAL`
+### REQ-INFRA-0035 — `PASS`
 
 - Источник: Часть IV → 31. Инфраструктура, наблюдаемость и SRE → 31.2. Backup и disaster recovery (строка 2338). Продукт: Все три.
 - Платформы: services/backend/API, server.
-- Доказательство: `docs/ru/DISASTER_RECOVERY.md`; `docs/ru/BACKUP_CURRENT.md`; `scripts/ci/restore-drill.sh`.
-- Примечание: Порядок восстановления базы, настроек, секретов, панели, нод и DNS описан; восстановление магазина из копии проверяется в CI. Восстановление панели и нод по документу вживую не проверено.
+- Доказательство: `docs/ru/DISASTER_RECOVERY.md`; `docs/ru/BACKUP_CURRENT.md`; `scripts/ci/restore-drill.sh`; `tests/test_recovery_runbook.py`; `services/backend/app/rw_autoupdate.py`; `services/backend/app/rw_steps.py`; `services/backend/app/rw_plan.py`.
+- Примечание: Документированы восстановление обеих баз, конфигураций, ключей, внешней панели и нод, переключение и возврат DNS. Восемь проверок сверяют команды с CI, маршрут копий панели и порядок переключения. На изолированном PostgreSQL 19 восстановлены три контрольные базы. Оценена инструкция. Промышленное восстановление, доступность нод, RPO и RTO отдельно не подтверждены.
 
 > - Документировать восстановление БД, конфигураций, секретов, панели, нод и DNS.
 

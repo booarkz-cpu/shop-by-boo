@@ -270,7 +270,10 @@ def test_already_accepted_requirements_are_journaled_without_raising_pass():
         assert 'scripts/export_wiki.py' in status[identity]['evidence']
         assert 'tests/test_wiki_export.py' in status[identity]['evidence']
         assert f'{identity} переведено из `PARTIAL` в `PASS`' in journal
-    assert sum(item.get('status') == 'PASS' for item in status.values()) >= 300
+    recovery = status["REQ-INFRA-0035"]
+    assert recovery["status"] == "PASS" and "REQ-INFRA-0035 переведено" in journal
+    assert {"docs/ru/DISASTER_RECOVERY.md", "tests/test_recovery_runbook.py", "scripts/ci/restore-drill.sh"} <= set(recovery["evidence"])
+    assert sum(item.get('status') == 'PASS' for item in status.values()) >= 303
 
 
 def test_owner_single_pr_and_release_readiness_keep_all_prior_655_entries():

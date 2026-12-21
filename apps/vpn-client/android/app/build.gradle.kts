@@ -44,8 +44,8 @@ android {
         applicationId = "shop.corgi.client"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1106
-        versionName = "1.10.6"
+        versionCode = 1107
+        versionName = "1.10.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "XRAY_AAR_COMMIT", "\"${packagedRevision ?: "unknown"}\"")
     }

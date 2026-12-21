@@ -161,7 +161,7 @@ def test_distribution_history_uses_the_first_parent_and_excludes_pr_internal_com
         validate(tmp_path, "v28.162.0")
 
 
-@pytest.mark.parametrize("tag", ["v29.1.0", "v29.2.0", "v29.3.0", "v29.4.0", "v29.5.0", "v29.6.0", "v29.7.0"])
+@pytest.mark.parametrize("tag", ["v29.1.0", "v29.2.0", "v29.3.0", "v29.4.0", "v29.5.0", "v29.6.0", "v29.7.0", "v29.8.0"])
 def test_distribution_notes_match_changelog(tag):
     from scripts.audit.check_release_changelog import ROOT, validate_notes
 
