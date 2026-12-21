@@ -6,8 +6,8 @@ images (scripts/ci/tinyauth-live.sh, CI job «tinyauth»). A stub answers for th
 * requests with a bearer token to /api/ (the shop) and subscriptions /api/sub/ reach the panel without a login;
 * after logging in with the generated password the same browser opens the panel's pages; a wrong password does not.
 
-Caddy uses its internal CA (no public DNS in CI). curl connects to the fixture's loopback port with the
-original HTTPS host and port. Skipped unless TINYAUTH_LIVE=1.
+Caddy uses its internal CA (no public DNS in CI). curl verifies TLS using the fixture's root certificate
+and connects to the loopback port with the original HTTPS host and port. Skipped unless TINYAUTH_LIVE=1.
 """
 import asyncio
 import json
@@ -29,9 +29,10 @@ def stack(tmp_path_factory):
     ctx = rw_steps.Context(plan=plan, servers={1: {"name": "ci", "host": "127.0.0.1"}}, secrets=rw_steps.new_secrets(), state={})
     files = asyncio.run(rw_steps.files_for(ctx, "proxy", 1))
     with panel_stub() as panel_port:
-        with running_proxy(tmp_path_factory.mktemp("tinyauth"), files, panel_port, tinyauth=True) as https_port:
-            wait_ready(https_port, f"https://{AUTH}/api/healthz")
-            yield partial(curl, https_port), ctx.secrets
+        directory = tmp_path_factory.mktemp("tinyauth")
+        with running_proxy(directory, files, panel_port, tinyauth=True) as (https_port, root_ca):
+            wait_ready(https_port, root_ca, f"https://{AUTH}/api/healthz")
+            yield partial(curl, https_port, root_ca), ctx.secrets
 
 
 def test_portal_answers(stack):
