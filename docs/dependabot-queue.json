@@ -1,21 +1,20 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T04:03:14.218Z",
-  "active": null,
+  "updatedAt": "2026-12-21T05:19:34.954Z",
+  "active": {
+    "number": 749,
+    "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-195bc2dbde",
+    "sha": "14ba34299c1613c1290d5e97e5633bfec158910e",
+    "title": "Bump the cabinet-minor group in /apps/user-cabinet with 6 updates",
+    "ecosystem": "npm_and_yarn",
+    "security": true,
+    "createdAt": "2026-12-21T03:26:23Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
-    {
-      "number": 749,
-      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-195bc2dbde",
-      "sha": "14ba34299c1613c1290d5e97e5633bfec158910e",
-      "title": "Bump the cabinet-minor group in /apps/user-cabinet with 6 updates",
-      "ecosystem": "npm_and_yarn",
-      "security": true,
-      "createdAt": "2026-12-21T03:26:23Z",
-      "status": "waiting",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "deferred while another pull request is open"
-    },
     {
       "number": 751,
       "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-dcfc812cf5",
@@ -1412,6 +1411,12 @@
       "action": "defer",
       "number": 754,
       "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-21T05:19:34.954Z",
+      "action": "reopen-requested",
+      "number": 749,
+      "reason": "promoted"
     }
   ]
 }
