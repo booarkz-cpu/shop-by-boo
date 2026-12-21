@@ -2,6 +2,8 @@
  *  Сервер отвечает 428 на опасное действие без свежего подтверждения этой сессии; панель показывает окно,
  *  принимает код двухфакторной защиты (или пароль, если 2FA выключена), подтверждает и повторяет запрос.
  *  Подтверждение действует 10 минут и только в этой сессии (services/backend/app/admin_stepup.py). */
+import {t} from "./i18n";
+
 type Call = (path: string, opts?: RequestInit) => Promise<any>;
 
 let pending: Promise<boolean> | null = null;
@@ -11,13 +13,16 @@ function dialog(method: "totp" | "password", submit: (value: string) => Promise<
     const box = document.createElement("dialog");
     box.className = "stepup-dialog";
     box.setAttribute("aria-labelledby", "stepup-title");
+    box.setAttribute("aria-describedby", "stepup-description");
     const totp = method === "totp";
     box.innerHTML = `<form method="dialog" class="card">
-      <h3 id="stepup-title">Подтвердите действие</h3>
-      <p class="muted">Это действие меняет серверы, деньги, доступы или данные. ${totp ? "Введите код из приложения двухфакторной защиты." : "Введите пароль своей учётной записи."} Подтверждение действует 10 минут в этой сессии.</p>
-      <label>${totp ? "Код" : "Пароль"}<input name="value" ${totp ? 'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" maxlength="8"' : 'type="password" autocomplete="current-password"'} required></label>
+      <h3 id="stepup-title">${t("Подтвердите действие")}</h3>
+      <p id="stepup-description" class="muted">${t("Это действие меняет серверы, деньги, доступы или данные.")}
+        ${t(totp ? "Введите код из приложения двухфакторной защиты." : "Введите пароль своей учётной записи.")}
+        ${t("Подтверждение действует 10 минут в этой сессии.")}</p>
+      <label>${t(totp ? "Код" : "Пароль")}<input name="value" ${totp ? 'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" maxlength="8"' : 'type="password" autocomplete="current-password"'} required></label>
       <p class="error" role="alert" hidden></p>
-      <div class="toolbar"><button type="submit" class="primary">Подтвердить</button><button type="button" data-cancel>Отмена</button></div>
+      <div class="toolbar"><button type="submit" class="primary">${t("Подтвердить")}</button><button type="button" data-cancel>${t("Отмена")}</button></div>
     </form>`;
     const form = box.querySelector("form") as HTMLFormElement;
     const input = box.querySelector("input") as HTMLInputElement;
@@ -34,7 +39,7 @@ function dialog(method: "totp" | "password", submit: (value: string) => Promise<
       event.preventDefault();
       const failure = await submit(input.value.replace(/\s+/g, totp ? "" : " ").trim());
       if (!failure) return close(true);
-      error.textContent = failure;
+      error.textContent = t(failure);
       error.hidden = false;
       input.value = "";
       input.focus();
@@ -58,7 +63,7 @@ export function stepUp(request: Call): Promise<boolean> {
             body: JSON.stringify(state?.method === "totp" ? {code: value} : {password: value})});
           return null;
         } catch (e: any) {
-          return e?.message || "Не подтверждено";
+          return e?.message || "Действие не подтверждено";
         }
       });
     } finally {
