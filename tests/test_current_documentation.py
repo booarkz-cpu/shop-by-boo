@@ -497,11 +497,47 @@ def test_payment_instructions_do_not_promise_automatic_blocking(name):
     assert "STAGING_E2E_V2_IMPLEMENTATION.md" in guide
 
 
-def test_source_guide_manifest_matches_both_migration_heads():
+def test_source_guide_index_matches_distribution_manifest():
     index = json.loads((ROOT / "docs/current-guides.json").read_text())
     manifest = json.loads((ROOT / "release-manifest.template.json").read_text())
-    for key in ("version", "migration_head", "support_migration_head"):
+    for key in ("distribution_tag", "version", "migration_head", "support_migration_head"):
         assert index[key] == manifest[key]
+
+
+def test_ci_guide_matches_the_backend_matrix():
+    import yaml
+
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+    backend = workflow["jobs"]["backend"]
+    guide = (ROOT / "docs/ru/new/CI_CD.md").read_text()
+    row, = [line for line in guide.splitlines() if line.startswith("| Backend • Python")]
+    postgres = backend["services"]["postgres"]["image"].split(":", 1)[1].split(".", 1)[0]
+    assert f"на PostgreSQL {postgres} и" in row
+    for version in backend["strategy"]["matrix"]["python"]:
+        assert version in row
+
+
+def test_release_guide_links_compilation_publication_and_promotion_separately():
+    import yaml
+
+    guide = (ROOT / "docs/CI_CD_RU.md").read_text()
+    for filename in ("mobile-release.yml", "build-mobile.yml", "publish-release.yml",
+                     "mobile-channel.yml", "promote-distribution.yml"):
+        workflow = yaml.safe_load((ROOT / ".github/workflows" / filename).read_text())
+        assert f"[{workflow['name']}](../.github/workflows/{filename})" in guide
+
+
+@pytest.mark.parametrize("filename", ["deploy.yml", "payments-acceptance.yml", "hetzner-live.yml", "load-live.yml"])
+def test_operator_guide_reports_actual_workflow_triggers(filename):
+    import yaml
+
+    workflow = ROOT / ".github/workflows" / filename
+    triggers = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["on"]
+    guide = (ROOT / "docs/ru/new/CI_CD.md").read_text()
+    row, = [line for line in guide.splitlines() if line.startswith(f"| `{filename}` |")]
+    described = row.split("|")[2].strip().split(", ")
+    labels = {"workflow_dispatch": "вручную", "workflow_call": "из другого процесса", "schedule": "по расписанию"}
+    assert sorted(described) == sorted(labels[event] for event in triggers)
 
 
 def test_operator_guides_do_not_advertise_obsolete_distribution_headers():
@@ -560,6 +596,22 @@ def test_published_readmes_track_github_latest(monkeypatch):
     check["main"](["--published-tag", tag])
 
 
+def test_current_docs_reject_stale_source_guide_tag(monkeypatch):
+    import runpy
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    check = runpy.run_path(str(ROOT / "scripts/check-current-docs.py"))
+    path = "docs/current-guides.json"
+    index = json.loads(check["read"](path))
+    index["distribution_tag"] = "v28.54.0"
+    main = check["main"]
+    read = check["read"]
+    monkeypatch.setitem(main.__globals__, "read", lambda filename: json.dumps(index) if filename == path else read(filename))
+
+    with pytest.raises(SystemExit, match=r"docs/current-guides\.json: distribution_tag"):
+        main(["--published-tag", check["PUBLISHED_TAG"]])
+
+
 @pytest.mark.parametrize("locale,page", [
     ("ru", "README.md"), ("en", "README.en.md"), ("uk", "README.uk.md"),
     ("ru", "docs/ru/README.md"), ("en", "docs/en/README.md"), ("uk", "docs/uk/README.md"),
@@ -585,8 +637,12 @@ def test_readme_rejects_stale_publication_even_with_correct_history(monkeypatch,
     heading = next(line for line in text.splitlines() if line.startswith(f"**[{check['RELEASE_LABELS'][locale]} "))
     links = next(line for line in text.splitlines() if "_full_release.zip)" in line)
     commit = re.search(r"/commit/([0-9a-f]{40})", links).group(1)
+    archive_sha256 = re.search(r"^SHA-256 · `([a-f0-9]{64})`$", text, re.M).group(1)
     old = links.replace(f"/download/{tag}/", "/download/v0.0.1/")
     verify(page, text + "\n" + old, locale, commit)
+    verify(page, text, locale, commit, archive_sha256)
+    with pytest.raises(SystemExit, match="first release block has the wrong archive SHA-256"):
+        verify(page, text.replace(archive_sha256, "0" * 64, 1) + "\n" + text, locale, commit, archive_sha256)
     for first, downloads in (
         (heading.replace(tag, "v0.0.1"), links),
         (heading, old),

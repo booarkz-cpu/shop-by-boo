@@ -148,3 +148,42 @@ it("does not move the user's focus after they leave the pagination button", asyn
   expect(await screen.findByRole("link", {name: "New page"})).to.be.ok;
   expect(document.activeElement).to.equal(original);
 });
+
+it("keeps the first-page retry focused through another failure and then focuses the recovered catalogue", async () => {
+  let rejectRetry!: (error: Error) => void;
+  const pending = new Promise<never>((_, reject) => { rejectRetry = reject; });
+  const request = fn().mockRejectedValueOnce(Error("offline")).mockReturnValueOnce(pending).mockResolvedValueOnce([]);
+  render(<PublicPages request={request} route="pages" locale="en"/>);
+  const retry = await screen.findByRole("button", {name: "Retry"});
+  retry.focus();
+  fireEvent.click(retry);
+  expect(screen.getByRole("button", {name: "Retry"})).to.equal(retry);
+  expect(retry.getAttribute("aria-disabled")).to.equal("true");
+  expect(document.activeElement).to.equal(retry);
+  fireEvent.click(retry);
+  expect(request.mock.calls).to.have.lengthOf(2);
+  await act(async () => { rejectRetry(Error("still offline")); await pending.catch(() => {}); });
+  expect(screen.getByRole("alert").textContent).to.contain("still offline");
+  expect(retry.getAttribute("aria-disabled")).to.be.null;
+  expect(document.activeElement).to.equal(retry);
+  fireEvent.click(retry);
+  expect(await screen.findByText("No publications yet")).to.be.ok;
+  expect(document.activeElement).to.equal(screen.getByRole("heading", {name: "News and documents"}));
+  expect(request.mock.calls).to.deep.equal(Array.from({length: 3}, () => ["/api/public/pages?locale=en"]));
+});
+
+it("does not override focus moved away while retrying a publication", async () => {
+  const recovered = {slug: "rules", title: "Правила", summary: "", blocks: [], revision: 1};
+  let finish!: (page: typeof recovered) => void;
+  const pending = new Promise<typeof recovered>(resolve => { finish = resolve; });
+  const request = fn().mockRejectedValueOnce(Error("offline")).mockReturnValueOnce(pending);
+  render(<PublicPages request={request} route="page/rules" locale="uk"/>);
+  const retry = await screen.findByRole("button", {name: "Повторити завантаження"});
+  retry.focus();
+  fireEvent.click(retry);
+  const back = screen.getByRole("link", {name: "Усі публікації"});
+  back.focus();
+  finish(recovered);
+  expect(await screen.findByRole("heading", {name: "Правила"})).to.be.ok;
+  expect(document.activeElement).to.equal(back);
+});

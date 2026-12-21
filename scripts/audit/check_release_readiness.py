@@ -17,7 +17,7 @@ else:
     from requirements_register import load_decisions
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLISHED_TAG = "v29.7.0"
+PUBLISHED_TAG = "v29.8.0"
 # The owner accepted this distribution in issue 541, comment 7372611913.
 # Hash the complete candidate including the manifest, register and workflows.
 # Normalize the digest literal itself to avoid a self-referential checksum.
@@ -52,6 +52,11 @@ ISSUE_594_TREE_SHA256 = "3a8eebc7ccc1ea06b2eb43983a5cd2b7d238b65f1db4bd3bc4c27ca
 ISSUE_708_PREVIOUS_TAG = "v29.6.0"
 ISSUE_708_TAG = "v29.7.0"
 ISSUE_708_TREE_SHA256 = "cbf8a8f86f8657b5f85f3d280fa51d98849f5a614ff32b20be9a8bb6a58466f3"
+# Delegated interim distribution under PR #759 and issues #576 / #605.
+# Restricted to this 303-PASS tree. Final readiness and CI are separate checks.
+ISSUE_759_PREVIOUS_TAG = "v29.7.0"
+ISSUE_759_TAG = "v29.8.0"
+ISSUE_759_TREE_SHA256 = "9bee0de8cf148700e9e49a1488f303d4a5c70f67c68eae20b9c75228ed938c20"
 ACCEPTED = {"PASS", "NOT_APPLICABLE", "RETIRED_BY_OWNER"}
 STATES = ACCEPTED | {"PARTIAL", "FAIL", "NOT_IMPLEMENTED", "NOT_TESTED", "BLOCKED_EXTERNAL",
                      "BLOCKED_SECRETS", "SOURCE_UNAVAILABLE"}
@@ -149,6 +154,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         (ISSUE_605_PREVIOUS_TAG, ISSUE_605_TAG): (605, ISSUE_605_TREE_SHA256),
         (ISSUE_594_PREVIOUS_TAG, ISSUE_594_TAG): (594, ISSUE_594_TREE_SHA256),
         (ISSUE_708_PREVIOUS_TAG, ISSUE_708_TAG): (708, ISSUE_708_TREE_SHA256),
+        (ISSUE_759_PREVIOUS_TAG, ISSUE_759_TAG): (759, ISSUE_759_TREE_SHA256),
     }
     approval = approvals.get((args.published_tag, report["distribution_tag"]))
     if args.new_release_only and approval is not None:

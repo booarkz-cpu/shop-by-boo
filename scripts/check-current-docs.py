@@ -14,7 +14,7 @@ from audit.check_release_readiness import PUBLISHED_TAG
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "21.5.1"
 TAG = f"v{VERSION}"
-DISTRIBUTION_TAG = "v29.7.0"
+DISTRIBUTION_TAG = "v29.8.0"
 SHOP_HEAD = "0097_feedback_callback_receipts"
 SOURCE_SHOP_HEAD = "0097_feedback_callback_receipts"
 SUPPORT_HEAD = "0009"
@@ -38,7 +38,9 @@ def require(relative: str, *needles: str) -> None:
         raise SystemExit(f"{relative}: missing {missing!r}")
 
 
-def check_published_readme(page: str, text: str, locale: str, commit: str | None = None) -> None:
+def check_published_readme(
+    page: str, text: str, locale: str, commit: str | None = None, archive_sha256: str | None = None,
+) -> None:
     """Keep operator downloads on the published tag even when main has a newer candidate."""
     tag = PUBLISHED_TAG
     version = tag.replace(".", "_")
@@ -57,6 +59,8 @@ def check_published_readme(page: str, text: str, locale: str, commit: str | None
     for pointer in required:
         if pointer not in downloads:
             raise SystemExit(f"{page}: missing {pointer} in the first release block")
+    if archive_sha256 and next(lines, "") != f"SHA-256 · `{archive_sha256}`":
+        raise SystemExit(f"{page}: first release block has the wrong archive SHA-256")
     expected = [f"{REPO}/releases/tag/{tag})", f"{REPO}/wiki/{locale}-Home)"]
     if not page.startswith("docs/"):
         expected.extend([
@@ -124,11 +128,16 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--published-tag", default=PUBLISHED_TAG)
     parser.add_argument("--published-commit")
+    parser.add_argument("--published-sha256", help="Archive digest from the published release metadata")
     args = parser.parse_args(argv)
+    if args.published_sha256 and not re.fullmatch(r"[a-f0-9]{64}", args.published_sha256):
+        parser.error("--published-sha256 must be a lowercase SHA-256 digest")
     if args.published_tag != PUBLISHED_TAG:
         raise SystemExit(f"GitHub Latest is {args.published_tag}, documentation still targets {PUBLISHED_TAG}")
-    guides = json.loads(read("docs/current-guides.json"))["guides"]
-    for page in guides:
+    guide_index = json.loads(read("docs/current-guides.json"))
+    if guide_index.get("distribution_tag") != DISTRIBUTION_TAG:
+        raise SystemExit(f"docs/current-guides.json: distribution_tag must match the source distribution {DISTRIBUTION_TAG}")
+    for page in guide_index["guides"]:
         if page.startswith("docs/") and not Path(page).name.startswith(("RELEASE_", "WORKLIST_")):
             check_operator_release(page, read(page))
     require("services/backend/app/main.py", f'APP_VERSION = "{VERSION}"')
@@ -139,7 +148,7 @@ def main(argv: list[str] | None = None) -> None:
     for locale, root in (("ru", "README.md"), ("en", "README.en.md"), ("uk", "README.uk.md")):
         for readme in (root, f"docs/{locale}/README.md"):
             require(readme, DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SOURCE_SHOP_HEAD, SUPPORT_HEAD, "MATRIX_COMPLETION_21_5_1.md")
-            check_published_readme(readme, read(readme), locale, args.published_commit)
+            check_published_readme(readme, read(readme), locale, args.published_commit, args.published_sha256)
         home = f"docs/wiki/{locale}/Home.md"
         check_wiki_home(home, read(home))
         guide = "docs/ru/new/INSTALLATION_GUIDE.md" if locale == "ru" else f"docs/{locale}/guides/INSTALLATION.md"

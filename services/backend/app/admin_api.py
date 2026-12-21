@@ -167,7 +167,7 @@ async def admin_github_update(admin=Depends(require_permission("ops.releases")))
 async def admin_payments(page:int=1,page_size:int=50,db:AsyncSession=Depends(get_db),admin=Depends(require_permission("read"))):
     page=max(1,page); page_size=max(1,min(page_size,100)); offset=(page-1)*page_size
     rows=(await db.execute(shop.select(shop.Payment).order_by(shop.Payment.id.desc()).offset(offset).limit(page_size))).scalars().all()
-    return [{"id":x.id,"provider":x.provider,"status":x.status,"fulfillment_status":x.fulfillment_status,"fulfillment_attempts":x.fulfillment_attempts,"amount":float(x.amount),"currency":x.currency,"created_at":str(x.created_at),"paid_at":str(x.paid_at) if x.paid_at else None} for x in rows]
+    return [{"id":x.id,"provider":x.provider,"status":x.status,"fulfillment_status":x.fulfillment_status,"fulfillment_attempts":x.fulfillment_attempts,"fulfillment_terminal":x.fulfillment_terminal,"amount":float(x.amount),"currency":x.currency,"created_at":str(x.created_at),"paid_at":str(x.paid_at) if x.paid_at else None} for x in rows]
 
 _AUDIT_SECRET_KEYS = {"error", "token", "secret", "password", "authorization"}
 _REFUND_EXCEPTION_TAILS = (

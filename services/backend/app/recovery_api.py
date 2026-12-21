@@ -454,13 +454,22 @@ async def retry_payment(payment_id:int,db:shop.AsyncSession=shop.Depends(shop.ge
     if not p: raise shop.HTTPException(404,"Payment not found")
     if p.status in {"refunded", "refunded_pending_revoke"}: raise shop.HTTPException(409,"Refunded payment cannot be fulfilled")
     if p.status!="paid": raise shop.HTTPException(409,"Payment is not confirmed")
-    if p.status=="paid" and p.fulfillment_status=="completed": return {"ok":True,"status":"completed"}
-    p.next_retry_at=shop.datetime.utcnow(); p.fulfillment_status="pending"; await db.commit()
-    try: await shop.fulfill(p.id,db)
+    if p.fulfillment_status == "completed":
+        return {"ok": True, "status": "completed"}
+    if p.fulfillment_terminal or p.fulfillment_status == "processing":
+        raise shop.HTTPException(409, "Fulfillment is terminal or already in progress")
+    # Only the locked fulfillment path may change the attempt state. It can
+    # return normally after deferring work or observing another worker's result.
+    try:
+        await shop.fulfill(payment_id, db)
+        await db.refresh(p, attribute_names=["status", "fulfillment_status"])
     except Exception as exc:
         shop.logger.warning("Payment retry failed for payment %s: %s", payment_id, exc)
-        return {"ok":False,"status":"failed","error":"Повтор выдачи не выполнен"}
-    return {"ok":True,"status":"completed"}
+        return {"ok": False, "status": "failed", "error": "Повтор выдачи не выполнен"}
+    if p.status != "paid" or p.fulfillment_status != "completed":
+        state = p.fulfillment_status if p.status == "paid" else p.status
+        return {"ok": False, "status": state or "unknown", "error": "Выдача не подтверждена"}
+    return {"ok": True, "status": "completed"}
 
 
 __all__ = ['_reverse_referral_reward_for_refund', '_safe_revoke_for_refunded_payment', 'admin_analytics', 'admin_openapi', 'admin_recovery', 'admin_refunds', 'admin_releases', 'admin_sessions', 'admin_support_messages', 'admin_ticket_reply', 'admin_tickets', 'admin_withdrawals', 'admin_workers', 'approve_refund', 'approve_withdrawal', 'check_release', 'execute_refund', 'incident_mode', 'incident_mode_status', 'mark_refunded', 'paid_withdrawal', 'reconcile_payments', 'reconcile_referrals', 'recovery_operations', 'reject_withdrawal', 'request_refund', 'retry_operation', 'retry_payment', 'retry_refund_revoke', 'revoke_admin_session', 'revoke_all_sessions', 'secret_status', 'security_incident', 'security_incidents', 'system_health']
