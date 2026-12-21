@@ -9,14 +9,14 @@
 ```bash
 cd /opt/vpn-shop &&
   bash scripts/backup.sh &&
-  RELEASE_TAG=v29.7.0 bash scripts/update-from-github.sh
+  RELEASE_TAG=v29.8.0 bash scripts/update-from-github.sh
 ```
 
-Ця команда вибирає опублікований `v29.7.0`. Для новішого стабільного випуску вкажіть його точний тег. Без `RELEASE_TAG` скрипт шукає останній стабільний випуск. Якщо встановлено таку саму чи новішу версію, скрипт завершить роботу без заміни файлів.
+Ця команда вибирає опублікований `v29.8.0`. Для новішого стабільного випуску вкажіть його точний тег. Без `RELEASE_TAG` скрипт шукає останній стабільний випуск. Якщо встановлено таку саму чи новішу версію, скрипт завершить роботу без заміни файлів.
 
 ## Що перевіряє оновлення
 
-Завантажувач перевіряє тег і SHA-256 архіву, розпаковує архів у тимчасовий каталог і звіряє версію. Якщо вказано мінімальну вихідну версію, перевіряє також її. Для `v29.7.0` версія дистрибутива відрізняється від версії API, тому завантажувач також звіряє маніфест з архівом і комітом тега.
+Завантажувач перевіряє тег і SHA-256 архіву, розпаковує архів у тимчасовий каталог і звіряє версію. Якщо вказано мінімальну вихідну версію, перевіряє також її. Для `v29.8.0` версія дистрибутива відрізняється від версії API, тому завантажувач також звіряє маніфест з архівом і комітом тега.
 
 Після перевірки архіву `update.sh` створює знімок файлів і SQL-дамп бази магазину в `.rollback`, застосовує оновлення та запускає `doctor.sh`.
 
@@ -36,7 +36,7 @@ cd /opt/vpn-shop && sudo bash scripts/auto-update.sh status
 
 Помилка після початку заміни файлів може запустити автоматичне відновлення. Перевірте журнал, стан сервісів і наявність `.rollback/RECOVERY_MODE`. Під час ручного запуску `scripts/rollback.sh` типово відновлює файли з `.rollback/latest.tar.gz` і базу магазину з `.rollback/latest.sql`. Записи, створені після дампа, можуть бути втрачені. Для відновлення обох баз і секретів використовуйте повну зашифровану резервну копію.
 
-Під час оновлення з v29.6.0 магазин переходить на `0097_feedback_callback_receipts`. Ревізія Support Pro залишається `0009`. Спочатку створіть резервні копії обох баз. Відкат видаляє записи про оброблені натискання кнопок Telegram. [Міграції й відкат v29.7.0 (російською)](../../ru/RELEASE_V29_7_0.md#миграции).
+Під час оновлення з v29.7.0 зберігаються ревізії магазину `0097_feedback_callback_receipts` і Support Pro `0009`. Спочатку створіть резервні копії обох баз. [Міграції й відкат v29.8.0 (російською)](../../ru/RELEASE_V29_8_0.md#миграции).
 
 Під час оновлення з v29.1.0 магазин застосовує міграцію `0095_incident_workflow`. Після запису дії до журналу інцидентів міграція блокує відкат. Перевірте резервну копію перед оновленням. [Міграція та відновлення v29.2.0 (російською)](../../ru/RELEASE_V29_2_0.md).
 
@@ -44,9 +44,9 @@ cd /opt/vpn-shop && sudo bash scripts/auto-update.sh status
 
 ## Інші інструкції
 
-- [AUTO_UPDATE.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.7.0/docs/AUTO_UPDATE.md) — архітектура й цикл
-- [AUTO_UPDATE_SECURITY.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.7.0/docs/AUTO_UPDATE_SECURITY.md) — модель загроз
-- [AUTO_UPDATE_TROUBLESHOOTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.7.0/docs/AUTO_UPDATE_TROUBLESHOOTING.md) — збої
-- [AUTO_UPDATE_TESTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.7.0/docs/AUTO_UPDATE_TESTING.md) — 19 сценаріїв
+- [AUTO_UPDATE.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.8.0/docs/AUTO_UPDATE.md) — архітектура й цикл
+- [AUTO_UPDATE_SECURITY.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.8.0/docs/AUTO_UPDATE_SECURITY.md) — модель загроз
+- [AUTO_UPDATE_TROUBLESHOOTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.8.0/docs/AUTO_UPDATE_TROUBLESHOOTING.md) — збої
+- [AUTO_UPDATE_TESTING.md](https://github.com/booarkz-cpu/shop-by-boo/blob/v29.8.0/docs/AUTO_UPDATE_TESTING.md) — 19 сценаріїв
 
 [Діагностика](Troubleshooting.md) · [На головну](Home.md)

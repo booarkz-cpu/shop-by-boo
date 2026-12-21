@@ -1,13 +1,13 @@
-# Обновление дистрибутива до v29.7.0
+# Обновление дистрибутива до v29.8.0
 
-При переходе с v29.6.0 на v29.7.0 магазин переходит с `0096_account_push_preferences` на `0097_feedback_callback_receipts`. Версия runtime/API остаётся `21.5.1`, ревизия Support Pro — `0009`. Новая таблица хранит подтверждения обработанных нажатий кнопок Telegram. При [откате схемы](RELEASE_V29_7_0.md#откат) эти записи удаляются.
+При переходе с v29.7.0 на v29.8.0 схемы обеих баз сохраняются. Версия runtime/API — `21.5.1`, ревизия магазина — `0097_feedback_callback_receipts`, Support Pro — `0009`. Порядок [отката к v29.7.0](RELEASE_V29_8_0.md#откат) зависит от состояния данных.
 
 Перед обновлением сохраните полную копию обеих баз, конфигурации и файлов. Проверьте восстановление на отдельном стенде. Для более ранних установок изучите [историю миграций и ограничения отката](WORKSPACE_UPGRADE.md#границы-миграций-и-откат) и [условия перехода на PostgreSQL 19](../POSTGRES19_MIGRATION_PREFLIGHT.md).
 
 ## Новая установка
 
 ```bash
-git clone --branch v29.7.0 https://github.com/booarkz-cpu/shop-by-boo.git
+git clone --branch v29.8.0 https://github.com/booarkz-cpu/shop-by-boo.git
 cd shop-by-boo
 sudo bash infrastructure/deployment/install-vps.sh
 ```
@@ -27,23 +27,23 @@ upgrade_stage=$(mktemp -d)
 upgrade_checker=$(mktemp)
 trap 'rm -rf -- "$upgrade_stage"; rm -f -- "$upgrade_checker"' EXIT
 curl --fail --show-error --silent --proto '=https' --max-time 60 \
-  https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.7.0/scripts/github_release_fetch.py \
+  https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.8.0/scripts/github_release_fetch.py \
   -o "$upgrade_checker"
-RELEASE_TAG=v29.7.0 python3 "$upgrade_checker" "$shop_dir" "$upgrade_stage"
+RELEASE_TAG=v29.8.0 python3 "$upgrade_checker" "$shop_dir" "$upgrade_stage"
 if [ -f "$upgrade_stage/services/backend/app/main.py" ]; then
   APP_DIR="$shop_dir" UPDATE_STAGE="$upgrade_stage" bash "$shop_dir/scripts/update.sh"
 fi
 APP_DIR="$shop_dir" bash "$shop_dir/scripts/doctor.sh"
 ```
 
-Загрузчик отказывается применять draft/prerelease, более старую версию, архив с небезопасными путями, неправильной суммой или несовпадающим коммитом. При уже установленном `v29.7.0` он завершится без применения файлов. Не удаляйте `.env`, `support-pro/.env`, volumes и backups.
+Загрузчик отказывается применять draft/prerelease, более старую версию, архив с небезопасными путями, неправильной суммой или несовпадающим коммитом. При уже установленном `v29.8.0` он завершится без применения файлов. Не удаляйте `.env`, `support-pro/.env`, volumes и backups.
 
 ## Последующие обновления
 
 После первого обновления установленный загрузчик знает тег дистрибутива:
 
 ```bash
-sudo env APP_DIR=/opt/vpn-shop RELEASE_TAG=v29.7.0 \
+sudo env APP_DIR=/opt/vpn-shop RELEASE_TAG=v29.8.0 \
   bash /opt/vpn-shop/scripts/update-from-github.sh
 ```
 

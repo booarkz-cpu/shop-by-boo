@@ -1,4 +1,4 @@
-> Инструкция для дистрибутива v29.7.0. Runtime/API `21.5.1`, head магазина `0097_feedback_callback_receipts`, Support Pro `0009`.
+> Инструкция для дистрибутива v29.8.0. Runtime/API `21.5.1`, head магазина `0097_feedback_callback_receipts`, Support Pro `0009`.
 
 # Карта функционального покрытия
 

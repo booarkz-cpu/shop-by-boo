@@ -3,7 +3,7 @@
 Магазин VPN-подписок поверх вашей панели Remnawave: клиент платит и сразу получает доступ, вы управляете
 всем из одной админ-панели.
 
-> Текущий выпуск **[v29.7.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.7.0)**, runtime/API `21.5.1`, миграция магазина `0097_feedback_callback_receipts`, Support Pro `0009`.
+> Текущий выпуск **[v29.8.0](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.8.0)**, runtime/API `21.5.1`, миграция магазина `0097_feedback_callback_receipts`, Support Pro `0009`.
 
 ## С чего начать
 

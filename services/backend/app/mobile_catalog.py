@@ -89,13 +89,13 @@ DEFAULTS: dict[str, dict] = {
 
 # Signed Android builds of the current mobile release. Keep these downloads pinned until the next mobile release is public and verified.
 # The shop cabinet serves a file an administrator uploaded instead of these links.
-MOBILE_RELEASE = "https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.5-3950-client-v1.10.6-1106/"
+MOBILE_RELEASE = "https://github.com/booarkz-cpu/shop-by-boo/releases/download/mobile-v3.9.6-3960-client-v1.10.7-1107/"
 OFFICIAL_APPS = (
     {
         "id": "android-user",
         "audience": "user",
         "platform": "android",
-        "version": "3.9.5",
+        "version": "3.9.6",
         "url": MOBILE_RELEASE + "corgi-lusi-android.apk",
         "checksum_url": MOBILE_RELEASE + "corgi-lusi-android.apk.sha256",
     },
@@ -103,7 +103,7 @@ OFFICIAL_APPS = (
         "id": "android-admin",
         "audience": "admin",
         "platform": "android",
-        "version": "3.9.5",
+        "version": "3.9.6",
         "url": MOBILE_RELEASE + "corgi-lusi-android-admin.apk",
         "checksum_url": MOBILE_RELEASE + "corgi-lusi-android-admin.apk.sha256",
     },

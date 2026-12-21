@@ -1,6 +1,6 @@
 > [Опубликованный выпуск](https://github.com/booarkz-cpu/shop-by-boo/releases/latest) · [Версия исходников и ревизии баз](../../release-manifest.template.json) · [Границы готовности](WORKSPACE_COVERAGE.md)
 
-Для v29.7.0 проверьте ревизию магазина `0097_feedback_callback_receipts`, Support Pro `0009` и runtime/API `21.5.1`. Перед обновлением сохраните копию обеих баз. Условия отката приведены в [заметках v29.7.0](RELEASE_V29_7_0.md#откат).
+Для v29.8.0 проверьте ревизию магазина `0097_feedback_callback_receipts`, Support Pro `0009` и runtime/API `21.5.1`. Перед обновлением сохраните копию обеих баз. Условия отката приведены в [заметках v29.8.0](RELEASE_V29_8_0.md#откат).
 
 # Production: установка, настройка и эксплуатация v21.5.1
 
@@ -60,7 +60,7 @@ ss -ltnp
 На свежем VDS от root:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.7.0/install.sh -o /root/shop-install.sh && BRANCH=v29.7.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.8.0/install.sh -o /root/shop-install.sh && BRANCH=v29.8.0 bash /root/shop-install.sh
 ```
 
 Установщик сам клонирует точный тег, устанавливает зависимости, собирает и запускает сервисы. Ручная распаковка ZIP не нужна. Source-каталог по умолчанию `/opt/vpn-shop-src`, рабочий каталог `/opt/vpn-shop`. Для иных каталогов задайте `SOURCE_DIR` и `APP_DIR` перед `bash`.
@@ -83,7 +83,7 @@ docker compose exec -T backend alembic current
 docker compose exec -T support_db psql -U support -d support -Atc 'SELECT version_num FROM alembic_version'
 ```
 
-Для v29.7.0 ожидается API `21.5.1`, head магазина `0097_feedback_callback_receipts`, Support Pro `0009`. Одноразовые init/migration контейнеры могут завершиться с кодом 0 — это штатно. Постоянные сервисы должны работать; healthcheck смотрите там, где он определён.
+Для v29.8.0 ожидается API `21.5.1`, head магазина `0097_feedback_callback_receipts`, Support Pro `0009`. Одноразовые init/migration контейнеры могут завершиться с кодом 0 — это штатно. Постоянные сервисы должны работать; healthcheck смотрите там, где он определён.
 
 С другого устройства проверьте HTTPS админки, кабинета, Mini App и Support Pro. На API:
 
@@ -148,7 +148,7 @@ docker compose up -d --force-recreate backend worker bot
 
 Для новой синхронизации после merge/split обязательны магазинная 0062 и Support Pro 0007. Обновляйте обе стороны вместе, сначала API, затем worker; дождитесь полного обхода старой истории и проверьте очередь объединённого источника. [Подробный регламент](SUPPORT_REMOTE_HISTORY_CURRENT.md).
 
-Объединение **клиентских аккаунтов** — отдельная операция кабинета, не merge обращений поддержки. Оно требует миграцию `0063_account_merge`, подтверждение обоих владельцев и разрешённый conflict preview. Текущий head для v29.7.0 — `0097_feedback_callback_receipts`. После тестового объединения проверьте reconciliation балансов, владельцев подписок/платежей, вход через прежние идентичности и audit. [Полный регламент](ACCOUNT_MERGE_CURRENT.md).
+Объединение **клиентских аккаунтов** — отдельная операция кабинета, не merge обращений поддержки. Оно требует миграцию `0063_account_merge`, подтверждение обоих владельцев и разрешённый conflict preview. Текущий head для v29.8.0 — `0097_feedback_callback_receipts`. После тестового объединения проверьте reconciliation балансов, владельцев подписок/платежей, вход через прежние идентичности и audit. [Полный регламент](ACCOUNT_MERGE_CURRENT.md).
 
 ## 12. Резервирование и restore drill
 
@@ -185,14 +185,14 @@ df -h
 
 ## 14. Обновление магазина
 
-Для перехода с v29.6.0 на v29.7.0 используйте загрузчик с поддержкой выбора тега. Для старых версий см. [первое обновление](DISTRIBUTION_UPGRADE_CURRENT.md).
+Для перехода с v29.7.0 на v29.8.0 используйте загрузчик с поддержкой выбора тега. Для старых версий см. [первое обновление](DISTRIBUTION_UPGRADE_CURRENT.md).
 
 Сначала проверьте изолированный стенд, создайте полную согласованную копию и сохраните предыдущие исходники/окружение. Затем:
 
 ```bash
 cd /opt/vpn-shop
 bash scripts/backup.sh            # полная копия обеих баз до обновления
-sudo env APP_DIR=/opt/vpn-shop RELEASE_TAG=v29.7.0 bash /opt/vpn-shop/scripts/update-from-github.sh
+sudo env APP_DIR=/opt/vpn-shop RELEASE_TAG=v29.8.0 bash /opt/vpn-shop/scripts/update-from-github.sh
 docker compose exec -T backend alembic current
 bash scripts/doctor.sh
 ```
