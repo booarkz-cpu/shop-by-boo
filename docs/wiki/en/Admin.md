@@ -40,6 +40,8 @@ Choose **Home → Actions → Reconcile payments** or **Payments → Reconcile p
 
 The first count shows how many payments the server selected. The second shows how many it confirmed. Check fulfillment separately. If the result is uncertain, look for `payment.reconciliation` in the activity log before retrying. If you see the result but the table failed to refresh, select **Retry** to reload the data without repeating reconciliation.
 
+In **Payments**, **Retry** is available for a paid order with failed fulfillment if retries are still allowed. This requires `payments.retry`. The panel reports success only after the server verifies the fulfillment status. If the result is uncertain, refresh the table and check the fulfillment column before trying again.
+
 ## How access works
 
 Roles: `admin`, `operator`, `support`, `viewer`. Permissions are enforced by `require_permission(...)` on every

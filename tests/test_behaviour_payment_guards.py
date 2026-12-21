@@ -151,6 +151,10 @@ async def test_retry_fulfils_a_paid_payment_and_skips_a_completed_one(database, 
 
     async def fulfill(payment_id, db):
         called.append(payment_id)
+        row = await db.get(Payment, payment_id)
+        row.fulfillment_status = "completed"
+        await db.commit()
+
     monkeypatch.setattr(shop, "fulfill", fulfill)
     assert await shop.retry_payment(done.id, database, ADMIN) == {"ok": True, "status": "completed"}
     assert called == []
@@ -270,3 +274,45 @@ async def test_reconciliation_keeps_the_original_lookback_boundary_across_pages(
     _, cursor = await schedulers._reconcile_page(database, started + timedelta(minutes=10), cursor=cursor)
     assert cursor is None
     assert asked[-1] == boundary.order_id
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("terminal, status", [(True, "failed"), (False, "processing")])
+async def test_retry_does_not_reopen_terminal_or_in_progress_jobs(database, monkeypatch, terminal, status):
+    payment = await add_payment(database, order_id="order-blocked", status="paid", fulfillment_status=status,
+                                fulfillment_terminal=terminal, fulfillment_attempts=3, next_retry_at=None)
+    calls = []
+
+    async def fulfill(payment_id, db):
+        calls.append(payment_id)
+
+    monkeypatch.setattr(shop, "fulfill", fulfill)
+    with pytest.raises(HTTPException) as exc:
+        await shop.retry_payment(payment.id, database, ADMIN)
+    assert exc.value.status_code == 409
+    await database.refresh(payment)
+    assert not calls and payment.fulfillment_status == status and payment.fulfillment_attempts == 3
+    assert payment.next_retry_at is None and payment.fulfillment_terminal is terminal
+    rows = await shop.admin_payments(1, 50, database, ADMIN)
+    assert next(row for row in rows if row["id"] == payment.id)["fulfillment_terminal"] is terminal
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("state", ["failed", "pending", "processing", "refunded"])
+async def test_retry_needs_committed_completion_even_if_fulfill_returns(database, monkeypatch, state):
+    payment = await add_payment(database, order_id="order-defer", status="paid", fulfillment_status="failed")
+
+    async def defer(payment_id, db):
+        # A concurrent worker may change the stored result without refreshing this session's object.
+        from sqlalchemy import update
+        values = ({"status": "refunded", "fulfillment_status": "completed"} if state == "refunded"
+                  else {"fulfillment_status": state})
+        await db.execute(update(Payment).where(Payment.id == payment_id).values(**values)
+                         .execution_options(synchronize_session=False))
+        await db.commit()
+
+    monkeypatch.setattr(shop, "fulfill", defer)
+    result = await shop.retry_payment(payment.id, database, ADMIN)
+    assert result["ok"] is False and result["status"] != "completed"
+    await database.refresh(payment)
+    assert (payment.status if state == "refunded" else payment.fulfillment_status) == state

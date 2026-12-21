@@ -148,3 +148,17 @@ async def test_the_admin_reconcile_confirms_through_the_same_locked_path(databas
     await database.refresh(fresh)
     await database.refresh(raced)
     assert fresh.status == "paid" and raced.status == "refunded"
+
+
+@pytest.mark.asyncio
+async def test_admin_retry_observes_locked_completion_and_does_not_repeat_it(database, trace, monkeypatch):
+    row = await payment(database, "paid")
+    row.fulfillment_status = "failed"
+    await database.commit()
+    panel(monkeypatch, await database.get(Subscription, 1), trace)
+    actor = SimpleNamespace(email="owner@corgi.test")
+    for _ in range(2):
+        assert await shop.retry_payment(row.id, database, actor) == {"ok": True, "status": "completed"}
+    await database.refresh(row)
+    assert row.fulfillment_status == "completed" and row.fulfillment_attempts == 1
+    assert trace.events == ["lock user", "lock payment", "release payment", "release user"]

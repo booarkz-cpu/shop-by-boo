@@ -25,6 +25,11 @@ function dialog(method: "totp" | "password", submit: (value: string) => Promise<
     const close = (ok: boolean) => { box.close(); box.remove(); resolve(ok); };
     (box.querySelector("[data-cancel]") as HTMLButtonElement).onclick = () => close(false);
     box.addEventListener("cancel", () => close(false));
+    box.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      close(false);
+    });
     form.onsubmit = async event => {
       event.preventDefault();
       const failure = await submit(input.value.replace(/\s+/g, totp ? "" : " ").trim());
