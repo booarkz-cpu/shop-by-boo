@@ -267,6 +267,8 @@ def _restart_reason(key: str) -> str:
         return "Схема ссылок приложений (corgi://) зашита в сборки Android и iOS; меняется в .env вместе с ними, применяется после restart backend."
     if key in {"mobile_integrity_mode", "devicecheck_key_id", "devicecheck_private_key"}:
         return "Проверка подлинности приложений (Play Integrity, DeviceCheck) — граница безопасности: ключи только в .env, режим меняется через restart backend."
+    if key == "yookassa_display":
+        return "Способы оплаты подтверждаются для конкретного магазина ЮKassa. Измените .env и пересоздайте контейнеры."
     if key == "default_currency":
         return "Смена расчётной валюты требует миграции тарифов и финансовых снимков, затем контролируемого restart."
     return "Параметр инициализируется до обработки запросов и требует контролируемого restart."

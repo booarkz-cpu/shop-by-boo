@@ -38,6 +38,7 @@ def test_every_configuration_field_has_one_explicit_runtime_classification():
     hot = {definition.env_attr for definition in runtime.DEFINITIONS}
     deployment = {item["key"] for item in runtime.RESTART_REQUIRED}
     workflows = {item["key"] for item in runtime.MANAGED_ELSEWHERE}
+    assert "yookassa_display" in deployment
     assert hot.isdisjoint(deployment)
     assert hot.isdisjoint(workflows)
     assert deployment.isdisjoint(workflows)
@@ -47,7 +48,7 @@ def test_every_configuration_field_has_one_explicit_runtime_classification():
 
 def test_documented_settings_counts_match_the_runtime_catalog():
     summary = (
-        f"{len(Settings.model_fields)} поля ({len(runtime.DEFINITIONS)} live, "
+        f"Всего полей в реестре настроек — {len(Settings.model_fields)} ({len(runtime.DEFINITIONS)} live, "
         f"{len(runtime.RESTART_REQUIRED)} deployment, {len(runtime.MANAGED_ELSEWHERE)} workflow)"
     )
     for guide in ("docs/PROJECT_SPEC.md", "docs/ru/RUNTIME_SETTINGS_CURRENT.md"):
