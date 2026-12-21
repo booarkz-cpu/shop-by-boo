@@ -22,6 +22,7 @@ export function PublicPages({request, route, locale}: {request: Requester; route
   const [more, setMore] = useState(false);
   const [reload, setReload] = useState(0);
   const active = useRef<{loadingMore: boolean} | null>(null);
+  const retryFrom = useRef<{from: HTMLButtonElement; url: string} | null>(null);
   const titleId = useId();
   const focusAfterLoad = useRef<{from: HTMLButtonElement; id: string; url: string} | null>(null);
   const publicationId = (index: number) => `${titleId}-publication-${index}`;
@@ -38,18 +39,24 @@ export function PublicPages({request, route, locale}: {request: Requester; route
     if (target?.url === firstUrl && (document.activeElement === target.from || document.activeElement === document.body)) {
       document.getElementById(target.id)?.focus();
     }
-  }, [rows, firstUrl]);
+  }, [page, rows, firstUrl]);
 
   useEffect(() => {
     const query = {loadingMore: false};
+    const retry = retryFrom.current;
+    retryFrom.current = null;
     active.current = query;
     setBusy(true);
-    setError('');
+    if (retry?.url !== firstUrl) setError('');
     setPage(null);
     setRows([]);
     setMore(false);
     request(firstUrl).then(result => {
       if (active.current !== query) return;
+      if (retry?.url === firstUrl && document.activeElement === retry.from) {
+        focusAfterLoad.current = {from: retry.from, id: titleId, url: firstUrl};
+      }
+      setError('');
       if (slug) {
         setPage(result);
       } else {
@@ -62,7 +69,13 @@ export function PublicPages({request, route, locale}: {request: Requester; route
       if (active.current === query) setBusy(false);
     });
     return () => { active.current = null; };
-  }, [request, firstUrl, slug, reload]);
+  }, [request, firstUrl, slug, reload, titleId]);
+
+  function retry(event: React.MouseEvent<HTMLButtonElement>) {
+    if (busy || retryFrom.current) return;
+    retryFrom.current = {from: event.currentTarget, url: firstUrl};
+    setReload(count => count + 1);
+  }
 
   async function next(event: React.MouseEvent<HTMLButtonElement>) {
     const query = active.current;
@@ -96,12 +109,12 @@ export function PublicPages({request, route, locale}: {request: Requester; route
     </div>
     {error && <div className="workspace-alert error" role="alert">
       {error}
-      {!rows.length && !page && <button type="button" className="btn-ghost" disabled={busy}
-        onClick={() => setReload(count => count + 1)}>{text.retry}</button>}
+      {!rows.length && !page && <button type="button" className="btn-ghost publication-retry"
+        aria-disabled={busy || undefined} aria-busy={busy || undefined} onClick={retry}>{text.retry}</button>}
     </div>}
     {busy && <p role="status">{text.loading}</p>}
     {page && <article>
-      <h1>{page.title}</h1>
+      <h1 id={titleId} tabIndex={-1}>{page.title}</h1>
       <p>{page.summary}</p>
       <ContentBlocks blocks={page.blocks}/>
       <small>{text.revision}: {page.revision}</small>
