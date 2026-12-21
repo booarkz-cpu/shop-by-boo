@@ -51,9 +51,22 @@ function fakeGitHub(sha, state) {
         deleteReleaseAsset: async () => ({}),
         updateRelease: async () => ({}),
       },
-      actions: {listWorkflowRuns: async ({workflow_id}) => ({data: {workflow_runs: workflow_id === 'publish-release.yml'
-        ? state.publisher || [] : state.ci || [{id: 1, head_sha: sha, head_branch: 'main', event: 'push', status: 'completed', conclusion: 'success'}]}})},
-      git: {getRef: async () => ({data: {object: {type: 'commit', sha: state.tagSha || sha}}}), getTag: async () => ({data: {object: {type: 'commit', sha}}})},
+      actions: {
+        listWorkflowRuns: async ({workflow_id}) => {
+          assert.ok(!state.forbidWorkflowReads, 'maintenance must not poll workflows for an existing tag on another commit');
+          return {data: {workflow_runs: workflow_id === 'publish-release.yml'
+            ? state.publisher || [] : state.ci || [{id: 1, head_sha: sha, head_branch: 'main', event: 'push', status: 'completed', conclusion: 'success'}]}};
+        },
+      },
+      git: {
+        getRef: async () => {
+          if (!state.tagReads?.length) return {data: {object: {type: 'commit', sha: state.tagSha || sha}}};
+          const next = state.tagReads.shift();
+          if (!next) throw Object.assign(new Error('Not Found'), {status: 404});
+          return {data: {object: next}};
+        },
+        getTag: async () => ({data: {object: {type: 'commit', sha: state.annotatedSha || sha}}}),
+      },
     },
   };
 }
@@ -126,6 +139,32 @@ test('maintenance and historical sources cannot attach to another release', asyn
     await run(workspace('1.4.0'), state);
     assert.deepEqual(state.uploads, [], JSON.stringify(change));
   }
+});
+
+test('maintenance source does not wait for CI when the published tag names another commit', async () => {
+  for (const tag of [{type: 'commit', sha: 'original'}, {type: 'tag', sha: 'annotated'}]) {
+    const state = {...staged(), main: 'maintenance', forbidWorkflowReads: true,
+      tagReads: [tag], annotatedSha: 'original'};
+    const notices = await run(workspace('1.4.0'), state, 'maintenance');
+    assert.ok(notices.some(note => note.includes('Release tag belongs to another commit')));
+    assert.deepEqual(state.uploads, []);
+    assert.equal(state.releases.length, 1);
+  }
+});
+
+test('missing release tag can appear while CI is being verified', async () => {
+  const state = {...staged(), main: 'c0ffee', tagReads: [null, {type: 'commit', sha: 'c0ffee'}]};
+  await run(workspace('1.4.0'), state);
+  assert.ok(state.uploads.includes('1/corgi-lusi-client.apk'));
+  assert.equal(state.tagReads.length, 0);
+});
+
+test('the distribution tag is checked again after CI before any publish', async () => {
+  const state = {...staged(), main: 'c0ffee',
+    tagReads: [{type: 'commit', sha: 'c0ffee'}, {type: 'commit', sha: 'other'}]};
+  await run(workspace('1.4.0'), state);
+  assert.deepEqual(state.uploads, []);
+  assert.equal(state.tagReads.length, 0);
 });
 
 test('pending, failed or unrelated CI cannot publish a staged distribution on timeout', async () => {

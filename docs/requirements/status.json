@@ -1117,8 +1117,11 @@
       ".github/workflows/publish-release.yml",
       ".github/workflows/docs-links.yml",
       "scripts/ci/check-licenses.py",
-      "tests/test_license_check.py"
-    ]
+      "tests/test_license_check.py",
+      ".github/workflows/mobile-release.yml",
+      "tests/mobile-client-release.test.cjs"
+    ],
+    "note": "Mobile packages оставляет сборки обслуживающих коммитов в Actions, если тег выпуска указывает на другой SHA. Регрессии проверяют раннее завершение, появление нового тега во время ожидания и повторную проверку SHA после успешного CI."
   },
   "REQ-CI-0002": {
     "status": "PARTIAL",

@@ -4174,7 +4174,8 @@
 ### REQ-CI-0001 — `PASS`
 
 - Источник: Часть I → Github Cicd → Workflows (строка 747). Продукт: Все три.
-- Доказательство: `.github/workflows/ci.yml`; `.github/workflows/docker.yml`; `.github/workflows/publish-release.yml`; `.github/workflows/docs-links.yml`; `scripts/ci/check-licenses.py`; `tests/test_license_check.py`.
+- Доказательство: `.github/workflows/ci.yml`; `.github/workflows/docker.yml`; `.github/workflows/publish-release.yml`; `.github/workflows/docs-links.yml`; `scripts/ci/check-licenses.py`; `tests/test_license_check.py`; `.github/workflows/mobile-release.yml`; `tests/mobile-client-release.test.cjs`.
+- Примечание: Mobile packages оставляет сборки обслуживающих коммитов в Actions, если тег выпуска указывает на другой SHA. Регрессии проверяют раннее завершение, появление нового тега во время ожидания и повторную проверку SHA после успешного CI.
 
 > Проверка кода; линтеры; тесты; backend/frontend builds; Android; iOS; Docker; security scanning; dependency checks; лицензии; audit; releases; документация.
 

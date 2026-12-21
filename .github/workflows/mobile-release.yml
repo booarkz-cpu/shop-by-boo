@@ -211,6 +211,21 @@ jobs:
               try { return (await github.rest.repos.getReleaseByTag({...args, tag})).data; }
               catch (error) { if (error.status !== 404) throw error; }
             };
+            const tagMatchesSource = async () => {
+              let ref = (await github.rest.git.getRef({...args, ref:`tags/${tag}`})).data.object;
+              if (ref.type === 'tag') ref = (await github.rest.git.getTag({...args, tag_sha:ref.sha})).data.object;
+              return ref.type === 'commit' && ref.sha === context.sha;
+            };
+            // Maintenance builds cannot publish to an existing tag on another commit.
+            // New tags may still be missing while the release and CI runs are in flight.
+            try {
+              if (!await tagMatchesSource()) {
+                core.notice('Release tag belongs to another commit; packages remain available as workflow artifacts.');
+                return;
+              }
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
             const currentMain = async () => (await github.rest.repos.getBranch({...args, branch: 'main'})).data.commit.sha;
             const pendingOnMain = async sha => {
               const content = (await github.rest.repos.getContent({...args, ref: sha, path: 'release-manifest.template.json'})).data;
@@ -245,9 +260,7 @@ jobs:
                 candidate ??= await readRelease();
                 if (candidate && !candidate.draft) {
                   if (candidate.tag_name !== tag || candidate.prerelease) throw Error('Expected the public stable distribution ' + tag);
-                  let ref = (await github.rest.git.getRef({...args, ref:`tags/${tag}`})).data.object;
-                  if (ref.type === 'tag') ref = (await github.rest.git.getTag({...args, tag_sha:ref.sha})).data.object;
-                  if (ref.type !== 'commit' || ref.sha !== context.sha) {
+                  if (!await tagMatchesSource()) {
                     core.notice('Release tag belongs to another commit; packages remain available as workflow artifacts.');
                     return;
                   }
