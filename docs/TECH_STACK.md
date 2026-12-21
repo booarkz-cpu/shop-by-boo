@@ -1,6 +1,6 @@
 # Технологический стек
 
-Версии ниже соответствуют файлам этой ревизии. Для мобильных приложений источниками служат Gradle и проекты Xcode. Загрузки дистрибутива v28.161.0 и мобильных выпусков приведены в [README](../README.md).
+Версии ниже соответствуют файлам этой ревизии. Для мобильных приложений источниками служат Gradle и проекты Xcode. Ссылки на опубликованный дистрибутив и мобильные выпуски приведены в [README](../README.md).
 
 ## Backend
 
@@ -8,26 +8,27 @@
 | --- | --- | --- | --- |
 | Python runtime | 3.15.3-slim (pinned digest) | `services/backend/Dockerfile` | production runtime; точный digest синхронизирован с Compose и установщиком |
 | Python compatibility gate | 3.14 + 3.15 | `.github/workflows/ci.yml` | полный backend suite в двух shards на обеих версиях; 3.14 сохранён как обратный compatibility gate. Lint, audit и остальные workflow-задания идут на 3.15 |
-| FastAPI | 0.166.0 | `requirements.txt` | REST API, зависимости, OpenAPI |
+| FastAPI | 0.168.3 | `requirements.txt` | REST API, зависимости, OpenAPI |
 | Starlette | 1.10.0 | `requirements.txt` | ASGI-основа FastAPI |
-| Uvicorn | 0.56.0 (`[standard]`) | `requirements.txt` | ASGI-сервер |
+| Uvicorn | 0.58.0 (`[standard]`) | `requirements.txt` | ASGI-сервер |
 | SQLAlchemy | 2.1.10 (`[asyncio]`) | `requirements.txt` | ORM, async-сессии |
 | asyncpg | 0.32.0 | `requirements.txt` | драйвер PostgreSQL |
-| Alembic | 1.20.1 | `requirements.txt` | миграции (88 ревизий) |
+| Alembic | 1.20.1 | `requirements.txt` | миграции схемы базы данных |
 | aiogram | 3.34.0 | `requirements.txt` | Telegram-бот |
 | aiohttp | 3.14.5 | `requirements.txt` | HTTP-клиент бота |
 | httpx | 0.29.0 | `requirements.txt` | HTTP-клиент API и проверок |
 | h2 | 4.4.1 | `requirements.txt` | HTTP/2 для httpx |
-| redis | 8.2.0 | `requirements.txt` | клиент Redis |
+| redis | 8.2.1 | `requirements.txt` | клиент Redis |
 | pydantic-settings | 2.16.4 | `requirements.txt` | конфигурация из окружения |
 | PyJWT | 2.15.1 | `requirements.txt` | токены сессий и агентов |
 | cryptography | 51.0.1 | `requirements.txt` | подписи, шифрование секретов |
-| python-multipart | 0.0.34 | `requirements.txt` | загрузка файлов |
+| python-multipart | 0.0.36 | `requirements.txt` | загрузка файлов |
 | paramiko | 5.1.0 | `requirements.txt` | SSH-терминал узлов |
-| boto3 | 1.44.22 | `requirements.txt` | S3-совместимое хранилище копий |
-| qrcode `[pil]` | 8.2 | `requirements.txt` | QR конфигураций |
+| boto3 | 1.45.3 | `requirements.txt` | S3-совместимое хранилище копий |
+| urllib3 | 2.8.1 | `requirements.txt` | HTTP-клиент для boto3 |
+| qrcode `[pil]` | 8.3.1 | `requirements.txt` | QR конфигураций |
 | Pillow | 13.0.0 | `requirements.txt` | обработка изображений |
-| PyYAML | 6.0.3 | `requirements.txt` | конфиги Caddy и правила |
+| PyYAML | 6.0.5 | `requirements.txt` | конфиги Caddy и правила |
 | reportlab | 5.1.3 | `requirements.txt` | PDF-отчёты и чеки |
 | webauthn | 3.0.1 | `requirements.txt` | passkeys (WebAuthn) |
 | maxminddb | 3.3.0 | `requirements.txt` | география GeoLite2 |
