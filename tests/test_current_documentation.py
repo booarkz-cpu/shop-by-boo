@@ -504,6 +504,42 @@ def test_source_guide_index_matches_distribution_manifest():
         assert index[key] == manifest[key]
 
 
+def test_ci_guide_matches_the_backend_matrix():
+    import yaml
+
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+    backend = workflow["jobs"]["backend"]
+    guide = (ROOT / "docs/ru/new/CI_CD.md").read_text()
+    row, = [line for line in guide.splitlines() if line.startswith("| Backend • Python")]
+    postgres = backend["services"]["postgres"]["image"].split(":", 1)[1].split(".", 1)[0]
+    assert f"на PostgreSQL {postgres} и" in row
+    for version in backend["strategy"]["matrix"]["python"]:
+        assert version in row
+
+
+def test_release_guide_links_compilation_publication_and_promotion_separately():
+    import yaml
+
+    guide = (ROOT / "docs/CI_CD_RU.md").read_text()
+    for filename in ("mobile-release.yml", "build-mobile.yml", "publish-release.yml",
+                     "mobile-channel.yml", "promote-distribution.yml"):
+        workflow = yaml.safe_load((ROOT / ".github/workflows" / filename).read_text())
+        assert f"[{workflow['name']}](../.github/workflows/{filename})" in guide
+
+
+@pytest.mark.parametrize("filename", ["deploy.yml", "payments-acceptance.yml", "hetzner-live.yml", "load-live.yml"])
+def test_operator_guide_reports_actual_workflow_triggers(filename):
+    import yaml
+
+    workflow = ROOT / ".github/workflows" / filename
+    triggers = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["on"]
+    guide = (ROOT / "docs/ru/new/CI_CD.md").read_text()
+    row, = [line for line in guide.splitlines() if line.startswith(f"| `{filename}` |")]
+    described = row.split("|")[2].strip().split(", ")
+    labels = {"workflow_dispatch": "вручную", "workflow_call": "из другого процесса", "schedule": "по расписанию"}
+    assert sorted(described) == sorted(labels[event] for event in triggers)
+
+
 def test_operator_guides_do_not_advertise_obsolete_distribution_headers():
     root = ROOT / "docs/ru"
     documents = [*root.glob("*.md"), *(root / "steps").glob("*.md")]
