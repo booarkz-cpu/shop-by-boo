@@ -127,8 +127,10 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     if args.published_tag != PUBLISHED_TAG:
         raise SystemExit(f"GitHub Latest is {args.published_tag}, documentation still targets {PUBLISHED_TAG}")
-    guides = json.loads(read("docs/current-guides.json"))["guides"]
-    for page in guides:
+    guide_index = json.loads(read("docs/current-guides.json"))
+    if guide_index.get("distribution_tag") != DISTRIBUTION_TAG:
+        raise SystemExit(f"docs/current-guides.json: distribution_tag must match the source distribution {DISTRIBUTION_TAG}")
+    for page in guide_index["guides"]:
         if page.startswith("docs/") and not Path(page).name.startswith(("RELEASE_", "WORKLIST_")):
             check_operator_release(page, read(page))
     require("services/backend/app/main.py", f'APP_VERSION = "{VERSION}"')
