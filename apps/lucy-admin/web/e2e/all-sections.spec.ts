@@ -155,3 +155,118 @@ test('dashboard rejects invalid counts but preserves totals from a healthy empty
   await expect(dash.locator('[role="radio"] b')).toHaveText(['0', '0', '0', '0']);
   await expect(dash.locator('h2')).toHaveText('Часть данных недоступна');
 });
+
+for (const lang of ['ru', 'en'] as const) {
+  test(`payment reconciliation reports only validated results and prevents duplicate requests (${lang})`, async ({page}) => {
+    const ru = lang === 'ru';
+    if (!ru) await page.setViewportSize({width: 390, height: 844});
+    const label = ru ? 'Сверить платежи' : 'Reconcile payments';
+    const responses = [{}, {checked: 1, confirmed: 2}, {checked: -1, confirmed: 0},
+      {checked: 1, confirmed: 0.5}, {checked: 2, confirmed: null}, {checked: '3', confirmed: 0},
+      {checked: 2, confirmed: 1, ok: false}, {checked: 0, confirmed: 0}];
+    let posts = 0;
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/api/admin/payments/reconcile', async route => {
+      const index = posts++;
+      expect(route.request().method()).toBe('POST');
+      if (index === 0) await pending;
+      await route.fulfill({json: responses[index]});
+    });
+    const dash = await openSummary(page, zeroAnalytics, {nodes: []}, lang);
+    const actions = dash.getByRole('button', {name: ru ? 'Действия' : 'Actions', exact: true});
+    const submit = async () => {
+      await actions.click();
+      await page.getByRole('menuitem', {name: label}).click();
+    };
+    await submit();
+    try {
+      await expect.poll(() => posts).toBe(1);
+      await expect(actions).toBeDisabled();
+      await expect(page.locator('[data-reconciliation-result]')).toHaveCount(0);
+    } finally { release(); }
+    const error = page.getByRole('alert').filter({hasText: ru ? 'Результат сверки не подтверждён' : 'Reconciliation result not confirmed'});
+    for (let i = 0; i < responses.length - 1; i++) {
+      if (i) await submit();
+      await expect(error).toBeVisible();
+      await expect(page.locator('[data-reconciliation-result]')).toHaveCount(0);
+      expect(posts).toBe(i + 1);
+    }
+    await submit();
+    await expect(page.locator('[data-reconciliation-result]')).toContainText(
+      ru ? 'Платежей в выборке — 0. Подтверждено — 0.' : 'Payments selected — 0. Confirmed — 0.');
+    await expect(dash.locator('.dash-metric')).toHaveCount(4);
+    await expect(error).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    expect(posts).toBe(responses.length);
+  });
+}
+
+test('payment reconciliation survives a failed refresh and retries only the read', async ({page}) => {
+  let posts = 0;
+  let reads = 0;
+  await page.route('**/api/admin/payments', route => ++reads === 2
+    ? route.fulfill({status: 503, json: {detail: 'Refresh unavailable'}})
+    : route.fulfill({json: []}));
+  await page.route('**/api/admin/payments/reconcile', route => ++posts === 1
+    ? route.fulfill({status: 503, json: {detail: 'Service unavailable'}})
+    : route.fulfill({json: {checked: 3, confirmed: 1, retried: 1, creation_unknown_recovered: 0}}));
+  await openSummary(page, zeroAnalytics, {nodes: []});
+  await page.locator('.sidebar nav').getByRole('button', {name: 'Платежи', exact: true}).click();
+  const button = page.getByRole('button', {name: 'Сверить платежи', exact: true});
+  await button.click();
+  await expect(page.getByRole('alert').filter({hasText: 'Результат сверки не подтверждён'})).toBeVisible();
+  expect(reads).toBe(1);
+  await button.click();
+  const summary = page.locator('[data-reconciliation-result]');
+  await expect(summary).toContainText('Платежей в выборке — 3. Подтверждено — 1.');
+  await expect(page.getByText('Не удалось загрузить раздел')).toBeVisible();
+  await expect(page.getByText(/Данные не были изменены/)).toHaveCount(0);
+  await page.getByRole('button', {name: 'Повторить загрузку'}).click();
+  await expect(button).toBeEnabled();
+  expect(posts).toBe(2);
+  expect(reads).toBe(3);
+  await expect(summary).toBeVisible();
+});
+
+test('payment reconciliation cannot overwrite another section or run again during navigation', async ({page}) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  let posts = 0;
+  let reads = 0;
+  await page.route('**/api/admin/payments', route => {
+    reads++;
+    return route.fulfill({json: []});
+  });
+  await page.route('**/api/admin/payments/reconcile', async route => {
+    posts++;
+    await pending;
+    await route.fulfill({json: {checked: 2, confirmed: 1}});
+  });
+  const dash = await openSummary(page, zeroAnalytics, {nodes: []}, 'en');
+  await dash.getByRole('button', {name: 'Actions', exact: true}).click();
+  await expect(page.getByRole('menuitem')).toHaveText([
+    'Reconcile payments', 'Manage servers', 'Job queue', 'Backups', 'Activity log',
+  ]);
+  await page.getByRole('menuitem', {name: 'Reconcile payments'}).click();
+  const button = page.getByRole('button', {name: 'Reconcile payments', exact: true});
+  try {
+    await expect.poll(() => posts).toBe(1);
+    await page.locator('.sidebar nav').getByRole('button', {name: 'Payments', exact: true}).click();
+    await expect(button).toBeDisabled();
+  } finally { release(); }
+  await expect(button).toBeEnabled();
+  await expect(page.locator('[data-reconciliation-result]')).toHaveCount(0);
+  await expect(page).toHaveURL(/#payments$/);
+  expect(reads).toBe(1);
+  expect(posts).toBe(1);
+});
+
+test('payment reconciliation distinguishes missing permission from an unknown outcome', async ({page}) => {
+  await page.route('**/api/admin/payments/reconcile', route => route.fulfill({status: 403, json: {detail: 'Forbidden'}}));
+  const dash = await openSummary(page, zeroAnalytics, {nodes: []}, 'en');
+  await dash.getByRole('button', {name: 'Actions', exact: true}).click();
+  await page.getByRole('menuitem', {name: 'Reconcile payments'}).click();
+  await expect(page.getByRole('alert').filter({hasText: 'You do not have permission to reconcile payments.'})).toBeVisible();
+  await expect(page.locator('[data-reconciliation-result]')).toHaveCount(0);
+});

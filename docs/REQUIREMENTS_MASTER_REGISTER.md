@@ -2171,8 +2171,8 @@
 ### REQ-ADMIN-0019 — `PARTIAL`
 
 - Источник: Часть IV → 27. Lucy Admin — расширение требований → 27.4. Операционный центр (строка 2250). Продукт: Админка.
-- Доказательство: `apps/lucy-admin/web/e2e/torrent-ban.spec.ts`; `apps/lucy-admin/web/e2e/protocol-switch.spec.ts`; `apps/lucy-admin/web/e2e/autoselect.spec.ts`; `apps/lucy-admin/web/e2e/rw-drift.spec.ts`; `apps/lucy-admin/web/e2e/push-style.spec.ts`.
-- Примечание: Проверенные разделы показывают результат после ответа сервера. Для сброса стиля push проверены подтверждение с клавиатуры, сохранение черновика при отказе и повтор на русском и английском. Остальные разделы требуют проверки.
+- Доказательство: `apps/lucy-admin/web/e2e/torrent-ban.spec.ts`; `apps/lucy-admin/web/e2e/protocol-switch.spec.ts`; `apps/lucy-admin/web/e2e/autoselect.spec.ts`; `apps/lucy-admin/web/e2e/rw-drift.spec.ts`; `apps/lucy-admin/web/e2e/push-style.spec.ts`; `apps/lucy-admin/web/src/main.tsx`; `apps/lucy-admin/web/src/dashboard.tsx`; `apps/lucy-admin/web/e2e/all-sections.spec.ts`; `tests/test_behaviour_fulfil_locks.py::test_the_admin_reconcile_confirms_through_the_same_locked_path`; `docs/wiki/ru/Admin.md`; `docs/wiki/en/Admin.md`; `docs/wiki/uk/Admin.md`.
+- Примечание: Проверенные разделы показывают результат после ответа сервера. Для сброса стиля push проверены подтверждение с клавиатуры, сохранение черновика при отказе и повтор на русском и английском. На главной странице и в разделе платежей сверка показывает только согласованные счётчики из ответа сервера. Повтор загрузки таблицы не запускает сверку заново. В Chromium проверяются неполный ответ, отказ, смена раздела и повторная загрузка. Остальные разделы требуют проверки.
 
 > - UI не должен утверждать, что операция выполнена, пока backend не вернул подтверждённый результат.
 

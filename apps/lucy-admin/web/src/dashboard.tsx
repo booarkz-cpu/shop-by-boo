@@ -1,4 +1,5 @@
 import React, {useMemo, useState} from "react";
+import {translate, useLang} from "./i18n";
 import {serverDate} from "../../../user-cabinet/src/dates";
 import {Activity, ArrowUpRight, ChevronDown, CircleDollarSign, CreditCard, DatabaseBackup, FileText, Gauge, RefreshCw, Server, ShieldAlert, TriangleAlert, Users, Zap} from "lucide-react";
 import {Button} from "./components/ui/button";
@@ -7,7 +8,6 @@ import {SearchInput} from "./components/ui/search-input";
 import {Segmented} from "./components/ui/segmented";
 import {StatusBadge, StatusDot, type Tone} from "./components/ui/status";
 
-type Request = (path: string, options?: RequestInit) => Promise<any>;
 type NodeFilter = "all" | "online" | "offline" | "disabled";
 type Node = {name: string; country: string; status: string; users_online: number | null};
 
@@ -52,10 +52,10 @@ function flag(country: string) {
   return String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 }
 
-export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: any; navigate?: (tab: string) => void; reload: () => void; request: Request; toast: (message: string) => void; brandName: string}) {
+export function Dashboard({d, navigate, reload, reconcile, reconciling, brandName}: {d: any; navigate?: (tab: string) => void; reload: () => void; reconcile: () => Promise<void>; reconciling: boolean; brandName: string}) {
+  const {lang} = useLang();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<NodeFilter>("all");
-  const [busy, setBusy] = useState(false);
   const a = d?.analytics || {};
   const health = d?.health || {};
   const nodesAvailable = !d?.nodes?.error && Array.isArray(d?.nodes?.nodes);
@@ -88,19 +88,6 @@ export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: 
     const q = query.trim().toLowerCase();
     return nodes.filter((n) => (filter === "all" || n.status === filter) && (!q || n.name.toLowerCase().includes(q) || n.country.toLowerCase().includes(q)));
   }, [nodes, query, filter]);
-
-  async function reconcile() {
-    setBusy(true);
-    try {
-      const result = await request("/api/admin/payments/reconcile", {method: "POST"});
-      toast(typeof result?.checked === "number" ? `Сверено: ${result.checked}, подтверждено: ${formatCount(quantity(result.confirmed))}` : "Сверка запущена");
-      reload();
-    } catch (error: any) {
-      toast(error?.message || "Сверка не выполнена");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   const metrics: {key: string; label: string; value: string; hint: string; icon: React.ReactNode; tone: Tone; to: string}[] = [
     {key: "users", label: "Пользователи", value: formatCount(users), hint: newUsers !== null ? `+${count.format(newUsers)} за 24 часа` : "Нет данных за 24 часа", icon: <Users aria-hidden="true" />, tone: "info", to: "crm"},
@@ -163,33 +150,33 @@ export function Dashboard({d, navigate, reload, request, toast, brandName}: {d: 
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondary" isLoading={busy}>
+              <Button variant="secondary" isLoading={reconciling}>
                 Действия
                 <ChevronDown aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel className="px-2 py-1 text-xs text-muted-foreground">Операции</DropdownMenuLabel>
+              <DropdownMenuLabel className="px-2 py-1 text-xs text-muted-foreground">{translate(lang, "Операции")}</DropdownMenuLabel>
               <DropdownMenuItem onSelect={reconcile}>
                 <CreditCard aria-hidden="true" />
-                Сверить платежи
+                {translate(lang, "Сверить платежи")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => navigate?.("nodes")}>
                 <Server aria-hidden="true" />
-                Управление серверами
+                {translate(lang, "Управление серверами")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => navigate?.("jobs")}>
                 <Activity aria-hidden="true" />
-                Очередь задач
+                {translate(lang, "Очередь задач")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => navigate?.("backups")}>
                 <DatabaseBackup aria-hidden="true" />
-                Резервные копии
+                {translate(lang, "Резервные копии")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => navigate?.("audit")}>
                 <FileText aria-hidden="true" />
-                Журнал действий
+                {translate(lang, "Журнал действий")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

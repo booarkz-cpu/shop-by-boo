@@ -34,6 +34,12 @@ the browser is not enough.
 
 On the mobile Payments screen, the badge shows the payment state. The line underneath shows fulfillment separately. A paid order with a fulfillment error shows both states.
 
+## Reconciling payments in the web panel
+
+Choose **Home → Actions → Reconcile payments** or **Payments → Reconcile payments**. This requires `payments.reconcile`. The server selects up to 500 records from the last 72 hours, including pending payments, orders whose creation status is unknown, and paid orders awaiting fulfillment.
+
+The first count shows how many payments the server selected. The second shows how many it confirmed. Check fulfillment separately. If the result is uncertain, look for `payment.reconciliation` in the activity log before retrying. If you see the result but the table failed to refresh, select **Retry** to reload the data without repeating reconciliation.
+
 ## How access works
 
 Roles: `admin`, `operator`, `support`, `viewer`. Permissions are enforced by `require_permission(...)` on every
