@@ -639,3 +639,11 @@ label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 1
 .loyalty-level.current { border-color: var(--accent, #4f8cff); box-shadow: 0 0 0 1px var(--accent, #4f8cff) inset; }
 /* v28.52 ratings */
 .rating-row button { min-width: 44px; }
+
+.hero h1 { text-wrap: balance; }
+.hero h1, .yookassa-note { overflow-wrap: anywhere; }
+.hero .brand-compact { display: none; }
+@media (max-width: 480px) {
+  .hero .brand-full { display: none; }
+  .hero .brand-compact { display: inline; }
+}

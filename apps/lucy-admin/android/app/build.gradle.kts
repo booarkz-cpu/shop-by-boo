@@ -22,8 +22,8 @@ android {
         minSdk = 26
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 3960
-        versionName = "3.9.6"
+        versionCode = 3970
+        versionName = "3.9.7"
         // Historical compatibility marker: versionName = "2.9.0"
         // v28.77.0: the shop's API address baked into the build (-Pcorgi.shop_url or CORGI_SHOP_URL, see
         // mobile/shop-url.txt): a new profile starts with it, so the administrator does not type it.

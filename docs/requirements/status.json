@@ -1960,31 +1960,43 @@
     "note": "В реестре 17 архитектурных решений. Оформлены прежние ограничения автообновления Remnawave, размера точки входа и реальных платежей, а также решения о маршрутах Support Pro и приёмке состава файлов. Тест сверяет даты, статусы, порядковые номера, заголовки, шесть обязательных разделов, наличие двух вариантов и локальные ссылки. Решения со временем пересматриваются в новых записях."
   },
   "REQ-BRAND-0001": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/BRAND_COPY.md",
       "services/backend/app/brand_copy.py",
-      "tests/test_brand_copy.py"
+      "tests/test_brand_copy.py",
+      "services/backend/app/main.py",
+      "apps/user-cabinet/src/main.tsx",
+      "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts",
+      "apps/user-cabinet/src/style.css"
     ],
-    "note": "Тексты вшиты значениями по умолчанию (services/backend/app/brand_copy.py, решение владельца 4): приветствие бота, подзаголовок кабинета и Mini App, поле brand публичной настройки. Не проверено на устройстве и в магазинах приложений."
+    "note": "Основной заголовок кабинета отображается от 481 пикселя. Значение для русского языка совпадает с исходным названием и прежним полем title."
   },
   "REQ-BRAND-0002": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/BRAND_COPY.md",
       "services/backend/app/brand_copy.py",
-      "tests/test_brand_copy.py"
+      "tests/test_brand_copy.py",
+      "services/backend/app/main.py",
+      "apps/user-cabinet/src/main.tsx",
+      "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts",
+      "apps/user-cabinet/src/style.css"
     ],
-    "note": "Тексты вшиты значениями по умолчанию (services/backend/app/brand_copy.py, решение владельца 4): приветствие бота, подзаголовок кабинета и Mini App, поле brand публичной настройки. Не проверено на устройстве и в магазинах приложений."
+    "note": "Короткий вариант действует до 480 пикселей включительно, тёплый в Mini App. Проверены обе стороны границы и отдельная сборка Mini App."
   },
   "REQ-BRAND-0014": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
       "docs/BRAND_COPY.md",
       "services/backend/app/brand_copy.py",
-      "tests/test_brand_copy.py"
+      "tests/test_brand_copy.py",
+      "services/backend/app/main.py",
+      "apps/user-cabinet/src/main.tsx",
+      "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts",
+      "apps/user-cabinet/src/style.css"
     ],
-    "note": "Тексты вшиты значениями по умолчанию (services/backend/app/brand_copy.py, решение владельца 4): приветствие бота, подзаголовок кабинета и Mini App, поле brand публичной настройки. Не проверено на устройстве и в магазинах приложений."
+    "note": "Проверены единый стиль трёх вариантов, смена ru/en/uk, доступное имя и приоритет сохранённых названий. Приёмка касается текстов магазина. Публикация в магазинах приложений не оценивалась."
   },
   "REQ-BRAND-0015": {
     "status": "PASS",
@@ -2117,18 +2129,42 @@
     "note": "В режиме обслуживания проверены переводы ru/en/uk из .env, ответ API 503, экран кабинета в Chromium и ответ /buy в личном чате с имитацией отправки. При MAINTENANCE_MODE=true обработчик /buy не загружает каталог. Проверены также включение из панели через запись в БД и возврат к каталогу."
   },
   "REQ-BRAND-0009": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
-      "docs/BRAND_COPY.md"
+      "docs/BRAND_COPY.md",
+      "services/backend/app/brand_copy.py",
+      "services/backend/app/main.py",
+      "tests/test_brand_copy.py",
+      "apps/user-cabinet/src/main.tsx",
+      "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts",
+      "services/backend/app/config.py",
+      "services/backend/app/app_config.py",
+      "tests/test_payment_methods.py",
+      "apps/user-cabinet/src/yookassa-note.tsx",
+      "apps/user-cabinet/src/plans.tsx",
+      "apps/user-cabinet/src/miniapp-sections.tsx",
+      "services/backend/app/payment_methods.py"
     ],
-    "note": "Текст с СБП и «Мир» без Visa и Mastercard подготовлен в docs/BRAND_COPY.md. На экран оплаты он не вшит; какие способы включены у владельца, неизвестно."
+    "note": "Сервер создаёт текст ЮKassa только для подтверждённых способов действующего магазина в RUB. Проверены четыре комбинации СБП и «Мир», срок, смена магазина, недоступность и исключение посторонних платёжных систем."
   },
   "REQ-BRAND-0019": {
-    "status": "PARTIAL",
+    "status": "PASS",
     "evidence": [
-      "docs/BRAND_COPY.md"
+      "docs/BRAND_COPY.md",
+      "services/backend/app/brand_copy.py",
+      "services/backend/app/main.py",
+      "tests/test_brand_copy.py",
+      "apps/user-cabinet/src/main.tsx",
+      "apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts",
+      "services/backend/app/config.py",
+      "services/backend/app/app_config.py",
+      "tests/test_payment_methods.py",
+      "apps/user-cabinet/src/yookassa-note.tsx",
+      "apps/user-cabinet/src/plans.tsx",
+      "apps/user-cabinet/src/miniapp-sections.tsx",
+      "services/backend/app/payment_methods.py"
     ],
-    "note": "Текст с СБП и «Мир» без Visa и Mastercard подготовлен в docs/BRAND_COPY.md. На экран оплаты он не вшит; какие способы включены у владельца, неизвестно."
+    "note": "Тарифы и кошелёк показывают подтверждённый текст для выбранного способа. Проверены смена агента, неоднозначный маршрут, песочница, истечение подсказки и вход в Mini App. Использованы тестовые данные без реальной оплаты."
   },
   "REQ-BRAND-0010": {
     "status": "PASS",

@@ -11,12 +11,12 @@
 ## Итог
 
 - Требований: **657**, у всех есть ссылка на строки источника.
-- Подтверждено (`PASS`): **303** — 46.1%.
+- Подтверждено (`PASS`): **308** — 46.9%.
 
 | Статус | Сколько | Что значит |
 | --- | ---: | --- |
-| `PASS` | 303 | Проверено, доказательство указано |
-| `PARTIAL` | 294 | Сделано частично, остаток описан |
+| `PASS` | 308 | Проверено, доказательство указано |
+| `PARTIAL` | 289 | Сделано частично, остаток описан |
 | `FAIL` | 0 | Проверка не пройдена |
 | `NOT_IMPLEMENTED` | 12 | Функции нет |
 | `BLOCKED_EXTERNAL` | 1 | Нужен внешний ресурс: сервер, устройство, аккаунт |
@@ -32,7 +32,7 @@
 | Монорепозиторий и перенос | 28 | 15 | 13 | 0 | 0 | 0 | 0 | 0 |
 | «Корги Люси: Клиент» | 33 | 14 | 18 | 1 | 0 | 0 | 0 | 0 |
 | Магазин, кабинет, Telegram | 32 | 17 | 15 | 0 | 0 | 0 | 0 | 0 |
-| Бренд и тексты | 20 | 13 | 7 | 0 | 0 | 0 | 0 | 0 |
+| Бренд и тексты | 20 | 18 | 2 | 0 | 0 | 0 | 0 | 0 |
 | Lucy Admin | 19 | 8 | 11 | 0 | 0 | 0 | 0 | 0 |
 | Платежи | 44 | 10 | 26 | 7 | 1 | 0 | 0 | 0 |
 | Remnawave | 16 | 1 | 13 | 2 | 0 | 0 | 0 | 0 |
@@ -1869,19 +1869,19 @@
 
 ## Бренд и тексты
 
-### REQ-BRAND-0001 — `PARTIAL`
+### REQ-BRAND-0001 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Vpn Shop Brand And Customer Content → Brand Name (строка 1221). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `tests/test_brand_copy.py`.
-- Примечание: Тексты вшиты значениями по умолчанию (services/backend/app/brand_copy.py, решение владельца 4): приветствие бота, подзаголовок кабинета и Mini App, поле brand публичной настройки. Не проверено на устройстве и в магазинах приложений.
+- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `tests/test_brand_copy.py`; `services/backend/app/main.py`; `apps/user-cabinet/src/main.tsx`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `apps/user-cabinet/src/style.css`.
+- Примечание: Основной заголовок кабинета отображается от 481 пикселя. Значение для русского языка совпадает с исходным названием и прежним полем title.
 
 > Корги Люси — Свободный интернет без лишнего Гав.
 
-### REQ-BRAND-0002 — `PARTIAL`
+### REQ-BRAND-0002 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Vpn Shop Brand And Customer Content → Brand Variants (строка 1225). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `tests/test_brand_copy.py`.
-- Примечание: Тексты вшиты значениями по умолчанию (services/backend/app/brand_copy.py, решение владельца 4): приветствие бота, подзаголовок кабинета и Mini App, поле brand публичной настройки. Не проверено на устройстве и в магазинах приложений.
+- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `tests/test_brand_copy.py`; `services/backend/app/main.py`; `apps/user-cabinet/src/main.tsx`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `apps/user-cabinet/src/style.css`.
+- Примечание: Короткий вариант действует до 480 пикселей включительно, тёплый в Mini App. Проверены обе стороны границы и отдельная сборка Mini App.
 
 > Корги Люси — «Свободный Гав!»; Корги Люси — Свободный интернет от Люси.
 
@@ -1930,11 +1930,11 @@
 
 > Подготовить короткое уведомление о технических работах в фирменном стиле Lucy для .env/бота/кабинета.
 
-### REQ-BRAND-0009 — `PARTIAL`
+### REQ-BRAND-0009 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Vpn Shop Brand And Customer Content → Payment Copy (строка 1256). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`.
-- Примечание: Текст с СБП и «Мир» без Visa и Mastercard подготовлен в docs/BRAND_COPY.md. На экран оплаты он не вшит; какие способы включены у владельца, неизвестно.
+- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `tests/test_brand_copy.py`; `apps/user-cabinet/src/main.tsx`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `services/backend/app/config.py`; `services/backend/app/app_config.py`; `tests/test_payment_methods.py`; `apps/user-cabinet/src/yookassa-note.tsx`; `apps/user-cabinet/src/plans.tsx`; `apps/user-cabinet/src/miniapp-sections.tsx`; `services/backend/app/payment_methods.py`.
+- Примечание: Сервер создаёт текст ЮKassa только для подтверждённых способов действующего магазина в RUB. Проверены четыре комбинации СБП и «Мир», срок, смена магазина, недоступность и исключение посторонних платёжных систем.
 
 > Текст для оплаты через YooKassa с упоминанием СБП и карт платёжной системы «Мир». Не упоминать Visa/Mastercard в данном тексте. Не заявлять методы, которые фактически не включены у мерчанта.
 
@@ -1968,11 +1968,11 @@
 
 > Фирменные тексты и баннеры согласовать с брендингом. Не использовать ложные заявления о скорости, безопасности, доступности или безлимитности сверх фактических условий.
 
-### REQ-BRAND-0014 — `PARTIAL`
+### REQ-BRAND-0014 — `PASS`
 
 - Источник: Часть II → II.4. Бренд и контент (строка 1597). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `tests/test_brand_copy.py`.
-- Примечание: Тексты вшиты значениями по умолчанию (services/backend/app/brand_copy.py, решение владельца 4): приветствие бота, подзаголовок кабинета и Mini App, поле brand публичной настройки. Не проверено на устройстве и в магазинах приложений.
+- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `tests/test_brand_copy.py`; `services/backend/app/main.py`; `apps/user-cabinet/src/main.tsx`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `apps/user-cabinet/src/style.css`.
+- Примечание: Проверены единый стиль трёх вариантов, смена ru/en/uk, доступное имя и приоритет сохранённых названий. Приёмка касается текстов магазина. Публикация в магазинах приложений не оценивалась.
 
 > - Название и стиль: «Корги Люси — Свободный интернет без лишнего Гав», «Корги Люси — Свободный Гав!», «Корги Люси — Свободный интернет от Люси».
 
@@ -2007,11 +2007,11 @@
 
 > - Короткое сообщение о технических работах для `.env` в стиле Люси; описание сервиса в `.env` на русском и английском.
 
-### REQ-BRAND-0019 — `PARTIAL`
+### REQ-BRAND-0019 — `PASS`
 
 - Источник: Часть II → II.4. Бренд и контент (строка 1602). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`.
-- Примечание: Текст с СБП и «Мир» без Visa и Mastercard подготовлен в docs/BRAND_COPY.md. На экран оплаты он не вшит; какие способы включены у владельца, неизвестно.
+- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `tests/test_brand_copy.py`; `apps/user-cabinet/src/main.tsx`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `services/backend/app/config.py`; `services/backend/app/app_config.py`; `tests/test_payment_methods.py`; `apps/user-cabinet/src/yookassa-note.tsx`; `apps/user-cabinet/src/plans.tsx`; `apps/user-cabinet/src/miniapp-sections.tsx`; `services/backend/app/payment_methods.py`.
+- Примечание: Тарифы и кошелёк показывают подтверждённый текст для выбранного способа. Проверены смена агента, неоднозначный маршрут, песочница, истечение подсказки и вход в Mini App. Использованы тестовые данные без реальной оплаты.
 
 > - Для YooKassa упоминать СБП и «Мир», не упоминать Visa/Mastercard в текстах, как просил пользователь, при условии фактической доступности метода.
 

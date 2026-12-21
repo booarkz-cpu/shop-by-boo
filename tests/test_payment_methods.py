@@ -85,3 +85,46 @@ async def test_mobile_panels_describe_modules(shop_env):  # noqa: F811
     assert up["body"]["routes"]["sbp"][0] != (await pm.load(db))["routes"]["sbp"][0]
     auto = next(p for p in out["panels"] if p["id"] == "node_autoscale")
     assert any(a["confirm"] for a in auto["actions"]), "switching to auto mode asks first"
+
+
+@pytest.mark.asyncio
+async def test_yookassa_copy_tracks_health_and_wallet_options(shop_env, monkeypatch):  # noqa: F811
+    from datetime import datetime, timedelta
+
+    from app import app_config
+    from app.config import Settings
+    from app.models import PaymentProviderHealth
+
+    db = shop_env
+    monkeypatch.setattr(shop.settings, "payments_sandbox", False)
+    monkeypatch.setattr(shop.settings, "yookassa_display", None)
+    await pm.put_routing(pm.RoutingIn(enabled=True), db, ADMIN)
+    mixed = await shop.public_config(db)
+    assert any(m["key"] == "sbp" and m["providers"] > 1 for m in mixed["payment_methods"])
+    assert not mixed["yookassa_copy"]
+    for provider in ("platega", "rollypay", "freekassa"):
+        row = await db.scalar(select(PaymentProviderHealth).where(PaymentProviderHealth.provider == provider))
+        row.enabled = False
+    await db.commit()
+    public = await shop.public_config(db)
+    assert "sbp" not in [m["key"] for m in public["payment_methods"]]
+    assert "yookassa" in public["payment_providers"] and not public["yookassa_copy"]
+    wallet = (await app_config.build_config(db))["wallet"]
+    assert not any(m["id"] == "yookassa-sbp" for m in wallet["methods"])
+    display = Settings(_env_file=None, YOOKASSA_DISPLAY={
+        "shop_id": "shop", "methods": ["mir", "sbp"], "valid_until": "2099-01-01"}).yookassa_display
+    monkeypatch.setattr(shop.settings, "yookassa_display", display)
+    public = await shop.public_config(db)
+    assert "sbp" in [m["key"] for m in public["payment_methods"]]
+    assert "СБП" in public["yookassa_copy"]["sbp"]["ru"]
+    assert "Мир" in public["yookassa_copy"]["card"]["ru"]
+    assert "Мир" not in public["yookassa_copy"]["sbp"]["ru"]
+    wallet = (await app_config.build_config(db))["wallet"]
+    assert any(m["id"] == "yookassa-sbp" and m["available"] for m in wallet["methods"])
+    row = await db.scalar(select(PaymentProviderHealth).where(PaymentProviderHealth.provider == "yookassa"))
+    row.circuit_open_until = datetime.utcnow() + timedelta(hours=1)
+    await db.commit()
+    assert not (await shop.public_config(db))["yookassa_copy"]
+    row.circuit_open_until, row.enabled = None, False
+    await db.commit()
+    assert not (await shop.public_config(db))["yookassa_copy"]

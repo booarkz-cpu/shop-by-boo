@@ -8,6 +8,12 @@
 
 SHA-256 · `77a1a4e145e1cccc5d43db0048b6491de585d5f6e0883cefce03b038a3e35db5`
 
+**[What changes in v29.9.0](docs/ru/RELEASE_V29_9_0.md)**
+
+- **The cabinet and Mini App** adapt headings to screen width and language. Custom shop names stay as entered.
+- **YooKassa checkout** mentions SBP and Mir cards only after the [merchant confirms the methods](docs/BRAND_COPY.md). The hint is hidden by default.
+- **Upgrading from v29.8.0** requires no database migration.
+
 - **Lucy Admin** shows how many payments were selected and confirmed. If the table fails to refresh, reload it without running reconciliation again.
 - **VPN Shop** lets you cancel a pending connection. The Android client shows when it checks the network or reconnects.
 - **Operators** can follow the [recovery runbook in Russian](docs/ru/DISASTER_RECOVERY.md). Both database schemas stay unchanged from v29.7.0.
@@ -174,8 +180,8 @@ In a standard deployment, Caddy routes HTTPS requests to the API and web apps. T
 
 | Product | Published v29.8.0 | Source on main |
 | --- | --- | --- |
-| Shop and Lucy Admin · Android and iOS | 3.9.6 | 3.9.6 |
-| VPN client · Android | 1.10.7 | 1.10.7 |
+| Shop and Lucy Admin · Android and iOS | 3.9.6 | 3.9.7 |
+| VPN client · Android | 1.10.7 | 1.10.8 |
 | Backend · Python / PostgreSQL | 3.15 / 19.0 | 3.15 / 19.0 |
 | VPN Shop · Alembic | `0097_feedback_callback_receipts` | `0097_feedback_callback_receipts` |
 | Support Pro · Alembic | `0009` | `0009` |

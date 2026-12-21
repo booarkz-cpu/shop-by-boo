@@ -1,5 +1,7 @@
 # Документация VPN Shop by Corgi
 
+Исходный код [v29.9.0](ru/RELEASE_V29_9_0.md) сохраняет runtime/API `21.5.1`, ревизии магазина `0097_feedback_callback_receipts` и Support Pro `0009`. Отдельная миграция с v29.8.0 не требуется.
+
 **[Промежуточный выпуск v29.8.0](ru/RELEASE_V29_8_0.md)** Lucy Admin показывает результат сверки платежей и выдачи доступа. В VPN Shop можно отменить подключение. Подтверждено 303 из 657 требований. [Файлы выпуска](https://github.com/booarkz-cpu/shop-by-boo/releases/tag/v29.8.0)
 
 Для v29.8.0 проверьте ревизию магазина `0097_feedback_callback_receipts`, Support Pro `0009` и runtime/API `21.5.1`. Условия отката приведены в [заметках v29.8.0](ru/RELEASE_V29_8_0.md#откат).

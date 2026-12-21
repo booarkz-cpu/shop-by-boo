@@ -449,9 +449,9 @@ async def build_config(db: AsyncSession, request: Request | None = None) -> dict
     providers = [str(p) for p in public.get("payment_providers") or []]
     methods = [m.model_dump() for m in overrides.wallet.methods]
     if not methods:
-        names = {"yookassa": ("Банковская карта", "card"), "platega": ("СБП", "sbp"), "rollypay": ("Криптовалюта", "crypto"), "sandbox": ("Тестовая оплата", "card")}
+        names = {"yookassa": ("ЮKassa", "card"), "platega": ("СБП", "sbp"), "rollypay": ("Криптовалюта", "crypto"), "sandbox": ("Тестовая оплата", "card")}
         methods = [{"id": p, "title": names[p][0], "icon": names[p][1], "provider": p, "yookassa_method": ""} for p in providers if p in names]
-        if "yookassa" in providers and "platega" not in providers:
+        if "yookassa" in providers and "platega" not in providers and public.get("yookassa_copy", {}).get("sbp"):
             methods.insert(1, {"id": "yookassa-sbp", "title": "СБП", "icon": "sbp", "provider": "yookassa", "yookassa_method": "sbp"})
     stars = overrides.wallet.stars
     stars_ready = stars.enabled and bool(settings.bot_token)

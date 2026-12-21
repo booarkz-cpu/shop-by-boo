@@ -6,10 +6,20 @@
 """
 from __future__ import annotations
 
-from typing import List
+from datetime import date
+from typing import List, Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class YooKassaDisplay(BaseModel):
+    """Merchant confirmation for public wording only, never a routing or payment permission."""
+
+    model_config = ConfigDict(extra="forbid")
+    shop_id: str = Field(min_length=1)
+    methods: list[Literal["sbp", "mir"]]
+    valid_until: date
 
 
 class Settings(BaseSettings):
@@ -114,6 +124,7 @@ class Settings(BaseSettings):
     price_12: int = Field(default=1499, alias="PRICE_12")
 
     # ---------- YooKassa ----------
+    yookassa_display: YooKassaDisplay | None = Field(default=None, alias="YOOKASSA_DISPLAY")
     yookassa_api_url: str = Field(
         default="https://api.yookassa.ru", alias="YOOKASSA_API_URL"
     )

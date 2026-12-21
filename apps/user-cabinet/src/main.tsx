@@ -761,6 +761,8 @@ function App() {
   const shopDescription = translate(lang, "Безопасный доступ к сети", cfg.brand?.short?.[lang]);
   const showTagline = !MINI_APP && tagline && tagline !== shopDescription && Object.values(cfg.brand?.name || {}).includes(brand);
   const m = cfg.miniapp || {};
+  const headings = Object.values(cfg.brand?.name || {}).includes(brand) ? cfg.brand?.headings : undefined;
+  const yookassaCopy = configStatus === "ready" && !cfg.payments_sandbox ? cfg.yookassa_copy : undefined;
   // An owner can explicitly hide the subtitle or use the same text as the default.
   const subtitle = m.subtitle_is_default ? tagline ?? m.subtitle : m.subtitle;
   const hasSubtitle = typeof subtitle === "string" && subtitle.trim().length > 0;
@@ -848,7 +850,13 @@ function App() {
         {!authed && (
           <header className="hero" style={MINI_APP&&mediaUrl(m.background_image)?{backgroundImage:`url(${mediaUrl(m.background_image)})`,backgroundSize:"cover"}:undefined}>
             <span className="eyebrow">Личный кабинет</span>
-            <h1>{MINI_APP&&m.title?m.title:brand}</h1>
+            <h1 translate="no">
+              {MINI_APP ? headings?.miniapp?.[lang] || m.title || brand :
+                headings?.full?.[lang] && headings?.compact?.[lang] ? <>
+                  <span className="brand-full">{headings.full[lang]}</span>
+                  <span className="brand-compact">{headings.compact[lang]}</span>
+                </> : brand}
+            </h1>
             {showTagline && <strong className="brand-tagline" translate="no">{tagline}</strong>}
             <p translate="no">{shopDescription}</p>
           </header>
@@ -1026,7 +1034,7 @@ function App() {
 
                 {activeItem?.kind === "plans" && <ConsentGate request={req} force={needConsent} onAccepted={() => setNeedConsent(false)} />}
                 {activeItem?.kind === "plans" && (
-                  <Plans plans={plans} trialPlan={trialUnavailableReason ? null : trialPlan} openTrial={menu.some(item => item.kind === "trial") ? () => goKind("trial") : undefined} constructors={constructors} pick={pick} setPick={setPick} defaultPick={defaultPick} constructorTotal={constructorTotal} promo={promo} setPromo={setPromo} providers={cfg.payment_providers || []} methods={cfg.payment_methods || []} method={payMethod} setMethod={setPayMethod} provider={provider} setProvider={setProvider} profiles={profiles} profileTarget={profileTarget} setProfileTarget={setProfileTarget} busy={busy} currency={currency} buy={buy} buyWallet={buyWallet} buyConstructor={buyConstructor} offers={<PersonalOffers request={req} onSelect={setPromo}/>} />
+                  <Plans yookassaCopy={yookassaCopy} plans={plans} trialPlan={trialUnavailableReason ? null : trialPlan} openTrial={menu.some(item => item.kind === "trial") ? () => goKind("trial") : undefined} constructors={constructors} pick={pick} setPick={setPick} defaultPick={defaultPick} constructorTotal={constructorTotal} promo={promo} setPromo={setPromo} providers={cfg.payment_providers || []} methods={cfg.payment_methods || []} method={payMethod} setMethod={setPayMethod} provider={provider} setProvider={setProvider} profiles={profiles} profileTarget={profileTarget} setProfileTarget={setProfileTarget} busy={busy} currency={currency} buy={buy} buyWallet={buyWallet} buyConstructor={buyConstructor} offers={<PersonalOffers request={req} onSelect={setPromo}/>} />
                 )}
 
                 {activeItem?.kind === "plans" && <StarsSubscribe plans={plans} request={req} flash={flash} subscriptionId={profileTarget==="current"?dash?.subscription?.id:profileTarget==="new"?null:Number(profileTarget)||null} />}
@@ -1108,7 +1116,7 @@ function App() {
                   <h2 className="section-title">{activeItem.title}</h2>
                   {activeItem.kind==="security"&&<><ProfileCard loginRevision={loginRevision} request={req} onSaved={loadSession}/><AccountSecurity key={emailRevision} request={req} onPasswordChanged={()=>{setAuthed(false);flash("Пароль изменён. Войдите снова.")}}/><AppLogin request={req}/><CustomerPasskeys req={req}/><AccountMerge request={req} onMerged={async()=>{setSyncRevision(value => value + 1);await loadSession()}}/><MyData request={req} onDeleted={()=>{setAuthed(false);flash("Учётная запись удалена")}}/></>}
                   {activeItem.kind==="subscription"&&<SubscriptionProfiles profiles={profiles} request={req} reload={loadSession}/>}
-                  {activeItem.kind==="wallet"&&<><ConsentGate request={req} force={needConsent} onAccepted={()=>setNeedConsent(false)}/><WalletTopup request={req} balance={String(dash?.user?.wallet_balance ?? "0.00")} reload={loadSession} flash={flash} onConsentRequired={()=>setNeedConsent(true)}/></>}
+                  {activeItem.kind==="wallet"&&<><ConsentGate request={req} force={needConsent} onAccepted={()=>setNeedConsent(false)}/><WalletTopup yookassaCopy={yookassaCopy} request={req} balance={String(dash?.user?.wallet_balance ?? "0.00")} reload={loadSession} flash={flash} onConsentRequired={()=>setNeedConsent(true)}/></>}
                   {activeItem.kind==="referral"&&<ReferralTerms code={dash?.user?.referral_code||""} flash={flash}/>}
                   {activeItem.kind==="support"&&<SupportButtons go={goLink}/>}
                   <Workspace onLoginChange={emailChanged => {setLoginRevision(value => value + 1); if (emailChanged) setEmailRevision(value => value + 1)}} syncRevision={syncRevision} compact={["wallet","referral"].includes(activeItem.kind)} withdraw={config.referral?.withdraw_enabled!==false} ticketForm={config.support?.ticket_form!==false} key={[activeItem.kind, dash?.user?.id, sub?.id, paymentId].join(":")} paymentId={paymentId} kind={activeItem.kind} request={req} reload={loadSession} plans={plans} provider={provider} botUsername={cfg.bot_username||""} providers={(cfg.payment_providers||[]).filter((p:string)=>["yookassa","rollypay","platega","sandbox"].includes(p))} currency={currency} api={API}/>

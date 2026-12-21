@@ -73,6 +73,23 @@ async def available_methods(db: AsyncSession, available: list[str]) -> list[dict
             for m, title in METHODS.items() if order_for(config, m, available)]
 
 
+async def public_checkout(db: AsyncSession) -> dict:
+    """Build the public payment options and hints from one snapshot of gateway health."""
+    from .brand_copy import yookassa_copy
+    from .main import _payment_provider_order, settings
+
+    try:
+        providers = await _payment_provider_order(db, None)
+        methods = await available_methods(db, providers)
+    except HTTPException:
+        providers, methods = [], []
+    copy = yookassa_copy(settings, providers)
+    if "yookassa" in providers and "sbp" not in copy:
+        # A generic route capability alone is not confirmation from this merchant.
+        methods = [m for m in methods if m["key"] != "sbp" or m["providers"] > 1]
+    return {"payment_providers": providers, "payment_methods": methods, "yookassa_copy": copy}
+
+
 @router.get("/api/admin/payments/methods")
 async def get_routing(db: AsyncSession = Depends(get_db), admin=Depends(require_permission("ops.diagnostics"))):
     from .payments_api import provider_configured
