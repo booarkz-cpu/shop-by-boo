@@ -12,11 +12,11 @@ dig +short api.example.com
 
 ## Install the published version
 
-Copy both lines. Without `BRANCH`, the installer from tag v29.7.0 selects the previous release, v29.6.0.
+Copy both lines. Without `BRANCH`, the installer from tag v29.8.0 selects the previous release, v29.7.0.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.7.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v29.7.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.8.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.8.0 bash /root/shop-install.sh
 ```
 
 Run the commands in your SSH session. The installer prompts for domains and credentials, creates `.env` and starts the services. The default installation directory is `/opt/vpn-shop`. When configuring UFW, the installer accounts for the SSH port and adds rules for TCP 80/443 and UDP 443.

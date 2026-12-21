@@ -637,8 +637,12 @@ def test_readme_rejects_stale_publication_even_with_correct_history(monkeypatch,
     heading = next(line for line in text.splitlines() if line.startswith(f"**[{check['RELEASE_LABELS'][locale]} "))
     links = next(line for line in text.splitlines() if "_full_release.zip)" in line)
     commit = re.search(r"/commit/([0-9a-f]{40})", links).group(1)
+    archive_sha256 = re.search(r"^SHA-256 · `([a-f0-9]{64})`$", text, re.M).group(1)
     old = links.replace(f"/download/{tag}/", "/download/v0.0.1/")
     verify(page, text + "\n" + old, locale, commit)
+    verify(page, text, locale, commit, archive_sha256)
+    with pytest.raises(SystemExit, match="first release block has the wrong archive SHA-256"):
+        verify(page, text.replace(archive_sha256, "0" * 64, 1) + "\n" + text, locale, commit, archive_sha256)
     for first, downloads in (
         (heading.replace(tag, "v0.0.1"), links),
         (heading, old),

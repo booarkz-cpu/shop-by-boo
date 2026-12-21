@@ -13,11 +13,11 @@
 
 ## Установка одной командой
 
-Войдите как root и скопируйте обе строки. Без `BRANCH` установщик из тега v29.7.0 выберет v29.6.0.
+Войдите как root и скопируйте обе строки. Без `BRANCH` установщик из тега v29.8.0 выберет v29.7.0.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.7.0/install.sh -o /root/shop-install.sh &&
-  BRANCH=v29.7.0 bash /root/shop-install.sh
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.8.0/install.sh -o /root/shop-install.sh &&
+  BRANCH=v29.8.0 bash /root/shop-install.sh
 ```
 
 `install.sh` ставит `git`, `curl` и Docker (`infrastructure/deployment/install-docker.sh`), клонирует выпуск в `/opt/vpn-shop-src` и передаёт работу `infrastructure/deployment/install-vps.sh`. Тот выполняет такие шаги:

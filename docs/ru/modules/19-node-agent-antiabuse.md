@@ -42,7 +42,7 @@
 
 ```bash
 mkdir -p /opt/corgi && cd /opt/corgi
-curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.7.0/scripts/node-agent.py -o node-agent.py
+curl -fsSL https://raw.githubusercontent.com/booarkz-cpu/shop-by-boo/v29.8.0/scripts/node-agent.py -o node-agent.py
 cat > /etc/corgi-agent.env <<'ENV'
 SHOP_API_BASE=https://api.ДОМЕН
 AGENT_TOKEN=токен-из-магазина

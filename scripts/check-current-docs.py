@@ -38,7 +38,9 @@ def require(relative: str, *needles: str) -> None:
         raise SystemExit(f"{relative}: missing {missing!r}")
 
 
-def check_published_readme(page: str, text: str, locale: str, commit: str | None = None) -> None:
+def check_published_readme(
+    page: str, text: str, locale: str, commit: str | None = None, archive_sha256: str | None = None,
+) -> None:
     """Keep operator downloads on the published tag even when main has a newer candidate."""
     tag = PUBLISHED_TAG
     version = tag.replace(".", "_")
@@ -57,6 +59,8 @@ def check_published_readme(page: str, text: str, locale: str, commit: str | None
     for pointer in required:
         if pointer not in downloads:
             raise SystemExit(f"{page}: missing {pointer} in the first release block")
+    if archive_sha256 and next(lines, "") != f"SHA-256 · `{archive_sha256}`":
+        raise SystemExit(f"{page}: first release block has the wrong archive SHA-256")
     expected = [f"{REPO}/releases/tag/{tag})", f"{REPO}/wiki/{locale}-Home)"]
     if not page.startswith("docs/"):
         expected.extend([
@@ -124,7 +128,10 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--published-tag", default=PUBLISHED_TAG)
     parser.add_argument("--published-commit")
+    parser.add_argument("--published-sha256", help="Archive digest from the published release metadata")
     args = parser.parse_args(argv)
+    if args.published_sha256 and not re.fullmatch(r"[a-f0-9]{64}", args.published_sha256):
+        parser.error("--published-sha256 must be a lowercase SHA-256 digest")
     if args.published_tag != PUBLISHED_TAG:
         raise SystemExit(f"GitHub Latest is {args.published_tag}, documentation still targets {PUBLISHED_TAG}")
     guide_index = json.loads(read("docs/current-guides.json"))
@@ -141,7 +148,7 @@ def main(argv: list[str] | None = None) -> None:
     for locale, root in (("ru", "README.md"), ("en", "README.en.md"), ("uk", "README.uk.md")):
         for readme in (root, f"docs/{locale}/README.md"):
             require(readme, DISTRIBUTION_TAG, VERSION, SHOP_HEAD, SOURCE_SHOP_HEAD, SUPPORT_HEAD, "MATRIX_COMPLETION_21_5_1.md")
-            check_published_readme(readme, read(readme), locale, args.published_commit)
+            check_published_readme(readme, read(readme), locale, args.published_commit, args.published_sha256)
         home = f"docs/wiki/{locale}/Home.md"
         check_wiki_home(home, read(home))
         guide = "docs/ru/new/INSTALLATION_GUIDE.md" if locale == "ru" else f"docs/{locale}/guides/INSTALLATION.md"
