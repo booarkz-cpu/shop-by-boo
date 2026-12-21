@@ -1,19 +1,7 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T09:42:21.167Z",
-  "active": {
-    "number": 750,
-    "ref": "dependabot/gradle/apps/vpn-client/android/org.json-json-20261213",
-    "sha": "ca114e86ee4f1c4e146b01dc335adde4e329dad7",
-    "title": "Bump org.json:json from 20260814 to 20261213 in /apps/vpn-client/android",
-    "ecosystem": "gradle",
-    "security": false,
-    "createdAt": "2026-12-21T03:26:44Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "updatedAt": "2026-12-21T09:46:36.395Z",
+  "active": null,
   "deferred": [
     {
       "number": 749,
@@ -236,6 +224,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+    },
+    {
+      "number": 750,
+      "ref": "dependabot/gradle/apps/vpn-client/android/org.json-json-20261213",
+      "sha": "ca114e86ee4f1c4e146b01dc335adde4e329dad7",
+      "title": "Bump org.json:json from 20260814 to 20261213 in /apps/vpn-client/android",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-21T03:26:44Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
     },
     {
       "number": 753,
@@ -1468,6 +1469,12 @@
       "action": "reopen-requested",
       "number": 750,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-21T09:46:36.395Z",
+      "action": "keep",
+      "number": 750,
+      "reason": "recorded candidate retained while another pull request is open"
     }
   ]
 }
