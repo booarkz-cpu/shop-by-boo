@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2962**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2964**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -2600,6 +2600,7 @@
 | [tests/frontend_sources.py](../tests/frontend_sources.py) | Проверки |
 | [tests/ios/TunnelRuntime.swift](../tests/ios/TunnelRuntime.swift) | Проверки |
 | [tests/ios/tunnel_runtime.py](../tests/ios/tunnel_runtime.py) | Проверки |
+| [tests/live/panel_proxy_fixture.py](../tests/live/panel_proxy_fixture.py) | Проверки |
 | [tests/live/test_caddy_on_demand.py](../tests/live/test_caddy_on_demand.py) | Проверки |
 | [tests/live/test_hetzner_live.py](../tests/live/test_hetzner_live.py) | Проверки |
 | [tests/live/test_install_live.py](../tests/live/test_install_live.py) | Проверки |
@@ -2756,6 +2757,7 @@
 | [tests/test_legal_docs.py](../tests/test_legal_docs.py) | Проверки |
 | [tests/test_license_check.py](../tests/test_license_check.py) | Проверки |
 | [tests/test_license_notices.py](../tests/test_license_notices.py) | Проверки |
+| [tests/test_live_panel_proxy.py](../tests/test_live_panel_proxy.py) | Проверки |
 | [tests/test_log_redact.py](../tests/test_log_redact.py) | Проверки |
 | [tests/test_login_fallback_reset.py](../tests/test_login_fallback_reset.py) | Проверки |
 | [tests/test_loyalty.py](../tests/test_loyalty.py) | Проверки |
