@@ -1,7 +1,19 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-21T08:33:52.821Z",
-  "active": null,
+  "updatedAt": "2026-12-21T08:34:37.566Z",
+  "active": {
+    "number": 748,
+    "ref": "dependabot/gradle/apps/vpn-client/android/android-client-minor-bd0b37c753",
+    "sha": "b4afbc959bb8aedc9f9aeed52e1427e1588348e7",
+    "title": "Bump the android-client-minor group in /apps/vpn-client/android with 2 updates",
+    "ecosystem": "gradle",
+    "security": false,
+    "createdAt": "2026-12-21T03:26:19Z",
+    "status": "active",
+    "attempts": 0,
+    "conflicts": 0,
+    "note": "deferred while another pull request is open"
+  },
   "deferred": [
     {
       "number": 749,
@@ -200,17 +212,17 @@
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     },
     {
-      "number": 748,
-      "ref": "dependabot/gradle/apps/vpn-client/android/android-client-minor-bd0b37c753",
-      "sha": "b4afbc959bb8aedc9f9aeed52e1427e1588348e7",
-      "title": "Bump the android-client-minor group in /apps/vpn-client/android with 2 updates",
+      "number": 747,
+      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-a890dff782",
+      "sha": "887232ebea834cbd240f77982b122a0fbd2b58d0",
+      "title": "Bump com.google.android.play:integrity from 1.6.0 to 1.7.0 in /apps/vpn-shop/android in the android-user-minor group",
       "ecosystem": "gradle",
       "security": false,
-      "createdAt": "2026-12-21T03:26:19Z",
-      "status": "waiting",
+      "createdAt": "2026-12-21T03:26:09Z",
+      "status": "manual-transfer",
       "attempts": 0,
       "conflicts": 0,
-      "note": "deferred while another pull request is open"
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     },
     {
       "number": 750,
@@ -237,19 +249,6 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
-    },
-    {
-      "number": 747,
-      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-a890dff782",
-      "sha": "887232ebea834cbd240f77982b122a0fbd2b58d0",
-      "title": "Bump com.google.android.play:integrity from 1.6.0 to 1.7.0 in /apps/vpn-shop/android in the android-user-minor group",
-      "ecosystem": "gradle",
-      "security": false,
-      "createdAt": "2026-12-21T03:26:09Z",
-      "status": "manual-transfer",
-      "attempts": 0,
-      "conflicts": 0,
-      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1450,6 +1449,12 @@
       "number": 747,
       "sha": "887232ebea834cbd240f77982b122a0fbd2b58d0",
       "status": "manual-transfer"
+    },
+    {
+      "at": "2026-12-21T08:34:37.566Z",
+      "action": "reopen-requested",
+      "number": 748,
+      "reason": "promoted"
     }
   ]
 }
