@@ -2142,7 +2142,8 @@
       "tests/test_payment_methods.py",
       "apps/user-cabinet/src/yookassa-note.tsx",
       "apps/user-cabinet/src/plans.tsx",
-      "apps/user-cabinet/src/miniapp-sections.tsx"
+      "apps/user-cabinet/src/miniapp-sections.tsx",
+      "services/backend/app/payment_methods.py"
     ],
     "note": "Сервер создаёт текст ЮKassa только для подтверждённых способов действующего магазина в RUB. Проверены четыре комбинации СБП и «Мир», срок, смена магазина, недоступность и исключение посторонних платёжных систем."
   },
@@ -2160,7 +2161,8 @@
       "tests/test_payment_methods.py",
       "apps/user-cabinet/src/yookassa-note.tsx",
       "apps/user-cabinet/src/plans.tsx",
-      "apps/user-cabinet/src/miniapp-sections.tsx"
+      "apps/user-cabinet/src/miniapp-sections.tsx",
+      "services/backend/app/payment_methods.py"
     ],
     "note": "Тарифы и кошелёк показывают подтверждённый текст для выбранного способа. Проверены смена агента, неоднозначный маршрут, песочница, истечение подсказки и вход в Mini App. Использованы тестовые данные без реальной оплаты."
   },

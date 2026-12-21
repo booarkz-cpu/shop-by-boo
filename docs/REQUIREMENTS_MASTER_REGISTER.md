@@ -1933,7 +1933,7 @@
 ### REQ-BRAND-0009 — `PASS`
 
 - Источник: Часть I → Completeness Supplement → Vpn Shop Brand And Customer Content → Payment Copy (строка 1256). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `tests/test_brand_copy.py`; `apps/user-cabinet/src/main.tsx`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `services/backend/app/config.py`; `services/backend/app/app_config.py`; `tests/test_payment_methods.py`; `apps/user-cabinet/src/yookassa-note.tsx`; `apps/user-cabinet/src/plans.tsx`; `apps/user-cabinet/src/miniapp-sections.tsx`.
+- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `tests/test_brand_copy.py`; `apps/user-cabinet/src/main.tsx`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `services/backend/app/config.py`; `services/backend/app/app_config.py`; `tests/test_payment_methods.py`; `apps/user-cabinet/src/yookassa-note.tsx`; `apps/user-cabinet/src/plans.tsx`; `apps/user-cabinet/src/miniapp-sections.tsx`; `services/backend/app/payment_methods.py`.
 - Примечание: Сервер создаёт текст ЮKassa только для подтверждённых способов действующего магазина в RUB. Проверены четыре комбинации СБП и «Мир», срок, смена магазина, недоступность и исключение посторонних платёжных систем.
 
 > Текст для оплаты через YooKassa с упоминанием СБП и карт платёжной системы «Мир». Не упоминать Visa/Mastercard в данном тексте. Не заявлять методы, которые фактически не включены у мерчанта.
@@ -2010,7 +2010,7 @@
 ### REQ-BRAND-0019 — `PASS`
 
 - Источник: Часть II → II.4. Бренд и контент (строка 1602). Продукт: Магазин.
-- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `tests/test_brand_copy.py`; `apps/user-cabinet/src/main.tsx`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `services/backend/app/config.py`; `services/backend/app/app_config.py`; `tests/test_payment_methods.py`; `apps/user-cabinet/src/yookassa-note.tsx`; `apps/user-cabinet/src/plans.tsx`; `apps/user-cabinet/src/miniapp-sections.tsx`.
+- Доказательство: `docs/BRAND_COPY.md`; `services/backend/app/brand_copy.py`; `services/backend/app/main.py`; `tests/test_brand_copy.py`; `apps/user-cabinet/src/main.tsx`; `apps/lucy-admin/web/e2e/shop-brand-copy.spec.ts`; `services/backend/app/config.py`; `services/backend/app/app_config.py`; `tests/test_payment_methods.py`; `apps/user-cabinet/src/yookassa-note.tsx`; `apps/user-cabinet/src/plans.tsx`; `apps/user-cabinet/src/miniapp-sections.tsx`; `services/backend/app/payment_methods.py`.
 - Примечание: Тарифы и кошелёк показывают подтверждённый текст для выбранного способа. Проверены смена агента, неоднозначный маршрут, песочница, истечение подсказки и вход в Mini App. Использованы тестовые данные без реальной оплаты.
 
 > - Для YooKassa упоминать СБП и «Мир», не упоминать Visa/Mastercard в текстах, как просил пользователь, при условии фактической доступности метода.
