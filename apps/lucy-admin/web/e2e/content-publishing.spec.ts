@@ -157,7 +157,10 @@ test('keyboard pagination keeps focus on a failed request and moves to new publi
 
 test('keyboard retry recovers an article and focuses its title in Ukrainian', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
-  await page.addInitScript(() => localStorage.setItem('rw_lang', 'uk'));
+  await page.addInitScript(() => {
+    localStorage.setItem('rw_lang', 'uk');
+    localStorage.setItem('rw_cabinet_theme', 'light');
+  });
   let attempts = 0;
   let finishRetry!: () => void;
   const pending = new Promise<void>(resolve => { finishRetry = resolve; });
@@ -178,6 +181,10 @@ test('keyboard retry recovers an article and focuses its title in Ukrainian', as
   try {
     await expect(retry).toBeDisabled();
     await expect(retry).toBeFocused();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(retry).toHaveCSS('outline-style', 'solid');
+    await expect(retry).toHaveCSS('outline-color', 'rgb(2, 6, 23)');
+    await expect(retry).toHaveCSS('opacity', '1');
     await expect(page.getByRole('status').filter({hasText: 'Завантаження…'})).toBeVisible();
     await expect.poll(() => attempts).toBe(2);
     await page.keyboard.press('Enter');
