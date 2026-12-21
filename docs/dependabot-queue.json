@@ -1,19 +1,7 @@
 {
   "schema": 2,
   "updatedAt": "2026-12-21T07:33:16.744Z",
-  "active": {
-    "number": 746,
-    "ref": "dependabot/docker/infrastructure/reverse-proxy/caddy/golang-8a75a68",
-    "sha": "684fc81eb052c9d779055a89d68b9ccc19bd76fa",
-    "title": "Bump golang from `cf40e1b` to `8a75a68` in /infrastructure/reverse-proxy/caddy",
-    "ecosystem": "docker",
-    "security": false,
-    "createdAt": "2026-12-21T03:25:36Z",
-    "status": "active",
-    "attempts": 0,
-    "conflicts": 0,
-    "note": "deferred while another pull request is open"
-  },
+  "active": null,
   "deferred": [
     {
       "number": 749,
@@ -249,6 +237,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 746,
+      "ref": "dependabot/docker/infrastructure/reverse-proxy/caddy/golang-8a75a68",
+      "sha": "684fc81eb052c9d779055a89d68b9ccc19bd76fa",
+      "title": "Bump golang from `cf40e1b` to `8a75a68` in /infrastructure/reverse-proxy/caddy",
+      "ecosystem": "docker",
+      "security": false,
+      "createdAt": "2026-12-21T03:25:36Z",
+      "status": "manual-transfer",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
     }
   ],
   "history": [
@@ -1429,6 +1430,13 @@
       "action": "reopen-requested",
       "number": 746,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-21T07:33:16.744Z",
+      "action": "reopen-refused",
+      "number": 746,
+      "sha": "684fc81eb052c9d779055a89d68b9ccc19bd76fa",
+      "status": "manual-transfer"
     }
   ]
 }
