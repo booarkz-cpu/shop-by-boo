@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-28T03:26:40.765Z",
+  "updatedAt": "2026-12-28T03:27:38.019Z",
   "active": null,
   "deferred": [
     {
@@ -272,6 +272,32 @@
       "ecosystem": "gradle",
       "security": false,
       "createdAt": "2026-12-28T03:26:29Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 767,
+      "ref": "dependabot/gradle/apps/vpn-client/android/android-client-minor-f0b7c1f664",
+      "sha": "60ee7305d7990a3a785a376d94878ffaa39dbd1d",
+      "title": "Bump the android-client-minor group in /apps/vpn-client/android with 3 updates",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-28T03:26:45Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 768,
+      "ref": "dependabot/pip/services/backend/backend-minor-f467ca6aed",
+      "sha": "c1f5877a3b1aad4aa1389cee53a142241cd58314",
+      "title": "Bump the backend-minor group in /services/backend with 6 updates",
+      "ecosystem": "pip",
+      "security": false,
+      "createdAt": "2026-12-28T03:27:00Z",
       "status": "waiting",
       "attempts": 0,
       "conflicts": 0,
@@ -1549,6 +1575,18 @@
       "at": "2026-12-28T03:26:40.765Z",
       "action": "defer",
       "number": 765,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-28T03:27:38.019Z",
+      "action": "defer",
+      "number": 767,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-28T03:27:38.019Z",
+      "action": "defer",
+      "number": 768,
       "reason": "another pull request is open"
     }
   ]
