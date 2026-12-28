@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-27T23:57:27.426Z",
+  "updatedAt": "2026-12-28T03:26:40.765Z",
   "active": null,
   "deferred": [
     {
@@ -28,6 +28,19 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+    },
+    {
+      "number": 766,
+      "ref": "dependabot/npm_and_yarn/apps/user-cabinet/cabinet-minor-3ab6cb887d",
+      "sha": "6cae0a75a2fd2631062827772a77361964f54066",
+      "title": "Bump the cabinet-minor group in /apps/user-cabinet with 6 updates",
+      "ecosystem": "npm_and_yarn",
+      "security": true,
+      "createdAt": "2026-12-28T03:26:40Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
     },
     {
       "number": 564,
@@ -237,6 +250,32 @@
       "attempts": 0,
       "conflicts": 0,
       "note": "GitHub refused to reopen (HTTP 422); manual transfer required"
+    },
+    {
+      "number": 764,
+      "ref": "dependabot/npm_and_yarn/apps/lucy-admin/web/admin-minor-28bc4be614",
+      "sha": "4dafd4cba934aa00be16f68a83f4c76f25fcf5ca",
+      "title": "Bump lucide-react from 1.94.0 to 1.96.0 in /apps/lucy-admin/web in the admin-minor group",
+      "ecosystem": "npm_and_yarn",
+      "security": false,
+      "createdAt": "2026-12-28T03:26:20Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
+    },
+    {
+      "number": 765,
+      "ref": "dependabot/gradle/apps/vpn-shop/android/android-user-minor-a890dff782",
+      "sha": "0841dd58ff989ab845cb3ddc3965d0ca87a4a235",
+      "title": "Bump com.google.android.play:integrity from 1.6.0 to 1.7.0 in /apps/vpn-shop/android in the android-user-minor group",
+      "ecosystem": "gradle",
+      "security": false,
+      "createdAt": "2026-12-28T03:26:29Z",
+      "status": "waiting",
+      "attempts": 0,
+      "conflicts": 0,
+      "note": "deferred while another pull request is open"
     }
   ],
   "history": [
@@ -1493,6 +1532,24 @@
       "action": "reopen-requested",
       "number": 753,
       "reason": "promoted"
+    },
+    {
+      "at": "2026-12-28T03:26:40.765Z",
+      "action": "defer",
+      "number": 766,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-28T03:26:40.765Z",
+      "action": "defer",
+      "number": 764,
+      "reason": "another pull request is open"
+    },
+    {
+      "at": "2026-12-28T03:26:40.765Z",
+      "action": "defer",
+      "number": 765,
+      "reason": "another pull request is open"
     }
   ]
 }
