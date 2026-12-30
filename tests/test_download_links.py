@@ -198,6 +198,27 @@ def test_signed_build_rejects_a_missing_or_malformed_pin_before_gradle(tmp_path,
     assert "Expected a SHA-256 signing certificate pin" in result.stderr
 
 
+@pytest.mark.parametrize("mode", ["verify-release", "auto", "release"])
+def test_android_packaging_diagnostics_preserve_failure_and_only_trace_unsigned_verification(tmp_path, mode):
+    sdk = tmp_path / "sdk"
+    (sdk / "platforms/android-35").mkdir(parents=True)
+    gradle = tmp_path / "gradle"
+    gradle.write_text('#!/bin/sh\necho "gradle $*"\nexit 19\n')
+    gradle.chmod(0o700)
+    env = {"PATH": os.environ["PATH"], "ANDROID_HOME": str(sdk), "ANDROID_BUILD_MODE": mode,
+           "GRADLE_BIN": str(gradle), "CORGI_SHOP_URL": "https://shop.example.test"}
+    if mode == "release":
+        env.update(ANDROID_KEYSTORE=str(tmp_path / "unused.jks"), ANDROID_KEYSTORE_PASSWORD="fixture",
+                   ANDROID_KEY_ALIAS="test", ANDROID_KEY_PASSWORD="fixture", ANDROID_SIGNING_CERT_SHA256="ab" * 32)
+    result = subprocess.run(
+        ["bash", str(ROOT / "scripts/build-android-apk.sh"), str(tmp_path / "out")],
+        env=env, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 19
+    assert ("--stacktrace" in result.stdout.split()) == (mode == "verify-release")
+    assert not list((tmp_path / "out").iterdir())
+
+
 def test_mobile_packages_are_built_for_every_head_of_main():
     """The release belongs to the head of main: the packages must be built for it whatever files the last commit touched.
 

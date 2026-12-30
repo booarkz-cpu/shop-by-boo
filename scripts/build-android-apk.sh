@@ -69,12 +69,17 @@ verify_signature() {
   fi
   echo "Signed with the expected key: $(basename "$file")"
 }
+# Include the packaging failure cause on unsigned PR checks, outside the signing path.
+gradle_flags=(--no-daemon)
+if [[ "$MODE" == verify-release ]]; then
+  gradle_flags+=(--stacktrace)
+fi
 for app in android-user android-admin; do
   case "$app" in android-user) dir="$ROOT/apps/vpn-shop/android" ;; android-admin) dir="$ROOT/apps/lucy-admin/android" ;; esac
   if [[ "$GRADLE" == "$ROOT/apps/vpn-shop/android/gradlew" ]]; then
-    (cd "$dir" && bash "$dir/gradlew" "$TASK" --no-daemon)
+    (cd "$dir" && bash "$dir/gradlew" "$TASK" "${gradle_flags[@]}")
   else
-    (cd "$dir" && "$GRADLE" "$TASK" --no-daemon)
+    (cd "$dir" && "$GRADLE" "$TASK" "${gradle_flags[@]}")
   fi
   src="$dir/app/build/outputs/apk/$KIND/app-$KIND.apk"
   version="$(sed -n 's/^        versionName = "\([^"]*\)"/\1/p' "$dir/app/build.gradle.kts")"
@@ -88,9 +93,9 @@ for app in android-user android-admin; do
   # (signed with the release key, or unsigned for signing later in Play Console / by the owner).
   if [[ "$KIND" == release ]]; then
     if [[ "$GRADLE" == "$ROOT/apps/vpn-shop/android/gradlew" ]]; then
-      (cd "$dir" && bash "$dir/gradlew" ":app:bundleRelease" --no-daemon)
+      (cd "$dir" && bash "$dir/gradlew" ":app:bundleRelease" "${gradle_flags[@]}")
     else
-      (cd "$dir" && "$GRADLE" ":app:bundleRelease" --no-daemon)
+      (cd "$dir" && "$GRADLE" ":app:bundleRelease" "${gradle_flags[@]}")
     fi
     aab="corgi_lusi_${app//-/_}_${version//./_}_${SUFFIX}.aab"
     cp "$dir/app/build/outputs/bundle/release/app-release.aab" "$OUT/$aab"
