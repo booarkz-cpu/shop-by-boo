@@ -313,13 +313,40 @@ test('payment reconciliation cancelled at additional confirmation never replays 
   });
   await page.route('**/api/admin/security/step-up', route => route.fulfill({json: {fresh: false, method: 'totp'}}));
   const dash = await openSummary(page, zeroAnalytics, {nodes: []});
-  await dash.getByRole('button', {name: 'Действия', exact: true}).click();
-  await page.getByRole('menuitem', {name: 'Сверить платежи'}).click();
+  const actions = dash.getByRole('button', {name: 'Действия', exact: true});
+  await actions.focus();
+  await actions.press('Enter');
+  await page.getByRole('menuitem', {name: 'Сверить платежи'}).press('Enter');
   await expect(page.getByRole('dialog', {name: 'Подтвердите действие'}).getByLabel('Код', {exact: true})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('alert').filter({hasText: 'Действие не подтверждено'})).toBeVisible();
+  await expect(actions).toBeFocused();
   await expect(page.locator('[data-reconciliation-result]')).toHaveCount(0);
   expect(posts).toBe(1);
+});
+
+test('payment reconciliation leaves focus where the operator moved it', async ({page}) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/admin/payments/reconcile', async route => {
+    await pending;
+    return route.fulfill({status: 403, json: {detail: 'Forbidden'}});
+  });
+  const dash = await openSummary(page, zeroAnalytics, {nodes: []}, 'en');
+  const actions = dash.getByRole('button', {name: 'Actions', exact: true});
+  const refresh = dash.getByRole('button', {name: 'Refresh', exact: true});
+  try {
+    await actions.press('Enter');
+    await page.getByRole('menuitem', {name: 'Reconcile payments'}).press('Enter');
+    await expect(actions).toBeDisabled();
+    await refresh.focus();
+    await expect(refresh).toBeFocused();
+  } finally {
+    release();
+  }
+  await expect(page.getByRole('alert').filter({hasText: 'You do not have permission to reconcile payments.'})).toBeVisible();
+  await expect(actions).toBeEnabled();
+  await expect(refresh).toBeFocused();
 });
 
 test('payment confirmation preserves password spaces and sends once while pending', async ({page}) => {

@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from "react";
+import React, {useEffect, useMemo, useRef, useState} from "react";
 import {translate, useLang} from "./i18n";
 import {serverDate} from "../../../user-cabinet/src/dates";
 import {Activity, ArrowUpRight, ChevronDown, CircleDollarSign, CreditCard, DatabaseBackup, FileText, Gauge, RefreshCw, Server, ShieldAlert, TriangleAlert, Users, Zap} from "lucide-react";
@@ -56,6 +56,13 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
   const {lang} = useLang();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<NodeFilter>("all");
+  const actionsTrigger = useRef<HTMLButtonElement>(null);
+  const restoreActionsFocus = useRef(false);
+  useEffect(() => {
+    if (reconciling || !restoreActionsFocus.current) return;
+    restoreActionsFocus.current = false;
+    if (document.activeElement === document.body) actionsTrigger.current?.focus();
+  }, [reconciling]);
   const a = d?.analytics || {};
   const health = d?.health || {};
   const nodesAvailable = !d?.nodes?.error && Array.isArray(d?.nodes?.nodes);
@@ -150,14 +157,17 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondary" isLoading={reconciling}>
+              <Button ref={actionsTrigger} variant="secondary" isLoading={reconciling}>
                 Действия
                 <ChevronDown aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel className="px-2 py-1 text-xs text-muted-foreground">{translate(lang, "Операции")}</DropdownMenuLabel>
-              <DropdownMenuItem onSelect={reconcile}>
+              <DropdownMenuItem onSelect={() => {
+                restoreActionsFocus.current = true;
+                void reconcile();
+              }}>
                 <CreditCard aria-hidden="true" />
                 {translate(lang, "Сверить платежи")}
               </DropdownMenuItem>
