@@ -29,7 +29,23 @@ fetch() {  # fetch <dir> <repo> <commit>
   if [[ ! -d "$1/.git" ]]; then git init -q "$1"; git -C "$1" remote add origin "$2"; fi
   [[ "$3" =~ ^[0-9a-f]{40}$ ]] || { echo "Expected a full commit for $2" >&2; return 1; }
   [[ "$(git -C "$1" remote get-url origin)" == "$2" ]]
-  git -C "$1" fetch -q --depth 1 origin "$3"
+  local attempt status log="$WORK/git-fetch.stderr"
+  local dns_error="^fatal: unable to access 'https://[^']+': Could not resolve host: [[:alnum:].-]+[[:space:]]*$"
+  for attempt in 1 2 3; do
+    if LC_ALL=C git -C "$1" fetch -q --depth 1 origin "$3" 2>"$log"; then
+      cat "$log" >&2
+      break
+    else
+      status=$?
+    fi
+    cat "$log" >&2
+    # Retry only a DNS failure from Git. Preserve its exit code for other or mixed errors.
+    if (( attempt == 3 )) || ! grep -Eq "$dns_error" "$log" || grep -Eqv "$dns_error" "$log"; then
+      return "$status"
+    fi
+    printf 'Retrying the pinned fetch in %ss after a DNS failure (%s/3).\n' "$((attempt * 2))" "$((attempt + 1))" >&2
+    sleep "$((attempt * 2))"
+  done
   git -C "$1" checkout -q --detach FETCH_HEAD
   [[ "$(git -C "$1" rev-parse HEAD)" == "$3" ]]
 }

@@ -4147,8 +4147,8 @@
 ### REQ-MOBILE-0002 — `PARTIAL`
 
 - Источник: Часть I → Mobile → Ios (строка 713). Продукт: Все три.
-- Доказательство: `apps/vpn-shop/ios`; `docs/ru/new/VPN_ENGINE.md`; `docs/ru/new/KNOWN_LIMITATIONS.md`.
-- Примечание: SwiftUI, Packet Tunnel Provider, Keychain и биометрия собираются и проходят UI-тесты в CI на симуляторе. Подписанной сборки и проверки на устройстве нет: нужен Apple Developer.
+- Доказательство: `apps/vpn-shop/ios`; `docs/ru/new/VPN_ENGINE.md`; `docs/ru/new/KNOWN_LIMITATIONS.md`; `scripts/ios/build-tunnel-frameworks.sh`; `tests/test_ios_tunnel_frameworks.py`.
+- Примечание: SwiftUI, Packet Tunnel Provider, Keychain и биометрия собираются и проходят UI-тесты в CI на симуляторе. Подписанной сборки и проверки на устройстве нет: нужен Apple Developer. Сборка зависимостей iOS повторяет загрузку фиксированного коммита при сбое DNS. Регрессии проверяют ограничение числа попыток, остановку при других ошибках и сверку SHA перед сборкой.
 
 > Swift 6; SwiftUI; Network Extension; NEVPNManager; Packet Tunnel Provider; Keychain; Face ID; Touch ID; entitlements; Apple Developer requirements. Не обещать возможности, ограниченные iOS или правилами Apple.
 

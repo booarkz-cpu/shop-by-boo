@@ -2872,9 +2872,11 @@
     "evidence": [
       "apps/vpn-shop/ios",
       "docs/ru/new/VPN_ENGINE.md",
-      "docs/ru/new/KNOWN_LIMITATIONS.md"
+      "docs/ru/new/KNOWN_LIMITATIONS.md",
+      "scripts/ios/build-tunnel-frameworks.sh",
+      "tests/test_ios_tunnel_frameworks.py"
     ],
-    "note": "SwiftUI, Packet Tunnel Provider, Keychain и биометрия собираются и проходят UI-тесты в CI на симуляторе. Подписанной сборки и проверки на устройстве нет: нужен Apple Developer."
+    "note": "SwiftUI, Packet Tunnel Provider, Keychain и биометрия собираются и проходят UI-тесты в CI на симуляторе. Подписанной сборки и проверки на устройстве нет: нужен Apple Developer. Сборка зависимостей iOS повторяет загрузку фиксированного коммита при сбое DNS. Регрессии проверяют ограничение числа попыток, остановку при других ошибках и сверку SHA перед сборкой."
   },
   "REQ-MOBILE-0003": {
     "status": "PARTIAL",
