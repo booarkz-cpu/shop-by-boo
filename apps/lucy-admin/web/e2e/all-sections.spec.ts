@@ -343,12 +343,16 @@ test('payment confirmation preserves password spaces and sends once while pendin
   await page.getByRole('menuitem', {name: 'Сверить платежи'}).click();
   const dialog = page.getByRole('dialog', {name: 'Подтвердите действие'});
   const input = dialog.getByLabel('Пароль', {exact: true});
+  const status = dialog.getByRole('status');
+  await expect(status).toBeEmpty();
   await input.fill(password);
   try {
     await input.press('Enter');
     await input.press('Enter');
     await expect.poll(() => bodies.length).toBeGreaterThan(0);
+    await expect(status).toHaveText('Проверяем подтверждение…');
     await expect(dialog.getByRole('button', {name: 'Подтвердить', exact: true})).toBeDisabled();
+    await expect(dialog.getByRole('button', {name: 'Отмена', exact: true})).toBeEnabled();
     expect(payments).toBe(1);
   } finally {
     release();
@@ -362,16 +366,19 @@ for (const method of ['totp', 'password'] as const) {
   test(`payment confirmation announces English errors and keeps keyboard retry (${method})`, async ({page}) => {
     let payments = 0;
     const confirmations: unknown[] = [];
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
     await page.route('**/api/admin/payments/reconcile', route => {
       payments++;
       return route.fulfill({status: 428, json: {detail: 'STEP_UP_REQUIRED'}});
     });
-    await page.route('**/api/admin/security/step-up', route => {
+    await page.route('**/api/admin/security/step-up', async route => {
       if (route.request().method() === 'POST') {
         confirmations.push(route.request().postDataJSON());
         if (confirmations.length === 2) {
           return route.fulfill({status: 429, json: {detail: 'Слишком много неверных попыток: подождите 10 минут'}});
         }
+        await pending;
         return route.fulfill({status: 401, json: {detail: method === 'totp' ? 'Неверный код' : 'Неверный пароль'}});
       }
       return route.fulfill({json: {fresh: false, method}});
@@ -387,8 +394,14 @@ for (const method of ['totp', 'password'] as const) {
     const input = dialog.getByLabel(method === 'totp' ? 'Code' : 'Password', {exact: true});
     await expect(input).toBeFocused();
     await input.fill(method === 'totp' ? '000000' : 'fixture-password');
-    await input.press('Enter');
+    try {
+      await input.press('Enter');
+      await expect(dialog.getByRole('status')).toHaveText('Checking confirmation…');
+    } finally {
+      release();
+    }
     await expect(dialog.getByRole('alert')).toHaveText(method === 'totp' ? 'Incorrect code' : 'Incorrect password');
+    await expect(dialog.getByRole('status')).toBeEmpty();
     await expect(input).toHaveValue('');
     await expect(input).toBeFocused();
     await input.fill(method === 'totp' ? '123 456' : 'retry-password');

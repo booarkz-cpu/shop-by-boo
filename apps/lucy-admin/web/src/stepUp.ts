@@ -22,11 +22,12 @@ function dialog(method: "totp" | "password", submit: (value: string) => Promise<
         ${t("Подтверждение действует 10 минут в этой сессии.")}</p>
       <label>${t(totp ? "Код" : "Пароль")}<input name="value" ${totp ? 'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" maxlength="8"' : 'type="password" autocomplete="current-password"'} required></label>
       <p class="error" role="alert" hidden></p>
-      <div class="toolbar"><button type="submit" class="primary">${t("Подтвердить")}</button><button type="button" data-cancel>${t("Отмена")}</button></div>
+      <div class="toolbar"><span class="muted" role="status"></span><button type="submit" class="primary">${t("Подтвердить")}</button><button type="button" data-cancel>${t("Отмена")}</button></div>
     </form>`;
     const form = box.querySelector("form") as HTMLFormElement;
     const input = box.querySelector("input") as HTMLInputElement;
     const confirm = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const status = form.querySelector<HTMLSpanElement>('[role="status"]')!;
     const error = box.querySelector(".error") as HTMLParagraphElement;
     const close = (ok: boolean) => { box.close(); box.remove(); resolve(ok); };
     (box.querySelector("[data-cancel]") as HTMLButtonElement).onclick = () => close(false);
@@ -42,9 +43,11 @@ function dialog(method: "totp" | "password", submit: (value: string) => Promise<
       confirm.disabled = true;
       input.readOnly = true;
       error.hidden = true;
+      status.textContent = t("Проверяем подтверждение…");
       const failure = await submit(totp ? input.value.replace(/\s+/g, "") : input.value);
       if (!box.open) return; // Cancelled while the request was in flight.
       if (!failure) return close(true);
+      status.textContent = "";
       confirm.disabled = false;
       input.readOnly = false;
       error.textContent = t(failure);
