@@ -175,8 +175,8 @@ async def menu_emoji(emoji_id:str=Path(pattern=r'^[0-9]{5,32}$'),db:AsyncSession
                         size+=len(chunk)
                         if size>512*1024:raise ValueError('Preview too large')
                         chunks.append(chunk)
-            with Image.open(io.BytesIO(b''.join(chunks))) as image:
-                if image.format not in ('PNG','JPEG','WEBP') or max(image.size)>512:raise ValueError('Unsupported image')
+            with Image.open(io.BytesIO(b''.join(chunks)), formats=('PNG','JPEG','WEBP')) as image:
+                if max(image.size)>512:raise ValueError('Unsupported image')
                 output=io.BytesIO();image.convert('RGBA').save(output,format='PNG');content=output.getvalue()
             filename='menu-emoji-'+hashlib.sha256(content).hexdigest()[:24]+'.png'
             directory=pathlib.Path(settings.media_dir);directory.mkdir(parents=True,exist_ok=True);(directory/filename).write_bytes(content)

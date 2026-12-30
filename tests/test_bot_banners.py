@@ -59,6 +59,40 @@ def test_uploads_are_reencoded_and_bounded():
         bot_banners.normalize_image(strip.getvalue())
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("fmt", ["TIFF", "BMP", "JPEG"])
+async def test_admin_uploads_reject_non_png_content_declared_as_png(fmt, tmp_path, monkeypatch):
+    from app.main import _store_branding_image
+
+    monkeypatch.setattr(settings, "media_dir", str(tmp_path))
+    # Ordinary, decodable files. A PNG label must not select another decoder.
+    def upload():
+        return image_upload(size=(24, 24), fmt=fmt, mode="RGB", content_type="image/png")
+
+    with pytest.raises(HTTPException) as logo:
+        await _store_branding_image(upload(), "logo")
+    assert logo.value.status_code == 400
+    with pytest.raises(HTTPException) as banner:
+        await bot_banners.upload_banner("buy", upload(), None, ADMIN)
+    assert banner.value.status_code == 400
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG", "WEBP"])
+async def test_accepted_admin_formats_still_normalize(fmt, tmp_path, monkeypatch):
+    from app.main import _store_branding_image
+
+    monkeypatch.setattr(settings, "media_dir", str(tmp_path))
+    upload = image_upload(size=(24, 24), fmt=fmt, mode="RGB", content_type="image/" + fmt.lower())
+    data = upload.file.getvalue()
+    url = await _store_branding_image(upload, "client-logo")
+    with Image.open(tmp_path / Path(url).name) as logo:
+        assert logo.format == "PNG"
+    with Image.open(BytesIO(bot_banners.normalize_image(data))) as banner:
+        assert banner.format == "JPEG"
+
+
 class FakeMessage:
     def __init__(self, photo=False, text="old", fail_photo=False):
         self.calls = []
