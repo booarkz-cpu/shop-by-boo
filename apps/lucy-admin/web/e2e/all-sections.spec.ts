@@ -322,17 +322,56 @@ test('payment reconciliation cancelled at additional confirmation never replays 
   expect(posts).toBe(1);
 });
 
+test('payment confirmation preserves password spaces and sends once while pending', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const password = '  test  phrase  ';
+  const bodies: unknown[] = [];
+  let payments = 0;
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/admin/payments/reconcile', route => ++payments === 1
+    ? route.fulfill({status: 428, json: {detail: 'STEP_UP_REQUIRED'}})
+    : route.fulfill({json: {checked: 1, confirmed: 0}}));
+  await page.route('**/api/admin/security/step-up', async route => {
+    if (route.request().method() !== 'POST') return route.fulfill({json: {fresh: false, method: 'password'}});
+    bodies.push(route.request().postDataJSON());
+    await pending;
+    return route.fulfill({json: {fresh: true}});
+  });
+  const dash = await openSummary(page, zeroAnalytics, {nodes: []});
+  await dash.getByRole('button', {name: 'Действия', exact: true}).click();
+  await page.getByRole('menuitem', {name: 'Сверить платежи'}).click();
+  const dialog = page.getByRole('dialog', {name: 'Подтвердите действие'});
+  const input = dialog.getByLabel('Пароль', {exact: true});
+  await input.fill(password);
+  try {
+    await input.press('Enter');
+    await input.press('Enter');
+    await expect.poll(() => bodies.length).toBeGreaterThan(0);
+    await expect(dialog.getByRole('button', {name: 'Подтвердить', exact: true})).toBeDisabled();
+    expect(payments).toBe(1);
+  } finally {
+    release();
+  }
+  await expect(page.locator('[data-reconciliation-result]')).toBeVisible();
+  expect(bodies).toEqual([{password}]);
+  expect(payments).toBe(2);
+});
+
 for (const method of ['totp', 'password'] as const) {
   test(`payment confirmation announces English errors and keeps keyboard retry (${method})`, async ({page}) => {
     let payments = 0;
-    let confirmations = 0;
+    const confirmations: unknown[] = [];
     await page.route('**/api/admin/payments/reconcile', route => {
       payments++;
       return route.fulfill({status: 428, json: {detail: 'STEP_UP_REQUIRED'}});
     });
     await page.route('**/api/admin/security/step-up', route => {
       if (route.request().method() === 'POST') {
-        confirmations++;
+        confirmations.push(route.request().postDataJSON());
+        if (confirmations.length === 2) {
+          return route.fulfill({status: 429, json: {detail: 'Слишком много неверных попыток: подождите 10 минут'}});
+        }
         return route.fulfill({status: 401, json: {detail: method === 'totp' ? 'Неверный код' : 'Неверный пароль'}});
       }
       return route.fulfill({json: {fresh: false, method}});
@@ -352,11 +391,18 @@ for (const method of ['totp', 'password'] as const) {
     await expect(dialog.getByRole('alert')).toHaveText(method === 'totp' ? 'Incorrect code' : 'Incorrect password');
     await expect(input).toHaveValue('');
     await expect(input).toBeFocused();
+    await input.fill(method === 'totp' ? '123 456' : 'retry-password');
+    await input.press('Enter');
+    await expect(dialog.getByRole('alert')).toHaveText('Too many incorrect attempts. Wait 10 minutes.');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('');
     await dialog.getByRole('button', {name: 'Cancel', exact: true}).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('alert').filter({hasText: 'Action not confirmed'})).toBeVisible();
     expect(payments).toBe(1);
-    expect(confirmations).toBe(1);
+    expect(confirmations).toEqual(method === 'totp'
+      ? [{code: '000000'}, {code: '123456'}]
+      : [{password: 'fixture-password'}, {password: 'retry-password'}]);
   });
 }
 

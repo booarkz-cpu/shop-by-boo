@@ -435,6 +435,7 @@ export const EN: Record<string, string> = {
   "Действие не подтверждено": "Action not confirmed",
   "Неверный код": "Incorrect code",
   "Неверный пароль": "Incorrect password",
+  "Слишком много неверных попыток: подождите 10 минут": "Too many incorrect attempts. Wait 10 minutes.",
   "Подтвердите действие": "Confirm action",
   "Это действие меняет серверы, деньги, доступы или данные.": "This action affects servers, payments, access, or data.",
   "Введите код из приложения двухфакторной защиты.": "Enter the code from your authenticator app.",

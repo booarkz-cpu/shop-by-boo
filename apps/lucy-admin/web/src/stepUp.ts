@@ -26,6 +26,7 @@ function dialog(method: "totp" | "password", submit: (value: string) => Promise<
     </form>`;
     const form = box.querySelector("form") as HTMLFormElement;
     const input = box.querySelector("input") as HTMLInputElement;
+    const confirm = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const error = box.querySelector(".error") as HTMLParagraphElement;
     const close = (ok: boolean) => { box.close(); box.remove(); resolve(ok); };
     (box.querySelector("[data-cancel]") as HTMLButtonElement).onclick = () => close(false);
@@ -37,8 +38,15 @@ function dialog(method: "totp" | "password", submit: (value: string) => Promise<
     });
     form.onsubmit = async event => {
       event.preventDefault();
-      const failure = await submit(input.value.replace(/\s+/g, totp ? "" : " ").trim());
+      if (confirm.disabled) return;
+      confirm.disabled = true;
+      input.readOnly = true;
+      error.hidden = true;
+      const failure = await submit(totp ? input.value.replace(/\s+/g, "") : input.value);
+      if (!box.open) return; // Cancelled while the request was in flight.
       if (!failure) return close(true);
+      confirm.disabled = false;
+      input.readOnly = false;
       error.textContent = t(failure);
       error.hidden = false;
       input.value = "";
