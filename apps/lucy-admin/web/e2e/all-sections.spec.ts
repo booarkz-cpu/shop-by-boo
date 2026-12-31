@@ -95,7 +95,7 @@ async function openSummary(page: Page, analytics: object, nodes: object, lang = 
   await page.route('**/api/admin/security', route => route.fulfill({json: {}}));
   await page.route('**/api/admin/subscription-feed?*', route => route.fulfill({json: {items: []}}));
   await page.route('**/api/admin/overview', route => route.fulfill({json: {
-    plans: 0, payments: 0, remnawave_users: {response: {total: 42}}, nodes,
+    plans: 0, payments: 0, role: 'admin', remnawave_users: {response: {total: 42}}, nodes,
   }}));
   await page.route('**/api/admin/analytics', route => route.fulfill({json: analytics}));
   await page.route('**/health', route => route.fulfill({json: {version: '1', database: true, redis: true}}));
@@ -185,6 +185,40 @@ test.describe('dashboard locale', () => {
     await expect(dash.locator('.dash-node-users')).toHaveText('1,234 online');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
   });
+});
+
+test('dashboard localizes server controls and diagnostics while filtering by keyboard', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const dash = await openSummary(page, zeroAnalytics, {
+    nodes: [{...liveNode, name: 'Серверы'}],
+  }, 'en');
+  await expect(dash.getByRole('region', {name: 'Store status', exact: true})).toContainText('Role: admin');
+  await expect(dash.getByRole('heading', {name: 'Platform status', exact: true})).toBeVisible();
+  await expect(dash.getByRole('heading', {name: 'Quick actions', exact: true})).toBeVisible();
+  await expect(dash.getByRole('button', {name: 'Support requests Reply to customers', exact: true})).toBeVisible();
+  await expect(dash.locator('.dash-controls-title')).toContainText('1 of 1 online');
+  await expect(dash.locator('.dash-checks')).toContainText('Online nodes: 1/1');
+  await expect(dash.getByRole('region', {name: 'Server list', exact: true})).toContainText('Серверы');
+
+  const search = dash.getByRole('searchbox', {name: 'Search servers', exact: true});
+  await expect(search).toHaveAttribute('placeholder', 'Search by name or country');
+  await search.fill('no matching server');
+  const clear = dash.getByRole('button', {name: 'Clear search', exact: true});
+  await expect(dash.getByText('No servers match the selected filters', {exact: true})).toBeVisible();
+  await clear.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+
+  const disabled = dash.getByRole('radiogroup', {name: 'Filter by status', exact: true})
+    .getByRole('radio', {name: /^Disabled/});
+  await disabled.press('Space');
+  await expect(disabled).toBeChecked();
+  await page.getByRole('button', {name: 'Choose language', exact: true}).press('Enter');
+  await page.getByRole('menuitemradio', {name: 'Русский', exact: true}).press('Enter');
+  await expect(dash.getByRole('radiogroup', {name: 'Фильтр по статусу', exact: true})
+    .getByRole('radio', {name: /^Отключены/})).toBeChecked();
+  await expect(dash.getByText('Нет серверов под выбранный фильтр', {exact: true})).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });
 
 for (const lang of ['ru', 'en'] as const) {

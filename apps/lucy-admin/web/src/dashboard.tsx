@@ -43,6 +43,7 @@ function flag(country: string) {
 
 export function Dashboard({d, navigate, reload, reconcile, reconciling, brandName}: {d: any; navigate?: (tab: string) => void; reload: () => void; reconcile: () => Promise<void>; reconciling: boolean; brandName: string}) {
   const {lang} = useLang();
+  const label = (value: string) => translate(lang, value);
   const locale = lang === "en" ? "en-GB" : "ru-RU";
   const {count, money} = useMemo(() => ({
     count: new Intl.NumberFormat(locale),
@@ -74,6 +75,9 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
   const online = nodes.filter((n) => n.status === "online").length;
   const offline = nodes.filter((n) => n.status === "offline").length;
   const disabled = nodes.filter((n) => n.status === "disabled").length;
+  const nodeCount = (message: string) => label(message)
+    .replace("{online}", count.format(online))
+    .replace("{total}", count.format(nodes.length));
   const payments = quantity(d?.payments);
   const plans = quantity(d?.plans);
   const onlineUsers = nodesAvailable ? nodes.reduce<number | null>((sum, node) => {
@@ -86,7 +90,7 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
     {name: "API", ok: Boolean(health.version), hint: health.version ? `v${health.version}` : "—"},
     {name: "База данных", ok: health.database === true, hint: "PostgreSQL"},
     {name: "Redis", ok: health.redis === true, hint: "Очереди и лимиты"},
-    {name: "Remnawave", ok: nodesAvailable, hint: nodesAvailable ? `${online}/${nodes.length} узлов` : "Нет ответа"},
+    {name: "Remnawave", ok: nodesAvailable, hint: nodeCount("Узлы на связи: {online}/{total}")},
   ];
   const attention = checks.filter((x) => !x.ok).length + (failed !== null && failed > 0 ? 1 : 0) + (offline > 0 ? 1 : 0);
   const visible = useMemo(() => {
@@ -109,7 +113,7 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
             <Gauge aria-hidden="true" />
           </div>
           <div>
-            <div className="eyebrow">{brandName} · панель управления</div>
+            <div className="eyebrow"><span translate="no">{brandName}</span>{` · ${label("панель управления")}`}</div>
             <h2>{attention ? "Есть пункты, требующие внимания" : incomplete ? "Часть данных недоступна" : "Все системы работают штатно"}</h2>
             <p>Продажи и подписки из магазина, узлы из Remnawave. Прочерк означает, что данных нет.</p>
           </div>
@@ -118,7 +122,7 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
           <StatusBadge tone={attention || incomplete ? "warn" : "ok"}>{attention ? `Внимание: ${attention}` : incomplete ? "Неполные данные" : "Онлайн"}</StatusBadge>
           {d?.receivedAt && <span className="dash-version"><span>Получено</span> <time dateTime={d.receivedAt}>{serverDate(d.receivedAt).toLocaleString(locale, {dateStyle: "short", timeStyle: "medium"})}</time></span>}
           <span className="dash-version">API {health.version || "—"}</span>
-          {d?.role && <span className="dash-version">Роль: {d.role}</span>}
+          {d?.role && <span className="dash-version">{label("Роль: {role}").replace("{role}", () => d.role)}</span>}
         </div>
       </section>
 
@@ -146,7 +150,7 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
       <div className="dash-controls">
         <div className="dash-controls-title">
           <h3>Серверы</h3>
-          <span className="muted">{nodesAvailable ? `${online} из ${nodes.length} онлайн` : "Remnawave недоступен"}</span>
+          <span className="muted">{nodesAvailable ? nodeCount("{online} из {total} онлайн") : label("Remnawave недоступен")}</span>
         </div>
         <div className="dash-controls-actions">
           <Button variant="default" onClick={reload}>
@@ -192,7 +196,13 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
       </div>
 
       <div className="dash-filters">
-        <SearchInput value={query} onValueChange={setQuery} label="Поиск сервера" placeholder="Поиск по названию или стране" />
+        <SearchInput
+          value={query}
+          onValueChange={setQuery}
+          label={label("Поиск сервера")}
+          placeholder={label("Поиск по названию или стране")}
+          clearLabel={label("Очистить поиск")}
+        />
         <Segmented<NodeFilter>
           label="Фильтр по статусу"
           value={filter}
@@ -214,18 +224,18 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
               <div className="dash-node-name">
                 <strong>
                   {flag(n.country) && <span aria-hidden="true">{flag(n.country)} </span>}
-                  {n.name}
+                  <span translate="no">{n.name}</span>
                 </strong>
                 <small>{n.country || "—"}</small>
               </div>
               <span className="dash-node-users">{onlineText(quantity(n.users_online))}</span>
-              <StatusBadge tone={nodeTone(n.status)}>{nodeLabel(n.status)}</StatusBadge>
+              <StatusBadge tone={nodeTone(n.status)}>{label(nodeLabel(n.status))}</StatusBadge>
             </article>
           ))}
           {!visible.length && (
             <div className="dash-empty">
               <Server aria-hidden="true" />
-              <p>{nodesAvailable ? "Нет серверов под выбранный фильтр" : "Remnawave не ответил. Проверьте URL и токен в настройках."}</p>
+              <p>{label(nodesAvailable ? "Нет серверов под выбранный фильтр" : "Remnawave не ответил. Проверьте URL и токен в настройках.")}</p>
             </div>
           )}
         </section>
