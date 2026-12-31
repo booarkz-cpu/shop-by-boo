@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from "react";
+import {translate, useLang} from "./i18n";
 
 /** v28.37: modules carried over from the comparison snapshots (docs/ru/SNAPSHOT_RECONCILIATION.md). */
 type Request = (path: string, options?: RequestInit) => Promise<any>;
@@ -130,15 +131,37 @@ export function PanelGuard({request, toast}: Props) {
 
 /** «Мониторинг → Журнал ошибок». */
 export function ErrorLog({request, toast}: Props) {
+  const {lang} = useLang();
   const [d, load, error, setError] = useData(request, "/api/admin/errors");
   const [open, setOpen] = useState<number | null>(null);
   if (!d) return <Card title="Журнал ошибок" error={error}><p>Загрузка…</p></Card>;
   return (
     <Card title={`Журнал ошибок (${d.open})`} error={error} hint="Ошибки API, фоновых процессов и бота, сгруппированные по месту. Секреты в текстах скрыты. Хранятся 30 дней.">
-      {d.items.length === 0 ? <p>Открытых ошибок нет.</p> : <table className="table"><thead><tr><th>Последний раз</th><th>Где</th><th>Сообщение</th><th>Раз</th><th></th></tr></thead>
-        <tbody>{d.items.map((e: any) => <React.Fragment key={e.id}><tr onClick={() => setOpen(open === e.id ? null : e.id)}><td>{day(e.last_seen)}</td><td>{e.process} · {e.logger}</td><td>{e.message.slice(0, 160)}</td><td>{e.count}</td>
-          <td><button onClick={(ev) => { ev.stopPropagation(); act(() => request(`/api/admin/errors/${e.id}/resolve`, post()), toast, "Отмечено", setError, load); }}>Решено</button></td></tr>
-          {open === e.id && e.traceback ? <tr><td colSpan={5}><pre style={{whiteSpace: "pre-wrap", maxHeight: 300, overflow: "auto"}}>{e.traceback}</pre></td></tr> : null}</React.Fragment>)}</tbody></table>}
+      {d.items.length === 0 ? <p>Открытых ошибок нет.</p> : <table className="table"><thead><tr><th>Последний раз</th><th>Где</th><th>Сообщение</th><th>Раз</th><th>{translate(lang, "Действия")}</th></tr></thead>
+        <tbody>{d.items.map((e: any) => {
+          const expanded = open === e.id;
+          const detailsId = `system-error-trace-${e.id}`;
+          const toggle = () => setOpen(previous => previous === e.id ? null : e.id);
+          return <React.Fragment key={e.id}>
+            <tr onClick={e.traceback ? toggle : undefined}>
+              <td>{day(e.last_seen)}</td><td>{e.process} · {e.logger}</td><td>{e.message.slice(0, 160)}</td><td>{e.count}</td>
+              <td>
+                {e.traceback ? <button type="button" aria-expanded={expanded} aria-controls={detailsId} onClick={event => {
+                  event.stopPropagation();
+                  toggle();
+                }}>{translate(lang, expanded ? "Скрыть стек вызовов" : "Показать стек вызовов")}</button> : null}
+                <button type="button" onClick={event => {
+                  event.stopPropagation();
+                  act(() => request(`/api/admin/errors/${e.id}/resolve`, post()), toast, "Отмечено", setError, load);
+                }}>{translate(lang, "Решено")}</button>
+              </td>
+            </tr>
+            {e.traceback ? <tr id={detailsId} hidden={!expanded}><td colSpan={5}>
+              {expanded ? <pre role="region" aria-label={translate(lang, "Стек вызовов")} tabIndex={0}
+                style={{whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 300, overflow: "auto"}}>{e.traceback}</pre> : null}
+            </td></tr> : null}
+          </React.Fragment>;
+        })}</tbody></table>}
       {d.open ? <button onClick={() => act(() => request("/api/admin/errors/resolve-all", post()), toast, "Все отмечены", setError, load)}>Отметить все решёнными</button> : null}
     </Card>
   );

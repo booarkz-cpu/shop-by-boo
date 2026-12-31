@@ -71,6 +71,51 @@ for (const viewport of viewports) {
   });
 }
 
+test('the error journal exposes stack traces to the keyboard without resolving errors', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const trace = 'Fixture stack trace';
+  const fixture = {process: 'backend', logger: 'fixture', count: 1, last_seen: '2026-12-31T12:00:00Z'};
+  await page.route('**/api/admin/errors', route => route.fulfill({json: {open: 2, items: [
+    {...fixture, id: 21, message: 'Fixture error with trace', traceback: trace},
+    {...fixture, id: 22, message: 'Fixture error without trace', traceback: ''},
+  ]}}));
+  const mutationPaths: string[] = [];
+  await page.route('**/api/admin/errors/**', route => {
+    mutationPaths.push(new URL(route.request().url()).pathname);
+    return route.fulfill({json: {ok: true}});
+  });
+  await signIn(page);
+  await page.evaluate(() => { location.hash = 'opsReadiness'; });
+  const tracedRow = page.getByRole('row').filter({hasText: 'Fixture error with trace'});
+  const plainRow = page.getByRole('row').filter({hasText: 'Fixture error without trace'});
+  for (const [locale, show, hide, stack] of [
+    ['ru', 'Показать стек вызовов', 'Скрыть стек вызовов', 'Стек вызовов'],
+    ['en', 'Show stack trace', 'Hide stack trace', 'Stack trace'],
+  ] as const) {
+    if (locale === 'en') {
+      await page.getByRole('button', {name: 'Выбрать язык'}).press('Enter');
+      await page.getByRole('menuitemradio', {name: 'English'}).press('Enter');
+    }
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    const showTrace = tracedRow.getByRole('button', {name: show});
+    const hideTrace = tracedRow.getByRole('button', {name: hide});
+    const details = page.getByRole('region', {name: stack});
+    await expect(plainRow.getByRole('button', {name: show})).toHaveCount(0);
+    await expect(showTrace).toHaveAttribute('aria-expanded', 'false');
+    const target = await showTrace.getAttribute('aria-controls');
+    expect(target).toBeTruthy();
+    await showTrace.press('Enter');
+    await expect(hideTrace).toBeFocused();
+    await expect(hideTrace).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator(`[id="${target}"]`).getByRole('region', {name: stack})).toHaveText(trace);
+    await hideTrace.press('Space');
+    await expect(showTrace).toBeFocused();
+    await expect(showTrace).toHaveAttribute('aria-expanded', 'false');
+    await expect(details).toHaveCount(0);
+  }
+  expect(mutationPaths).toEqual([]);
+});
+
 test('the dashboard recovers after a failed request without leaving its section', async ({page}) => {
   await signIn(page);
   await page.route('**/api/admin/analytics', route =>
