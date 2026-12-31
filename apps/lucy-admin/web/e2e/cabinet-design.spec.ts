@@ -711,6 +711,58 @@ for (const [lang, group, summary, offline] of [
   });
 }
 
+test('Telegram Mini App keeps keyboard focus during Ukrainian offer consent and allows a retry', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.route('**/api/app-config*', async route => {
+    const response = await route.fetch();
+    const config = await response.json();
+    await route.fulfill({response, json: {...config, consent: {
+      enabled: true, required_for_payment: true, version: 'fixture-v2', text: 'Погоджуюся з умовами', page_slug: 'offer',
+    }}});
+  });
+  let fail!: () => void;
+  const pending = new Promise<void>(resolve => { fail = resolve; });
+  const submissions: unknown[] = [];
+  await page.route('**/api/me/consent', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({json: {accepted: false}});
+    submissions.push(route.request().postDataJSON());
+    if (submissions.length === 1) {
+      await pending;
+      return route.fulfill({status: 503, json: {detail: 'Збереження тимчасово недоступне'}});
+    }
+    return route.fulfill({json: {accepted: true}});
+  });
+  await page.addInitScript(initData => {
+    localStorage.setItem('rw_lang', 'uk');
+    (window as any).Telegram = {WebApp: {initData}};
+  }, signedLaunch());
+  const login = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+  await page.goto(miniAppOrigin + '/cabinet/');
+  expect((await login).status()).toBe(200);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
+  await page.evaluate(() => { location.hash = 'plans'; });
+  const consent = page.getByRole('region', {name: 'Умови використання'});
+  const agree = consent.getByRole('button', {name: 'Приймаю'});
+  try {
+    await expect(consent.getByRole('link', {name: 'Прочитати умови'})).toHaveAttribute('href', '#page/offer');
+    await expect(agree).toBeDisabled();
+    await consent.getByRole('checkbox', {name: 'Погоджуюся з умовами'}).press('Space');
+    await agree.press('Enter');
+    await expect(consent.getByRole('status')).toHaveText('Зберігаємо згоду…');
+    await expect(agree).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => submissions.length).toBe(1);
+  } finally { fail(); }
+  await expect(consent.getByRole('alert')).toHaveText('Збереження тимчасово недоступне');
+  await expect(agree).toBeFocused();
+  await expect(agree).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(consent).toHaveCount(0);
+  expect(submissions).toEqual([
+    {version: 'fixture-v2', source: 'miniapp'}, {version: 'fixture-v2', source: 'miniapp'},
+  ]);
+});
+
 test('Telegram Mini App integration drives theme, haptics, BackButton and MainButton', async ({page}) => {
   await page.route('**/api/public/config', async route => {
     const response = await route.fetch();

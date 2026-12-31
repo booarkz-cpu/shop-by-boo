@@ -199,6 +199,8 @@ export function ConsentGate({request, force = false, onAccepted}: {request: Requ
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const pending = useRef(false);
+  const lang = config.lang ?? "ru";
   useEffect(() => {
     if (!consent?.enabled) return;
     let live = true;
@@ -207,21 +209,29 @@ export function ConsentGate({request, force = false, onAccepted}: {request: Requ
   }, [consent?.enabled, consent?.version, request, force]);
   if (!consent?.enabled || accepted === true || (accepted === null && !force)) return null;
   async function accept() {
+    if (!checked || pending.current) return;
+    pending.current = true;
     setBusy(true); setError("");
     try {
       await request("/api/me/consent", {method: "POST", body: JSON.stringify({version: consent.version, source: isTelegram() ? "miniapp" : "cabinet"})});
       setAccepted(true); haptic.notify("success"); onAccepted?.();
-    } catch (e: any) { setError(e.message); } finally { setBusy(false); }
+    } catch (e: any) { setError(e.message); } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
   return (
     <section className="form-card consent-card" aria-label={t("consent_title")}>
       <h3><Lock aria-hidden="true" />{t("consent_title")}</h3>
       <label className="consent-check">
-        <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-        <span>{consent.text} · <a href={`#page/${consent.page_slug}`}>Открыть оферту</a></span>
+        <input type="checkbox" checked={checked} disabled={busy} onChange={(e) => setChecked(e.target.checked)} />
+        <span>{consent.text}</span>
       </label>
+      <a href={`#page/${consent.page_slug}`}>{translate(lang, "Открыть оферту")}</a>
+      {busy && <p role="status" className="section-sub">{translate(lang, "Сохраняем согласие…")}</p>}
       {error && <p role="alert" className="error">{error}</p>}
-      <button type="button" className="btn-primary" disabled={!checked || busy} onClick={accept}>{t("consent_accept")}</button>
+      <button type="button" className="btn-primary" disabled={!checked} aria-disabled={busy || undefined}
+        aria-busy={busy || undefined} onClick={accept}>{t("consent_accept")}</button>
     </section>
   );
 }

@@ -184,6 +184,37 @@ it("asks for the offer consent and stores it", async () => {
   expect(screen.queryByRole("button", {name: "Принимаю"})).to.be.null;
 });
 
+it("keeps the offer consent button focused through a failed submission", async () => {
+  let fail!: (reason: Error) => void;
+  const pending = new Promise((_, reject) => { fail = reject; });
+  let submissions = 0;
+  async function request(_path: string, options?: RequestInit) {
+    if (options?.method !== "POST") return {accepted: false};
+    submissions++;
+    return pending;
+  }
+  wrap(<ConsentGate request={request}/>, cfg({lang: "en", texts: {consent_accept: "I accept"}, consent: {
+    enabled: true, required_for_payment: true, version: "v2", text: "I accept the terms", page_slug: "offer",
+  }}));
+  const checkbox = await screen.findByRole("checkbox");
+  fireEvent.click(checkbox);
+  const button = screen.getByRole("button", {name: "I accept"}) as HTMLButtonElement;
+  button.focus();
+  fireEvent.click(button);
+  try {
+    expect(button.disabled).to.equal(false);
+    expect(button.getAttribute("aria-disabled")).to.equal("true");
+    expect(screen.getByRole("status").textContent).to.equal("Saving your consent…");
+    expect(screen.getByRole("link", {name: "Read the terms"}).getAttribute("href")).to.equal("#page/offer");
+    expect(screen.getByRole("checkbox", {name: "I accept the terms"})).to.equal(checkbox);
+    fireEvent.click(button);
+    expect(submissions).to.equal(1);
+  } finally { fail(new Error("Consent service is temporarily unavailable")); }
+  await screen.findByRole("alert");
+  expect(button.getAttribute("aria-disabled")).to.equal(null);
+  expect(document.activeElement).to.equal(button);
+});
+
 it("builds the referral link and support buttons from the config", () => {
   expect(referralLink("https://t.me/bot?start=ref_{code}", "AB C")).to.equal("https://t.me/bot?start=ref_AB%20C");
   const go = fn();
