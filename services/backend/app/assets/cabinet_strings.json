@@ -11,6 +11,10 @@
   "en": "2. Review the code in the primary account",
   "uk": "2. Перевірити код в основному обліковому записі"
  },
+ "Corgi VPN недоступен": {
+  "en": "Corgi VPN is unavailable",
+  "uk": "Corgi VPN недоступний"
+ },
  "Idempotency-Key обязателен": {
   "en": "The order request is missing its retry key",
   "uk": "У запиті замовлення відсутній ключ повторної спроби"
@@ -42,6 +46,10 @@
  "{amount} {currency} · вероятность {odds}%": {
   "en": "{amount} {currency} · chance {odds}%",
   "uk": "{amount} {currency} · імовірність {odds}%"
+ },
+ "{count} онлайн": {
+  "en": "{count} online",
+  "uk": "{count} онлайн"
  },
  "{count}/{max} участников": {
   "en": "Participants: {count}/{max}",
@@ -250,6 +258,10 @@
  "Все места в семейной подписке заняты": {
   "en": "All places in the family subscription are taken.",
   "uk": "Усі місця в сімейній підписці зайняті."
+ },
+ "Все серверы": {
+  "en": "All servers",
+  "uk": "Усі сервери"
  },
  "Все уведомления загружены.": {
   "en": "All notifications loaded.",
@@ -466,6 +478,10 @@
  "Доступно": {
   "en": "Available",
   "uk": "Доступно"
+ },
+ "Другие серверы": {
+  "en": "Other servers",
+  "uk": "Інші сервери"
  },
  "За год можно заморозить подписку не больше {limit} раз": {
   "en": "You can pause your subscription up to {limit} times per year.",
@@ -1246,6 +1262,10 @@
  "Онлайн": {
   "en": "Online",
   "uk": "Онлайн"
+ },
+ "Онлайн {online} из {total}": {
+  "en": "Online {online} of {total}",
+  "uk": "Онлайн {online} з {total}"
  },
  "Операции кошелька": {
   "en": "Wallet transactions",

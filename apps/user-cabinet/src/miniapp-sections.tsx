@@ -6,6 +6,7 @@ import {Bell, CircleHelp, Clock, Copy, CreditCard, FileText, Flag, Gift, Globe2,
   MessageCircle, Phone, Plug, Receipt, RefreshCw, Rocket, Send, Server, Shield, Smartphone, Sparkles, Star, Trophy, Users, Wallet, WifiOff, Zap,
   Bitcoin, QrCode} from "lucide-react";
 import {assetUrl, bundledBanner, useAppConfig, useText, type AppConfig, type InfoPage} from "./app-config";
+import {translate, type Lang} from "./i18n";
 import {ContentBlocks} from "./public-pages";
 import {StickerState} from "./stickers";
 import {Skeleton, StatusBadge} from "./ui";
@@ -144,9 +145,9 @@ export function flagEmoji(country?: string): string {
   return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
-export function groupServers(nodes: any[], categories: {id: string; title: string; icon: string; countries: string[]; match: string[]}[]) {
+export function groupServers(nodes: any[], categories: {id: string; title: string; icon: string; countries: string[]; match: string[]}[], lang: Lang = "ru") {
   const groups = categories.map((c) => ({...c, nodes: [] as any[]}));
-  const other = {id: "other", title: categories.length ? "Другие" : "Все серверы", icon: "globe", countries: [], match: [], nodes: [] as any[]};
+  const other = {id: "other", title: translate(lang, categories.length ? "Другие серверы" : "Все серверы"), icon: "globe", countries: [], match: [], nodes: [] as any[]};
   for (const node of nodes) {
     const country = String(node.country || "").toUpperCase();
     const name = String(node.name || "").toLowerCase();
@@ -159,12 +160,16 @@ export function groupServers(nodes: any[], categories: {id: string; title: strin
 export function ServerCatalog({servers}: {servers: any}) {
   const {config} = useAppConfig();
   const t = useText();
+  const lang = config.lang ?? "ru";
   const nodes = servers?.nodes || [];
-  const groups = useMemo(() => groupServers(nodes, config.servers?.categories || []), [nodes, config.servers]);
-  if (!nodes.length) return <p className="section-sub">{servers?.error || t("servers_empty")}</p>;
+  const groups = useMemo(() => groupServers(nodes, config.servers?.categories || [], lang), [nodes, config.servers, lang]);
+  if (!nodes.length) return <p className="section-sub">{servers?.error ? translate(lang, servers.error) : t("servers_empty")}</p>;
+  const summary = translate(lang, "Онлайн {online} из {total}")
+    .replace("{online}", String(servers?.online ?? 0))
+    .replace("{total}", String(servers?.total ?? nodes.length));
   return (
     <div className="server-catalog">
-      <p className="section-sub">Онлайн {servers?.online ?? 0} из {servers?.total ?? nodes.length}</p>
+      <p className="section-sub">{summary}</p>
       {groups.map((g) => (
         <section className="server-group" key={g.id} data-category={g.id}>
           <h3><ConfigIcon name={g.icon} />{g.title}<span className="muted"> · {g.nodes.length}</span></h3>
@@ -172,9 +177,10 @@ export function ServerCatalog({servers}: {servers: any}) {
             {g.nodes.map((node: any, i: number) => (
               <article className="plan-item server-item" key={`${node.name}-${i}`}>
                 <div className="server-name"><span className="server-flag" aria-hidden="true">{flagEmoji(node.country)}</span>
-                  <div><h4>{node.name}</h4><p className="section-sub">{node.country || "—"}{config.servers?.show_load && typeof node.users_online === "number" ? ` · ${node.users_online} онлайн` : ""}</p></div>
+                  <div><h4>{node.name}</h4><p className="section-sub">{node.country || "—"}{config.servers?.show_load && typeof node.users_online === "number"
+                    ? ` · ${translate(lang, "{count} онлайн").replace("{count}", String(node.users_online))}` : ""}</p></div>
                 </div>
-                <StatusBadge tone={node.status === "online" ? "ok" : node.status === "offline" ? "danger" : "idle"}>{node.status === "online" ? "Онлайн" : node.status === "offline" ? "Офлайн" : "Неизвестно"}</StatusBadge>
+                <StatusBadge tone={node.status === "online" ? "ok" : node.status === "offline" ? "danger" : "idle"}>{translate(lang, node.status === "online" ? "Онлайн" : node.status === "offline" ? "Офлайн" : "Неизвестно")}</StatusBadge>
               </article>
             ))}
           </div>

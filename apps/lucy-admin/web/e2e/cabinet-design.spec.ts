@@ -680,6 +680,37 @@ for (const [lang, label, duration] of [
   });
 }
 
+for (const [lang, group, summary, offline] of [
+  ['en', 'All servers', 'Online 0 of 1', 'Offline'],
+  ['uk', 'Усі сервери', 'Онлайн 0 з 1', 'Офлайн'],
+] as const) {
+  test(`Telegram Mini App localizes server status in ${lang}`, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await page.route('**/api/app-config*', async route => {
+      const response = await route.fetch();
+      const config = await response.json();
+      await route.fulfill({response, json: {...config, servers: {categories: [], show_load: true}}});
+    });
+    await page.route('**/api/me/servers', route => route.fulfill({json: {
+      ok: true, online: 0, total: 1, nodes: [{name: 'Fixture server', country: 'DE', status: 'offline'}],
+    }}));
+    await page.addInitScript(({lang, initData}) => {
+      localStorage.setItem('rw_lang', lang);
+      (window as any).Telegram = {WebApp: {initData}};
+    }, {lang, initData: signedLaunch()});
+    const login = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+    await page.goto(miniAppOrigin + '/cabinet/');
+    expect((await login).status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    const catalog = page.locator('.server-catalog');
+    await expect(catalog.getByRole('heading', {name: `${group} · 1`})).toBeVisible();
+    await expect(catalog.getByText(summary, {exact: true})).toBeVisible();
+    const server = catalog.getByRole('article').filter({hasText: 'Fixture server'});
+    await expect(server.getByText(offline, {exact: true})).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
 test('Telegram Mini App integration drives theme, haptics, BackButton and MainButton', async ({page}) => {
   await page.route('**/api/public/config', async route => {
     const response = await route.fetch();

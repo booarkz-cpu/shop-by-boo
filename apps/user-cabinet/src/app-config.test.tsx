@@ -109,6 +109,29 @@ it("groups servers by configured categories with flags", () => {
   expect(screen.getByText("DE · 4 онлайн")).to.be.ok;
 });
 
+it("localizes the default server groups, counts and statuses without changing configured names", () => {
+  const servers = {nodes: [
+    {name: "Fixture maintained", country: "DE", status: "online", users_online: 0},
+    {name: "Fixture offline", country: "NL", status: "offline"},
+    {name: "Fixture unknown", status: "unknown"},
+  ], online: 1, total: 3};
+  for (const [lang, other, all, summary, count, online, offline, unknown] of [
+    ["en", "Other servers", "All servers", "Online 1 of 3", "DE · 0 online", "Online", "Offline", "Unknown"],
+    ["uk", "Інші сервери", "Усі сервери", "Онлайн 1 з 3", "DE · 0 онлайн", "Онлайн", "Офлайн", "Невідомо"],
+  ] as const) {
+    const categories = [{id: "custom", title: "Owner category", icon: "globe", countries: ["DE"], match: []}];
+    const view = wrap(<ServerCatalog servers={servers}/>, cfg({lang, servers: {categories, show_load: true}}));
+    for (const text of [summary, count, online, offline, unknown]) expect(screen.getByText(text)).to.exist;
+    expect(screen.getByRole("heading", {name: /^Owner category/})).to.exist;
+    expect(screen.getByRole("heading", {name: new RegExp(`^${other}`)})).to.exist;
+    view.unmount();
+    const allServers = wrap(<ServerCatalog servers={servers}/>, cfg({lang, servers: {categories: [], show_load: false}}));
+    expect(screen.getByRole("heading", {name: new RegExp(`^${all}`)})).to.exist;
+    expect(screen.queryByText(count)).to.equal(null);
+    allServers.unmount();
+  }
+});
+
 it("tops up the wallet with the chosen amount and method (YooKassa SBP)", async () => {
   const request = fn(async () => ({id: "p", url: ""}));
   const flash = fn();
