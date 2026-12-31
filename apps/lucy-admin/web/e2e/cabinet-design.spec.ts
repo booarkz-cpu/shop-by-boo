@@ -174,10 +174,14 @@ test('unavailable clipboard explains QR and download recovery for connection key
   await page.route('**/api/me/wg-config', route => route.fulfill({json: {
     name: 'Тестовый файл', filename: 'demo.conf', config: '# fixture only',
   }}));
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRVoAAAAASUVORK5CYII=';
+  await page.route('**/api/me/subscription/keys/0/qr', route => route.fulfill({json: {png}}));
+  await page.route('**/api/me/wg-config/qr', route => route.fulfill({json: {name: 'Тестовый файл', png}}));
   await page.route('**/api/me/masque', route => route.fulfill({json: {
     available: true, items: [{subscription_id: 21, name: 'Тестовый MASQUE', url: 'https://masque.example.test/demo'}],
   }}));
   await openSubscriptionConnection(page);
+  await page.setViewportSize({width: 390, height: 844});
   const keys = page.getByRole('region', {name: 'Ключи подключения'});
   await keys.getByRole('button', {name: 'Копировать', exact: true}).first().click();
   await expect(keys.getByRole('alert')).toHaveText('Не удалось скопировать. Используйте QR-код.');
@@ -195,10 +199,25 @@ test('unavailable clipboard explains QR and download recovery for connection key
   await masque.getByRole('button', {name: 'Копировать ссылку MASQUE: Тестовый MASQUE'}).click();
   await expect(masque.getByRole('alert')).toHaveText('Не удалось скопировать. Используйте QR-код.');
   await expect(masque.getByRole('button', {name: 'QR-код MASQUE: Тестовый MASQUE'})).toBeVisible();
-  for (const [locale, i] of [['en', 1], ['uk', 2]] as const) {
+  for (const [locale, copyError, download, hide, imageName] of [
+    ['en', 'Could not copy. Use the QR code.', 'Download .conf', 'Hide QR code', 'QR code'],
+    ['uk', 'Не вдалося скопіювати. Скористайтеся QR-кодом.', 'Завантажити .conf', 'Сховати QR-код', 'QR-код'],
+  ] as const) {
     await page.locator('.lang-btn').click();
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
-    await expect(masque.getByRole('alert')).toHaveText(["Не удалось скопировать. Используйте QR-код.", "Could not copy. Use the QR code.", "Не вдалося скопіювати. Скористайтеся QR-кодом."][i]);
+    await expect(masque.getByRole('alert')).toHaveText(copyError);
+    const serverQr = keys.getByRole('listitem').getByRole('button', {name: 'QR', exact: true});
+    const configQr = keys.locator('.btn-row').filter({has: page.getByRole('button', {name: download})})
+      .getByRole('button', {name: 'QR', exact: true});
+    for (const [opener, title] of [[serverQr, 'Тестовый сервер'], [configQr, 'Тестовый файл']] as const) {
+      await opener.press('Enter');
+      const hideQr = keys.getByRole('button', {name: hide});
+      await expect(keys.getByRole('img', {name: `${imageName}: ${title}`})).toBeVisible();
+      await expect(hideQr).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(hideQr).toHaveCount(0);
+      await expect(opener).toBeFocused();
+    }
   }
 });
 
