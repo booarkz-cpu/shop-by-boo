@@ -156,6 +156,37 @@ test('dashboard rejects invalid counts but preserves totals from a healthy empty
   await expect(dash.locator('h2')).toHaveText('Часть данных недоступна');
 });
 
+test.describe('dashboard locale', () => {
+  test.use({locale: 'en-US', timezoneId: 'Asia/Tokyo'});
+
+  test('formats figures and the received time using the selected language', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await page.clock.setFixedTime(new Date('2026-12-31T12:34:56Z'));
+    const dash = await openSummary(page, {
+      ...zeroAnalytics,
+      users: {total: 1200, new_24h: 1010},
+      revenue: {'24h': 1234.56, '7d': 2000, '30d': 3000.25},
+    }, {nodes: [{...liveNode, users_online: 1234}]});
+    const time = dash.locator('time');
+    await expect(time).toHaveAttribute('datetime', '2026-12-31T12:34:56.000Z');
+    await expect(time).toHaveText('31.12.2026, 21:34:56');
+    await expect(dash.locator('.dash-metric strong')).toHaveText(['1 200', '0', '3 000,25 ₽', '0']);
+    await expect(dash.locator('.dash-metric small').first()).toHaveText('+1 010 за 24 часа');
+    await expect(dash.locator('.dash-strip b').first()).toHaveText('1 234,56 ₽');
+    await expect(dash.locator('.dash-node-users')).toHaveText('1 234 онлайн');
+
+    await page.getByRole('button', {name: 'Выбрать язык', exact: true}).press('Enter');
+    await page.getByRole('menuitemradio', {name: 'English', exact: true}).press('Enter');
+    await expect(time).toHaveAttribute('datetime', '2026-12-31T12:34:56.000Z');
+    await expect(time).toHaveText('31/12/2026, 21:34:56');
+    await expect(dash.locator('.dash-metric strong')).toHaveText(['1,200', '0', '3,000.25 ₽', '0']);
+    await expect(dash.locator('.dash-metric small').first()).toHaveText('+1,010 in the last 24 hours');
+    await expect(dash.locator('.dash-strip b').first()).toHaveText('1,234.56 ₽');
+    await expect(dash.locator('.dash-node-users')).toHaveText('1,234 online');
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  });
+});
+
 for (const lang of ['ru', 'en'] as const) {
   test(`payment reconciliation reports only validated results and prevents duplicate requests (${lang})`, async ({page}) => {
     const ru = lang === 'ru';

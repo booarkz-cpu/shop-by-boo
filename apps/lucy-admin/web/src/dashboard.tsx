@@ -11,9 +11,6 @@ import {StatusBadge, StatusDot, type Tone} from "./components/ui/status";
 type NodeFilter = "all" | "online" | "offline" | "disabled";
 type Node = {name: string; country: string; status: string; users_online: number | null};
 
-const money = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 2});
-const count = new Intl.NumberFormat("ru-RU");
-
 function numeric(value: unknown): number | null {
   if (typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value.trim())) value = Number(value);
   return typeof value === "number" && Number.isFinite(value) ? value : null;
@@ -22,14 +19,6 @@ function numeric(value: unknown): number | null {
 function quantity(value: unknown): number | null {
   const n = numeric(value);
   return n !== null && Number.isSafeInteger(n) && n >= 0 ? n : null;
-}
-
-const formatCount = (n: number | null) => n === null ? "—" : count.format(n);
-const rubles = (n: number | null) => n === null ? "—" : `${money.format(n)} ₽`;
-
-function onlineLabel(value: unknown): string {
-  const n = quantity(value);
-  return n === null ? "—" : `${count.format(n)} онлайн`;
 }
 
 function nodeTone(status: string): Tone {
@@ -54,6 +43,15 @@ function flag(country: string) {
 
 export function Dashboard({d, navigate, reload, reconcile, reconciling, brandName}: {d: any; navigate?: (tab: string) => void; reload: () => void; reconcile: () => Promise<void>; reconciling: boolean; brandName: string}) {
   const {lang} = useLang();
+  const locale = lang === "en" ? "en-GB" : "ru-RU";
+  const {count, money} = useMemo(() => ({
+    count: new Intl.NumberFormat(locale),
+    money: new Intl.NumberFormat(locale, {maximumFractionDigits: 2}),
+  }), [locale]);
+  const formatCount = (n: number | null) => n === null ? "—" : count.format(n);
+  const rubles = (n: number | null) => n === null ? "—" : `${money.format(n)} ₽`;
+  const lastDay = (value: string) => lang === "en" ? `${value} in the last 24 hours` : `${value} за 24 часа`;
+  const onlineText = (value: number | null) => value === null ? "—" : `${count.format(value)} ${lang === "en" ? "online" : "онлайн"}`;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<NodeFilter>("all");
   const actionsTrigger = useRef<HTMLButtonElement>(null);
@@ -97,9 +95,9 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
   }, [nodes, query, filter]);
 
   const metrics: {key: string; label: string; value: string; hint: string; icon: React.ReactNode; tone: Tone; to: string}[] = [
-    {key: "users", label: "Пользователи", value: formatCount(users), hint: newUsers !== null ? `+${count.format(newUsers)} за 24 часа` : "Нет данных за 24 часа", icon: <Users aria-hidden="true" />, tone: "info", to: "crm"},
+    {key: "users", label: "Пользователи", value: formatCount(users), hint: newUsers !== null ? lastDay(`+${count.format(newUsers)}`) : "Нет данных за 24 часа", icon: <Users aria-hidden="true" />, tone: "info", to: "crm"},
     {key: "subs", label: "Активные подписки", value: formatCount(active), hint: active === null ? "Нет данных" : "На момент запроса", icon: <Zap aria-hidden="true" />, tone: active === null ? "idle" : "ok", to: "subscriptionOperations"},
-    {key: "revenue", label: "Выручка · 30 дней", value: rubles(revenue.month), hint: revenue.day === null ? "Нет данных за 24 часа" : `${rubles(revenue.day)} за 24 часа`, icon: <CircleDollarSign aria-hidden="true" />, tone: "info", to: "analytics"},
+    {key: "revenue", label: "Выручка · 30 дней", value: rubles(revenue.month), hint: revenue.day === null ? "Нет данных за 24 часа" : lastDay(rubles(revenue.day)), icon: <CircleDollarSign aria-hidden="true" />, tone: "info", to: "analytics"},
     {key: "failed", label: "Ошибки выдачи", value: formatCount(failed), hint: failed === null ? "Нет данных" : failed ? "Требуют внимания" : "Очередь чистая", icon: <TriangleAlert aria-hidden="true" />, tone: failed === null ? "idle" : failed ? "danger" : "ok", to: "payments"},
   ];
 
@@ -118,7 +116,7 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
         </div>
         <div className="dash-banner-meta">
           <StatusBadge tone={attention || incomplete ? "warn" : "ok"}>{attention ? `Внимание: ${attention}` : incomplete ? "Неполные данные" : "Онлайн"}</StatusBadge>
-          {d?.receivedAt && <span className="dash-version"><span>Получено</span> <time dateTime={d.receivedAt}>{serverDate(d.receivedAt).toLocaleString()}</time></span>}
+          {d?.receivedAt && <span className="dash-version"><span>Получено</span> <time dateTime={d.receivedAt}>{serverDate(d.receivedAt).toLocaleString(locale, {dateStyle: "short", timeStyle: "medium"})}</time></span>}
           <span className="dash-version">API {health.version || "—"}</span>
           {d?.role && <span className="dash-version">Роль: {d.role}</span>}
         </div>
@@ -220,7 +218,7 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
                 </strong>
                 <small>{n.country || "—"}</small>
               </div>
-              <span className="dash-node-users">{onlineLabel(n.users_online)}</span>
+              <span className="dash-node-users">{onlineText(quantity(n.users_online))}</span>
               <StatusBadge tone={nodeTone(n.status)}>{nodeLabel(n.status)}</StatusBadge>
             </article>
           ))}
