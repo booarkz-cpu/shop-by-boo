@@ -75,7 +75,26 @@ it("renders promo cards with a live countdown and hides expired ones", () => {
   expect(screen.queryByText("Прошла")).to.be.null;
   fireEvent.click(screen.getByRole("button", {name: "Выбрать"}));
   expect(go.mock.calls).to.deep.include(["plans"]);
-  expect(countdown(new Date(Date.now() + 2 * 86400_000 + 5000).toISOString(), Date.now())).to.match(/^2д 0ч 0м$/);
+});
+
+it("uses the language of the Mini App configuration for offer durations", () => {
+  const now = Date.parse("2026-12-31T12:00:00Z");
+  spyOn(Date, "now").mockReturnValue(now);
+  const promos = [{id: "long", title: "Test offer", text: "", discount: "",
+    ends_at: new Date(now + (2 * 86400 + 5 * 3600 + 7 * 60) * 1000).toISOString(), button_text: "", link: ""}];
+  for (const [lang, label, duration] of [
+    ["en", "Ends in", "2 days 5 hr 7 min"],
+    ["uk", "До кінця акції", "2 дн. 5 год 7 хв"],
+    ["ru", "До конца акции", "2 дн. 5 ч 7 мин"],
+  ] as const) {
+    const config = cfg({lang, promos, texts: {promo_ends_in: label}});
+    const view = wrap(<PromoCards go={fn()}/>, config);
+    const timer = screen.getByText(duration);
+    expect(timer.parentElement?.textContent?.replace(/\s+/gu, " ")).to.equal(`${label}: ${duration}`);
+    view.unmount();
+  }
+  expect(countdown("invalid", now)).to.equal("");
+  expect(countdown(new Date(now).toISOString(), now)).to.equal("");
 });
 
 it("groups servers by configured categories with flags", () => {

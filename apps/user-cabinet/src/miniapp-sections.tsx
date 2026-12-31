@@ -5,7 +5,7 @@ import React, {useEffect, useMemo, useRef, useState} from "react";
 import {Bell, CircleHelp, Clock, Copy, CreditCard, FileText, Flag, Gift, Globe2, Heart, Home, Info, KeyRound, LayoutList, Lock, Mail,
   MessageCircle, Phone, Plug, Receipt, RefreshCw, Rocket, Send, Server, Shield, Smartphone, Sparkles, Star, Trophy, Users, Wallet, WifiOff, Zap,
   Bitcoin, QrCode} from "lucide-react";
-import {assetUrl, bundledBanner, useAppConfig, useText, type InfoPage} from "./app-config";
+import {assetUrl, bundledBanner, useAppConfig, useText, type AppConfig, type InfoPage} from "./app-config";
 import {ContentBlocks} from "./public-pages";
 import {StickerState} from "./stickers";
 import {Skeleton, StatusBadge} from "./ui";
@@ -90,12 +90,16 @@ function useNow(active: boolean) {
   return now;
 }
 
-export function countdown(ends: string | null | undefined, now: number): string {
+export function countdown(ends: string | null | undefined, now: number, lang: AppConfig["lang"] = "ru"): string {
   if (!ends) return "";
   const left = Math.floor((Date.parse(ends) - now) / 1000);
   if (!Number.isFinite(left) || left <= 0) return "";
   const d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
-  return d > 0 ? `${d}д ${h}ч ${m}м` : `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  if (d === 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  const locale = lang === "en" || lang === "uk" ? lang : "ru";
+  return ([[d, "day"], [h, "hour"], [m, "minute"]] as const)
+    .map(([value, unit]) => new Intl.NumberFormat(locale, {style: "unit", unit, unitDisplay: "short"}).format(value))
+    .join(" ");
 }
 
 /** Follows a config link: #section inside the app, https/tg links through Telegram. */
@@ -117,7 +121,7 @@ export function PromoCards({go}: {go: (slug: string) => void}) {
       <h2 className="section-title section-title-sm">{t("promo_title")}</h2>
       <div className="promo-cards">
         {visible.map((p) => {
-          const left = countdown(p.ends_at, now);
+          const left = countdown(p.ends_at, now, config.lang);
           return (
             <article className={`promo-card${p.image ? " has-image" : ""}`} key={p.id} data-promo={p.id}>
               {p.image && <img className="promo-image" src={assetUrl(p.image)} alt="" loading="lazy" />}

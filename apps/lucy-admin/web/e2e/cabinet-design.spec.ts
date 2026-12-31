@@ -647,6 +647,39 @@ test("acceptance: a customer renews the selected subscription and sees the updat
   }
 });
 
+for (const [lang, label, duration] of [
+  ['ru', 'До конца акции', '2 дн. 5 ч 7 мин'],
+  ['en', 'Ends in', '2 days 5 hr 7 min'],
+  ['uk', 'До кінця акції', '2 дн. 5 год 7 хв'],
+] as const) {
+  test(`Telegram Mini App localizes the offer countdown in ${lang}`, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    const now = Date.now();
+    await page.clock.setFixedTime(now);
+    const ends = new Date(now + (2 * 86400 + 5 * 3600 + 7 * 60) * 1000).toISOString();
+    await page.route('**/api/app-config*', async route => {
+      const response = await route.fetch();
+      const config = await response.json();
+      await route.fulfill({response, json: {...config, promos: [
+        {id: 'offer', title: 'Fixture offer', ends_at: ends},
+        {id: 'expired', title: 'Expired offer', ends_at: '2020-01-01T00:00:00Z'},
+      ]}});
+    });
+    await page.addInitScript(({lang, initData}) => {
+      localStorage.setItem('rw_lang', lang);
+      (window as any).Telegram = {WebApp: {initData}};
+    }, {lang, initData: signedLaunch()});
+    const login = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+    await page.goto(miniAppOrigin + '/cabinet/');
+    expect((await login).status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    const offer = page.getByRole('article').filter({hasText: 'Fixture offer'});
+    await expect(offer.locator('.promo-timer')).toHaveText(`${label}: ${duration}`);
+    await expect(page.getByText('Expired offer')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
 test('Telegram Mini App integration drives theme, haptics, BackButton and MainButton', async ({page}) => {
   await page.route('**/api/public/config', async route => {
     const response = await route.fetch();
