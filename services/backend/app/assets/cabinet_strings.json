@@ -19,6 +19,10 @@
   "en": "Account push notifications",
   "uk": "Push-сповіщення облікового запису"
  },
+ "QR-код": {
+  "en": "QR code",
+  "uk": "QR-код"
+ },
  "QR-код вашей подписки": {
   "en": "Your subscription QR code",
   "uk": "QR-код вашої підписки"
@@ -2002,6 +2006,10 @@
  "Скоро начнётся": {
   "en": "Starts soon",
   "uk": "Скоро почнеться"
+ },
+ "Скрыть QR-код": {
+  "en": "Hide QR code",
+  "uk": "Сховати QR-код"
  },
  "Слишком много попыток входа. Попробуйте позже.": {
   "en": "Too many sign-in attempts. Try again later.",
