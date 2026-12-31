@@ -129,9 +129,24 @@ test('dashboard refuses invalid amounts and partial node totals on a phone', asy
   await expect(dash.locator('.dash-strip b')).toHaveText(['—', '—', '—', '0', '0', '—']);
   await expect(dash.locator('h2')).toHaveText('Some data is unavailable');
   await expect(dash.locator('.dash-node-users').first()).toHaveText('4 online');
+  await expect(dash.locator('.dash-node-users').first()).toBeVisible();
   await expect(dash.locator('.dash-banner')).toContainText('A dash means no data is available.');
   await expect(dash.locator('.dash-node-users').last()).toHaveText('—');
+  await expect(dash.locator('.dash-node-users').last()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test('dashboard fits a long server name and online count in a narrow server card', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 720});
+  const dash = await openSummary(page, zeroAnalytics, {
+    nodes: [{...liveNode, name: 'North'.repeat(12), users_online: 1234567890123456}],
+  }, 'en');
+  const node = dash.getByRole('region', {name: 'Server list', exact: true}).getByRole('article');
+  const users = node.getByText('1,234,567,890,123,456 online', {exact: true});
+  await expect(users).toBeVisible();
+  await expect(node.getByText('Online', {exact: true})).toBeVisible();
+  await expect(node).toContainText('North'.repeat(12));
+  await expect.poll(() => node.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 test('dashboard keeps valid revenue and errors when nodes cannot be reached', async ({page}) => {

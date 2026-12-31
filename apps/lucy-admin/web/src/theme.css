@@ -594,8 +594,9 @@ td.empty-state { padding: 32px 16px !important; border: 0 !important; color: var
   .dash-filters { flex-direction: column; align-items: stretch; }
   .dash-filters .ui-segmented { width: 100%; box-sizing: border-box; }
   .dash-filters .ui-segmented button { flex: 1; justify-content: center; padding: 0 8px; }
-  .dash-node { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .dash-node-users { display: none; }
+  .dash-node { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; }
+  .dash-node-users { grid-column: 2 / -1; grid-row: 2; white-space: normal; overflow-wrap: anywhere; }
+  .dash-node > .ui-badge { grid-column: 3; grid-row: 1; }
   .sk-banner { height: 168px; }
   .sk-metric { height: 112px; }
   .sk-strip { height: 150px; }
