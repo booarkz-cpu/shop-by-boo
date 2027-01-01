@@ -37,10 +37,12 @@ function dialog(method: "totp" | "password", submit: (value: string) => Promise<
       event.preventDefault();
       close(false);
     });
+    let submitting = false;
     form.onsubmit = async event => {
       event.preventDefault();
-      if (confirm.disabled) return;
-      confirm.disabled = true;
+      if (submitting) return;
+      submitting = true;
+      confirm.setAttribute("aria-disabled", "true");
       input.readOnly = true;
       error.hidden = true;
       status.textContent = t("Проверяем подтверждение…");
@@ -48,7 +50,8 @@ function dialog(method: "totp" | "password", submit: (value: string) => Promise<
       if (!box.open) return; // Cancelled while the request was in flight.
       if (!failure) return close(true);
       status.textContent = "";
-      confirm.disabled = false;
+      submitting = false;
+      confirm.removeAttribute("aria-disabled");
       input.readOnly = false;
       error.textContent = t(failure);
       error.hidden = false;

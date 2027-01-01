@@ -1058,6 +1058,7 @@ div.empty-state[data-state="empty"] { padding: 24px 16px; }
 .stepup-dialog label { display: grid; gap: 6px; }
 .stepup-dialog input { font-size: 18px; letter-spacing: .12em; }
 .stepup-dialog .toolbar { justify-content: flex-end; }
+.stepup-dialog button[aria-disabled="true"] { cursor: not-allowed; }
 
 /* v28.75.0: SSH key due for rotation (rw-installer.tsx) */
 .warn-text { color: var(--warning); }

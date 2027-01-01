@@ -496,15 +496,22 @@ test('payment confirmation preserves password spaces and sends once while pendin
   const dialog = page.getByRole('dialog', {name: 'Подтвердите действие'});
   const input = dialog.getByLabel('Пароль', {exact: true});
   const status = dialog.getByRole('status');
+  const confirm = dialog.getByRole('button', {name: 'Подтвердить', exact: true});
+  const cancel = dialog.getByRole('button', {name: 'Отмена', exact: true});
   await expect(status).toBeEmpty();
   await input.fill(password);
+  await confirm.focus();
+  await expect(confirm).toBeFocused();
   try {
-    await input.press('Enter');
-    await input.press('Enter');
-    await expect.poll(() => bodies.length).toBeGreaterThan(0);
+    await page.keyboard.press('Enter');
     await expect(status).toHaveText('Проверяем подтверждение…');
-    await expect(dialog.getByRole('button', {name: 'Подтвердить', exact: true})).toBeDisabled();
-    await expect(dialog.getByRole('button', {name: 'Отмена', exact: true})).toBeEnabled();
+    await expect(confirm).toBeDisabled();
+    await expect(confirm).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(cancel).toBeFocused();
+    await expect(cancel).toBeEnabled();
+    await expect.poll(() => bodies.length).toBeGreaterThan(0);
     expect(payments).toBe(1);
   } finally {
     release();
