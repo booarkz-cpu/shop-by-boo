@@ -249,6 +249,68 @@ test('auto-selection node table localizes controls and distinguishes zero from u
   expect(new Set(methods)).toEqual(new Set(['GET']));
 });
 
+test('auto-selection summarizes distribution and confirms changes in Ukrainian', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.addInitScript(() => localStorage.setItem('rw_lang', 'uk'));
+  const base = view({enabled: true, name: 'Auto', algorithm: 'leastPing', hide_nodes: true, hosts: [DE]});
+  const fixture = {...base, stats: {...base.stats, in_subscription: 1200, hosts_total: 1250,
+    distributed: 0, pool_online: 0, pool_unknown: 1, missing: [CZ]}, hosts: base.hosts.map(row =>
+    row.uuid === DE ? {...row, online: null} : row)};
+  const reads: string[] = [];
+  let available = false;
+  await page.route('**/api/admin/rw/autoselect', route => {
+    reads.push(route.request().method());
+    return available ? route.fulfill({json: fixture}) :
+      route.fulfill({status: 503, json: {detail: 'Fixture panel offline'}});
+  });
+  const mutations: string[] = [];
+  await page.route(/\/api\/admin\/rw\/autoselect\/(refresh|reset-template)$/, route => {
+    mutations.push(route.request().method());
+    return route.fulfill({status: 409, json: {detail: 'Fixture mutation unexpected'}});
+  });
+  await page.goto('/');
+  await page.locator('input[type="email"]').fill('browser@example.test');
+  await page.locator('input[type="password"]').fill('browser-only-password');
+  await page.locator('form button[type="submit"]').click();
+  await expect(page.locator('.hub-card').first()).toBeVisible();
+  await page.evaluate(() => { location.hash = '#autoselect'; });
+
+  const pool = page.locator('[data-autoselect]');
+  const offline = pool.getByRole('status').filter({hasText: 'Немає зв’язку з панеллю'});
+  await expect(offline).toContainText('Fixture panel offline');
+  available = true;
+  await pool.getByRole('button', {name:'Повторити', exact:true}).press('Enter');
+  const summary = pool.getByRole('region', {name:'Пул автовибору', exact:true});
+  await expect(summary.locator('[data-stat="subscription"]')).toContainText('Видно в підписці: 1 200/1 250');
+  await expect(summary.locator('[data-stat="distributed"]')).toContainText('0/1 250');
+  await expect(summary.locator('[data-stat="pool"]')).toContainText('даних немає: 1');
+  await expect(summary.locator('[data-stat="tile-host"]')).toContainText('Германия №1');
+  await expect(summary.locator('[data-stat="tile-host"]')).toContainText('Немає даних про зв’язок із панеллю');
+  await expect(summary.getByText('Видалено з панелі: 1', {exact:true})).toBeVisible();
+  await expect(summary.getByText('Xray JSON не є основним форматом', {exact:true})).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+
+  for (const [action, question] of [
+    ['Скинути шаблон', 'Скинути шаблон пулу?'],
+    ['Прибрати плитку', 'Прибрати плитку «Автовибір»?'],
+  ]) {
+    const confirmation = page.waitForEvent('dialog').then(async dialog => {
+      const text = dialog.message();
+      await dialog.dismiss();
+      return text;
+    });
+    const button = pool.getByRole('button', {name:action, exact:true});
+    await button.press('Enter');
+    expect(await confirmation).toContain(question);
+    await expect(button).toBeFocused();
+  }
+  expect(new Set(reads)).toEqual(new Set(['GET']));
+  expect(mutations).toEqual([]);
+
+  await page.setViewportSize({width: 1280, height: 900});
+  await captureDocumentation(page, 'admin/autoselect-summary-uk.png', summary);
+});
+
 test.describe('auto-selection timestamps', () => {
   test.use({timezoneId: 'Asia/Tokyo'});
 
