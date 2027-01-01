@@ -400,6 +400,8 @@ td.empty-state { padding: 32px 16px !important; border: 0 !important; color: var
 .table-head input { width: min(280px, 100%); height: 38px; margin-left: auto; padding: 0 12px; }
 .table-wrap table { width: 100%; border-collapse: collapse; }
 .table-wrap th, .table-wrap td { padding: 11px 14px; text-align: left; }
+.payments-table td:first-child, .payments-table td:nth-child(3), .payments-table td button { white-space: nowrap; }
+.payments-table td:nth-child(4), .payments-table td:nth-child(5) { overflow-wrap: normal; }
 .table-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 13px; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .toolbar h3 { margin: 0; color: var(--text-strong); }

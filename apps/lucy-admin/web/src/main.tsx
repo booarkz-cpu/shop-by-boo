@@ -43,7 +43,7 @@ import {AutoSelect} from "./autoselect";
 import {ProtocolSwitch} from "./protocol-switch";
 import {InstallHub} from "./install-hub";
 import React,{useEffect,useState,useRef}from"react";
-import{LangProvider,useLang,DomLocalizer,t,translate,adminLoginMessage}from"./i18n";
+import{ADMIN_LOCALES,LangProvider,useLang,DomLocalizer,t,translate,adminLoginMessage}from"./i18n";
 // Исторические названия интерфейса для регрессионных тестов: Campaign Manager, Rules Engine, мультиустройства, Trial.
 // Прежние английские заголовки (Smart Routing, Device Management, Automation Center, Node Orchestrator) заменены русскими в v28.10.0.
 import {TrafficPackages,SubscriptionOperations} from "./subscription-commerce";
@@ -322,18 +322,36 @@ function Корпоративный({d,reload,toast}:any){
  return <><div className="hero"><div><div className="eyebrow">КОРПОРАТИВНЫЙ КОНТУР</div><h2>Все функции в одном центре.</h2><p>Мониторинг, платежи, антифрод, кабинет, устройства, автопродление, кампании, правила и восстановление.</p></div><div className="hero-glow">✦</div></div><div className="stats">{(d?.summary?.features||[]).slice(0,4).map((x:string,i:number)=><Stat key={i} title={x} value="включено" icon="✓"/>)}<Stat title="Активные устройства" value={d?.summary?.devices||0} icon="⌁"/></div><div className="grid2"><div className="card"><div className="toolbar"><h3>24/7 мониторинг</h3><button onClick={addCheck}>Добавить</button></div><Table title="Проверки" cols={['Название','URL','Статус','Задержка','Ошибки']} rows={(d?.checks||[]).map((x:any)=>[x.name,x.url,x.last_status||'ожидание',x.last_latency_ms?`${x.last_latency_ms} мс`:'—',x.failure_streak])}/></div><div className="card"><div className="toolbar"><h3>Кампании</h3><span className="muted">Создание и запуск — в разделе «Автоматизация»</span></div><Table title="Кампании" cols={['Название','Тип','Статус','Отправлено','Ошибки']} rows={(d?.campaigns||[]).map((x:any)=>[x.name,x.kind,ru(x.status),x.sent_count,x.failed_count])}/></div></div><div className="card"><div className="toolbar"><h3>Правила автоматизации</h3><span className="muted">Создание и включение — в разделе «Автоматизация»</span></div><Table title="Автоматизация" cols={['Правило','Событие','Состояние','Приоритет','Запусков']} rows={(d?.rules||[]).map((x:any)=>[x.name,x.event,x.enabled?'включено':'выключено',x.priority,x.run_count])}/></div><div className="card"><h3>Покрытие корпоративный контур</h3><p className="muted">Внешние проверки доступности (HTTP-мониторинг), кампании и правила автоматизации. Проверки выполняются каждые 15 секунд по своему интервалу; правила и кампании выполняет фоновый процесс (раздел «Автоматизация»).</p></div></> }
 
 function Stat({title,value,icon}:any){return <div className="stat"><div className="stat-icon">{icon}</div><div><span>{title}</span><strong>{value}</strong></div></div>}
+const PAYMENT_STATUS_LABELS = new Map([
+ ["creating", "создаётся"],
+ ["creation_unknown", "Результат создания неизвестен"],
+ ["refunded", "возвращён"],
+ ["cancelled", "отменён"],
+ ["canceled", "отменён"],
+ ["expired", "истёк"],
+ ["fulfilled", "доступ выдан"],
+]);
+
 function Платежи({d, retryPayment, reconcile, reconciling}: any) {
+ const {lang} = useLang();
+ const label = (value: string) => translate(lang, value);
+ const amounts = new Intl.NumberFormat(ADMIN_LOCALES[lang], {maximumFractionDigits: 2});
+ const payments = list(d);
+ const status = (value: string) => label(PAYMENT_STATUS_LABELS.get(value) ?? ru(value));
+ const rows = payments.map((payment: any) => {
+  const {id, provider, amount, currency, fulfillment_status, fulfillment_attempts, fulfillment_terminal} = payment;
+  const eligible = payment.status === "paid" && fulfillment_status === "failed" && !fulfillment_terminal;
+  const retry = eligible ? <button disabled={reconciling} onClick={() => retryPayment(id)}>{label("Повторить")}</button> : null;
+  const displayAmount = Number.isFinite(amount) ? amounts.format(amount) : String(amount ?? "—");
+  return [id, provider, `${displayAmount} ${currency}`, status(payment.status), status(fulfillment_status), fulfillment_attempts, retry];
+ });
+ const searchAliases = payments.map((payment: any) => [`${payment.amount} ${payment.currency}`]);
  return <>
   <div className="toolbar">
-   <h3>Платежи</h3>
-   <button className="primary" disabled={reconciling} onClick={reconcile}>Сверить платежи</button>
+   <h3>{label("Платежи")}</h3>
+   <button className="primary" disabled={reconciling} onClick={reconcile}>{label("Сверить платежи")}</button>
   </div>
-  <Table title="Платежи" cols={['ID','Провайдер','Сумма','Платёж','Выдача','Попытки','Действие']}
-   rows={list(d).map((x: any) => {
-    const eligible = x.status === "paid" && x.fulfillment_status === "failed" && !x.fulfillment_terminal;
-    const retry = eligible ? <button disabled={reconciling} onClick={() => retryPayment(x.id)}>Повторить</button> : null;
-    return [x.id, x.provider, `${x.amount} ${x.currency}`, ru(x.status), ru(x.fulfillment_status), x.fulfillment_attempts, retry];
-   })}/>
+  <Table title="Платежи" cols={["ID","Провайдер","Сумма","Платёж","Выдача","Попытки","Действие"]} rows={rows} searchAliases={searchAliases} tableClassName="payments-table"/>
  </>;
 }
 
@@ -359,12 +377,44 @@ function Admins({d,reload,toast}:any){const[email,setEmail]=useState('');const[p
 function StagingE2E({d,reload,toast}:any){const[cfg,setCfg]=useState<any>({public_base_url:'',remnawave_url:'',remnawave_token:'',user_bearer_token:'',plan_id:'',providers:['yookassa','platega','rollypay'],yookassa_enabled:true,platega_enabled:true,rollypay_enabled:true,timeout_seconds:1800,staging_confirmed:false,yookassa_api_url:'https://api.yookassa.ru',yookassa_shop_id:'',yookassa_secret_key:'',platega_api_url:'https://app.platega.io',platega_merchant_id:'',platega_secret:'',platega_refund_url:'',platega_refund_status_url:'',rollypay_api_url:'https://rollypay.io',rollypay_api_key:'',rollypay_signing_secret:'',rollypay_refund_url:'',rollypay_refund_status_url:''});useEffect(()=>{if(d?.config)setCfg((x:any)=>({...x,...d.config,remnawave_token:'',user_bearer_token:'',yookassa_secret_key:'',platega_secret:'',rollypay_api_key:'',rollypay_signing_secret:''}))},[d]);useEffect(()=>{if((d?.status||{}).status!=='running')return;const t=setInterval(()=>reload(),4000);return()=>clearInterval(t)},[d,reload]);async function save(){const body={...cfg,plan_id:Number(cfg.plan_id),providers:['yookassa','platega','rollypay'].filter(p=>cfg[p+'_enabled']),staging_confirmed:!!cfg.staging_confirmed};if(!body.staging_confirmed){toast('Подтвердите, что это sandbox-ключи');return}if(!body.remnawave_token && !d?.config?.remnawave_token_configured){toast('Укажите токен Remnawave для staging');return}if(body.providers.length===0){toast('Выберите хотя бы одного провайдера');return}await req('/api/admin/staging-e2e/config',{method:'PUT',body:JSON.stringify(body)});toast('Конфигурация staging E2E сохранена');reload()}async function run(){await req('/api/admin/staging-e2e/run',{method:'POST'});toast('Проверка тестового контура запущен');setTimeout(reload,1000)}const st=d?.status||{};return <div className="grid2"><div className="card"><h3>Проверка ключей песочницы (v1)</h3><p className="muted">Быстрая проверка: ключи песочницы, создание платежа и возврат у провайдера. Webhook и выдачу она не проверяет и реальные платежи не открывает — для допуска используйте проверку E2E v2 выше.</p><p className="muted">Используйте только тестовые/sandbox-реквизиты. Продакшн-реквизиты платёжных систем запрещены и автоматически отклоняются. Пустое поле при повторном сохранении оставляет уже записанный секрет, Shop ID или Merchant ID.</p><label>Публичный HTTPS URL<input value={cfg.public_base_url||''} onChange={e=>setCfg({...cfg,public_base_url:e.target.value})} placeholder="https://staging.example.com"/></label><label>URL Remnawave<input value={cfg.remnawave_url||''} onChange={e=>setCfg({...cfg,remnawave_url:e.target.value})} placeholder="https://panel.example.com"/></label><label>Токен Remnawave<input type="password" value={cfg.remnawave_token||''} onChange={e=>setCfg({...cfg,remnawave_token:e.target.value})} placeholder="Оставьте пустым, чтобы сохранить текущий"/></label><label>Bearer-токен тестового пользователя<input type="password" value={cfg.user_bearer_token||''} onChange={e=>setCfg({...cfg,user_bearer_token:e.target.value})} placeholder="Оставьте пустым, чтобы сохранить текущий"/></label><label>ID тестового тарифа<input type="number" value={cfg.plan_id||''} onChange={e=>setCfg({...cfg,plan_id:e.target.value})}/></label><h4>ЮKassa — sandbox</h4><label className="field">ID тестового магазина<input value={cfg.yookassa_shop_id||''} onChange={e=>setCfg({...cfg,yookassa_shop_id:e.target.value})} placeholder="ID тестового магазина"/></label><label className="field">Секретный ключ<input type="password" value={cfg.yookassa_secret_key||''} onChange={e=>setCfg({...cfg,yookassa_secret_key:e.target.value})} placeholder="Секретный ключ sandbox"/></label><h4>Platega — тестовые реквизиты</h4><label className="field">Merchant ID<input value={cfg.platega_merchant_id||''} onChange={e=>setCfg({...cfg,platega_merchant_id:e.target.value})} placeholder="Merchant ID тестового аккаунта"/></label><label className="field">Секрет<input type="password" value={cfg.platega_secret||''} onChange={e=>setCfg({...cfg,platega_secret:e.target.value})} placeholder="Secret тестового аккаунта"/></label><label className="field">Адрес для возврата (HTTPS)<input value={cfg.platega_refund_url||''} onChange={e=>setCfg({...cfg,platega_refund_url:e.target.value})} placeholder="HTTPS URL возврата Platega"/></label><label className="field">Адрес статуса возврата (HTTPS)<input value={cfg.platega_refund_status_url||''} onChange={e=>setCfg({...cfg,platega_refund_status_url:e.target.value})} placeholder="HTTPS URL статуса возврата Platega"/></label><h4>RollyPay — sandbox</h4><label className="field">API-ключ<input type="password" value={cfg.rollypay_api_key||''} onChange={e=>setCfg({...cfg,rollypay_api_key:e.target.value})} placeholder="API-ключ sandbox"/></label><label className="field">Ключ подписи<input type="password" value={cfg.rollypay_signing_secret||''} onChange={e=>setCfg({...cfg,rollypay_signing_secret:e.target.value})} placeholder="Signing secret sandbox"/></label><label className="field">Адрес для возврата (HTTPS)<input value={cfg.rollypay_refund_url||''} onChange={e=>setCfg({...cfg,rollypay_refund_url:e.target.value})} placeholder="HTTPS URL возврата RollyPay"/></label><label className="field">Адрес статуса возврата (HTTPS)<input value={cfg.rollypay_refund_status_url||''} onChange={e=>setCfg({...cfg,rollypay_refund_status_url:e.target.value})} placeholder="HTTPS URL статуса возврата RollyPay"/></label><div className="inline"><label><input type="checkbox" checked={!!cfg.yookassa_enabled} onChange={e=>setCfg({...cfg,yookassa_enabled:e.target.checked})}/> ЮKassa</label><label><input type="checkbox" checked={!!cfg.platega_enabled} onChange={e=>setCfg({...cfg,platega_enabled:e.target.checked})}/> Platega</label><label><input type="checkbox" checked={!!cfg.rollypay_enabled} onChange={e=>setCfg({...cfg,rollypay_enabled:e.target.checked})}/> RollyPay</label></div><label className="inline"><input type="checkbox" checked={!!cfg.staging_confirmed} onChange={e=>setCfg({...cfg,staging_confirmed:e.target.checked})}/> Подтверждаю sandbox-ключи</label><button className="primary" onClick={save}>Сохранить безопасную конфигурацию</button></div><div className="card"><h3>Запуск и результат</h3><Row k="Статус" v={ru(st.status||'не запускался')}/><Row k="Начат" v={st.started_at||'—'}/><Row k="Завершён" v={st.finished_at||'—'}/>{st.output&&<pre className="log-output">{st.output}</pre>}<button className="primary" disabled={st.status==='running'} onClick={run}>{st.status==='running'?'Выполняется…':'Запустить staging E2E'}</button><p className="muted">Платёж создаётся только через отдельный staging-контур с зашифрованными тестовыми credentials. Продакшн credentials не используются.</p></div></div>}
 function FinancialLedger({d}:any){return <div className="card"><h3>Финансовый журнал</h3><p className="muted">Неизменяемый журнал подтверждённых платежей и возвратов. Повторная операция не создаёт вторую запись.</p><Table title="Операции" cols={['ID','Операция','Пользователь','Платёж','Тип','Направление','Сумма','Валюта','Время']} rows={list(d).map((x:any)=>[x.id,x.operation_key,x.user_id||'—',x.payment_id||'—',ru(x.kind),ru(x.direction),x.amount,x.currency,x.created_at])}/></div>}
 
-function Table({title,cols,rows}:any){
- const [query,setQuery]=useState("");const [page,setPage]=useState(0);const size=20;
- const filtered=(Array.isArray(rows)?rows:[]).filter((r:any[])=>!query||r.some(v=>typeof v!=="object"&&String(v??"").toLowerCase().includes(query.toLowerCase())));
- const pages=Math.max(1,Math.ceil(filtered.length/size));const current=Math.min(page,pages-1);
- return <div className="card table-card"><div className="table-head"><h3>{title}</h3><span>{filtered.length} записей</span><input aria-label={`Поиск: ${title}`} placeholder="Поиск…" value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}}/></div><div className="table-wrap"><table><thead><tr>{cols.map((c:string,i:number)=><th key={i}>{c}</th>)}</tr></thead><tbody>{filtered.slice(current*size,(current+1)*size).map((r:any[],i:number)=><tr key={i}>{r.map((v:any,j:number)=><td key={j}>{v}</td>)}</tr>)}{!filtered.length&&<tr><td colSpan={cols.length} className="empty-state">{query?"По вашему запросу ничего не найдено":"Здесь пока нет записей"}</td></tr>}</tbody></table></div>{pages>1&&<div className="table-pagination"><button disabled={!current} onClick={()=>setPage(current-1)}>Назад</button><span>{current+1} / {pages}</span><button disabled={current+1>=pages} onClick={()=>setPage(current+1)}>Далее</button></div>}</div>
+function Table({title,cols,rows,searchAliases,tableClassName}: {
+ title: string; cols: string[]; rows: React.ReactNode[][]; searchAliases?: string[][]; tableClassName?: string;
+}){
+ const {lang} = useLang();
+ const label = (value: string) => translate(lang, value);
+ const [query,setQuery]=useState("");
+ const [page,setPage]=useState(0);
+ const size=20;
+ const needle=query.toLowerCase();
+ const filtered=(Array.isArray(rows)?rows:[]).filter((row,index)=>!needle ||
+  row.some(value=>typeof value!=="object" && String(value??"").toLowerCase().includes(needle)) ||
+  searchAliases?.[index]?.some(value=>value.toLowerCase().includes(needle)));
+ const pages=Math.max(1,Math.ceil(filtered.length/size));
+ const current=Math.min(page,pages-1);
+ const displayTitle=label(title);
+ return <div className="card table-card">
+  <div className="table-head">
+   <h3>{displayTitle}</h3>
+   <span>{label("{count} записей").replace("{count}", String(filtered.length))}</span>
+   <input aria-label={label("Поиск: {title}").replace("{title}", () => displayTitle)} placeholder={label("Поиск…")} value={query} onChange={event=>{setQuery(event.target.value);setPage(0)}}/>
+  </div>
+  <div className="table-wrap">
+   <table className={tableClassName} aria-label={displayTitle}>
+    <thead><tr>{cols.map((column,index)=><th key={index} scope="col">{label(column)}</th>)}</tr></thead>
+    <tbody>
+     {filtered.slice(current*size,(current+1)*size).map((row,index)=><tr key={index}>{row.map((value,column)=><td key={column}>{value}</td>)}</tr>)}
+     {!filtered.length&&<tr><td colSpan={cols.length} className="empty-state">{label(query?"По вашему запросу ничего не найдено":"Здесь пока нет записей")}</td></tr>}
+    </tbody>
+   </table>
+  </div>
+  {pages>1&&<div className="table-pagination">
+   <button disabled={!current} onClick={()=>setPage(current-1)}>{label("Назад")}</button>
+   <span>{current+1} / {pages}</span>
+   <button disabled={current+1>=pages} onClick={()=>setPage(current+1)}>{label("Далее")}</button>
+  </div>}
+ </div>
 }
+
 function Row({k,v}:any){return <div className="security-row"><span>{k}</span><b>{v}</b></div>}
 /** Providers and App render outside every other boundary: without this, a throw there unmounted the tree
  *  and the operator got a black page. */

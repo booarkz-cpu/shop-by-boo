@@ -676,6 +676,71 @@ for (const lang of ['en', 'uk'] as const) for (const method of ['totp', 'passwor
   });
 }
 
+test('Ukrainian payments localize table controls, amounts and recovery', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const waiting = {provider: 'fixture-gateway', amount: 1234.56, currency: 'RUB',
+    status: 'pending', fulfillment_status: 'pending', fulfillment_attempts: 0};
+  const retryable = {...waiting, id: 42, status: 'paid', fulfillment_status: 'failed',
+    fulfillment_attempts: 1, fulfillment_terminal: false};
+  const rows = [retryable, ...Array.from({length: 19}, (_, index) => ({...waiting, id: 100 + index})),
+    {...waiting, id: 200, status: 'refunded', fulfillment_status: 'completed'}];
+  let posts = 0;
+  let reads = 0;
+  await page.route('**/api/admin/payments', route => {
+    reads++;
+    return route.fulfill({json: rows});
+  });
+  await page.route('**/api/admin/payments/42/retry', route => {
+    expect(route.request().method()).toBe('POST');
+    if (++posts === 1) return route.fulfill({status: 409, json: {detail: 'Order no longer eligible'}});
+    retryable.fulfillment_status = 'completed';
+    return route.fulfill({json: {ok: true, status: 'completed'}});
+  });
+  await openSummary(page, zeroAnalytics, {nodes: []}, 'uk');
+  await page.evaluate(() => { location.hash = 'payments'; });
+  await expect(page.locator('main h1')).toHaveText('Платежі');
+  const table = page.getByRole('table', {name: 'Платежі', exact: true});
+  await expect(table.getByRole('columnheader')).toHaveText([
+    'ID', 'Провайдер', 'Сума', 'Платіж', 'Надання доступу', 'Спроби', 'Дія',
+  ]);
+  const next = page.getByRole('button', {name: 'Далі', exact: true});
+  await next.press('Enter');
+  await expect(table.getByRole('cell', {name: 'повернено', exact: true})).toBeVisible();
+  expect(reads).toBe(1);
+
+  const search = page.getByRole('textbox', {name: 'Пошук: Платежі', exact: true});
+  await search.fill('no matching payment');
+  await expect(table.getByText('За вашим запитом нічого не знайдено')).toBeVisible();
+  await search.fill('1234.56');
+  await expect(table.getByRole('cell', {name: '42', exact: true})).toBeVisible();
+  await search.fill('42');
+  const row = table.getByRole('row').filter({has: page.getByRole('cell', {name: '42', exact: true})});
+  await expect(row.getByRole('cell')).toHaveText(['42', 'fixture-gateway', '1 234,56 RUB', 'сплачено', 'помилка', '1', 'Повторити']);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+
+  const retry = row.getByRole('button', {name: 'Повторити', exact: true});
+  await retry.press('Enter');
+  const alert = page.getByRole('alert').filter({hasText: 'Повтор недоступний. Оновіть список платежів.'});
+  await expect(alert).toBeVisible();
+  expect([posts, reads]).toEqual([1, 1]);
+  await page.setViewportSize({width: 1100, height: 844});
+  await captureDocumentation(page, 'admin/payments-retry-uk.png', page.locator('.content-wrap'));
+
+  await page.getByRole('button', {name: 'Вибрати мову', exact: true}).press('Enter');
+  await page.getByRole('menuitemradio', {name: 'English', exact: true}).press('Enter');
+  await expect(page.getByRole('textbox', {name: 'Search: Payments', exact: true})).toHaveValue('42');
+  await page.getByRole('button', {name: 'Choose language', exact: true}).press('Enter');
+  await page.getByRole('menuitemradio', {name: 'Українська (частково)'}).press('Enter');
+  await expect(search).toHaveValue('42');
+
+  await retry.press('Enter');
+  await expect(page.locator('[data-fulfillment-result]')).toContainText('Надання доступу за платежем №42 підтверджено.');
+  await expect(table.getByRole('row').filter({has: page.getByRole('cell', {name: '42', exact: true})})
+    .getByRole('cell', {name: 'завершено', exact: true})).toBeVisible();
+  await expect(retry).toHaveCount(0);
+  expect([posts, reads]).toEqual([2, 2]);
+});
+
 test('payment fulfilment blocks competing actions and handles a stale order in English', async ({page}) => {
   let posts = 0;
   let release!: () => void;

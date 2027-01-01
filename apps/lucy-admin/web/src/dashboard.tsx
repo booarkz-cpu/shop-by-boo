@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from "react";
-import {translate, useLang} from "./i18n";
+import {ADMIN_LOCALES, translate, useLang} from "./i18n";
 import {serverDate} from "../../../user-cabinet/src/dates";
 import {Activity, ArrowUpRight, ChevronDown, CircleDollarSign, CreditCard, DatabaseBackup, FileText, Gauge, RefreshCw, Server, ShieldAlert, TriangleAlert, Users, Zap} from "lucide-react";
 import {Button} from "./components/ui/button";
@@ -7,8 +7,6 @@ import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, 
 import {SearchInput} from "./components/ui/search-input";
 import {Segmented} from "./components/ui/segmented";
 import {StatusBadge, StatusDot, type Tone} from "./components/ui/status";
-
-const DASHBOARD_LOCALES = {ru: "ru-RU", en: "en-GB", uk: "uk-UA"} as const;
 
 type NodeFilter = "all" | "online" | "offline" | "disabled";
 type Node = {name: string; country: string; status: string; users_online: number | null};
@@ -46,7 +44,7 @@ function flag(country: string) {
 export function Dashboard({d, navigate, reload, reconcile, reconciling, brandName}: {d: any; navigate?: (tab: string) => void; reload: () => void; reconcile: () => Promise<void>; reconciling: boolean; brandName: string}) {
   const {lang} = useLang();
   const label = (value: string) => translate(lang, value);
-  const locale = DASHBOARD_LOCALES[lang];
+  const locale = ADMIN_LOCALES[lang];
   const {count, money} = useMemo(() => ({
     count: new Intl.NumberFormat(locale),
     money: new Intl.NumberFormat(locale, {maximumFractionDigits: 2}),

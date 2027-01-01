@@ -4,6 +4,7 @@ import {UK} from "./i18n-uk";
 
 const LANGUAGES = ["ru", "en", "uk"] as const;
 export type Lang = typeof LANGUAGES[number];
+export const ADMIN_LOCALES = {ru: "ru-RU", en: "en-GB", uk: "uk-UA"} as const;
 
 export function isAdminLanguage(value: string | null): value is Lang {
   return LANGUAGES.some(language => language === value);
@@ -11,6 +12,16 @@ export function isAdminLanguage(value: string | null): value is Lang {
 
 /** English equivalents of the Russian admin UI. Unknown strings stay unchanged. */
 export const EN: Record<string, string> = {
+  "Здесь пока нет записей": "No records yet",
+  "По вашему запросу ничего не найдено": "No records match your search",
+  "{count} записей": "{count} records",
+  "Поиск: {title}": "Search: {title}",
+  "доступ выдан": "fulfilled",
+  "истёк": "expired",
+  "отменён": "cancelled",
+  "возвращён": "refunded",
+  "Результат создания неизвестен": "Creation outcome unknown",
+  "создаётся": "Creating",
   "Выбрать язык": "Choose language",
   "Приложения: стиль push-уведомлений": "Apps: push notification style",
   "Название в уведомлениях": "Name shown in notifications",
