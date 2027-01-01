@@ -1,5 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
 import {EXTRA_SECTIONS, SECTION_GROUPS, type SectionGroup} from '../src/sections';
+import {captureDocumentation} from './documentation-capture';
 
 // v28.61.0 (stage 7): no black screens. Every section of the menu opens with its heading, without the
 // error boundary, and fits a phone without horizontal scrolling.
@@ -244,6 +245,65 @@ test.describe('dashboard locale', () => {
     await expect(dash.locator('.dash-strip b').first()).toHaveText('1,234.56 ₽');
     await expect(dash.locator('.dash-node-users')).toHaveText('1,234 online');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  });
+});
+
+test.describe('Ukrainian dashboard locale', () => {
+  test.use({locale: 'en-US', timezoneId: 'Asia/Tokyo'});
+
+  test('localizes the dashboard and retains the selected server filter', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    const received = new Date('2026-12-31T12:34:56Z');
+    await page.clock.setFixedTime(received);
+    const dash = await openSummary(page, {
+      ...zeroAnalytics,
+      users: {total: 1200, new_24h: 1010},
+      revenue: {'24h': 1234.56, '7d': 2000, '30d': 3000.25},
+    }, {nodes: [
+      {...liveNode, name: 'Серверы', users_online: 1234},
+      {...liveNode, name: 'West', status: 'offline', users_online: 0},
+    ]}, 'en');
+
+    await page.getByRole('button', {name: 'Choose language', exact: true}).press('Enter');
+    await page.getByRole('menuitemradio', {name: 'Українська (частково)'}).press('Enter');
+    await expect(page.locator('main h1')).toHaveText('Головна');
+    await expect(dash.getByRole('region', {name: 'Стан магазину', exact: true})).toContainText('Увага: 1');
+    await expect(dash.getByRole('heading', {name: 'Стан платформи', exact: true})).toBeVisible();
+    await expect(dash.getByRole('button', {name: 'Платежі Перевірити транзакції', exact: true})).toBeVisible();
+    await expect(dash.locator('.dash-checks')).toContainText('Вузли на зв’язку: 1/2');
+    await expect(dash.locator('.dash-metric small').first()).toHaveText('+1 010 за 24 години');
+    await expect(dash.locator('.dash-strip b').first()).toHaveText('1 234,56 ₽');
+    const time = dash.locator('time');
+    await expect(time).toHaveAttribute('datetime', received.toISOString());
+    await expect(time).toHaveText(received.toLocaleString('uk-UA', {
+      dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Tokyo',
+    }));
+    const nodes = dash.getByRole('region', {name: 'Список серверів', exact: true});
+    await expect(nodes.getByText('Серверы', {exact: true})).toBeVisible();
+    await expect(dash.locator('.dash-node-users').first()).toHaveText('1 234 онлайн');
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await captureDocumentation(page, 'admin/dashboard-uk.png', dash);
+
+    const search = dash.getByRole('searchbox', {name: 'Пошук сервера', exact: true});
+    await expect(search).toHaveAttribute('placeholder', 'Пошук за назвою чи країною');
+    await search.fill('no matching server');
+    const empty = 'Немає серверів за вибраним фільтром';
+    await expect(nodes.getByText(empty, {exact: true})).toBeVisible();
+    await dash.getByRole('button', {name: 'Очистити пошук', exact: true}).press('Enter');
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('');
+
+    const filter = dash.getByRole('radiogroup', {name: 'Фільтр за станом', exact: true});
+    await filter.getByRole('radio', {name: /^Усі/}).press('ArrowLeft');
+    const disabled = filter.getByRole('radio', {name: /^Вимкнені/});
+    await expect(disabled).toBeFocused();
+    await expect(disabled).toBeChecked();
+    await expect(nodes.getByText(empty, {exact: true})).toBeVisible();
+
+    await page.getByRole('button', {name: 'Вибрати мову', exact: true}).press('Enter');
+    await page.getByRole('menuitemradio', {name: 'Русский', exact: true}).press('Enter');
+    await expect(dash.getByRole('radio', {name: /^Отключены/})).toBeChecked();
+    await expect(dash.getByText('Нет серверов под выбранный фильтр', {exact: true})).toBeVisible();
   });
 });
 

@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2974**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2975**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -1564,6 +1564,7 @@
 | [docs/ru/steps/05-operations.md](../docs/ru/steps/05-operations.md) | Документация |
 | [docs/ru/steps/README.md](../docs/ru/steps/README.md) | Документация |
 | [docs/screenshots/README.md](../docs/screenshots/README.md) | Документация |
+| [docs/screenshots/admin/dashboard-uk.png](../docs/screenshots/admin/dashboard-uk.png) | Документация |
 | [docs/screenshots/admin/language-menu.png](../docs/screenshots/admin/language-menu.png) | Документация |
 | [docs/screenshots/admin/login-field-help.png](../docs/screenshots/admin/login-field-help.png) | Документация |
 | [docs/screenshots/admin/login-rejected-en.png](../docs/screenshots/admin/login-rejected-en.png) | Документация |

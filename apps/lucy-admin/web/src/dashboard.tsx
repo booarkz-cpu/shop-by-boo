@@ -8,6 +8,8 @@ import {SearchInput} from "./components/ui/search-input";
 import {Segmented} from "./components/ui/segmented";
 import {StatusBadge, StatusDot, type Tone} from "./components/ui/status";
 
+const DASHBOARD_LOCALES = {ru: "ru-RU", en: "en-GB", uk: "uk-UA"} as const;
+
 type NodeFilter = "all" | "online" | "offline" | "disabled";
 type Node = {name: string; country: string; status: string; users_online: number | null};
 
@@ -44,15 +46,15 @@ function flag(country: string) {
 export function Dashboard({d, navigate, reload, reconcile, reconciling, brandName}: {d: any; navigate?: (tab: string) => void; reload: () => void; reconcile: () => Promise<void>; reconciling: boolean; brandName: string}) {
   const {lang} = useLang();
   const label = (value: string) => translate(lang, value);
-  const locale = lang === "en" ? "en-GB" : "ru-RU";
+  const locale = DASHBOARD_LOCALES[lang];
   const {count, money} = useMemo(() => ({
     count: new Intl.NumberFormat(locale),
     money: new Intl.NumberFormat(locale, {maximumFractionDigits: 2}),
   }), [locale]);
   const formatCount = (n: number | null) => n === null ? "—" : count.format(n);
   const rubles = (n: number | null) => n === null ? "—" : `${money.format(n)} ₽`;
-  const lastDay = (value: string) => lang === "en" ? `${value} in the last 24 hours` : `${value} за 24 часа`;
-  const onlineText = (value: number | null) => value === null ? "—" : `${count.format(value)} ${lang === "en" ? "online" : "онлайн"}`;
+  const lastDay = (value: string) => label("{value} за 24 часа").replace("{value}", value);
+  const onlineText = (value: number | null) => value === null ? "—" : label("{value} онлайн").replace("{value}", count.format(value));
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<NodeFilter>("all");
   const actionsTrigger = useRef<HTMLButtonElement>(null);
@@ -107,20 +109,20 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
 
   return (
     <div className="dash">
-      <section className="dash-banner" aria-label="Состояние магазина">
+      <section className="dash-banner" aria-label={label("Состояние магазина")}>
         <div className="dash-banner-main">
           <div className="dash-banner-icon">
             <Gauge aria-hidden="true" />
           </div>
           <div>
             <div className="eyebrow"><span translate="no">{brandName}</span>{` · ${label("панель управления")}`}</div>
-            <h2>{attention ? "Есть пункты, требующие внимания" : incomplete ? "Часть данных недоступна" : "Все системы работают штатно"}</h2>
-            <p>Продажи и подписки из магазина, узлы из Remnawave. Прочерк означает, что данных нет.</p>
+            <h2>{label(attention ? "Есть пункты, требующие внимания" : incomplete ? "Часть данных недоступна" : "Все системы работают штатно")}</h2>
+            <p>{label("Продажи и подписки из магазина, узлы из Remnawave. Прочерк означает, что данных нет.")}</p>
           </div>
         </div>
         <div className="dash-banner-meta">
-          <StatusBadge tone={attention || incomplete ? "warn" : "ok"}>{attention ? `Внимание: ${attention}` : incomplete ? "Неполные данные" : "Онлайн"}</StatusBadge>
-          {d?.receivedAt && <span className="dash-version"><span>Получено</span> <time dateTime={d.receivedAt}>{serverDate(d.receivedAt).toLocaleString(locale, {dateStyle: "short", timeStyle: "medium"})}</time></span>}
+          <StatusBadge tone={attention || incomplete ? "warn" : "ok"}>{attention ? label("Внимание: {count}").replace("{count}", count.format(attention)) : label(incomplete ? "Неполные данные" : "Онлайн")}</StatusBadge>
+          {d?.receivedAt && <span className="dash-version"><span>{label("Получено")}</span> <time dateTime={d.receivedAt}>{serverDate(d.receivedAt).toLocaleString(locale, {dateStyle: "short", timeStyle: "medium"})}</time></span>}
           <span className="dash-version">API {health.version || "—"}</span>
           {d?.role && <span className="dash-version">{label("Роль: {role}").replace("{role}", () => d.role)}</span>}
         </div>
@@ -130,37 +132,37 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
         {metrics.map((m) => (
           <button type="button" className="dash-metric" data-tone={m.tone} key={m.key} onClick={() => navigate?.(m.to)}>
             <span className="dash-metric-icon">{m.icon}</span>
-            <span className="dash-metric-label">{m.label}</span>
+            <span className="dash-metric-label">{label(m.label)}</span>
             <strong>{m.value}</strong>
-            <small>{m.hint}</small>
+            <small>{label(m.hint)}</small>
             <ArrowUpRight className="dash-metric-go" aria-hidden="true" />
           </button>
         ))}
       </div>
 
-      <section className="dash-strip" aria-label="Ключевые показатели">
-        <div><span>Выручка · 24 ч</span><b>{rubles(revenue.day)}</b></div>
-        <div><span>Выручка · 7 дн</span><b>{rubles(revenue.week)}</b></div>
-        <div><span>Ожидают оплаты</span><b data-tone={pending ? "warn" : undefined}>{formatCount(pending)}</b></div>
-        <div><span>Платежей всего</span><b>{formatCount(payments)}</b></div>
-        <div><span>Тарифов</span><b>{formatCount(plans)}</b></div>
-        <div><span>Онлайн на узлах</span><b>{formatCount(onlineUsers)}</b></div>
+      <section className="dash-strip" aria-label={label("Ключевые показатели")}>
+        <div><span>{label("Выручка · 24 ч")}</span><b>{rubles(revenue.day)}</b></div>
+        <div><span>{label("Выручка · 7 дн")}</span><b>{rubles(revenue.week)}</b></div>
+        <div><span>{label("Ожидают оплаты")}</span><b data-tone={pending ? "warn" : undefined}>{formatCount(pending)}</b></div>
+        <div><span>{label("Платежей всего")}</span><b>{formatCount(payments)}</b></div>
+        <div><span>{label("Тарифов")}</span><b>{formatCount(plans)}</b></div>
+        <div><span>{label("Онлайн на узлах")}</span><b>{formatCount(onlineUsers)}</b></div>
       </section>
 
       <div className="dash-controls">
         <div className="dash-controls-title">
-          <h3>Серверы</h3>
+          <h3>{label("Серверы")}</h3>
           <span className="muted">{nodesAvailable ? nodeCount("{online} из {total} онлайн") : label("Remnawave недоступен")}</span>
         </div>
         <div className="dash-controls-actions">
           <Button variant="default" onClick={reload}>
             <RefreshCw aria-hidden="true" />
-            Обновить
+            {label("Обновить")}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button ref={actionsTrigger} variant="secondary" isLoading={reconciling}>
-                Действия
+                {label("Действия")}
                 <ChevronDown aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
@@ -204,20 +206,20 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
           clearLabel={label("Очистить поиск")}
         />
         <Segmented<NodeFilter>
-          label="Фильтр по статусу"
+          label={label("Фильтр по статусу")}
           value={filter}
           onChange={setFilter}
           options={[
-            {value: "all", label: "Все", count: nodesAvailable ? nodes.length : undefined},
-            {value: "online", label: "Онлайн", count: nodesAvailable ? online : undefined},
-            {value: "offline", label: "Офлайн", count: nodesAvailable ? offline : undefined},
-            {value: "disabled", label: "Отключены", count: nodesAvailable ? disabled : undefined},
+            {value: "all", label: label("Все"), count: nodesAvailable ? nodes.length : undefined},
+            {value: "online", label: label("Онлайн"), count: nodesAvailable ? online : undefined},
+            {value: "offline", label: label("Офлайн"), count: nodesAvailable ? offline : undefined},
+            {value: "disabled", label: label("Отключены"), count: nodesAvailable ? disabled : undefined},
           ]}
         />
       </div>
 
       <div className="dash-columns">
-        <section className="card dash-nodes" aria-label="Список серверов">
+        <section className="card dash-nodes" aria-label={label("Список серверов")}>
           {visible.map((n, index) => (
             <article className="dash-node" key={`${n.name}-${index}`}>
               <StatusDot tone={nodeTone(n.status)} pulse={n.status === "online"} />
@@ -242,24 +244,24 @@ export function Dashboard({d, navigate, reload, reconcile, reconciling, brandNam
 
         <aside className="dash-side">
           <section className="card">
-            <h3>Состояние платформы</h3>
+            <h3>{label("Состояние платформы")}</h3>
             <div className="dash-checks">
               {checks.map((x) => (
                 <div className="dash-check" key={x.name}>
                   <StatusDot tone={x.ok ? "ok" : "danger"} />
-                  <span>{x.name}</span>
-                  <small>{x.ok ? x.hint : "Проблема"}</small>
+                  <span>{label(x.name)}</span>
+                  <small>{label(x.ok ? x.hint : "Проблема")}</small>
                 </div>
               ))}
             </div>
           </section>
           <section className="card">
-            <h3>Быстрые действия</h3>
+            <h3>{label("Быстрые действия")}</h3>
             <div className="quick-actions">
-              <button type="button" onClick={() => navigate?.("payments")}><CreditCard aria-hidden="true" /><b>Платежи</b><small>Проверить транзакции</small></button>
-              <button type="button" onClick={() => navigate?.("crm")}><Users aria-hidden="true" /><b>Клиенты</b><small>Поиск и карточка</small></button>
-              <button type="button" onClick={() => navigate?.("support")}><Activity aria-hidden="true" /><b>Обращения</b><small>Ответы клиентам</small></button>
-              <button type="button" onClick={() => navigate?.("security")}><ShieldAlert aria-hidden="true" /><b>Безопасность</b><small>2FA и сессии</small></button>
+              <button type="button" onClick={() => navigate?.("payments")}><CreditCard aria-hidden="true" /><b>{label("Платежи")}</b><small>{label("Проверить транзакции")}</small></button>
+              <button type="button" onClick={() => navigate?.("crm")}><Users aria-hidden="true" /><b>{label("Клиенты")}</b><small>{label("Поиск и карточка")}</small></button>
+              <button type="button" onClick={() => navigate?.("support")}><Activity aria-hidden="true" /><b>{label("Обращения")}</b><small>{label("Ответы клиентам")}</small></button>
+              <button type="button" onClick={() => navigate?.("security")}><ShieldAlert aria-hidden="true" /><b>{label("Безопасность")}</b><small>{label("2FA и сессии")}</small></button>
             </div>
           </section>
         </aside>
