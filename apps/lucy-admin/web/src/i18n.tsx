@@ -12,6 +12,18 @@ export function isAdminLanguage(value: string | null): value is Lang {
 
 /** English equivalents of the Russian admin UI. Unknown strings stay unchanged. */
 export const EN: Record<string, string> = {
+  "Журнал ошибок": "Error journal",
+  "Журнал ошибок ({count})": "Error journal ({count})",
+  "Ошибки API, фоновых процессов и бота, сгруппированные по месту. Секреты в текстах скрыты. Хранятся 30 дней.": "Errors from the API, background processes and the bot are grouped by source. Sensitive values are hidden. Entries are kept for 30 days.",
+  "Последний раз": "Last seen",
+  "Где": "Source",
+  "Раз": "Occurrences",
+  "Открытых ошибок нет.": "No unresolved errors.",
+  "Не удалось загрузить журнал ошибок.": "Could not load the error journal.",
+  "Повторить загрузку журнала": "Reload the error journal",
+  "Отмечено": "Marked as resolved",
+  "Все отмечены": "All errors marked as resolved",
+  "Отметить все решёнными": "Mark all as resolved",
   "Здесь пока нет записей": "No records yet",
   "По вашему запросу ничего не найдено": "No records match your search",
   "{count} записей": "{count} records",

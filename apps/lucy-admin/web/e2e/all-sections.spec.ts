@@ -77,7 +77,7 @@ test('the error journal exposes stack traces to the keyboard without resolving e
   const trace = 'Fixture stack trace';
   const fixture = {process: 'backend', logger: 'fixture', count: 1, last_seen: '2026-12-31T12:00:00Z'};
   await page.route('**/api/admin/errors', route => route.fulfill({json: {open: 2, items: [
-    {...fixture, id: 21, message: 'Fixture error with trace', traceback: trace},
+    {...fixture, id: 21, count: 1200, message: 'Remnawave недоступен', traceback: trace},
     {...fixture, id: 22, message: 'Fixture error without trace', traceback: ''},
   ]}}));
   const mutationPaths: string[] = [];
@@ -87,15 +87,28 @@ test('the error journal exposes stack traces to the keyboard without resolving e
   });
   await signIn(page);
   await page.evaluate(() => { location.hash = 'opsReadiness'; });
-  const tracedRow = page.getByRole('row').filter({hasText: 'Fixture error with trace'});
+  const tracedRow = page.getByRole('row').filter({hasText: 'Remnawave недоступен'});
   const plainRow = page.getByRole('row').filter({hasText: 'Fixture error without trace'});
   for (const [locale, show, hide, stack] of [
     ['ru', 'Показать стек вызовов', 'Скрыть стек вызовов', 'Стек вызовов'],
     ['en', 'Show stack trace', 'Hide stack trace', 'Stack trace'],
+    ['uk', 'Показати стек викликів', 'Приховати стек викликів', 'Стек викликів'],
   ] as const) {
     if (locale === 'en') {
       await page.getByRole('button', {name: 'Выбрать язык'}).press('Enter');
       await page.getByRole('menuitemradio', {name: 'English'}).press('Enter');
+    }
+    if (locale === 'uk') {
+      await page.getByRole('button', {name: 'Choose language'}).press('Enter');
+      await page.getByRole('menuitemradio', {name: 'Українська (частково)'}).press('Enter');
+      await expect(page.getByRole('heading', {name: 'Журнал помилок (2)', exact: true})).toBeVisible();
+      const table = page.getByRole('table', {name: 'Журнал помилок', exact: true});
+      await expect(table.getByRole('columnheader')).toHaveText([
+        'Востаннє', 'Джерело', 'Повідомлення', 'Повторень', 'Дії',
+      ]);
+      await expect(tracedRow.getByRole('cell', {name: 'Remnawave недоступен', exact: true})).toBeVisible();
+      await expect(tracedRow.getByRole('cell', {name: '1 200', exact: true})).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     }
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     const showTrace = tracedRow.getByRole('button', {name: show});
@@ -109,12 +122,43 @@ test('the error journal exposes stack traces to the keyboard without resolving e
     await expect(hideTrace).toBeFocused();
     await expect(hideTrace).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator(`[id="${target}"]`).getByRole('region', {name: stack})).toHaveText(trace);
+    if (locale === 'uk') {
+      await page.setViewportSize({width: 1200, height: 844});
+      await captureDocumentation(page, 'admin/error-journal-uk.png',
+        page.getByRole('table', {name: 'Журнал помилок', exact: true}).locator('xpath=../..'));
+      await page.setViewportSize({width: 390, height: 844});
+    }
     await hideTrace.press('Space');
     await expect(showTrace).toBeFocused();
     await expect(showTrace).toHaveAttribute('aria-expanded', 'false');
     await expect(details).toHaveCount(0);
   }
   expect(mutationPaths).toEqual([]);
+});
+
+test('the error journal restores an empty list after a failed read in Ukrainian', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  let reads = 0;
+  let available = false;
+  await page.route('**/api/admin/errors', route => {
+    expect(route.request().method()).toBe('GET');
+    reads++;
+    if (!available) return route.fulfill({status: 503, json: {detail: 'Fixture unavailable'}});
+    return route.fulfill({json: {open: 0, items: []}});
+  });
+  await signIn(page);
+  await page.getByRole('button', {name: 'Выбрать язык'}).press('Enter');
+  await page.getByRole('menuitemradio', {name: 'Українська (частково)'}).press('Enter');
+  await page.evaluate(() => { location.hash = 'opsReadiness'; });
+  const alert = page.getByRole('alert').filter({hasText: 'Не вдалося завантажити журнал помилок.'});
+  await expect(alert).toBeVisible();
+  const readsBeforeRetry = reads;
+  expect(readsBeforeRetry).toBeGreaterThan(0);
+  available = true;
+  await page.getByRole('button', {name: 'Завантажити журнал ще раз', exact: true}).press('Enter');
+  await expect(alert).toHaveCount(0);
+  await expect(page.getByRole('status').filter({hasText: 'Відкритих помилок немає.'})).toBeVisible();
+  expect(reads).toBe(readsBeforeRetry + 1);
 });
 
 test('the dashboard recovers after a failed request without leaving its section', async ({page}) => {
