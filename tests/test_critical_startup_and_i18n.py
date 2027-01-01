@@ -77,8 +77,12 @@ def test_interfaces_have_russian_and_english_catalogs():
     from frontend_sources import cabinet_i18n, miniapp_sources
     mini_i18n = cabinet_i18n()
     mini = miniapp_sources()
-    assert "export type Lang = \"ru\" | \"en\"" in admin_i18n
+    assert 'const LANGUAGES = ["ru", "en", "uk"] as const;' in admin_i18n
+    assert "export type Lang = typeof LANGUAGES[number];" in admin_i18n
     assert "Sign in" in admin_i18n and "Войти" in admin_i18n
+    admin_uk = (ROOT / "apps/lucy-admin/web/src/i18n-uk.ts").read_text()
+    assert '"Войти": "Увійти"' in admin_uk
+    assert '"Подтвердите действие": "Підтвердьте дію"' in admin_uk
     assert "Referral program" in mini_i18n and "Реферальная программа" in mini
     assert "Автопродление" in mini
     from app import bot
