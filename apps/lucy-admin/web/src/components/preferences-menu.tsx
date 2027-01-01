@@ -8,7 +8,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useLang } from "../i18n";
+import { isAdminLanguage, translate, useLang } from "../i18n";
 type Theme = "dark" | "light";
 interface PreferencesMenuProps {
   theme: Theme;
@@ -23,7 +23,7 @@ export function LanguageMenu() {
           variant="ghost"
           size="icon"
           className="round-btn language-button"
-          aria-label={lang === "ru" ? "Выбрать язык" : "Choose language"}
+          aria-label={translate(lang, "Выбрать язык")}
         >
           <Languages aria-hidden="true" />
           <span>{lang.toUpperCase()}</span>
@@ -31,12 +31,12 @@ export function LanguageMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel className="px-2 py-1 text-xs text-muted-foreground">
-          {lang === "ru" ? "Язык интерфейса" : "Interface language"}
+          {translate(lang, "Язык интерфейса")}
         </DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={lang}
           onValueChange={(value) => {
-            if (value === "ru" || value === "en") setLang(value);
+            if (isAdminLanguage(value)) setLang(value);
           }}
         >
           <DropdownMenuRadioItem value="ru">
@@ -46,6 +46,10 @@ export function LanguageMenu() {
           <DropdownMenuRadioItem value="en">
             <Languages aria-hidden="true" />
             English
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="uk">
+            <Languages aria-hidden="true" />
+            <span lang="uk" translate="no">Українська (частково)</span>
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
@@ -65,7 +69,7 @@ export function PreferencesMenu({
             variant="ghost"
             size="icon"
             className="round-btn"
-            aria-label={lang === "ru" ? "Сменить тему" : "Change theme"}
+            aria-label={translate(lang, "Сменить тему")}
           >
             {theme === "dark" ? (
               <Moon aria-hidden="true" />
@@ -76,7 +80,7 @@ export function PreferencesMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel className="px-2 py-1 text-xs text-muted-foreground">
-            {lang === "ru" ? "Тема оформления" : "Theme"}
+            {translate(lang, "Тема оформления")}
           </DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={theme}
@@ -86,11 +90,11 @@ export function PreferencesMenu({
           >
             <DropdownMenuRadioItem value="dark">
               <Moon aria-hidden="true" />
-              {lang === "ru" ? "Тёмная" : "Dark"}
+              {translate(lang, "Тёмная")}
             </DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="light">
               <Sun aria-hidden="true" />
-              {lang === "ru" ? "Светлая" : "Light"}
+              {translate(lang, "Светлая")}
             </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>

@@ -16,7 +16,7 @@
 
 `SelectField` сохраняет скрытый нативный элемент и существующие обработчики форм. Видимый элемент — Radix combobox.
 
-`FieldHints` добавляет `aria-description`, `title` и кнопку помощи каждому видимому редактируемому полю. Подсказка RU/EN открывается при фокусе или нажатии, закрывается Escape и выводится в portal с ограничением по границам экрана.
+`FieldHints` добавляет `aria-description`, `title` и кнопку помощи каждому видимому редактируемому полю. Подсказки доступны на русском и английском, а на экране входа также на украинском. Они открываются при фокусе или нажатии, закрываются Escape и помещаются в границах экрана.
 
 Раздел **Система → Настройки без перезапуска** использует `src/runtime-settings.tsx` ([операторская инструкция](../../../docs/ru/RUNTIME_SETTINGS_CURRENT.md)).
 
@@ -52,9 +52,11 @@
 
 ## Language
 
-Меню языка в шапке выбирает русский или английский. Выбор хранится в `localStorage` (`rw_lang`). Русские строки остаются в `src/main.tsx`, английские подставляются словарём `src/i18n.tsx` после отрисовки. Пока выбора нет, язык берётся из браузера. Серверный `DEFAULT_LANGUAGE` задаёт запасной язык Mini App и бота.
+Меню языка в шапке предлагает русский, английский и «Українська (частково)». Украинский перевод доступен для входа, настроек языка и темы, повторного подтверждения и результата сверки платежей. Остальные непереведённые строки отображаются на русском. Явный выбор сохраняется в браузере (ключ `rw_lang`). Пока выбор не сделан, панель открывается на английском в англоязычном браузере и на русском в остальных. Серверный `DEFAULT_LANGUAGE` задаёт запасной язык Mini App и бота.
 
-The header language menu selects Russian or English. The choice is stored in `localStorage` (`rw_lang`). Russian strings stay in `src/main.tsx`; English is applied after render from `src/i18n.tsx`.
+The header language menu offers Russian, English and “Українська (частково)”. Ukrainian covers sign-in, language and theme settings, step-up confirmation and the payment reconciliation result. Untranslated strings remain in Russian. The browser stores an explicit choice under `rw_lang`. Without a saved choice, the console opens in English in English-language browsers and in Russian elsewhere.
+
+Меню мови пропонує російську, англійську та «Українська (частково)». Українською доступні вхід, налаштування мови й теми, повторне підтвердження та результат звірки платежів. Решта неперекладених рядків відображається російською.
 
 ## 3.1.6
 

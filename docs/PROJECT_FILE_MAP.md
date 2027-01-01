@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2972**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2974**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -209,6 +209,7 @@
 | [apps/lucy-admin/web/src/growthTools.tsx](../apps/lucy-admin/web/src/growthTools.tsx) | Приложения |
 | [apps/lucy-admin/web/src/history-import.tsx](../apps/lucy-admin/web/src/history-import.tsx) | Приложения |
 | [apps/lucy-admin/web/src/hotStandby.tsx](../apps/lucy-admin/web/src/hotStandby.tsx) | Приложения |
+| [apps/lucy-admin/web/src/i18n-uk.ts](../apps/lucy-admin/web/src/i18n-uk.ts) | Приложения |
 | [apps/lucy-admin/web/src/i18n.tsx](../apps/lucy-admin/web/src/i18n.tsx) | Приложения |
 | [apps/lucy-admin/web/src/incidents.tsx](../apps/lucy-admin/web/src/incidents.tsx) | Приложения |
 | [apps/lucy-admin/web/src/insightsV52.tsx](../apps/lucy-admin/web/src/insightsV52.tsx) | Приложения |
@@ -1567,6 +1568,7 @@
 | [docs/screenshots/admin/login-field-help.png](../docs/screenshots/admin/login-field-help.png) | Документация |
 | [docs/screenshots/admin/login-rejected-en.png](../docs/screenshots/admin/login-rejected-en.png) | Документация |
 | [docs/screenshots/admin/login-rejected-ru.png](../docs/screenshots/admin/login-rejected-ru.png) | Документация |
+| [docs/screenshots/admin/login-rejected-uk.png](../docs/screenshots/admin/login-rejected-uk.png) | Документация |
 | [docs/screenshots/cabinet/ios-connection.png](../docs/screenshots/cabinet/ios-connection.png) | Документация |
 | [docs/screenshots/cabinet/partner-balance-retry.png](../docs/screenshots/cabinet/partner-balance-retry.png) | Документация |
 | [docs/screenshots/cabinet/partner-unavailable.png](../docs/screenshots/cabinet/partner-unavailable.png) | Документация |

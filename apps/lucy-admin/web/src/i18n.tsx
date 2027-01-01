@@ -1,9 +1,17 @@
 import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, useState} from "react";
 
-export type Lang = "ru" | "en";
+import {UK} from "./i18n-uk";
+
+const LANGUAGES = ["ru", "en", "uk"] as const;
+export type Lang = typeof LANGUAGES[number];
+
+export function isAdminLanguage(value: string | null): value is Lang {
+  return LANGUAGES.some(language => language === value);
+}
 
 /** English equivalents of the Russian admin UI. Unknown strings stay unchanged. */
 export const EN: Record<string, string> = {
+  "Выбрать язык": "Choose language",
   "Приложения: стиль push-уведомлений": "Apps: push notification style",
   "Название в уведомлениях": "Name shown in notifications",
   "Сохраняем…": "Saving…",
@@ -1242,7 +1250,8 @@ export function adminLoginMessage(lang: Lang, message: string): string {
 }
 
 export function translate(lang: Lang, value: string): string {
-  if (!value || lang !== "en") return value;
+  if (!value || lang === "ru") return value;
+  if (lang === "uk") return UK.get(value) ?? value;
   if (EN[value]) return EN[value];
   const daily = value.match(/^([+\d\s,₽.-]+) за 24 часа$/);
   if (daily) return `${daily[1]} in the last 24 hours`;
@@ -1273,7 +1282,7 @@ const LangContext = createContext<{lang: Lang; setLang: (lang: Lang) => void}>({
 export function detectLang(): Lang {
   try {
     const stored = globalThis.localStorage?.getItem("rw_lang");
-    if (stored === "en" || stored === "ru") return stored;
+    if (isAdminLanguage(stored)) return stored;
   } catch {
     // The browser language is still available when storage is denied.
   }
@@ -1302,8 +1311,8 @@ export function useLang() {
   return useContext(LangContext);
 }
 
-function sourceOf(current: string, stored: string | undefined, lang: Lang): string {
-  if (stored && (current === stored || current === translate(lang, stored) || current === translate(lang === "en" ? "ru" : "en", stored))) return stored;
+function sourceOf(current: string, stored: string | undefined): string {
+  if (stored && LANGUAGES.some(language => current === translate(language, stored))) return stored;
   return current;
 }
 
@@ -1324,14 +1333,14 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       if (node.parentElement?.closest('[translate="no"]')) continue;
       const value = node.nodeValue ?? "";
       const stored = (node as Text & {__i18nSource?: string}).__i18nSource;
-      const source = sourceOf(value, stored, lang);
+      const source = sourceOf(value, stored);
       (node as Text & {__i18nSource?: string}).__i18nSource = source;
       const next = translate(lang, source);
       if (node.nodeValue !== next) node.nodeValue = next;
     }
     root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea").forEach((el) => {
       const stored = el.dataset.i18nPlaceholder;
-      const source = sourceOf(el.placeholder || "", stored, lang);
+      const source = sourceOf(el.placeholder || "", stored);
       el.dataset.i18nPlaceholder = source;
       const next = translate(lang, source);
       if (el.placeholder !== next) el.placeholder = next;
@@ -1339,7 +1348,7 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
     root.querySelectorAll<HTMLElement>("[aria-label]").forEach((el) => {
       const label = el.getAttribute("aria-label") || "";
       const stored = el.dataset.i18nAria;
-      const source = sourceOf(label, stored, lang);
+      const source = sourceOf(label, stored);
       el.dataset.i18nAria = source;
       const next = translate(lang, source);
       if (label !== next) el.setAttribute("aria-label", next);
@@ -1347,7 +1356,7 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
     root.querySelectorAll<HTMLElement>("[title]").forEach((el) => {
       const title = el.getAttribute("title") || "";
       const stored = el.dataset.i18nTitle;
-      const source = sourceOf(title, stored, lang);
+      const source = sourceOf(title, stored);
       el.dataset.i18nTitle = source;
       const next = translate(lang, source);
       if (title !== next) el.setAttribute("title", next);

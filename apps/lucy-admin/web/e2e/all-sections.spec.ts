@@ -281,11 +281,15 @@ test('dashboard localizes server controls and diagnostics while filtering by key
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });
 
-for (const lang of ['ru', 'en'] as const) {
+for (const lang of ['ru', 'en', 'uk'] as const) {
   test(`payment reconciliation reports only validated results and prevents duplicate requests (${lang})`, async ({page}) => {
-    const ru = lang === 'ru';
-    if (!ru) await page.setViewportSize({width: 390, height: 844});
-    const label = ru ? 'Сверить платежи' : 'Reconcile payments';
+    if (lang !== 'ru') await page.setViewportSize({width: 390, height: 844});
+    const copy = {
+      ru: ['Действия', 'Сверить платежи', 'Результат сверки не подтверждён', 'Платежей в выборке — 0. Подтверждено — 0.'],
+      en: ['Actions', 'Reconcile payments', 'Reconciliation result not confirmed', 'Payments selected — 0. Confirmed — 0.'],
+      uk: ['Дії', 'Звірити платежі', 'Результат звірки не підтверджено', 'Платежів у вибірці — 0. Підтверджено — 0.'],
+    }[lang];
+    const [actionsLabel, operationLabel, errorLabel, resultLabel] = copy;
     const responses = [{}, {checked: 1, confirmed: 2}, {checked: -1, confirmed: 0},
       {checked: 1, confirmed: 0.5}, {checked: 2, confirmed: null}, {checked: '3', confirmed: 0},
       {checked: 2, confirmed: 1, ok: false}, {checked: 0, confirmed: 0}];
@@ -299,10 +303,10 @@ for (const lang of ['ru', 'en'] as const) {
       await route.fulfill({json: responses[index]});
     });
     const dash = await openSummary(page, zeroAnalytics, {nodes: []}, lang);
-    const actions = dash.getByRole('button', {name: ru ? 'Действия' : 'Actions', exact: true});
+    const actions = dash.getByRole('button', {name: actionsLabel, exact: true});
     const submit = async () => {
       await actions.click();
-      await page.getByRole('menuitem', {name: label}).click();
+      await page.getByRole('menuitem', {name: operationLabel}).click();
     };
     await submit();
     try {
@@ -310,7 +314,7 @@ for (const lang of ['ru', 'en'] as const) {
       await expect(actions).toBeDisabled();
       await expect(page.locator('[data-reconciliation-result]')).toHaveCount(0);
     } finally { release(); }
-    const error = page.getByRole('alert').filter({hasText: ru ? 'Результат сверки не подтверждён' : 'Reconciliation result not confirmed'});
+    const error = page.getByRole('alert').filter({hasText: errorLabel});
     for (let i = 0; i < responses.length - 1; i++) {
       if (i) await submit();
       await expect(error).toBeVisible();
@@ -318,8 +322,7 @@ for (const lang of ['ru', 'en'] as const) {
       expect(posts).toBe(i + 1);
     }
     await submit();
-    await expect(page.locator('[data-reconciliation-result]')).toContainText(
-      ru ? 'Платежей в выборке — 0. Подтверждено — 0.' : 'Payments selected — 0. Confirmed — 0.');
+    await expect(page.locator('[data-reconciliation-result]')).toContainText(resultLabel);
     await expect(dash.locator('.dash-metric')).toHaveCount(4);
     await expect(error).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
@@ -521,8 +524,28 @@ test('payment confirmation preserves password spaces and sends once while pendin
   expect(payments).toBe(2);
 });
 
-for (const method of ['totp', 'password'] as const) {
-  test(`payment confirmation announces English errors and keeps keyboard retry (${method})`, async ({page}) => {
+const confirmationCopies = {
+  en: {
+    actions: 'Actions', reconcile: 'Reconcile payments', title: 'Confirm action',
+    code: 'Code', password: 'Password', cancel: 'Cancel',
+    codeDescription: /Enter the code from your authenticator app/,
+    passwordDescription: /Enter your account password/,
+    pending: 'Checking confirmation…', invalidCode: 'Incorrect code', invalidPassword: 'Incorrect password',
+    limit: 'Too many incorrect attempts. Wait 10 minutes.', cancelled: 'Action not confirmed',
+  },
+  uk: {
+    actions: 'Дії', reconcile: 'Звірити платежі', title: 'Підтвердьте дію',
+    code: 'Код', password: 'Пароль', cancel: 'Скасувати',
+    codeDescription: /Введіть код із застосунку двофакторної автентифікації/,
+    passwordDescription: /Введіть пароль свого облікового запису/,
+    pending: 'Перевіряємо підтвердження…', invalidCode: 'Неправильний код', invalidPassword: 'Неправильний пароль',
+    limit: 'Забагато невдалих спроб. Зачекайте 10 хвилин.', cancelled: 'Дію не підтверджено',
+  },
+} as const;
+
+for (const lang of ['en', 'uk'] as const) for (const method of ['totp', 'password'] as const) {
+  const copy = confirmationCopies[lang];
+  test(`payment confirmation announces errors and keeps keyboard retry (${lang}, ${method})`, async ({page}) => {
     let payments = 0;
     const confirmations: unknown[] = [];
     let release!: () => void;
@@ -542,35 +565,50 @@ for (const method of ['totp', 'password'] as const) {
       }
       return route.fulfill({json: {fresh: false, method}});
     });
-    const dash = await openSummary(page, zeroAnalytics, {nodes: []}, 'en');
-    await dash.getByRole('button', {name: 'Actions', exact: true}).click();
-    await page.getByRole('menuitem', {name: 'Reconcile payments'}).click();
+    await page.setViewportSize({width: 390, height: 844});
+    const dash = await openSummary(page, zeroAnalytics, {nodes: []}, lang === 'uk' ? 'ru' : lang);
+    if (lang === 'uk') {
+      await page.getByRole('button', {name: 'Выбрать язык'}).press('Enter');
+      await page.getByRole('menuitemradio', {name: 'Українська (частково)'}).press('Enter');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
+      expect(await page.evaluate(() => localStorage.getItem('rw_lang'))).toBe('uk');
+    }
+    await dash.getByRole('button', {name: copy.actions, exact: true}).click();
+    await page.getByRole('menuitem', {name: copy.reconcile}).click();
 
-    const dialog = page.getByRole('dialog', {name: 'Confirm action'});
+    const dialog = page.getByRole('dialog', {name: copy.title});
     await expect(dialog).toHaveAccessibleDescription(
-      method === 'totp' ? /Enter the code from your authenticator app/ : /Enter your account password/,
+      method === 'totp' ? copy.codeDescription : copy.passwordDescription,
     );
-    const input = dialog.getByLabel(method === 'totp' ? 'Code' : 'Password', {exact: true});
+    const input = dialog.getByLabel(method === 'totp' ? copy.code : copy.password, {exact: true});
     await expect(input).toBeFocused();
     await input.fill(method === 'totp' ? '000000' : 'fixture-password');
     try {
       await input.press('Enter');
-      await expect(dialog.getByRole('status')).toHaveText('Checking confirmation…');
+      await expect(dialog.getByRole('status')).toHaveText(copy.pending);
     } finally {
       release();
     }
-    await expect(dialog.getByRole('alert')).toHaveText(method === 'totp' ? 'Incorrect code' : 'Incorrect password');
+    await expect(dialog.getByRole('alert')).toHaveText(method === 'totp' ? copy.invalidCode : copy.invalidPassword);
     await expect(dialog.getByRole('status')).toBeEmpty();
     await expect(input).toHaveValue('');
     await expect(input).toBeFocused();
     await input.fill(method === 'totp' ? '123 456' : 'retry-password');
     await input.press('Enter');
-    await expect(dialog.getByRole('alert')).toHaveText('Too many incorrect attempts. Wait 10 minutes.');
+    await expect(dialog.getByRole('alert')).toHaveText(copy.limit);
     await expect(input).toBeFocused();
     await expect(input).toHaveValue('');
-    await dialog.getByRole('button', {name: 'Cancel', exact: true}).click();
+    await dialog.getByRole('button', {name: copy.cancel, exact: true}).click();
     await expect(dialog).toHaveCount(0);
-    await expect(page.getByRole('alert').filter({hasText: 'Action not confirmed'})).toBeVisible();
+    await expect(page.getByRole('alert').filter({hasText: copy.cancelled})).toBeVisible();
+    if (lang === 'uk') {
+      await page.getByRole('button', {name: 'Вибрати мову'}).press('Enter');
+      await page.getByRole('menuitemradio', {name: 'English'}).press('Enter');
+      await expect(dash.getByRole('button', {name: 'Actions', exact: true})).toBeVisible();
+      await page.getByRole('button', {name: 'Choose language'}).press('Enter');
+      await page.getByRole('menuitemradio', {name: 'Русский'}).press('Enter');
+      await expect(dash.getByRole('button', {name: 'Действия', exact: true})).toBeVisible();
+    }
     expect(payments).toBe(1);
     expect(confirmations).toEqual(method === 'totp'
       ? [{code: '000000'}, {code: '123456'}]

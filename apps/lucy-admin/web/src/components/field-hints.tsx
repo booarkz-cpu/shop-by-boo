@@ -54,7 +54,7 @@ function describe(control: Control, label: string, lang: Lang): string {
   if (explicit) return explicit;
   const name = label.toLowerCase(),
     field = translate(lang, label),
-    pick = (ru: string, en: string) => (lang === "ru" ? ru : en);
+    pick = (ru: string, en: string) => (lang === "en" ? en : translate(lang, ru));
   if (
     (control instanceof HTMLInputElement && control.type === "password") ||
     /парол|password/.test(name)
@@ -186,7 +186,7 @@ function FieldHelp({ field }: { field: Field }) {
         <button
           type="button"
           className="field-help-trigger"
-          aria-label={`${lang === "ru" ? "Подсказка" : "Help"}: ${translate(lang, field.label)}`}
+          aria-label={`${lang === "en" ? "Help" : translate(lang, "Подсказка")}: ${translate(lang, field.label)}`}
           onClick={(event) => {
             event.preventDefault();
             setOpen(!open);
