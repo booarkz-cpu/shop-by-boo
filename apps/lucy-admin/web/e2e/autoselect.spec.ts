@@ -1,3 +1,4 @@
+import {captureDocumentation} from './documentation-capture';
 import {expect, test} from '@playwright/test';
 
 // v28.112.0: «Серверы → Пул автовыбора». The panel is answered by a stub shaped like services/backend/app/rw_autoselect.py
@@ -170,7 +171,11 @@ test('auto-selection node table localizes controls and distinguishes zero from u
   const fixture = {...base, stats: {...base.stats, distributed: null},
     hosts: base.hosts.map(row => ({...row, distributed: null, inbound_in_pool: null,
       users_online: row.uuid === DE ? null : row.users_online}))};
-  await page.route('**/api/admin/rw/autoselect', route => route.fulfill({json:fixture}));
+  const methods: string[] = [];
+  await page.route('**/api/admin/rw/autoselect', route => {
+    methods.push(route.request().method());
+    return route.fulfill({json:fixture});
+  });
   await page.goto('/');
   await page.locator('input[type="email"]').fill('browser@example.test');
   await page.locator('input[type="password"]').fill('browser-only-password');
@@ -205,6 +210,32 @@ test('auto-selection node table localizes controls and distinguishes zero from u
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 
   await page.getByRole('button', {name:'Choose language'}).click();
+  await page.getByRole('menuitemradio', {name:'Українська (частково)'}).press('Enter');
+  const ukrainianSettings = pool.getByRole('region', {name:'Налаштування плитки', exact:true});
+  await expect(ukrainianSettings.getByRole('textbox', {name:'Назва плитки', exact:true})).toHaveValue('Fast route');
+  await expect(ukrainianSettings.getByRole('combobox', {name:'Алгоритм', exact:true})).toHaveValue('roundRobin');
+  await expect(ukrainianSettings.getByRole('option', {name:'По колу — вузли по черзі (roundRobin)', exact:true})).toBeAttached();
+  await expect(ukrainianSettings.getByRole('checkbox', {name:'Приховати вузли пулу зі списку застосунку', exact:true})).toBeChecked();
+  const ukrainianTable = pool.getByRole('table', {name:'Вузли пулу', exact:true});
+  await expect(ukrainianTable.getByRole('columnheader')).toHaveText([
+    'У пулі', 'Вузол', 'Стан', 'Клієнтів', 'У списку клієнта', 'Вхідне підключення в пулі',
+  ]);
+  const ukrainianPick = germany.getByRole('checkbox', {name:'У пулі: Германия №1', exact:true});
+  await expect(ukrainianPick).toBeChecked();
+  await ukrainianPick.press('Space');
+  await expect(ukrainianPick).not.toBeChecked();
+  await ukrainianPick.press('Space');
+  await expect(ukrainianPick).toBeChecked();
+  await expect(ukrainianPick).toBeFocused();
+  await expect(germany.getByRole('cell').nth(3)).toHaveText('—');
+  await expect(czechia.getByRole('cell').nth(3)).toHaveText('0');
+  await expect(germany.locator('[data-distributed]')).toHaveText('Через пул — даних немає');
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  await page.setViewportSize({width: 1280, height: 900});
+  await captureDocumentation(page, 'admin/autoselect-nodes-uk.png', pool.getByRole('region', {name:'Вузли пулу', exact:true}));
+  await page.setViewportSize({width: 390, height: 844});
+
+  await page.getByRole('button', {name:'Вибрати мову', exact:true}).click();
   await page.getByRole('menuitemradio', {name:/Russian|Русский/}).click();
   const russianSettings = pool.getByRole('region', {name:'Настройки плитки', exact:true});
   await expect(russianSettings.getByRole('textbox', {name:'Имя плитки', exact:true})).toHaveValue('Fast route');
@@ -214,6 +245,8 @@ test('auto-selection node table localizes controls and distinguishes zero from u
   await expect(germany.getByRole('checkbox', {name:'В пуле: Германия №1', exact:true})).toBeChecked();
   await expect(germany.locator('[data-distributed]')).toHaveText('Через пул — нет данных');
   await expect(germany.getByRole('cell').nth(3)).toHaveText('—');
+  expect(methods.length).toBeGreaterThan(0);
+  expect(new Set(methods)).toEqual(new Set(['GET']));
 });
 
 test.describe('auto-selection timestamps', () => {
@@ -242,6 +275,12 @@ test.describe('auto-selection timestamps', () => {
     await expect(checked).toHaveText('19/11/2026, 05:00:05');
 
     await page.getByRole('button', {name: 'Choose language'}).click();
+    await page.getByRole('menuitemradio', {name:'Українська (частково)'}).press('Enter');
+    await expect(summary).toContainText('Застосовано 19.11.26, 05:00:00.');
+    await expect(summary).toContainText('Дані панелі станом на 19.11.26, 05:00:05.');
+    await expect(applied).toHaveText('19.11.26, 05:00:00');
+    await expect(checked).toHaveText('19.11.26, 05:00:05');
+    await page.getByRole('button', {name:'Вибрати мову', exact:true}).click();
     await page.getByRole('menuitemradio', {name: /Russian|Русский/}).click();
     await expect(summary).toContainText('Применено 19.11.2026, 05:00:00.');
     await expect(summary).toContainText('Данные панели на 19.11.2026, 05:00:05.');

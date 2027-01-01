@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {RefreshCw, Trash2, Zap} from "lucide-react";
 import {StatusBadge} from "./components/ui/status";
-import {translate, useLang} from "./i18n";
+import {ADMIN_LOCALES, translate, useLang} from "./i18n";
 import {serverDate} from "../../../user-cabinet/src/dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
@@ -36,7 +36,7 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
   const {lang} = useLang();
   const label = (source: string) => translate(lang, source);
   const answer = (value: boolean | null | undefined) => label(value == null ? "нет данных" : value ? "да" : "нет");
-  const dateFormat = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ru-RU", {dateStyle: "short", timeStyle: "medium"});
+  const dateFormat = new Intl.DateTimeFormat(ADMIN_LOCALES[lang], {dateStyle: "short", timeStyle: "medium"});
   function timestamp(value: string) {
     const date = serverDate(value);
     return Number.isNaN(date.getTime()) ? label("нет данных") : <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time>;
@@ -170,25 +170,25 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
           <button type="button" className="secondary" onClick={() => setPicked([])}>{label("Снять все")}</button>
         </p>
         <div className="table-scroll">
-          <table>
+          <table aria-label={label("Узлы пула")}>
             <thead><tr>
-              <th>{label("В пуле")}</th>
-              <th>{label("Узел")}</th>
-              <th>{label("Состояние")}</th>
-              <th>{label("Клиентов")}</th>
-              <th>{label("В списке клиента")}</th>
-              <th>{label("Входящее подключение в пуле")}</th>
+              <th scope="col">{label("В пуле")}</th>
+              <th scope="col">{label("Узел")}</th>
+              <th scope="col">{label("Состояние")}</th>
+              <th scope="col">{label("Клиентов")}</th>
+              <th scope="col">{label("В списке клиента")}</th>
+              <th scope="col">{label("Входящее подключение в пуле")}</th>
             </tr></thead>
             <tbody>
               {view.hosts.map((h, i) => (
                 <tr key={h.uuid} data-host={h.uuid}>
                   <td><input type="checkbox" aria-label={label("В пуле: {name}").replace("{name}", () => h.name)} checked={picked.includes(h.uuid)} disabled={h.disabled} onChange={() => toggle(h.uuid)} /></td>
                   <td>
-                    {i + 1}. {flag(h.country)} {h.name}<br />
-                    <small className="muted">{h.address}</small>
+                    {i + 1}. {flag(h.country)} <span translate="no">{h.name}</span><br />
+                    <small className="muted" translate="no">{h.address}</small>
                     {h.node_tiles?.length ? h.node_tiles.map((node, index) => (
-                      <div key={index} data-node-tile><small>{node.name || "—"} · {label("Открытая плитка")} — {answer(node.visible)}</small></div>
-                    )) : <div><small>{h.nodes.join(", ")} {label("Открытая плитка")} — {label("нет данных")}</small></div>}
+                      <div key={index} data-node-tile><small><span translate="no">{node.name || "—"}</span> · {label("Открытая плитка")} — {answer(node.visible)}</small></div>
+                    )) : <div><small><span translate="no">{h.nodes.join(", ")}</span> {label("Открытая плитка")} — {label("нет данных")}</small></div>}
                   </td>
                   <td>{h.disabled ? <StatusBadge tone="idle">{label("выключен")}</StatusBadge> : h.online === null ? <StatusBadge tone="idle">{label("нет данных")}</StatusBadge> : <StatusBadge tone={h.online ? "ok" : "danger"}>{label(h.online ? "на связи" : "не на связи")}</StatusBadge>}</td>
                   <td>{h.users_online ?? "—"}</td>
@@ -204,12 +204,12 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
           </table>
         </div>
         <p>
-          <button type="button" disabled={busy || picked.length === 0} onClick={save}>{busy ? "Выполняется…" : view.enabled ? "Сохранить и обновить пул" : `Включить ${algorithm}`}</button>{" "}
-          {view.enabled && <button type="button" className="secondary" disabled={busy} onClick={refresh}><RefreshCw aria-hidden="true" /> Обновить пул</button>}{" "}
-          {view.enabled && <button type="button" className="secondary" disabled={busy} onClick={resetTemplate}>Сбросить шаблон</button>}{" "}
-          {(view.enabled || view.tile.exists) && <button type="button" className="danger" disabled={busy} onClick={remove}><Trash2 aria-hidden="true" /> Убрать плитку</button>}
+          <button type="button" disabled={busy || picked.length === 0} onClick={save}>{busy ? label("Выполняется…") : view.enabled ? label("Сохранить и обновить пул") : label("Включить {algorithm}").replace("{algorithm}", () => algorithm)}</button>{" "}
+          {view.enabled && <button type="button" className="secondary" disabled={busy} onClick={refresh}><RefreshCw aria-hidden="true" /> {label("Обновить пул")}</button>}{" "}
+          {view.enabled && <button type="button" className="secondary" disabled={busy} onClick={resetTemplate}>{label("Сбросить шаблон")}</button>}{" "}
+          {(view.enabled || view.tile.exists) && <button type="button" className="danger" disabled={busy} onClick={remove}><Trash2 aria-hidden="true" /> {label("Убрать плитку")}</button>}
         </p>
-        {picked.length === 1 && <p className="muted">В пуле один узел: выбирать будет не из чего. Добавьте хотя бы второй.</p>}
+        {picked.length === 1 && <p className="muted">{label("В пуле один узел: выбирать будет не из чего. Добавьте хотя бы второй.")}</p>}
       </section>
     </div>
   );
