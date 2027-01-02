@@ -10,10 +10,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -34,7 +35,6 @@ import shop.remnawave.user.ui.SectionBanner
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /**
  * UI tests of the customer app on the demo mode of the debug build (fixed data, no network):
@@ -74,10 +74,13 @@ class AppScreensTest {
     }
 
     private fun assertVpnArtwork(language: String, description: String) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        var bounds: Rect? = null
         compose.waitUntil(10_000) {
-            compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty()
+            bounds = automation.rootInActiveWindow?.findBannerBounds(description)
+            bounds != null
         }
-        val actual = copyBannerFrame(description)
+        val actual = copyBannerFrame(requireNotNull(bounds) { "VPN artwork unavailable for $language" })
         val assets = ApplicationProvider.getApplicationContext<Context>().assets
         // Compare the lettering on screen with all three real packaged images.
         val closest = listOf("ru", "en", "uk").minBy { lang ->
@@ -97,10 +100,20 @@ class AppScreensTest {
         assertEquals("Displayed VPN artwork", language, closest)
     }
 
-    // Copy the rendered window instead of asking the instrumentation thread to draw Compose.
-    private fun copyBannerFrame(description: String): Bitmap {
+    private fun AccessibilityNodeInfo.findBannerBounds(description: String): Rect? {
+        if (isVisibleToUser && contentDescription?.toString() == description) {
+            return Rect().also(::getBoundsInScreen).takeUnless { it.isEmpty }
+        }
+        for (index in 0 until childCount) {
+            getChild(index)?.findBannerBounds(description)?.let { return it }
+        }
+        return null
+    }
+
+    // Read a system accessibility snapshot and copy the committed window pixels.
+    // No layout or bounds queries on a live Compose node from the instrumentation thread.
+    private fun copyBannerFrame(boundsInScreen: Rect): Bitmap {
         compose.waitForIdle()
-        val node = compose.onNodeWithContentDescription(description).fetchSemanticsNode()
         val committed = CountDownLatch(1)
         val activity = requireNotNull(scenario)
         activity.onActivity { screen ->
@@ -118,9 +131,12 @@ class AppScreensTest {
         lateinit var bitmap: Bitmap
         var result = -1
         activity.onActivity { screen ->
-            val bounds = node.boundsInWindow
-            val rect = Rect(bounds.left.roundToInt(), bounds.top.roundToInt(),
-                bounds.right.roundToInt(), bounds.bottom.roundToInt())
+            val decor = screen.window.decorView
+            val onScreen = IntArray(2).also(decor::getLocationOnScreen)
+            val inWindow = IntArray(2).also(decor::getLocationInWindow)
+            val rect = Rect(boundsInScreen).apply {
+                offset(inWindow[0] - onScreen[0], inWindow[1] - onScreen[1])
+            }
             check(!rect.isEmpty) { "Empty VPN banner bounds: $rect" }
             bitmap = Bitmap.createBitmap(rect.width(), rect.height(), Bitmap.Config.ARGB_8888)
             PixelCopy.request(screen.window, rect, bitmap, { code ->
