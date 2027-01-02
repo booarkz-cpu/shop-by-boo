@@ -13,10 +13,29 @@ final class VpnShopUserUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
     @MainActor
+    private func assertPowerButton(
+        _ button: XCUIElement,
+        label: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let predicate = NSPredicate(format: "exists == true AND hittable == true AND label == %@", label)
+        let ready = XCTNSPredicateExpectation(predicate: predicate, object: button)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [ready], timeout: 15), .completed,
+            "Expected the VPN power button to be hittable with label «\(label)»",
+            file: file, line: line
+        )
+    }
+
+    @MainActor
     func testVpnScreenShowsConnectAndPlan() {
         let app = launch()
-        XCTAssertTrue(app.staticTexts["Подключить"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Премиум · 12 месяцев"].exists)
+        assertPowerButton(app.buttons["vpn-power-button"], label: "Подключить")
+        XCTAssertTrue(
+            app.staticTexts["Премиум · 12 месяцев"].waitForExistence(timeout: 10),
+            "Expected the active demo plan on the VPN screen"
+        )
     }
 
     @MainActor
@@ -24,21 +43,13 @@ final class VpnShopUserUITests: XCTestCase {
         let app = launch()
         XCTAssertTrue(app.staticTexts["VPN отключён"].waitForExistence(timeout: 10))
         let power = app.buttons["vpn-power-button"]
-        let hittable = NSPredicate(format: "exists == true AND hittable == true")
-        let ready = XCTNSPredicateExpectation(predicate: hittable, object: power)
-        guard XCTWaiter.wait(for: [ready], timeout: 15) == .completed else {
-            XCTFail("VPN power button did not become hittable")
-            return
-        }
-        XCTAssertEqual(power.label, "Подключить")
+        assertPowerButton(power, label: "Подключить")
         power.tap()
         XCTAssertTrue(app.staticTexts["VPN подключён"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.staticTexts["Отключить"].waitForExistence(timeout: 5))
-        XCTAssertEqual(power.label, "Отключить")
+        assertPowerButton(power, label: "Отключить")
         power.tap()
         XCTAssertTrue(app.staticTexts["VPN отключён"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.staticTexts["Подключить"].waitForExistence(timeout: 5))
-        XCTAssertEqual(power.label, "Подключить")
+        assertPowerButton(power, label: "Подключить")
     }
 
     @MainActor
