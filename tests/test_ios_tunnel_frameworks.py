@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import plistlib
+import shutil
 import signal
 import socket
 import subprocess
@@ -93,6 +94,87 @@ class ModuleDownloadTests(unittest.TestCase):
             workflow = (tunnel_runtime.ROOT / ".github/workflows" / filename).read_text()
             key, = [line for line in workflow.splitlines() if "key: ios-tunnel-" in line]
             self.assertIn(helper, key)
+
+
+class FrameworkSourceFetchTests(unittest.TestCase):
+    commit = "1" * 40
+    dns_error = "fatal: unable to access 'https://github.com/heiher/hev-socks5-tunnel/': Could not resolve host: github.com"
+
+    def run_fetch(self, failures=(), checked_out=None):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            script = root / "scripts/ios/build-tunnel-frameworks.sh"
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(FILE.with_name(script.name), script)
+            commands = root / "commands.jsonl"
+            git = root / "git"
+            git.write_text(f"#!{sys.executable}\n" + '''
+import json, os, sys
+from pathlib import Path
+args = sys.argv[1:]
+log = Path(os.environ["COMMANDS"])
+history = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+with log.open("a") as out:
+    print(json.dumps(args), file=out)
+if args[0] == "init":
+    (Path(args[-1]) / ".git").mkdir(parents=True)
+elif args[2:4] == ["remote", "get-url"]:
+    print("https://github.com/heiher/hev-socks5-tunnel")
+elif args[2] == "fetch":
+    attempt = sum(call[2:3] == ["fetch"] for call in history)
+    failures = json.loads(os.environ["FETCH_FAILURES"])
+    if attempt < len(failures):
+        print(failures[attempt], file=sys.stderr)
+        sys.exit(128)
+elif args[2] == "rev-parse":
+    print(os.environ["CHECKED_OUT"])
+elif args[2:4] == ["submodule", "sync"]:
+    sys.exit(77)  # Stop before the macOS build commands.
+''')
+            git.chmod(0o755)
+            sleep = root / "sleep"
+            sleep.write_text("#!/bin/sh\n" 'printf "%s\\n" "$1" >> "$DELAYS"\n')
+            sleep.chmod(0o755)
+            delays_path = root / "delays"
+            result = subprocess.run(["bash", script], capture_output=True, text=True, timeout=10,
+                                    env={**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
+                                         "RUNNER_TEMP": str(root), "HEV_COMMIT": self.commit,
+                                         "COMMANDS": str(commands), "DELAYS": str(delays_path),
+                                         "FETCH_FAILURES": json.dumps(failures),
+                                         "CHECKED_OUT": checked_out or self.commit})
+            calls = [json.loads(line)[2:] for line in commands.read_text().splitlines()]
+            delays = delays_path.read_text().splitlines() if delays_path.exists() else []
+            return result, calls, delays
+
+    def test_dns_failure_retries_the_same_pinned_fetch(self):
+        result, calls, delays = self.run_fetch([self.dns_error])
+        self.assertEqual(result.returncode, 77, result.stderr)
+        self.assertEqual([call for call in calls if call[0] == "fetch"],
+                         [["fetch", "-q", "--depth", "1", "origin", self.commit]] * 2)
+        self.assertEqual(delays, ["2"])
+        self.assertEqual(calls.count(["checkout", "-q", "--detach", "FETCH_HEAD"]), 1)
+
+    def test_persistent_dns_failure_stops_before_checkout(self):
+        result, calls, delays = self.run_fetch([self.dns_error] * 3)
+        self.assertEqual(result.returncode, 128)
+        self.assertEqual(sum(call[0] == "fetch" for call in calls), 3)
+        self.assertEqual(delays, ["2", "4"])
+        self.assertFalse(any(call[0] == "checkout" for call in calls))
+
+    def test_unrelated_or_mixed_errors_do_not_retry(self):
+        for error in ("fatal: remote error: not our ref", f"{self.dns_error}\nfatal: bad object"):
+            with self.subTest(error=error):
+                result, calls, delays = self.run_fetch([error])
+                self.assertEqual(result.returncode, 128)
+                self.assertEqual(sum(call[0] == "fetch" for call in calls), 1)
+                self.assertEqual(delays, [])
+                self.assertIn(error, result.stderr)
+
+    def test_wrong_commit_does_not_reach_submodules(self):
+        result, calls, delays = self.run_fetch(checked_out="2" * 40)
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(any(call[0] == "submodule" for call in calls))
+        self.assertEqual(delays, [])
 
 
 class FrameworkTests(unittest.TestCase):

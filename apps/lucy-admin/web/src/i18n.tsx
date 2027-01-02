@@ -1,9 +1,63 @@
 import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, useState} from "react";
 
-export type Lang = "ru" | "en";
+import {UK} from "./i18n-uk";
+
+const LANGUAGES = ["ru", "en", "uk"] as const;
+export type Lang = typeof LANGUAGES[number];
+export const ADMIN_LOCALES = {ru: "ru-RU", en: "en-GB", uk: "uk-UA"} as const;
+
+export function isAdminLanguage(value: string | null): value is Lang {
+  return LANGUAGES.some(language => language === value);
+}
 
 /** English equivalents of the Russian admin UI. Unknown strings stay unchanged. */
 export const EN: Record<string, string> = {
+  "Push-уведомления": "Push notifications",
+  "Загружаем диагностику push-уведомлений…": "Loading push diagnostics…",
+  "Не удалось загрузить диагностику push-уведомлений.": "Could not load push diagnostics.",
+  "Настроен": "Configured",
+  "Не настроен": "Not configured",
+  "FCM_PROJECT_ID не задан": "FCM_PROJECT_ID is not set",
+  "Доставка за 24 часа": "Delivery in the last 24 hours",
+  "Доставлено": "Delivered",
+  "В очереди": "Queued",
+  "Отправляется": "Sending",
+  "Пропущено": "Skipped",
+  "Истекло": "Expired",
+  "За 24 часа отправок не было": "No sends in the last 24 hours",
+  "Отключено за 7 дней": "Revoked in the last 7 days",
+  "выход из аккаунта": "signed out",
+  "токен недействителен": "invalid token",
+  "выключено клиентом": "disabled by the client",
+  "удалено клиентом": "removed by the client",
+  "токен обновлён": "token refreshed",
+  "вход в другой аккаунт": "signed into another account",
+  "аккаунт закрыт": "account closed",
+  "лимит устройств": "device limit",
+  "Ошибки доставки за 24 часа": "Delivery errors in the last 24 hours",
+  "Журнал ошибок": "Error journal",
+  "Журнал ошибок ({count})": "Error journal ({count})",
+  "Ошибки API, фоновых процессов и бота, сгруппированные по месту. Секреты в текстах скрыты. Хранятся 30 дней.": "Errors from the API, background processes and the bot are grouped by source. Sensitive values are hidden. Entries are kept for 30 days.",
+  "Последний раз": "Last seen",
+  "Где": "Source",
+  "Раз": "Occurrences",
+  "Открытых ошибок нет.": "No unresolved errors.",
+  "Не удалось загрузить журнал ошибок.": "Could not load the error journal.",
+  "Повторить загрузку журнала": "Reload the error journal",
+  "Отмечено": "Marked as resolved",
+  "Все отмечены": "All errors marked as resolved",
+  "Отметить все решёнными": "Mark all as resolved",
+  "Здесь пока нет записей": "No records yet",
+  "По вашему запросу ничего не найдено": "No records match your search",
+  "{count} записей": "{count} records",
+  "Поиск: {title}": "Search: {title}",
+  "доступ выдан": "fulfilled",
+  "истёк": "expired",
+  "отменён": "cancelled",
+  "возвращён": "refunded",
+  "Результат создания неизвестен": "Creation outcome unknown",
+  "создаётся": "Creating",
+  "Выбрать язык": "Choose language",
   "Приложения: стиль push-уведомлений": "Apps: push notification style",
   "Название в уведомлениях": "Name shown in notifications",
   "Сохраняем…": "Saving…",
@@ -265,6 +319,20 @@ export const EN: Record<string, string> = {
   "Карточка клиента 360": "Customer 360",
   "Подарки": "Gifts",
   "Состояние системы": "System health",
+  "Все системы работают": "All systems operational",
+  "Работает, но есть что проверить": "Some checks need attention",
+  "Есть неработающие части": "Some services are unavailable",
+  "Проверок нет": "No checks",
+  "Сервер не вернул ни одной проверки. Обновите страницу.": "The server returned no checks. Try reloading.",
+  "внимание": "needs attention",
+  "не настроено": "not configured",
+  "Проверено: ": "Checked: ",
+  "Миграции базы": "Database migrations",
+  "Caddy (обратный прокси)": "Caddy (reverse proxy)",
+  "Сертификаты TLS": "TLS certificates",
+  "Фоновые задачи": "Background jobs",
+  "Telegram-бот": "Telegram bot",
+  "Состояние всех частей: backend, интерфейсы, база и миграции, Redis, Remnawave, узлы, Caddy и сертификаты, платежи, бот, фоновые задачи, резервные копии и обновления.": "Health of the backend, interfaces, database and migrations, Redis, Remnawave, nodes, Caddy and certificates, payments, bot, background jobs, backups and updates.",
   "Статус сервиса": "Service status",
   "Развёртывания": "Deployments",
   "Уведомления": "Notifications",
@@ -398,6 +466,9 @@ export const EN: Record<string, string> = {
   "Надёжность, платежи, VPN, резервные копии, безопасность и аналитика.": "Reliability, payments, VPN, backups, security and analytics.",
   "Активные VPN": "Active VPN",
   "Выручка 30д": "Revenue 30d",
+  "{value} за 24 часа": "{value} in the last 24 hours",
+  "{value} онлайн": "{value} online",
+  "Внимание: {count}": "Needs attention: {count}",
   "Часть данных недоступна": "Some data is unavailable",
   "Неполные данные": "Incomplete data",
   "Нет данных": "No data",
@@ -417,6 +488,27 @@ export const EN: Record<string, string> = {
   "Тарифов": "Plans",
   "Онлайн на узлах": "Online across nodes",
   "Ошибки выдачи": "Fulfillment errors",
+  "Состояние магазина": "Store status",
+  "Роль: {role}": "Role: {role}",
+  "{online} из {total} онлайн": "{online} of {total} online",
+  "Узлы на связи: {online}/{total}": "Online nodes: {online}/{total}",
+  "Поиск сервера": "Search servers",
+  "Поиск по названию или стране": "Search by name or country",
+  "Фильтр по статусу": "Filter by status",
+  "Отключены": "Disabled",
+  "Список серверов": "Server list",
+  "Нет серверов под выбранный фильтр": "No servers match the selected filters",
+  "Remnawave не ответил. Проверьте URL и токен в настройках.": "Remnawave did not respond. Check the URL and token in settings.",
+  "Состояние платформы": "Platform status",
+  "База данных": "Database",
+  "Очереди и лимиты": "Queues and limits",
+  "Проблема": "Problem",
+  "Быстрые действия": "Quick actions",
+  "Проверить транзакции": "Review transactions",
+  "Поиск и карточка": "Find and view customers",
+  "Обращения": "Support requests",
+  "Ответы клиентам": "Reply to customers",
+  "2FA и сессии": "2FA and sessions",
   "Система": "System",
   "РАБОТАЕТ": "UP",
   "НЕСТАБИЛЬНО": "DEGRADED",
@@ -433,6 +525,15 @@ export const EN: Record<string, string> = {
   "Нет прав на повторную выдачу.": "You do not have permission to retry fulfillment.",
   "Повтор недоступен. Обновите список платежей.": "Retry unavailable. Refresh the payments list.",
   "Действие не подтверждено": "Action not confirmed",
+  "Неверный код": "Incorrect code",
+  "Неверный пароль": "Incorrect password",
+  "Слишком много неверных попыток: подождите 10 минут": "Too many incorrect attempts. Wait 10 minutes.",
+  "Подтвердите действие": "Confirm action",
+  "Проверяем подтверждение…": "Checking confirmation…",
+  "Это действие меняет серверы, деньги, доступы или данные.": "This action affects servers, payments, access, or data.",
+  "Введите код из приложения двухфакторной защиты.": "Enter the code from your authenticator app.",
+  "Введите пароль своей учётной записи.": "Enter your account password.",
+  "Подтверждение действует 10 минут в этой сессии.": "Confirmation lasts 10 minutes in this session.",
   "Проверьте доступ и соединение. Повторите загрузку данных.": "Check your access and connection, then reload the data.",
   "Закрыть сообщение": "Dismiss message",
   "Управление серверами": "Manage servers",
@@ -1107,6 +1208,9 @@ Object.assign(EN, {
   "Активирована": "Redeemed",
   "Готов к передаче": "Ready to share",
   "Решено": "Resolved",
+  "Показать стек вызовов": "Show stack trace",
+  "Скрыть стек вызовов": "Hide stack trace",
+  "Стек вызовов": "Stack trace",
   "Записей пока нет": "No records yet",
   "Главная": "Home",
   "Найти раздел…": "Find a section…",
@@ -1209,7 +1313,8 @@ export function adminLoginMessage(lang: Lang, message: string): string {
 }
 
 export function translate(lang: Lang, value: string): string {
-  if (!value || lang !== "en") return value;
+  if (!value || lang === "ru") return value;
+  if (lang === "uk") return UK.get(value) ?? value;
   if (EN[value]) return EN[value];
   const daily = value.match(/^([+\d\s,₽.-]+) за 24 часа$/);
   if (daily) return `${daily[1]} in the last 24 hours`;
@@ -1240,7 +1345,7 @@ const LangContext = createContext<{lang: Lang; setLang: (lang: Lang) => void}>({
 export function detectLang(): Lang {
   try {
     const stored = globalThis.localStorage?.getItem("rw_lang");
-    if (stored === "en" || stored === "ru") return stored;
+    if (isAdminLanguage(stored)) return stored;
   } catch {
     // The browser language is still available when storage is denied.
   }
@@ -1269,8 +1374,8 @@ export function useLang() {
   return useContext(LangContext);
 }
 
-function sourceOf(current: string, stored: string | undefined, lang: Lang): string {
-  if (stored && (current === stored || current === translate(lang, stored) || current === translate(lang === "en" ? "ru" : "en", stored))) return stored;
+function sourceOf(current: string, stored: string | undefined): string {
+  if (stored && LANGUAGES.some(language => current === translate(language, stored))) return stored;
   return current;
 }
 
@@ -1291,14 +1396,14 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
       if (node.parentElement?.closest('[translate="no"]')) continue;
       const value = node.nodeValue ?? "";
       const stored = (node as Text & {__i18nSource?: string}).__i18nSource;
-      const source = sourceOf(value, stored, lang);
+      const source = sourceOf(value, stored);
       (node as Text & {__i18nSource?: string}).__i18nSource = source;
       const next = translate(lang, source);
       if (node.nodeValue !== next) node.nodeValue = next;
     }
     root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea").forEach((el) => {
       const stored = el.dataset.i18nPlaceholder;
-      const source = sourceOf(el.placeholder || "", stored, lang);
+      const source = sourceOf(el.placeholder || "", stored);
       el.dataset.i18nPlaceholder = source;
       const next = translate(lang, source);
       if (el.placeholder !== next) el.placeholder = next;
@@ -1306,7 +1411,7 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
     root.querySelectorAll<HTMLElement>("[aria-label]").forEach((el) => {
       const label = el.getAttribute("aria-label") || "";
       const stored = el.dataset.i18nAria;
-      const source = sourceOf(label, stored, lang);
+      const source = sourceOf(label, stored);
       el.dataset.i18nAria = source;
       const next = translate(lang, source);
       if (label !== next) el.setAttribute("aria-label", next);
@@ -1314,7 +1419,7 @@ export function DomLocalizer({children}: {children: React.ReactNode}) {
     root.querySelectorAll<HTMLElement>("[title]").forEach((el) => {
       const title = el.getAttribute("title") || "";
       const stored = el.dataset.i18nTitle;
-      const source = sourceOf(title, stored, lang);
+      const source = sourceOf(title, stored);
       el.dataset.i18nTitle = source;
       const next = translate(lang, source);
       if (title !== next) el.setAttribute("title", next);

@@ -5,6 +5,8 @@ the browser is not enough.
 
 ## Sections
 
+Open **Marketing → Notifications** for FCM and APNs status, device counts and delivery over the last 24 hours. [Push diagnostics guide](../../en/guides/ADMIN_PANEL.md#push-diagnostics).
+
 | Section | What it does |
 | --- | --- |
 | Dashboard | customers, money, subscriptions, service status |

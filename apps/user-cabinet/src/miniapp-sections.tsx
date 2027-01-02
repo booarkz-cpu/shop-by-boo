@@ -5,7 +5,8 @@ import React, {useEffect, useMemo, useRef, useState} from "react";
 import {Bell, CircleHelp, Clock, Copy, CreditCard, FileText, Flag, Gift, Globe2, Heart, Home, Info, KeyRound, LayoutList, Lock, Mail,
   MessageCircle, Phone, Plug, Receipt, RefreshCw, Rocket, Send, Server, Shield, Smartphone, Sparkles, Star, Trophy, Users, Wallet, WifiOff, Zap,
   Bitcoin, QrCode} from "lucide-react";
-import {assetUrl, bundledBanner, useAppConfig, useText, type InfoPage} from "./app-config";
+import {assetUrl, bundledBanner, useAppConfig, useText, type AppConfig, type InfoPage} from "./app-config";
+import {translate, type Lang} from "./i18n";
 import {ContentBlocks} from "./public-pages";
 import {StickerState} from "./stickers";
 import {Skeleton, StatusBadge} from "./ui";
@@ -90,12 +91,16 @@ function useNow(active: boolean) {
   return now;
 }
 
-export function countdown(ends: string | null | undefined, now: number): string {
+export function countdown(ends: string | null | undefined, now: number, lang: AppConfig["lang"] = "ru"): string {
   if (!ends) return "";
   const left = Math.floor((Date.parse(ends) - now) / 1000);
   if (!Number.isFinite(left) || left <= 0) return "";
   const d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
-  return d > 0 ? `${d}д ${h}ч ${m}м` : `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  if (d === 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  const locale = lang === "en" || lang === "uk" ? lang : "ru";
+  return ([[d, "day"], [h, "hour"], [m, "minute"]] as const)
+    .map(([value, unit]) => new Intl.NumberFormat(locale, {style: "unit", unit, unitDisplay: "short"}).format(value))
+    .join(" ");
 }
 
 /** Follows a config link: #section inside the app, https/tg links through Telegram. */
@@ -117,7 +122,7 @@ export function PromoCards({go}: {go: (slug: string) => void}) {
       <h2 className="section-title section-title-sm">{t("promo_title")}</h2>
       <div className="promo-cards">
         {visible.map((p) => {
-          const left = countdown(p.ends_at, now);
+          const left = countdown(p.ends_at, now, config.lang);
           return (
             <article className={`promo-card${p.image ? " has-image" : ""}`} key={p.id} data-promo={p.id}>
               {p.image && <img className="promo-image" src={assetUrl(p.image)} alt="" loading="lazy" />}
@@ -140,9 +145,9 @@ export function flagEmoji(country?: string): string {
   return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
-export function groupServers(nodes: any[], categories: {id: string; title: string; icon: string; countries: string[]; match: string[]}[]) {
+export function groupServers(nodes: any[], categories: {id: string; title: string; icon: string; countries: string[]; match: string[]}[], lang: Lang = "ru") {
   const groups = categories.map((c) => ({...c, nodes: [] as any[]}));
-  const other = {id: "other", title: categories.length ? "Другие" : "Все серверы", icon: "globe", countries: [], match: [], nodes: [] as any[]};
+  const other = {id: "other", title: translate(lang, categories.length ? "Другие серверы" : "Все серверы"), icon: "globe", countries: [], match: [], nodes: [] as any[]};
   for (const node of nodes) {
     const country = String(node.country || "").toUpperCase();
     const name = String(node.name || "").toLowerCase();
@@ -155,12 +160,16 @@ export function groupServers(nodes: any[], categories: {id: string; title: strin
 export function ServerCatalog({servers}: {servers: any}) {
   const {config} = useAppConfig();
   const t = useText();
+  const lang = config.lang ?? "ru";
   const nodes = servers?.nodes || [];
-  const groups = useMemo(() => groupServers(nodes, config.servers?.categories || []), [nodes, config.servers]);
-  if (!nodes.length) return <p className="section-sub">{servers?.error || t("servers_empty")}</p>;
+  const groups = useMemo(() => groupServers(nodes, config.servers?.categories || [], lang), [nodes, config.servers, lang]);
+  if (!nodes.length) return <p className="section-sub">{servers?.error ? translate(lang, servers.error) : t("servers_empty")}</p>;
+  const summary = translate(lang, "Онлайн {online} из {total}")
+    .replace("{online}", String(servers?.online ?? 0))
+    .replace("{total}", String(servers?.total ?? nodes.length));
   return (
     <div className="server-catalog">
-      <p className="section-sub">Онлайн {servers?.online ?? 0} из {servers?.total ?? nodes.length}</p>
+      <p className="section-sub">{summary}</p>
       {groups.map((g) => (
         <section className="server-group" key={g.id} data-category={g.id}>
           <h3><ConfigIcon name={g.icon} />{g.title}<span className="muted"> · {g.nodes.length}</span></h3>
@@ -168,9 +177,10 @@ export function ServerCatalog({servers}: {servers: any}) {
             {g.nodes.map((node: any, i: number) => (
               <article className="plan-item server-item" key={`${node.name}-${i}`}>
                 <div className="server-name"><span className="server-flag" aria-hidden="true">{flagEmoji(node.country)}</span>
-                  <div><h4>{node.name}</h4><p className="section-sub">{node.country || "—"}{config.servers?.show_load && typeof node.users_online === "number" ? ` · ${node.users_online} онлайн` : ""}</p></div>
+                  <div><h4>{node.name}</h4><p className="section-sub">{node.country || "—"}{config.servers?.show_load && typeof node.users_online === "number"
+                    ? ` · ${translate(lang, "{count} онлайн").replace("{count}", String(node.users_online))}` : ""}</p></div>
                 </div>
-                <StatusBadge tone={node.status === "online" ? "ok" : node.status === "offline" ? "danger" : "idle"}>{node.status === "online" ? "Онлайн" : node.status === "offline" ? "Офлайн" : "Неизвестно"}</StatusBadge>
+                <StatusBadge tone={node.status === "online" ? "ok" : node.status === "offline" ? "danger" : "idle"}>{translate(lang, node.status === "online" ? "Онлайн" : node.status === "offline" ? "Офлайн" : "Неизвестно")}</StatusBadge>
               </article>
             ))}
           </div>
@@ -189,6 +199,8 @@ export function ConsentGate({request, force = false, onAccepted}: {request: Requ
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const pending = useRef(false);
+  const lang = config.lang ?? "ru";
   useEffect(() => {
     if (!consent?.enabled) return;
     let live = true;
@@ -197,21 +209,29 @@ export function ConsentGate({request, force = false, onAccepted}: {request: Requ
   }, [consent?.enabled, consent?.version, request, force]);
   if (!consent?.enabled || accepted === true || (accepted === null && !force)) return null;
   async function accept() {
+    if (!checked || pending.current) return;
+    pending.current = true;
     setBusy(true); setError("");
     try {
       await request("/api/me/consent", {method: "POST", body: JSON.stringify({version: consent.version, source: isTelegram() ? "miniapp" : "cabinet"})});
       setAccepted(true); haptic.notify("success"); onAccepted?.();
-    } catch (e: any) { setError(e.message); } finally { setBusy(false); }
+    } catch (e: any) { setError(e.message); } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
   return (
     <section className="form-card consent-card" aria-label={t("consent_title")}>
       <h3><Lock aria-hidden="true" />{t("consent_title")}</h3>
       <label className="consent-check">
-        <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-        <span>{consent.text} · <a href={`#page/${consent.page_slug}`}>Открыть оферту</a></span>
+        <input type="checkbox" checked={checked} disabled={busy} onChange={(e) => setChecked(e.target.checked)} />
+        <span>{consent.text}</span>
       </label>
+      <a href={`#page/${consent.page_slug}`}>{translate(lang, "Открыть оферту")}</a>
+      {busy && <p role="status" className="section-sub">{translate(lang, "Сохраняем согласие…")}</p>}
       {error && <p role="alert" className="error">{error}</p>}
-      <button type="button" className="btn-primary" disabled={!checked || busy} onClick={accept}>{t("consent_accept")}</button>
+      <button type="button" className="btn-primary" disabled={!checked} aria-disabled={busy || undefined}
+        aria-busy={busy || undefined} onClick={accept}>{t("consent_accept")}</button>
     </section>
   );
 }

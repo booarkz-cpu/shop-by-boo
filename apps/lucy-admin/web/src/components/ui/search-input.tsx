@@ -7,12 +7,14 @@ interface SearchInputProps
   value: string;
   onValueChange: (value: string) => void;
   label: string;
+  clearLabel?: string;
 }
 
 export function SearchInput({
   value,
   onValueChange,
   label,
+  clearLabel = "Очистить поиск",
   className,
   ...props
 }: SearchInputProps) {
@@ -32,7 +34,7 @@ export function SearchInput({
         <button
           type="button"
           className="ui-search-clear"
-          aria-label="Очистить поиск"
+          aria-label={clearLabel}
           onClick={() => {
             onValueChange("");
             inputRef.current?.focus();

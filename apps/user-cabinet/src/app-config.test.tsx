@@ -75,7 +75,26 @@ it("renders promo cards with a live countdown and hides expired ones", () => {
   expect(screen.queryByText("Прошла")).to.be.null;
   fireEvent.click(screen.getByRole("button", {name: "Выбрать"}));
   expect(go.mock.calls).to.deep.include(["plans"]);
-  expect(countdown(new Date(Date.now() + 2 * 86400_000 + 5000).toISOString(), Date.now())).to.match(/^2д 0ч 0м$/);
+});
+
+it("uses the language of the Mini App configuration for offer durations", () => {
+  const now = Date.parse("2026-12-31T12:00:00Z");
+  spyOn(Date, "now").mockReturnValue(now);
+  const promos = [{id: "long", title: "Test offer", text: "", discount: "",
+    ends_at: new Date(now + (2 * 86400 + 5 * 3600 + 7 * 60) * 1000).toISOString(), button_text: "", link: ""}];
+  for (const [lang, label, duration] of [
+    ["en", "Ends in", "2 days 5 hr 7 min"],
+    ["uk", "До кінця акції", "2 дн. 5 год 7 хв"],
+    ["ru", "До конца акции", "2 дн. 5 ч 7 мин"],
+  ] as const) {
+    const config = cfg({lang, promos, texts: {promo_ends_in: label}});
+    const view = wrap(<PromoCards go={fn()}/>, config);
+    const timer = screen.getByText(duration);
+    expect(timer.parentElement?.textContent?.replace(/\s+/gu, " ")).to.equal(`${label}: ${duration}`);
+    view.unmount();
+  }
+  expect(countdown("invalid", now)).to.equal("");
+  expect(countdown(new Date(now).toISOString(), now)).to.equal("");
 });
 
 it("groups servers by configured categories with flags", () => {
@@ -88,6 +107,29 @@ it("groups servers by configured categories with flags", () => {
     cfg({servers: {categories: [{id: "eu", title: "Европа", icon: "globe", countries: ["DE"], match: []}], show_load: true}}));
   expect(screen.getByText("Европа")).to.be.ok;
   expect(screen.getByText("DE · 4 онлайн")).to.be.ok;
+});
+
+it("localizes the default server groups, counts and statuses without changing configured names", () => {
+  const servers = {nodes: [
+    {name: "Fixture maintained", country: "DE", status: "online", users_online: 0},
+    {name: "Fixture offline", country: "NL", status: "offline"},
+    {name: "Fixture unknown", status: "unknown"},
+  ], online: 1, total: 3};
+  for (const [lang, other, all, summary, count, online, offline, unknown] of [
+    ["en", "Other servers", "All servers", "Online 1 of 3", "DE · 0 online", "Online", "Offline", "Unknown"],
+    ["uk", "Інші сервери", "Усі сервери", "Онлайн 1 з 3", "DE · 0 онлайн", "Онлайн", "Офлайн", "Невідомо"],
+  ] as const) {
+    const categories = [{id: "custom", title: "Owner category", icon: "globe", countries: ["DE"], match: []}];
+    const view = wrap(<ServerCatalog servers={servers}/>, cfg({lang, servers: {categories, show_load: true}}));
+    for (const text of [summary, count, online, offline, unknown]) expect(screen.getByText(text)).to.exist;
+    expect(screen.getByRole("heading", {name: /^Owner category/})).to.exist;
+    expect(screen.getByRole("heading", {name: new RegExp(`^${other}`)})).to.exist;
+    view.unmount();
+    const allServers = wrap(<ServerCatalog servers={servers}/>, cfg({lang, servers: {categories: [], show_load: false}}));
+    expect(screen.getByRole("heading", {name: new RegExp(`^${all}`)})).to.exist;
+    expect(screen.queryByText(count)).to.equal(null);
+    allServers.unmount();
+  }
 });
 
 it("tops up the wallet with the chosen amount and method (YooKassa SBP)", async () => {
@@ -140,6 +182,37 @@ it("asks for the offer consent and stores it", async () => {
   await waitFor(() => expect(done.mock.calls).not.to.be.empty);
   expect(JSON.parse(String((request.mock.calls.find((c: any) => c[1]?.method === "POST") as any)[1].body))).to.deep.equal({version: "v2", source: "cabinet"});
   expect(screen.queryByRole("button", {name: "Принимаю"})).to.be.null;
+});
+
+it("keeps the offer consent button focused through a failed submission", async () => {
+  let fail!: (reason: Error) => void;
+  const pending = new Promise((_, reject) => { fail = reject; });
+  let submissions = 0;
+  async function request(_path: string, options?: RequestInit) {
+    if (options?.method !== "POST") return {accepted: false};
+    submissions++;
+    return pending;
+  }
+  wrap(<ConsentGate request={request}/>, cfg({lang: "en", texts: {consent_accept: "I accept"}, consent: {
+    enabled: true, required_for_payment: true, version: "v2", text: "I accept the terms", page_slug: "offer",
+  }}));
+  const checkbox = await screen.findByRole("checkbox");
+  fireEvent.click(checkbox);
+  const button = screen.getByRole("button", {name: "I accept"}) as HTMLButtonElement;
+  button.focus();
+  fireEvent.click(button);
+  try {
+    expect(button.disabled).to.equal(false);
+    expect(button.getAttribute("aria-disabled")).to.equal("true");
+    expect(screen.getByRole("status").textContent).to.equal("Saving your consent…");
+    expect(screen.getByRole("link", {name: "Read the terms"}).getAttribute("href")).to.equal("#page/offer");
+    expect(screen.getByRole("checkbox", {name: "I accept the terms"})).to.equal(checkbox);
+    fireEvent.click(button);
+    expect(submissions).to.equal(1);
+  } finally { fail(new Error("Consent service is temporarily unavailable")); }
+  await screen.findByRole("alert");
+  expect(button.getAttribute("aria-disabled")).to.equal(null);
+  expect(document.activeElement).to.equal(button);
 });
 
 it("builds the referral link and support buttons from the config", () => {

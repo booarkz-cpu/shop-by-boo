@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {RefreshCw, Trash2, Zap} from "lucide-react";
 import {StatusBadge} from "./components/ui/status";
-import {translate, useLang} from "./i18n";
+import {ADMIN_LOCALES, translate, useLang} from "./i18n";
 import {serverDate} from "../../../user-cabinet/src/dates";
 
 type RequestFn = (path: string, options?: RequestInit) => Promise<any>;
@@ -36,7 +36,10 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
   const {lang} = useLang();
   const label = (source: string) => translate(lang, source);
   const answer = (value: boolean | null | undefined) => label(value == null ? "нет данных" : value ? "да" : "нет");
-  const dateFormat = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ru-RU", {dateStyle: "short", timeStyle: "medium"});
+  const number = new Intl.NumberFormat(ADMIN_LOCALES[lang]);
+  const counts = (source: string, values: Record<string, number>) =>
+    label(source).replace(/\{([a-z]+)\}/g, (_, key) => number.format(values[key]));
+  const dateFormat = new Intl.DateTimeFormat(ADMIN_LOCALES[lang], {dateStyle: "short", timeStyle: "medium"});
   function timestamp(value: string) {
     const date = serverDate(value);
     return Number.isNaN(date.getTime()) ? label("нет данных") : <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time>;
@@ -86,25 +89,25 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
   const save = () => run(() => request(API, {method: "PUT", body: JSON.stringify({name, algorithm, hide_nodes: hide, hosts: picked})}), view?.enabled ? "Пул обновлён" : "Плитка «Автовыбор» включена");
   const refresh = () => run(() => request(`${API}/refresh`, {method: "POST"}), "Пул обновлён по сохранённому выбору");
   const resetTemplate = () => {
-    if (!window.confirm("Сбросить шаблон пула? Ручные правки шаблона в панели будут заменены шаблоном Default и выбранными узлами. Плитка и скрытые узлы не меняются.")) return;
+    if (!window.confirm(label("Сбросить шаблон пула? Ручные правки шаблона в панели будут заменены шаблоном Default и выбранными узлами. Плитка и скрытые узлы не меняются."))) return;
     run(() => request(`${API}/reset-template`, {method: "POST"}),
       (answer) => answer?.template_changed ? "Шаблон пула записан заново" : "Шаблон пула уже совпадал с сохранённым выбором");
   };
   const remove = () => {
-    if (!window.confirm("Убрать плитку «Автовыбор»? Скрытые узлы вернутся в список клиентов, плитка и её шаблон будут удалены из панели.")) return;
+    if (!window.confirm(label("Убрать плитку «Автовыбор»? Скрытые узлы вернутся в список клиентов, плитка и её шаблон будут удалены из панели."))) return;
     run(() => request(API, {method: "DELETE"}), "Плитка убрана, узлы возвращены в список");
   };
 
   if (error) return (
-    <section className="card" data-autoselect aria-label="Пул автовыбора">
-      <h2><Zap aria-hidden="true" /> Пул автовыбора — «быстрейшая нода клиенту»</h2>
-      <p className="muted">В списке серверов клиента появляется одна плитка «⚡ Автовыбор»: узел за ней выбирается по задержке, по нагрузке, по кругу или случайно. Узлы пула можно скрыть из списка.</p>
-      <p role="status"><StatusBadge tone="warn">Нет связи с панелью</StatusBadge> {error}</p>
-      <p className="muted">Узлы пула берутся из панели Remnawave. Подключите магазин к панели (адрес и токен в настройках Remnawave), затем нажмите «Повторить».</p>
-      <button type="button" className="secondary" onClick={load}>Повторить</button>
+    <section className="card" data-autoselect aria-label={label("Пул автовыбора")}>
+      <h2><Zap aria-hidden="true" /> {label("Пул автовыбора — «быстрейшая нода клиенту»")}</h2>
+      <p className="muted">{label("В списке серверов клиента появляется одна плитка «⚡ Автовыбор»: узел за ней выбирается по задержке, по нагрузке, по кругу или случайно. Узлы пула можно скрыть из списка.")}</p>
+      <p role="status"><StatusBadge tone="warn">{label("Нет связи с панелью")}</StatusBadge> <span translate="no">{error}</span></p>
+      <p className="muted">{label("Узлы пула берутся из панели Remnawave. Подключите магазин к панели (адрес и токен в настройках Remnawave), затем нажмите «Повторить».")}</p>
+      <button type="button" className="secondary" onClick={load}>{label("Повторить")}</button>
     </section>
   );
-  if (!view) return <p className="muted card">Загрузка…</p>;
+  if (!view) return <p className="muted card">{label("Загрузка…")}</p>;
   const s = view.stats;
   const target = view.hosts.find((h) => h.uuid === view.tile_host);
   const selectable = view.hosts.filter((h) => !h.disabled);
@@ -112,11 +115,10 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
 
   return (
     <div className="network-intel autoselect" data-autoselect>
-      <section className="card" aria-label="Пул автовыбора">
-        <h2><Zap aria-hidden="true" /> Пул автовыбора — «быстрейшая нода клиенту»</h2>
+      <section className="card" aria-label={label("Пул автовыбора")}>
+        <h2><Zap aria-hidden="true" /> {label("Пул автовыбора — «быстрейшая нода клиенту»")}</h2>
         <p className="muted">
-          В списке серверов клиента появляется одна плитка. Узел за ней выбирает приложение клиента по алгоритму, который вы задаёте здесь.
-          Это отдельная плитка рядом с обычными узлами; чтобы клиент видел только её, включите «Скрыть узлы пула».
+          {label("В списке серверов клиента появляется одна плитка. Узел за ней выбирает приложение клиента по алгоритму, который вы задаёте здесь. Это отдельная плитка рядом с обычными узлами; чтобы клиент видел только её, включите «Скрыть узлы пула».")}
         </p>
         <ul className="intel-warnings">
           <li>
@@ -124,23 +126,28 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
             {view.applied_at ? <>{label("Применено")} {timestamp(view.applied_at)}.</> : label("Пул ещё не включали.")}{" "}
             {label("Данные панели на")} {timestamp(view.checked_at)}.
           </li>
-          <li data-stat="subscription"><strong>Видны в подписке: {s.in_subscription}/{s.hosts_total}</strong> — включённые хосты, которые клиент видит в списке.</li>
+          <li data-stat="subscription"><strong>{counts("Видны в подписке: {visible}/{total}", {visible: s.in_subscription, total: s.hosts_total})}</strong> — {label("включённые хосты, которые клиент видит в списке.")}</li>
           <li data-stat="distributed">
-            <strong>{label("Раздаются клиентам через Xray JSON")} {s.distributed == null ? label("нет данных") : `${s.distributed}/${s.hosts_total}`}</strong>
+            <strong>{label("Раздаются клиентам через Xray JSON")} {s.distributed == null ? label("нет данных") : `${number.format(s.distributed)}/${number.format(s.hosts_total)}`}</strong>
             {" "}{label("Учитываются включённые хосты из шаблона доступной плитки.")}
           </li>
-          <li data-stat="pool"><strong>В пуле: {s.pool_served}/{s.pool_total}</strong> — на связи {s.pool_online}, не на связи {s.pool_offline}{s.pool_unknown ? `, нет данных ${s.pool_unknown}` : ""}; вне пула {s.excluded}.</li>
+          <li data-stat="pool">
+            <strong>{counts("В пуле: {served}/{total}", {served: s.pool_served, total: s.pool_total})}</strong>
+            {" — "}{counts("на связи {online}, не на связи {offline}", {online: s.pool_online, offline: s.pool_offline})}
+            {s.pool_unknown ? counts(", нет данных {unknown}", {unknown: s.pool_unknown}) : ""}
+            {counts("; вне пула {excluded}.", {excluded: s.excluded})}
+          </li>
           {view.enabled && view.hide_nodes && view.tile.visible && (
             <li data-stat="tile-host">
-              <strong>Узел для форматов без балансировщика</strong>{" "}
-              {target ? target.name || target.address : "не определён"}.{" "}
+              <strong>{label("Узел для форматов без балансировщика")}</strong>{" "}
+              {target ? <span translate="no">{target.name || target.address}</span> : label("не определён")}.{" "}
               {!target || target.disabled || target.online === false
-                ? <StatusBadge tone="warn">Проверьте узлы и обновите пул</StatusBadge>
-                : target.online === null && <StatusBadge tone="warn">Нет данных о связи с панелью</StatusBadge>}
+                ? <StatusBadge tone="warn">{label("Проверьте узлы и обновите пул")}</StatusBadge>
+                : target.online === null && <StatusBadge tone="warn">{label("Нет данных о связи с панелью")}</StatusBadge>}
             </li>
           )}
-          {s.missing.length > 0 && <li><StatusBadge tone="warn">Удалены в панели: {s.missing.length}</StatusBadge> Нажмите «Обновить пул», чтобы убрать их из пула.</li>}
-          {view.json_at_base === false && <li><StatusBadge tone="warn">Формат Xray JSON не основной</StatusBadge> В настройках подписки панели выключено «JSON по основной ссылке»: плитку увидят только приложения, которые сами запрашивают Xray JSON.</li>}
+          {s.missing.length > 0 && <li><StatusBadge tone="warn">{counts("Удалены в панели: {count}", {count: s.missing.length})}</StatusBadge>{" "}{label("Нажмите «Обновить пул», чтобы убрать их из пула.")}</li>}
+          {view.json_at_base === false && <li><StatusBadge tone="warn">{label("Формат Xray JSON не основной")}</StatusBadge>{" "}{label("В настройках подписки панели выключено «JSON по основной ссылке»: плитку увидят только приложения, которые сами запрашивают Xray JSON.")}</li>}
         </ul>
       </section>
 
@@ -170,25 +177,25 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
           <button type="button" className="secondary" onClick={() => setPicked([])}>{label("Снять все")}</button>
         </p>
         <div className="table-scroll">
-          <table>
+          <table aria-label={label("Узлы пула")}>
             <thead><tr>
-              <th>{label("В пуле")}</th>
-              <th>{label("Узел")}</th>
-              <th>{label("Состояние")}</th>
-              <th>{label("Клиентов")}</th>
-              <th>{label("В списке клиента")}</th>
-              <th>{label("Входящее подключение в пуле")}</th>
+              <th scope="col">{label("В пуле")}</th>
+              <th scope="col">{label("Узел")}</th>
+              <th scope="col">{label("Состояние")}</th>
+              <th scope="col">{label("Клиентов")}</th>
+              <th scope="col">{label("В списке клиента")}</th>
+              <th scope="col">{label("Входящее подключение в пуле")}</th>
             </tr></thead>
             <tbody>
               {view.hosts.map((h, i) => (
                 <tr key={h.uuid} data-host={h.uuid}>
                   <td><input type="checkbox" aria-label={label("В пуле: {name}").replace("{name}", () => h.name)} checked={picked.includes(h.uuid)} disabled={h.disabled} onChange={() => toggle(h.uuid)} /></td>
                   <td>
-                    {i + 1}. {flag(h.country)} {h.name}<br />
-                    <small className="muted">{h.address}</small>
+                    {i + 1}. {flag(h.country)} <span translate="no">{h.name}</span><br />
+                    <small className="muted" translate="no">{h.address}</small>
                     {h.node_tiles?.length ? h.node_tiles.map((node, index) => (
-                      <div key={index} data-node-tile><small>{node.name || "—"} · {label("Открытая плитка")} — {answer(node.visible)}</small></div>
-                    )) : <div><small>{h.nodes.join(", ")} {label("Открытая плитка")} — {label("нет данных")}</small></div>}
+                      <div key={index} data-node-tile><small><span translate="no">{node.name || "—"}</span> · {label("Открытая плитка")} — {answer(node.visible)}</small></div>
+                    )) : <div><small><span translate="no">{h.nodes.join(", ")}</span> {label("Открытая плитка")} — {label("нет данных")}</small></div>}
                   </td>
                   <td>{h.disabled ? <StatusBadge tone="idle">{label("выключен")}</StatusBadge> : h.online === null ? <StatusBadge tone="idle">{label("нет данных")}</StatusBadge> : <StatusBadge tone={h.online ? "ok" : "danger"}>{label(h.online ? "на связи" : "не на связи")}</StatusBadge>}</td>
                   <td>{h.users_online ?? "—"}</td>
@@ -204,12 +211,12 @@ export function AutoSelect({request, toast}: {request: RequestFn; toast: (m: str
           </table>
         </div>
         <p>
-          <button type="button" disabled={busy || picked.length === 0} onClick={save}>{busy ? "Выполняется…" : view.enabled ? "Сохранить и обновить пул" : `Включить ${algorithm}`}</button>{" "}
-          {view.enabled && <button type="button" className="secondary" disabled={busy} onClick={refresh}><RefreshCw aria-hidden="true" /> Обновить пул</button>}{" "}
-          {view.enabled && <button type="button" className="secondary" disabled={busy} onClick={resetTemplate}>Сбросить шаблон</button>}{" "}
-          {(view.enabled || view.tile.exists) && <button type="button" className="danger" disabled={busy} onClick={remove}><Trash2 aria-hidden="true" /> Убрать плитку</button>}
+          <button type="button" disabled={busy || picked.length === 0} onClick={save}>{busy ? label("Выполняется…") : view.enabled ? label("Сохранить и обновить пул") : label("Включить {algorithm}").replace("{algorithm}", () => algorithm)}</button>{" "}
+          {view.enabled && <button type="button" className="secondary" disabled={busy} onClick={refresh}><RefreshCw aria-hidden="true" /> {label("Обновить пул")}</button>}{" "}
+          {view.enabled && <button type="button" className="secondary" disabled={busy} onClick={resetTemplate}>{label("Сбросить шаблон")}</button>}{" "}
+          {(view.enabled || view.tile.exists) && <button type="button" className="danger" disabled={busy} onClick={remove}><Trash2 aria-hidden="true" /> {label("Убрать плитку")}</button>}
         </p>
-        {picked.length === 1 && <p className="muted">В пуле один узел: выбирать будет не из чего. Добавьте хотя бы второй.</p>}
+        {picked.length === 1 && <p className="muted">{label("В пуле один узел: выбирать будет не из чего. Добавьте хотя бы второй.")}</p>}
       </section>
     </div>
   );

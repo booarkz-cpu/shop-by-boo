@@ -11,6 +11,10 @@
   "en": "2. Review the code in the primary account",
   "uk": "2. Перевірити код в основному обліковому записі"
  },
+ "Corgi VPN недоступен": {
+  "en": "Corgi VPN is unavailable",
+  "uk": "Corgi VPN недоступний"
+ },
  "Idempotency-Key обязателен": {
   "en": "The order request is missing its retry key",
   "uk": "У запиті замовлення відсутній ключ повторної спроби"
@@ -18,6 +22,10 @@
  "Push-уведомления аккаунта": {
   "en": "Account push notifications",
   "uk": "Push-сповіщення облікового запису"
+ },
+ "QR-код": {
+  "en": "QR code",
+  "uk": "QR-код"
  },
  "QR-код вашей подписки": {
   "en": "Your subscription QR code",
@@ -38,6 +46,10 @@
  "{amount} {currency} · вероятность {odds}%": {
   "en": "{amount} {currency} · chance {odds}%",
   "uk": "{amount} {currency} · імовірність {odds}%"
+ },
+ "{count} онлайн": {
+  "en": "{count} online",
+  "uk": "{count} онлайн"
  },
  "{count}/{max} участников": {
   "en": "Participants: {count}/{max}",
@@ -246,6 +258,10 @@
  "Все места в семейной подписке заняты": {
   "en": "All places in the family subscription are taken.",
   "uk": "Усі місця в сімейній підписці зайняті."
+ },
+ "Все серверы": {
+  "en": "All servers",
+  "uk": "Усі сервери"
  },
  "Все уведомления загружены.": {
   "en": "All notifications loaded.",
@@ -462,6 +478,10 @@
  "Доступно": {
   "en": "Available",
   "uk": "Доступно"
+ },
+ "Другие серверы": {
+  "en": "Other servers",
+  "uk": "Інші сервери"
  },
  "За год можно заморозить подписку не больше {limit} раз": {
   "en": "You can pause your subscription up to {limit} times per year.",
@@ -1243,6 +1263,10 @@
   "en": "Online",
   "uk": "Онлайн"
  },
+ "Онлайн {online} из {total}": {
+  "en": "Online {online} of {total}",
+  "uk": "Онлайн {online} з {total}"
+ },
  "Операции кошелька": {
   "en": "Wallet transactions",
   "uk": "Операції гаманця"
@@ -1422,6 +1446,10 @@
  "Открыть": {
   "en": "Open",
   "uk": "Відкрити"
+ },
+ "Открыть оферту": {
+  "en": "Read the terms",
+  "uk": "Прочитати умови"
  },
  "Открыть переписку": {
   "en": "Open conversation",
@@ -2003,6 +2031,10 @@
   "en": "Starts soon",
   "uk": "Скоро почнеться"
  },
+ "Скрыть QR-код": {
+  "en": "Hide QR code",
+  "uk": "Сховати QR-код"
+ },
  "Слишком много попыток входа. Попробуйте позже.": {
   "en": "Too many sign-in attempts. Try again later.",
   "uk": "Забагато спроб входу. Спробуйте пізніше."
@@ -2114,6 +2146,10 @@
  "Сохраняем настройку…": {
   "en": "Saving setting…",
   "uk": "Зберігаємо налаштування…"
+ },
+ "Сохраняем согласие…": {
+  "en": "Saving your consent…",
+  "uk": "Зберігаємо згоду…"
  },
  "Сохранённая привязка отключена.": {
   "en": "The saved sign-in method was unlinked.",

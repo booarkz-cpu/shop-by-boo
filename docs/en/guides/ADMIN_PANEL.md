@@ -46,6 +46,10 @@ The installer creates the first administrator. Others are added in «Security �
 
 Each check has its own time limit (5 seconds for network ones); a slow or broken part never hides the others; answers of external services, tokens and passwords never reach the page — the reason goes to the server log. «Check again» repeats every check. Free disk space and memory are shown by «Monitoring» and «Diagnostics».
 
+## Push diagnostics
+
+Open **Marketing → Notifications** to see whether Android FCM and iOS APNs are configured, how many devices are active, deliveries and errors over the last 24 hours, and revocation reasons over the last seven days. The card reads `GET /api/admin/push/status` with the `ops.diagnostics` permission. Status labels and counts follow the selected language. Provider identifiers and error details use the original values.
+
 ## Common tasks
 
 | Task | Where |

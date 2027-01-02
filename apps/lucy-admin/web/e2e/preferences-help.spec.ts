@@ -194,6 +194,33 @@ test("login validation and a rejected sign-in follow the selected language", asy
   expect(attempts).toBe(3);
 });
 
+test("Ukrainian login language persists and localizes the rejected sign-in", async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("rw_lang")) localStorage.setItem("rw_lang", "ru");
+  });
+  await page.route("**/api/admin/auth/login", route =>
+    route.fulfill({status: 401, json: {detail: "Invalid credentials"}}));
+  await page.goto("/");
+  await page.getByRole("button", {name: "Выбрать язык", exact: true}).press("Enter");
+  await page.getByRole("menuitemradio", {name: "Українська (частково)"}).press("Enter");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "uk");
+  await expect(page.getByRole("heading", {name: "Вхід до панелі"})).toBeVisible();
+  const email = page.getByLabel("Електронна пошта", {exact: true});
+  await expect(email).toHaveAttribute("aria-description", /робочу електронну пошту адміністратора/);
+  await email.fill("browser@example.test");
+  await page.getByLabel("Пароль", {exact: true}).fill("browser-only-password");
+  const signIn = page.getByRole("button", {name: "Увійти", exact: true});
+  await signIn.press("Enter");
+  await expect(page.locator(".auth-card").getByRole("alert")).toHaveText("Неправильна адреса електронної пошти або пароль.");
+  await expect(signIn).toBeEnabled();
+  await page.getByRole("heading", {name: "Вхід до панелі"}).click();
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await captureDocumentation(page, "admin/login-rejected-uk.png", page.locator(".auth-card"));
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+});
+
 test("select supports keyboard choices, icons and disabled persisted identity", async ({
   page,
 }) => {

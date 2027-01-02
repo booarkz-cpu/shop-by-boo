@@ -41,6 +41,7 @@ ASSETS = pathlib.Path(__file__).resolve().parent / "assets" / "bot_banners"
 PREFIX = "bot_banner:"
 OFF_PREFIX = "bot_banner_off:"
 ENABLED_KEY = "bot_banners_enabled"
+BANNER_FORMATS = {"image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEBP"}
 MAX_UPLOAD = 8 * 1024 * 1024
 MAX_SIDE = 1600          # Telegram recompresses photos anyway; keep files light.
 CAPTION_LIMIT = 1024     # Telegram limit for photo captions (text without HTML tags).
@@ -257,13 +258,14 @@ def _unlink(url: str) -> None:
             logger.warning("old bot banner was not removed: %s", exc)
 
 
-def normalize_image(data: bytes) -> bytes:
+def normalize_image(data: bytes, *, content_type: str | None = None) -> bytes:
     """Validate an upload and re-encode it as a JPEG suitable for Telegram photos."""
     from PIL import Image, ImageOps
+    formats = tuple(BANNER_FORMATS.values()) if content_type is None else (BANNER_FORMATS[content_type],)
     try:
-        with Image.open(BytesIO(data)) as im:
+        with Image.open(BytesIO(data), formats=formats) as im:
             im.verify()
-        with Image.open(BytesIO(data)) as im:
+        with Image.open(BytesIO(data), formats=formats) as im:
             if im.width * im.height > 40_000_000:
                 raise ValueError("too many pixels")
             im = ImageOps.exif_transpose(im)
@@ -327,9 +329,9 @@ async def _check_key(db: AsyncSession, key: str) -> None:
 async def upload_banner(key: str, file: UploadFile = File(...), db: AsyncSession = Depends(get_db), admin=Depends(require_permission("manage_content"))):
     from .main import _read_upload_limited, audit
     await _check_key(db, key)
-    if file.content_type not in {"image/png", "image/jpeg", "image/webp"}:
+    if file.content_type not in BANNER_FORMATS:
         raise HTTPException(400, "Разрешены PNG, JPG и WEBP")
-    data = normalize_image(await _read_upload_limited(file, MAX_UPLOAD))
+    data = normalize_image(await _read_upload_limited(file, MAX_UPLOAD), content_type=file.content_type)
     root = pathlib.Path(settings.media_dir)
     root.mkdir(parents=True, exist_ok=True)
     name = f"bot-banner-{key}-{secrets.token_hex(12)}.jpg"

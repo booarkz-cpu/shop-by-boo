@@ -16,7 +16,7 @@
 
 `SelectField` сохраняет скрытый нативный элемент и существующие обработчики форм. Видимый элемент — Radix combobox.
 
-`FieldHints` добавляет `aria-description`, `title` и кнопку помощи каждому видимому редактируемому полю. Подсказка RU/EN открывается при фокусе или нажатии, закрывается Escape и выводится в portal с ограничением по границам экрана.
+`FieldHints` добавляет `aria-description`, `title` и кнопку помощи каждому видимому редактируемому полю. Подсказки доступны на русском и английском, а на экране входа также на украинском. Они открываются при фокусе или нажатии, закрываются Escape и помещаются в границах экрана.
 
 Раздел **Система → Настройки без перезапуска** использует `src/runtime-settings.tsx` ([операторская инструкция](../../../docs/ru/RUNTIME_SETTINGS_CURRENT.md)).
 
@@ -52,9 +52,11 @@
 
 ## Language
 
-Меню языка в шапке выбирает русский или английский. Выбор хранится в `localStorage` (`rw_lang`). Русские строки остаются в `src/main.tsx`, английские подставляются словарём `src/i18n.tsx` после отрисовки. Пока выбора нет, язык берётся из браузера. Серверный `DEFAULT_LANGUAGE` задаёт запасной язык Mini App и бота.
+Меню языка в шапке предлагает русский, английский и «Українська (частково)». Украинский перевод доступен для входа, настроек языка и темы, главной страницы и раздела «Платежи», включая таблицу, сверку, повторное подтверждение и повтор выдачи доступа. В «Журнале ошибок» переведены таблица, раскрытие стека и повтор загрузки. Тексты записей показаны в исходном виде. В «Пуле автовыбора» переведены таблица узлов, настройки плитки, сводка и подтверждения сброса шаблона и удаления плитки. В разделе «Состояние системы» переведены статусы проверок, время, кнопки и сводка. Подробности диагностики отображаются в исходном виде. Даты используют формат выбранного языка и часовой пояс браузера. Остальные непереведённые строки отображаются на русском. Явный выбор сохраняется в браузере (ключ `rw_lang`). Пока выбор не сделан, панель открывается на английском в англоязычном браузере и на русском в остальных. Серверный `DEFAULT_LANGUAGE` задаёт запасной язык Mini App и бота.
 
-The header language menu selects Russian or English. The choice is stored in `localStorage` (`rw_lang`). Russian strings stay in `src/main.tsx`; English is applied after render from `src/i18n.tsx`.
+The header language menu offers Russian, English and “Українська (частково)”. Ukrainian covers sign-in, language and theme settings, the dashboard and the Payments section, including the table, reconciliation, step-up confirmation and fulfilment retry. The error journal localizes the table, stack trace controls and the retry action. Log entries retain their original text. The auto-selection pool localizes the node table, tile settings, summary and confirmation prompts for resetting the template or removing the tile. System health localizes check states, timestamps, buttons and the summary. Diagnostic details retain their original text. Dates follow the selected language and the browser time zone. Untranslated strings remain in Russian. The browser stores an explicit choice under `rw_lang`. Without a saved choice, the console opens in English in English-language browsers and in Russian elsewhere.
+
+Меню мови пропонує російську, англійську та «Українська (частково)». Українською доступні вхід, налаштування мови й теми, головна сторінка й розділ «Платежі», зокрема таблиця, звірка, повторне підтвердження та повтор надання доступу. У журналі помилок перекладено таблицю, керування стеком викликів і повторне завантаження. Текст записів показано без змін. У пулі автовибору перекладено таблицю вузлів, налаштування плитки, зведення й підтвердження скидання шаблону та видалення плитки. У розділі «Стан системи» перекладено стани перевірок, час, кнопки й зведення. Подробиці діагностики показано без змін. Дати використовують формат вибраної мови й часовий пояс браузера. Решта неперекладених рядків відображається російською.
 
 ## 3.1.6
 

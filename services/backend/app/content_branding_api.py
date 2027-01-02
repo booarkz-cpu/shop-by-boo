@@ -165,15 +165,15 @@ async def admin_setting(key:str,payload:SettingIn,db:AsyncSession=Depends(get_db
     await shop.audit(db,"content.setting.updated",admin.email,key); await db.commit(); return {"ok":True}
 
 async def _store_branding_image(file:UploadFile, kind:str, max_bytes:int=2*1024*1024) -> str:
-    allowed={"image/png","image/jpeg","image/webp"}
-    if file.content_type not in allowed:
+    image_format = {"image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEBP"}.get(file.content_type)
+    if image_format is None:
         raise shop.HTTPException(400,"Разрешены только PNG, JPG и WEBP")
     data=await shop._read_upload_limited(file,max_bytes)
     try:
         from PIL import Image, ImageOps
-        with Image.open(shop.BytesIO(data)) as im:
+        with Image.open(shop.BytesIO(data), formats=(image_format,)) as im:
             im.verify()
-        with Image.open(shop.BytesIO(data)) as im:
+        with Image.open(shop.BytesIO(data), formats=(image_format,)) as im:
             im=ImageOps.exif_transpose(im).convert("RGBA")
             max_side=2048 if kind in {"logo","client-logo"} else 512
             im.thumbnail((max_side,max_side),Image.Resampling.LANCZOS)

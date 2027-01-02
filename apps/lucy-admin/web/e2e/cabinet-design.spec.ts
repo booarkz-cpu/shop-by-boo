@@ -174,10 +174,14 @@ test('unavailable clipboard explains QR and download recovery for connection key
   await page.route('**/api/me/wg-config', route => route.fulfill({json: {
     name: 'Тестовый файл', filename: 'demo.conf', config: '# fixture only',
   }}));
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRVoAAAAASUVORK5CYII=';
+  await page.route('**/api/me/subscription/keys/0/qr', route => route.fulfill({json: {png}}));
+  await page.route('**/api/me/wg-config/qr', route => route.fulfill({json: {name: 'Тестовый файл', png}}));
   await page.route('**/api/me/masque', route => route.fulfill({json: {
     available: true, items: [{subscription_id: 21, name: 'Тестовый MASQUE', url: 'https://masque.example.test/demo'}],
   }}));
   await openSubscriptionConnection(page);
+  await page.setViewportSize({width: 390, height: 844});
   const keys = page.getByRole('region', {name: 'Ключи подключения'});
   await keys.getByRole('button', {name: 'Копировать', exact: true}).first().click();
   await expect(keys.getByRole('alert')).toHaveText('Не удалось скопировать. Используйте QR-код.');
@@ -195,10 +199,25 @@ test('unavailable clipboard explains QR and download recovery for connection key
   await masque.getByRole('button', {name: 'Копировать ссылку MASQUE: Тестовый MASQUE'}).click();
   await expect(masque.getByRole('alert')).toHaveText('Не удалось скопировать. Используйте QR-код.');
   await expect(masque.getByRole('button', {name: 'QR-код MASQUE: Тестовый MASQUE'})).toBeVisible();
-  for (const [locale, i] of [['en', 1], ['uk', 2]] as const) {
+  for (const [locale, copyError, download, hide, imageName] of [
+    ['en', 'Could not copy. Use the QR code.', 'Download .conf', 'Hide QR code', 'QR code'],
+    ['uk', 'Не вдалося скопіювати. Скористайтеся QR-кодом.', 'Завантажити .conf', 'Сховати QR-код', 'QR-код'],
+  ] as const) {
     await page.locator('.lang-btn').click();
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
-    await expect(masque.getByRole('alert')).toHaveText(["Не удалось скопировать. Используйте QR-код.", "Could not copy. Use the QR code.", "Не вдалося скопіювати. Скористайтеся QR-кодом."][i]);
+    await expect(masque.getByRole('alert')).toHaveText(copyError);
+    const serverQr = keys.getByRole('listitem').getByRole('button', {name: 'QR', exact: true});
+    const configQr = keys.locator('.btn-row').filter({has: page.getByRole('button', {name: download})})
+      .getByRole('button', {name: 'QR', exact: true});
+    for (const [opener, title] of [[serverQr, 'Тестовый сервер'], [configQr, 'Тестовый файл']] as const) {
+      await opener.press('Enter');
+      const hideQr = keys.getByRole('button', {name: hide});
+      await expect(keys.getByRole('img', {name: `${imageName}: ${title}`})).toBeVisible();
+      await expect(hideQr).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(hideQr).toHaveCount(0);
+      await expect(opener).toBeFocused();
+    }
   }
 });
 
@@ -626,6 +645,122 @@ test("acceptance: a customer renews the selected subscription and sees the updat
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(expiration).toContainText(expiresAt.toLocaleDateString(locale));
   }
+});
+
+for (const [lang, label, duration] of [
+  ['ru', 'До конца акции', '2 дн. 5 ч 7 мин'],
+  ['en', 'Ends in', '2 days 5 hr 7 min'],
+  ['uk', 'До кінця акції', '2 дн. 5 год 7 хв'],
+] as const) {
+  test(`Telegram Mini App localizes the offer countdown in ${lang}`, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    const now = Date.now();
+    await page.clock.setFixedTime(now);
+    const ends = new Date(now + (2 * 86400 + 5 * 3600 + 7 * 60) * 1000).toISOString();
+    await page.route('**/api/app-config*', async route => {
+      const response = await route.fetch();
+      const config = await response.json();
+      await route.fulfill({response, json: {...config, promos: [
+        {id: 'offer', title: 'Fixture offer', ends_at: ends},
+        {id: 'expired', title: 'Expired offer', ends_at: '2020-01-01T00:00:00Z'},
+      ]}});
+    });
+    await page.addInitScript(({lang, initData}) => {
+      localStorage.setItem('rw_lang', lang);
+      (window as any).Telegram = {WebApp: {initData}};
+    }, {lang, initData: signedLaunch()});
+    const login = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+    await page.goto(miniAppOrigin + '/cabinet/');
+    expect((await login).status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    const offer = page.getByRole('article').filter({hasText: 'Fixture offer'});
+    await expect(offer.locator('.promo-timer')).toHaveText(`${label}: ${duration}`);
+    await expect(page.getByText('Expired offer')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
+for (const [lang, group, summary, offline] of [
+  ['en', 'All servers', 'Online 0 of 1', 'Offline'],
+  ['uk', 'Усі сервери', 'Онлайн 0 з 1', 'Офлайн'],
+] as const) {
+  test(`Telegram Mini App localizes server status in ${lang}`, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await page.route('**/api/app-config*', async route => {
+      const response = await route.fetch();
+      const config = await response.json();
+      await route.fulfill({response, json: {...config, servers: {categories: [], show_load: true}}});
+    });
+    await page.route('**/api/me/servers', route => route.fulfill({json: {
+      ok: true, online: 0, total: 1, nodes: [{name: 'Fixture server', country: 'DE', status: 'offline'}],
+    }}));
+    await page.addInitScript(({lang, initData}) => {
+      localStorage.setItem('rw_lang', lang);
+      (window as any).Telegram = {WebApp: {initData}};
+    }, {lang, initData: signedLaunch()});
+    const login = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+    await page.goto(miniAppOrigin + '/cabinet/');
+    expect((await login).status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    const catalog = page.locator('.server-catalog');
+    await expect(catalog.getByRole('heading', {name: `${group} · 1`})).toBeVisible();
+    await expect(catalog.getByText(summary, {exact: true})).toBeVisible();
+    const server = catalog.getByRole('article').filter({hasText: 'Fixture server'});
+    await expect(server.getByText(offline, {exact: true})).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
+test('Telegram Mini App keeps keyboard focus during Ukrainian offer consent and allows a retry', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.route('**/api/app-config*', async route => {
+    const response = await route.fetch();
+    const config = await response.json();
+    await route.fulfill({response, json: {...config, consent: {
+      enabled: true, required_for_payment: true, version: 'fixture-v2', text: 'Погоджуюся з умовами', page_slug: 'offer',
+    }}});
+  });
+  let fail!: () => void;
+  const pending = new Promise<void>(resolve => { fail = resolve; });
+  const submissions: unknown[] = [];
+  await page.route('**/api/me/consent', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({json: {accepted: false}});
+    submissions.push(route.request().postDataJSON());
+    if (submissions.length === 1) {
+      await pending;
+      return route.fulfill({status: 503, json: {detail: 'Збереження тимчасово недоступне'}});
+    }
+    return route.fulfill({json: {accepted: true}});
+  });
+  await page.addInitScript(initData => {
+    localStorage.setItem('rw_lang', 'uk');
+    (window as any).Telegram = {WebApp: {initData}};
+  }, signedLaunch());
+  const login = page.waitForResponse(miniAppOrigin + '/api/auth/telegram');
+  await page.goto(miniAppOrigin + '/cabinet/');
+  expect((await login).status()).toBe(200);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
+  await page.evaluate(() => { location.hash = 'plans'; });
+  const consent = page.getByRole('region', {name: 'Умови використання'});
+  const agree = consent.getByRole('button', {name: 'Приймаю'});
+  try {
+    await expect(consent.getByRole('link', {name: 'Прочитати умови'})).toHaveAttribute('href', '#page/offer');
+    await expect(agree).toBeDisabled();
+    await consent.getByRole('checkbox', {name: 'Погоджуюся з умовами'}).press('Space');
+    await agree.press('Enter');
+    await expect(consent.getByRole('status')).toHaveText('Зберігаємо згоду…');
+    await expect(agree).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => submissions.length).toBe(1);
+  } finally { fail(); }
+  await expect(consent.getByRole('alert')).toHaveText('Збереження тимчасово недоступне');
+  await expect(agree).toBeFocused();
+  await expect(agree).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(consent).toHaveCount(0);
+  expect(submissions).toEqual([
+    {version: 'fixture-v2', source: 'miniapp'}, {version: 'fixture-v2', source: 'miniapp'},
+  ]);
 });
 
 test('Telegram Mini App integration drives theme, haptics, BackButton and MainButton', async ({page}) => {

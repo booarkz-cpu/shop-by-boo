@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2972**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2982**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -135,6 +135,7 @@
 | [apps/lucy-admin/web/e2e/pnl-costs.spec.ts](../apps/lucy-admin/web/e2e/pnl-costs.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/preferences-help.spec.ts](../apps/lucy-admin/web/e2e/preferences-help.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/protocol-switch.spec.ts](../apps/lucy-admin/web/e2e/protocol-switch.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/push-status.spec.ts](../apps/lucy-admin/web/e2e/push-status.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/push-style.spec.ts](../apps/lucy-admin/web/e2e/push-style.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/reduced-motion.ts](../apps/lucy-admin/web/e2e/reduced-motion.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/remna-design.spec.ts](../apps/lucy-admin/web/e2e/remna-design.spec.ts) | Приложения |
@@ -209,6 +210,7 @@
 | [apps/lucy-admin/web/src/growthTools.tsx](../apps/lucy-admin/web/src/growthTools.tsx) | Приложения |
 | [apps/lucy-admin/web/src/history-import.tsx](../apps/lucy-admin/web/src/history-import.tsx) | Приложения |
 | [apps/lucy-admin/web/src/hotStandby.tsx](../apps/lucy-admin/web/src/hotStandby.tsx) | Приложения |
+| [apps/lucy-admin/web/src/i18n-uk.ts](../apps/lucy-admin/web/src/i18n-uk.ts) | Приложения |
 | [apps/lucy-admin/web/src/i18n.tsx](../apps/lucy-admin/web/src/i18n.tsx) | Приложения |
 | [apps/lucy-admin/web/src/incidents.tsx](../apps/lucy-admin/web/src/incidents.tsx) | Приложения |
 | [apps/lucy-admin/web/src/insightsV52.tsx](../apps/lucy-admin/web/src/insightsV52.tsx) | Приложения |
@@ -1563,10 +1565,18 @@
 | [docs/ru/steps/05-operations.md](../docs/ru/steps/05-operations.md) | Документация |
 | [docs/ru/steps/README.md](../docs/ru/steps/README.md) | Документация |
 | [docs/screenshots/README.md](../docs/screenshots/README.md) | Документация |
+| [docs/screenshots/admin/autoselect-nodes-uk.png](../docs/screenshots/admin/autoselect-nodes-uk.png) | Документация |
+| [docs/screenshots/admin/autoselect-summary-uk.png](../docs/screenshots/admin/autoselect-summary-uk.png) | Документация |
+| [docs/screenshots/admin/dashboard-uk.png](../docs/screenshots/admin/dashboard-uk.png) | Документация |
+| [docs/screenshots/admin/error-journal-uk.png](../docs/screenshots/admin/error-journal-uk.png) | Документация |
 | [docs/screenshots/admin/language-menu.png](../docs/screenshots/admin/language-menu.png) | Документация |
 | [docs/screenshots/admin/login-field-help.png](../docs/screenshots/admin/login-field-help.png) | Документация |
 | [docs/screenshots/admin/login-rejected-en.png](../docs/screenshots/admin/login-rejected-en.png) | Документация |
 | [docs/screenshots/admin/login-rejected-ru.png](../docs/screenshots/admin/login-rejected-ru.png) | Документация |
+| [docs/screenshots/admin/login-rejected-uk.png](../docs/screenshots/admin/login-rejected-uk.png) | Документация |
+| [docs/screenshots/admin/payments-retry-uk.png](../docs/screenshots/admin/payments-retry-uk.png) | Документация |
+| [docs/screenshots/admin/push-status-uk.png](../docs/screenshots/admin/push-status-uk.png) | Документация |
+| [docs/screenshots/admin/system-status-uk.png](../docs/screenshots/admin/system-status-uk.png) | Документация |
 | [docs/screenshots/cabinet/ios-connection.png](../docs/screenshots/cabinet/ios-connection.png) | Документация |
 | [docs/screenshots/cabinet/partner-balance-retry.png](../docs/screenshots/cabinet/partner-balance-retry.png) | Документация |
 | [docs/screenshots/cabinet/partner-unavailable.png](../docs/screenshots/cabinet/partner-unavailable.png) | Документация |
