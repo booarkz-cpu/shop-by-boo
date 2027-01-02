@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import io
 import json
 from datetime import datetime, timedelta, timezone
@@ -12,6 +13,7 @@ from aiogram.exceptions import TelegramNetworkError, TelegramBadRequest, Telegra
 from aiogram.methods import SendMessage
 from sqlalchemy import select, func
 from fastapi.testclient import TestClient
+from PIL import Image
 from app import main, bot, worker, storage
 from app.models import Operator, Ticket, Message, Attachment, Client, Notification, TicketRead, Settings, Macro, now
 from app.services import create_ticket, close_ticket
@@ -362,7 +364,14 @@ async def test_websocket_authorized_connection(env, monkeypatch):
 
 async def test_operator_creation_and_health(env):
     response = await post(env, '/operators', login='agent', password='long-password-1234', role='operator')
-    assert response.status_code == 200 and 'data:image/png;base64,' in response.text
+    assert response.status_code == 200
+    _, marker, image_value = response.text.partition('src="data:image/png;base64,')
+    assert marker
+    with Image.open(io.BytesIO(base64.b64decode(image_value.split('"', 1)[0], validate=True))) as qr:
+        qr.load()
+        assert qr.format == 'PNG'
+        assert qr.width == qr.height and qr.width > 0
+        assert qr.convert('L').getextrema() == (0, 255)
     assert (await env['client'].get('/health')).status_code == 503
     import time
     await env['redis'].set('worker:heartbeat',str(time.time()))
