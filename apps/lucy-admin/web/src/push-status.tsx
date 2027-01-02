@@ -1,6 +1,7 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useId, useState} from "react";
 import {Smartphone} from "lucide-react";
 import {StatusBadge, type Tone} from "./components/ui/status";
+import {ADMIN_LOCALES, translate, useLang} from "./i18n";
 
 type Status = {
   providers: {fcm: {configured: boolean; project_id: string | null}; apns: {configured: boolean; environment: string; bundle_id: string | null}};
@@ -18,82 +19,101 @@ const DELIVERY: [string, string, Tone][] = [
   ["skipped", "Пропущено", "idle"],
   ["expired", "Истекло", "warn"],
 ];
-const REASONS: Record<string, string> = {
-  session_ended: "выход из аккаунта",
-  invalid_token: "токен недействителен",
-  unregistered: "выключено клиентом",
-  removed: "удалено клиентом",
-  replaced: "токен обновлён",
-  reassigned: "вход в другой аккаунт",
-  account_closed: "аккаунт закрыт",
-  limit: "лимит устройств",
-};
+const REASONS = new Map([
+  ["session_ended", "выход из аккаунта"],
+  ["invalid_token", "токен недействителен"],
+  ["unregistered", "выключено клиентом"],
+  ["removed", "удалено клиентом"],
+  ["replaced", "токен обновлён"],
+  ["reassigned", "вход в другой аккаунт"],
+  ["account_closed", "аккаунт закрыт"],
+  ["limit", "лимит устройств"],
+]);
 
 /** Native push readiness: provider keys, registered devices and 24h delivery outcome. */
 export function PushStatus({request}: {request: (path: string, options?: RequestInit) => Promise<any>}) {
+  const {lang} = useLang();
+  const titleId = useId();
+  const label = (source: string) => translate(lang, source);
+  const number = new Intl.NumberFormat(ADMIN_LOCALES[lang]);
   const [data, setData] = useState<Status | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     request("/api/admin/push/status")
       .then((value: Status) => live && setData(value))
-      .catch((e: any) => live && setError(e?.message || "Нет доступа"));
+      .catch((cause: unknown) => live && setError(cause instanceof Error ? cause.message : ""));
     return () => {
       live = false;
     };
   }, [request]);
 
-  if (error) return <p className="muted" role="status">Push-уведомления: {error}</p>;
-  if (!data)
-    return (
-      <section className="card push-status" aria-busy="true">
-        <div className="ui-skeleton" style={{height: 96}} />
-      </section>
-    );
-  const provider = (ok: boolean, label: string, detail: string) => (
+  const loading = data === null && error === null;
+  const provider = (ok: boolean, name: string, detail: React.ReactNode) => (
     <div className="push-provider">
-      <StatusBadge tone={ok ? "ok" : "idle"}>{ok ? "Настроен" : "Не настроен"}</StatusBadge>
-      <strong>{label}</strong>
+      <StatusBadge tone={ok ? "ok" : "idle"}>{label(ok ? "Настроен" : "Не настроен")}</StatusBadge>
+      <strong>{name}</strong>
       <span className="muted">{detail}</span>
     </div>
   );
-  const revoked = Object.entries(data.revoked_7d);
+  const revoked = Object.entries(data?.revoked_7d ?? {});
   return (
-    <section className="card push-status" aria-label="Push-уведомления">
-      <h2>
-        <Smartphone aria-hidden="true" /> Push-уведомления
+    <section className="card push-status" aria-labelledby={titleId}>
+      <h2 id={titleId}>
+        <Smartphone aria-hidden="true" /> {label("Push-уведомления")}
       </h2>
-      <div className="push-grid">
-        {provider(data.providers.fcm.configured, "Android · FCM", data.providers.fcm.project_id || "FCM_PROJECT_ID не задан")}
-        {provider(data.providers.apns.configured, "iOS · APNs", `${data.providers.apns.bundle_id || "—"} · ${data.providers.apns.environment}`)}
-        <div className="push-provider">
-          <strong>Активные устройства</strong>
-          <span>
-            Android {data.devices.android} · iOS {data.devices.ios}
-          </span>
-        </div>
-      </div>
-      <div className="push-deliveries" aria-label="Доставка за 24 часа">
-        {DELIVERY.filter(([key]) => data.deliveries_24h[key]).map(([key, label, tone]) => (
-          <StatusBadge key={key} tone={tone}>
-            {label}: {data.deliveries_24h[key]}
-          </StatusBadge>
-        ))}
-        {!Object.keys(data.deliveries_24h).length && <span className="muted">За 24 часа отправок не было</span>}
-      </div>
-      {revoked.length > 0 && (
-        <p className="muted">
-          Отключено за 7 дней: {revoked.map(([key, count]) => `${REASONS[key] || key} — ${count}`).join(", ")}
+      {(loading || error !== null) && (
+        <p className="muted" role="status">
+          {label(loading ? "Загружаем диагностику push-уведомлений…" : "Не удалось загрузить диагностику push-уведомлений.")}
+          {error && <> <span translate="no">{error}</span></>}
         </p>
       )}
-      {data.top_errors_24h.length > 0 && (
-        <ul className="push-errors">
-          {data.top_errors_24h.map((row) => (
-            <li key={row.error}>
-              <code>{row.error}</code> × {row.count}
-            </li>
-          ))}
-        </ul>
+      {loading && <div aria-busy="true"><div className="ui-skeleton" style={{height: 96}} aria-hidden="true" /></div>}
+      {data && (
+        <>
+          <div className="push-grid">
+            {provider(data.providers.fcm.configured, "Android · FCM",
+              data.providers.fcm.project_id
+                ? <span translate="no">{data.providers.fcm.project_id}</span>
+                : label("FCM_PROJECT_ID не задан"))}
+            {provider(data.providers.apns.configured, "iOS · APNs",
+              <span translate="no">{data.providers.apns.bundle_id || "—"} · {data.providers.apns.environment}</span>)}
+            <div className="push-provider">
+              <strong>{label("Активные устройства")}</strong>
+              <span>
+                Android {number.format(data.devices.android)} · iOS {number.format(data.devices.ios)}
+              </span>
+            </div>
+          </div>
+          <div className="push-deliveries" role="group" aria-label={label("Доставка за 24 часа")}>
+            {DELIVERY.filter(([key]) => data.deliveries_24h[key]).map(([key, source, tone]) => (
+              <StatusBadge key={key} tone={tone}>
+                {label(source)}: {number.format(data.deliveries_24h[key])}
+              </StatusBadge>
+            ))}
+            {!Object.keys(data.deliveries_24h).length && <span className="muted">{label("За 24 часа отправок не было")}</span>}
+          </div>
+          {revoked.length > 0 && (
+            <p className="muted">
+              {label("Отключено за 7 дней")}: {revoked.map(([key, count], index) => {
+                const reason = REASONS.get(key);
+                return <React.Fragment key={key}>
+                  {index > 0 && ", "}
+                  {reason ? label(reason) : <span translate="no">{key}</span>} — {number.format(count)}
+                </React.Fragment>;
+              })}
+            </p>
+          )}
+          {data.top_errors_24h.length > 0 && (
+            <ul className="push-errors" aria-label={label("Ошибки доставки за 24 часа")}>
+              {data.top_errors_24h.map((row) => (
+                <li key={row.error}>
+                  <code translate="no">{row.error}</code> × {number.format(row.count)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </section>
   );

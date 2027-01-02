@@ -4,7 +4,7 @@
 
 Карта строится из отслеживаемых Git файлов. Локальные секреты, зависимости и результаты сборки сюда не входят.
 
-Всего файлов: **2980**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
+Всего файлов: **2982**. Пересобрать: `python3 scripts/generate-project-map.py`; проверить: `python3 scripts/generate-project-map.py --check`.
 
 | Файл | Область |
 | --- | --- |
@@ -135,6 +135,7 @@
 | [apps/lucy-admin/web/e2e/pnl-costs.spec.ts](../apps/lucy-admin/web/e2e/pnl-costs.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/preferences-help.spec.ts](../apps/lucy-admin/web/e2e/preferences-help.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/protocol-switch.spec.ts](../apps/lucy-admin/web/e2e/protocol-switch.spec.ts) | Приложения |
+| [apps/lucy-admin/web/e2e/push-status.spec.ts](../apps/lucy-admin/web/e2e/push-status.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/push-style.spec.ts](../apps/lucy-admin/web/e2e/push-style.spec.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/reduced-motion.ts](../apps/lucy-admin/web/e2e/reduced-motion.ts) | Приложения |
 | [apps/lucy-admin/web/e2e/remna-design.spec.ts](../apps/lucy-admin/web/e2e/remna-design.spec.ts) | Приложения |
@@ -1574,6 +1575,7 @@
 | [docs/screenshots/admin/login-rejected-ru.png](../docs/screenshots/admin/login-rejected-ru.png) | Документация |
 | [docs/screenshots/admin/login-rejected-uk.png](../docs/screenshots/admin/login-rejected-uk.png) | Документация |
 | [docs/screenshots/admin/payments-retry-uk.png](../docs/screenshots/admin/payments-retry-uk.png) | Документация |
+| [docs/screenshots/admin/push-status-uk.png](../docs/screenshots/admin/push-status-uk.png) | Документация |
 | [docs/screenshots/admin/system-status-uk.png](../docs/screenshots/admin/system-status-uk.png) | Документация |
 | [docs/screenshots/cabinet/ios-connection.png](../docs/screenshots/cabinet/ios-connection.png) | Документация |
 | [docs/screenshots/cabinet/partner-balance-retry.png](../docs/screenshots/cabinet/partner-balance-retry.png) | Документация |
