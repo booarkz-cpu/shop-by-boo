@@ -7,14 +7,17 @@ const status = {
     apns: {configured: true, bundle_id: 'test.example.app', environment: 'sandbox'},
   },
   devices: {android: 0, ios: 12345},
-  deliveries_24h: {sent: 12345, failed: 2},
+  deliveries_24h: {sent: 12345, queued: 10, sending: 2, failed: 2, skipped: 3, expired: 7},
   revoked_7d: {invalid_token: 2, upstream_reason: 1},
   top_errors_24h: [{error: 'Ошибка', count: 2}],
 };
 
 test('push diagnostics announces loading, delivery and failures in the selected language', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
-  await page.addInitScript(() => localStorage.setItem('rw_lang', 'uk'));
+  await page.addInitScript(() => {
+    localStorage.setItem('rw_lang', 'uk');
+    localStorage.setItem('rw_theme', 'dark');
+  });
   const requests: string[] = [];
   let response = {json: status};
   let releaseResponse!: () => void;
@@ -47,6 +50,18 @@ test('push diagnostics announces loading, delivery and failures in the selected 
   await expect(panel.getByRole('list', {name: 'Помилки доставки за 24 години'}).locator('code')).toHaveText('Ошибка');
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
   await captureDocumentation(page, 'admin/push-status-uk.png', panel);
+
+  const badges = panel.locator('.ui-badge');
+  await expect(badges).toHaveCount(8);
+  const themeSwitch = page.getByRole('button', {name: 'Змінити тему', exact: true});
+  for (const [theme, item] of [['light', 'Світла'], ['dark', 'Темна']] as const) {
+    await themeSwitch.press('Enter');
+    await page.getByRole('menuitemradio', {name: item, exact: true}).press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await expect.poll(() => badges.evaluateAll(elements =>
+      elements.every(badge => getComputedStyle(badge).color === getComputedStyle(document.body).color),
+    )).toBe(true);
+  }
 
   await page.getByRole('button', {name: 'Вибрати мову', exact: true}).press('Enter');
   await page.getByRole('menuitemradio', {name: 'English', exact: true}).press('Enter');

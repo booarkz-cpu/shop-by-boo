@@ -756,6 +756,7 @@ label.has-field-help:not(.inline):not(.nav-search)>.field-help-slot { position: 
 
 /* Native push readiness card (Notifications section) */
 .push-status { display:grid;gap:12px;margin-bottom:16px; }
+.push-status .ui-badge { color:var(--text); }
 .push-status h2 { display:flex;align-items:center;gap:8px;margin:0;font-size:15px; }
 .push-status h2 svg { width:18px;height:18px;color:var(--primary); }
 .push-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }
